@@ -1,120 +1,121 @@
 import { requireWrongChoices } from "./engine/questions/choice-supply.mjs";
 import { calculateFlashPoints } from "./engine/games/flash-points.mjs";
-import { chooseCollectListRule } from "./engine/games/collect-list-rule.mjs";
+import { resolveCollectListRule } from "./engine/games/collect-list-rule.mjs";
 import { buildRankedReportRows } from "./engine/table-rank.mjs";
 import { buildMissedCardRow } from "./engine/table-rank.mjs";
-import { connectParts, loadTable } from "./managers/table-parts.mjs";
+import { bindParts, loadTable } from "./managers/table-parts.mjs";
 import {
 	questionWindow,
 	playElement,
-	setQuestionWindow,
-	connectQuestionWindow,
-	initializeQuestionWindow,
+	bindQuestionWindowElements,
+	bindQuestionWindow,
+	startQuestionWindow,
 } from "./managers/question-window.mjs";
 import {
 	bindHandRail,
 	measureStackedHand,
-	connectTableScenery,
-	initializeTableScenery,
+	bindTableScenery,
+	startTableScenery,
 } from "./managers/table-scenery.mjs";
 import {
 	bindPauseCover,
-	connectPause,
-	initializePause,
-	registerPauseOwlKeyAction,
-	rememberBackCover,
-	guardPlayHistory,
-	resumeAfterRules,
+	bindPause,
+	startPause,
+	bindPauseOwlKeyAction,
+	applyBackCover,
+	applyPlayHistoryGuard,
+	startAfterRules,
 } from "./managers/pause.mjs";
 import {
-	initializeFocus,
+	startFocus,
 	focusPlay,
 	focusQuiet,
-	recordPointerPause,
+	applyPointerPause,
 } from "./managers/focus.mjs";
-import { connectSeats, placeLabel, wrapNames } from "./managers/seats.mjs";
+import {
+	bindSeats,
+	formatPlaceLabel,
+	paintWrappedNames,
+} from "./managers/seats.mjs";
 import {
 	tableScene,
-	resetPreviousView,
+	clearPreviousView,
 	paintPlaying,
-	connectTablePainting,
-	initializeTablePainting,
+	bindTablePainting,
+	startTablePainting,
 	previousView,
-	rememberTableScene,
+	applyStoredTableScene,
 	readScene,
-	receiveHandCard,
+	paintHandArrival,
 } from "./managers/table-painting.mjs";
 import {
-	light,
-	orderSeatLights,
-	initializeSeatLights,
-	releaseTurnLight,
-	freezeTurnLight,
+	paintSeatLights,
+	applySeatLightOrder,
+	startSeatLights,
+	clearTurnLightHold,
+	applyTurnLightHold,
 } from "./managers/seat-lights.mjs";
-import { initializeClockDisplay } from "./managers/clock-display.mjs";
+import { startClockDisplay } from "./managers/clock-display.mjs";
 import {
-	connectTableLeaving,
-	replayPosition,
-	returnToGameChoice,
-	updatePlayWake,
-	soundScene,
+	bindTableLeaving,
+	startReplayPosition,
+	showGameChoice,
+	applyPlayWake,
+	playSceneSounds,
 	focusTableAfterPlay,
-	playTableEvent,
+	onTableEvent,
 } from "./managers/table-leaving.mjs";
+import { startCardPresses, clearCardLifts } from "./managers/card-presses.mjs";
+import { bindCreatureMotion } from "./managers/creature-motion.mjs";
 import {
-	initializeCardPresses,
-	lowerLiftedCards,
-} from "./managers/card-presses.mjs";
-import { connectCreatureMotion } from "./managers/creature-motion.mjs";
-import {
-	owlLineParts,
+	formatOwlLineParts,
 	showTableSpeech,
 	paintTableOwl,
 	paintDealOwl,
 } from "./managers/owl-prompt.mjs";
 import {
-	connectTableOpening,
-	openPlayReview,
-	playName,
+	bindTableOpening,
+	startPlayReview,
+	readPlayName,
 	playing,
 	playingCards,
-	restorePlaying,
+	loadPlayingCheckpoint,
 	startPlaying,
 } from "./managers/table-opening.mjs";
 import {
-	connectBoardViews,
+	bindBoardViews,
 	readScheduledGames,
-	rememberBoardDetail,
+	applyBoardDetail,
 	boardDetail,
-	boardNames,
+	buildBoardNames,
 } from "./managers/deferred-board-views.mjs";
 import { loadBoardViews } from "./adapters/board-script.mjs";
 import {
-	previewShuffle,
-	connectTableMotion,
-	initializeTableMotion,
-	trackMotion,
-	trackTableAnimation,
+	paintShufflePreview,
+	bindTableMotion,
+	startTableMotionState,
+	startTrackedMotion,
+	bindTableAnimation,
 } from "./managers/table-motion.mjs";
-import { later } from "./managers/motion-lifecycle.mjs";
-import { connectPileMotion } from "./managers/pile-motion.mjs";
+import { scheduleMotionTask } from "./managers/motion-lifecycle.mjs";
+import { bindPileMotion } from "./managers/pile-motion.mjs";
 import {
-	armPlayClock,
-	connectTableSessionActions,
-	sendPlay,
-	visibilityMove,
+	startPlayClock,
+	bindTableSessionActions,
+	applyPlayIntent,
+	applyVisibilityMove,
 } from "./managers/table-session-actions.mjs";
 import { paintActingSeat } from "./managers/acting-seat.mjs";
 import { paintDecks } from "./managers/deck-status.mjs";
-import { routeTablePress } from "./managers/table-control-routing.mjs";
-import { lightUp } from "./managers/opening-light.mjs";
+import { onTablePress } from "./managers/table-control-routing.mjs";
+import { startOpeningLight } from "./managers/opening-light.mjs";
 import {
 	buildQuestionPart,
 	buildTablePart,
 	renderTableShell,
 } from "./views/table.mjs";
 import { collectGame } from "./engine/games/game-collect.mjs";
-import { createTableEngine } from "./engine/table.mjs";
+import { buildTableEngine } from "./engine/table.mjs";
 import { table } from "../../board-page.mjs";
 import { isQuestionShowing, readTableCover } from "./views/table-cover.mjs";
 
@@ -122,99 +123,99 @@ export const isTableLayerOpen = () =>
 	isQuestionShowing(questionWindow) || readTableCover(table);
 
 export {
-	armPlayClock,
+	startPlayClock,
 	bindHandRail,
 	bindPauseCover,
 	boardDetail,
-	boardNames,
+	buildBoardNames,
 	buildQuestionPart,
 	buildTablePart,
 	collectGame,
-	connectBoardViews,
-	connectCreatureMotion,
-	connectParts,
-	connectPause,
-	connectPileMotion,
-	connectQuestionWindow,
-	connectSeats,
-	connectTableLeaving,
-	connectTableMotion,
-	connectTableOpening,
-	connectTablePainting,
-	connectTableScenery,
-	connectTableSessionActions,
-	createTableEngine,
+	bindBoardViews,
+	bindCreatureMotion,
+	bindParts,
+	bindPause,
+	bindPileMotion,
+	bindQuestionWindow,
+	bindSeats,
+	bindTableLeaving,
+	bindTableMotion,
+	bindTableOpening,
+	bindTablePainting,
+	bindTableScenery,
+	bindTableSessionActions,
+	buildTableEngine,
 	focusPlay,
 	focusQuiet,
 	focusTableAfterPlay,
-	freezeTurnLight,
-	guardPlayHistory,
-	initializeCardPresses,
-	initializeClockDisplay,
-	initializeFocus,
-	initializePause,
-	initializeQuestionWindow,
-	initializeSeatLights,
-	initializeTableMotion,
-	initializeTablePainting,
-	initializeTableScenery,
-	later,
-	light,
-	lightUp,
+	applyTurnLightHold,
+	applyPlayHistoryGuard,
+	startCardPresses,
+	startClockDisplay,
+	startFocus,
+	startPause,
+	startQuestionWindow,
+	startSeatLights,
+	startTableMotionState,
+	startTablePainting,
+	startTableScenery,
+	scheduleMotionTask,
+	paintSeatLights,
+	startOpeningLight,
 	loadBoardViews,
 	loadTable,
-	lowerLiftedCards,
+	clearCardLifts,
 	measureStackedHand,
-	openPlayReview,
-	orderSeatLights,
-	owlLineParts,
+	startPlayReview,
+	applySeatLightOrder,
+	formatOwlLineParts,
 	paintActingSeat,
 	paintDealOwl,
 	paintDecks,
 	paintPlaying,
 	paintTableOwl,
-	placeLabel,
+	formatPlaceLabel,
 	playElement,
 	playing,
 	playingCards,
-	playName,
-	playTableEvent,
-	previewShuffle,
+	readPlayName,
+	onTableEvent,
+	paintShufflePreview,
 	previousView,
 	questionWindow,
 	readScene,
 	readScheduledGames,
-	receiveHandCard,
-	recordPointerPause,
-	registerPauseOwlKeyAction,
-	releaseTurnLight,
-	rememberBackCover,
-	rememberBoardDetail,
-	rememberTableScene,
+	paintHandArrival,
+	applyPointerPause,
+	bindPauseOwlKeyAction,
+	clearTurnLightHold,
+	applyBackCover,
+	applyBoardDetail,
+	applyStoredTableScene,
 	renderTableShell,
-	replayPosition,
-	resetPreviousView,
-	restorePlaying,
-	resumeAfterRules,
-	returnToGameChoice,
-	routeTablePress,
-	sendPlay,
-	setQuestionWindow,
+	startReplayPosition,
+	clearPreviousView,
+	loadPlayingCheckpoint,
+	startAfterRules,
+	showGameChoice,
+	onTablePress,
+	applyPlayIntent,
+	bindQuestionWindowElements,
 	showTableSpeech,
-	soundScene,
+	playSceneSounds,
 	startPlaying,
 	tableScene,
-	trackMotion,
-	trackTableAnimation,
-	updatePlayWake,
-	visibilityMove,
-	wrapNames,
+	startTrackedMotion,
+	bindTableAnimation,
+	applyPlayWake,
+	applyVisibilityMove,
+	paintWrappedNames,
 };
 
 export {
 	buildMissedCardRow,
 	buildRankedReportRows,
-	chooseCollectListRule,
+	resolveCollectListRule,
 	calculateFlashPoints,
 	requireWrongChoices,
 };

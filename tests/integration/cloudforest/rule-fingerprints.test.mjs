@@ -1,13 +1,13 @@
 // Saved games respond to play rules independently of owl copy.
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
-import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
-import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { config } from "../../../src/cloudforest/pages/page-settings.mjs";
+import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import {
 	card,
@@ -19,10 +19,10 @@ import {
 const REVIEW_DECK_SIZE = 15;
 const FINGERPRINT_BITS = 32;
 
-initializePageInputs();
+startPageInputs();
 
 const AREAS = ["one"];
-const CARDS = Array.from({ length: REVIEW_DECK_SIZE }, (_, index) =>
+const cards = Array.from({ length: REVIEW_DECK_SIZE }, (_, index) =>
 	card(String(index), { band: index === 0 ? "ace" : "low" }),
 );
 const GAMES = {
@@ -31,10 +31,10 @@ const GAMES = {
 };
 const SHARED = {
 	...ruleBook.shared,
-	timer: CONFIG.timer,
-	wrongChoiceCount: CONFIG.wrongChoiceCount,
-	starterAdvance: CONFIG.starterAdvance,
-	firstPlace: CONFIG.firstPlace,
+	timer: config.timer,
+	wrongChoiceCount: config.wrongChoiceCount,
+	starterAdvance: config.starterAdvance,
+	firstPlace: config.firstPlace,
 	owlVariants: {
 		choose: ["Choose a card."],
 		"cover.pause": ["The game is paused."],
@@ -57,7 +57,7 @@ const START = { tableId: "rule-fingerprints", seed: 42, now: 0 };
 
 function engine(shared) {
 	return tableEngine({
-		cards: CARDS,
+		cards,
 		areaOrder: AREAS,
 		game: ladder,
 		rule: GAMES.ladder,
@@ -76,11 +76,11 @@ function start(shared) {
 function restore(table, shared) {
 	const store = storeFixture();
 	storeSnapshot(store, table);
-	return savedGame({
+	return buildCheckpointStore({
 		store,
-		validate: engine(shared).validate,
+		isCheckpointValid: engine(shared).isCheckpointValid,
 		exclusive: (operation) => operation(),
-	}).restore();
+	}).loadPlayCheckpoint();
 }
 
 describe("Cloud Forest rule fingerprints", () => {
@@ -107,7 +107,7 @@ describe("Cloud Forest rule fingerprints", () => {
 			covers: ["pause"],
 			runningSince: null,
 		});
-		const next = engine(NEW_WORDS).step(restored.table, {
+		const next = engine(NEW_WORDS).applyTableAction(restored.table, {
 			tableId: table.tableId,
 			revision: table.revision,
 			now: START.now,

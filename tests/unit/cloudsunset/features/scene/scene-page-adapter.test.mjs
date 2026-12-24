@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	isAnimated,
-	observeSceneVisibility,
+	bindSceneVisibility,
 	readHeroHeron,
 	readSunDisc,
 } from "../../../../../src/cloudsunset/features/scene/scene-page-adapter.mjs";
@@ -16,7 +16,7 @@ test("observes the selected scene targets at the supplied threshold", (t) => {
 	});
 	const sun = readSunDisc();
 	const bird = readHeroHeron();
-	observeSceneVisibility([sun, bird], () => {}, { threshold: 0.6 });
+	bindSceneVisibility([sun, bird], () => {}, { threshold: 0.6 });
 	assert.deepEqual(page.observers[0].targets, [
 		page.find(".sun-disc"),
 		page.find(".hero-heron"),

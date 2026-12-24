@@ -1,3 +1,4 @@
+// The date slider uses the browser's own keyboard actions.
 export default {
 	keys: [],
 	browser: [

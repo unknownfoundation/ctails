@@ -5,15 +5,15 @@ import {
 	readSourceRecord,
 	resolveSourceRecordPath,
 } from "../../../../../../src/shared/build/source-record.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots.mjs";
-import { createTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
-import { selectedOffer } from "../../../../../../src/cloudforest/engine/offer.mjs";
+import { buildTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
+import { resolveSelectedOffer } from "../../../../../../src/cloudforest/engine/offer.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
-import { settings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
+import { buildTableSettings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
 import { ladderGame as ladder } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
 import { tableSetup } from "../../../../../support/cloudforest/build-markup.mjs";
@@ -23,11 +23,14 @@ import {
 	storeFixture,
 } from "../../../../../support/cloudforest/fixtures.mjs";
 
-initializePageInputs();
+startPageInputs();
 
-const APP = new URL("../../../../../../src/cloudforest/", import.meta.url);
+const siteSourceFolder = new URL(
+	"../../../../../../src/cloudforest/",
+	import.meta.url,
+);
 const read = (path) =>
-	readFileSync(resolveSourceUrl(new URL(path, APP)), "utf8");
+	readFileSync(resolveSourceUrl(new URL(path, siteSourceFolder)), "utf8");
 const sources = buildSourceFileReader();
 const {
 	games: { ladder: ladderRule },
@@ -36,7 +39,7 @@ const {
 const AREAS = ["one"];
 const HEIGHT = 10;
 const rule = ladderRule;
-const CARDS = Array.from({ length: 12 }, (_, index) =>
+const cards = Array.from({ length: 12 }, (_, index) =>
 	card(String(index), { band: index === 0 ? "ace" : "low" }),
 );
 const DRAFT = {
@@ -53,7 +56,7 @@ function engine() {
 		game: ladder,
 		rule,
 		shared,
-		cards: CARDS,
+		cards,
 		areaOrder: AREAS,
 		seeded: buildSeededRandom,
 		fingerprint: "count-length-fixture",
@@ -74,15 +77,15 @@ function hasLengthTab(value) {
 describe("Count-only lengths", () => {
 	it("setup offers the three ladder heights", () => {
 		const store = storeFixture();
-		const offer = selectedOffer({
+		const offer = resolveSelectedOffer({
 			game: ladder,
 			rule,
-			cards: CARDS,
+			cards,
 			areas: AREAS,
 			seats: 1,
 		});
 		assert.deepEqual(
-			settings({ store }).newTable(
+			buildTableSettings({ store }).buildNewTableSettings(
 				buildOpeningSettings({
 					game: "ladder",
 					rule,
@@ -107,7 +110,7 @@ describe("Count-only lengths", () => {
 		const table = engine();
 		let { table: position } = table.start(DRAFT, START);
 		const act = (type, now, fields = {}) => {
-			const next = table.step(position, {
+			const next = table.applyTableAction(position, {
 				tableId: position.tableId,
 				revision: position.revision,
 				type,
@@ -118,7 +121,7 @@ describe("Count-only lengths", () => {
 			position = next.table;
 		};
 		const play = table
-			.legalActions(position)
+			.listLegalActions(position)
 			.find((action) => action.type === "play");
 		act(play.type, 0, { seat: play.seat, id: play.id });
 		act("pause", 30_000);

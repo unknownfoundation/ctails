@@ -1,7 +1,7 @@
 // Settings refusals cross the real gate entry before delivery reads the built page.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { validateSiteBuildSettings } from "../../../../src/shared/build/places.mjs";
+import { resolveSiteBuildSettings } from "../../../../src/shared/build/places.mjs";
 import { BUILT_EVIDENCE } from "../../../../scripts/check/built-evidence/settings.mjs";
 import {
 	buildSettingsFailureReport,
@@ -25,7 +25,7 @@ import {
 const readLawsSettings = (inputs) =>
 	readCheckBuildSettings(checkContext, {
 		readSettings: (product, rootPath, distributionFolder, requirements) =>
-			validateSiteBuildSettings(asRegistry(inputs), {
+			resolveSiteBuildSettings(asRegistry(inputs), {
 				product,
 				root: rootPath,
 				distributionFolder,
@@ -39,7 +39,7 @@ it("the actual delivery command stops before checking a wrong address", () => {
 		runLaws([PRODUCT], {
 			readContext: () => checkContext,
 			readSettings: (product, rootPath, distributionFolder, requirements) =>
-				validateSiteBuildSettings(asRegistry(inputs), {
+				resolveSiteBuildSettings(asRegistry(inputs), {
 					product,
 					root: rootPath,
 					distributionFolder,

@@ -16,7 +16,7 @@ export function paintEntryContext(target, { group, title, meaning }) {
 	target.dataset.group = group;
 }
 
-export function openEntryParents(row) {
+export function paintEntryParentsOpen(row) {
 	for (
 		let parent = row.parentElement.closest("details");
 		parent;
@@ -25,11 +25,11 @@ export function openEntryParents(row) {
 		parent.open = true;
 }
 
-export function placeEntryContext(target, row) {
+export function paintEntryContextPlacement(target, row) {
 	row.querySelector(".card").prepend(target);
 	target.hidden = false;
 }
 
-export const closeEntryContext = (target) => {
+export const paintEntryContextHidden = (target) => {
 	target.hidden = true;
 };

@@ -19,6 +19,22 @@ const inspectAggregate = (files, scope = []) => {
 	return { status: code, stdout: lines.join("\n") + "\n" };
 };
 
+it("refuses a feature's import of another feature's adapter", () => {
+	const result = inspectLayers(
+		{
+			"src/cloudsoup/features/reference/reference.mjs":
+				'import { readResults } from "../search/search-adapter.mjs";',
+			"src/cloudsoup/features/search/search-adapter.mjs":
+				"export const readResults = () => document.querySelector('#results');",
+		},
+		"cloudsoup",
+	);
+	assert.equal(result.code, 1);
+	assert.deepEqual(result.lines.slice(0, -1), [
+		"layers: src/cloudsoup/features/reference/reference.mjs:1: use a feature's adapter through site composition: ../search/search-adapter.mjs",
+	]);
+});
+
 const SOUP_SOURCE_FOLDER = "src/cloudsoup/";
 const FAMILY_SOURCE_FOLDER = "src/shared/";
 
@@ -29,17 +45,18 @@ const fileGroups = {
 		cloudforest/features/foot/foot cloudforest/pages/masthead
 
 		cloudforest/pages/board-review-parts
-		cloudforest/pages/review-cases-page cloudforest/pages/script-words
+		cloudforest/pages/review-cases-page cloudforest/pages/render-script-words
 		 shared/controls/render-choice-face
-		shared/controls/verdict-heading shared/sources/render-source-address
+		shared/sources/render-source-address
 		shared/sources/source-links shared/sources/web-search-config
 		shared/sources/render-web-search shared/sources/web-search shared/windows/render-about-body
-		shared/windows/credits shared/windows/render-maker-link shared/windows/render-notice-host
+		shared/windows/credits shared/windows/render-maker-link
 		shared/windows/sheet
 	`,
 	build: `
-		cloudforest/pages/document-head  cloudforest/pages/pages cloudforest/pages/game-data
+		cloudforest/pages/document-head  cloudforest/pages/compose-pages cloudforest/pages/game-data
 		cloudforest/pages/collect-review cloudforest/pages/flash-review
+		cloudballoon/pages/quiz/verdict-heading shared/build/render-notice-host
 	`,
 	consts: `
 		shared/markup/link-target
@@ -141,7 +158,7 @@ for (const [layer, paths] of Object.entries(defaultGroups)) {
 it("Balloon service icons and evidence use their folders' default boundaries", () => {
 	const paths = [
 		["src/cloudballoon/features/quiz/engine/evidence.mjs", "lib"],
-		["src/cloudballoon/features/quiz/views/service-icon.mjs", "components"],
+		["src/cloudballoon/pages/quiz/service-icon.mjs", "build"],
 	];
 	const plant = 'import "node:fs";\nexport const title = document.title;';
 	const result = inspectLayers(
@@ -149,10 +166,14 @@ it("Balloon service icons and evidence use their folders' default boundaries", (
 	);
 	assert.deepEqual(
 		result.lines.slice(0, -1),
-		paths.flatMap(([path, role]) => [
-			`layers: ${path}:1: ${role} cannot import node:fs`,
-			`layers: ${path}:2: ${role} cannot use document`,
-		]),
+		paths.flatMap(([path, role]) =>
+			role === "build"
+				? []
+				: [
+						`layers: ${path}:1: ${role} cannot import node:fs`,
+						`layers: ${path}:2: ${role} cannot use document`,
+					],
+		),
 	);
 });
 

@@ -5,10 +5,13 @@ export function paintOpeningSeats(main, table, seats) {
 	table.dataset.seats = seats;
 }
 
-export function paintRulesAddress(page, $, address) {
-	for (const link of [page.getElementById(RULES_OPEN), $(PAUSE_RULES)])
+export function paintRulesAddress(page, findElement, address) {
+	for (const link of [
+		page.getElementById(RULES_OPEN),
+		findElement(PAUSE_RULES),
+	])
 		link.href = address;
 }
 
-export const readTableCreature = (table, $, creature) =>
-	$(".c-" + creature, table);
+export const readTableCreature = (table, findElement, creature) =>
+	findElement(".c-" + creature, table);

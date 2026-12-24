@@ -1,5 +1,5 @@
 // Exercise the table as it is presented to a player.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
@@ -11,19 +11,19 @@ import {
 	forest,
 	ruleBook,
 } from "../../../../src/cloudforest/pages/page-data.mjs";
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildReviewPosition as reviewPosition } from "../../../../src/cloudforest/pages/review-position.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import {
-	snapshotKey,
+	findSnapshotKey,
 	CURRENT_GAME_KEY,
 } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
-import { seatsForTable } from "../../../../src/cloudforest/engine/table-seats.mjs";
+import { buildSeatsForTable } from "../../../../src/cloudforest/engine/table-seats.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 import { pileFlight } from "./read-pile-flight.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const openingFor = (rank) => {
 	const area = "storage";
@@ -36,7 +36,7 @@ const openingFor = (rank) => {
 		cards: forest.cards.filter((card) => card.area === area),
 		fingerprint: forest.fingerprint,
 	});
-	const seats = seatsForTable(3, ["fox", "owl", "hare"]);
+	const seats = buildSeatsForTable(3, ["fox", "owl", "hare"]);
 	const draft = {
 		game: "last-card",
 		way: "aloud",
@@ -51,7 +51,7 @@ const openingFor = (rank) => {
 			tableId: "landing-test",
 		});
 		const play = engine
-			.legalActions(table)
+			.listLegalActions(table)
 			.find(
 				({ id }) =>
 					table.cardPlaces[id]?.rank === rank &&
@@ -82,7 +82,7 @@ const openingFor = (rank) => {
 			table.lastCard.followSuit = "leaf";
 			table.lastCard.followCard = follow;
 		}
-		assert.ok(engine.validate(table));
+		assert.ok(engine.isCheckpointValid(table));
 		return { table, id: play.id, next };
 	}
 	assert.fail("Expected a legal opening with the " + rank + " of leaf");
@@ -137,7 +137,7 @@ const until = async (page, expression) => {
 	assert.fail(expression);
 };
 const savedOpening = async (page, table, width = 1440, height) => {
-	const key = snapshotKey(table.game);
+	const key = findSnapshotKey(table.game);
 	const injection = await page.send("Page.addScriptToEvaluateOnNewDocument", {
 		source:
 			"if(location.pathname===" +

@@ -15,17 +15,17 @@ export function bindBowlLetters(
 	paint,
 ) {
 	if (!logo || !readNames()) return;
-	function raiseBowlLetters() {
+	function showBowlLetters() {
 		if (!readWidth() || hasLetters()) return;
 		paint({
 			names: readNames().split(" "),
 			bounds: readBounds(),
 		});
 	}
-	onPress(raiseBowlLetters);
+	onPress(showBowlLetters);
 	const logoStart = delay();
 	schedule(
-		raiseBowlLetters,
+		showBowlLetters,
 		parseFloat(logoStart) *
 			(logoStart.endsWith("ms") ? 1 : MILLISECONDS_PER_SECOND),
 	);

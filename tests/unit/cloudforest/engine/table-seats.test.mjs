@@ -5,14 +5,14 @@ import * as ruleBookFixture from "../../../support/cloudforest/rule-book-fixture
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	engineDraft,
+	buildEngineDraft,
 	hasValidSeatPortraits,
-	seatsForTable,
+	buildSeatsForTable,
 } from "../../../../src/cloudforest/engine/table-seats.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { readForest } from "../../../../src/cloudforest/pages/content.mjs";
 
-const ANIMALS = Object.freeze(["owl", "badger", "hare", "fox"]);
+const animals = Object.freeze(["owl", "badger", "hare", "fox"]);
 
 describe("Physical table seats", () => {
 	for (const ids of [
@@ -26,18 +26,18 @@ describe("Physical table seats", () => {
 				ids.length +
 				" seats preserve occupied slot order in fresh arrays",
 			() => {
-				const seats = seatsForTable(ids.length, ANIMALS);
+				const seats = buildSeatsForTable(ids.length, animals);
 				assert.deepEqual(
 					seats,
 					ids.map((id, slot) => ({
 						id,
 						slots: [slot],
-						animals: [ANIMALS[slot]],
+						animals: [animals[slot]],
 					})),
 				);
 				seats[0].slots.push(2);
 				seats[0].animals.push("bear");
-				assert.deepEqual(seatsForTable(ids.length, ANIMALS)[0], {
+				assert.deepEqual(buildSeatsForTable(ids.length, animals)[0], {
 					id: "1",
 					slots: [0],
 					animals: ["owl"],
@@ -54,7 +54,7 @@ it("keeps explicitly assigned portraits and names at their setup slots", () => {
 	];
 	const settings = { game: "ladder", seats, height: 10 };
 	const visits = [];
-	const draft = engineDraft(settings, (id, slot) => {
+	const draft = buildEngineDraft(settings, (id, slot) => {
 		visits.push([id, slot]);
 		return ["Ari", "Rae"][slot];
 	});
@@ -74,13 +74,13 @@ it("keeps explicitly assigned portraits and names at their setup slots", () => {
 
 it("admits different available portraits and refuses repeats or unavailable portraits", () => {
 	const portraits = (second) => [{ animals: ["owl"] }, { animals: [second] }];
-	assert.equal(hasValidSeatPortraits(portraits("fox"), ANIMALS), true);
-	assert.equal(hasValidSeatPortraits(portraits("owl"), ANIMALS), false);
-	assert.equal(hasValidSeatPortraits(portraits("unavailable"), ANIMALS), false);
+	assert.equal(hasValidSeatPortraits(portraits("fox"), animals), true);
+	assert.equal(hasValidSeatPortraits(portraits("owl"), animals), false);
+	assert.equal(hasValidSeatPortraits(portraits("unavailable"), animals), false);
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const start = startLiveTable;
 
@@ -102,7 +102,7 @@ it("admits different available portraits and refuses repeats or unavailable port
 				engine.start(request, { seed: 8, tableId: "duplicate", now: 0 }).table,
 				null,
 			);
-			assert.equal(engine.validate({ ...table, seats }), false);
+			assert.equal(engine.isCheckpointValid({ ...table, seats }), false);
 		});
 
 		it("1.15 suggestions stay within the configured count, word and character limits", () => {

@@ -1,6 +1,6 @@
 // Exercise the registered table views and their buttons with the shipped cards and persistence manager.
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import {
 	dist,
@@ -33,27 +33,27 @@ import {
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { answers } from "../../../src/cloudforest/adapters/answer-history.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildAnswerHistory } from "../../../src/cloudforest/adapters/answer-history.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { GAME } from "../../../src/cloudforest/consts/game-vocabulary.mjs";
-import { assignPlaces as places } from "../../../src/cloudforest/features/table/engine/table-rank.mjs";
-import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
-import { playSession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
-import { seatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
+import { buildPlaces as places } from "../../../src/cloudforest/features/table/engine/table-rank.mjs";
+import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
+import { buildSeatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
 import { calculateLaidTiltShare } from "../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
-import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
+import { config } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import {
-	selectedOffer,
+	resolveSelectedOffer,
 	isOfferReady,
 } from "../../../src/cloudforest/engine/offer.mjs";
 import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { prepareRankedGame } from "../../../src/cloudforest/features/table/engine/questions/ranked-supply.mjs";
+import { buildRankedSupply } from "../../../src/cloudforest/features/table/engine/questions/ranked-supply.mjs";
 import {
 	selectFlashBoardQuestions as flashBoardQuestions,
 	findFlashBoardSize as flashBoardSize,
-	prepareFlash,
+	buildFlashSupply,
 } from "../../../src/cloudforest/features/table/engine/games/flash-supply.mjs";
 import {
 	makeDeck,
@@ -63,13 +63,13 @@ import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-r
 import { calculateFlashPoints as flashPoints } from "../../../src/cloudforest/features/table/engine/games/flash-points.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import {
-	clockwiseSeat,
-	handZone,
+	findClockwiseSeat,
+	formatHandZone,
 } from "../../../src/cloudforest/features/table/engine/hands.mjs";
-import { tableClock } from "../../../src/cloudforest/features/ending/views/ending-clock.mjs";
+import { formatTableClock } from "../../../src/cloudforest/features/ending/views/ending-clock.mjs";
 import { OWL_SEED_OFFSET } from "../../../src/cloudforest/features/table/engine/owl.mjs";
-import { handPress } from "../../../src/cloudforest/features/table/engine/hand-press.mjs";
-import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
+import { resolveHandPress } from "../../../src/cloudforest/features/table/engine/hand-press.mjs";
+import { buildTableSettings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 import { buildEndPrompt as endPrompt } from "../../../src/cloudforest/features/table/engine/table-scene.mjs";
 import { tableSceneFor } from "../../support/cloudforest/scene-fixture.mjs";
 import {
@@ -82,24 +82,24 @@ import { isReviewAddressMode } from "../../../src/shared/build/review-addresses.
 import { answerSourceRow } from "../../../src/cloudforest/shared/source-topic.mjs";
 import { renderSourceLinks } from "../../../src/shared/sources/source-links.mjs";
 import {
-	cardChoiceLabel,
+	requireCardChoiceLabel,
 	readCardSuit as cardSuit,
 } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
 import { resolveRulesFileName as rulesFile } from "../../../src/cloudforest/features/rules/rules.mjs";
 import { finalEnginePosition } from "../../browser/cloudforest/addresses/forest.mjs";
-initializePageInputs();
+startPageInputs();
 
 // the worths the owners set: a card is worth its band's figure, and an ace is worth what a court card is
 const SCHEDULED_ENGINE_INPUTS = {
 	GAME,
-	clockwiseSeat,
-	handZone,
-	prepareRankedGame,
+	findClockwiseSeat,
+	formatHandZone,
+	buildRankedSupply,
 	flashBoardQuestions,
 	flashBoardSize,
 	selectFlashBoardQuestions: flashBoardQuestions,
 	findFlashBoardSize: flashBoardSize,
-	prepareFlash,
+	buildFlashSupply,
 };
 // the decks a setup offers by default: the most its choice allows
 const DEFAULT_DECKS = readSourceRecord(
@@ -125,7 +125,7 @@ it("every opening can render its scene from the shipped board script", () => {
 			]),
 		);
 		const engine = tableFor(rule, cards);
-		const actions = engine.legalActions(table);
+		const actions = engine.listLegalActions(table);
 		const scene = tableSceneFor(table, actions);
 		assert.equal(scene.owl.fields.seat, table.turnSeat);
 		assert.deepEqual(
@@ -150,7 +150,7 @@ const words = {
 	...JSON.parse(read("index.html").match(/id="words">([^<]+)<\/script>/)[1]),
 	...part("table").words,
 };
-const knowsWord = (key) => Object.hasOwn(words, key);
+const hasWord = (key) => Object.hasOwn(words, key);
 function word(key, slots = {}, n = 1) {
 	assert.ok(words[key], key);
 	return (
@@ -182,14 +182,14 @@ function draw(table, engine, deck, detail = {}) {
 	);
 	return views.view({
 		table,
-		actions: engine.legalActions(table),
+		actions: engine.listLegalActions(table),
 		cards: new Map(deck.map((c) => [c.id, c])),
 		names,
 		areaNames: forest.areaNames,
 		flashWorth: (record) => flashPoints(record, table.rules.game),
 		serviceName,
-		word,
-		knowsWord,
+		formatWord: word,
+		hasWord,
 		escape: views.escape,
 		render: views.render[table.game],
 		detail,
@@ -212,7 +212,7 @@ function collectMove(actions, table) {
 	);
 }
 function lastCardMove(actions, table) {
-	const hand = table.zones[handZone(table.turnSeat)];
+	const hand = table.zones[formatHandZone(table.turnSeat)];
 	const suits = actions.filter((action) => action.type === "nameSuit");
 	if (suits.length)
 		return (
@@ -299,7 +299,7 @@ function mountBoard(
 	}));
 	const rule = ruleBook.games[game.id];
 	const selected = game === lastCardGame ? ["storage"] : areas;
-	const currentOffer = selectedOffer({
+	const currentOffer = resolveSelectedOffer({
 		game,
 		rule,
 		cards,
@@ -364,35 +364,38 @@ function mountBoard(
 	const rulesLinks = { table: {}, pause: {} };
 	const runtime = {
 		address,
-		PARAM: { seed: "seed" },
+		parameterNames: { seed: "seed" },
 		tableSceneFor,
 		motionBusy: false,
-		ANIMALS: ruleBook.shared.portraits,
-		handPress,
-		cappedSeatName: (name) => name.trim(),
+		animals: ruleBook.shared.portraits,
+		resolveHandPress,
+		formatCappedSeatName: (name) => name.trim(),
 		paintEnding: renderEnding,
 		isOfferReady,
-		setupSeconds: () => 180,
+		readSetupSeconds: () => 180,
 		answerSecondsOf: (ms) => (ms === null ? null : ms / 1000),
 		readView: viewMarkup,
 		setupDialogElement: { dataset: { game: game.id } },
 		currentOffer,
 		lengthChoice: { unit: rule.unit, value: currentOffer.counts[0] },
 		chosen: (k) => (k === "timer" ? "180" : String(seatCount)),
-		setupDecks: () => DEFAULT_DECKS,
-		selectedAreas: () => selected,
-		waySaid: () => way === "aloud",
-		isKnownGame: (id) => CONFIG.games.includes(id),
-		SEATS_PARAMETER: "seats",
+		readSetupDecks: () => DEFAULT_DECKS,
+		readSelectedAreas: () => selected,
+		isSpokenWay: () => way === "aloud",
+		isKnownGame: (id) => config.games.includes(id),
+		seatsParameter: "seats",
 		CAPTION_SWITCH: "input[name=captions][value=on]",
 		ANSWERS_ALOUD: "aloud",
 		NAME_INPUT: "name",
 		PLAYER_ROWS: "rows",
 		DRAW_ANIMAL_IMAGE: "img",
 		PAGE_HEADING: "h1",
-		checkpoints: savedGame({ store, exclusive: (operation) => operation() }),
+		checkpoints: buildCheckpointStore({
+			store,
+			exclusive: (operation) => operation(),
+		}),
 		MILLISECONDS_PER_SECOND: 1000,
-		$: (key, row) =>
+		findElement: (key, row) =>
 			key === '[data-paused-tool="rules"]'
 				? rulesLinks.pause
 				: key === "input[name=captions][value=on]"
@@ -408,28 +411,28 @@ function mountBoard(
 									: key === ".card"
 										? (row.firstElementChild ?? row.children[0])
 										: row?.field,
-		$$: (key) => (key === "rows" ? rows : fields),
-		word,
-		knowsWord,
+		selectElements: (key) => (key === "rows" ? rows : fields),
+		formatWord: word,
+		hasWord,
 		collectGame: collect,
 		ladder,
 		flash,
 		lastCardGame,
 		buildSeededRandom,
 		places,
-		createTableEngine: tableEngine,
-		playSession,
-		seatsForTable,
+		buildTableEngine: tableEngine,
+		buildPlaySession,
+		buildSeatsForTable,
 		calculateLaidTiltShare,
-		layOutTable: noop,
+		applyTableLayout: noop,
 		findSeatInTurn: (position) => ({ dataset: { p: position.turnSeat } }),
-		savedGame,
+		savedGame: buildCheckpointStore,
 		paintPhysicalCard: (row, physical) => {
 			row.innerHTML = physical.id;
 		},
 		formatHtmlText: views.escape,
-		suitWord: (suit) => "suit." + suit,
-		cardName: () => "Physical card",
+		formatSuitWord: (suit) => "suit." + suit,
+		formatCardName: () => "Physical card",
 		spokenCardName: (rank, kind, service) =>
 			[rank, kind, service].filter(Boolean).join(" "),
 		flashAreas: forest.areaNames,
@@ -449,7 +452,7 @@ function mountBoard(
 				Object.keys(ruleBook.games).map((id) => [id, rulesFile(id)]),
 			),
 		},
-		preferences: settings({ store }),
+		preferences: buildTableSettings({ store }),
 		history,
 		structuredClone,
 		navigator: {},
@@ -460,15 +463,15 @@ function mountBoard(
 			],
 			randomUUID: () => "live",
 		},
-		closeSet: noop,
+		hideSetup: noop,
 		focusQuiet: noop,
-		light: noop,
+		paintSeatLights: noop,
 		readMilliseconds: () => 1000,
 		loadTable: noop,
 		loadBoardViews: noop,
 		loadDecks: noop,
-		guardPlayHistory: noop,
-		resumeAfterRules: noop,
+		applyPlayHistoryGuard: noop,
+		startAfterRules: noop,
 		loadAnswerIndex: async () => {
 			runtime.history = await loadHistory();
 		},
@@ -488,7 +491,7 @@ function mountBoard(
 		CARD: ".card",
 		CARD_CAPTION: ".caption",
 		SERVICE_NAME: ".service-name",
-		CRITTER: ".critter",
+		CREATURE_SELECTOR: ".critter",
 		DECK_STACK: ".deck",
 		END_GAME: "over",
 		RULES_OPEN: "rules-open",
@@ -504,7 +507,7 @@ function mountBoard(
 		HAND_TOGGLE: ".hand-toggle",
 		HAND_CARD_ITEM: ".hand > li",
 		FLASH_PLACES: ".flash-board > li",
-		lowerLiftedCards: noop,
+		clearCardLifts: noop,
 		play: noop,
 		window: {
 			CTales: { forestBoards: views },
@@ -538,17 +541,17 @@ function mountBoard(
     paintPhysicalCard=(row,physical)=>{row.innerHTML=physical.id;};
     let html, ending;
     paintPlaying=async t=>{
-      if(t){tableScene=tableSceneFor(t,playing.actions());playing.questionShown(t);}
-      if (t?.report) ending=await paintEnding(t,boardNames(t));
-      else if (t) html=readView(boardRender(t,playing.actions()));
+      if(t){tableScene=tableSceneFor(t,playing.actions());playing.applyQuestionShown(t);}
+      if (t?.report) ending=await paintEnding(t,buildBoardNames(t));
+      else if (t) html=readView(buildBoardRender(t,playing.actions()));
     };
     ({start:()=>startPlaying(` +
 			JSON.stringify(game.id) +
-			`,setupPosition(` +
+			`,buildSetupPosition(` +
 			JSON.stringify(game.id) +
 			"," +
 			JSON.stringify(String(seatCount)) +
-			`)),restore:restorePlaying,
+			`)),loadPlayCheckpoint:loadPlayingCheckpoint,
       clickHand(cardId) {
         const t=playing.table, id=cardId ?? t.zones['hand:'+t.turnSeat][0];
         const playable=new Map(playing.actions().filter(action=>action.id===id && ['take','pay','choose','play','remove'].includes(action.type))
@@ -564,7 +567,7 @@ function mountBoard(
         return click(button);
       },
       get table(){return playing.table;},get html(){return html;},get ending(){return ending;},
-      send:({type,...fields})=>sendPlay(type,fields)})
+      applyPlayAction:({type,...fields})=>applyPlayIntent(type,fields)})
   `,
 		runtime,
 	);
@@ -637,7 +640,7 @@ function renderEnding(
 			end,
 			main,
 			readEnding,
-			tableClock,
+			formatTableClock,
 			// the end reads the scene's stumps (who stands on which, and who cheers), as the page does
 			tableScene: {
 				stumps: tableSceneFor(table).stumps,
@@ -649,7 +652,7 @@ function renderEnding(
 			OWL_SEED_OFFSET,
 			seeded: buildSeededRandom,
 			gameData: { shared: ruleBook.shared },
-			playName: (id) => names[id],
+			readPlayName: (id) => names[id],
 			playElement: endNode,
 			pageDocument: { getElementById: () => button },
 			END_AGAIN: "end-again",
@@ -662,13 +665,14 @@ function renderEnding(
 			narrow: { matches: false },
 			focusPlay() {},
 			window: { scrollTo() {}, setTimeout() {}, clearTimeout() {} },
-			$: (selector) => nodes.get(selector),
-			word,
-			knowsWord,
+			findElement: (selector) => nodes.get(selector),
+			formatWord: word,
+			hasWord,
 			readCardSuit: cardSuit,
-			cardChoiceLabel,
-			placeLabel: (place, shared) => String(place) + (shared ? " shared" : ""),
-			gameName: (id) => word("game." + id),
+			requireCardChoiceLabel,
+			formatPlaceLabel: (place, shared) =>
+				String(place) + (shared ? " shared" : ""),
+			formatGameName: (id) => word("game." + id),
 			answerSourceRow,
 			renderSourceLinks,
 			formatHtmlText: views.escape,
@@ -755,7 +759,7 @@ for (const game of [lastCardGame, collect, ladder, flash]) {
 			);
 			assert.deepEqual(table.covers, ["pause"]);
 			assert.ok(table.question?.id);
-			assert.ok(tableFor(game, cards).validate(table));
+			assert.ok(tableFor(game, cards).isCheckpointValid(table));
 		},
 	);
 }
@@ -829,7 +833,7 @@ it("the Last card motion review starts the table with the addressed seed", async
 	assert.equal(scene.name, "Last card deals one card per seat in order");
 	const address = new URLSearchParams(scene.state);
 	const store = storeFixture();
-	const history = answers({
+	const history = buildAnswerHistory({
 		areas: Object.fromEntries(
 			forest.parts.map((part) => [part.id, part.cards.map((card) => card.id)]),
 		),
@@ -882,7 +886,7 @@ it("LR-10c the built Ladder script restocks a miss and restores its ordered hand
 	assert.ok(
 		position.table.ledger.questions[position.table.cardQuestions[reused.id]],
 	);
-	assert.equal(position.engine.validate(position.table), true);
+	assert.equal(position.engine.isCheckpointValid(position.table), true);
 });
 
 for (const game of [lastCardGame, collect, ladder, flash])
@@ -894,7 +898,7 @@ for (const game of [lastCardGame, collect, ladder, flash])
 				" seats",
 			async () => {
 				const store = storeFixture();
-				const history = answers({
+				const history = buildAnswerHistory({
 					areas: Object.fromEntries(
 						forest.parts.map((part) => [
 							part.id,
@@ -946,11 +950,11 @@ for (const game of [lastCardGame, collect, ladder, flash])
 					});
 					if (button) await session.clickControl(button.attributes);
 					else if (game === collect) {
-						await session.send(
-							collectMove(engine.legalActions(before), before),
+						await session.applyPlayAction(
+							collectMove(engine.listLegalActions(before), before),
 						);
 					} else {
-						const legal = engine.legalActions(before);
+						const legal = engine.listLegalActions(before);
 						const draw = legal.find((move) => move.type === "draw");
 						const action =
 							draw ??
@@ -960,7 +964,7 @@ for (const game of [lastCardGame, collect, ladder, flash])
 										["play", "choose", "remove"].includes(move.type),
 									));
 						assert.ok(action, before.phase);
-						// OX.18 the same deck button handles Last card and Ladder.
+						// The same deck button handles Last card and Ladder.
 						if (draw) await session.clickControl({ id: "draw-card" });
 						else if (action.type === "nameSuit")
 							await session.clickControl(
@@ -1113,7 +1117,7 @@ describe("Forest table controls on the generated deck", () => {
 		);
 	}
 	it("admits the shipped Storage Last card questions without a length menu", () => {
-		const offer = selectedOffer({
+		const offer = resolveSelectedOffer({
 			rule: ruleBook.games["last-card"],
 			cards: part("deck-storage"),
 			areas: ["storage"],
@@ -1126,7 +1130,7 @@ describe("Forest table controls on the generated deck", () => {
 
 	it("records a confirmed answer when another tab saves after the opening storage probe", async () => {
 		const store = storeFixture();
-		const history = answers({
+		const history = buildAnswerHistory({
 			areas: Object.fromEntries(
 				forest.parts.map(({ id, cards }) => [id, cards.map((card) => card.id)]),
 			),
@@ -1150,19 +1154,21 @@ describe("Forest table controls on the generated deck", () => {
 		const other = mountBoard(ladder, "aloud", store, history, now);
 		await other.start();
 		const engine = tableFor(ladder, cards);
-		await other.send(
-			engine.legalActions(other.table).find((action) => action.type === "play"),
+		await other.applyPlayAction(
+			engine
+				.listLegalActions(other.table)
+				.find((action) => action.type === "play"),
 		);
 		const id = other.table.question.id;
 		const area = cards.find((card) => card.id === id).area;
 
-		const opening = restored.restore();
+		const opening = restored.loadPlayCheckpoint();
 		supplyHistory(history);
 		assert.equal(await opening, true);
-		await restored.send({ type: "resume" });
-		await restored.send({ type: "show" });
-		await restored.send({ type: "mark", outcome: "right" });
-		assert.deepEqual(history.answered(area), [id]);
+		await restored.applyPlayAction({ type: "resume" });
+		await restored.applyPlayAction({ type: "show" });
+		await restored.applyPlayAction({ type: "mark", outcome: "right" });
+		assert.deepEqual(history.readAnsweredIds(area), [id]);
 	});
 	it("ships each icon a dealt card or service control can show", () => {
 		const sources = new Set(
@@ -1203,7 +1209,7 @@ describe("Forest table controls on the generated deck", () => {
 	});
 	it("the delegated Ladder hand control opens the chosen question immediately", async () => {
 		const store = storeFixture();
-		const history = answers({
+		const history = buildAnswerHistory({
 			areas: Object.fromEntries(
 				forest.parts.map((part) => [
 					part.id,
@@ -1238,9 +1244,9 @@ describe("Forest table controls on the generated deck", () => {
 			now: 0,
 		});
 		while (!table.report) {
-			const action = press(engine.legalActions(table), table);
+			const action = press(engine.listLegalActions(table), table);
 			const before = table;
-			({ table } = engine.step(table, {
+			({ table } = engine.applyTableAction(table, {
 				...action,
 				tableId: table.tableId,
 				revision: table.revision,
@@ -1275,10 +1281,10 @@ describe("Forest table controls on the generated deck", () => {
 		const place = Object.values(table.cardPlaces).find(
 			(place) => place.service,
 		);
-		const face = views.collectFace(place, {
+		const face = views.renderCollectFace(place, {
 			service: collectServices.get(place.service),
-			word,
-			suitWord: (suit) => "suit." + suit,
+			formatWord: word,
+			formatSuitWord: (suit) => "suit." + suit,
 			escape: views.escape,
 		});
 		assert.match(face, /data-caption="service"/);
@@ -1373,7 +1379,7 @@ describe("Forest table controls on the generated deck", () => {
 		const view = draw(opening, engine, cards);
 		const places = (html) =>
 			[...listMarkupNodes(parse(html))].filter((node) => node.name === "li");
-		const cardOf = (place) =>
+		const readCardOf = (place) =>
 			[...listMarkupNodes(place)].find((node) =>
 				node.attributes?.class?.split(" ").includes("card"),
 			);
@@ -1388,7 +1394,7 @@ describe("Forest table controls on the generated deck", () => {
 			const record = cards.find(
 				(record) => record.id === opening.flash.questions[index],
 			);
-			const face = cardOf(place);
+			const face = readCardOf(place);
 			assert.equal(place.attributes["data-record-id"], record.id);
 			assert.equal(face?.attributes["data-id"], undefined);
 			const corner = [...listMarkupNodes(face)].find(
@@ -1432,7 +1438,7 @@ describe("Forest table controls on the generated deck", () => {
 		);
 		assert.equal(spent.length, 1);
 		assert.equal(spent[0].attributes["data-card"], settled.question.slotId);
-		assert.ok(!cardOf(spent[0]), "an asked card shows no face");
+		assert.ok(!readCardOf(spent[0]), "an asked card shows no face");
 		assert.ok(
 			[...listMarkupNodes(spent[0])].some(
 				(node) => node.attributes?.class === "cb",
@@ -1500,7 +1506,7 @@ describe("Forest table controls on the generated deck", () => {
 				{ tableId: "mixed", seed, now: 0 },
 			));
 			choose = engine
-				.legalActions(table)
+				.listLegalActions(table)
 				.find(
 					(action) =>
 						action.type === "play" &&
@@ -1511,7 +1517,7 @@ describe("Forest table controls on the generated deck", () => {
 		}
 		assert.ok(choose);
 		const advance = (action) => {
-			table = engine.step(table, {
+			table = engine.applyTableAction(table, {
 				...action,
 				tableId: table.tableId,
 				revision: table.revision,
@@ -1529,11 +1535,13 @@ describe("Forest table controls on the generated deck", () => {
 		for (const choice of record.right)
 			advance(
 				engine
-					.legalActions(table)
+					.listLegalActions(table)
 					.find((action) => action.type === "pick" && action.choice === choice),
 			);
 		advance(
-			engine.legalActions(table).find((action) => action.type === "confirm"),
+			engine
+				.listLegalActions(table)
+				.find((action) => action.type === "confirm"),
 		);
 		assert.equal(table.results.at(-1).outcome, "right");
 		assert.equal(table.results.at(-1).kind, selected.kind);
@@ -1572,7 +1580,7 @@ describe("Forest table controls on the generated deck", () => {
 					" through a covered question, reload and the last score",
 				async () => {
 					const store = storeFixture();
-					const history = answers({
+					const history = buildAnswerHistory({
 						areas: Object.fromEntries(
 							forest.parts.map((p) => [p.id, p.cards.map((c) => c.id)]),
 						),
@@ -1590,26 +1598,26 @@ describe("Forest table controls on the generated deck", () => {
 					for (let i = 0; !session.table.endReason && i < 1000; i++) {
 						const t = session.table;
 						if (!restored && t.question && !t.question.revealed) {
-							await session.send({ type: "hide" });
+							await session.applyPlayAction({ type: "hide" });
 							clock += 90000;
-							await session.send({ type: "visible" });
+							await session.applyPlayAction({ type: "visible" });
 							const checkpoint = storedSnapshot(store);
 							assert.equal(checkpoint.tableId, t.tableId);
 							assert.equal(checkpoint.question.id, t.question.id);
 							assert.ok(checkpoint.revision > initial.revision);
 							session = open();
-							await session.restore();
+							await session.loadPlayCheckpoint();
 							assert.deepEqual(session.table.covers, ["pause"]);
 							assert.deepEqual(session.table.question, t.question);
 							assert.deepEqual(session.table.zones, t.zones);
 							assert.equal(session.table.answerLeftMs, t.answerLeftMs);
-							await session.send({ type: "resume" });
+							await session.applyPlayAction({ type: "resume" });
 							clock += t.answerLeftMs;
-							await session.send({ type: "clock" });
+							await session.applyPlayAction({ type: "clock" });
 							assert.equal(session.table.results.at(-1).outcome, "late");
 							restored = true;
 						} else {
-							const legal = tableFor(game, cards).legalActions(t);
+							const legal = tableFor(game, cards).listLegalActions(t);
 							const gameAction =
 								game === collect && ["ready", "owing"].includes(t.phase)
 									? collectMove(legal, t)
@@ -1630,7 +1638,7 @@ describe("Forest table controls on the generated deck", () => {
 								press(controls(session.html), t);
 							if (action.type === "draw")
 								await session.clickControl({ id: "draw-card" });
-							else await session.send(action);
+							else await session.applyPlayAction(action);
 							// Reload after a selection or spoken reveal, or after Collect plays its card.
 							if (
 								!partial &&
@@ -1640,7 +1648,7 @@ describe("Forest table controls on the generated deck", () => {
 							) {
 								const before = session.table;
 								session = open();
-								await session.restore();
+								await session.loadPlayCheckpoint();
 								for (const key of [
 									"question",
 									"flash",
@@ -1649,7 +1657,7 @@ describe("Forest table controls on the generated deck", () => {
 									"turnSeat",
 								])
 									assert.deepEqual(session.table[key], before[key]);
-								await session.send({ type: "resume" });
+								await session.applyPlayAction({ type: "resume" });
 								partial = true;
 							}
 						}
@@ -1686,7 +1694,7 @@ describe("Forest table controls on the generated deck", () => {
 					} else assert.equal(t.report.reason, "list-met");
 					assert.ok(t.report.misses.length);
 					assert.equal(storedSnapshot(store), null);
-					assert.ok(areas.some((area) => history.answered(area).length));
+					assert.ok(areas.some((area) => history.readAnsweredIds(area).length));
 				},
 			);
 		}
@@ -1783,7 +1791,7 @@ describe("Forest table controls on the generated deck", () => {
 						assert.ok(t.report, row.state);
 						continue;
 					}
-					assert.ok(engine.validate(t), row.state);
+					assert.ok(engine.isCheckpointValid(t), row.state);
 					const state = q.get("state"),
 						view = draw(t, engine, deck, { state, drawing: gallery.drawing });
 					if (["paused", "away", "back", "slept"].includes(state)) {
@@ -1797,7 +1805,7 @@ describe("Forest table controls on the generated deck", () => {
 							// Ladder's seat draws one card a press, so its must-take is a legal draw; the other games owe one
 							"must-take": () =>
 								t.ladder
-									? engine.legalActions(t).some((a) => a.type === "draw")
+									? engine.listLegalActions(t).some((a) => a.type === "draw")
 									: t.phase === "owing" && t.askedThisTurn,
 							"no-deck": () =>
 								t.phase === "choose" && t.zones.deck.length === 0,
@@ -1823,7 +1831,7 @@ describe("Forest table controls on the generated deck", () => {
 					for (const move of controls(viewMarkup(view)))
 						assert.ok(
 							engine
-								.legalActions(t)
+								.listLegalActions(t)
 								.some((a) => JSON.stringify(a) === JSON.stringify(move)),
 						);
 				}
@@ -1836,7 +1844,7 @@ it("AF.08 all four rules can offer a table without an offline measurement", () =
 	for (const game of [lastCardGame, ladder, collect, flash]) {
 		const rule = ruleBook.games[game.id],
 			seats = rule.seats[0];
-		const offer = selectedOffer({
+		const offer = resolveSelectedOffer({
 			rule,
 			game,
 			cards,

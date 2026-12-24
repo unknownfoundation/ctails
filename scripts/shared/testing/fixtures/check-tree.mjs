@@ -94,6 +94,8 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 	for (const path of [
 		"src/shared/build/source-files.mjs",
 		"src/shared/build/source-record.mjs",
+		"src/shared/build/read-page-registry.mjs",
+		"src/shared/build/is-record.mjs",
 		"src/shared/build/places.mjs",
 		"src/shared/build/resolve-parts.mjs",
 		"src/shared/build/review-addresses.mjs",

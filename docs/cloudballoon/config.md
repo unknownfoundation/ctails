@@ -10,8 +10,8 @@ The [site settings](../../src/cloudballoon/config/site.mjs) choose the default e
 |---|---|
 | `namesWithFigures` | Allows digits in the listed names when the build checks locale text. |
 | `quiz` | Selects the area used for the static question examples and default review row. A specific question review can select a different area. |
-| `length` | Sets the number of questions in the static example and the default length of the ordinary review sitting. |
-| `misses` | Lists the question positions that count as misses in the example report, starting from zero. |
+| `lengthCount` | Sets the number of questions in the static example and the default length of the ordinary review sitting. |
+| `missPositionsIndex` | Lists the question positions that count as misses in the example report, starting from zero. |
 
 ## Quiz Rules
 
@@ -37,7 +37,7 @@ The [sound settings](../../src/cloudballoon/config/sounds.mjs) define cue layers
 | `bar` | Sets relative pitch, level and length of each tone in a verdict note. |
 | `horn` | Sets the time-up horn’s level, hold, reed pitches and waveform. |
 | `limiter` | Sets the threshold, knee and ratio of the output compressor. |
-| `silence` | Sets the low positive level used by exponential volume ramps. |
+| `silenceShare` | Sets the low positive level used by exponential volume ramps. |
 | `sounds` | Maps cue names to layers such as notes, noise, ticks or the horn. |
 | `tick` | Sets relative pitch, level and length of each tone in a choice tick. |
-| `volume` | Sets the overall output level. |
+| `volumeShare` | Sets the overall output level. |

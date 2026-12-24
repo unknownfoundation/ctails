@@ -51,6 +51,7 @@
 			"type": "boolean"
 		},
 		"heights": {
+			"unit": "Count",
 			"type": "array",
 			"minItems": 3,
 			"maxItems": 3,
@@ -59,24 +60,31 @@
 			}
 		},
 		"base": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"deckSize": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"deckRebuildLimit": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"numberWeight": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"courtWeight": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"aceWeight": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"deckChoices": {
+			"unit": "Count",
 			"type": "array",
 			"items": {
 				"type": "integer"

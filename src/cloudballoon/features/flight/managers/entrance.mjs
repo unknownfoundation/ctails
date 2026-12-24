@@ -1,24 +1,22 @@
 // The last visible cloud ends the entrance, including the second pair on desktop.
-import { $, world } from "../../../adapters/core.mjs";
+import { world } from "../../../adapters/core.mjs";
 import { scheduleFrame } from "../../../adapters/browser-time.mjs";
-import { animateSunVerdict } from "./score-flight.mjs";
+import { showSunVerdict } from "./score-flight.mjs";
 
-export function bindQuizEntrance({ shouldPartClouds }) {
+export function bindQuizEntrance({ shouldPartClouds, readLastCloud }) {
 	scheduleFrame(() => scheduleFrame(() => world.classList.add("settled")));
 	if (shouldPartClouds) {
 		world.classList.add("entering");
-		const partClouds = () => scheduleFrame(() => world.classList.add("parted"));
-		if (document.readyState === "complete") partClouds();
-		else window.addEventListener("load", partClouds, { once: true });
-		const lastCloud =
-			getComputedStyle($(".parting-desktop")).display === "none"
-				? $(".parting-cloud-right")
-				: $(".desktop-parting-cloud-tall");
+		const showPartingClouds = () =>
+			scheduleFrame(() => world.classList.add("parted"));
+		if (document.readyState === "complete") showPartingClouds();
+		else window.addEventListener("load", showPartingClouds, { once: true });
+		const lastCloud = readLastCloud();
 		lastCloud.addEventListener(
 			"animationend",
 			() => {
 				world.classList.remove("entering", "parted");
-				animateSunVerdict(true);
+				showSunVerdict(true);
 			},
 			{ once: true },
 		);

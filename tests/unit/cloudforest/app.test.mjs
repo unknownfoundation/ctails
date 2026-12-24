@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { startPage } from "../../../src/cloudforest/app.mjs";
 import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import {
 	parseScript,
@@ -37,7 +37,7 @@ it("checks for the table before reading or binding any game controls", () => {
 	}
 });
 
-initializePageInputs();
+startPageInputs();
 
 describe("The playing table at the page boundary", () => {
 	it("all four games install one engine session and one set of lifecycle listeners", () => {
@@ -59,7 +59,7 @@ describe("The playing table at the page boundary", () => {
 				.filter((node) => node.type === "CallExpression"),
 		);
 		assert.equal(
-			calls.filter((node) => node.callee.name === "playSession").length,
+			calls.filter((node) => node.callee.name === "buildPlaySession").length,
 			1,
 		);
 		assert.equal(

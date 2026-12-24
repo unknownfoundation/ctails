@@ -1,3 +1,4 @@
+// The deck sheet and printed cards share the same ordered suits, kinds, pictures and rank treatments.
 export default {
 	suits: ["what", "when", "which", "how"],
 	ranks: [

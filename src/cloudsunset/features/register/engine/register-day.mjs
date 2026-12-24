@@ -6,27 +6,31 @@ import {
 } from "../../../consts/register-vocabulary.mjs";
 import { compareOrdered } from "../../../engine/calendar.mjs";
 
-const compareRegisterNames = (a, b) => compareOrdered(a.name, b.name);
-const soonestRegisterEnd = (a, b) =>
-	a.end - b.end || compareRegisterNames(a, b);
-const newestRegisterDate = (a, b) => {
-	const dateOf = (record) => record.sortDay ?? record.end ?? -Infinity;
-	return dateOf(b) - dateOf(a) || compareRegisterNames(a, b);
+const compareRegisterNames = (first, second) =>
+	compareOrdered(first.name, second.name);
+const compareSoonestRegisterEnd = (first, second) =>
+	first.end - second.end || compareRegisterNames(first, second);
+const compareNewestRegisterDate = (first, second) => {
+	const readSortDay = (record) => record.sortDay ?? record.end ?? -Infinity;
+	return (
+		readSortDay(second) - readSortDay(first) ||
+		compareRegisterNames(first, second)
+	);
 };
 
-export function endedYearId(year) {
+export function buildEndedYearId(year) {
 	return `gone-${year}`;
 }
 
-export function closedYearId(year) {
+export function buildClosedYearId(year) {
 	return `since-${year ?? "unknown"}`;
 }
 
-export function versionYearId(year) {
+export function buildVersionYearId(year) {
 	return `versions-gone-${year}`;
 }
 
-function addRegisterId(groups, group, id) {
+function applyRegisterId(groups, group, id) {
 	if (!groups.has(group)) groups.set(group, []);
 	groups.get(group).push(id);
 }
@@ -35,7 +39,14 @@ function isInRegisterPeriod(end, period, index) {
 	return end <= period.last && (index === 0 || end >= period.first);
 }
 
-function groupRetirements(entries, dated, ahead, periods, checkedDay, day) {
+function buildRetirementGroups(
+	entries,
+	dated,
+	ahead,
+	periods,
+	checkedDay,
+	day,
+) {
 	const entriesByGroup = new Map(periods.map((period) => [period.id, []]));
 	entriesByGroup.set(GROUP_GONE_BY, []);
 
@@ -43,29 +54,33 @@ function groupRetirements(entries, dated, ahead, periods, checkedDay, day) {
 		const period = periods.find((period, index) =>
 			isInRegisterPeriod(record.end, period, index),
 		);
-		if (period) addRegisterId(entriesByGroup, period.id, record.id);
+		if (period) applyRegisterId(entriesByGroup, period.id, record.id);
 	}
 	// A rewind uses the first quarter. Only entries already ended on the checked day have a year in Ended.
 	for (const record of dated) {
 		if (record.end > checkedDay && record.end <= day)
-			addRegisterId(entriesByGroup, GROUP_GONE_BY, record.id);
+			applyRegisterId(entriesByGroup, GROUP_GONE_BY, record.id);
 	}
 	const historical = entries
 		.filter((record) => record.end === null || record.end <= checkedDay)
-		.sort(newestRegisterDate);
+		.sort(compareNewestRegisterDate);
 	for (const record of historical) {
 		if (record.end === null)
-			addRegisterId(entriesByGroup, closedYearId(record.closedYear), record.id);
+			applyRegisterId(
+				entriesByGroup,
+				buildClosedYearId(record.closedYear),
+				record.id,
+			);
 		else {
-			const group = endedYearId(record.endYear);
+			const group = buildEndedYearId(record.endYear);
 			if (!entriesByGroup.has(group)) entriesByGroup.set(group, []);
-			if (record.end <= day) addRegisterId(entriesByGroup, group, record.id);
+			if (record.end <= day) applyRegisterId(entriesByGroup, group, record.id);
 		}
 	}
 	return entriesByGroup;
 }
 
-function groupVersions(versions, day) {
+function buildVersionGroups(versions, day) {
 	const versionsByGroup = new Map([
 		[GROUP_VERSIONS_AHEAD, []],
 		[GROUP_VERSIONS_UNDATED, []],
@@ -73,16 +88,16 @@ function groupVersions(versions, day) {
 	const versionDates = versions.filter((record) => record.end !== null);
 	for (const record of versionDates
 		.filter((record) => record.end > day)
-		.sort(soonestRegisterEnd)) {
-		addRegisterId(versionsByGroup, GROUP_VERSIONS_AHEAD, record.id);
+		.sort(compareSoonestRegisterEnd)) {
+		applyRegisterId(versionsByGroup, GROUP_VERSIONS_AHEAD, record.id);
 	}
-	for (const record of [...versions].sort(newestRegisterDate)) {
+	for (const record of [...versions].sort(compareNewestRegisterDate)) {
 		if (record.end === null)
-			addRegisterId(versionsByGroup, GROUP_VERSIONS_UNDATED, record.id);
+			applyRegisterId(versionsByGroup, GROUP_VERSIONS_UNDATED, record.id);
 		else {
-			const group = versionYearId(record.endYear);
+			const group = buildVersionYearId(record.endYear);
 			if (!versionsByGroup.has(group)) versionsByGroup.set(group, []);
-			if (record.end <= day) addRegisterId(versionsByGroup, group, record.id);
+			if (record.end <= day) applyRegisterId(versionsByGroup, group, record.id);
 		}
 	}
 	return versionsByGroup;
@@ -112,10 +127,10 @@ export function resolveRegisterOnDay({
 }) {
 	const dated = entries
 		.filter((record) => record.end !== null)
-		.sort(soonestRegisterEnd);
+		.sort(compareSoonestRegisterEnd);
 	const ahead = dated.filter((record) => record.end > day);
 	return {
-		entriesByGroup: groupRetirements(
+		entriesByGroup: buildRetirementGroups(
 			entries,
 			dated,
 			ahead,
@@ -123,7 +138,7 @@ export function resolveRegisterOnDay({
 			checkedDay,
 			day,
 		),
-		versionsByGroup: groupVersions(versions, day),
+		versionsByGroup: buildVersionGroups(versions, day),
 		periodCounts: countPeriodRetirements(periods, dated, checkedDay, day),
 		datedIds: dated.map((record) => record.id),
 		nextIds: ahead.slice(0, nextLimit).map((record) => record.id),
@@ -131,7 +146,7 @@ export function resolveRegisterOnDay({
 }
 
 // The ordered versions determine the visible count and range; the date readers serialize the range in their own form.
-export function summarizeAheadVersions(orderedEnds) {
+export function buildAheadVersionSummary(orderedEnds) {
 	return {
 		count: orderedEnds.length,
 		firstEnd: orderedEnds[0],

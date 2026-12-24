@@ -9,7 +9,7 @@ import {
 	readSourceRecord,
 	renderSourceRecord,
 } from "../../../src/shared/build/source-record.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
 	flashGame as flash,
@@ -17,12 +17,12 @@ import {
 	lastCardGame,
 } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { readForest } from "../../../src/cloudforest/pages/content.mjs";
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
-import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { config } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
 import { card, makeSeats } from "./fixtures.mjs";
 
-initializePageInputs();
+startPageInputs();
 const exported = readForest().rules;
 const source = new URL(
 	"../../../src/cloudforest/config/rules/",
@@ -40,7 +40,7 @@ const inputs = { seed: 8, now: 0, tableId: "table" };
 let serial = 0;
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
-function ruleBook(changes = {}, sharedConfig = CONFIG) {
+function ruleBook(changes = {}, sharedConfig = config) {
 	const rulesFolder = join(scratch, String(serial++));
 	copySourceFolder(source, rulesFolder);
 	for (const [game, change] of Object.entries(changes)) {
@@ -78,14 +78,14 @@ function draft(book, id, seats, way = book.games[id].ways[0]) {
 
 function doAction(engine, table, type, fields = {}, now = 0) {
 	const action = engine
-		.legalActions(table)
+		.listLegalActions(table)
 		.find(
 			(row) =>
 				row.type === type &&
 				Object.entries(fields).every(([key, value]) => row[key] === value),
 		);
 	assert.ok(action, type);
-	const next = engine.step(table, {
+	const next = engine.applyTableAction(table, {
 		...action,
 		tableId: table.tableId,
 		revision: table.revision,

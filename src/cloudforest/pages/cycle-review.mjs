@@ -4,7 +4,7 @@ import {
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
 } from "../consts/game-vocabulary.mjs";
-import { spareCard } from "./collect-review.mjs";
+import { findSpareCard } from "./collect-review.mjs";
 import { buildReviewPosition } from "./review-position.mjs";
 
 const REVIEW_SEEDS = 64;
@@ -18,10 +18,10 @@ export const cycleReviewStates = [
 	"round-finishing",
 ];
 
-export function buildCycleReview(rule, params, cards) {
-	const state = params.get("state");
+export function buildCycleReview(rule, parameters, cards) {
+	const state = parameters.get("state");
 	for (let seed = 0; seed < REVIEW_SEEDS; seed++) {
-		const position = buildReviewPosition(rule, params, { seed, cards });
+		const position = buildReviewPosition(rule, parameters, { seed, cards });
 		let before = position.table.rebuilds;
 		for (
 			let press = 0;
@@ -30,19 +30,19 @@ export function buildCycleReview(rule, params, cards) {
 		) {
 			const table = position.table;
 			if (
-				reachedReview(table, state, position) &&
+				isReviewReached(table, state, position) &&
 				(state !== "shuffle" || table.rebuilds !== before) &&
 				position.canRestore()
 			)
 				return table;
 			before = table.rebuilds;
-			reviewPress(position, state);
+			applyReviewPress(position, state);
 		}
 	}
 	throw new Error("Could not reach " + rule.id + " " + state);
 }
 
-function reachedReview(table, state, position) {
+function isReviewReached(table, state, position) {
 	switch (state) {
 		case "must-take":
 			return table.ladder
@@ -69,19 +69,22 @@ function reachedReview(table, state, position) {
 	}
 }
 
-function reviewPress(position, state) {
-	const t = position.table;
+function applyReviewPress(position, state) {
+	const tablePosition = position.table;
 	// Collect moves its deck only on right answers, so its reviews answer right
 	const right =
-		["round-finishing", "king-take"].includes(state) || Boolean(t.collect);
-	switch (t.phase) {
+		["round-finishing", "king-take"].includes(state) ||
+		Boolean(tablePosition.collect);
+	switch (tablePosition.phase) {
 		case STATE_QUESTION:
 			return position.answer(right ? VERDICT_RIGHT : VERDICT_WRONG);
 		case "choose": {
 			const plays = position.actions("play");
 			const action =
 				plays.find(
-					({ id }) => state === "king-take" && t.cardPlaces[id].kind === "king",
+					({ id }) =>
+						state === "king-take" &&
+						tablePosition.cardPlaces[id].kind === "king",
 				) ??
 				plays[0] ??
 				position.actions("draw")[0];
@@ -90,7 +93,7 @@ function reviewPress(position, state) {
 		case "ready": {
 			// Collect plays a card it can spare
 			const plays = position.actions("play");
-			return position.move("play", spareCard(t, plays));
+			return position.move("play", findSpareCard(tablePosition, plays));
 		}
 		case "judged":
 			return position.move("next");
@@ -101,6 +104,6 @@ function reviewPress(position, state) {
 		case "owing":
 			return position.move("draw");
 		default:
-			throw new Error("Unknown review phase " + t.phase);
+			throw new Error("Unknown review phase " + tablePosition.phase);
 	}
 }

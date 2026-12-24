@@ -5,6 +5,7 @@ const SOUND_STORAGE_KEY = "sound";
 const SOUND_OFF_VALUE = "off";
 const SOUND_PARAMETER = "sound";
 export const SOUND_SWITCH = ".fam-sound";
+export const readSiteSoundSwitch = (findElement) => findElement(SOUND_SWITCH);
 
 export const startSound = (settings, apiName, soundQuery) => {
 	const player = buildSoundPlayer(settings, () => isSoundOn, {
@@ -53,7 +54,7 @@ export const startSound = (settings, apiName, soundQuery) => {
 
 	const sound = {
 		play: player.play,
-		set: applySoundPreference,
+		applySoundPreference,
 		isOn: () => isSoundOn,
 		wake: player.wake,
 		isAudioReady: player.isAudioReady,

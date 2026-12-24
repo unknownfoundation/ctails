@@ -1,31 +1,31 @@
 // Read and validate Forest's page inputs in build order.
-import { initializePageLocales, ruleSheetWords } from "./locales.mjs";
-import { initializePageSettings } from "./page-settings.mjs";
-import { initializePageContent } from "./content.mjs";
-import { initializeRuleSettings } from "./rules.mjs";
-import { initializePageData } from "./page-data.mjs";
-import { initializeTableDimensions } from "./table-dimensions.mjs";
-import { initializeRuleExamples } from "./rule-examples.mjs";
-import { initializePageDrawings } from "./pages.mjs";
-import { initializeEndReviews } from "./end-reviews.mjs";
-import { initializePageGameData } from "./game-data.mjs";
-import { initializeTableReviews } from "./table-reviews.mjs";
-import { validateRulesSheetWords } from "../features/rules/rules.mjs";
+import { startPageLocales, ruleSheetWords } from "./locales.mjs";
+import { startPageSettings } from "./page-settings.mjs";
+import { startPageContent } from "./content.mjs";
+import { startRuleSettings } from "./rules.mjs";
+import { startPageData } from "./page-data.mjs";
+import { startTableDimensions } from "./table-dimensions.mjs";
+import { startRuleExamples } from "./rule-examples.mjs";
+import { startPageDrawings } from "./compose-pages.mjs";
+import { startEndReviews } from "./end-reviews.mjs";
+import { startPageGameData } from "./game-data.mjs";
+import { startTableReviews } from "./table-reviews.mjs";
+import { requireValidRulesSheetWords } from "../features/rules/rules.mjs";
 
 let pageInputsReady;
-export function initializePageInputs() {
+export function startPageInputs() {
 	if (pageInputsReady) return;
-	initializePageLocales();
-	initializePageSettings();
-	initializePageContent();
-	initializeRuleSettings();
-	initializePageData();
-	initializeEndReviews();
-	initializeTableDimensions();
-	initializeRuleExamples();
-	validateRulesSheetWords(ruleSheetWords);
-	initializePageGameData();
-	initializePageDrawings();
-	initializeTableReviews();
+	startPageLocales();
+	startPageSettings();
+	startPageContent();
+	startRuleSettings();
+	startPageData();
+	startEndReviews();
+	startTableDimensions();
+	startRuleExamples();
+	requireValidRulesSheetWords(ruleSheetWords);
+	startPageGameData();
+	startPageDrawings();
+	startTableReviews();
 	pageInputsReady = true;
 }

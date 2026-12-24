@@ -28,9 +28,9 @@ const buildSoundLayers = (
 	return {
 		tone: (context, time, layer) => {
 			return startTone(context, time, {
-				from: layer.from,
-				to: layer.to,
-				peak: volume * layer.level,
+				from: layer.fromHz,
+				to: layer.toHz,
+				peak: volume * layer.levelRatio,
 				decay: calculateDurationSeconds(layer.length),
 				attack: calculateDurationSeconds(SOUND_STRIKE),
 			});
@@ -38,33 +38,33 @@ const buildSoundLayers = (
 		noise: (context, time, layer) => {
 			return startNoise(context, time, {
 				duration: calculateDurationSeconds(layer.length),
-				frequency: layer.band,
-				quality: layer.quality,
-				peak: volume * layer.level,
-				sweepTo: layer.sweepTo,
+				frequency: layer.bandHz,
+				quality: layer.qualityRatio,
+				peak: volume * layer.levelRatio,
+				sweepTo: layer.sweepToHz,
 			});
 		},
 		soft: (context, time, layer) => {
 			return startSoftBurst(context, time, {
 				duration: calculateDurationSeconds(layer.length),
-				frequency: layer.band,
-				quality: layer.quality,
-				peak: volume * layer.level,
+				frequency: layer.bandHz,
+				quality: layer.qualityRatio,
+				peak: volume * layer.levelRatio,
 			});
 		},
 		bar: (context, time, layer) => {
 			return startBar(context, time, {
-				frequency: layer.pitch,
-				level: layer.level,
+				frequency: layer.pitchHz,
+				level: layer.levelRatio,
 			});
 		},
 		tick: (context, time, layer) => {
-			return startTick(context, time, layer.pitch);
+			return startTick(context, time, layer.pitchHz);
 		},
 		notes: (context, time, layer) => {
 			return startNotes(context, time, {
-				frequencies: layer.pitches,
-				level: layer.level,
+				frequencies: layer.pitchesHz,
+				level: layer.levelRatio,
 				step: layer.step,
 			});
 		},
@@ -77,7 +77,7 @@ const buildSoundLayers = (
 
 export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 	const root = document.documentElement;
-	const { volume, sounds = {} } = settings;
+	const { volumeShare: volume, sounds = {} } = settings;
 	const lengths = settings.lengths || {};
 	let audioContext = null,
 		masterGain = null;
@@ -127,9 +127,9 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 		if (!audioContext) {
 			audioContext = new AudioContext();
 			const limiter = audioContext.createDynamicsCompressor();
-			limiter.threshold.value = settings.limiter.threshold;
-			limiter.knee.value = settings.limiter.knee;
-			limiter.ratio.value = settings.limiter.ratio;
+			limiter.threshold.value = settings.limiter.thresholdDb;
+			limiter.knee.value = settings.limiter.kneeDb;
+			limiter.ratio.value = settings.limiter.compressionRatio;
 			limiter.attack.value = calculateDurationSeconds(SOUND_LIMITER_ATTACK);
 			limiter.release.value = calculateDurationSeconds(SOUND_LIMITER_RELEASE);
 			masterGain = audioContext.createGain();

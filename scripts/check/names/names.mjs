@@ -24,6 +24,7 @@ import { findSourceRecordModule } from "../../shared/records/find-source-record.
 import { basename, dirname, join } from "node:path";
 import { isLocaleWord } from "../locales/is-locale-word.mjs";
 import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
+import { readCallableFindings } from "./read-callable-findings.mjs";
 
 const MARKDOWN_TABLE_DIVIDER = /^-+$/;
 const AUTHORED_FILE_SUFFIX =
@@ -454,6 +455,7 @@ export const runNames = (
 		{ forestGames, forestScreens, findings },
 		{ writeNameFinding, checkBannedName },
 	);
+	findings.push(...readCallableFindings(checkContext));
 	checkHeldSourceFindings("names", observations, {
 		findings,
 		baseline: {

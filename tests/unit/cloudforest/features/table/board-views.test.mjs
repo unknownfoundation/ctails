@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
-import { createScheduledGames } from "../../../../../src/cloudforest/deferred-table.mjs";
+import { buildScheduledGames } from "../../../../../src/cloudforest/deferred-table.mjs";
 import { game } from "../../../../support/cloudforest/sheet-table.mjs";
 import {
 	lastCardGame,
@@ -11,7 +11,7 @@ import {
 import { collectGame as collect } from "../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 
 it("supplies the scheduled game's real identities from the sole factory", () => {
-	const scheduled = createScheduledGames();
+	const scheduled = buildScheduledGames();
 	assert.deepEqual(
 		[scheduled["last-card"].id, scheduled.ladder.id, scheduled.flash.id],
 		["last-card", "ladder", "flash"],

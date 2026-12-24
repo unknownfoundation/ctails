@@ -11,7 +11,7 @@ import {
 	readSourceRecord,
 	renderSourceRecord,
 } from "../../../../../../src/shared/build/source-record.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import {
 	copySourceFolder,
 	resolveSourceUrl,
@@ -40,7 +40,7 @@ it("supplies the range of configured seats without changing the source record", 
 
 // Cloud Forest cases for the shared rule settings and their coverage check.
 
-initializePageInputs();
+startPageInputs();
 
 const app = new URL("../../../../../../src/cloudforest/", import.meta.url);
 const check = new URL(

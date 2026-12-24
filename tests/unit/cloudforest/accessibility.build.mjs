@@ -3,7 +3,7 @@ import { findScriptAddress } from "../../../scripts/shared/delivery/script-addre
 import { PAGE_ASSETS } from "../../../scripts/build/render-pages/settings.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import {
 	ROOT,
@@ -21,10 +21,10 @@ import { listBrowserModulePaths } from "../../../scripts/shared/browser-bundles/
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { pages } from "../../../src/cloudforest/pages/pages.mjs";
-import { selectTableWords as tableWords } from "../../../src/cloudforest/pages/script-words.mjs";
+import { buildPages } from "../../../src/cloudforest/pages/compose-pages.mjs";
+import { selectTableWords as tableWords } from "../../../src/cloudforest/pages/render-script-words.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const app = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) =>
@@ -42,7 +42,7 @@ const entry = readSiteBuild(
 const managers = listBrowserModulePaths(ROOT, entry).filter((path) =>
 	/^src\/cloudforest\/features\/[^/]+\/managers\//.test(path),
 );
-const index = pages({ pageAssets: PAGE_ASSETS })["index.html"];
+const index = buildPages({ pageAssets: PAGE_ASSETS })["index.html"];
 const words = {
 	...JSON.parse(index.match(/id="words">([^<]+)/)[1]),
 	...tableWords(),
@@ -109,7 +109,7 @@ describe("Forest accessibility review", () => {
 		};
 		const runtime = {
 			table,
-			word,
+			formatWord: word,
 			gameData: {
 				shared: {
 					timer: {
@@ -122,10 +122,10 @@ describe("Forest accessibility review", () => {
 			GAME: { all: "all" },
 			MILLISECONDS_PER_SECOND: MS,
 			questionWindow: scope,
-			$$: (s) => (s === ".t-word" ? [region] : []),
-			tell: (s) => heard.push(s),
+			selectElements: (s) => (s === ".t-word" ? [region] : []),
+			writeSpokenWord: (s) => heard.push(s),
 			lantern: null,
-			LANTERN_LOOKS: {},
+			lanternLooks: {},
 			resolveCountdownSignal: (seconds, signals) =>
 				signals.find((s) => seconds <= s),
 			answerSecondsOf: (ms) => ms / MS,
@@ -241,7 +241,7 @@ describe("Forest accessibility review", () => {
 					getElementById: (id) => (id === "end-h" ? heading : button),
 				},
 				window: { scrollTo: (options) => calls.push({ ...options }) },
-				playName: () => "Rowan",
+				readPlayName: () => "Rowan",
 				readEnding: () => ({ groups: [], winners: [] }),
 				END_AGAIN: "end-again",
 				END_OTHER: "end-other",
@@ -261,7 +261,7 @@ describe("Forest accessibility review", () => {
 			/aria-modal/,
 		);
 		assert.match(index, /<noscript>[\s\S]*?JavaScript[\s\S]*?<\/noscript>/);
-		for (const html of Object.values(pages({ pageAssets: PAGE_ASSETS }))) {
+		for (const html of Object.values(buildPages({ pageAssets: PAGE_ASSETS }))) {
 			const rules = [...html.matchAll(/href="([^"/]+\.css)"/g)]
 				.map((m) => built(m[1]))
 				.join("");

@@ -8,7 +8,7 @@ import {
 } from "../../../../src/shared/build/foot.mjs";
 import { parse, listMarkupNodes } from "../../../../src/shared/build/html.mjs";
 
-const ABOUT = {
+const aboutWords = {
 	foot: {
 		build: "{date} · {commit}",
 		version: "v{version}",
@@ -36,7 +36,7 @@ const renderFootWithOptions = (options = {}) =>
 	renderFoot({
 		template,
 		page: "cloudsoup/storage/service/index.html",
-		ABOUT,
+		aboutWords,
 		used: new Set(),
 		scene: renderFootScene("<svg></svg>"),
 		newTab: "(opens a new tab)",
@@ -125,7 +125,7 @@ describe("foot", () => {
 			says.children.some((child) => child.text?.includes("(opens a new tab)")),
 		);
 
-		const maker = findBrandMark(findLink(markup, ABOUT.foot.makerAddress));
+		const maker = findBrandMark(findLink(markup, aboutWords.foot.makerAddress));
 
 		assert.deepEqual(
 			svg.children.map((child) => child.attributes.d),
@@ -260,7 +260,7 @@ describe("foot", () => {
 
 	it("uses the build line from the footer locale", () => {
 		const markup = renderFootWithOptions({
-			ABOUT: { foot: { ...ABOUT.foot, build: "{commit} ({date})" } },
+			aboutWords: { foot: { ...aboutWords.foot, build: "{commit} ({date})" } },
 			buildDate: "today",
 			buildCommit: "1234567890",
 		});

@@ -1,7 +1,7 @@
 // Compose the Forest page in the order of its startup effects.
-import { initializeBoardPage, root, table } from "./board-page.mjs";
+import { startBoardPage, root, table } from "./board-page.mjs";
 import {
-	observeViewportResize,
+	bindViewportResize,
 	readReducedMotion,
 	readViewportClass,
 	readViewportHeight,
@@ -11,91 +11,91 @@ import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/windows/page-notices.mjs";
 import { bindSiteBar } from "../shared/navigation/bind-site-bar.mjs";
 import { writePartsLoader } from "../shared/parts/write-parts-loader.mjs";
-import { initializeParts } from "./adapters/parts.mjs";
+import { startParts } from "./adapters/parts.mjs";
 import {
-	connectParts,
-	connectPileMotion,
+	bindParts,
+	bindPileMotion,
 	loadTable,
 	questionWindow,
 	isTableLayerOpen,
 	playElement,
-	setQuestionWindow,
-	connectQuestionWindow,
-	initializeQuestionWindow,
+	bindQuestionWindowElements,
+	bindQuestionWindow,
+	startQuestionWindow,
 	bindHandRail,
 	measureStackedHand,
-	connectTableScenery,
-	initializeTableScenery,
+	bindTableScenery,
+	startTableScenery,
 	bindPauseCover,
-	connectPause,
-	initializePause,
-	registerPauseOwlKeyAction,
-	rememberBackCover,
-	guardPlayHistory,
-	resumeAfterRules,
-	initializeFocus,
+	bindPause,
+	startPause,
+	bindPauseOwlKeyAction,
+	applyBackCover,
+	applyPlayHistoryGuard,
+	startAfterRules,
+	startFocus,
 	focusPlay,
 	focusQuiet,
-	recordPointerPause,
-	connectSeats,
-	placeLabel,
-	wrapNames,
+	applyPointerPause,
+	bindSeats,
+	formatPlaceLabel,
+	paintWrappedNames,
 	tableScene,
-	resetPreviousView,
+	clearPreviousView,
 	paintPlaying,
-	connectTablePainting,
-	initializeTablePainting,
+	bindTablePainting,
+	startTablePainting,
 	previousView,
-	rememberTableScene,
+	applyStoredTableScene,
 	readScene,
-	receiveHandCard,
-	light,
-	orderSeatLights,
-	initializeSeatLights,
-	releaseTurnLight,
-	freezeTurnLight,
-	initializeClockDisplay,
-	connectTableLeaving,
-	replayPosition,
-	returnToGameChoice,
-	updatePlayWake,
-	soundScene,
+	paintHandArrival,
+	paintSeatLights,
+	applySeatLightOrder,
+	startSeatLights,
+	clearTurnLightHold,
+	applyTurnLightHold,
+	startClockDisplay,
+	bindTableLeaving,
+	startReplayPosition,
+	showGameChoice,
+	applyPlayWake,
+	playSceneSounds,
 	focusTableAfterPlay,
-	playTableEvent,
-	initializeCardPresses,
-	lowerLiftedCards,
-	connectCreatureMotion,
-	owlLineParts,
+	onTableEvent,
+	startCardPresses,
+	clearCardLifts,
+	bindCreatureMotion,
+	formatOwlLineParts,
 	showTableSpeech,
 	paintTableOwl,
 	paintDealOwl,
-	connectTableOpening,
-	openPlayReview,
-	playName,
+	bindTableOpening,
+	startPlayReview,
+	readPlayName,
 	playing,
 	playingCards,
-	restorePlaying,
+	loadPlayingCheckpoint,
 	startPlaying,
-	connectBoardViews,
+	bindBoardViews,
 	readScheduledGames,
-	rememberBoardDetail,
+	applyBoardDetail,
 	loadBoardViews,
 	boardDetail,
-	boardNames,
-	previewShuffle,
-	connectTableMotion,
-	initializeTableMotion,
-	trackMotion,
-	trackTableAnimation,
-	later,
-	armPlayClock,
-	connectTableSessionActions,
-	sendPlay,
-	visibilityMove,
+	buildBoardNames,
+	paintShufflePreview,
+	bindTableMotion,
+	startTableMotionState,
+	startTrackedMotion,
+	bindTableAnimation,
+	scheduleMotionTask,
+	startPlayClock,
+	bindTableSessionActions,
+	applyPlayIntent,
+	applyVisibilityMove,
 	paintActingSeat,
 	paintDecks,
-	routeTablePress,
-	lightUp,
+	onTablePress,
+	startOpeningLight,
 } from "./features/table/table.mjs";
 import {
 	areaChips,
@@ -104,165 +104,170 @@ import {
 	history,
 	populatedAreas,
 	readPackedJson,
-	replaceLostGame,
-	setupAreas,
+	startReplacementGame,
+	readSetupAreas,
 	takeLostGame,
 	reviewSetup,
-	restoreSettings,
-	areasLine,
+	applyRestoredSettings,
+	paintAreasLine,
 	loadAnswerIndex,
 	preferences,
-	connectAreas,
-	initializeAreas,
-	setupPosition,
-	validSetupPortraits,
-	connectAddressOpening,
+	bindAreas,
+	startAreas,
+	buildSetupPosition,
+	hasValidSetupPortraits,
+	bindAddressOpening,
 	showReviewNotice,
 	showTabsNotice,
-	openAddress,
-	initializeAddress,
-	connectSetup,
-	closeSet,
-	initializeSetup,
+	startAddressOpening,
+	startAddress,
+	bindSetup,
+	hideSetup,
+	startSetup,
 	paintSetupPrompt,
-	openSet,
-	registerNextFieldKeyAction,
+	showSetup,
+	bindNextFieldKeyAction,
 	isSetupOpen,
 	readSetupGame,
-	setGame,
-	connectStartTable,
+	applySelectedGame,
+	bindStartTable,
 	startGame,
-	initializeStartTable,
-	initializeEntrance,
+	startTableControls,
+	startEntrance,
 	readAreaName,
 	readAreaNames,
 	readSetupNames,
 } from "./features/setup/setup.mjs";
 import {
-	connectEnding,
+	bindEnding,
 	showPlayReport,
 	readEndingAction,
 	readReplayControl,
 } from "./features/ending/ending.mjs";
-import { initializeScriptWords } from "./adapters/script-words.mjs";
+import { startScriptWords } from "./adapters/script-words.mjs";
 import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
-import { initializeGameTables } from "./game-tables.mjs";
+import { startGameTables } from "./game-tables.mjs";
 import {
 	about,
-	connectAbout,
-	outsideSheet,
-	initializeAboutSheet,
-	openAbout,
+	bindAbout,
+	isOutsideSheet,
+	startAboutSheet,
+	showAboutSheet,
 } from "./features/about/about.mjs";
-import { initializeSoundCues } from "./adapters/sound-cues.mjs";
-import { initializeTabTitle } from "./features/tab-title/tab-title.mjs";
+import { startSoundCues } from "./adapters/sound-cues.mjs";
+import { startTabTitle } from "./features/tab-title/tab-title.mjs";
 
 export function startPage(settings) {
-	if (!initializeBoardPage(settings)) return;
+	if (!startBoardPage(settings)) return;
 	bindKeyboard(settings.familyBindings, settings.productBindings, () => {
-		registerNextFieldKeyAction();
-		registerPauseOwlKeyAction();
+		bindNextFieldKeyAction();
+		bindPauseOwlKeyAction();
 	});
-	connectOpeningFeatures();
-	connectPlayFeatures();
+	bindOpeningFeatures();
+	bindPlayFeatures();
 	bindScrollbarRoom();
 	bindPageNotices();
 	bindSiteBar();
 	writePartsLoader();
-	initializeParts();
-	initializeScriptWords();
-	initializeFocus();
+	startParts();
+	startScriptWords();
+	startFocus();
 	bindFocusRing();
-	initializeGameTables(() => readViewportClass(root));
-	initializeTableScenery();
-	initializeSeatLights();
-	initializeClockDisplay();
-	initializePause();
-	initializeCardPresses(readEndingAction);
-	initializeTablePainting();
-	initializeQuestionWindow();
-	initializeSetup();
-	initializeAreas();
-	initializeSoundCues();
-	initializeTableMotion();
-	initializeAboutSheet();
-	initializeEntrance();
-	initializeStartTable();
-	initializeAddress();
-	initializeTabTitle(readSetupGame);
+	startGameTables(() => readViewportClass(root));
+	startTableScenery();
+	startSeatLights();
+	startClockDisplay();
+	startPause();
+	startCardPresses(readEndingAction);
+	startTablePainting();
+	startQuestionWindow();
+	startSetup();
+	startAreas();
+	startSoundCues();
+	startTableMotionState();
+	startAboutSheet();
+	startEntrance();
+	startTableControls();
+	startAddress();
+	startTabTitle(readSetupGame);
 }
 
-function connectOpeningFeatures() {
-	connectParts({
+function bindOpeningFeatures() {
+	bindParts({
 		readQuestionWindow: () => questionWindow,
-		setQuestionWindow,
+		bindQuestionWindowElements,
 		bindHandRail,
 		bindPauseCover,
 	});
-	connectSeats({ readTableScene: () => tableScene, measureStackedHand });
-	connectTableScenery({
-		light,
-		orderSeatLights,
+	bindSeats({ readTableScene: () => tableScene, measureStackedHand });
+	bindTableScenery({
+		light: paintSeatLights,
+		applySeatLightOrder,
 		isSetupReview: () => reviewSetup,
 	});
-	connectEnding({
+	bindEnding({
 		playElement,
 		readTableScene: () => tableScene,
-		placeLabel,
+		formatPlaceLabel,
 		readMissedCard: (id) => playingCards.get(id),
-		playName,
-		owlLineParts,
-		replayPosition,
-		returnToGameChoice,
+		readPlayName,
+		formatOwlLineParts,
+		startReplayPosition,
+		showGameChoice,
 		focusPlay,
 	});
-	connectPause({
-		updatePlayWake,
+	bindPause({
+		applyPlayWake,
 		isSetupReview: () => reviewSetup,
 		isGameStorageUnavailable: () => gameStorageUnavailable,
 	});
-	connectCreatureMotion({ showTableSpeech });
-	connectAbout({
+	bindCreatureMotion({ showTableSpeech });
+	bindAbout({
 		isOpeningBlocked: () => isSetupOpen() || isTableLayerOpen(),
 		onVisibilityChange: () => {
-			if (playing?.table && !playing.table.endReason) visibilityMove();
+			if (playing?.table && !playing.table.endReason) applyVisibilityMove();
 		},
 	});
-	connectAddressOpening({ openAbout, later, focusQuiet, wrapNames });
-	connectStartTable({
-		restorePlaying,
-		openPlayReview,
+	bindAddressOpening({
+		showAboutSheet,
+		scheduleMotionTask,
+		focusQuiet,
+		paintWrappedNames,
+	});
+	bindStartTable({
+		loadPlayingCheckpoint,
+		startPlayReview,
 		startPlaying,
 		loadTable,
 		loadBoardViews,
 	});
-	connectTableLeaving({
+	bindTableLeaving({
 		isSetupReview: () => reviewSetup,
 		readPreferences: () => preferences,
 		loadAnswerIndex,
 		openReplaySetup: (draft) => {
-			setGame(draft.game, draft);
-			openSet(1, readReplayControl());
+			applySelectedGame(draft.game, draft);
+			showSetup(1, readReplayControl());
 		},
 	});
 }
 
-function connectPlayFeatures() {
-	connectTableOpening({
+function bindPlayFeatures() {
+	bindTableOpening({
 		readScheduledGames,
-		rememberBoardDetail,
-		rememberBackCover,
-		resetPreviousView,
-		releaseTurnLight,
+		applyBoardDetail,
+		applyBackCover,
+		clearPreviousView,
+		clearTurnLightHold,
 		paintPlaying,
 		loadBoardViews,
 		readBoardDetail: () => boardDetail,
-		previewShuffle,
-		later,
+		paintShufflePreview,
+		scheduleMotionTask,
 		showReviewNotice,
-		guardPlayHistory,
-		armPlayClock,
-		resumeAfterRules,
+		applyPlayHistoryGuard,
+		startPlayClock,
+		startAfterRules,
 		paintSetupPrompt,
 		readAreaOrder: () => populatedAreas,
 		readCheckpointStore: () => checkpoints,
@@ -270,70 +275,71 @@ function connectPlayFeatures() {
 		readAnswerHistory: () => history,
 		readPackedJson,
 		takeLostGame,
-		replaceLostGame,
+		startReplacementGame,
 		loadAnswerIndex,
 	});
-	connectTableSessionActions({
-		resumeAfterRules,
+	bindTableSessionActions({
+		startAfterRules,
 		isSetupReview: () => reviewSetup,
 	});
-	connectPileMotion({ readViewportHeight });
-	connectTablePainting({
-		observeViewportResize,
+	bindPileMotion({ readViewportHeight });
+	bindTablePainting({
+		observeViewportResize: bindViewportResize,
 		paintTableOwl,
-		updatePlayWake,
-		soundScene,
+		applyPlayWake,
+		playSceneSounds,
 		focusTableAfterPlay,
-		releaseTurnLight,
+		clearTurnLightHold,
 		showPlayReport,
-		freezeTurnLight,
+		applyTurnLightHold,
 		paintActingSeat,
 		paintDecks,
 		paintDealOwl,
-		light,
-		playTableEvent,
+		light: paintSeatLights,
+		onTableEvent,
 		isSetupReview: () => reviewSetup,
 		readCheckpointStore: () => checkpoints,
 		showTabsNotice,
-		closeSet,
+		hideSetup,
 	});
-	connectQuestionWindow({
+	bindQuestionWindow({
 		focusPlay,
 		focusQuiet,
-		recordPointerPause,
-		routeTablePress,
-		lowerLiftedCards,
-		sendPlay,
+		applyPointerPause,
+		onTablePress,
+		clearCardLifts,
+		applyPlayIntent,
 		readTableScene: () => tableScene,
-		boardNames,
+		buildBoardNames,
 		readSetupAreaName: (area) => readAreaName(areaChips, area),
 	});
-	connectBoardViews({
+	bindBoardViews({
 		readSetupNames,
 		readSetupAreaNames: () => readAreaNames(areaChips),
 	});
-	connectSetup({
+	bindSetup({
 		focusQuiet,
 		readReviewSetup: () => reviewSetup,
-		restoreSettings,
-		areasLine,
-		setupAreas,
+		applyRestoredSettings,
+		paintAreasLine,
+		readSetupAreas,
 		startGame,
 		readAbout: () => about,
-		openAddress,
+		startAddressOpening,
 		loadAnswerIndex,
 		readPreferences: () => preferences,
-		outsideSheet,
+		isOutsideSheet,
 	});
-	connectAreas({ startGame, setupPosition, validSetupPortraits });
-	connectTableMotion({
+	bindAreas({ startGame, buildSetupPosition, hasValidSetupPortraits });
+	bindTableMotion({
 		readPreviousView: () => previousView,
-		rememberTableScene,
+		applyStoredTableScene,
 		readScene,
 		paintTableOwl,
 		readTableScene: () => tableScene,
-		lightUp: () => lightUp(table, trackMotion, trackTableAnimation),
-		receiveHandCard,
+		startOpeningLight: () =>
+			startOpeningLight(table, startTrackedMotion, bindTableAnimation),
+		paintHandArrival,
 		readReducedMotion,
 	});
 }

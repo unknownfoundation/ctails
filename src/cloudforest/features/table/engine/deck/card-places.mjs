@@ -13,7 +13,7 @@ export function hasConservedPlaceCount(placed, physicalCount) {
 	);
 }
 
-export function createCardPlace(place, deck) {
+export function buildCardPlace(place, deck) {
 	const kind = Object.entries(deck.rankKinds).find(([, ranks]) =>
 		ranks.includes(place.rank),
 	)?.[0];
@@ -46,7 +46,7 @@ export function createCardPlace(place, deck) {
 	};
 }
 
-export function numberLastCardCopies(places) {
+export function buildNumberedLastCardCopies(places) {
 	// The place order survives a draw, a move and a restore, and returned places are appended.
 	const counts = new Map();
 	const copies = new Map();

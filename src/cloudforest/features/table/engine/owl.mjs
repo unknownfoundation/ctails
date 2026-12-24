@@ -25,6 +25,6 @@ export function findOwlPromptKey(table, actions) {
 	return table.game === GAME.flash ? "flashChoose" : "choose";
 }
 
-export function owlPeekDelay(random, minimum, maximum) {
+export function calculateOwlPeekDelay(random, minimum, maximum) {
 	return minimum + random() * (maximum - minimum);
 }

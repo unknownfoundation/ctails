@@ -7,8 +7,8 @@ const PART_STATE = Object.freeze({
 	failed: "failed",
 });
 const PART_LIST_SCRIPT = "parts.js";
-const HEX_RADIX = 16;
-const HEX_BYTE_WIDTH = 2;
+const HEXADECIMAL_RADIX = 16;
+const HEXADECIMAL_BYTE_WIDTH = 2;
 
 // a part's script and the list's script hand their content over by calling the global, before their tag's load fires
 const partsRegistered = new Map();
@@ -19,7 +19,7 @@ const calculatePartChecksum = async (content) => {
 	const digest = await crypto.subtle.digest("SHA-256", bytes);
 
 	return Array.from(new Uint8Array(digest), (byte) =>
-		byte.toString(HEX_RADIX).padStart(HEX_BYTE_WIDTH, "0"),
+		byte.toString(HEXADECIMAL_RADIX).padStart(HEXADECIMAL_BYTE_WIDTH, "0"),
 	).join("");
 };
 

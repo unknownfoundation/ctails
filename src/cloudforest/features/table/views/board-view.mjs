@@ -1,16 +1,16 @@
 // A view receives the engine's legal controls and the text/face of each dealt card.
-import { cardChoiceLabel } from "../../../engine/deck/deck-vocabulary.mjs";
+import { requireCardChoiceLabel } from "../../../engine/deck/deck-vocabulary.mjs";
 import { renderWebSearch } from "../../../../shared/sources/render-web-search.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import { answerSourceRow } from "../../../shared/source-topic.mjs";
-export function boardView(
+export function buildBoardView(
 	{
-		table: t,
+		table: tablePosition,
 		actions,
 		cards,
 		names,
-		word,
-		knowsWord,
+		formatWord,
+		hasWord,
 		escape: formatHtmlText,
 		render,
 		areaNames = {},
@@ -21,30 +21,36 @@ export function boardView(
 	},
 	presentation,
 ) {
-	const words = (key, slots, count) => formatHtmlText(word(key, slots, count));
-	const card = (id) => cards.get(id);
-	const name = (id) => names[id];
-	const icon = (id, cls) =>
+	const renderWords = (key, slots, count) =>
+		formatHtmlText(formatWord(key, slots, count));
+	const findCard = (id) => cards.get(id);
+	const readSeatName = (id) => names[id];
+	const renderIcon = (id, className) =>
 		'<svg class="' +
-		formatHtmlText(cls) +
+		formatHtmlText(className) +
 		'" aria-hidden="true"><use href="#' +
 		formatHtmlText(id) +
 		'"></use></svg>';
-	const portrait = (id) =>
+	const renderPortrait = (id) =>
 		'<img src="../shared/animals/' +
 		formatHtmlText(presentation.portrait(id)) +
 		'.svg" alt="">';
-	function button(action, label, cls = "action-button", attrs = "") {
+	function renderButton(
+		action,
+		label,
+		className = "action-button",
+		attributes = "",
+	) {
 		const intent =
 			typeof action === "string" ? presentation.control(action) : action;
-		const face = cls.split(" ").includes("action-button")
+		const face = className.split(" ").includes("action-button")
 			? "<span>" + label + "</span>"
 			: label;
 		return (
 			'<button type="button" class="' +
-			formatHtmlText(cls) +
+			formatHtmlText(className) +
 			'" ' +
-			attrs +
+			attributes +
 			(intent
 				? ' data-g-go="' +
 					formatHtmlText(intent.type) +
@@ -57,49 +63,53 @@ export function boardView(
 			"</button>"
 		);
 	}
-	const next = ({ action, label: key } = presentation.readQuestion().next) => {
-		return button(
+	const renderNextButton = (
+		{ action, label: key } = presentation.readQuestion().next,
+	) => {
+		return renderButton(
 			action,
-			words(key),
+			renderWords(key),
 			"action-button",
 			'data-label="' + key + '"',
 		);
 	};
-	function sources(c, webSearch) {
-		return answerSourceRow(c, {
-			word,
-			knowsWord,
+	function renderSources(cardRecord, webSearch) {
+		return answerSourceRow(cardRecord, {
+			formatWord,
+			hasWord,
 			escape: formatHtmlText,
 			render: renderSourceLinks,
 			webSearch,
 			large: true,
 		});
 	}
-	function evidence(c, webSearch) {
+	function renderEvidence(cardRecord, webSearch) {
 		return (
-			(c.page.explanation
-				? '<p class="from">' + formatHtmlText(c.page.explanation) + "</p>"
-				: "") + sources(c, webSearch)
+			(cardRecord.page.explanation
+				? '<p class="from">' +
+					formatHtmlText(cardRecord.page.explanation) +
+					"</p>"
+				: "") + renderSources(cardRecord, webSearch)
 		);
 	}
-	const choice = cardChoiceLabel;
+	const choice = requireCardChoiceLabel;
 	const { question: activeQuestion, card: current, result } = presentation;
-	function stamp(outcome, label = "verdict." + outcome) {
+	function renderVerdictStamp(outcome, label = "verdict." + outcome) {
 		return (
 			'<span class="verdict verdict-' +
 			outcome +
 			'" data-label="' +
 			formatHtmlText(label) +
 			'">' +
-			words(label) +
+			renderWords(label) +
 			"</span>"
 		);
 	}
 	// The mark of a choice has the role of the control it stands for: a radio for a question of one answer, a check box for
 	// a question of two. With every pick made the choices not picked are disabled, so a third pick never replaces one.
-	function picks({ count, longLines, rows }) {
+	function renderPicks({ count, longLines, rows }) {
 		const options = rows.map(({ role, picked, action, picksFull, text }, i) => {
-			const attrs =
+			const attributes =
 				'role="' +
 				role +
 				'" aria-checked="' +
@@ -110,14 +120,14 @@ export function boardView(
 			const state = picked ? ' data-state="picked"' : "";
 			const reason = picksFull
 				? '<span class="visually-hidden">, ' +
-					words("question.picksFull") +
+					renderWords("question.picksFull") +
 					"</span>"
 				: "";
 			return (
 				'<div class="choice-item choice"' +
 				state +
 				'><div class="choice-face">' +
-				button(action, "", "choice-mark", attrs) +
+				renderButton(action, "", "choice-mark", attributes) +
 				'<span class="choice-text" id="board-choice-' +
 				i +
 				'">' +
@@ -128,7 +138,7 @@ export function boardView(
 		});
 		const countLine = count
 			? '<p class="pick-count" data-label="question.pickCount">' +
-				words("question.pickCount", { n: count }) +
+				renderWords("question.pickCount", { n: count }) +
 				"</p>"
 			: "";
 		return (
@@ -136,7 +146,7 @@ export function boardView(
 			'<div class="choices' +
 			(longLines ? " lines" : "") +
 			'" role="group" aria-label="' +
-			words("question.choices") +
+			renderWords("question.choices") +
 			'">' +
 			options.join("") +
 			"</div>"
@@ -148,20 +158,22 @@ export function boardView(
 				(text) =>
 					'<span class="recorded-choice">' + formatHtmlText(text) + "</span>",
 			)
-			.join(words("question.mark"));
+			.join(renderWords("question.mark"));
 		const spokenAnswer =
-			word("verdict.said") + " " + recorded.join(word("question.mark"));
+			formatWord("verdict.said") +
+			" " +
+			recorded.join(formatWord("question.mark"));
 		return (
 			'<p class="said" title="' +
 			formatHtmlText(spokenAnswer) +
 			'"><span data-label="verdict.said">' +
-			words("verdict.said") +
+			renderWords("verdict.said") +
 			"</span> <b>" +
 			said +
 			"</b></p>"
 		);
 	}
-	function question({
+	function renderQuestion({
 		effect = "",
 		beforeAnswer = "",
 		afterPrompt = "",
@@ -173,15 +185,17 @@ export function boardView(
 		hiddenFace,
 	} = {}) {
 		const model = presentation.readQuestion();
-		const c = current;
+		const currentCard = current;
 		const ask =
 			'<h2 class="ask' +
-			(c.page.prompt.clue ? "" : " is-stem") +
+			(currentCard.page.prompt.clue ? "" : " is-stem") +
 			'" id="question-heading" tabindex="-1">' +
-			formatHtmlText(c.page.prompt.ask) +
+			formatHtmlText(currentCard.page.prompt.ask) +
 			"</h2>";
-		const clue = c.page.prompt.clue
-			? '<p class="clue">' + formatHtmlText(c.page.prompt.clue) + "</p>"
+		const clue = currentCard.page.prompt.clue
+			? '<p class="clue">' +
+				formatHtmlText(currentCard.page.prompt.clue) +
+				"</p>"
 			: "";
 		const service =
 			model.service !== null
@@ -199,39 +213,42 @@ export function boardView(
 				body += renderRecordedChoices(model.recordedPicks());
 			const webSearch = renderWebSearch({
 				subject: model.searchSubject(),
-				word,
+				word: formatWord,
 				escape: formatHtmlText,
 			});
 			body +=
 				beforeAnswer +
 				'<p class="ans answer-line"><span data-label="verdict.answer">' +
-				words("verdict.answer") +
+				renderWords("verdict.answer") +
 				"</span> <b>" +
 				(answer ??
-					model.right().map(formatHtmlText).join(words("question.mark"))) +
+					model
+						.right()
+						.map(formatHtmlText)
+						.join(renderWords("question.mark"))) +
 				"</b></p>" +
 				(result
 					? '<p class="question-verdict">' +
-						stamp(result.outcome, model.verdictLabel) +
+						renderVerdictStamp(result.outcome, model.verdictLabel) +
 						"</p>"
 					: "") +
 				effect +
 				'<div class="why">' +
-				evidence(c, webSearch) +
+				renderEvidence(currentCard, webSearch) +
 				"</div>";
 		} else {
 			body +=
 				options ??
 				(model.opening.spoken
 					? '<p class="hint" data-label="hint.aloud">' +
-						words("hint.aloud") +
+						renderWords("hint.aloud") +
 						"</p>"
-					: picks(model.choiceList()));
+					: renderPicks(model.choiceList()));
 		}
 		const marks = model.marks.map(({ action, label, missed }) =>
-			button(
+			renderButton(
 				action,
-				words(label),
+				renderWords(label),
 				missed ? "action-button quiet-button" : "action-button",
 				'data-verdict-pick="' + formatHtmlText(action.outcome) + '"',
 			),
@@ -239,14 +256,14 @@ export function boardView(
 		const verdictPrompt =
 			marks.length && controls === undefined
 				? '<p class="hint" data-label="verdict.ask">' +
-					words("verdict.ask") +
+					renderWords("verdict.ask") +
 					"</p>"
 				: "";
 		return {
-			card: c.id,
+			card: currentCard.id,
 			hiddenFace,
 			suit: hiddenFace ? null : model.shownSuit(),
-			band: c.print,
+			band: currentCard.print,
 			phase: model.phase,
 			timed: model.timed,
 			revealed: activeQuestion.revealed,
@@ -255,12 +272,12 @@ export function boardView(
 			actions:
 				controls ??
 				(activeQuestion.judged
-					? next(model.next)
+					? renderNextButton(model.next)
 					: activeQuestion.revealed
 						? marks.join("")
-						: button(
+						: renderButton(
 								model.opening.action,
-								words(model.opening.label),
+								renderWords(model.opening.label),
 								model.opening.spoken
 									? "action-button show-ans"
 									: "action-button confirm",
@@ -269,7 +286,7 @@ export function boardView(
 		};
 	}
 	return render({
-		t,
+		t: tablePosition,
 		detail,
 		areaNames,
 		flashWorth,
@@ -279,16 +296,16 @@ export function boardView(
 		result,
 		actions,
 		escape: formatHtmlText,
-		words,
-		word,
-		card,
-		name,
-		icon,
-		portrait,
-		button,
-		next,
-		stamp,
-		question,
+		words: renderWords,
+		formatWord,
+		card: findCard,
+		name: readSeatName,
+		icon: renderIcon,
+		portrait: renderPortrait,
+		button: renderButton,
+		next: renderNextButton,
+		stamp: renderVerdictStamp,
+		question: renderQuestion,
 		choice,
 		serviceName,
 	});

@@ -1,3 +1,4 @@
+// The table names the browser's stored records, their published formats and the managers that own them.
 export default {
 	keys: [
 		{

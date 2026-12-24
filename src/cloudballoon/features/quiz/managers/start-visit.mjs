@@ -1,7 +1,7 @@
 // Retry re-enters startup with a freshly checked catalogue.
 import {
-	openSet,
-	poolSizeFor,
+	loadQuizSet,
+	countQuestionsForRow,
 	selectSetRow,
 	set,
 	showLoadState,
@@ -12,23 +12,23 @@ import {
 	visitSelection,
 	catalogue,
 	findQuizRow,
-	initializeQuizVisit,
-	chooseQuizTime,
+	startQuizVisit,
+	applyQuizTime,
 	rows,
 } from "./quiz-visit.mjs";
 import { dialogState } from "./dialog-state.mjs";
-import { closeDialog, openDialog } from "./dialogs.mjs";
+import { hideOpenDialog, showDialog } from "./dialogs.mjs";
 import {
-	PARAM,
-	RULES,
+	reviewParameters,
+	rules,
 	frozen,
-	params,
+	parameters,
 	world,
 } from "../../../adapters/core.mjs";
 import {
-	REVIEW_STATES,
+	reviewStates,
 	dialogAt,
-	openReview,
+	showReviewSitting,
 	requestedSeconds,
 } from "./review-address.mjs";
 import { openAbout } from "./about.mjs";
@@ -46,50 +46,54 @@ export async function startVisit({ retry = false } = {}) {
 		}
 		console.error(error);
 		selectSetRow(visitSelection.row);
-		if (dialogState.dialog !== set) openDialog("d-set", visitSelection.row);
+		if (dialogState.dialog !== set) showDialog("d-set", visitSelection.row);
 		showLoadState("failed");
 		showQuestionLoadFailure(startVisit, () => startVisit({ retry: true }));
 		paintQuizButtonsEnabled(rows);
 		return;
 	}
-	if (dialogState.dialog === set) closeDialog(false);
-	initializeQuizVisit(
+	if (dialogState.dialog === set) hideOpenDialog(false);
+	startQuizVisit(
 		loaded,
-		frozen === "setup" ? Number(params.get(PARAM.length)) : undefined,
+		frozen === "setup"
+			? Number(parameters.get(reviewParameters.length))
+			: undefined,
 	);
-	if (RULES.time.choices.includes(requestedSeconds))
-		chooseQuizTime(requestedSeconds);
+	if (rules.time.choices.includes(requestedSeconds))
+		applyQuizTime(requestedSeconds);
 	if (
-		REVIEW_STATES.includes(frozen) ||
+		reviewStates.includes(frozen) ||
 		Object.hasOwn(catalogue.reviewCases, frozen)
 	) {
 		const example = catalogue.reviewCases[frozen];
-		return openSet(
+		return loadQuizSet(
 			example &&
-				(!params.has(PARAM.area) ||
+				(!parameters.has(reviewParameters.area) ||
 					!catalogue.areas[visitSelection.row.dataset.area]?.includes(
 						example.id,
 					))
 				? findQuizRow(example.area)
 				: visitSelection.row,
-			{ onReady: openReview },
+			{ onReady: showReviewSitting },
 		);
 	}
 	paintScreen(world, "home");
 	if (dialogAt === "about") return openAbout();
 	if (frozen === "setup") {
-		const sizeAt = Number(params.get(PARAM.steps));
+		const sizeAt = Number(parameters.get(reviewParameters.steps));
 		const poolSize =
 			Number.isInteger(sizeAt) &&
-			sizeAt >= REVIEW_ADDRESS.minimumSteps &&
-			sizeAt < RULES.length[0] &&
+			sizeAt >= REVIEW_ADDRESS.minimumStepsCount &&
+			sizeAt < rules.length[0] &&
 			visitSelection.row.dataset.area !== "all"
-				? Math.min(sizeAt, poolSizeFor(visitSelection.row))
+				? Math.min(sizeAt, countQuestionsForRow(visitSelection.row))
 				: null;
-		return openSet(visitSelection.row, {
+		return loadQuizSet(visitSelection.row, {
 			poolSize,
-			preview: ["loading", "failed"].includes(params.get(PARAM.load))
-				? params.get(PARAM.load)
+			preview: ["loading", "failed"].includes(
+				parameters.get(reviewParameters.load),
+			)
+				? parameters.get(reviewParameters.load)
 				: null,
 		});
 	}

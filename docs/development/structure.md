@@ -28,11 +28,11 @@ src/                          # site and family source
     build/                      # shared page-rendering inputs and parts
     <domain>/                   # reusable concern; private settings; consts, managers and views as applicable
 scripts/                      # command-line development tools
-  build/, changes/, check/     # build the sites, record changes and check the repository
-  generate/, inventory/       # generate files and measure the repository
+  build/, check/               # build the sites and check the repository
+  report/                      # measure the repository and prepare review evidence
   shared/                     # shared tool code grouped by subject
-  look/, release/             # review tools and release preparation
-  runners/                    # tooling orchestration
+  release/                    # release preparation
+  run/                        # tooling orchestration
   tests/<subject-path>/       # tooling tests mirror their subject
 tests/                        # site proof
   unit/<subject-path>/        # isolated site proof, mirroring src/ by site and shared
@@ -59,9 +59,7 @@ These rules assign ownership.
   - Build: render, bundle and assemble.
   - Checks: records, source and build.
   - Gate runner: gate orchestration.
-  - Generate: docs, schemas and artwork.
-  - Inventory: unused CSS and first-load bytes.
-  - Look: captures and live markup.
+  - Report: source inventories, first-load bytes, captures and live markup.
   - Release: version.
   - Repository: inventory and path contracts.
   - Server: local serving.
@@ -71,7 +69,7 @@ These rules assign ownership.
   - Cross-tool code belongs in `scripts/shared/`, grouped by subject. Record references and catalogue checks share the records folder. Markup readers and delivered resource checks share the delivery folder. Git output and fixture file writing share the repository folder.
 - `place-tests` — Site unit tests mirror their subject under `src/`. Test tool tests mirror their subject’s folder under `tests/`. Place test helpers under `tests/support/`. Script tests mirror their subject under `scripts/` within their level. Integration tests follow the exercised boundary. The test-place settings record any exceptions with their reasons. See [Tests](tests.md#browser-and-file-runners) for runner types. (test-place)
 - `place-entries` — Use the entry registry and file paths in the [Source and proof tree](#source-and-proof-tree); the Node registry import must not start browser work. (review)
-- `place-layout` — Give behavior specific to small screens to the site's `layout` feature and name other features for what the reader does. One layout owner keeps the response to a viewport change consistent across features. (review)
+- `place-layout` — One manager in the site's `layout` feature decides when phone and desktop behavior applies. Name other features for what the reader does. One layout owner keeps the response to a viewport change consistent across features. (review)
 
 ## Imports
 
@@ -88,9 +86,9 @@ These rules govern dependencies and responsibility.
 - `import-deferred-table` — Forest's deferred Table loads on demand. The site wrapper is the only module that imports its factory, so the opening bundle leaves the board views and scheduled rules for the load. [import check; browser build]
 - `import-flow` — Data flows one way: a view reports an intent, a manager asks the engine for the next state and gives the view a view model, and the view draws it; a view never decides or changes state. Effects (storage, sound, time, loading) live in adapters that managers call. No event bus or class hierarchy is added for a pattern's sake. (review)
 - `import-adapter` — Adapters import their own files, engine, constants, shared code, config and family. [import check blocks site-level adapters from importing that site’s managers or views. Review checks other imports.]
-- `import-screen` — One family screen adapter reads the viewport and screen preferences and supplies values to the site's layout feature. Other features receive the layout value through site composition. Keep element measurements with the component that owns the element. This keeps the browser dependency in one place and lets layout decisions be tested with supplied values. [layers for enrolled sites; review]
+- `import-screen` — The family screen adapter alone reads the viewport and screen preferences. It supplies values to the site's layout manager. Features take the manager's layout decision as an input through site composition. Keep element measurements with the component that owns the element. This keeps the browser dependency in one place and lets layout decisions be tested with supplied values. [layers; review]
 - `import-shared` — Site shared code imports itself or family. (review)
-- `import-tool` — Tool imports may stay within a domain or reach a lower layer. From the foundation up, the layers are shared, build, generate, check, runners, and the standalone changes, inventory, look and release tools. Peers on the same layer use a common lower layer. [import check]
+- `import-tool` — Tool imports may stay within a domain or reach a lower layer. From the foundation up, the layers are shared, build, check, run, and the standalone report, release and serve tools. Peers on the same layer use a common lower layer. [import check]
 - `import-view` — No view imports its manager. [import check covers site-level views and managers. Review checks feature-local paths.]
 - `import-site` — No cross-site or family-to-site imports. [tool]
 - `import-source-boundary` — Source file imports resolve inside `src/`. Commands in `scripts/` compile the resources requested by page renderers. [import check]

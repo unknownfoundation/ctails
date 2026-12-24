@@ -3,13 +3,13 @@ import {
 	onEntryBack,
 	readEntryContext,
 	readEntrySection,
-	returnToRegisterGroup,
+	showRegisterGroup,
 } from "../adapters/addressed-entry.mjs";
 import {
-	closeEntryContext,
-	openEntryParents,
+	paintEntryContextHidden,
+	paintEntryParentsOpen,
 	paintEntryContext,
-	placeEntryContext,
+	paintEntryContextPlacement,
 	readContextGroup,
 	readSectionContext,
 	readSectionId,
@@ -24,23 +24,23 @@ export function writeEntryContext(section) {
 		paintEntryContext(entryContext, readSectionContext(section, group));
 }
 
-export function revealEntryParents(row) {
-	openEntryParents(row);
+export function showEntryParents(row) {
+	paintEntryParentsOpen(row);
 }
 
 export function showEntryContext(row) {
 	writeEntryContext(readEntrySection(row));
-	placeEntryContext(entryContext, row);
+	paintEntryContextPlacement(entryContext, row);
 }
 
 export function hideEntryContext() {
-	closeEntryContext(entryContext);
+	paintEntryContextHidden(entryContext);
 }
 
 export function bindEntryContext() {
 	entryContext = readEntryContext();
 	onEntryBack(entryContext, () => {
 		hideEntryContext();
-		returnToRegisterGroup(readContextGroup(entryContext));
+		showRegisterGroup(readContextGroup(entryContext));
 	});
 }

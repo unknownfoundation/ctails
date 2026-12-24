@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/seat-lights.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { calculateTableLayout } from "../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { TABLE_LAYOUT as layout } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout as layout } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { resolveLayoutSettings } from "../../../../../../src/cloudforest/engine/layout-settings.mjs";
 
 it("keeps the previous hand light through a flight while refreshing the lantern", () => {
@@ -14,10 +14,10 @@ it("keeps the previous hand light through a flight while refreshing the lantern"
 	const deck = { key: "deck", x: 40, y: 15, width: 10, height: 8 };
 	const state = runForestModules(
 		["features/table/managers/seat-lights.mjs"],
-		"orderSeatLights(['3']); ({ light, freezeTurnLight, releaseTurnLight })",
+		"applySeatLightOrder(['3']); ({ paintSeatLights, applyTurnLightHold, clearTurnLightHold })",
 		{
 			table: {},
-			mover: () => ({ id: "3" }),
+			readMovingSeat: () => ({ id: "3" }),
 			readSeatId: (seat) => seat.id,
 			readTableBox: () => ({ left: 10, top: 3, width: 100 }),
 			isHandTable: () => true,
@@ -42,20 +42,20 @@ it("keeps the previous hand light through a flight while refreshing the lantern"
 			}),
 		},
 	);
-	state.freezeTurnLight();
-	state.light();
+	state.applyTurnLightHold();
+	state.paintSeatLights();
 	assert.deepEqual(JSON.parse(JSON.stringify(notices)), [
 		["lantern", { x: 25, y: 21, width: 10, height: 8 }],
 	]);
-	state.releaseTurnLight();
-	state.light();
+	state.clearTurnLightHold();
+	state.paintSeatLights();
 	assert.equal(notices[2][1], false);
 	assert.deepEqual(Array.from(notices[3][1]), [deck]);
 	assert.equal(notices[4][1], turn);
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const gamesWithHands = ["last-card", "ladder", "collect"];
 

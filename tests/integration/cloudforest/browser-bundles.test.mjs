@@ -1,4 +1,3 @@
-// RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
 // The Forest page builder follows the engine and family imports into the existing classic script.
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { buildTestScratch } from "../../../scripts/shared/testing/test-scratch.mjs";
@@ -65,6 +64,7 @@ function bundleFixture(t) {
 		"scripts/shared/browser-bundles/build-product-page-bundle.mjs",
 		app + "pages/config.mjs",
 		app + "pages.mjs",
+		app + "parameters.mjs",
 		app + "config/keyboard.mjs",
 		"src/shared/config/keyboard.mjs",
 		...parts,
@@ -141,7 +141,7 @@ it("RR.01 the Forest page entry routes a typed state only in a review build", (t
 	const { root, manifest, build } = bundleFixture(t);
 	writeFileSync(
 		join(root, manifest.scripts.entry),
-		'import { initializeBoardPage,address,PARAM } from "./board-page.mjs"; export function startPage(settings) { if (!initializeBoardPage(settings)) return; out.state=address.get(PARAM.state); }',
+		'import { startBoardPage,address,parameterNames } from "./board-page.mjs"; export function startPage(settings) { if (!startBoardPage(settings)) return; out.state=address.get(parameterNames.state); }',
 	);
 	for (const [review, state] of [
 		[false, null],
@@ -195,7 +195,7 @@ it("the board core keeps both single and multiple DOM queries after initializati
 	const { root, manifest, build } = bundleFixture(t);
 	writeFileSync(
 		join(root, manifest.scripts.entry),
-		'import { initializeBoardPage,$,$$ } from "./board-page.mjs"; export function startPage(settings) { if (initializeBoardPage(settings)) { out.single=$("a"); out.multiple=$$("b"); } }',
+		'import { startBoardPage,findElement,selectElements } from "./board-page.mjs"; export function startPage(settings) { if (startBoardPage(settings)) { out.single=findElement("a"); out.multiple=selectElements("b"); } }',
 	);
 	assert.equal(build().status, 0);
 	const out = {};

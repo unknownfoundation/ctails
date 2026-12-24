@@ -10,13 +10,13 @@ const isLayoutRecord = (value) =>
 	value !== null && typeof value === "object" && !Array.isArray(value);
 
 /** @param {SettingsLayer} base @param {SettingsLayer} layer @returns {SettingsLayer} */
-function mergeLayoutLayers(base, layer) {
+function buildMergedLayoutLayers(base, layer) {
 	const entries = Object.entries(layer).map(([key, value]) => {
 		const before = base[key];
 		return [
 			key,
 			isLayoutRecord(before) && isLayoutRecord(value)
-				? mergeLayoutLayers(before, value)
+				? buildMergedLayoutLayers(before, value)
 				: value,
 		];
 	});
@@ -45,12 +45,12 @@ export function resolveLayoutSettings(settings, screenClass, game) {
 	} = settings;
 	const { screenClasses: gameClasses, ...gameLayer } =
 		(game && games?.[game]) || {};
-	const classTable = mergeLayoutLayers(
+	const classTable = buildMergedLayoutLayers(
 		table,
 		(screenClass && screenClasses?.[screenClass]) || {},
 	);
-	const gameTable = mergeLayoutLayers(classTable, gameLayer);
-	const resolved = mergeLayoutLayers(
+	const gameTable = buildMergedLayoutLayers(classTable, gameLayer);
+	const resolved = buildMergedLayoutLayers(
 		gameTable,
 		(screenClass && gameClasses?.[screenClass]) || {},
 	);

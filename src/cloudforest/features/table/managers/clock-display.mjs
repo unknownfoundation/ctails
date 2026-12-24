@@ -1,7 +1,12 @@
 // The engine supplies the remaining time and the warning thresholds.
-import { gameData, LANTERN_LOOKS } from "../../../game-tables.mjs";
+import { gameData, lanternLooks } from "../../../game-tables.mjs";
 import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
-import { table, lantern, $, $$ } from "../../../board-page.mjs";
+import {
+	table,
+	lantern,
+	findElement,
+	selectElements,
+} from "../../../board-page.mjs";
 import { questionWindow } from "./question-window.mjs";
 import {
 	buildElapsedClock,
@@ -10,7 +15,10 @@ import {
 } from "../../../../shared/controls/clock-figure.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import { answerSecondsOf } from "../engine/table.mjs";
-import { word, tell } from "../../../adapters/script-words.mjs";
+import {
+	formatWord,
+	writeSpokenWord,
+} from "../../../adapters/script-words.mjs";
 import {
 	paintElapsedClocks,
 	paintQuestionClockWords,
@@ -18,32 +26,34 @@ import {
 	paintTableSignal,
 } from "../views/clock-display.mjs";
 
-let SIGNALS;
-let FINAL_TICKS;
+let signals;
+let finalTicks;
 let clock;
 // the signal a reading is at, as the page names it: a signal's seconds, or '0' above them all. A signal at or above
 // the whole time would stand at the start of the answer, so only the signals under it count.
 const NO_SIGNAL = "0";
-export function paintTableClock(t) {
-	const { reading, duration } = buildElapsedClock(t.activeMs, {
+export function paintTableClock(tablePosition) {
+	const { reading, duration } = buildElapsedClock(tablePosition.activeMs, {
 		showsHours: true,
 	});
 
-	paintElapsedClocks(table, $, reading, duration);
+	paintElapsedClocks(table, findElement, reading, duration);
 }
 
-export function paintQuestionClock(t, events) {
-	if (t.answerLeftMs > 0 && !t.question?.revealed) {
-		clock.total = answerSecondsOf(t.answerMs);
-		clock.left = Math.ceil(t.answerLeftMs / MILLISECONDS_PER_SECOND);
-		const inFinalCount = FINAL_TICKS.includes(clock.left);
-		const warning = signalOf(clock.left);
-		const shown = inFinalCount ? String(FINAL_TICKS[0]) : warning;
+export function paintQuestionClock(tablePosition, events) {
+	if (tablePosition.answerLeftMs > 0 && !tablePosition.question?.revealed) {
+		clock.total = answerSecondsOf(tablePosition.answerMs);
+		clock.left = Math.ceil(
+			tablePosition.answerLeftMs / MILLISECONDS_PER_SECOND,
+		);
+		const inFinalCount = finalTicks.includes(clock.left);
+		const warning = resolveClockSignal(clock.left);
+		const shown = inFinalCount ? String(finalTicks[0]) : warning;
 		paintQuestionSignal(
-			{ table, questionWindow, lantern, $$ },
+			{ table, questionWindow, lantern, selectElements },
 			{
 				signal: shown,
-				look: LANTERN_LOOKS[shown] || "0",
+				look: lanternLooks[shown] || "0",
 				reading: formatClockFigure(clock.left),
 			},
 		);
@@ -51,12 +61,13 @@ export function paintQuestionClock(t, events) {
 		const text = readSignalWords(signal);
 		paintQuestionClockWords(
 			questionWindow,
-			$$,
-			text || word("timer.toAnswer"),
+			selectElements,
+			text || formatWord("timer.toAnswer"),
 			!!text && !inFinalCount,
 		);
-		if (text && events.some((e) => e.type === "signal")) tell(text);
-	} else if (!t.question) {
+		if (text && events.some((event) => event.type === "signal"))
+			writeSpokenWord(text);
+	} else if (!tablePosition.question) {
 		paintTableSignal(table, NO_SIGNAL);
 	}
 }
@@ -64,20 +75,22 @@ export function paintQuestionClock(t, events) {
 function readSignalWords(signal) {
 	if (!signal) return "";
 	return signal === SECONDS_PER_MINUTE
-		? word("timer.minutesLeft", { count: signal / SECONDS_PER_MINUTE })
-		: word("timer.secondsLeft", { count: signal });
+		? formatWord("timer.minutesLeft", { count: signal / SECONDS_PER_MINUTE })
+		: formatWord("timer.secondsLeft", { count: signal });
 }
 
-export function initializeClockDisplay() {
-	SIGNALS = gameData.shared.timer.signals.slice().sort((a, b) => a - b);
-	FINAL_TICKS = gameData.shared.timer.lastTicks;
+export function startClockDisplay() {
+	signals = gameData.shared.timer.signals
+		.slice()
+		.sort((first, second) => first - second);
+	finalTicks = gameData.shared.timer.lastTicks;
 	clock = { left: 0, total: 0 };
 }
 
-function signalOf(s) {
+function resolveClockSignal(seconds) {
 	const at = resolveCountdownSignal(
-		s,
-		SIGNALS.filter((signal) => signal < clock.total),
+		seconds,
+		signals.filter((signal) => signal < clock.total),
 	);
 	return at === undefined ? NO_SIGNAL : String(at);
 }

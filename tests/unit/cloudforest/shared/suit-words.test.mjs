@@ -1,8 +1,8 @@
 // shares the translated suit key between printed and live cards.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { suitWord } from "../../../../src/cloudforest/shared/suit-words.mjs";
+import { formatSuitWord } from "../../../../src/cloudforest/shared/suit-words.mjs";
 
 it("shares the translated suit key between printed and live cards", () => {
-	assert.equal(suitWord("cone"), "suit.cone");
+	assert.equal(formatSuitWord("cone"), "suit.cone");
 });

@@ -17,7 +17,7 @@ export function bindAboutControls(root, trigger) {
 	};
 }
 
-function createCreditMarkup({
+function buildCreditRenderer({
 	renderField,
 	renderFieldDay,
 	renderLabelledWord,
@@ -161,12 +161,12 @@ function createCreditMarkup({
 	return { renderCredits, renderProductDescription, renderDocumentationCredit };
 }
 
-export function createAboutView({
+export function buildAboutView({
 	renderField,
 	renderFieldDay,
 	renderLabelledWord,
 	formatWordPair,
-	ABOUT_WORDS,
+	aboutWords,
 	bundledAssets,
 	awsAddresses,
 	siteIdentity,
@@ -175,7 +175,7 @@ export function createAboutView({
 	renderNamedSource,
 }) {
 	const { renderCredits, renderProductDescription, renderDocumentationCredit } =
-		createCreditMarkup({
+		buildCreditRenderer({
 			renderField,
 			renderFieldDay,
 			renderLabelledWord,
@@ -200,14 +200,14 @@ export function createAboutView({
 
 	function renderAboutSheet() {
 		const body = renderAboutBody({
-			about: ABOUT_WORDS,
+			about: aboutWords,
 			product: PRODUCT,
 			label: renderAboutLabel,
 			description: renderProductDescription(),
 			facts: renderDocumentationCredit(),
 			credits: renderCredits(),
 			maker: maker(
-				ABOUT_WORDS.foot.makerAddress,
+				aboutWords.foot.makerAddress,
 				renderLabelledWord,
 				renderOutwardLink,
 			),

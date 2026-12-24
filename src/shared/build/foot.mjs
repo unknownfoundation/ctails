@@ -4,34 +4,34 @@ import { buildSourceFileReader } from "./source-files.mjs";
 import { formatHtmlText } from "../markup/escape.mjs";
 import { writeBuildProblem } from "./problems.mjs";
 
-const EMPTY_LIST_ENTRY = /<li>\s*<\/li>/;
+const emptyListEntry = /<li>\s*<\/li>/;
 const SHORT_COMMIT_LENGTH = 7;
 // A specimen without a version leaves the version item out.
-const VERSION_ITEM =
+const versionItem =
 	/\s*<li class="ft-version" data-label="about\.foot\.version"><\/li>/;
-const BUILD_SLOT = /\s*<ul class="ft-in ft-build">\s*<li>\s*<\/li>\s*<\/ul>/;
-const COMMENT = /<!--[\s\S]*?-->\s*/g;
-const FOOTER = /<footer class="ft">[\s\S]*?<\/footer>/;
+const buildSlot = /\s*<ul class="ft-in ft-build">\s*<li>\s*<\/li>\s*<\/ul>/;
+const comment = /<!--[\s\S]*?-->\s*/g;
+const footer = /<footer class="ft">[\s\S]*?<\/footer>/;
 const OPENING = '<footer class="ft">';
-const SCENE = /<div class="ft-scene" aria-hidden="true">\s*<\/div>/;
-const LINE = /(<(?:li|span) data-label="about\.foot\.lines\.(\d)">)[^<]*/g;
-const MAKER = /(<a class="ft-maker" href=")[^"]*/;
-const MARK =
+const scenePattern = /<div class="ft-scene" aria-hidden="true">\s*<\/div>/;
+const line = /(<(?:li|span) data-label="about\.foot\.lines\.(\d)">)[^<]*/g;
+const maker = /(<a class="ft-maker" href=")[^"]*/;
+const leavingMarkPattern =
 	/&#8288;<svg class="ft-out"[\s\S]*?<\/svg><span class="ft-says" data-label="common\.newTab">[^<]*<\/span>/;
-const SAYS = /(<span class="ft-says" data-label="common\.newTab">)[^<]*/;
+const says = /(<span class="ft-says" data-label="common\.newTab">)[^<]*/;
 // Remove the surrounding template whitespace with an absent link so the optional link leaves no gap.
-const LINK_ITEM =
+const linkItem =
 	/\s*<li class="ft-link-li"><a class="ft-link" href=""><\/a><\/li>/;
 const LINK_ADDRESS = 'href=""';
 const DOCUMENT_ORIGIN = "https://family.invalid";
 
 const LINK_END = "></a>";
-const BUTTON =
+const aboutButtonPattern =
 	/<button class="press-control ft-about" type="button"><span class="press-face" data-label="about\.foot\.button">[^<]*<\/span><\/button>/;
 
-const isExternalToProduct = (href, page) => {
+const isExternalToProduct = (linkAddress, page) => {
 	const document = new URL(page, DOCUMENT_ORIGIN);
-	const destination = new URL(href, document);
+	const destination = new URL(linkAddress, document);
 
 	return (
 		destination.origin !== document.origin ||
@@ -45,7 +45,7 @@ const renderFootScene = (svg) =>
 // Sites supply raw locale text. The family escapes it when writing footer text.
 const renderFoot = ({
 	page,
-	ABOUT,
+	aboutWords,
 	used,
 	scene,
 	newTab,
@@ -74,15 +74,15 @@ const renderFoot = ({
 	if (links.length && !page)
 		throw new Error("renderFoot: links need the page they stand on");
 
-	const found = FOOTER.exec(template.replace(COMMENT, ""));
+	const found = footer.exec(template.replace(comment, ""));
 
 	if (
 		!(
 			found &&
-			SCENE.test(found[0]) &&
-			MARK.test(found[0]) &&
-			BUTTON.test(found[0]) &&
-			LINK_ITEM.test(found[0])
+			scenePattern.test(found[0]) &&
+			leavingMarkPattern.test(found[0]) &&
+			aboutButtonPattern.test(found[0]) &&
+			linkItem.test(found[0])
 		)
 	) {
 		writeBuildProblem(
@@ -91,33 +91,32 @@ const renderFoot = ({
 
 		return "";
 	}
-	if (!BUILD_SLOT.test(found[0]))
+	if (!buildSlot.test(found[0]))
 		throw new Error("the shared foot.html has no build slot");
 
 	const commit = buildCommit?.slice(0, SHORT_COMMIT_LENGTH);
 	const buildLine =
 		buildDate && commit
-			? ABOUT.foot.build.replace(/\{(date|commit)\}/g, (_, key) =>
+			? aboutWords.foot.build.replace(/\{(date|commit)\}/g, (_match, key) =>
 					key === "date" ? buildDate : commit,
 				)
 			: buildDate || commit;
-	const [pattern] = LINK_ITEM.exec(found[0]);
+	const [pattern] = linkItem.exec(found[0]);
 	const newTabText = formatHtmlText(newTab);
 	const leaving =
 		mark ??
-		MARK.exec(found[0])[0].replace(
-			SAYS,
-			(_match, open) => `${open} ${newTabText}`,
-		);
+		leavingMarkPattern
+			.exec(found[0])[0]
+			.replace(says, (_match, open) => `${open} ${newTabText}`);
 	const items = links
-		.map(({ href, word }) => {
-			const outside = isExternalToProduct(href, page);
+		.map(({ href: linkAddress, word }) => {
+			const outside = isExternalToProduct(linkAddress, page);
 
 			return pattern
 				.replace(
 					LINK_ADDRESS,
 					() =>
-						`href="${formatHtmlText(href)}"${outside ? NEW_TAB_ATTRIBUTES : ""}`,
+						`href="${formatHtmlText(linkAddress)}"${outside ? NEW_TAB_ATTRIBUTES : ""}`,
 				)
 				.replace(
 					LINK_END,
@@ -128,40 +127,40 @@ const renderFoot = ({
 
 	used.add("about.foot.button");
 
-	const button = `<button class="press-control ft-about${aboutClass}" type="button"${aboutAttributes}><span class="press-face" data-label="about.foot.button">${formatHtmlText(ABOUT.foot.button)}</span></button>`;
+	const button = `<button class="press-control ft-about${aboutClass}" type="button"${aboutAttributes}><span class="press-face" data-label="about.foot.button">${formatHtmlText(aboutWords.foot.button)}</span></button>`;
 
 	return found[0]
-		.replace(BUILD_SLOT, (slot) =>
+		.replace(buildSlot, (slot) =>
 			buildLine
 				? slot.replace(
-						EMPTY_LIST_ENTRY,
+						emptyListEntry,
 						() => `<li>${formatHtmlText(buildLine)}</li>`,
 					)
 				: "",
 		)
 		.replace(OPENING, `<footer class="ft${classNames}"${attributes}>`)
-		.replace(SCENE, () => scene)
-		.replace(LINE, (_match, tag, lineIndex) => {
+		.replace(scenePattern, () => scene)
+		.replace(line, (_match, tag, lineIndex) => {
 			used.add(`about.foot.lines.${lineIndex}`);
 
-			return tag + formatHtmlText(ABOUT.foot.lines[Number(lineIndex)]);
+			return tag + formatHtmlText(aboutWords.foot.lines[Number(lineIndex)]);
 		})
 		.replace(
-			MAKER,
-			(_match, open) => open + formatHtmlText(ABOUT.foot.makerAddress),
+			maker,
+			(_match, open) => open + formatHtmlText(aboutWords.foot.makerAddress),
 		)
-		.replace(SAYS, (_match, open) => `${open} ${newTabText}`)
-		.replace(MARK, (match) => mark ?? match)
-		.replace(LINK_ITEM, () => items)
-		.replace(BUTTON, () => about ?? button)
-		.replace(VERSION_ITEM, (item) => {
+		.replace(says, (_match, open) => `${open} ${newTabText}`)
+		.replace(leavingMarkPattern, (match) => mark ?? match)
+		.replace(linkItem, () => items)
+		.replace(aboutButtonPattern, () => about ?? button)
+		.replace(versionItem, (item) => {
 			if (buildVersion === undefined) return "";
 			used.add("about.foot.version");
 
 			return item.replace(
 				"></li>",
 				` data-label-fill="${formatHtmlText(JSON.stringify({ version: { setting: "package.json#version" } }))}">${formatHtmlText(
-					ABOUT.foot.version.replace("{version}", () => buildVersion),
+					aboutWords.foot.version.replace("{version}", () => buildVersion),
 				)}</li>`,
 			);
 		});

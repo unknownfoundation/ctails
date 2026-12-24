@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { renderTableShell } from "../../../../../../src/cloudforest/features/table/views/table.mjs";
 import { PAGE_ASSETS } from "../../../../../../scripts/build/render-pages/settings.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import {
 	parse,
 	listMarkupNodes,
@@ -17,7 +17,7 @@ it("puts the same seat count on the opening shell and the table", () => {
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const classes = (node, name) =>
 		node.attributes?.class?.split(" ").includes(name);

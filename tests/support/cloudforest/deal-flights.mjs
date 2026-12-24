@@ -45,16 +45,16 @@ export function dealFlights({
 		PLATE: ".plate",
 		TABLE_CENTRE: ".centre",
 		table: { append() {}, getBoundingClientRect },
-		$: (key, region) =>
+		findElement: (key, region) =>
 			key === ".plate"
 				? region
 				: [".deck", ".deck .stack", ".centre"].includes(key)
 					? deck
 					: undefined,
-		$$: (key) =>
+		selectElements: (key) =>
 			key === selector ? rows : key === ".flash-board > li" ? slots : [],
-		cardOf: (row) => row.face,
-		delta: () => ({ x: 0, y: 0 }),
+		readCardOf: (row) => row.face,
+		calculateFlightDisplacement: () => ({ x: 0, y: 0 }),
 		readToken: () => "",
 		readPixels: () => rectangle.width,
 		playElement() {

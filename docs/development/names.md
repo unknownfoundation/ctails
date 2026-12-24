@@ -7,7 +7,7 @@ These rules govern the vocabulary, grammar and ownership of names.
 Choose a name for the thing it identifies.
 
 - `name-exact` — Name bindings, fields and files for their exact purpose; name features for their action. Use [Glossary](glossary.md) terms and [Interface Words](../family/locales.md) namespaces. (review)
-- `name-case` — Use the grammar of the binding kind. Where the case tool cannot distinguish their declaration forms, require callable constants in camel case and immutable non-callable module constants in upper snake case. (review)
+- `name-case` — Use the grammar of the binding kind. Callable bindings use camel case. Upper snake case belongs to immutable non-callable constants. [names check for frozen constants]
 
 | Kind | Grammar |
 | --- | --- |
@@ -21,7 +21,7 @@ Choose a name for the thing it identifies.
 - `name-file` — Use kebab case for authored file and folder names outside the filename tool's coverage; preserve established extensions and test suffixes. [tool for script files; names scanner for source folders; review elsewhere]
 - `name-file-concept` — Each file holds one concept. Name component files for their component. Name content collections in the plural. (review)
 - `name-boolean` — Start proven boolean names with is, has or should; retain binding case. (review)
-- `name-verb` — Choose an owned named callable's verb by its operation and result shape. (review)
+- `name-verb` — Choose an owned named callable's verb by its operation and result shape. [names check for the closed dictionary; review of result shape]
 
 ## Generic verbs
 
@@ -34,9 +34,12 @@ This dictionary is closed; choose one meaning and result shape, not a synonym.
 | build | Construct a value from inputs | New value |
 | calculate | Derive a value from inputs | Derived value |
 | check | Judge against a contract | Findings, including an empty collection if compliant |
+| clear | Remove every held or stored value of a subject | No value |
 | commit | Record prepared changes as a Git revision | Revision identifier |
+| compare | Order two members | Negative, zero or positive number |
 | count | Count members | Integer |
 | find | Locate a single matching member | One member or undefined |
+| focus | Move browser focus | No value |
 | format | Express a value in a display or serialization form | String |
 | hide | Make a supplied element or view not visible | No value |
 | list | Enumerate all members of a kind | Collection |
@@ -50,13 +53,16 @@ This dictionary is closed; choose one meaning and result shape, not a synonym.
 | resolve | Determine the single outcome of a rule or declared choice | Resolved value |
 | run | Execute a command or a managed operation | Completed status and output, or the operation's result |
 | save | Persist a subject for recovery | No value on completion |
+| schedule | Register a future callback | Cancellation handle |
+| scroll | Move a scroll position | No value |
 | select | Choose members by criteria | Selected collection |
 | show | Make a supplied element or view visible | No value |
 | start | Begin a lifecycle | No value |
 | stop | End a lifecycle | No value |
+| take | Remove a held value and hand it over in one step | Removed value, or the subject's absence value |
 | write | Transfer a supplied value to its output | No value on completion |
 
-- Register domain action verbs such as deal, play, answer and draw in the glossary, not in this generic dictionary.
+- Register domain action verbs in the glossary.
 
 ## Verbs by role
 
@@ -64,14 +70,18 @@ Choose the verbs permitted for a callable's owning role. Predicates follow their
 
 | Role | Permitted verbs |
 | --- | --- |
-| Engine | apply, build, calculate, count, find, list, read, require, resolve, select, domain actions, predicates |
+| Engine | apply, build, calculate, compare, count, find, format, list, parse, read, require, resolve, select, domain actions, predicates |
 | Views | paint, render |
-| Managers | apply, bind, build, find, format, hide, list, measure, read, resolve, select, show, start, stop; event handlers |
-| Adapters | build, list, load, parse, read, save, write |
-| Pages | build, check, find, format, list, read, render, require, resolve, select |
+| Managers | apply, bind, build, clear, find, format, hide, list, measure, read, resolve, select, show, start, stop, take; event handlers |
+| Adapters | bind, build, clear, focus, list, load, parse, read, save, schedule, scroll, write |
+| Pages | build, calculate, check, compare, count, find, format, list, read, render, require, resolve, select |
 | Checks | build, check, count, find, parse, read, resolve |
 
 Checks use `build` for constructed fixtures and planted pages. Runners and Git tools use `run` for execution. Git tools use `commit` for recorded revisions.
+
+Engines use `format` for pure serialization forms and `parse` for pure interpretation of serialized values. Pages use `count` and `calculate` for pure projections.
+
+Adapters bind page event listeners. Managers bind logical callbacks and action registrations, and supply their handlers to adapters.
 
 The JavaScript scripts for building, generating, checking, running, recording changes, releasing, sharing, taking inventories, reviewing pages and reading the repository use the whole verb dictionary. Start a named callable with a dictionary verb, a predicate with `is`, `has` or `should`, and an event handler with `on`. A callback can be inline where the receiving call makes its purpose clear. Name a reusable callback for its result or effect. A test helper follows the same grammar and names the operation or fixture it supplies. Preserve names required by the language or an external protocol.
 
@@ -89,11 +99,11 @@ These anchors govern owned names across the repository.
 
 - `name-registered` — Compose names only from registered verbs, glossary nouns, generic qualifiers and allowed short forms. (review)
 - `name-banned` — Refuse the banned synonyms in the glossary's Not column for the concepts they replace. [names scanner]
-- `name-role` — Use only the verbs listed for the owning role. (review)
+- `name-role` — Use only the verbs listed for the owning role. (census and review)
 - `name-vocabulary` — Register a concept shared by two sites once in the family vocabulary; a site vocabulary holds only its own words. (review)
 - `name-export-file` — Match a library's sole exported function in file-name case. Start a file with several exports with its subject noun. Keep each registered command at its declared path with a usage line. [callable names check for scripts and the shared page-build library]
 - `name-export-concept` — One concept has one exported name, and one exported name identifies one concept, across the repository. (review)
-- `name-word` — Use full words. Accept new terms only through a vocabulary decision. (review)
+- `name-word` — Use full words. Accept new terms only through a vocabulary decision. [names check for single-letter, symbol and documented clipped forms in owned bindings; review of other words]
 
 The `docs` check selector and the main exports of the two release commands are fixed entry names.
 
@@ -114,10 +124,49 @@ These short forms are authorized; other technical initialisms use their accepted
 | --- | --- |
 | consts | constants folder |
 | id | identifier |
+| i | loop index |
+| j | loop index |
 | max | maximum |
 | min | minimum |
 | url | Uniform Resource Locator |
+| x | horizontal coordinate |
+| y | vertical coordinate |
 
 - Config is a full word.
+- The closed settings-unit list in [Code](code.md) also supplies allowed short forms in identifiers. Use its exact unit spelling in camel case and upper snake case. Both checks read the same executable unit list.
 - Preserve foreign contract names, required extensions, fixed paths, generated file spellings, schema and content IDs (fragments and stored positions use them), licensed fonts and reproduced fixture trees.
 - Keep the required spelling of environment keys, browser member names, document keys and record fields at their protocol boundary. Script-owned bindings still follow the binding's own case. [Biome]
+
+## Clipped forms
+
+Use the full word or the exact noun for the subject. These forms occur as clipped words in owned JavaScript names. A foreign member or field keeps its protocol spelling at its boundary.
+
+| Form | Full word |
+| --- | --- |
+| app | application |
+| args | arguments |
+| ats | thresholds |
+| attrs | attributes |
+| ch | character |
+| cls | class |
+| dx | horizontal displacement |
+| dy | vertical displacement |
+| el | element |
+| enum | enumeration |
+| hex | hexadecimal |
+| href | link address |
+| info | information |
+| li | list item |
+| meta | metadata |
+| metas | metadata |
+| mid | middle |
+| params | parameters |
+| ref | reference |
+| sec | section or second |
+| sid | subgroup ID |
+| src | source |
+| stats | metadata or statistics |
+| sub | subgroup |
+| subs | subgroups |
+| sync | synchronize |
+| vars | variables |

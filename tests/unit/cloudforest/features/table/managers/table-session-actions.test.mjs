@@ -11,17 +11,17 @@ it("rejects a draw during motion but admits the matching Pause action", async ()
 	const sends = [];
 	const send = runForestModules(
 		["features/table/managers/table-session-actions.mjs"],
-		"sendPlay",
+		"applyPlayIntent",
 		{
 			playing: {
 				table: {},
 				actions: () => [{ type: "draw" }, pause],
-				send: async (action) => sends.push(action),
+				applyPlayAction: async (action) => sends.push(action),
 			},
 			motionBusy: true,
 			ABANDON: "abandon",
-			COVER_ACTIONS: ["pause"],
-			ANSWER_PRESSES: new Set(),
+			coverActions: ["pause"],
+			answerPresses: new Set(),
 		},
 	);
 	assert.equal(send("draw"), undefined);
@@ -37,12 +37,12 @@ describe("The playing table at the page boundary", () => {
 			["features/table/managers/pause.mjs"],
 			"\nbindPauseCover(); paintPlayCover",
 			{
-				registerKeyAction() {},
-				observeKeyboardInput() {},
+				bindKeyAction() {},
+				bindKeyboardInput() {},
 				table,
 				playing: { actions: () => [] },
-				pausedIs: () => {},
-				coverGame: (_, cover) => {
+				paintLanternPressed: () => {},
+				paintGameCover: (_, cover) => {
 					table.dataset.cover = cover;
 				},
 				PLAY_COVER: "#cover",
@@ -53,16 +53,16 @@ describe("The playing table at the page boundary", () => {
 					history: { state: null },
 					addEventListener() {},
 				},
-				owlPeekDelay: () => 20000,
+				calculateOwlPeekDelay: () => 20000,
 				readMilliseconds: () => 0,
 				COVER_PAUSED: "paused",
 				COVER_SLEPT: "slept",
 				RULES_DEPARTURE: "forestRulesTable",
 				rulesEl: { open: false },
 				GAME: { ladder: "ladder" },
-				holdTable: () => {},
+				applyTableHold: () => {},
 				pageDocument: { getElementById: () => ({ addEventListener() {} }) },
-				$: (selector) =>
+				findElement: (selector) =>
 					selector === ".pause-reason"
 						? context
 						: {
@@ -74,8 +74,8 @@ describe("The playing table at the page boundary", () => {
 								classList: { remove() {} },
 							},
 				focusQuiet() {},
-				updatePlayWake: () => {},
-				word: (key) => key,
+				applyPlayWake: () => {},
+				formatWord: (key) => key,
 				backCover: null,
 			},
 		);

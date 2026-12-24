@@ -3,7 +3,6 @@ import {
 	focusWithoutRing,
 	LINK,
 	OVERVIEW_SERVICE_LINK,
-	RESULTS,
 } from "../../../adapters/reference-page.mjs";
 import {
 	AREA_LINK,
@@ -14,48 +13,65 @@ import {
 	ROW_OPEN,
 	VIEW_NAME,
 } from "../consts/reference-selectors.mjs";
-import { bindReadingPosition, pushPageFragment } from "../history-adapter.mjs";
+import { bindReadingPosition, writePageFragment } from "../history-adapter.mjs";
 
 const ROW_HEADS = ".row-btn, h2, h3, h4";
 
-export function connectReadingLayout(page, keyboard) {
+export function buildDrawerSideControls({ findElement, side }) {
+	return {
+		readDrawerLink: () =>
+			findElement('a.go[aria-current="page"]', side) ||
+			findElement(".aa.is-current > .go-aa", side),
+		scrollDrawer: () => {
+			side.scrollTop = 0;
+		},
+		focusDrawerLink(link) {
+			link.scrollIntoView({ block: "nearest" });
+			focusWithoutRing(link);
+		},
+		paintSideOpen: (isOpen) => side.classList.toggle("open", isOpen),
+		paintSideInert: (isInert) => {
+			side.inert = isInert;
+		},
+	};
+}
+
+export function buildReadingLayout(page, keyboard) {
 	const {
-		$,
-		$$,
+		findElement,
+		selectElements,
 		browser,
 		pageDocument,
 		root,
 		main,
 		view,
 		side,
-		narrow,
 		siteBar,
 		topbar,
 		navigation,
-		px,
+		calculateTokenPixels,
 	} = page;
-	const bounds = (element) => element.getBoundingClientRect();
-	const readMarks = () => $(MARKS, view);
+	const readBounds = (element) => element.getBoundingClientRect();
+	const readMarks = () => findElement(MARKS, view);
 	return {
-		bounds,
+		readBounds,
 		readMarks,
-		readViewportHeight: () => browser.innerHeight,
+		readViewportHeight: page.layout?.readViewportHeight,
 		scrollTo: (element, options) => element.scrollIntoView(options),
 		focusTargetHeading(target) {
 			const section = target.classList.contains("section-alias")
 				? target.parentElement
 				: target;
-			focusWithoutRing($(ROW_HEADS, section) || section);
+			focusWithoutRing(findElement(ROW_HEADS, section) || section);
 		},
 		onLoad: (callback) => browser.addEventListener("load", callback),
-		onResponsiveChange: (callback) =>
-			narrow.addEventListener("change", callback),
-		isNarrow: () => narrow.matches,
+		onResponsiveChange: page.layout?.onResponsiveChange,
+		isNarrow: page.layout?.isNarrow,
 		readFonts: () => pageDocument.fonts?.ready,
-		readAreaList: () => $(".side .list"),
-		readCurrentArea: () => $(".areas > li.is-current", side),
-		readAreaLink: (area) => $(AREA_LINK, area),
-		readAreas: () => $(".side .areas"),
+		readAreaList: () => findElement(".side .list"),
+		readCurrentArea: () => findElement(".areas > li.is-current", side),
+		readAreaLink: (area) => findElement(AREA_LINK, area),
+		readAreas: () => findElement(".side .areas"),
 		resetAreaScroll: (list) => {
 			list.scrollTop = 0;
 		},
@@ -71,16 +87,16 @@ export function connectReadingLayout(page, keyboard) {
 			keyboard.observeInput(callback);
 		},
 		canResizeObserve: () => Boolean(browser.ResizeObserver),
-		observeSize(callback, ...elements) {
+		bindSizeObservation(callback, ...elements) {
 			const observation = new browser.ResizeObserver(callback);
 			for (const element of elements) observation.observe(element);
 		},
-		readTabs: () => $(MARKS, main),
+		readTabs: () => findElement(MARKS, main),
 		readBarHeights: () => ({
 			top: topbar.offsetHeight,
 			family: siteBar.offsetHeight,
 		}),
-		observeBars(callback) {
+		bindBarObservation(callback) {
 			const observation = new browser.ResizeObserver(callback);
 			observation.observe(topbar);
 			observation.observe(siteBar);
@@ -88,9 +104,9 @@ export function connectReadingLayout(page, keyboard) {
 		overviewGroup: (element) => element.closest(GROUP_SQUARE),
 		isRow: (element) => element?.classList?.contains("row"),
 		isRowOpen: (row) => row.classList.contains(ROW_OPEN),
-		followingRows(row) {
+		selectFollowingRows(row) {
 			const list = row.closest(".area-view") || main;
-			return $$(".rows > li", list)
+			return selectElements(".rows > li", list)
 				.filter(
 					(element) =>
 						element.compareDocumentPosition(row) &
@@ -104,7 +120,7 @@ export function connectReadingLayout(page, keyboard) {
 		readServiceRow: (target) => target.closest(OVERVIEW_SERVICE_ROW),
 		isNativeLink: (target) => Boolean(target.closest("a")),
 		isNativeControl: (target) => Boolean(target.closest("a, button")),
-		followServiceLink: (row) => $(OVERVIEW_SERVICE_LINK, row).click(),
+		followServiceLink: (row) => findElement(OVERVIEW_SERVICE_LINK, row).click(),
 		hasSelection: page.hasSelection,
 		isCard: () => root.classList.contains("on-card"),
 		bindReadingPosition: () =>
@@ -114,26 +130,26 @@ export function connectReadingLayout(page, keyboard) {
 		readHref: (link) => link.getAttribute("href"),
 		isInSide: (link) => side.contains(link),
 		isCurrentPageLink: (link) => link.getAttribute("aria-current") === "page",
-		readHeading: () => $(VIEW_NAME, view),
-		isFromResults: (link) => Boolean(link.closest(RESULTS)),
+		readHeading: () => findElement(VIEW_NAME, view),
+		isFromResults: page.isFromResults,
 		readHash: () => browser.location.hash,
 		resolveViewFragment: page.resolveViewFragment,
 		isReturning: page.isReturning,
 		pushFragment: (fragment) =>
-			pushPageFragment(browser.history, browser.location, fragment),
+			writePageFragment(browser.history, browser.location, fragment),
 		onHashChange: (callback) =>
 			browser.addEventListener("hashchange", callback),
-		readPanels: () => $$(PANEL, view),
+		readPanels: () => selectElements(PANEL, view),
 		readPanelTarget() {
 			const id = readFragmentId(browser.location.hash);
 			const target = id ? pageDocument.getElementById(id) : null;
 			const panel =
 				target && view.contains(target) ? target.closest(PANEL) : null;
-			return { panel, bounds: panel && bounds(target) };
+			return { panel, bounds: panel && readBounds(target) };
 		},
 		readPanelId: (panel) => panel.id,
-		readFollowMinimum: () => px("--follow-min"),
-		readReadingGap: () => px("--s-1"),
+		readFollowMinimum: () => calculateTokenPixels("--follow-min"),
+		readReadingGap: () => calculateTokenPixels("--s-1"),
 		readScrollY: () => browser.scrollY,
 		readPageHeight: () => root.scrollHeight,
 		onScroll: (callback) =>

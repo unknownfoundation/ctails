@@ -1,17 +1,17 @@
 import { renderAbout } from "./about-view.mjs";
 import {
 	about,
-	connectAbout,
-	initializeAboutSheet,
-	openAbout,
+	bindAbout,
+	startAboutSheet,
+	showAboutSheet,
 } from "./about-sheet.mjs";
-import { outsideSheet } from "./about-adapter.mjs";
+import { isOutsideSheet } from "./about-adapter.mjs";
 
 export {
 	renderAbout,
 	about,
-	connectAbout,
-	initializeAboutSheet,
-	openAbout,
-	outsideSheet,
+	bindAbout,
+	startAboutSheet,
+	showAboutSheet,
+	isOutsideSheet,
 };

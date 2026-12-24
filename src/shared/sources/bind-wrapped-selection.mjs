@@ -1,5 +1,7 @@
 // Chrome fills the entire line box for a native selection. Paint the selected text's
 // own fragments where an approved wrapped link has visible space between lines.
+import { bindViewportResize } from "../adapters/screen.mjs";
+
 export const bindWrappedSelection = (document, window, container) => {
 	if (!container) return;
 
@@ -50,5 +52,5 @@ export const bindWrappedSelection = (document, window, container) => {
 	};
 
 	document.addEventListener("selectionchange", onSelectionWrapChange);
-	window.addEventListener("resize", onSelectionWrapChange);
+	bindViewportResize(onSelectionWrapChange, window);
 };

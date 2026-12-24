@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	leaveQuizPage,
-	makeQuizElement,
+	writeQuizDestination,
+	buildQuizElement,
 	readSittingSeed,
 } from "../../../../../../src/cloudballoon/features/quiz/adapters/quiz-input.mjs";
 import { supplyGlobals } from "../../../../../support/cloudballoon/browser-values.mjs";
@@ -27,7 +27,7 @@ it("delivers the platform-generated seed and performs the supplied navigation an
 		location,
 	});
 	assert.equal(readSittingSeed(), 1701);
-	assert.equal(makeQuizElement("span"), element);
-	leaveQuizPage("../cloudsoup/index.html");
+	assert.equal(buildQuizElement("span"), element);
+	writeQuizDestination("../cloudsoup/index.html");
 	assert.equal(location.href, "../cloudsoup/index.html");
 });

@@ -15,6 +15,30 @@ const OPEN_TASK = /\b(?:TODO|FIXME)\b/;
 const BUG_REPORT = /\b(?:known|open|unfixed) bugs?\b|\bbug(?: report)?:/i;
 const PROJECT_HISTORY =
 	/\b(?:(?:project|site|build|tool|script|code|stylesheet|check|test|module|bundle) (?:has been|was) (?:rewritten|refactored|renamed|removed|introduced|added|fixed|moved|replaced)|(?:has been|was) (?:rewritten|refactored)|previously|formerly|no longer|for now|used to (?:be|have|run|read|write)|(?:we|the (?:project|site|build|tool)) will)\b/i;
+const REVIEW_IDENTIFIER =
+	/\b(?:(?:NEW|REVIEW|FINDING|ISSUE)-\d+|R\d+|(?:[A-C]|M|P|Q)\d+[a-z]?)\b/;
+const DOTTED_IDENTIFIER = /\b[A-Z]{2,5}\.\d{2,4}\b/;
+const COMMAND_USAGE = /^\s*\/\/\s*Usage:/i;
+const COMMIT_HISTORY =
+	/\b(?:mend|(?:in|since|before|after) (?:commit|revision))\s*\(?[a-f0-9]{7,40}\b/i;
+const CAMPAIGN_REFERENCE =
+	/\b(?:PLAN\.md|campaigns[/\\]|launches[/\\]|(?:block|step|phase)\s+[A-Z]+[-]?\d+[a-z]?)\b/;
+const SITE_SOURCE_REFERENCE =
+	/\b(?:features|engine|adapters|config|pages|styles|consts)\/[\w./-]+\.(?:mjs|css|html)\b/g;
+const CHECKLIST_LABELS = new Set([
+	"RULE",
+	"SCOPE",
+	"EARN",
+	"FILE",
+	"ASSERT",
+	"TWIN",
+	"DOUBLE",
+	"DETERMINISM",
+	"HONEST",
+	"RUN",
+]);
+const COMMENT_MARKERS = /^\s*(?:\/\/|\/\*|\*|<!--|#)\s*|\s*(?:\*\/|-->)\s*$/g;
+const LABEL_SEPARATOR = /[\s,]+/;
 export const COMMENT_LINK =
 	/\b(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|www\.)[^\s<>"'`]+|\[[^\]\n]+\]\([^\n)]+\)|\[[^\]\n]+\]:[^\S\n]*\S+/gi;
 const PATH_PARTS = /[\w.*-]+(?:[\\/][\w.*-]*)+/g;
@@ -78,6 +102,33 @@ export const containsNamedMention = (name) =>
 	AI.test(name) || PROJECTS.test(name);
 
 export const hasAbsolutePath = (text) => ABSOLUTE.test(text);
+
+export const readCommentHistoryFindings = (comment, location, hasSiteFile) => {
+	const findings = [];
+	const quote = comment.trim().slice(0, QUOTED_TEXT_LENGTH);
+	const labels = comment
+		.replace(COMMENT_MARKERS, "")
+		.trim()
+		.split(LABEL_SEPARATOR);
+	if (labels.every((label) => CHECKLIST_LABELS.has(label)))
+		findings.push(`${location}: checklist labels in a comment: ${quote}`);
+	if (
+		REVIEW_IDENTIFIER.test(comment) ||
+		(!COMMAND_USAGE.test(comment) && DOTTED_IDENTIFIER.test(comment))
+	)
+		findings.push(`${location}: a review or campaign identifier: ${quote}`);
+	if (COMMIT_HISTORY.test(comment))
+		findings.push(
+			`${location}: a commit reference in comment history: ${quote}`,
+		);
+	if (CAMPAIGN_REFERENCE.test(comment))
+		findings.push(`${location}: a campaign or plan reference: ${quote}`);
+	if (hasSiteFile)
+		for (const [path] of comment.matchAll(SITE_SOURCE_REFERENCE))
+			if (!hasSiteFile(path))
+				findings.push(`${location}: a stale site source reference: ${path}`);
+	return findings;
+};
 
 export const readProseFindings = (text, location, awsNames) => {
 	const findings = [];

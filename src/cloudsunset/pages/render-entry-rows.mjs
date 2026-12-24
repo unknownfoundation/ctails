@@ -1,8 +1,8 @@
 // Read the date and replacement of each entry before drawing the row and its open card.
 import {
-	prepareReplacement,
-	prepareRowDate,
-	prepareRowIdentity,
+	buildReplacement,
+	buildRowDate,
+	buildRowIdentity,
 	renderEntryRow,
 } from "../features/register/register.mjs";
 import { resolveSoonStep } from "./register-model.mjs";
@@ -11,13 +11,13 @@ import { renderEntryCard } from "./render-entry-card.mjs";
 
 export function renderRows(items, { checkedOn, icons, deferArtwork }) {
 	const rows = items.map((item) => {
-		const identity = prepareRowIdentity(item, checkedOn);
+		const identity = buildRowIdentity(item, checkedOn);
 		return renderEntryRow(
 			item,
 			{
 				identity,
-				date: prepareRowDate(item, identity.state, checkedOn),
-				replacement: prepareReplacement(item),
+				date: buildRowDate(item, identity.state, checkedOn),
+				replacement: buildReplacement(item),
 				soon: identity.end ? resolveSoonStep(checkedOn, identity.end) : null,
 				icon: icons.get(item.id) ?? null,
 				deferArtwork,

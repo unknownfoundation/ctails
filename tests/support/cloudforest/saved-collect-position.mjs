@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import { card } from "./fixtures.mjs";
 import { rule, shared } from "./sheet-table.mjs";

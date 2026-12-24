@@ -1,30 +1,30 @@
 // About has one body in the document and uses the family binder when scripts are ready.
-import { $ } from "../../../adapters/core.mjs";
+import { findElement } from "../../../adapters/core.mjs";
 import { bindReadingSheet } from "../../../../shared/windows/bind-reading-sheet.mjs";
 import { applyDialog, dialogState, stopDialog } from "./dialog-state.mjs";
-import { syncClock } from "./answer-timer.mjs";
-import { returnFromDialog } from "./dialogs.mjs";
+import { applyClockState } from "./answer-timer.mjs";
+import { focusDialogOrigin } from "./dialogs.mjs";
 let about;
 let aboutOpen;
 export let openAbout;
 
 export function bindQuizAbout() {
-	about = $("#d-about");
-	aboutOpen = $(".about-open");
+	about = findElement("#d-about");
+	aboutOpen = findElement(".about-open");
 	openAbout = bindReadingSheet({
 		dialog: about,
 		trigger: aboutOpen,
 		onOpen() {
 			applyDialog(about, aboutOpen);
-			syncClock();
+			applyClockState();
 		},
 		onClose() {
 			if (dialogState.dialog !== about) return;
 			stopDialog();
-			syncClock();
+			applyClockState();
 		},
-		restoreFocus() {
-			if (!dialogState.dialog) returnFromDialog(dialogState.dialogFrom);
+		focusOpener() {
+			if (!dialogState.dialog) focusDialogOrigin(dialogState.dialogFrom);
 		},
 	});
 	document.documentElement.classList.add("controls-ready");

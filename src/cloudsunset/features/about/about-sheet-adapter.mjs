@@ -1,16 +1,19 @@
 // The native reading sheet returns to the foot, or to the bar when opened by address.
 
 import { applyFocusReturn } from "../../../shared/keyboard/focus-ring.mjs";
+import { readFirstSiteLink } from "../../../shared/navigation/bind-site-bar.mjs";
+import { readFootAboutTrigger } from "../../../shared/navigation/foot-controls.mjs";
 import { bindReadingSheet } from "../../../shared/windows/bind-reading-sheet.mjs";
 
-export function connectAboutSheet() {
+export function buildAboutSheetControls() {
 	const dialog = document.getElementById("about");
-	const trigger = document.querySelector(".about-open");
-	const pageStart = document.querySelector(".fam-item");
+	const readElement = (selector) => document.querySelector(selector);
+	const trigger = readFootAboutTrigger(readElement);
+	const pageStart = readFirstSiteLink(readElement);
 	const openAbout = bindReadingSheet({
 		dialog,
 		trigger,
-		restoreFocus(opener) {
+		focusOpener(opener) {
 			if (opener === pageStart) pageStart.scrollIntoView({ block: "nearest" });
 			applyFocusReturn(opener);
 		},

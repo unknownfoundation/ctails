@@ -1,9 +1,9 @@
 // Measure only the following rows, then replay their displacement after the disclosure changes the layout.
 import { scheduleFrame } from "../../../adapters/animation-frame.mjs";
-import { flushRowLayout } from "../adapters/register-controls.mjs";
+import { measureRowLayout } from "../adapters/register-controls.mjs";
 import { readRegisterBrowser } from "../adapters/register-page.mjs";
 import {
-	clearRowDisplacement,
+	paintRowDisplacementEnd,
 	paintRowDisplacement,
 	readFollowingRows,
 	readRowTop,
@@ -18,12 +18,12 @@ export function measureFollowingRows(row, isAnimated) {
 	return { followingRows, before: followingRows.map(readRowTop) };
 }
 
-export function animateFollowingRows({ followingRows, before }) {
+export function startFollowingRowsMotion({ followingRows, before }) {
 	if (!followingRows.length) return;
 	for (const [index, row] of followingRows.entries())
 		paintRowDisplacement(row, before[index] - readRowTop(row));
-	flushRowLayout();
+	measureRowLayout();
 	scheduleFrame(() => {
-		for (const row of followingRows) clearRowDisplacement(row);
+		for (const row of followingRows) paintRowDisplacementEnd(row);
 	}, readRegisterBrowser());
 }

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	renderServiceLetterTile,
-	use,
+	renderDrawingUse,
 } from "../../../../src/cloudforest/pages/drawings.mjs";
 
 it("escapes a service letter before placing it in the tile", () => {
@@ -14,7 +14,7 @@ it("escapes a service letter before placing it in the tile", () => {
 
 it("writes the specified symbol without making it focusable", () => {
 	assert.ok(
-		use("deck-arrow", "", "focusable").includes(
+		renderDrawingUse("deck-arrow", "", "focusable").includes(
 			'aria-hidden="true" focusable="false"',
 		),
 	);

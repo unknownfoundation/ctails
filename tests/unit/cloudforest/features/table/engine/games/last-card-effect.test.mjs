@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	pendingCardEffect,
-	questionCardEffect,
+	resolvePendingCardEffect,
+	resolveQuestionCardEffect,
 } from "../../../../../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
 
 const rule = Object.freeze({
@@ -20,7 +20,7 @@ it("uses the question actor's remaining hand to decide whether a queen grants a 
 		zones: { "hand:left": ["one"], "hand:right": [] },
 		rules: { game: rule },
 	};
-	assert.deepEqual(questionCardEffect(position, "right"), {
+	assert.deepEqual(resolveQuestionCardEffect(position, "right"), {
 		kind: "queen",
 		count: 1,
 	});
@@ -59,8 +59,8 @@ describe("The pending Last Card effect", () => {
 					handEffect,
 					rule,
 				});
-				assert.deepEqual(pendingCardEffect(input), expected);
-				assert.deepEqual(pendingCardEffect(input), expected);
+				assert.deepEqual(resolvePendingCardEffect(input), expected);
+				assert.deepEqual(resolvePendingCardEffect(input), expected);
 			},
 		);
 	}

@@ -14,29 +14,34 @@ import {
 export const readFlightBounds = (place) =>
 	place.getBoundingClientRect ? place.getBoundingClientRect() : place;
 
-export const readSuitWindow = (table, $) => $(SUIT_WINDOW, table);
+export const readSuitWindow = (table, findElement) =>
+	findElement(SUIT_WINDOW, table);
 
-export const readSuitButton = (table, $) => $(SUITS_BUTTON, table);
+export const readSuitButton = (table, findElement) =>
+	findElement(SUITS_BUTTON, table);
 
 export const readPileOrigin = (pile) =>
 	pile?.getClientRects().length ? pile.getBoundingClientRect() : null;
 
-export const readTopPileCard = (table, $) => $(TOP_CARD, table);
+export const readTopPileCard = (table, findElement) =>
+	findElement(TOP_CARD, table);
 
-export const readDeckStack = (table, $) => $(FRONT_STACK, table);
+export const readDeckStack = (table, findElement) =>
+	findElement(FRONT_STACK, table);
 
-export const readPileStack = (table, $) => $(PILE_STACK, table);
+export const readPileStack = (table, findElement) =>
+	findElement(PILE_STACK, table);
 
 export const readPileFace = (
 	table,
-	$,
+	findElement,
 	id,
 	escapeSelector = globalThis.CSS?.escape,
-) => $('.pile-stack [data-card="' + escapeSelector(id) + '"]', table);
+) => findElement('.pile-stack [data-card="' + escapeSelector(id) + '"]', table);
 
-export const readDeckLaunchBounds = (deck, table, $) =>
+export const readDeckLaunchBounds = (deck, table, findElement) =>
 	readFlightBounds(
-		deck.getClientRects().length ? deck : $(TABLE_CENTRE, table),
+		deck.getClientRects().length ? deck : findElement(TABLE_CENTRE, table),
 	);
 
 export const readHandFlightWidth = (
@@ -44,8 +49,8 @@ export const readHandFlightWidth = (
 	measureStyle = globalThis.getComputedStyle,
 ) => parseFloat(measureStyle(table).getPropertyValue("--table-hand-width"));
 
-export function readDealFaces(table, $, $$, cardOf) {
-	const hands = $$(HAND_CARD_ITEM, table).flatMap((row) => {
+export function readDealFaces(table, findElement, selectElements, readCardOf) {
+	const hands = selectElements(HAND_CARD_ITEM, table).flatMap((row) => {
 		const seat = row.closest(SEAT);
 		return seat.hidden
 			? []
@@ -53,14 +58,14 @@ export function readDealFaces(table, $, $$, cardOf) {
 					[
 						row.dataset.card,
 						{
-							face: cardOf(row),
+							face: readCardOf(row),
 							slot: row.parentElement,
-							fallback: $(HAND_TOGGLE, seat),
+							fallback: findElement(HAND_TOGGLE, seat),
 						},
 					],
 				];
 	});
-	const board = $$(FLASH_PLACES, table).map((row) => [
+	const board = selectElements(FLASH_PLACES, table).map((row) => [
 		row.dataset.card,
 		{ face: row.firstElementChild, slot: row, fallback: row },
 	]);

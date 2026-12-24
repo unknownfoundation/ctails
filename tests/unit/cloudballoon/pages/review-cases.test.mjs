@@ -1,6 +1,6 @@
 import {
-	QUESTION_POOL as pool,
-	REVIEW_CASES_BY_STATE as reviewCases,
+	questionPool as pool,
+	reviewCasesByState as reviewCases,
 } from "../../../../src/cloudballoon/pages/read-catalogue.mjs";
 import { selectReviewCases } from "../../../../src/cloudballoon/pages/review-cases.mjs";
 import { areaFiles } from "../../../../src/cloudballoon/pages/read-quiz-data.mjs";
@@ -9,9 +9,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderChoiceFace } from "../../../../src/shared/controls/render-choice-face.mjs";
-import { questionView } from "../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
+import { buildQuestionView } from "../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
-import { say } from "../../../../src/cloudballoon/pages/locales.mjs";
+import { formatWord } from "../../../../src/cloudballoon/pages/locales.mjs";
 import { question } from "../../../support/cloudballoon/fixtures.mjs";
 
 const SCENES = new URL(
@@ -23,12 +23,12 @@ const OPENING_TAG_OF_A_CHOICE = /<button type="button" class="choice[^>]*>/;
 
 function attributesOfADrawnChoice() {
 	const asked = question("one");
-	const drawn = questionView({
+	const drawn = buildQuestionView({
 		renderFace: renderChoiceFace,
 		question: asked,
 		order: asked.choices.map((choice) => choice.id),
 		services: {},
-		say,
+		formatWord,
 		escape: formatHtmlText,
 	});
 	return [
@@ -106,7 +106,7 @@ it("the reading sample includes the first pair even when another question alread
 	);
 
 	assert.deepEqual(
-		result.QUESTIONS.map(({ id }) => id),
+		result.reviewQuestions.map(({ id }) => id),
 		["first", "different", "pair"],
 	);
 	assert.equal(result.reviewCases.picktwo.id, "pair");

@@ -42,59 +42,58 @@ export const readLocaleNamespaceAliases = () =>
 	readSiteRegistry().LOCALE_NAMESPACE_ALIASES;
 export const listPublicProducts = () => Object.keys(readSiteRegistry().SITES);
 export const listProducts = () => listPublicProducts().sort();
-export const PART_NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const SOURCE_PATH = { type: "string", form: "source path" };
-const REPOSITORY_SOURCE = { type: "string", form: "repository source path" };
-const BROWSER_MODULE = { type: "string", form: "browser module path" };
-const OUTPUT_PATH = { type: "string", form: "joined output path" };
-const PRODUCT_OUTPUT = { type: "string", form: "product output path" };
-const TEXT = { type: "string" };
-const requiresScriptEntry = ({ registration, config }) => {
+export const partNamePattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const sourcePath = { type: "string", form: "source path" };
+const repositorySource = { type: "string", form: "repository source path" };
+const browserModule = { type: "string", form: "browser module path" };
+const outputPath = { type: "string", form: "joined output path" };
+const productOutput = { type: "string", form: "product output path" };
+const text = { type: "string" };
+const isScriptEntryRequired = ({ registration, config }) => {
 	return (
 		Object.hasOwn(registration, "scripts") ||
 		Object.hasOwn(config?.scripts ?? {}, "out")
 	);
 };
 
-const requiresStylesheetEntry = ({ registration, config }) => {
+const isStylesheetEntryRequired = ({ registration, config }) => {
 	if (registration.styles === undefined)
 		return Object.hasOwn(config?.styles ?? {}, "out");
 	const styles = registration.styles ?? {};
 	return !Object.hasOwn(styles, "out") || Object.hasOwn(styles, "entry");
 };
 
-const requiresDeferredEntry = (context) => {
+const isDeferredEntryRequired = (context) => {
 	const { registration, config } = context;
 
 	return (
 		Object.hasOwn(registration.scripts ?? {}, "deferred") ||
-		(requiresScriptEntry(context) &&
+		(isScriptEntryRequired(context) &&
 			Object.hasOwn(config?.scripts?.deferred ?? {}, "out"))
 	);
 };
 
-const declaresScreenStyles = ({ settings }) => {
+const hasScreenStyles = ({ settings }) => {
 	return (
 		isSettingsRecord(settings.screenStyles) &&
 		Reflect.ownKeys(settings.screenStyles).length > 0
 	);
 };
 
-const requiresStyleSettings = (context) => {
-	return requiresStylesheetEntry(context) || declaresScreenStyles(context);
+const isStyleSettingsRequired = (context) => {
+	return isStylesheetEntryRequired(context) || hasScreenStyles(context);
 };
 
 const isSettingsRecord = (value) => {
 	if (value === null || typeof value !== "object") return false;
 	const prototype = Object.getPrototypeOf(value);
-
 	return prototype === Object.prototype || prototype === null;
 };
 
-const SITE_BUILD_DESCRIPTION = {
+const siteBuildDescription = {
 	registration: { type: "object", required: true },
 	config: { type: "object", required: true },
-	DATA_FOLDER: { ...SOURCE_PATH, required: true },
+	DATA_FOLDER: { ...sourcePath, required: true },
 	settings: {
 		type: "object",
 		fields: {
@@ -102,15 +101,15 @@ const SITE_BUILD_DESCRIPTION = {
 				type: "object",
 				required: "requiresParts",
 				fields: {
-					out: { ...PRODUCT_OUTPUT, required: true },
+					out: { ...productOutput, required: true },
 					areaRecords: {
 						type: "object",
 						fields: {
-							file: { ...TEXT, form: "area records path", required: true },
-							list: TEXT,
-							populated: TEXT,
-							omit: TEXT,
-							prefix: TEXT,
+							file: { ...text, form: "area records path", required: true },
+							list: text,
+							populated: text,
+							omit: text,
+							prefix: text,
 						},
 					},
 					files: {
@@ -119,15 +118,15 @@ const SITE_BUILD_DESCRIPTION = {
 							type: "object",
 							required: true,
 							fields: {
-								name: { ...TEXT, form: "kebab-case name", required: true },
-								source: { ...REPOSITORY_SOURCE, nullable: true },
+								name: { ...text, form: "kebab-case name", required: true },
+								source: { ...repositorySource, nullable: true },
 							},
 						},
 					},
 				},
 			},
 			distributionFolder: {
-				...TEXT,
+				...text,
 				form: "distribution folder",
 				required: ({ settings }) =>
 					settings.parts?.files?.some(({ source }) => source == null),
@@ -135,49 +134,49 @@ const SITE_BUILD_DESCRIPTION = {
 			scripts: {
 				type: "object",
 				required: (context) =>
-					requiresScriptEntry(context) ||
+					isScriptEntryRequired(context) ||
 					context.requirements.requiresDeferredScript,
 				fields: {
-					entry: { ...BROWSER_MODULE, required: requiresScriptEntry },
-					out: { ...PRODUCT_OUTPUT, required: requiresScriptEntry },
-					parts: { type: "array", members: { ...TEXT, required: true } },
+					entry: { ...browserModule, required: isScriptEntryRequired },
+					out: { ...productOutput, required: isScriptEntryRequired },
+					parts: { type: "array", members: { ...text, required: true } },
 					deferred: {
 						type: "object",
 						required: (context) =>
-							requiresDeferredEntry(context) ||
+							isDeferredEntryRequired(context) ||
 							context.requirements.requiresDeferredScript,
 						fields: {
-							entry: { ...BROWSER_MODULE, required: requiresDeferredEntry },
-							out: { ...PRODUCT_OUTPUT, required: true },
+							entry: { ...browserModule, required: isDeferredEntryRequired },
+							out: { ...productOutput, required: true },
 						},
 					},
 				},
 			},
 			styles: {
 				type: "object",
-				required: requiresStyleSettings,
+				required: isStyleSettingsRequired,
 				fields: {
-					entry: { ...REPOSITORY_SOURCE, required: requiresStylesheetEntry },
-					out: { ...PRODUCT_OUTPUT, required: requiresStylesheetEntry },
+					entry: { ...repositorySource, required: isStylesheetEntryRequired },
+					out: { ...productOutput, required: isStylesheetEntryRequired },
 					layer: {
-						...TEXT,
-						required: requiresStyleSettings,
+						...text,
+						required: isStyleSettingsRequired,
 					},
 				},
 			},
 			dist: {
 				type: "object",
-				required: requiresDeferredEntry,
+				required: isDeferredEntryRequired,
 				fields: {
-					sound: { ...OUTPUT_PATH },
+					sound: { ...outputPath },
 					files: {
 						type: "array",
-						required: requiresDeferredEntry,
-						members: { ...OUTPUT_PATH, required: true },
+						required: isDeferredEntryRequired,
+						members: { ...outputPath, required: true },
 					},
 					deferredFiles: {
-						...OUTPUT_PATH,
-						required: requiresDeferredEntry,
+						...outputPath,
+						required: isDeferredEntryRequired,
 					},
 				},
 			},
@@ -185,25 +184,25 @@ const SITE_BUILD_DESCRIPTION = {
 				type: "function",
 				required: (context) =>
 					Object.hasOwn(context.registration, "renderPages") ||
-					requiresScriptEntry(context) ||
-					requiresStylesheetEntry(context),
+					isScriptEntryRequired(context) ||
+					isStylesheetEntryRequired(context),
 			},
 			pageRegistry: {
-				...SOURCE_PATH,
+				...sourcePath,
 				required: (context) =>
-					requiresScriptEntry(context) || requiresStylesheetEntry(context),
+					isScriptEntryRequired(context) || isStylesheetEntryRequired(context),
 			},
 			screenStyles: {
 				type: "object",
-				keys: OUTPUT_PATH,
-				members: { ...REPOSITORY_SOURCE, required: true },
+				keys: outputPath,
+				members: { ...repositorySource, required: true },
 			},
-			supplements: { type: "array", members: { ...TEXT, required: true } },
+			supplements: { type: "array", members: { ...text, required: true } },
 		},
 	},
 };
 
-const SETTINGS_TYPES = {
+const settingsTypes = {
 	object: [isSettingsRecord, "an object"],
 	array: [Array.isArray, "an array"],
 	string: [(value) => typeof value === "string", "a string"],
@@ -238,7 +237,7 @@ const resolveAreaRecordsFile = (dataFolder, file) => {
 	return file.startsWith(`${dataFolder}/`) ? file : join(dataFolder, file);
 };
 
-const SETTINGS_FORMS = {
+const settingsForms = {
 	"source path": [isSettingsPath, "a relative source path"],
 	"repository source path": [
 		(value, { root }) => findRelativeSourcePath(root, value) !== undefined,
@@ -268,7 +267,7 @@ const SETTINGS_FORMS = {
 		"a relative output path inside the product",
 	],
 	"kebab-case name": [
-		(value) => PART_NAME_PATTERN.test(value),
+		(value) => partNamePattern.test(value),
 		"a kebab-case name",
 	],
 };
@@ -312,7 +311,6 @@ export const readSiteBuild = (product, root = ROOT, distributionFolder) => {
 
 const findSettingsFieldsFailure = (value, fields, field, context) => {
 	const prefix = field ? `${field}.` : "";
-
 	for (const [key, child] of Object.entries(fields)) {
 		const failure = findSettingsFailure(
 			Object.hasOwn(value, key) ? value[key] : undefined,
@@ -375,8 +373,8 @@ const findSettingsFailure = (value, rule, field, context) => {
 	if (value === undefined && !isSettingRequired(required, context)) return;
 	if (value === null && nullable) return;
 
-	const [matchesType, typeDescription] = SETTINGS_TYPES[type];
-	const [matchesForm, formDescription] = SETTINGS_FORMS[form] ?? [];
+	const [matchesType, typeDescription] = settingsTypes[type];
+	const [matchesForm, formDescription] = settingsForms[form] ?? [];
 
 	if (!matchesType(value) || (matchesForm && !matchesForm(value, context)))
 		return [field, `must be ${formDescription ?? typeDescription}`];
@@ -385,7 +383,7 @@ const findSettingsFailure = (value, rule, field, context) => {
 };
 
 // Preserve a malformed layer so the description can report its field.
-const mergeSettingsRecords = (configured, registered) => {
+const buildMergedSettingsRecords = (configured, registered) => {
 	if (configured === undefined) return registered;
 	if (registered === undefined || !isSettingsRecord(configured))
 		return configured;
@@ -400,18 +398,20 @@ export const readSiteBuildSettings = (
 	distributionFolder,
 	requirements = {},
 ) =>
-	validateSiteBuildSettings(readSiteRegistry(root), {
+	resolveSiteBuildSettings(readSiteRegistry(root), {
 		product,
 		root,
 		distributionFolder,
 		requirements,
 	});
 
-export const validateSiteBuildSettings = (
+export const resolveSiteBuildSettings = (
 	registry,
 	{ product, root, distributionFolder, requirements = {} },
 ) => {
-	const refuse = ([field, reason]) => ({ failure: { product, field, reason } });
+	const buildSettingsFailure = ([field, reason]) => ({
+		failure: { product, field, reason },
+	});
 	const {
 		SOURCE_FOLDER: sourceFolder,
 		DATA_FOLDER: dataFolder,
@@ -429,8 +429,8 @@ export const validateSiteBuildSettings = (
 	const registration = registrationsByProduct[product];
 	const { config, scripts, styles, renderPages, pageRegistry, screenStyles } =
 		registration ?? {};
-	const mergedScripts = mergeSettingsRecords(config?.scripts, scripts);
-	const deferred = mergeSettingsRecords(
+	const mergedScripts = buildMergedSettingsRecords(config?.scripts, scripts);
+	const deferred = buildMergedSettingsRecords(
 		config?.scripts?.deferred,
 		scripts?.deferred,
 	);
@@ -443,7 +443,7 @@ export const validateSiteBuildSettings = (
 			isSettingsRecord(mergedScripts) && deferred !== undefined
 				? { ...mergedScripts, deferred }
 				: mergedScripts,
-		styles: mergeSettingsRecords(config?.styles, styles),
+		styles: buildMergedSettingsRecords(config?.styles, styles),
 		screenStyles,
 	};
 	const context = {
@@ -457,14 +457,14 @@ export const validateSiteBuildSettings = (
 		settings,
 	};
 	const inputs = { registration, config, DATA_FOLDER: dataFolder, settings };
-	for (const [key, rule] of Object.entries(SITE_BUILD_DESCRIPTION)) {
+	for (const [key, rule] of Object.entries(siteBuildDescription)) {
 		const failure = findSettingsFailure(
 			inputs[key],
 			rule,
 			key === "settings" ? "" : key,
 			context,
 		);
-		if (failure) return refuse(failure);
+		if (failure) return buildSettingsFailure(failure);
 	}
 
 	return {

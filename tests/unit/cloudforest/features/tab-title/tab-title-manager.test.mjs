@@ -20,14 +20,14 @@ it("updates the tab to the supplied game when the observed state changes", () =>
 			"features/tab-title/tab-title-manager.mjs",
 			"features/tab-title/tab-title-adapter.mjs",
 		],
-		"initializeTabTitle",
+		"startTabTitle",
 		{
 			main,
 			pageDocument: page,
 			table: { dataset: { game: "ladder" } },
 			MutationObserver: Observer,
-			gameName: (game) => game,
-			word: (key, values) => values?.title ?? values?.game ?? key,
+			formatGameName: (game) => game,
+			formatWord: (key, values) => values?.title ?? values?.game ?? key,
 		},
 		{ skipInitializers: ["features/tab-title/tab-title-manager.mjs"] },
 	);

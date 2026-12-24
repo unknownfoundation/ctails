@@ -10,64 +10,84 @@ import {
 	TABLE_TIMER,
 } from "../consts/table-markup.mjs";
 
-export const readTurnSeat = (table, $, seats) =>
-	$(SEAT_IS_TURN, table) || seats[0];
+export const readTurnSeat = (table, findElement, seats) =>
+	findElement(SEAT_IS_TURN, table) || seats[0];
 
 export function paintSeatPosition(seat, place, hidden) {
 	seat.dataset.at = place;
 	seat.hidden = hidden;
 }
 
-export function paintTableCentre(table, $, { deck, pile, timer }) {
-	const heap = $(HEAP, table);
-	$(DECK_STACK, heap).hidden = !deck;
-	const paintedPile = $(PILE, heap);
+export function paintTableCentre(table, findElement, { deck, pile, timer }) {
+	const heap = findElement(HEAP, table);
+	findElement(DECK_STACK, heap).hidden = !deck;
+	const paintedPile = findElement(PILE, heap);
 	if (paintedPile) paintedPile.hidden = !pile;
-	$(TABLE_TIMER, heap).hidden = !timer;
+	findElement(TABLE_TIMER, heap).hidden = !timer;
 	heap.hidden = !deck && !pile && !timer;
 }
 
-export function toggleHandRail(button, $) {
+export function applyHandRailToggle(button, findElement) {
 	const seat = button.closest(SEAT);
 	const open = seat.toggleAttribute("data-hand-open");
 	button.setAttribute("aria-expanded", String(open));
-	return $(HAND, seat);
+	return findElement(HAND, seat);
 }
 
-export const readSeatName = (seat, $) => $(SEAT_NAME, seat).textContent;
+export const readSeatName = (seat, findElement) =>
+	findElement(SEAT_NAME, seat).textContent;
 
-export function paintPortraitLabel(seat, $, $$, label, wordParts) {
-	const portrait = $(SEAT_ANIMAL_NAME, seat);
+export function paintPortraitLabel(
+	seat,
+	findElement,
+	selectElements,
+	label,
+	formatWordParts,
+) {
+	const portrait = findElement(SEAT_ANIMAL_NAME, seat);
 	portrait.textContent = label;
 	portrait.parentElement.replaceChildren(
-		...wordParts("seat.withPortrait", { name: $$(SEAT_NAME, seat), portrait }),
+		...formatWordParts("seat.withPortrait", {
+			name: selectElements(SEAT_NAME, seat),
+			portrait,
+		}),
 	);
 }
 
 // Each word occupies a single span so the name can wrap only at spaces.
-export function drawSeatName(page, el, text) {
-	el.textContent = "";
+export function paintSeatNameWords(page, element, text) {
+	element.textContent = "";
 	text.split(" ").forEach((word, i) => {
-		if (i) el.appendChild(page.createTextNode(" "));
-		const w = page.createElement("span");
-		w.className = "w";
-		w.textContent = word;
-		el.appendChild(w);
+		if (i) element.appendChild(page.createTextNode(" "));
+		const wordElement = page.createElement("span");
+		wordElement.className = "w";
+		wordElement.textContent = word;
+		element.appendChild(wordElement);
 	});
 }
 
-export function drawWrappedNames(page, $$, textNode = Node.TEXT_NODE) {
-	$$(".who b, .draw b, .nm").forEach((el) => {
-		Array.prototype.slice.call(el.childNodes).forEach((node) => {
+export function paintWrappedNameWords(
+	page,
+	selectElements,
+	textNode = Node.TEXT_NODE,
+) {
+	selectElements(".who b, .draw b, .nm").forEach((element) => {
+		Array.prototype.slice.call(element.childNodes).forEach((node) => {
 			if (node.nodeType !== textNode || !node.textContent.trim()) return;
 			const span = page.createElement("span");
-			drawSeatName(page, span, node.textContent.trim());
-			el.replaceChild(span, node);
+			paintSeatNameWords(page, span, node.textContent.trim());
+			element.replaceChild(span, node);
 		});
 	});
 }
 
-export function paintSeatScore(page, el, scores, fields, { word, wordParts }) {
+export function paintSeatScore(
+	page,
+	element,
+	scores,
+	fields,
+	{ formatWord, formatWordParts },
+) {
 	const pairs = scores.map(({ label, value }) => {
 		const figure = page.createElement("b");
 		figure.className = "fig";
@@ -75,9 +95,14 @@ export function paintSeatScore(page, el, scores, fields, { word, wordParts }) {
 		const pair = page.createElement("span");
 		pair.className = "sc";
 		pair.append(
-			...wordParts(
+			...formatWordParts(
 				label,
-				{ ...fields, step: figure, count: figure, result: word("score.right") },
+				{
+					...fields,
+					step: figure,
+					count: figure,
+					result: formatWord("score.right"),
+				},
 				value,
 			),
 		);
@@ -86,8 +111,8 @@ export function paintSeatScore(page, el, scores, fields, { word, wordParts }) {
 	const parts = pairs.reduce((first, next) => {
 		const between = page.createElement("span");
 		between.className = "visually-hidden";
-		between.textContent = word("question.mark");
-		return wordParts("score.list", { first, between, next });
+		between.textContent = formatWord("question.mark");
+		return formatWordParts("score.list", { first, between, next });
 	});
-	el.replaceChildren(...[parts].flat());
+	element.replaceChildren(...[parts].flat());
 }

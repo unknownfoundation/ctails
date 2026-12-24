@@ -16,7 +16,7 @@ const FIND_NEXT_CONTROL = `(() => {
   const move = button => JSON.parse(button.dataset.intent || button.dataset.move || '{}');
   const ordered = ['next','confirm','show','ask','choose','pay','take','remove'];
   let control = ordered.map(type => available.find(button => move(button).type === type)).find(Boolean);
-  // OX.18 the deck is an offered action only while the acting hand has no play.
+  // The deck is an offered action only while the acting hand has no play.
   control ??= available.find(button => button.matches('#draw-card,[data-g-go=next],.suits button,.hand .pick:has([data-playable]),[data-verdict-pick=right]'));
   control ??= available.find(button => move(button).type === 'pick' && move(button).choice === 'answer' && button.getAttribute('aria-checked') !== 'true');
   control ??= available.find(button => move(button).type === 'pick' && button.getAttribute('aria-checked') !== 'true');

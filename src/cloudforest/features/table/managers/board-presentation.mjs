@@ -5,45 +5,45 @@ import {
 } from "../../../consts/game-vocabulary.mjs";
 import {
 	JOKER_KIND_ID,
-	cardChoiceLabel,
+	requireCardChoiceLabel,
 	readCardSuit,
 } from "../../../engine/deck/deck-vocabulary.mjs";
-import { boardView } from "../views/board-view.mjs";
+import { buildBoardView } from "../views/board-view.mjs";
 
-export function drawTableBoard(inputs) {
-	return boardView(inputs, prepareBoardPresentation(inputs));
+export function buildTableBoardView(inputs) {
+	return buildBoardView(inputs, buildBoardPresentation(inputs));
 }
 
-export function prepareBoardPresentation({ table, actions, cards }) {
+export function buildBoardPresentation({ table, actions, cards }) {
 	const question = table.question;
 	const card = question && cards.get(question.id);
 	const result = question?.judged ? table.results.at(-1) : null;
 	const physical = question?.placeId
 		? table.cardPlaces[question.placeId]
 		: null;
-	const control = (type) => actions.find((action) => action.type === type);
-	const portrait = (id) =>
+	const findControl = (type) => actions.find((action) => action.type === type);
+	const readSeatAnimal = (id) =>
 		table.seats.find((seat) => seat.id === id).animals[0];
 	return {
 		question,
 		card,
 		result,
-		portrait,
-		control,
+		portrait: readSeatAnimal,
+		control: findControl,
 		readQuestion: () =>
-			prepareQuestion(
+			buildQuestionPresentation(
 				table,
 				question,
 				card,
 				result,
 				physical,
 				actions,
-				control,
+				findControl,
 			),
 	};
 }
 
-function prepareQuestion(
+function buildQuestionPresentation(
 	table,
 	question,
 	card,
@@ -58,10 +58,11 @@ function prepareQuestion(
 	const missLabel = spoken ? "verdict.missed" : "verdict.wrong";
 	const hasService = !card.stripHidden;
 	const service = hasService ? card.page.service : null;
-	const nameChoice = (id) => cardChoiceLabel(card, id);
-	const right = () => card.right.map(nameChoice);
-	const picked = () => question.picks.map(nameChoice);
-	const markOrder = (action) => Number(action.outcome !== VERDICT_WRONG);
+	const requireChoiceName = (id) => requireCardChoiceLabel(card, id);
+	const listRightNames = () => card.right.map(requireChoiceName);
+	const listPickedNames = () => question.picks.map(requireChoiceName);
+	const calculateMarkOrder = (action) =>
+		Number(action.outcome !== VERDICT_WRONG);
 	const nextLabel =
 		question.placeId || table.game === GAME.flash ? "act.continue" : "act.next";
 	const openingLabel = spoken ? "setup.aloud" : "common.choose";
@@ -80,7 +81,10 @@ function prepareQuestion(
 		},
 		marks: actions
 			.filter((action) => action.type === "mark")
-			.sort((first, second) => markOrder(first) - markOrder(second))
+			.sort(
+				(first, second) =>
+					calculateMarkOrder(first) - calculateMarkOrder(second),
+			)
 			.map((action) => ({
 				action,
 				label:
@@ -99,7 +103,7 @@ function prepareQuestion(
 				);
 				return {
 					action,
-					text: nameChoice(id),
+					text: requireChoiceName(id),
 					role: several ? "checkbox" : "radio",
 					picked,
 					picksFull: several && !action && !picked,
@@ -111,8 +115,8 @@ function prepareQuestion(
 			: result?.outcome === VERDICT_WRONG
 				? missLabel
 				: undefined,
-		right,
-		recordedPicks: question.picks.length && !late ? picked : null,
+		right: listRightNames,
+		recordedPicks: question.picks.length && !late ? listPickedNames : null,
 		searchSubject: () => ({
 			type: "answer",
 			mode: question.mode,
@@ -120,8 +124,8 @@ function prepareQuestion(
 			service: hasService ? service : "",
 			situation: card.page.prompt.clue,
 			ask: card.page.prompt.ask,
-			answer: right(),
-			pick: spoken || late ? [] : picked(),
+			answer: listRightNames(),
+			pick: spoken || late ? [] : listPickedNames(),
 		}),
 	};
 }

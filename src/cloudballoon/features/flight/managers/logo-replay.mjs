@@ -1,10 +1,10 @@
 // The logo keeps a press during its entrance and replays after the entrance finishes.
-import { $ } from "../../../adapters/core.mjs";
+import { findElement } from "../../../adapters/core.mjs";
 const ENTRANCE = "masthead-aerostat-rise";
 const REPLAY = "mh-again";
 
 export function bindLogoReplay() {
-	const aerostat = $(".masthead-large .masthead-aerostat");
+	const aerostat = findElement(".masthead-large .masthead-aerostat");
 	if (!aerostat) return;
 	let replayAfterEntrance = false;
 	let isReplaying = false;

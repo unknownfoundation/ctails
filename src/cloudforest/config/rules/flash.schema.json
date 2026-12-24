@@ -45,6 +45,7 @@
 			"additionalProperties": false
 		},
 		"boardSizeBySeats": {
+			"unit": "Count",
 			"type": "object",
 			"properties": {
 				"forSeats1": {
@@ -67,6 +68,7 @@
 			"type": "boolean"
 		},
 		"pointsByPrintedBand": {
+			"unit": "Points",
 			"type": "object",
 			"properties": {
 				"low": {
@@ -86,12 +88,15 @@
 			"additionalProperties": false
 		},
 		"initialScore": {
+			"unit": "Points",
 			"type": "integer"
 		},
 		"hardPlacesPerBoard": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"boardCountBySeats": {
+			"unit": "Count",
 			"type": "object",
 			"properties": {
 				"forSeats1": {

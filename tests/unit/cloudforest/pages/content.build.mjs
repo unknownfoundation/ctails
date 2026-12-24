@@ -1,19 +1,19 @@
 // Cloud Forest contract cases for content.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
 	readForest,
-	SEATS,
+	seats,
 	findAskedSeat as asked,
 	findPlayedCard as played,
 	findTableCard as tableCard,
-	assembleCard as wholeCard,
+	buildAssembledCard as wholeCard,
 } from "../../../../src/cloudforest/pages/content.mjs";
 import { tableSetup } from "../../../support/cloudforest/build-markup.mjs";
 import { parse, listMarkupNodes } from "../../../../src/shared/build/html.mjs";
 
-initializePageInputs();
+startPageInputs();
 describe("Forest content", () => {
 	it("the sample table names its areas, asks the next seat and joins a played card to its rank and service", () => {
 		const chips = [...listMarkupNodes(parse(tableSetup()))].filter(
@@ -30,7 +30,7 @@ describe("Forest content", () => {
 			[...listMarkupNodes(all)].some((node) => node.attributes?.class === "n"),
 			false,
 		);
-		assert.equal(asked(), SEATS[1]);
+		assert.equal(asked(), seats[1]);
 		const queen = wholeCard(tableCard(played("queen")));
 		assert.equal(queen.id, "s3-what-q");
 		assert.equal(queen.svc.id, "amazon-s3");

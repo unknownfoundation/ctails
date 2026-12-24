@@ -7,11 +7,11 @@ import { renderPause } from "../../../../../../src/cloudforest/features/table/vi
 
 it("writes the supplied Rules URL to the real cover link", () => {
 	const html = renderPause({
-		T: String,
-		wordSpan: String,
+		renderWord: String,
+		renderWordSpan: String,
 		drawing: () => "",
 		use: () => "",
-		rulesHref: "rules-ladder.html",
+		rulesAddress: "rules-ladder.html",
 	});
 	assert.ok(html.includes('data-paused-tool="rules" href="rules-ladder.html"'));
 });

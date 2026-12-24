@@ -11,13 +11,13 @@ import {
 import {
 	MIDDLE,
 	RIGHT_SIDE,
-	bottomEdge,
+	calculateBottomEdge,
 	calculateBoxDistance,
-	rightEdge,
+	calculateRightEdge,
 } from "./table-geometry.mjs";
 
 export function findLayoutProblems(config, scene) {
-	return judge(config, scene).problems;
+	return findTableLayoutProblems(config, scene).problems;
 }
 
 function buildPlateBlock(seat) {
@@ -44,14 +44,14 @@ export function listSceneObjects(scene) {
 export function isPlateOnBark(bark, seat) {
 	if (seat.at !== "left" && seat.at !== RIGHT_SIDE) return true;
 	const plate = buildPlateBlock(seat);
-	return [plate.x, rightEdge(plate)].every((x) =>
-		[plate.y, bottomEdge(plate)].every(
+	return [plate.x, calculateRightEdge(plate)].every((x) =>
+		[plate.y, calculateBottomEdge(plate)].every(
 			(y) => calculateSurfaceDistanceSquared(bark, { x, y }) <= 1,
 		),
 	);
 }
 
-export function judge(config, scene) {
+export function findTableLayoutProblems(config, scene) {
 	const objects = listSceneObjects(scene),
 		problems = [];
 	// a Flash board keeps its own, wider air to the top and foot plates
@@ -66,8 +66,8 @@ export function judge(config, scene) {
 	if (scene.board) {
 		const { board, bark } = scene;
 		if (
-			[board.x, rightEdge(board)].some((x) =>
-				[board.y, bottomEdge(board)].some(
+			[board.x, calculateRightEdge(board)].some((x) =>
+				[board.y, calculateBottomEdge(board)].some(
 					(y) => Math.hypot(...calculateSurfacePoint(bark, { x, y })) > 1,
 				),
 			)
@@ -91,16 +91,16 @@ export function judge(config, scene) {
 			problems.push("plate " + seat.index + " leaves the bark");
 	}
 	for (let i = 0; i < objects.length; i++) {
-		const [name, a] = objects[i];
+		const [name, firstBox] = objects[i];
 		if (
-			a.x < 0 ||
-			a.y < 0 ||
-			rightEdge(a) > scene.box.width ||
-			bottomEdge(a) > scene.box.height
+			firstBox.x < 0 ||
+			firstBox.y < 0 ||
+			calculateRightEdge(firstBox) > scene.box.width ||
+			calculateBottomEdge(firstBox) > scene.box.height
 		)
 			problems.push(name + " leaves the table");
 		for (let j = i + 1; j < objects.length; j++) {
-			const [other, b] = objects[j];
+			const [other, secondBox] = objects[j];
 			if (
 				(name === "owl" && other === "speech") ||
 				(name === MIDDLE && other === "arrow")
@@ -112,15 +112,24 @@ export function judge(config, scene) {
 					: name === "board" && endPlates.has(other)
 						? config.board.endPlateAir
 						: config.air;
-			const gap = calculateBoxDistance(a, b);
+			const gap = calculateBoxDistance(firstBox, secondBox);
 			if (gap + Number.EPSILON * scene.box.width >= required) continue;
 			problems.push(name + " too close to " + other);
 			overlap +=
 				(required - gap) ** 2 +
-				Math.max(0, Math.min(rightEdge(a), rightEdge(b)) - Math.max(a.x, b.x)) *
+				Math.max(
+					0,
+					Math.min(
+						calculateRightEdge(firstBox),
+						calculateRightEdge(secondBox),
+					) - Math.max(firstBox.x, secondBox.x),
+				) *
 					Math.max(
 						0,
-						Math.min(bottomEdge(a), bottomEdge(b)) - Math.max(a.y, b.y),
+						Math.min(
+							calculateBottomEdge(firstBox),
+							calculateBottomEdge(secondBox),
+						) - Math.max(firstBox.y, secondBox.y),
 					);
 		}
 	}

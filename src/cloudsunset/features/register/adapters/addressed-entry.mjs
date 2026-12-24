@@ -3,35 +3,35 @@ import {
 	ROW,
 	ROW_KNOB,
 	SECTION,
-	SUB_GROUP,
+	SUBGROUP,
 } from "../consts/register-selectors.mjs";
 import { readRegister, readRegisterBrowser } from "./register-page.mjs";
 
 export function readAddressedRow(context) {
 	const row = context.hidden ? null : context.closest(ROW);
-	const group = row?.closest(SUB_GROUP);
+	const group = row?.closest(SUBGROUP);
 	const focused = readActiveElement();
 	const focusInRow = row && focused && row.contains(focused);
 	return { row, group, focused, focusInRow };
 }
 
 export const readEntrySection = (row) => row.closest(SECTION);
-export const readEntrySubgroup = (row) => row.closest(SUB_GROUP);
+export const readEntrySubgroup = (row) => row.closest(SUBGROUP);
 export const isEntryHidden = (row) => Boolean(row.closest("[hidden]"));
 export const readActiveElement = () =>
 	readRegisterBrowser().document.activeElement;
-export const restoreEntryFocus = (target) =>
+export const focusEntryTarget = (target) =>
 	target.focus({ preventScroll: true });
 
 export const readEntryId = (id) =>
 	readRegisterBrowser().document.getElementById(id);
 export const readHash = () => readRegisterBrowser().location.hash;
 export function readAddressDay() {
-	const PARAM = readRegister().params;
+	const reviewParameters = readRegister().params;
 	const browser = readRegisterBrowser();
 	return browser === globalThis
-		? new URLSearchParams(location.search).get(PARAM.at)
-		: browser.readAddressDay(PARAM.at);
+		? new URLSearchParams(location.search).get(reviewParameters.at)
+		: browser.readAddressDay(reviewParameters.at);
 }
 export const onHashChange = (open) =>
 	readRegisterBrowser().window.addEventListener("hashchange", open);
@@ -44,7 +44,7 @@ export const readEntryContext = () => readEntryId("entry-context");
 export const onEntryBack = (target, goBack) =>
 	target.querySelector(".entry-context-back").addEventListener("click", goBack);
 
-export function returnToRegisterGroup(id) {
+export function showRegisterGroup(id) {
 	const browser = readRegisterBrowser();
 	if (browser === globalThis)
 		history.replaceState(null, "", location.pathname + location.search);

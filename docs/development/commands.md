@@ -159,6 +159,8 @@ Generate reference files after editing their inputs. Normal builds use the check
 
 ## Review and Measurement
 
+Run `npm run --silent run:name-census` for the TSV of names, naming candidates and counts by site. Run `npm run --silent run:node-inventory` for the TSV of source nodes, imports, shared state and reached concerns. Redirect each command's standard output to a chosen scratch file. Candidate naming conflicts require a reader to judge whether their meanings coincide.
+
 Use `reports/frames/` for browser captures, markup and comparison reviews, and `reports/addresses/` for saved page lists. [Review Tools](tests.md#review-tools) explains how to inspect comparisons.
 
 ```text

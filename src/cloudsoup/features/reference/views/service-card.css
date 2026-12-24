@@ -3,7 +3,7 @@
 	scroll-margin-top: 100vh;
 	padding: 0 var(--gutter) var(--s-7);
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.soup-svc {
 		padding: 0 var(--gutter-wide) var(--s-7);
 	}
@@ -118,7 +118,7 @@
 .step-name {
 	overflow-wrap: anywhere;
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.soup-bar {
 		padding-inline: var(--gutter-wide);
 	}
@@ -315,7 +315,7 @@ a.step:hover {
 		font-size: var(--t-5);
 	}
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.soup-svc.brief {
 		padding-top: calc(var(--target) + var(--s-5));
 	}
@@ -438,7 +438,7 @@ a.step:hover {
 	}
 }
 
-@media (--q-wide) {
+@media (--q-desktop) {
 	.finding #main > .soup-svc {
 		display: none;
 	}

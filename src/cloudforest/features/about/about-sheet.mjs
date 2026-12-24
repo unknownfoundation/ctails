@@ -1,11 +1,11 @@
 // The native About sheet returns focus to the opening control.
-import { pageDocument, $ } from "../../board-page.mjs";
+import { pageDocument, findElement } from "../../board-page.mjs";
 import { play } from "../../adapters/sound-cues.mjs";
 import { bindForestAbout, isAboutOpen } from "./about-adapter.mjs";
 let isOpeningBlocked;
 let onVisibilityChange;
 
-export function connectAbout({
+export function bindAbout({
 	isOpeningBlocked: shouldKeepCurrentWindow,
 	onVisibilityChange: reportVisibilityChange,
 }) {
@@ -16,15 +16,15 @@ export function connectAbout({
 export let about;
 let showAbout;
 
-export function openAbout() {
+export function showAboutSheet() {
 	if (isAboutOpen(about) || isOpeningBlocked()) return;
 	return showAbout();
 }
 
-export function initializeAboutSheet() {
+export function startAboutSheet() {
 	const { dialog, open } = bindForestAbout(
 		pageDocument,
-		$,
+		findElement,
 		() => onVisibilityChange(),
 		() => play("sheet"),
 	);

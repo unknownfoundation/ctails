@@ -1,62 +1,52 @@
 // The page and the review examples use the same offered question pool.
-import {
-	playReviewSitting,
-	prepareQuestionPool,
-} from "../features/quiz/quiz-page.mjs";
+import { playReviewSitting, buildQuestionPool } from "./quiz/quiz-page.mjs";
 import { selectReviewCases } from "./review-cases.mjs";
-import { SITE_CONFIG, REVIEW_CONFIG } from "./page-settings.mjs";
-import { QUIZ_RULES } from "./quiz-rules.mjs";
+import { siteConfig, reviewConfig } from "./page-settings.mjs";
+import { quizRules } from "./quiz-rules.mjs";
 import {
 	catalogue,
 	areaFiles,
-	ABOUT_RECORD,
-	SERVICE_GROUPS_BY_ID,
-	SERVICES_BY_CARD_KEY,
-	CATALOGUE_LABELS,
+	aboutRecord,
+	serviceGroupsById,
+	servicesByCardKey,
+	catalogueLabels,
 } from "./read-quiz-data.mjs";
 
-export {
-	ABOUT_RECORD,
-	SERVICE_GROUPS_BY_ID,
-	SERVICES_BY_CARD_KEY,
-	CATALOGUE_LABELS,
-};
+export { aboutRecord, serviceGroupsById, servicesByCardKey, catalogueLabels };
 const {
-	AREA_NAMES: AREA_NAMES_BY_ID,
-	partIds: AREA_PART_IDS,
-	pool: QUESTION_POOL,
+	areaNames: areaNamesById,
+	partIds: areaPartIds,
+	pool: questionPool,
 	unlistedFields,
-	QUIZZES,
-	QUIZ: DEFAULT_QUIZ_ROW,
+	quizzes,
+	quiz: defaultQuizRow,
 	offeredAreas,
 	parts,
-} = prepareQuestionPool(
+} = buildQuestionPool(
 	catalogue,
 	areaFiles,
-	QUIZ_RULES.shouldOfferTwoAnswerQuestions,
-	SITE_CONFIG.quiz,
+	quizRules.shouldOfferTwoAnswerQuestions,
+	siteConfig.quiz,
 );
 export {
-	AREA_NAMES_BY_ID,
-	AREA_PART_IDS,
-	QUESTION_POOL,
+	areaNamesById,
+	areaPartIds,
+	questionPool,
 	unlistedFields,
-	QUIZZES,
-	DEFAULT_QUIZ_ROW,
+	quizzes,
+	defaultQuizRow,
 };
-export const {
-	reviewCases: REVIEW_CASES_BY_STATE,
-	QUESTIONS: REVIEW_QUESTIONS,
-} = selectReviewCases(
-	areaFiles,
-	offeredAreas,
-	parts,
-	QUESTION_POOL.parts[DEFAULT_QUIZ_ROW.id].questions,
-	REVIEW_CONFIG.length,
-);
-export const READING_REPORT = playReviewSitting(
-	REVIEW_QUESTIONS,
-	DEFAULT_QUIZ_ROW.id,
-	QUIZ_RULES,
-	REVIEW_CONFIG.misses,
+export const { reviewCases: reviewCasesByState, reviewQuestions } =
+	selectReviewCases(
+		areaFiles,
+		offeredAreas,
+		parts,
+		questionPool.parts[defaultQuizRow.id].questions,
+		reviewConfig.lengthCount,
+	);
+export const readingReport = playReviewSitting(
+	reviewQuestions,
+	defaultQuizRow.id,
+	quizRules,
+	reviewConfig.missPositionsIndex,
 );

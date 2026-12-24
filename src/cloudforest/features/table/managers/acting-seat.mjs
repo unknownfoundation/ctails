@@ -2,18 +2,21 @@
 import { table } from "../../../board-page.mjs";
 import { seats } from "../../../game-tables.mjs";
 import { previousView } from "./table-painting.mjs";
-import { tell, word } from "../../../adapters/script-words.mjs";
-import { nameOf } from "./seats.mjs";
+import {
+	writeSpokenWord,
+	formatWord,
+} from "../../../adapters/script-words.mjs";
+import { readNameOf } from "./seats.mjs";
 import { paintSeatMarker, readSeatId } from "../views/acting-seat.mjs";
 
-export function paintActingSeat(t, current, gold) {
+export function paintActingSeat(tablePosition, current, gold) {
 	const isOutlined = Boolean(gold);
 	paintSeatMarker(table, seats, current, isOutlined);
 	if (
 		isOutlined &&
-		!t.question &&
+		!tablePosition.question &&
 		readSeatId(current) !== previousView?.turnSeat
 	) {
-		tell(word("announce.turn", { name: nameOf(current) }));
+		writeSpokenWord(formatWord("announce.turn", { name: readNameOf(current) }));
 	}
 }

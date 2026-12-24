@@ -22,6 +22,7 @@ import {
 	containsNamedMention,
 	hasAbsolutePath,
 	hasRepositoryPath,
+	readCommentHistoryFindings,
 	readProseFindings,
 	readWorkingFolderFindings,
 } from "./check-prose.mjs";
@@ -31,6 +32,7 @@ const JAVASCRIPT_EXTENSION = /\.m?js$/;
 const PRODUCT_DATA_PATH = /^data\/[^/]+\//;
 const SOURCE_EXTENSION = /\.(?:m?js|py|css|html|svg|json|ya?ml)$/;
 const SETTINGS_AND_TEXT_EXTENSION = /\.(?:toml|txt)$/;
+const AUTHORED_CODE_PATH = /^(?:src|tests|scripts)\//;
 
 const { quotedTextLength: QUOTED_TEXT_LENGTH } = MENTIONS;
 
@@ -59,6 +61,7 @@ const readAwsNames = ({ root, hasPath, readFileText, listCheckFiles }) => {
 
 const readProseLines = (file, source, path) => {
 	const proseLines = new Map();
+	const commentLines = new Map();
 	const scriptCommentLines = new Map();
 	const comments = [...readComments(file, source, MENTIONS)];
 	const isScript = JAVASCRIPT_EXTENSION.test(file);
@@ -75,6 +78,7 @@ const readProseLines = (file, source, path) => {
 		...comments,
 		...scriptComments.filter((token) => !commentOffsets.has(token.index)),
 	];
+	const allCommentOffsets = new Set(tokens.map((token) => token.index));
 
 	if (isScript) tokens.push(...readDiagnosticRanges(source));
 
@@ -89,6 +93,8 @@ const readProseLines = (file, source, path) => {
 		for (const [offset, text] of token[0].split("\n").entries()) {
 			const number = line + offset;
 			proseLines.set(number, (proseLines.get(number) ?? "") + " " + text);
+			if (allCommentOffsets.has(token.index))
+				commentLines.set(number, (commentLines.get(number) ?? "") + " " + text);
 			if (authoredOffsets.has(token.index))
 				scriptCommentLines.set(
 					number,
@@ -97,7 +103,7 @@ const readProseLines = (file, source, path) => {
 		}
 	}
 
-	return { proseLines, scriptCommentLines };
+	return { proseLines, commentLines, scriptCommentLines };
 };
 
 const checkScriptComment = (location, comment, findings) => {
@@ -133,7 +139,7 @@ const readMachineFindings = (text, { prose, location, machineNameChecks }) => {
 const readFileFindings = (
 	file,
 	source,
-	{ path, awsNames, machineNameChecks },
+	{ path, awsNames, machineNameChecks, hasSiteFile },
 ) => {
 	const findings = [];
 	const isDocument = path.endsWith(".md");
@@ -151,6 +157,11 @@ const readFileFindings = (
 		if (sourceProse)
 			findings.push(...readWorkingFolderFindings(location, text, prose));
 		if (prose) findings.push(...readProseFindings(prose, location, awsNames));
+		const authoredComment = sourceProse?.commentLines.get(line);
+		if (authoredComment && AUTHORED_CODE_PATH.test(path))
+			findings.push(
+				...readCommentHistoryFindings(authoredComment, location, hasSiteFile),
+			);
 		const comment = sourceProse?.scriptCommentLines.get(line);
 		if (comment) checkScriptComment(location, comment, findings);
 	}
@@ -164,6 +175,7 @@ export const runMentions = (context) => {
 		selectedProduct,
 		resolveRelativePath,
 		readFileText,
+		hasPath,
 		listCheckFiles,
 		buildCheckReport,
 	} = context;
@@ -195,6 +207,11 @@ export const runMentions = (context) => {
 				path,
 				awsNames,
 				machineNameChecks,
+				hasSiteFile:
+					path.startsWith("src/") && path.endsWith(".css")
+						? (reference) =>
+								hasPath(join(root, ...path.split("/").slice(0, 2), reference))
+						: undefined,
 			}),
 		);
 		filesRead++;

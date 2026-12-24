@@ -2,8 +2,8 @@ import { it } from "node:test";
 import assert from "node:assert/strict";
 import { resolveLayoutSettings } from "../../../../src/cloudforest/engine/layout-settings.mjs";
 import {
-	initializePageSettings,
-	TABLE_LAYOUT,
+	startPageSettings,
+	tableLayout,
 } from "../../../../src/cloudforest/pages/page-settings.mjs";
 
 it("merges nested settings in layer order, replaces lists, and reuses a record after other requests", () => {
@@ -40,7 +40,7 @@ it("merges nested settings in layer order, replaces lists, and reuses a record a
 });
 
 it("resolves each game on every supported screen class", () => {
-	initializePageSettings();
+	startPageSettings();
 	const widths = {
 		"last-card": ["heap", 104],
 		ladder: ["heap", 104],
@@ -55,7 +55,7 @@ it("resolves each game on every supported screen class", () => {
 	};
 	for (const [screenClass, values] of Object.entries(screens))
 		for (const [game, [middle, stackedWidth]] of Object.entries(widths)) {
-			const settings = resolveLayoutSettings(TABLE_LAYOUT, screenClass, game);
+			const settings = resolveLayoutSettings(tableLayout, screenClass, game);
 			assert.deepEqual(
 				[
 					settings.plate.width,

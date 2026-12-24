@@ -1,9 +1,14 @@
 // Views and press intents for the table and its question window.
 import { countDecksLeft } from "../engine/deck/card-deck.mjs";
 import { buildCollectStandings } from "../engine/games/game-collect.mjs";
-import { buildRankedReportRows, assignPlaces } from "../engine/table-rank.mjs";
+import { buildRankedReportRows, buildPlaces } from "../engine/table-rank.mjs";
 import { findOwlPromptKey } from "../engine/owl.mjs";
-import { pageDocument, $$, $, table } from "../../../board-page.mjs";
+import {
+	pageDocument,
+	selectElements,
+	findElement,
+	table,
+} from "../../../board-page.mjs";
 import { readBoardViews } from "../adapters/board-script.mjs";
 import { readBoardMove } from "../adapters/table-controls.mjs";
 import {
@@ -20,11 +25,11 @@ import {
 	showCardCaptions,
 	collectServices,
 } from "./table-opening.mjs";
-import { word, knowsWord } from "../../../adapters/script-words.mjs";
+import { formatWord, hasWord } from "../../../adapters/script-words.mjs";
 import { STATE_QUESTION, GAME } from "../../../consts/game-vocabulary.mjs";
 import { calculateLaidTiltShare } from "../engine/layout/laid-tilt.mjs";
 import { isVisiblePlayTarget, focusPlay } from "./focus.mjs";
-import { sendPlay } from "./table-session-actions.mjs";
+import { applyPlayIntent } from "./table-session-actions.mjs";
 
 export let boardDetail;
 let flashAreas;
@@ -33,7 +38,7 @@ let boardScene;
 let readSetupNames;
 let readSetupAreaNames;
 
-export function connectBoardViews({
+export function bindBoardViews({
 	readSetupNames: readPlayerNames,
 	readSetupAreaNames: readAreaNames,
 }) {
@@ -41,94 +46,113 @@ export function connectBoardViews({
 	readSetupAreaNames = readAreaNames;
 }
 
-export function sceneOf(t, events, options) {
+export function buildSceneOf(tablePosition, events, options) {
 	boardScene ??= readBoardViews().scene({
 		decksLeft: countDecksLeft,
 		collectStandings: buildCollectStandings,
 		rankedReportRows: buildRankedReportRows,
-		places: assignPlaces,
+		places: buildPlaces,
 		QUESTION_PHASE: STATE_QUESTION,
 		tableOwlKey: findOwlPromptKey,
 	});
-	return boardScene(t, events, options);
+	return boardScene(tablePosition, events, options);
 }
 export function readScheduledGames() {
 	scheduledGames ??= readBoardViews().scheduled();
 	return scheduledGames;
 }
-export function boardNames(t) {
+export function buildBoardNames(tablePosition) {
 	const names = readSetupNames();
 	return Object.fromEntries(
-		t.seats.map(({ id, slots }) => [id, t.playerNames[id] ?? names[slots[0]]]),
+		tablePosition.seats.map(({ id, slots }) => [
+			id,
+			tablePosition.playerNames[id] ?? names[slots[0]],
+		]),
 	);
 }
-export function paintBoardPanel(t, { action, actions, handover }) {
-	const panel = readBoardPanel(table, $, t.game),
-		view = boardRender(t, actions),
+export function paintBoardPanel(tablePosition, { action, actions, handover }) {
+	const panel = readBoardPanel(table, findElement, tablePosition.game),
+		view = buildBoardRender(tablePosition, actions),
 		{ state: previous, move: oldMove } = readPreviousBoardState(
 			table,
 			pageDocument,
 		);
-	const cover = t.covers.length;
-	if (panel) paintBoardMarkup(panel, $, $$, view.html, calculateLaidTiltShare);
-	paintBoardState(table, projectBoardState(t, view));
+	const cover = tablePosition.covers.length;
+	if (panel)
+		paintBoardMarkup(
+			panel,
+			findElement,
+			selectElements,
+			view.html,
+			calculateLaidTiltShare,
+		);
+	paintBoardState(table, buildBoardState(tablePosition, view));
 	if (!panel || view.question || cover) return view.question;
 	let target;
 	if (action && previous !== view.state) {
-		target = findSteppingBoardFocus(table, panel, $$, isVisiblePlayTarget);
+		target = findSteppingBoardFocus(
+			table,
+			panel,
+			selectElements,
+			isVisiblePlayTarget,
+		);
 	} else if (oldMove) {
-		target = findPreviousBoardFocus(panel, $$, oldMove);
+		target = findPreviousBoardFocus(panel, selectElements, oldMove);
 	}
 	if (target && !(handover && isBoardCardButton(target))) focusPlay(target);
 	return null;
 }
-export function pressBoardControl(b) {
-	const move = readBoardMove(b);
+export function onBoardControlPress(button) {
+	const move = readBoardMove(button);
 	if (move) {
 		const { type, ...fields } = JSON.parse(move);
-		return sendPlay(type, fields);
+		return applyPlayIntent(type, fields);
 	}
 }
 
-export function rememberBoardDetail(detail) {
+export function applyBoardDetail(detail) {
 	boardDetail = detail;
 }
 
-function boardRender(t, actions) {
-	if (t.game === GAME.flash) flashAreas ??= readSetupAreaNames();
+function buildBoardRender(tablePosition, actions) {
+	if (tablePosition.game === GAME.flash) flashAreas ??= readSetupAreaNames();
 	const { view, escape: escapeMarkup, render } = readBoardViews();
 	return view({
-		table: t,
-		areaNames: t.game === GAME.flash ? flashAreas : undefined,
+		table: tablePosition,
+		areaNames: tablePosition.game === GAME.flash ? flashAreas : undefined,
 		flashWorth:
-			t.game === GAME.flash
-				? (record) => readScheduledGames().flashPoints(record, t.rules.game)
+			tablePosition.game === GAME.flash
+				? (record) =>
+						readScheduledGames().flashPoints(record, tablePosition.rules.game)
 				: undefined,
 		actions,
 		cards: playingCards,
-		names: boardNames(t),
+		names: buildBoardNames(tablePosition),
 		captions: showCardCaptions,
 		detail: boardDetail,
 		serviceName: (id) => collectServices?.get(id)?.service,
-		word,
-		knowsWord,
+		formatWord,
+		hasWord,
 		escape: escapeMarkup,
-		render: render[t.game],
+		render: render[tablePosition.game],
 	});
 }
 
-function projectBoardState(t, view) {
+function buildBoardState(tablePosition, view) {
 	return {
 		gstate: view.state,
 		state:
-			t.game === GAME.lastCard || t.game === GAME.collect
+			tablePosition.game === GAME.lastCard ||
+			tablePosition.game === GAME.collect
 				? view.state
-				: t.question?.judged
-					? t.results.at(-1).outcome
-					: t.phase,
-		verdict: t.question?.judged ? t.results.at(-1).outcome : "",
+				: tablePosition.question?.judged
+					? tablePosition.results.at(-1).outcome
+					: tablePosition.phase,
+		verdict: tablePosition.question?.judged
+			? tablePosition.results.at(-1).outcome
+			: "",
 		questionFace: view.question
-			? t.question.revealed
+			? tablePosition.question.revealed
 				? "answer"
 				: STATE_QUESTION
 			: "",

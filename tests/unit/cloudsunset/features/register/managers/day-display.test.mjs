@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	connectDayScene,
-	moveTo,
+	bindDayScene,
+	showRegisterDay,
 	show,
 	showOpeningDay,
 } from "../../../../../../src/cloudsunset/features/register/managers/day-display.mjs";
@@ -11,7 +11,7 @@ import { setupRegister } from "../../../../../support/cloudsunset/register-fixtu
 test("a displayed day paints counts before handing the scene continuous values", (t) => {
 	const page = setupRegister(t);
 	const observed = [];
-	connectDayScene((ahead, total, share) =>
+	bindDayScene((ahead, total, share) =>
 		observed.push([
 			ahead,
 			total,
@@ -26,17 +26,17 @@ test("a displayed day paints counts before handing the scene continuous values",
 
 test("the newly connected scene receives the day instead of the previous scene", (t) => {
 	setupRegister(t);
-	connectDayScene(() => assert.fail("old scene still connected"));
+	bindDayScene(() => assert.fail("old scene still connected"));
 	const values = [];
-	connectDayScene((...day) => values.push(day));
+	bindDayScene((...day) => values.push(day));
 	show(3);
 	assert.deepEqual(values, [[1, 2, 0.5]]);
 });
 
 test("returning to the checked day restores its label on the dial", (t) => {
 	const page = setupRegister(t);
-	moveTo(4);
-	moveTo(1);
+	showRegisterDay(4);
+	showRegisterDay(1);
 	assert.deepEqual(
 		[
 			page.select("when").getAttribute("aria-valuetext"),
@@ -48,7 +48,7 @@ test("returning to the checked day restores its label on the dial", (t) => {
 
 test("the dial’s time displays the selected day by name and ISO date", (t) => {
 	const page = setupRegister(t);
-	moveTo(4);
+	showRegisterDay(4);
 	const time = page.find("[data-now]");
 	assert.deepEqual(
 		[time.textContent, time.dateTime],
@@ -58,7 +58,7 @@ test("the dial’s time displays the selected day by name and ISO date", (t) => 
 
 test("the selected day supplies date metadata only for the gone tile's label", (t) => {
 	const page = setupRegister(t);
-	moveTo(4);
+	showRegisterDay(4);
 	assert.deepEqual(JSON.parse(page.find(".gone-date").dataset.labelFill), {
 		date: { day: "2027-01-05" },
 	});
@@ -67,7 +67,7 @@ test("the selected day supplies date metadata only for the gone tile's label", (
 
 test("a press on Back announces the checked day", (t) => {
 	const page = setupRegister(t);
-	moveTo(4);
+	showRegisterDay(4);
 	const line = page.document.body.firstElementChild;
 	assert.equal(line.textContent, "");
 	page.emit(page.select("back"), "click");
@@ -97,7 +97,7 @@ test("opening an addressed day paints its labels, counts and groups in place", (
 
 test("moving to the final deadline shows that there are no next entries", (t) => {
 	const page = setupRegister(t);
-	moveTo(5);
+	showRegisterDay(5);
 	assert.equal(page.select("when").value, "5");
 	assert.equal(page.find(".next-none").hidden, false);
 	assert.equal(
@@ -109,8 +109,8 @@ test("moving to the final deadline shows that there are no next entries", (t) =>
 test("a two-step move updates which entries and end descriptions are visible", (t) => {
 	const page = setupRegister(t);
 	const state = [];
-	connectDayScene((ahead) => state.push(ahead));
-	moveTo(2);
+	bindDayScene((ahead) => state.push(ahead));
+	showRegisterDay(2);
 	assert.equal(page.find(".next-none").hidden, true);
 	assert.equal(page.find("#old-service .days-left").textContent, "one day");
 	assert.deepEqual(state, [2]);

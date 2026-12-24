@@ -1,6 +1,6 @@
 /* a forced-colours screen: the sun, the foot's sun and rays and the dial's knob drawn in the text's colour; the
    rows, tiles, chips, panel, field and dialog edged */
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.sun-disc,
 	.foot-sun,
 	.foot-ray,

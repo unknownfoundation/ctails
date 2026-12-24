@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	paintDialHeld,
-	placePeriodFacts,
-	placeSlider,
-	revealDial,
+	paintPeriodFacts,
+	paintSliderPlacement,
+	paintDialVisible,
 	showPeriodJump,
 } from "../../../../../../src/cloudsunset/features/register/views/dial-state.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
@@ -22,7 +22,7 @@ test("the move button receives the original count node before becoming visible",
 	const button = page.find(".cell-press");
 	const count = page.find(".cell-n");
 	const previousFacts = button.previousElementSibling;
-	placePeriodFacts(button);
+	paintPeriodFacts(button);
 	showPeriodJump(button);
 	assert.equal(button.querySelector(".cell-n"), count);
 	assert.equal(previousFacts.parentElement, null);
@@ -33,15 +33,15 @@ test("the slider returns to the beginning of the dial in wide layout", (t) => {
 	const page = registerFixture(t);
 	const dial = page.find(".dial");
 	const input = page.select("when");
-	placeSlider(dial, input, false);
+	paintSliderPlacement(dial, input, false);
 	assert.equal(dial.children.at(-1), input);
-	placeSlider(dial, input, true);
+	paintSliderPlacement(dial, input, true);
 	assert.equal(dial.firstElementChild, input);
 });
 
 test("the dial’s own view reveals the control", (t) => {
 	const dial = registerFixture(t).find(".dial");
 	assert.equal(dial.hidden, true);
-	revealDial(dial);
+	paintDialVisible(dial);
 	assert.equal(dial.hidden, false);
 });

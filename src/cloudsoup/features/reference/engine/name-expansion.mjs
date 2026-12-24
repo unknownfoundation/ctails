@@ -1,5 +1,5 @@
 // The supplied expansion is usable only if every initial appears in its word in sequence.
-export function prepareNameExpansion(card) {
+export function buildNameExpansion(card) {
 	if (!card.unfold) return null;
 	const words = [];
 	for (const { word, letter } of card.unfold.words) {

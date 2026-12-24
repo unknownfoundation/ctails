@@ -13,7 +13,7 @@ const SETUP_OF_FOUR = "?step=3&game=last-card&seats=4";
 const START_SETTLE = 600;
 const MARKS =
 	"[...document.querySelectorAll('.seat .pl')].filter(mark=>mark.checkVisibility()).length";
-const SEATS =
+const seats =
 	"[...document.querySelectorAll('.seat')].filter(seat=>seat.checkVisibility()).length";
 
 let page;
@@ -27,7 +27,7 @@ test.describe("The place mark on a seat's portrait", () => {
 				width,
 			async () => {
 				await openTable(page, EQUAL_PLACES, width);
-				assert.equal(await page.js(SEATS), 4);
+				assert.equal(await page.js(seats), 4);
 				assert.equal(await page.js(MARKS), 0);
 			},
 		);
@@ -35,7 +35,7 @@ test.describe("The place mark on a seat's portrait", () => {
 			"is drawn on every seat once the places differ at " + width,
 			async () => {
 				await openTable(page, DIFFERENT_PLACES, width);
-				assert.equal(await page.js(SEATS), 4);
+				assert.equal(await page.js(seats), 4);
 				assert.equal(await page.js(MARKS), 4);
 			},
 		);
@@ -49,7 +49,7 @@ test.describe("The place mark on a seat's portrait", () => {
 					await page.js("document.querySelector('#table').dataset.engine"),
 					"last-card",
 				);
-				assert.equal(await page.js(SEATS), 4);
+				assert.equal(await page.js(seats), 4);
 				assert.equal(await page.js(MARKS), 0);
 			},
 		);

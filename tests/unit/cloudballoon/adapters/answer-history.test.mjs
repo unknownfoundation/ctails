@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import { storeOf } from "../../../support/cloudballoon/fixtures.mjs";
 const subject = () =>
 	import("../../../../src/cloudballoon/adapters/answer-history.mjs").then(
-		({ createAnswerHistory, browserAnswers }) => ({
-			answers: createAnswerHistory,
-			browserAnswers,
+		({ buildAnswerHistory, buildBrowserAnswerHistory }) => ({
+			answers: buildAnswerHistory,
+			buildBrowserAnswerHistory,
 		}),
 	);
 const key = "cloudballoon.answered.";
@@ -26,8 +26,8 @@ describe("Confirmed answers by area", () => {
 		]) {
 			const store = storeOf({ [key + "A"]: raw });
 			const history = answers({ fingerprint: "current", areas, store });
-			assert.deepEqual(history.answered("A"), []);
-			history.add("A", "b");
+			assert.deepEqual(history.readAnsweredIds("A"), []);
+			history.saveAnsweredId("A", "b");
 			assert.equal(store.getItem(key + "A"), value(["b"]));
 		}
 		const store = storeOf({ [key + "A"]: value(["gone", "a", "a"]) });
@@ -36,27 +36,27 @@ describe("Confirmed answers by area", () => {
 			areas: { A: ["b", "a"], B: ["gone"] },
 			store,
 		});
-		assert.deepEqual(history.answered("A"), ["a"]);
-		assert.deepEqual(history.answered("B"), []);
+		assert.deepEqual(history.readAnsweredIds("A"), ["a"]);
+		assert.deepEqual(history.readAnsweredIds("B"), []);
 		assert.equal(store.getItem(key + "A"), value(["gone", "a", "a"]));
-		history.add("A", "b");
+		history.saveAnsweredId("A", "b");
 		assert.equal(store.getItem(key + "A"), value(["a", "b"]));
-		assert.deepEqual(history.answered("A"), ["a", "b"]);
-		assert.throws(() => history.add("A", "gone"), /gone/);
-		assert.throws(() => history.answered("unknown"), /unknown/);
+		assert.deepEqual(history.readAnsweredIds("A"), ["a", "b"]);
+		assert.throws(() => history.saveAnsweredId("A", "gone"), /gone/);
+		assert.throws(() => history.readAnsweredIds("unknown"), /unknown/);
 	});
 	it("A second tab merges the last completed write before adding", async () => {
 		const { answers } = await subject();
 		const store = storeOf({ [key + "A"]: value(["a"]) });
 		const one = answers({ fingerprint: "current", areas, store }),
 			two = answers({ fingerprint: "current", areas, store });
-		const openDraw = two.answered("A");
-		assert.deepEqual(one.answered("A"), ["a"]);
-		one.add("A", "b");
-		two.add("A", "c");
-		assert.deepEqual(one.answered("A"), ["a", "b", "c"]);
+		const openDraw = two.readAnsweredIds("A");
+		assert.deepEqual(one.readAnsweredIds("A"), ["a"]);
+		one.saveAnsweredId("A", "b");
+		two.saveAnsweredId("A", "c");
+		assert.deepEqual(one.readAnsweredIds("A"), ["a", "b", "c"]);
 		assert.deepEqual(openDraw, ["a"]);
-		two.add("A", "a");
+		two.saveAnsweredId("A", "a");
 		assert.equal(store.getItem(key + "A"), value(["b", "c", "a"]));
 	});
 });
@@ -75,15 +75,15 @@ it("keeps surviving answers after a redeploy and resets every area once on corru
 	const open = () =>
 		answers({ areas, fingerprint: "current", store, notice: () => notices++ });
 	let history = open();
-	assert.deepEqual(history.answered("A"), ["b"]);
+	assert.deepEqual(history.readAnsweredIds("A"), ["b"]);
 	assert.equal(store.getItem(key + "A"), value(["b"]));
 	assert.equal(notices, 0);
 	store.setItem(key + "B", "{");
 	history = open();
-	assert.deepEqual(history.answered("B"), []);
-	assert.deepEqual(history.answered("A"), []);
+	assert.deepEqual(history.readAnsweredIds("B"), []);
+	assert.deepEqual(history.readAnsweredIds("A"), []);
 	assert.equal(notices, 1);
-	assert.deepEqual(open().answered("B"), []);
+	assert.deepEqual(open().readAnsweredIds("B"), []);
 	assert.equal(notices, 1);
 });
 
@@ -102,8 +102,8 @@ it("keeps an answered question when its old area disappears or the question chan
 		store,
 		notice: () => notices++,
 	});
-	assert.deepEqual(history.answered("A").sort(), ["b", "c"]);
-	assert.deepEqual(history.answered("B"), ["d"]);
+	assert.deepEqual(history.readAnsweredIds("A").sort(), ["b", "c"]);
+	assert.deepEqual(history.readAnsweredIds("B"), ["d"]);
 	assert.equal(store.getItem(key + "Retired"), null);
 	assert.equal(notices, 0);
 });
@@ -132,12 +132,12 @@ for (const [name, raw] of [
 					unavailable: () => notices.push("unavailable"),
 				});
 			const history = open();
-			assert.deepEqual(history.answered("A"), []);
-			assert.deepEqual(history.answered("B"), []);
+			assert.deepEqual(history.readAnsweredIds("A"), []);
+			assert.deepEqual(history.readAnsweredIds("B"), []);
 			assert.equal(store.getItem(key + "A"), null);
 			assert.equal(store.getItem(key + "B"), null);
 			assert.equal(store.getItem("unrelated"), "keep");
-			assert.deepEqual(open().answered("B"), []);
+			assert.deepEqual(open().readAnsweredIds("B"), []);
 			assert.deepEqual(notices, ["lost"]);
 		},
 	);
@@ -161,7 +161,7 @@ for (const [area, expected] of [
 				notice: () => notices.push("lost"),
 				unavailable: () => notices.push("unavailable"),
 			});
-			assert.deepEqual(history.answered(area), expected);
+			assert.deepEqual(history.readAnsweredIds(area), expected);
 			assert.equal(store.getItem(key + "B"), null);
 			assert.equal(store.getItem(key + "A"), value(["a"]));
 			assert.deepEqual(notices, []);
@@ -182,8 +182,8 @@ it("a previous-format record keeps every surviving id in its current area and re
 		fingerprint: "current",
 		notice: () => notices.push("lost"),
 	});
-	assert.deepEqual(history.answered("A"), ["b", "a"]);
-	assert.deepEqual(history.answered("B"), ["d"]);
+	assert.deepEqual(history.readAnsweredIds("A"), ["b", "a"]);
+	assert.deepEqual(history.readAnsweredIds("B"), ["d"]);
 	assert.equal(store.getItem(key + "Old"), null);
 	assert.equal(store.getItem(key + "A"), value(["b", "a"]));
 	assert.equal(store.getItem(key + "B"), value(["d"]));
@@ -208,8 +208,8 @@ it("a previous-build tab can finish more writes after the new tab migrates", asy
 		["c", ["a", "b", "c"]],
 	]) {
 		oldTab.setItem(key + "A", JSON.stringify({ v: 1, ids: ["removed", id] }));
-		assert.deepEqual(currentTab.answered("A"), kept);
-		assert.deepEqual(currentTab.answered("A"), kept);
+		assert.deepEqual(currentTab.readAnsweredIds("A"), kept);
+		assert.deepEqual(currentTab.readAnsweredIds("A"), kept);
 		assert.equal(store.getItem(key + "A"), value(kept));
 	}
 	assert.deepEqual(notices, []);
@@ -226,10 +226,10 @@ it("refreshing after a v1 tab writes a retired area recovers its surviving ids i
 		notice: () => notices.push("lost"),
 	});
 	store.setItem(key + "Retired", '{"v":1,"ids":["d","removed"]}');
-	history.refresh();
+	history.loadPreviousProgress();
 	assert.equal(store.getItem(key + "Retired"), null);
-	assert.deepEqual(history.answered("A"), ["a"]);
-	assert.deepEqual(history.answered("B"), ["d"]);
+	assert.deepEqual(history.readAnsweredIds("A"), ["a"]);
+	assert.deepEqual(history.readAnsweredIds("B"), ["d"]);
 	assert.equal(store.getItem(key + "B"), value(["d"]));
 	assert.deepEqual(notices, []);
 });
@@ -262,10 +262,10 @@ for (const operation of ["getItem", "setItem"]) {
 					operation === "getItem" ? "SecurityError" : "QuotaExceededError",
 				);
 			};
-			history.add("A", "b");
-			history.add("A", "c");
-			assert.deepEqual(history.answered("A"), ["a", "b", "c"]);
-			assert.deepEqual(history.answered("B"), ["d"]);
+			history.saveAnsweredId("A", "b");
+			history.saveAnsweredId("A", "c");
+			assert.deepEqual(history.readAnsweredIds("A"), ["a", "b", "c"]);
+			assert.deepEqual(history.readAnsweredIds("B"), ["d"]);
 			assert.deepEqual(notices, ["unavailable"]);
 			assert.equal(attempts, 1);
 			store[operation] = working;
@@ -276,21 +276,21 @@ for (const operation of ["getItem", "setItem"]) {
 }
 
 it("a refused first read leaves a fresh playable visit and shows only the quiet line", async () => {
-	const { browserAnswers } = await subject();
+	const { buildBrowserAnswerHistory } = await subject();
 	const origin = {
 		get localStorage() {
 			throw new DOMException("Refused", "SecurityError");
 		},
 	};
 	const notices = [];
-	const history = browserAnswers({
+	const history = buildBrowserAnswerHistory({
 		catalogue: { areas, fingerprint: "current" },
 		origin,
 		notice: () => notices.push("lost"),
 		unavailable: () => notices.push("unavailable"),
 	});
-	history.add("A", "c");
-	assert.deepEqual(history.answered("A"), ["c"]);
+	history.saveAnsweredId("A", "c");
+	assert.deepEqual(history.readAnsweredIds("A"), ["c"]);
 	assert.deepEqual(notices, ["unavailable"]);
 });
 
@@ -308,7 +308,7 @@ it("a store that throws a plain denial also uses only the quiet line", async () 
 		notice: () => notices.push("lost"),
 		unavailable: () => notices.push("unavailable"),
 	});
-	assert.deepEqual(history.answered("A"), []);
+	assert.deepEqual(history.readAnsweredIds("A"), []);
 	assert.deepEqual(notices, ["unavailable"]);
 });
 

@@ -8,7 +8,7 @@ it("marks the starting time with the chosen setting and preserves signal order",
 	const { pieces } = buildQuestionPart(
 		{ chosen: 120, signals: [30, 60] },
 		{
-			T: String,
+			renderWord: String,
 			renderCountMark: () => "",
 			renderClockReading: (seconds, attributes) => {
 				seen.push([seconds, attributes.setting]);

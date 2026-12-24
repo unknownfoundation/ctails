@@ -1,21 +1,21 @@
 // Play and reload a table through the page's session.
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { createTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { buildTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { playSession } from "../../../../../../src/cloudforest/features/table/managers/play-session.mjs";
+import { buildPlaySession } from "../../../../../../src/cloudforest/features/table/managers/play-session.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../../../../src/cloudforest/pages/page-data.mjs";
 import { buildAreaCardRecords } from "../../../../../../src/cloudforest/pages/game-data.mjs";
-import { savedGame } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
-import { answers } from "../../../../../../src/cloudforest/adapters/answer-history.mjs";
+import { buildCheckpointStore } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildAnswerHistory } from "../../../../../../src/cloudforest/adapters/answer-history.mjs";
 import {
 	makeSeats,
 	storeFixture,
 } from "../../../../../support/cloudforest/fixtures.mjs";
-import { settings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
+import { buildTableSettings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
 import { ladderGame as ladder } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { flashGame as flash } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { lastCardGame } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
@@ -30,7 +30,7 @@ import {
 	makeKeeper,
 	makeTable,
 } from "../../../../../support/cloudforest/flash-table-fixture.mjs";
-initializePageInputs();
+startPageInputs();
 describe("Forest play session", () => {
 	for (const [game, way] of [
 		[lastCardGame, "pick"],
@@ -58,31 +58,31 @@ describe("Forest play session", () => {
 					fingerprint: forest.fingerprint,
 				});
 				const store = storeFixture();
-				const history = answers({
+				const history = buildAnswerHistory({
 					store,
 					areas: Object.fromEntries(
 						forest.parts.map((p) => [p.id, p.cards.map((c) => c.id)]),
 					),
 				});
-				const keeper = savedGame({
+				const keeper = buildCheckpointStore({
 					store,
 					exclusive: (f) => f(),
-					validate: engine.validate,
+					isCheckpointValid: engine.isCheckpointValid,
 				});
 				let instant = 0;
 				const events = [];
 				const open = () =>
-					playSession({
+					buildPlaySession({
 						engine,
 						keeper,
 						history,
-						preferences: settings({ store }),
+						preferences: buildTableSettings({ store }),
 						areaOf: (id) => cards.find((card) => card.id === id).area,
 						now: () => instant,
 						opening: () => ({ seed: 7, tableId: "table" }),
 						paint: (t, batch) => {
 							events.push(...batch);
-							if (t) page.questionShown(t);
+							if (t) page.applyQuestionShown(t);
 						},
 					});
 				let page = open();
@@ -106,26 +106,26 @@ describe("Forest play session", () => {
 					const actions = page.actions();
 					const find = (type) => actions.find((action) => action.type === type);
 					if (question && !restored) {
-						if (find("pick")) await page.send(find("pick"));
+						if (find("pick")) await page.applyPlayAction(find("pick"));
 						instant += 17000;
-						await page.send({ type: "hide" });
+						await page.applyPlayAction({ type: "hide" });
 						assert.deepEqual(page.table.covers, ["away"]);
 						assert.equal(page.table.answerLeftMs, page.table.answerMs - 17000);
 						instant += 3600000;
-						await page.send({ type: "visible" });
+						await page.applyPlayAction({ type: "visible" });
 						assert.deepEqual(page.table.covers, ["pause"]);
 						const before = structuredClone(page.table);
 						assert.equal(before.activeMs, 17000);
 						page = open();
-						await page.restore();
+						await page.loadPlayCheckpoint();
 						assert.deepEqual(page.table.question, before.question);
 						assert.deepEqual(page.table.zones, before.zones);
 						assert.equal(page.table.answerLeftMs, before.answerLeftMs);
 						assert.equal(page.table.draws, before.draws);
 						assert.deepEqual(page.table.covers, ["pause"]);
-						await page.send({ type: "resume" });
+						await page.applyPlayAction({ type: "resume" });
 						instant += page.table.answerLeftMs - 30000;
-						await page.send({ type: "clock" });
+						await page.applyPlayAction({ type: "clock" });
 						assert.equal(page.table.answerLeftMs, 30000);
 						assert.deepEqual(page.table.signalsSent, [30]);
 						assert.equal(
@@ -167,7 +167,7 @@ describe("Forest play session", () => {
 							action.type === "nameSuit" &&
 							hand.some((id) => page.table.cardPlaces[id].suit === action.suit),
 					);
-					// OX.18 a seat must press the deck to find a play.
+					// A seat must press the deck to find a play.
 					const action =
 						find("draw") ??
 						find("choose") ??
@@ -181,7 +181,7 @@ describe("Forest play session", () => {
 						find("next") ??
 						find("remove");
 					assert.ok(action, phase);
-					await page.send(action);
+					await page.applyPlayAction(action);
 				}
 				assert.equal(restored, true);
 				assert.equal(events.filter((e) => e.type === "ended").length, 1);
@@ -192,12 +192,12 @@ describe("Forest play session", () => {
 					assert.equal(new Set(reveals.map((e) => e.id)).size, reveals.length);
 				for (const { area, id } of reveals)
 					assert.equal(
-						history.answered(area).includes(id),
+						history.readAnsweredIds(area).includes(id),
 						page.table.results.some(
 							(row) => row.id === id && row.outcome === "right",
 						),
 					);
-				assert.equal((await keeper.restore()).table, null);
+				assert.equal((await keeper.loadPlayCheckpoint()).table, null);
 			},
 		);
 	}
@@ -217,19 +217,19 @@ describe("Forest play session", () => {
 			seeded: buildSeededRandom,
 			fingerprint: forest.fingerprint,
 		});
-		const keeper = savedGame({
+		const keeper = buildCheckpointStore({
 			store: storeFixture(),
 			exclusive: (operation) => operation(),
 		});
 		let now = 0;
-		const page = playSession({
+		const page = buildPlaySession({
 			engine,
 			keeper,
 			now: () => now,
 			opening: () => ({ seed: 7, tableId: "table" }),
 			paint: (t, events) => {
 				if (events.some((event) => event.type === "played")) now += 900;
-				page.questionShown(t);
+				page.applyQuestionShown(t);
 			},
 		});
 		const seats = ["fox", "owl"].map((animal, index) => ({
@@ -247,15 +247,15 @@ describe("Forest play session", () => {
 		const play = page.actions().find((action) => action.type === "play");
 		assert.ok(play);
 		now = 1000;
-		await page.send(play);
+		await page.applyPlayAction(play);
 		now = 2400;
-		await page.send({ type: "pause" });
+		await page.applyPlayAction({ type: "pause" });
 		assert.equal(page.table.activeMs, 2400);
 		assert.equal(page.table.answerLeftMs, 119500);
 		now = 7200;
-		await page.send({ type: "resume" });
+		await page.applyPlayAction({ type: "resume" });
 		now = 7201;
-		await page.send({ type: "clock" });
+		await page.applyPlayAction({ type: "clock" });
 		assert.equal(page.table.answerLeftMs, 119499);
 	});
 	function flashSession({
@@ -278,10 +278,10 @@ describe("Forest play session", () => {
 			fingerprint: "flash-session",
 		});
 		const store = storeFixture();
-		const keeper = savedGame({
+		const keeper = buildCheckpointStore({
 			store,
 			exclusive: (operation) => operation(),
-			validate: engine.validate,
+			isCheckpointValid: engine.isCheckpointValid,
 		});
 		const draft = {
 			game: "flash",
@@ -290,7 +290,7 @@ describe("Forest play session", () => {
 			answerSeconds: 120,
 		};
 		let instant = 0;
-		const page = playSession({
+		const page = buildPlaySession({
 			engine,
 			keeper,
 			preferences,
@@ -310,36 +310,41 @@ describe("Forest play session", () => {
 		};
 	}
 
+	const chooseFlashCard = (page) =>
+		page.applyPlayAction(
+			page.actions().find((action) => action.type === "choose"),
+		);
+
 	it("holds every answer tick until the question landing receipt", async () => {
 		const { page, draft, setTime } = flashSession();
 		await page.start(draft);
-		await page.send(page.actions().find((action) => action.type === "choose"));
+		await chooseFlashCard(page);
 		const revision = page.table.revision;
 		setTime(900);
-		await page.send({ type: "clock" });
+		await page.applyPlayAction({ type: "clock" });
 		assert.equal(page.table.answerDeadline, undefined);
 		assert.equal(page.table.answerLeftMs, 120000);
 		assert.equal(page.table.revision, revision);
 		setTime(1000);
-		page.questionShown(page.table);
+		page.applyQuestionShown(page.table);
 		setTime(1200);
-		await page.send({ type: "clock" });
+		await page.applyPlayAction({ type: "clock" });
 		assert.equal(page.table.answerLeftMs, 119800);
 	});
 
 	it("a landing behind Pause cannot start the resumed answer clock", async () => {
 		const { page, draft, setTime } = flashSession();
 		await page.start(draft);
-		await page.send(page.actions().find((action) => action.type === "choose"));
-		await page.send({ type: "pause" });
+		await chooseFlashCard(page);
+		await page.applyPlayAction({ type: "pause" });
 		setTime(1000);
-		page.questionShown(page.table);
+		page.applyQuestionShown(page.table);
 		setTime(5000);
-		await page.send({ type: "resume" });
+		await page.applyPlayAction({ type: "resume" });
 		setTime(5500);
-		page.questionShown(page.table);
+		page.applyQuestionShown(page.table);
 		setTime(5600);
-		await page.send({ type: "clock" });
+		await page.applyPlayAction({ type: "clock" });
 		assert.equal(page.table.answerLeftMs, 119900);
 		assert.equal(page.table.answerDeadline, 125500);
 	});
@@ -353,27 +358,27 @@ describe("Forest play session", () => {
 		});
 		slowPaint = () => {
 			setTime(1900);
-			page.questionShown(page.table);
+			page.applyQuestionShown(page.table);
 		};
 		await page.start(draft);
 		setTime(1000);
-		await page.send(page.actions().find((action) => action.type === "choose"));
+		await chooseFlashCard(page);
 		setTime(2400);
-		await page.send({ type: "clock" });
+		await page.applyPlayAction({ type: "clock" });
 		assert.equal(page.table.answerLeftMs, 119500);
 	});
 
 	it("does not charge a later answer to an unrelated flight while paint queues the pick", async () => {
 		const gameWithFlight = {
 			...flash,
-			legalActions: (table, access) => [
-				...flash.legalActions(table, access),
+			listLegalActions: (table, access) => [
+				...flash.listLegalActions(table, access),
 				{ type: "flight" },
 			],
-			step: (table, action, play) =>
+			applyTableAction: (table, action, play) =>
 				action.type === "flight"
-					? play.emit("played")
-					: flash.step(table, action, play),
+					? play.applyEvent("played")
+					: flash.applyTableAction(table, action, play),
 		};
 		const painting = Promise.withResolvers();
 		const landed = Promise.withResolvers();
@@ -381,27 +386,27 @@ describe("Forest play session", () => {
 			game: gameWithFlight,
 			paint: (_, events) => {
 				if (events.some((event) => event.type === "questionOpened"))
-					page.questionShown(page.table);
+					page.applyQuestionShown(page.table);
 				if (!events.some((event) => event.type === "played")) return;
 				painting.resolve();
 				return landed.promise;
 			},
 		});
 		await page.start(draft);
-		const flight = page.send({ type: "flight" });
+		const flight = page.applyPlayAction({ type: "flight" });
 		await Promise.race([
 			painting.promise,
 			flight.then(() => assert.fail("The flight finished without paint")),
 		]);
 		setTime(1000);
-		const pick = page.send(
+		const pick = page.applyPlayAction(
 			page.actions().find((action) => action.type === "choose"),
 		);
 		setTime(1900);
 		landed.resolve();
 		await Promise.all([flight, pick]);
 		setTime(2400);
-		await page.send({ type: "clock" });
+		await page.applyPlayAction({ type: "clock" });
 		assert.equal(page.table.answerLeftMs, 119500);
 	});
 
@@ -414,10 +419,12 @@ describe("Forest play session", () => {
 		});
 		await page.start(draft);
 		await assert.rejects(
-			page.send(page.actions().find((action) => action.type === "choose")),
+			page.applyPlayAction(
+				page.actions().find((action) => action.type === "choose"),
+			),
 			/Paint refused the question/,
 		);
-		await page.send({ type: "pause" });
+		await page.applyPlayAction({ type: "pause" });
 		assert.deepEqual(page.table.covers, ["pause"]);
 	});
 
@@ -440,16 +447,21 @@ describe("Forest play session", () => {
 		const resets = [],
 			answers = [];
 		const { page, draft, store } = flashSession({
-			preferences: { save: () => {}, reset: (id) => resets.push(id) },
+			preferences: {
+				save: () => {},
+				clearTableSettings: (id) => resets.push(id),
+			},
 			history: {
 				histories: () => ({}),
-				add: (area, id) => answers.push({ area, id }),
+				saveAnsweredId: (area, id) => answers.push({ area, id }),
 			},
 		});
 		await page.start(draft);
-		await page.send(page.actions().find((action) => action.type === "choose"));
-		await page.send(page.actions().find((action) => action.type === "show"));
-		await page.send(
+		await chooseFlashCard(page);
+		await page.applyPlayAction(
+			page.actions().find((action) => action.type === "show"),
+		);
+		await page.applyPlayAction(
 			page
 				.actions()
 				.find((action) => action.type === "mark" && action.outcome === "right"),
@@ -457,13 +469,13 @@ describe("Forest play session", () => {
 		assert.deepEqual(resets, []);
 		assert.equal(answers.length, 1);
 		const pointer = store.getItem("cloudforest.current-table-key");
-		await page.send({ type: "pause" });
+		await page.applyPlayAction({ type: "pause" });
 		assert.equal(store.getItem("cloudforest.current-table-key"), pointer);
 		assert.deepEqual(JSON.parse(store.getItem(pointer)).covers, ["pause"]);
 		assert.deepEqual(resets, []);
 		const [ended, repeated] = await Promise.all([
-			page.send({ type: "abandon" }),
-			page.send({ type: "abandon" }),
+			page.applyPlayAction({ type: "abandon" }),
+			page.applyPlayAction({ type: "abandon" }),
 		]);
 		assert.deepEqual(ended?.events, [{ type: "abandoned" }]);
 		assert.equal(repeated, undefined);
@@ -472,7 +484,10 @@ describe("Forest play session", () => {
 		assert.equal(answers.length, 1);
 		assert.deepEqual(resets, ["flash-table"]);
 		await page.start(draft);
-		assert.deepEqual(await page.home(), { table: null, events: [] });
+		assert.deepEqual(await page.clearPlaySession(), {
+			table: null,
+			events: [],
+		});
 		assert.deepEqual(resets, ["flash-table", "flash-table"]);
 		assert.equal(store.getItem("cloudforest.current-table-key"), null);
 	});
@@ -480,7 +495,10 @@ describe("Forest play session", () => {
 	it("opens an empty saved head without a question or inherited answer timer", async () => {
 		const { page } = flashSession();
 		await assert.doesNotReject(async () =>
-			assert.deepEqual(await page.restore(), { table: null, events: [] }),
+			assert.deepEqual(await page.loadPlayCheckpoint(), {
+				table: null,
+				events: [],
+			}),
 		);
 	});
 
@@ -503,12 +521,12 @@ describe("Forest play session", () => {
 		let instant = 0,
 			identity = 0;
 		const open = (paint = () => {}) => {
-			const keeper = savedGame({
+			const keeper = buildCheckpointStore({
 				store,
 				exclusive: (operation) => operation(),
-				validate: engine.validate,
+				isCheckpointValid: engine.isCheckpointValid,
 			});
-			return playSession({
+			return buildPlaySession({
 				engine,
 				keeper,
 				now: () => instant,
@@ -540,9 +558,9 @@ describe("Forest play session", () => {
 		const { page, open, at } = await openSession();
 		const revision = page.table.revision;
 		at(5000);
-		const checkpoint = page.send({ type: "clock" });
+		const checkpoint = page.applyPlayAction({ type: "clock" });
 		at(5001);
-		const hide = page.visibility(true);
+		const hide = page.applyVisibility(true);
 		await Promise.all([checkpoint, hide]);
 		assert.equal(page.table.revision, revision + 2);
 		assert.deepEqual(page.table.covers, ["away"]);
@@ -551,7 +569,7 @@ describe("Forest play session", () => {
 		assert.equal(page.table.activeMs, 5001);
 		at(3605001);
 		const restored = open();
-		await restored.restore();
+		await restored.loadPlayCheckpoint();
 		assert.deepEqual(restored.table.covers, ["pause"]);
 		assert.equal(restored.table.activeMs, 5001);
 	});
@@ -562,10 +580,10 @@ describe("Forest play session", () => {
 		const dayMs = 86400000;
 		const choose = page.actions().find((action) => action.type === "play");
 		assert.ok(choose, "the table offers a question");
-		await page.send(choose);
-		page.questionShown(page.table);
+		await page.applyPlayAction(choose);
+		page.applyQuestionShown(page.table);
 		at(spentMs);
-		await page.send({ type: "pause" });
+		await page.applyPlayAction({ type: "pause" });
 		assert.equal(page.table.answerLeftMs, 103000);
 		assert.deepEqual(page.table.results, []);
 		const question = structuredClone(page.table.question);
@@ -573,7 +591,7 @@ describe("Forest play session", () => {
 		const events = [];
 		const restored = open((_, batch) => events.push(...batch));
 
-		await restored.restore();
+		await restored.loadPlayCheckpoint();
 
 		assert.deepEqual(restored.table?.covers, ["pause"]);
 		assert.deepEqual(restored.table.question, question);
@@ -581,7 +599,7 @@ describe("Forest play session", () => {
 		assert.equal(restored.table.runningSince, null);
 		assert.deepEqual(restored.table.results, []);
 		assert.deepEqual(events, []);
-		await restored.send({ type: "resume" });
+		await restored.applyPlayAction({ type: "resume" });
 		const card = forest.cards.find((card) => card.id === question.id);
 		assert.ok(card, "the saved question belongs to the current deck");
 		for (const choice of card.right) {
@@ -589,15 +607,15 @@ describe("Forest play session", () => {
 				.actions()
 				.find((action) => action.type === "pick" && action.choice === choice);
 			assert.ok(pick, "the table offers the correct choice " + choice);
-			await restored.send(pick);
+			await restored.applyPlayAction(pick);
 		}
 		const confirm = restored
 			.actions()
 			.find((action) => action.type === "confirm");
 		assert.ok(confirm, "the chosen answer can be confirmed");
 		const token = restored.table;
-		await restored.send(confirm, token);
-		await restored.send(confirm, token);
+		await restored.applyPlayAction(confirm, token);
+		await restored.applyPlayAction(confirm, token);
 		assert.deepEqual(
 			events
 				.filter((event) => event.type === "verdict")
@@ -612,8 +630,8 @@ describe("Forest play session", () => {
 		at(spentMs + 2 * dayMs);
 		const judged = open((_, batch) => replayedEvents.push(...batch));
 
-		await judged.restore();
-		await judged.send(confirm, token);
+		await judged.loadPlayCheckpoint();
+		await judged.applyPlayAction(confirm, token);
 
 		assert.deepEqual(judged.table?.covers, ["pause"]);
 		assert.equal(judged.table.runningSince, null);
@@ -624,11 +642,11 @@ describe("Forest play session", () => {
 
 	it("AF.04 a show queued after hide restores visibility and awaits explicit resume", async () => {
 		const { page, at } = await openSession();
-		await page.send({ type: "pause" });
+		await page.applyPlayAction({ type: "pause" });
 		at(5001);
-		const hide = page.visibility(true);
+		const hide = page.applyVisibility(true);
 		at(3605001);
-		const visible = page.visibility(false);
+		const visible = page.applyVisibility(false);
 		await Promise.all([hide, visible]);
 		assert.deepEqual(page.table.covers, ["pause"]);
 		assert.equal(page.table.visible, true);
@@ -641,8 +659,8 @@ describe("Forest play session", () => {
 		const token = page.table;
 		await Promise.all([
 			page.start(draft),
-			page.visibility(true),
-			page.send({ type: "pause" }, token),
+			page.applyVisibility(true),
+			page.applyPlayAction({ type: "pause" }, token),
 		]);
 		assert.notEqual(page.table.tableId, token.tableId);
 		assert.deepEqual(page.table.covers, []);
@@ -652,8 +670,8 @@ describe("Forest play session", () => {
 		const { page, at } = await openSession();
 		at(5000);
 		await Promise.all([
-			page.send({ type: "clock" }),
-			page.send({ type: "pause" }),
+			page.applyPlayAction({ type: "clock" }),
+			page.applyPlayAction({ type: "pause" }),
 		]);
 		assert.deepEqual(page.table.covers, []);
 		assert.equal(page.table.runningSince, 5000);
@@ -674,7 +692,7 @@ describe("Forest play session", () => {
 			return operation();
 		});
 		let now = START_MS;
-		const session = playSession({
+		const session = buildPlaySession({
 			engine,
 			keeper,
 			now: () => now,
@@ -682,25 +700,29 @@ describe("Forest play session", () => {
 			paint: () => {},
 		});
 		await session.start(draft);
-		await session.send(availableAction(engine, session.table, "choose"));
-		session.questionShown(session.table);
+		await session.applyPlayAction(
+			availableAction(engine, session.table, "choose"),
+		);
+		session.applyQuestionShown(session.table);
 
 		now = START_MS + 5_000;
 		const token = session.table;
 		holdNextCommit = true;
-		const ticking = session.send(
+		const ticking = session.applyPlayAction(
 			availableAction(engine, token, "clock"),
 			token,
 		);
 		await entered.promise;
-		const showing = session.send(
+		const showing = session.applyPlayAction(
 			availableAction(engine, session.table, "show"),
 		);
 		release.resolve();
 		await Promise.all([ticking, showing]);
 
 		now = START_MS + FLASH_ANSWER_MS;
-		await session.send(availableAction(engine, session.table, "clock"));
+		await session.applyPlayAction(
+			availableAction(engine, session.table, "clock"),
+		);
 		assert.deepEqual(
 			{
 				phase: session.table.phase,

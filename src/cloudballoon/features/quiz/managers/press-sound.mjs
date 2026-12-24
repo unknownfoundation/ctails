@@ -1,18 +1,21 @@
 // The family sound switch carries the visitor’s preference between sites.
-import { $, sound } from "../../../adapters/core.mjs";
-const FAMILY_BAR = ".fam";
+import { findElement, sound } from "../../../adapters/core.mjs";
+import { isInSiteBar } from "../../../../shared/navigation/bind-site-bar.mjs";
+import { readSiteSoundSwitch } from "../../../../shared/sound/sound-preference.mjs";
 const CONTROL_SELECTOR =
 	'button, summary, input[type="radio"], a.action-button';
 
 export function bindQuizPressSound() {
-	$(".fam-sound").addEventListener("click", () => sound.set(!sound.isOn()));
+	readSiteSoundSwitch(findElement).addEventListener("click", () =>
+		sound.applySoundPreference(!sound.isOn()),
+	);
 	document.addEventListener(
 		"click",
 		(event) => {
 			const control = event.target.closest(CONTROL_SELECTOR);
 			if (
 				!control ||
-				control.closest(FAMILY_BAR) ||
+				isInSiteBar(control) ||
 				control.target === "_blank" ||
 				control.getAttribute("aria-disabled") === "true"
 			)

@@ -1,15 +1,15 @@
 import { paintTopBarHeight } from "../../../shared/header-size.mjs";
 import { ROW_BUTTON } from "../consts/reference-selectors.mjs";
 
-export function connectReadingView({ $$, root, view, bar }) {
+export function buildReadingView({ selectElements, root, view, bar }) {
 	return {
 		showControls() {
-			$$(ROW_BUTTON).forEach((button) => {
+			selectElements(ROW_BUTTON).forEach((button) => {
 				button.hidden = false;
 			});
 			if (bar) bar.hidden = false;
 		},
-		inkView() {
+		paintInkReady() {
 			view.classList.add("inked");
 			root.classList.add("inks-ready");
 		},
@@ -20,9 +20,9 @@ export function connectReadingView({ $$, root, view, bar }) {
 			paintTopBarHeight(root, top);
 			root.style.setProperty("--fam-h", family + "px");
 		},
-		paintCurrentPanel(marks, href) {
-			for (const link of $$("a", marks)) {
-				if (href && link.getAttribute("href") === href)
+		paintCurrentPanel(marks, linkAddress) {
+			for (const link of selectElements("a", marks)) {
+				if (linkAddress && link.getAttribute("href") === linkAddress)
 					link.setAttribute("aria-current", "location");
 				else link.removeAttribute("aria-current");
 			}

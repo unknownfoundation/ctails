@@ -188,19 +188,24 @@ const readBalloonEvidence = ({
 	services,
 	word,
 	render,
-	questionView,
-	reportView,
+	buildQuestionView,
+	buildReportView,
 	resolveLinkSources,
-	prepareMissedPicks,
+	buildMissedPicks,
 }) => {
-	const options = { services, say: word, escape: formatHtmlText, render };
+	const options = {
+		services,
+		formatWord: word,
+		escape: formatHtmlText,
+		render,
+	};
 	const statements = question.choices.flatMap((choice, index) =>
 		choice.statement?.pointer ? [{ index, explanation: "statement" }] : [],
 	);
 	const correctStatements = statements.filter(
 		({ index }) => question.choices[index].is_right,
 	);
-	const reading = questionView({
+	const reading = buildQuestionView({
 		...options,
 		question,
 		order: question.choices.map(({ id }) => id),
@@ -244,7 +249,7 @@ const readBalloonEvidence = ({
 		(candidateChoice) => !candidateChoice.is_right,
 	)) {
 		const miss = { id: question.id, pickedIds: [choice.id] };
-		const { index, statement, showsDifference } = prepareMissedPicks(
+		const { index, statement, showsDifference } = buildMissedPicks(
 			question,
 			miss,
 		)(choice.id);
@@ -253,7 +258,7 @@ const readBalloonEvidence = ({
 			expectedStatements.push({ index, explanation: "statement" });
 		if (showsDifference && choice.difference.pointer)
 			expectedStatements.push({ index, explanation: "difference" });
-		const report = reportView({
+		const report = buildReportView({
 			...options,
 			questions: [question],
 			result: { missed: [miss], timed: [] },
@@ -269,12 +274,12 @@ const readBalloonPaint = ({
 	services,
 	word,
 	render,
-	questionView,
-	reportView,
-	prepareMissedPicks,
-	verdictAnswerLinks,
+	buildQuestionView,
+	buildReportView,
+	buildMissedPicks,
+	buildRenderedVerdictLinks,
 	resolveLinkSources,
-	prepareVerdictReason,
+	buildVerdictReason,
 }) => {
 	const verdicts = questions.flatMap((question) => {
 		const order = question.choices.map((choice) => choice.id).reverse();
@@ -289,7 +294,7 @@ const readBalloonPaint = ({
 			{ outcome: "wrong", pickedIds: wrongChoices },
 			{ outcome: "late", pickedIds: [] },
 		].map((verdict) => {
-			const draw = verdictAnswerLinks({
+			const draw = buildRenderedVerdictLinks({
 				question,
 				order,
 				verdict,
@@ -304,7 +309,7 @@ const readBalloonPaint = ({
 				);
 				const choice = question.choices[index];
 				const expectedLinks = [];
-				const { explanation } = prepareVerdictReason(question, index);
+				const { explanation } = buildVerdictReason(question, index);
 
 				if (choice[explanation]?.pointer) {
 					const { card, awsPage } = resolveLinkSources({
@@ -338,9 +343,9 @@ const readBalloonPaint = ({
 			services,
 			word,
 			render,
-			questionView,
-			reportView,
-			prepareMissedPicks,
+			buildQuestionView,
+			buildReportView,
+			buildMissedPicks,
 			resolveLinkSources,
 		}),
 	);
@@ -549,7 +554,7 @@ const loadForestSources = async (input) => {
 	if (!card) throw new Error("Forest storage deck has no answer evidence");
 
 	const { answerSourceRow } = await readModule(root, settings.tableAnswer);
-	const { drawTableBoard } = await readModule(root, settings.tableBoard);
+	const { buildTableBoardView } = await readModule(root, settings.tableBoard);
 	const { renderSourceLinks, searchEnabled } = await buildSourceRenderer(
 		root,
 		settings,
@@ -558,8 +563,8 @@ const loadForestSources = async (input) => {
 	const calls = [];
 	const render = readObservedLinkRows(calls)(renderSourceLinks);
 	const html = answerSourceRow(card, {
-		word,
-		knowsWord: hasWord,
+		formatWord: word,
+		hasWord,
 		escape: formatHtmlText,
 		render,
 	});
@@ -594,13 +599,13 @@ const loadForestSources = async (input) => {
 			choices: [...card.right, ...card.wrong],
 		});
 		table.results = judged ? [{ outcome: place }] : [];
-		const boardMarkup = drawTableBoard({
+		const boardMarkup = buildTableBoardView({
 			table,
 			actions: [],
 			cards: new Map([[card.id, card]]),
 			names: {},
-			word,
-			knowsWord: hasWord,
+			formatWord: word,
+			hasWord,
 			escape: formatHtmlText,
 			render: ({ question }) => question().body,
 		});

@@ -2,21 +2,21 @@ import { startLiveTable } from "../../../support/cloudforest/live-table-fixture.
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import {
-	chooseOwlPrompt,
-	nextOwlLine,
-	chooseOwlPrompt as constellateOwl,
+	resolveOwlPrompt,
+	selectNextOwlLine,
+	resolveOwlPrompt as constellateOwl,
 } from "../../../../src/cloudforest/engine/owl-prompt.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { tableSceneFor } from "../../../support/cloudforest/scene-fixture.mjs";
 
 it("T.17 draws a different line when woken again even if the next random value repeats", () => {
 	const lines = ["Stop it", "What do you want?", "I was asleep"];
-	const first = nextOwlLine(lines, -1, () => 0);
-	const second = nextOwlLine(lines, first, () => 0);
+	const first = selectNextOwlLine(lines, -1, () => 0);
+	const second = selectNextOwlLine(lines, first, () => 0);
 	assert.equal(lines[first], "Stop it");
 	assert.equal(lines[second], "What do you want?");
 	assert.equal(
-		nextOwlLine(lines, second, () => 0.99999),
+		selectNextOwlLine(lines, second, () => 0.99999),
 		2,
 	);
 });
@@ -28,7 +28,7 @@ it("keeps the active owl line while a prompt's key stays the same", () => {
 		last: { choose: 0 },
 		fields: { seat: "Ari" },
 	};
-	const next = chooseOwlPrompt(previous, {
+	const next = resolveOwlPrompt(previous, {
 		key: "choose",
 		fields: { seat: "Rae" },
 		variants: { choose: ["One line"] },
@@ -39,7 +39,7 @@ it("keeps the active owl line while a prompt's key stays the same", () => {
 
 it("reuses a prompt with one line after leaving it and records the new fields", () => {
 	const previous = { key: "pick", index: 1, last: { pick: 1, choose: 0 } };
-	const next = chooseOwlPrompt(previous, {
+	const next = resolveOwlPrompt(previous, {
 		key: "choose",
 		fields: { seat: "Rae" },
 		random: () => 0.2,
@@ -56,7 +56,7 @@ it("reuses a prompt with one line after leaving it and records the new fields", 
 it("names an owl prompt that has no authored line", () => {
 	assert.throws(
 		() =>
-			chooseOwlPrompt(null, {
+			resolveOwlPrompt(null, {
 				key: "choose",
 				variants: { choose: [] },
 				random: () => 0,
@@ -66,7 +66,7 @@ it("names an owl prompt that has no authored line", () => {
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const start = startLiveTable;
 
@@ -136,10 +136,10 @@ it("names an owl prompt that has no authored line", () => {
 			const rearranged = structuredClone(table);
 			for (let i = 0; i < 5; i++) tableSceneFor(rearranged);
 			const play = engine
-				.legalActions(table)
+				.listLegalActions(table)
 				.find((action) => action.type === "choose");
 			const advance = (t) =>
-				engine.step(t, {
+				engine.applyTableAction(t, {
 					...play,
 					revision: t.revision,
 					tableId: t.tableId,

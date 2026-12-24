@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import {
 	ruleBook,
 	forest as publishedDeck,
@@ -18,9 +18,9 @@ import { buildEffectiveRules as effectiveRules } from "../../../../src/cloudfore
 import { gameChoice } from "../../../support/cloudforest/build-markup.mjs";
 
 it("reuses the initialized rule book and deck on a second composition", () => {
-	initializePageInputs();
+	startPageInputs();
 	const captured = [ruleBook, publishedDeck];
-	initializePageInputs();
+	startPageInputs();
 	assert.equal(ruleBook, captured[0]);
 	assert.equal(publishedDeck, captured[1]);
 	assert.ok(publishedDeck.cards.length > 0);
@@ -28,7 +28,7 @@ it("reuses the initialized rule book and deck on a second composition", () => {
 
 // Checks the Forest catalogue, routes and storage contract.
 
-initializePageInputs();
+startPageInputs();
 
 const forest = "src/cloudforest/";
 const read = (path) => readFileSync(resolveSourceUrl(path), "utf8");

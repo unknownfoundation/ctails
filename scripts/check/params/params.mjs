@@ -2,10 +2,8 @@
 // Usage: [<site>] [--root=<folder>]
 
 import { join } from "node:path";
-import {
-	readSourceRecord,
-	resolveSourceRecordPath,
-} from "../../../src/shared/build/source-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
+import { resolveSourceRecordPath } from "../../../src/shared/build/source-record.mjs";
 import { listBrowserScriptSourcePaths } from "../../shared/browser-bundles/list-browser-modules.mjs";
 import { buildModuleBindings } from "../../shared/browser-bundles/read-module-bindings.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
@@ -22,14 +20,51 @@ import {
 	buildSettingsFailureReport,
 	readCheckBuildSettings,
 } from "../build-settings/read-build-settings.mjs";
+import { readParameterUses } from "./read-parameter-uses.mjs";
 import { SOUND } from "./settings.mjs";
 
 const HTTP_URL_PREFIX = /^https?:\/\//;
 
 const PARAM_NAME = /^[A-Za-z]+$/;
 const ADDRESS_PARAM = /[?&]([a-z]+)=/;
-const ADDRESS_OBJECTS = new Set(["params", "address", "p"]);
+const ADDRESS_OBJECTS = new Set(["params", "parameters", "address", "p"]);
 const READ_METHODS = new Set(["get", "has"]);
+
+const checkRegistryEntries = (pages, registry, { findings, hasSource }) => {
+	for (const [page, declaration] of Object.entries(pages)) {
+		for (const [name, contract] of Object.entries(declaration.params ?? {})) {
+			if (
+				!(
+					typeof contract?.values === "string" &&
+					contract.values.trim() &&
+					Array.isArray(contract.readers) &&
+					contract.readers.length &&
+					Array.isArray(contract.writers)
+				)
+			) {
+				findings.push(
+					`${registry}: ${page} parameter "${name}" needs values, readers and writers`,
+				);
+				continue;
+			}
+			for (const source of [...contract.readers, ...contract.writers]) {
+				if (typeof source !== "string" || !hasSource(source.split("#")[0]))
+					findings.push(
+						`${registry}: ${page} parameter "${name}" names a missing reader or writer: ${source}`,
+					);
+			}
+		}
+	}
+};
+
+const checkSourceUses = (part, modules, { product, registered, findings }) => {
+	for (const { name, line } of readParameterUses(modules.get(part), modules)) {
+		if (!registered.has(name))
+			findings.push(
+				`${part}:${line}: query parameter "${name}" is absent from src/${product}/pages.mjs`,
+			);
+	}
+};
 const readSoundParam = ({ root, hasPath, readFileText }) => {
 	const path = join(root, SOUND);
 
@@ -48,7 +83,7 @@ const readSoundParam = ({ root, hasPath, readFileText }) => {
 };
 
 const readSettingsParameterScopes = (nodes, constants) => {
-	const scopes = new Set();
+	const scopes = new Map();
 	for (const { node, parent } of nodes) {
 		if (node.type !== "VariableDeclarator" || parent.kind !== "const") continue;
 		const { id, init } = node;
@@ -57,9 +92,12 @@ const readSettingsParameterScopes = (nodes, constants) => {
 			if (
 				!property.computed &&
 				property.key?.name === "params" &&
-				property.value?.name === "params"
-			)
-				scopes.add(constants.findBindingScope(property.value));
+				property.value?.type === "Identifier"
+			) {
+				const name = property.value.name;
+				if (!scopes.has(name)) scopes.set(name, new Set());
+				scopes.get(name).add(constants.findBindingScope(property.value));
+			}
 		}
 	}
 	return scopes;
@@ -67,9 +105,8 @@ const readSettingsParameterScopes = (nodes, constants) => {
 
 const isRegisteredParameter = (node, constants, scopes) =>
 	node.type === "MemberExpression" &&
-	(node.object.name === "PARAM" ||
-		(node.object.name === "params" &&
-			scopes.has(constants.findBindingScope(node.object))));
+	(["PARAM", "reviewParameters", "parameterNames"].includes(node.object.name) ||
+		scopes.get(node.object.name)?.has(constants.findBindingScope(node.object)));
 
 const checkPart = (part, source, { product, reads, registered, findings }) => {
 	const program = parseScript(source, part);
@@ -118,8 +155,7 @@ export const runParams = (
 	if ("failure" in buildSettingsResult)
 		return buildSettingsFailureReport("params", buildSettingsResult.failure);
 	const { settingsByProduct: buildSettings } = buildSettingsResult;
-	const { hasPath, root, selectedProducts, readFileText, buildCheckReport } =
-		checkContext;
+	const { selectedProducts, buildCheckReport } = checkContext;
 	const findings = [];
 	let parametersRead = 0;
 	let partsRead = 0;
@@ -129,43 +165,14 @@ export const runParams = (
 			`${SOUND}: holds no SOUND_PARAMETER, the name of the parameter the family's sound reads`,
 		);
 	for (const product of selectedProducts) {
-		const pagesPath = resolveSourceRecordPath(
-			join(
-				root,
-				REPOSITORY_LAYOUT.sourceFolder,
-				product,
-				REPOSITORY_LAYOUT.pageRegistry,
-			),
-			hasPath,
-		);
-		if (!hasPath(pagesPath)) continue;
-		const registeredParameters = new Set(
-			Object.values(readSourceRecord(readFileText(pagesPath)).pages).flatMap(
-				(page) => Object.keys(page.params || {}),
-			),
-		);
-		const scripts = buildSettings.get(product)?.scripts;
-		const parts = scripts ? listParts(root, scripts) : [];
-		parametersRead += registeredParameters.size;
-		partsRead += parts.length;
-		const readParameters = new Set();
-		for (const part of parts)
-			checkPart(part, readFileText(join(root, part)), {
-				product,
-				reads: readParameters,
-				registered: registeredParameters,
-				findings,
-			});
-		if (soundParam && !registeredParameters.has(soundParam))
-			findings.push(
-				`src/${product}/pages.mjs: registers no "${soundParam}", which the family's sound reads`,
-			);
-		if (soundParam) readParameters.add(soundParam);
-		for (const name of registeredParameters)
-			if (!readParameters.has(name))
-				findings.push(
-					`src/${product}/pages.mjs: registers "${name}", which no part of its script reads`,
-				);
+		const counts = checkProductParameters(product, checkContext, {
+			findings,
+			soundParam,
+			listParts,
+			scripts: buildSettings.get(product)?.scripts,
+		});
+		parametersRead += counts.parameters;
+		partsRead += counts.parts;
 	}
 	return buildCheckReport("params", findings, [
 		[
@@ -175,6 +182,73 @@ export const runParams = (
 		],
 		[partsRead, "script parts", "no pages/config.mjs lists a script part"],
 	]);
+};
+
+const checkProductParameters = (
+	product,
+	context,
+	{ findings, soundParam, listParts, scripts },
+) => {
+	const { root, hasPath, readFileText, resolveRelativePath } = context;
+	const productFolder = join(root, REPOSITORY_LAYOUT.sourceFolder, product);
+	const pagesPath = resolveSourceRecordPath(
+		join(productFolder, REPOSITORY_LAYOUT.pageRegistry),
+		hasPath,
+	);
+	if (!hasPath(pagesPath)) return { parameters: 0, parts: 0 };
+	const { pages } = readPageRegistry(pagesPath, readFileText);
+	checkRegistryEntries(pages, resolveRelativePath(pagesPath), {
+		findings,
+		hasSource: (path) => hasPath(join(root, path)),
+	});
+	const registered = new Set(
+		Object.values(pages).flatMap((page) => Object.keys(page.params || {})),
+	);
+	const parts = scripts ? listParts(root, scripts) : [];
+	const reads = new Set();
+	for (const part of parts)
+		checkPart(part, readFileText(join(root, part)), {
+			product,
+			reads,
+			registered,
+			findings,
+		});
+	const modules = readParameterModules(context, {
+		productFolder,
+		pagesPath,
+		parts,
+	});
+	for (const path of modules.keys())
+		checkSourceUses(path, modules, { product, registered, findings });
+	if (soundParam && !registered.has(soundParam))
+		findings.push(
+			`src/${product}/pages.mjs: registers no "${soundParam}", which the family's sound reads`,
+		);
+	if (soundParam) reads.add(soundParam);
+	for (const name of registered)
+		if (!reads.has(name))
+			findings.push(
+				`src/${product}/pages.mjs: registers "${name}", which no part of its script reads`,
+			);
+	return { parameters: registered.size, parts: parts.length };
+};
+
+const readParameterModules = (context, { productFolder, pagesPath, parts }) => {
+	const { root, listCheckFiles, resolveRelativePath, readFileText } = context;
+	const sources = listCheckFiles(productFolder, (name) =>
+		name.endsWith(".mjs"),
+	).map(resolveRelativePath);
+	return new Map(
+		[...new Set([...sources, ...parts])]
+			.filter((path) => path !== resolveRelativePath(pagesPath))
+			.map((path) => [
+				path,
+				buildModuleBindings(
+					parseScript(readFileText(join(root, path)), path),
+					path,
+				),
+			]),
+	);
 };
 
 if (import.meta.main) {

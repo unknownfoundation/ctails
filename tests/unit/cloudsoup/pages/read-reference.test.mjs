@@ -3,7 +3,7 @@ import { it } from "node:test";
 import {
 	areaById,
 	cardById,
-	groupsHoldingCards,
+	buildGroupPartitions,
 	homeArea,
 } from "../../../../src/cloudsoup/pages/read-reference.mjs";
 
@@ -20,7 +20,7 @@ it("preserves the original order of populated groups", () => {
 		{ id: "populated", services: [{}] },
 		{ id: "later", services: [{}] },
 	];
-	const { shown, empty } = groupsHoldingCards(groups);
+	const { shown, empty } = buildGroupPartitions(groups);
 	assert.deepEqual(
 		shown.map(({ id }) => id),
 		["populated", "later"],
@@ -32,9 +32,9 @@ it("preserves the original order of populated groups", () => {
 });
 
 it("returns no empty groups when every group has a card", () => {
-	assert.deepEqual(groupsHoldingCards([{ services: [{}] }]).empty, []);
+	assert.deepEqual(buildGroupPartitions([{ services: [{}] }]).empty, []);
 });
 
 it("returns no populated groups when every group is empty", () => {
-	assert.deepEqual(groupsHoldingCards([{ services: [] }]).shown, []);
+	assert.deepEqual(buildGroupPartitions([{ services: [] }]).shown, []);
 });

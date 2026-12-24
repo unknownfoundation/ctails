@@ -13,7 +13,7 @@ export async function readArea(id, retry) {
 	return part;
 }
 
-export function initializeQuestionPartLoader() {
+export function startQuestionPartLoader() {
 	loader = window.CTales.parts.start({
 		base: "parts/",
 		index: document.documentElement.dataset?.partList || undefined,

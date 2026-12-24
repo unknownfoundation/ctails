@@ -7,30 +7,30 @@ import {
 	CROSS_PRODUCT_ROOT as CROSS_PRODUCT_SOURCE_FOLDER,
 } from "../../shared/build/places.mjs";
 
-const SOURCE_ROOT = resolve(import.meta.dirname, "../../..");
-const APP = resolve(import.meta.dirname, "..");
-const DATA_FOLDER = join(SOURCE_ROOT, readDataFolder(), "cloudsunset");
-const CONFIG_FOLDER = join(APP, "config");
-const LOCALES_FOLDER = join(APP, "locales");
-const ASSETS = join(APP, "assets");
-const DRAWINGS_FOLDER = join(ASSETS, "drawings");
-const OUTPUT_FOLDER = join(SOURCE_ROOT, "dist");
+const sourceRoot = resolve(import.meta.dirname, "../../..");
+const siteSourceFolder = resolve(import.meta.dirname, "..");
+const DATA_FOLDER = join(sourceRoot, readDataFolder(), "cloudsunset");
+const configFolder = join(siteSourceFolder, "config");
+const localesFolder = join(siteSourceFolder, "locales");
+const assets = join(siteSourceFolder, "assets");
+const drawingsFolder = join(assets, "drawings");
+const outputFolder = join(sourceRoot, "dist");
 const PRODUCT_ID = "cloudsunset"; // the page's folder under dist/
 const CROSS_PRODUCT_ADDRESS = "../shared/"; // the shared files, addressed from the page
 
-const SCRIPT_FILE = basename(PAGE_CONFIG.scripts.out);
-const STYLESHEET_FILE = basename(PAGE_CONFIG.styles.out);
+const scriptFile = basename(PAGE_CONFIG.scripts.out);
+const stylesheetFile = basename(PAGE_CONFIG.styles.out);
 
 export {
-	SCRIPT_FILE,
-	STYLESHEET_FILE,
-	SOURCE_ROOT,
-	CONFIG_FOLDER,
+	scriptFile,
+	stylesheetFile,
+	sourceRoot as SOURCE_ROOT,
+	configFolder,
 	DATA_FOLDER,
-	OUTPUT_FOLDER,
-	DRAWINGS_FOLDER,
+	outputFolder as OUTPUT_FOLDER,
+	drawingsFolder,
 	CROSS_PRODUCT_ADDRESS,
 	CROSS_PRODUCT_SOURCE_FOLDER,
-	LOCALES_FOLDER,
+	localesFolder,
 	PRODUCT_ID,
 };

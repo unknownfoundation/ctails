@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { cards, game } from "../../../support/cloudforest/sheet-table.mjs";
 import { ladderGame as ladder } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { buildScene as sceneOf } from "../../../../src/cloudforest/features/table/managers/scene-presentation.mjs";
+import { buildScene as buildSceneOf } from "../../../../src/cloudforest/features/table/managers/scene-presentation.mjs";
 import { shared } from "../../../support/cloudforest/sheet-table.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
@@ -65,7 +65,7 @@ describe("End matrix", () => {
 							ended.report.places.map((row) => [row.seat, row.place]),
 							expected,
 						);
-						const scene = sceneOf(ended, [], {
+						const scene = buildSceneOf(ended, [], {
 							actions: [],
 							variants: shared.owlVariants,
 							rule,

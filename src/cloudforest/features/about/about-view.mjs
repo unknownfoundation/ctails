@@ -17,50 +17,62 @@ const PRODUCT = "cloudforest";
 const CREDITS_SOURCE = "https://game-icons.net/";
 const CREDITS_LICENCE = "https://creativecommons.org/licenses/by/3.0/";
 
-export function renderAbout({ ABOUT, aboutCredits, siteWord, T, use }) {
-	const wordSpan = (key) => `<span data-label="${key}">${T(key)}</span>`;
-	const outLink = (address, name) =>
-		`<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${name}${use("mk-out", "out")} <span class="visually-hidden" data-label="common.newTab">${T("common.newTab")}</span></a>`;
-	const awsLink = (address, label, key) =>
+export function renderAbout({
+	aboutWords,
+	aboutCredits,
+	readSiteWord,
+	renderWord,
+	use,
+}) {
+	const renderWordSpan = (key) =>
+		`<span data-label="${key}">${renderWord(key)}</span>`;
+	const renderOutsideLink = (address, name) =>
+		`<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${name}${use("mk-out", "out")} <span class="visually-hidden" data-label="common.newTab">${renderWord("common.newTab")}</span></a>`;
+	const renderAwsLink = (address, label, key) =>
 		key &&
 		/(?:^|\.)amazon\.com$|(?:^|\.)amazonaws\.com$/.test(
 			new URL(address).hostname,
 		)
 			? renderNamedSourceLink({
-					source: { address, label: key, name: siteWord(key) },
-					word: siteWord,
+					source: { address, label: key, name: readSiteWord(key) },
+					word: readSiteWord,
 					escape: formatHtmlText,
 				})
-			: outLink(address, label);
-	const p = (key) => `    <p data-label="${key}">${T(key)}</p>`;
-	const credit = (term, line, rest, source = "") =>
-		`      <dt data-label="about.credits.${term}">${T("about.credits." + term)}</dt><dd>${source}<span data-label="about.credits.${line}">${T("about.credits." + line)}</span>${rest}</dd>`;
+			: renderOutsideLink(address, label);
+	const renderParagraph = (key) =>
+		`    <p data-label="${key}">${renderWord(key)}</p>`;
+	const renderCredit = (term, line, rest, source = "") =>
+		`      <dt data-label="about.credits.${term}">${renderWord("about.credits." + term)}</dt><dd>${source}<span data-label="about.credits.${line}">${renderWord("about.credits." + line)}</span>${rest}</dd>`;
 	const attribution = {
 		product: PRODUCT,
 		...aboutCredits,
-		readWord: siteWord,
-		outLink: awsLink,
+		readWord: readSiteWord,
+		outLink: renderAwsLink,
 	};
 	return renderReadingSheet({
 		id: "about",
-		heading: wordSpan("about.project"),
-		close: wordSpan("common.close"),
+		heading: renderWordSpan("about.project"),
+		close: renderWordSpan("common.close"),
 		initiallyOpen: true,
 		body: renderAboutBody({
-			about: ABOUT,
+			about: aboutWords,
 			product: PRODUCT,
-			label: wordSpan,
+			label: renderWordSpan,
 			facts: renderAwsDocumentation(attribution),
-			privacy: p("about.parts.privacy.cloudforest"),
+			privacy: renderParagraph("about.parts.privacy.cloudforest"),
 			credits:
 				renderAwsLicences(attribution) +
 				renderBundledCredits(attribution) +
 				`
       <dl class="credits-list">
-        ${credit("cardIcons", "cardIconsBy", " " + outLink(CREDITS_LICENCE, wordSpan("about.credits.cardIconsLicence")), outLink(CREDITS_SOURCE, wordSpan("about.credits.cardIconsSource")) + " ")}
-        ${credit("marks", "marksBy", " " + wordSpan("credits.ownLicence"))}
+        ${renderCredit("cardIcons", "cardIconsBy", " " + renderOutsideLink(CREDITS_LICENCE, renderWordSpan("about.credits.cardIconsLicence")), renderOutsideLink(CREDITS_SOURCE, renderWordSpan("about.credits.cardIconsSource")) + " ")}
+        ${renderCredit("marks", "marksBy", " " + renderWordSpan("credits.ownLicence"))}
       </dl>`,
-			maker: renderMakerLink(ABOUT.foot.makerAddress, wordSpan, outLink),
+			maker: renderMakerLink(
+				aboutWords.foot.makerAddress,
+				renderWordSpan,
+				renderOutsideLink,
+			),
 		}),
 	});
 }

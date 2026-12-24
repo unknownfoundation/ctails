@@ -8,12 +8,12 @@ const CHECKPOINT_VERSIONS = Object.freeze({
 	[GAME.collect]: CHECKPOINT_VERSION,
 	[GAME.flash]: CHECKPOINT_VERSION,
 });
-export const snapshotVersion = (game) =>
+export const findSnapshotVersion = (game) =>
 	Object.hasOwn(CHECKPOINT_VERSIONS, game) ? CHECKPOINT_VERSIONS[game] : null;
 
 export function isSnapshotRecord(table) {
 	return (
-		table.v === snapshotVersion(table.game) &&
+		table.v === findSnapshotVersion(table.game) &&
 		typeof table.tableId === "string" &&
 		table.tableId.length > 0 &&
 		Number.isSafeInteger(table.revision) &&
@@ -25,7 +25,7 @@ export function isSnapshotRecord(table) {
 	);
 }
 
-export function samePosition(first, second) {
+export function isSamePosition(first, second) {
 	if (first === null || second === null) return first === second;
 	return (
 		first.tableId === second.tableId &&

@@ -1,5 +1,5 @@
 // A touch can set a card forward only when the card is legal.
-export function handPress({
+export function resolveHandPress({
 	legal: isLegal,
 	touch: isTouch,
 	revealed: isRevealed,

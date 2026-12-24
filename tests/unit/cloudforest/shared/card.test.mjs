@@ -1,8 +1,7 @@
-// RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
 // Area captions on question cards leave the service to the prompt.
 
 import { readTableProofSource as readOwnedSource } from "../../../support/cloudforest/read-table-page-source.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -21,11 +20,11 @@ import {
 	forest,
 	buildPrintedCard as printedCard,
 } from "../../../../src/cloudforest/pages/page-data.mjs";
-import { drawTableBoard as boardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
-import { drawLastCardBoard as lastCardBoard } from "../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
-import { siteWord } from "../../../../src/cloudforest/pages/locales.mjs";
+import { buildTableBoardView as buildBoardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
+import { buildLastCardBoardPresentation as renderLastCardBoard } from "../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
+import { readSiteWord } from "../../../../src/cloudforest/pages/locales.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const hiddenCard = forest.cards.find((record) => record.stripHidden);
 // a card of another service and another area, so the comparison cannot pass by the two being alike
@@ -134,14 +133,14 @@ describe("The caption of a card", () => {
 				question: { id: record.id, mode: "aloud", picks: [] },
 				results: [],
 			};
-			return boardView({
+			return buildBoardView({
 				table,
 				actions: [{ type: "show" }],
 				cards: new Map([[record.id, shipped]]),
 				names: {},
-				word: (key, _slots, count) => siteWord(key, count),
+				formatWord: (key, _slots, count) => readSiteWord(key, count),
 				escape: String,
-				render: lastCardBoard,
+				render: renderLastCardBoard,
 			}).question.body;
 		};
 		assert.ok(
@@ -155,7 +154,7 @@ describe("The caption of a card", () => {
 	});
 });
 
-initializePageInputs();
+startPageInputs();
 
 describe("The playing table at the page boundary", () => {
 	it("the suit shape gets its name from the locale", () => {
@@ -181,14 +180,14 @@ describe("The playing table at the page boundary", () => {
 			question: { id, mode: "aloud", picks: [] },
 			results: [],
 		};
-		const { question } = boardView({
+		const { question } = buildBoardView({
 			table,
 			actions: [{ type: "show" }],
 			cards: new Map([[id, projected]]),
 			names: {},
-			word: (key, _slots, count) => siteWord(key, count),
+			formatWord: (key, _slots, count) => readSiteWord(key, count),
 			escape: String,
-			render: lastCardBoard,
+			render: renderLastCardBoard,
 		});
 		assert.equal(question.header, "");
 		assert.equal(question.suit, "when");
@@ -212,7 +211,7 @@ describe("The playing table at the page boundary", () => {
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const read = readOwnedSource;
 
@@ -294,7 +293,7 @@ describe("The playing table at the page boundary", () => {
 		);
 		assert.match(
 			read("features/table/views/pile.mjs"),
-			/data-suit=.*suitShape/,
+			/data-suit=.*renderSuitShape/,
 		);
 		assert.match(
 			read("features/ending/views/ending-report.mjs"),

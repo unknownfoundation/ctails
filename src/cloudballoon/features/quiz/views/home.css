@@ -56,18 +56,13 @@
 	}
 }
 /* an area without an AWS icon: the family's grey tile with its first letter, the size and frame of an icon */
+.service-icon.letter-tile {
+	--letter-tile-fill: var(--c-tile);
+	--letter-tile-ink: var(--c-tile-letter);
+	--letter-tile-face: var(--face-name);
+}
 .service-icon.letter-tile svg {
 	display: block;
-}
-.service-icon.letter-tile rect {
-	fill: var(--c-tile);
-}
-.service-icon.letter-tile text {
-	fill: var(--c-tile-letter);
-	font-family: var(--face-name);
-	font-weight: var(--label-w);
-	font-size: var(--s-4);
-	text-anchor: middle;
 }
 .qz-name {
 	font: var(--type-section);

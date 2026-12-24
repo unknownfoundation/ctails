@@ -8,7 +8,7 @@ import { CLOSE } from "./document-close.mjs";
 import { renderPageFoot } from "./foot-content.mjs";
 import { renderDocumentHead } from "./document-head.mjs";
 
-export function reviewCases(buildStamp, pageAssets) {
+export function renderReviewCases(buildStamp, pageAssets) {
 	const { title, cases, ends } = readReviewCases();
 	const sections = [...new Set(cases.map((row) => row.group))].map(
 		(group) =>

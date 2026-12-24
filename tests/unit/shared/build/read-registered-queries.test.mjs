@@ -21,8 +21,8 @@ it("collects registered page paths and distinct query names in their two scopes"
 
 	assert.deepEqual(query, {
 		pages: ["index.html", "rules.html"],
-		pageParams: new Set(["area", "view"]),
-		stateParams: new Set(["view", "focus", "chapter"]),
+		pageParameters: new Set(["area", "view"]),
+		stateParameters: new Set(["view", "focus", "chapter"]),
 	});
 });
 

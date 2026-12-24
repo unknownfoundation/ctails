@@ -1,15 +1,15 @@
 // The build and the publication check take query names from the same page registry.
 import { readFileSync } from "node:fs";
-import { readSourceRecord } from "./source-record.mjs";
+import { readPageRegistry } from "./read-page-registry.mjs";
 import { isRecord } from "./is-record.mjs";
 
 export const readRegisteredQueries = (file, read = readFileSync) => {
 	try {
-		const registry = readSourceRecord(read(file, "utf8"));
+		const registry = readPageRegistry(file, read);
 		if (!(isRecord(registry?.pages) && Array.isArray(registry.states))) {
 			throw new Error("expected a pages object and states list");
 		}
-		const pageParams = new Set();
+		const pageParameters = new Set();
 		for (const [path, page] of Object.entries(registry.pages)) {
 			if (
 				!isRecord(page) ||
@@ -17,9 +17,9 @@ export const readRegisteredQueries = (file, read = readFileSync) => {
 			) {
 				throw new Error(`invalid params for ${path}`);
 			}
-			for (const key of Object.keys(page.params ?? {})) pageParams.add(key);
+			for (const key of Object.keys(page.params ?? {})) pageParameters.add(key);
 		}
-		const stateParams = new Set();
+		const stateParameters = new Set();
 		for (const entry of registry.states) {
 			if (typeof entry?.state !== "string")
 				throw new Error("each state must have an address");
@@ -27,10 +27,14 @@ export const readRegisteredQueries = (file, read = readFileSync) => {
 				entry.state,
 				"https://site.invalid/",
 			).searchParams.keys())
-				stateParams.add(key);
+				stateParameters.add(key);
 		}
 
-		return { pages: Object.keys(registry.pages), pageParams, stateParams };
+		return {
+			pages: Object.keys(registry.pages),
+			pageParameters,
+			stateParameters,
+		};
 	} catch (error) {
 		throw new Error(`${file}: ${error.message}`, { cause: error });
 	}

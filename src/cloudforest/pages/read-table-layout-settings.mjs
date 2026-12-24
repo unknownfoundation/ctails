@@ -5,7 +5,7 @@ import { readStumpSurface } from "./read-stump-surface.mjs";
 
 const TABLE_FILE = "table.mjs";
 const LAYOUT_FOLDER = "config/table-layout";
-const ARRANGEMENT_SCHEMA = { enum: ["stacked", "unfitted", "placed"] };
+const arrangementSchema = { enum: ["stacked", "unfitted", "placed"] };
 
 /** @typedef {{ properties?: Record<string, LayoutSchema>, [key: string]: unknown }} LayoutSchema */
 /** @typedef {Pick<ReturnType<typeof import("../../shared/build/source-files.mjs").buildSourceFileReader>, "read" | "exists" | "listGameRuleFiles">} LayoutSources */
@@ -42,9 +42,14 @@ function checkScreenLayers(layers, schema, screenBounds, file) {
 	}
 }
 
-/** @param {LayoutSources} sources @param {string} app @param {string[]} games @param {Record<string, unknown>} screenBounds */
-export function readTableLayoutSettings(sources, app, games, screenBounds) {
-	const folder = join(app, LAYOUT_FOLDER);
+/** @param {LayoutSources} sources @param {string} siteSourceFolder @param {string[]} games @param {Record<string, unknown>} screenBounds */
+export function readTableLayoutSettings(
+	sources,
+	siteSourceFolder,
+	games,
+	screenBounds,
+) {
+	const folder = join(siteSourceFolder, LAYOUT_FOLDER);
 	/** @param {string} file */
 	const read = (file) =>
 		readSourceRecord(sources.read(join(folder, file), "utf8"));
@@ -67,7 +72,7 @@ export function readTableLayoutSettings(sources, app, games, screenBounds) {
 		table.screenClasses,
 		{
 			...tableLayer,
-			properties: { ...tableLayer.properties, arrangement: ARRANGEMENT_SCHEMA },
+			properties: { ...tableLayer.properties, arrangement: arrangementSchema },
 			required: ["arrangement"],
 		},
 		screenBounds,
@@ -129,7 +134,7 @@ export function readTableLayoutSettings(sources, app, games, screenBounds) {
 		}),
 	);
 	const surface = readStumpSurface((file) =>
-		String(sources.read(join(app, file), "utf8")),
+		String(sources.read(join(siteSourceFolder, file), "utf8")),
 	);
 	return { ...table, surface, games: gameLayers, screenBounds };
 }

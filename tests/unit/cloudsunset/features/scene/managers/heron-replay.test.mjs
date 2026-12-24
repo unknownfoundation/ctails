@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFootHeron } from "../../../../../../src/cloudsunset/features/foot/foot.mjs";
 import { bindHeronReplay } from "../../../../../../src/cloudsunset/features/scene/managers/heron-replay.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
@@ -12,7 +13,7 @@ test("only a point on the hero heron can peck twice and then start flight", (t) 
 		top: 0,
 		bottom: 20,
 	});
-	const replay = bindHeronReplay(page.browser);
+	const replay = bindHeronReplay(readFootHeron, page.browser);
 	assert.equal(replay({ clientX: 21, clientY: 10 }), false);
 	const hit = { clientX: 20, clientY: 0 };
 	assert.equal(replay(hit), true);
@@ -26,7 +27,7 @@ test("only a point on the hero heron can peck twice and then start flight", (t) 
 test("the footer heron disappears at the completion of its own flight", (t) => {
 	const page = registerFixture(t);
 	const bird = page.find(".close-heron");
-	bindHeronReplay(page.browser);
+	bindHeronReplay(readFootHeron, page.browser);
 	page.emit(bird, "click");
 	assert.equal(bird.classList.contains("is-off"), true);
 	page.emit(bird, "animationend", { animationName: "peck-tilt" });
@@ -44,7 +45,7 @@ test("the hero clears its peck before flight and disappears on its own flight en
 		top: 0,
 		bottom: 20,
 	});
-	const replay = bindHeronReplay(page.browser);
+	const replay = bindHeronReplay(readFootHeron, page.browser);
 	for (const _ of [1, 2, 3]) replay({ clientX: 3, clientY: 3 });
 	assert.equal(hero.classList.contains("is-peck"), false);
 	page.emit(hero, "animationend", { animationName: "peck-tilt" });

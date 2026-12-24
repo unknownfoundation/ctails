@@ -1,7 +1,7 @@
 // The catalogue points reviewers to the same addresses that drive the table fixtures.
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { PAGE_ASSETS } from "../../../../scripts/build/render-pages/settings.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,12 +12,12 @@ import {
 	readTextContent,
 	listMarkupNodes,
 } from "../../../../src/shared/build/html.mjs";
-import { pages } from "../../../../src/cloudforest/pages/pages.mjs";
+import { buildPages } from "../../../../src/cloudforest/pages/compose-pages.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 it("S1.19 only the review build lists the visible cases with their words, verdict and registered state", () => {
-	const page = pages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
+	const page = buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
 		"review-cases.html"
 	];
 	assert.equal(typeof page, "string");
@@ -90,7 +90,7 @@ it("S1.19 only the review build lists the visible cases with their words, verdic
 		);
 	}
 	assert.equal(
-		pages({ pageAssets: PAGE_ASSETS, reviewAddresses: false })[
+		buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: false })[
 			"review-cases.html"
 		],
 		undefined,
@@ -98,7 +98,7 @@ it("S1.19 only the review build lists the visible cases with their words, verdic
 });
 
 it("links every reachable end of all four games", () => {
-	const html = pages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
+	const html = buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
 		"review-cases.html"
 	];
 	const table = [...listMarkupNodes(parse(html))].find(

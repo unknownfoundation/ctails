@@ -7,11 +7,11 @@ import { history, startAnswerIndex } from "./answer-index.mjs";
 import { SETUP_PAGE_COUNT } from "../../../config/setup.mjs";
 import { ALL_AREAS } from "../consts/setup-choices.mjs";
 import {
-	PARAM,
-	$,
-	$$,
+	parameterNames,
+	findElement,
+	selectElements,
 	address,
-	SEATS_PARAMETER,
+	seatsParameter,
 	pageDocument,
 } from "../../../board-page.mjs";
 import {
@@ -19,9 +19,9 @@ import {
 	suggestName,
 	named,
 	portraitOptions,
-	choosePortrait,
-	chosen,
-	setupSeconds,
+	paintPortraitChoice,
+	readChosenSetupValue,
+	readSetupSeconds,
 	paintSetupPrompt,
 } from "./setup.mjs";
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
@@ -30,10 +30,10 @@ import { gameData } from "../../../game-tables.mjs";
 import {
 	buildOpeningSettings,
 	findDefaultOfferCount,
-	selectedOffer,
+	resolveSelectedOffer,
 	isOfferReady,
 } from "../../../engine/offer.mjs";
-import { settings } from "../../../adapters/table-settings.mjs";
+import { buildTableSettings } from "../../../adapters/table-settings.mjs";
 import { readPreferenceOrigin } from "../adapters/preference-origin.mjs";
 import {
 	writeAreaSettingListeners,
@@ -46,8 +46,8 @@ import {
 	readStartButton,
 } from "../adapters/area-controls.mjs";
 import {
-	drawDraftPortraits,
-	holdUnavailableStart,
+	paintDraftPortraits,
+	paintUnavailableStart,
 	paintAreaPress,
 	paintCaptionChoice,
 	paintChosenSeats,
@@ -60,24 +60,24 @@ import {
 	paintStartAvailability,
 	paintStartDisabled,
 } from "../views/area-offer.mjs";
-import { word } from "../../../adapters/script-words.mjs";
+import { formatWord } from "../../../adapters/script-words.mjs";
 import { play } from "../../../adapters/sound-cues.mjs";
 
 let startGame;
-let setupPosition;
-let validSetupPortraits;
+let buildSetupPosition;
+let hasValidSetupPortraits;
 
-export function connectAreas({
+export function bindAreas({
 	startGame: startGameInput,
-	setupPosition: setupPositionInput,
-	validSetupPortraits: validSetupPortraitsInput,
+	buildSetupPosition: setupPositionInput,
+	hasValidSetupPortraits: validSetupPortraitsInput,
 }) {
 	startGame = startGameInput;
-	setupPosition = setupPositionInput;
-	validSetupPortraits = validSetupPortraitsInput;
+	buildSetupPosition = setupPositionInput;
+	hasValidSetupPortraits = validSetupPortraitsInput;
 }
 
-export let AREAS_PARAMETER;
+export let areasParameter;
 let areaBox;
 export let areaChips;
 export let reviewSetup;
@@ -85,8 +85,8 @@ export let reviewSetup;
 export let checkpoints;
 export let preferences;
 export let populatedAreas;
-export function setupAreas() {
-	const asked = address.get(AREAS_PARAMETER);
+export function readSetupAreas() {
+	const asked = address.get(areasParameter);
 	if (asked !== null)
 		return asked.split(",").filter((id) => populatedAreas.includes(id));
 	return populatedAreas;
@@ -94,47 +94,56 @@ export function setupAreas() {
 
 export let lengthChoice;
 export let currentOffer;
-export function selectedAreas() {
+export function readSelectedAreas() {
 	const on = areaChips.filter(isAreaPressed).map(readAreaId);
 	return on.includes(ALL_AREAS) ? populatedAreas : on;
 }
-export function restoreSettings(g, allow, replay) {
-	const rule = gameData.offers[g];
-	const state = address.get(PARAM.state),
-		asked = address.get(SEATS_PARAMETER) ?? (state === "small" ? "4" : null);
-	const preferred = readPreferredSeats(setupDialogElement, $$, SEATS_PARAMETER);
-	const seatsValue = openingSeats({ replay, asked, allow, preferred });
-	paintChosenSeats(setupDialogElement, $$, SEATS_PARAMETER, seatsValue);
-	const initialAreas = setupAreas();
+export function applyRestoredSettings(gameId, allow, replay) {
+	const rule = gameData.offers[gameId];
+	const state = address.get(parameterNames.state),
+		asked = address.get(seatsParameter) ?? (state === "small" ? "4" : null);
+	const preferred = readPreferredSeats(
+		setupDialogElement,
+		selectElements,
+		seatsParameter,
+	);
+	const seatsValue = resolveOpeningSeats({ replay, asked, allow, preferred });
+	paintChosenSeats(
+		setupDialogElement,
+		selectElements,
+		seatsParameter,
+		seatsValue,
+	);
+	const initialAreas = readSetupAreas();
 	const draft =
 		replay ??
-		preferences.newTable(
+		preferences.buildNewTableSettings(
 			buildOpeningSettings({
-				game: g,
+				game: gameId,
 				rule,
 				areas: populatedAreas,
 				offer: { counts: [] },
 				shared: gameData.shared,
 			}),
 		);
-	markAreas(
-		!replay && address.has(AREAS_PARAMETER) ? initialAreas : draft.areas,
+	paintSelectedAreas(
+		!replay && address.has(areasParameter) ? initialAreas : draft.areas,
 	);
 	paintCaptionChoice(
 		setupDialogElement,
-		$,
+		findElement,
 		typeof rule.captionShown === "boolean",
 		draft.captionShown ?? rule.captionShown ?? false,
 	);
 	let requested =
 		draft.height ??
-		(rule.listKits && !replay && address.has(PARAM.services)
-			? Number(address.get(PARAM.services))
+		(rule.listKits && !replay && address.has(parameterNames.services)
+			? Number(address.get(parameterNames.services))
 			: draft.services);
 	if (rule.listKits && !rule.listKits.some((kit) => kit.services === requested))
 		requested = rule.defaultListEntries;
 	lengthChoice = requested ? { unit: rule.unit, value: requested } : null;
-	paintDraftNames(setupDialogElement, $$, draft.names, (field) => {
+	paintDraftNames(setupDialogElement, selectElements, draft.names, (field) => {
 		if (!reviewSetup && !replay) suggestName(field);
 		named(field);
 	});
@@ -142,128 +151,146 @@ export function restoreSettings(g, allow, replay) {
 	const available = portraitOptions
 		.map(readPortraitOption)
 		.filter((animal) => !used.has(animal));
-	drawDraftPortraits(setupDialogElement, $$, (image, index, defaultAnimal) => {
-		choosePortrait(
-			image,
-			replay?.seats[index]?.animals[0] ??
-				(replay ? available.shift() : defaultAnimal),
-		);
-	});
-	paintDraftRules(setupDialogElement, $$, draft.way, draft.answerSeconds);
-	drawDecks(rule, draft.decks);
-}
-const offerReasonWord = (code) =>
-	word(
-		"offer." + code.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()),
+	paintDraftPortraits(
+		setupDialogElement,
+		selectElements,
+		(image, index, defaultAnimal) => {
+			paintPortraitChoice(
+				image,
+				replay?.seats[index]?.animals[0] ??
+					(replay ? available.shift() : defaultAnimal),
+			);
+		},
 	);
-export function areasLine() {
+	paintDraftRules(
+		setupDialogElement,
+		selectElements,
+		draft.way,
+		draft.answerSeconds,
+	);
+	applyDeckChoices(rule, draft.decks);
+}
+const formatOfferReason = (code) =>
+	formatWord(
+		"offer." +
+			code.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase()),
+	);
+export function paintAreasLine() {
 	if (!areaBox) return;
-	const { game: g } = readOfferDialog(setupDialogElement),
-		ids = selectedAreas(),
-		rule = gameData.offers[g];
+	const { game: gameId } = readOfferDialog(setupDialogElement),
+		ids = readSelectedAreas(),
+		rule = gameData.offers[gameId];
 	const start = readStartButton(pageDocument);
-	const holdStart = () => {
+	const applyUnavailableStart = () => {
 		currentOffer = null;
-		holdUnavailableStart(start, setupDialogElement, $);
+		paintUnavailableStart(start, setupDialogElement, findElement);
 	};
 	if (ids.some((id) => !decks.has(id))) {
-		holdStart();
+		applyUnavailableStart();
 		const selection = ids.join(",");
-		const stillSelected = () => {
+		const isOfferStillSelected = () => {
 			const { showsOffer, game } = readOfferDialog(setupDialogElement);
 			return (
-				showsOffer && g === game && selection === selectedAreas().join(",")
+				showsOffer &&
+				gameId === game &&
+				selection === readSelectedAreas().join(",")
 			);
 		};
 		const loadSelection = async () => {
-			if (!stillSelected()) return;
+			if (!isOfferStillSelected()) return;
 			await loadDecks(ids);
-			if (stillSelected()) areasLine();
+			if (isOfferStillSelected()) paintAreasLine();
 		};
 		loadSelection().catch((error) => {
-			if (stillSelected()) showPartError(error, loadDecks, loadSelection);
+			if (isOfferStillSelected())
+				showPartError(error, loadDecks, loadSelection);
 		});
 		return;
 	}
 	readPageNotices().withdraw(loadDecks);
 	const cards = ids.flatMap((id) => decks.get(id));
-	const seats = Number(chosen(SEATS_PARAMETER));
-	currentOffer = selectedOffer({
+	const seats = Number(readChosenSetupValue(seatsParameter));
+	currentOffer = resolveSelectedOffer({
 		rule,
 		cards,
 		areas: ids,
 		seats,
-		answerSeconds: setupSeconds(),
+		answerSeconds: readSetupSeconds(),
 		services: rule.listKits ? lengthChoice?.value : undefined,
 		histories: history.histories(ids),
 	});
-	drawLengths(rule, currentOffer);
+	applyLengthChoices(rule, currentOffer);
 	let disabled = !isOfferReady(rule, currentOffer);
 	paintStartDisabled(start, disabled);
 	const { showsOffer, page } = readOfferDialog(setupDialogElement);
 	if (showsOffer && page === String(SETUP_PAGE_COUNT)) {
-		const occupied = setupPosition(g, chosen(SEATS_PARAMETER)).seats;
-		const portraitWarning = validSetupPortraits(occupied)
+		const occupied = buildSetupPosition(
+			gameId,
+			readChosenSetupValue(seatsParameter),
+		).seats;
+		const portraitWarning = hasValidSetupPortraits(occupied)
 			? ""
-			: word("setup.portraitTaken");
+			: formatWord("setup.portraitTaken");
 		if (!disabled) {
 			disabled = Boolean(portraitWarning);
 			paintStartDisabled(start, disabled);
 		}
 		const offerReason = currentOffer.reasons[0];
 		const reasonWords =
-			!portraitWarning && offerReason ? offerReasonWord(offerReason.code) : "";
+			!portraitWarning && offerReason
+				? formatOfferReason(offerReason.code)
+				: "";
 		// with the reason beside Start, the owl keeps inviting to start; it speaks of a block only when no reason is shown
 		paintSetupPrompt(
 			disabled && !reasonWords ? "setup.blocked" : "setup.ready",
 			portraitWarning,
 		);
-		paintOfferReason(setupDialogElement, $, reasonWords);
+		paintOfferReason(setupDialogElement, findElement, reasonWords);
 	}
 	paintStartAvailability(start, disabled);
 }
 // the areas an address names (&areas=storage,databases), else all of them
-export function areasAsked(list) {
+export function applyAskedAreas(list) {
 	if (!areaBox) return;
-	const named = list.filter(areaChip);
-	if (address.has(AREAS_PARAMETER) && !named.length) markAreas([]);
+	const named = list.filter(findAreaChip);
+	if (address.has(areasParameter) && !named.length) paintSelectedAreas([]);
 	if (named.length) {
 		paintPressedAreas(areaChips, () => false);
 		named.forEach((id) => {
-			paintAreaPress(areaChip(id), true);
+			paintAreaPress(findAreaChip(id), true);
 		});
 	}
-	areasLine();
+	paintAreasLine();
 }
 
-export function initializeAreas() {
-	AREAS_PARAMETER = PARAM.areas;
+export function startAreas() {
+	areasParameter = parameterNames.areas;
 	({ box: areaBox, chips: areaChips } = readAreaChips(
 		setupDialogElement,
-		$,
-		$$,
+		findElement,
+		selectElements,
 	));
 	reviewSetup =
-		["setup", "end"].includes(address.get(PARAM.screen)) ||
+		["setup", "end"].includes(address.get(parameterNames.screen)) ||
 		[
-			PARAM.state,
-			PARAM.face,
-			PARAM.step,
-			PARAM.areas,
-			PARAM.height,
-			PARAM.services,
-			PARAM.notice,
+			parameterNames.state,
+			parameterNames.face,
+			parameterNames.step,
+			parameterNames.areas,
+			parameterNames.height,
+			parameterNames.services,
+			parameterNames.notice,
 		].some((key) => address.has(key));
 	const storageSource = readPreferenceOrigin(reviewSetup);
 
 	checkpoints = startLostGameRecovery({
 		source: storageSource,
-		readAreas: setupAreas,
+		readAreas: readSetupAreas,
 		startTable: () => startGame(),
 		readReviewSetup: () => reviewSetup,
 	});
 	startAnswerIndex(storageSource, showAnswerStorageNotice);
-	preferences = settings({
+	preferences = buildTableSettings({
 		...storageSource,
 		maximumCharacters: gameData.shared.seatNames?.maximumCharacters,
 		maximumSeats: Math.max(
@@ -277,17 +304,17 @@ export function initializeAreas() {
 	if (areaBox) {
 		writeAreaSettingListeners(
 			setupDialogElement,
-			$$,
+			selectElements,
 			areaChips,
-			SEATS_PARAMETER,
+			seatsParameter,
 			{
 				onLength: (value) => {
 					lengthChoice.value = value;
-					areasLine();
+					paintAreasLine();
 				},
-				onOffer: areasLine,
+				onOffer: paintAreasLine,
 				onArea: (area) => {
-					pressArea(area);
+					onAreaPress(area);
 					play("choose");
 				},
 				onSeats: () => {
@@ -295,18 +322,18 @@ export function initializeAreas() {
 						!gameData.offers[readOfferDialog(setupDialogElement).game].listKits
 					)
 						lengthChoice = null;
-					areasLine();
+					paintAreasLine();
 				},
 			},
 		);
 	}
 }
 
-function areaChip(id) {
+function findAreaChip(id) {
 	return areaChips.find((chip) => readAreaId(chip) === id);
 }
 
-function markAreas(ids) {
+function paintSelectedAreas(ids) {
 	const all = populatedAreas.every((id) => ids.includes(id));
 	paintPressedAreas(areaChips, (chip) => {
 		const id = readAreaId(chip);
@@ -315,7 +342,7 @@ function markAreas(ids) {
 }
 
 // setup opens on the seat count the config prefers wherever the game allows it, else on the game's first count
-function openingSeats({ replay, asked, allow, preferred }) {
+function resolveOpeningSeats({ replay, asked, allow, preferred }) {
 	const wanted = replay ? String(replay.seats.length) : (asked ?? preferred);
 	return allow.includes(wanted)
 		? wanted
@@ -324,14 +351,14 @@ function openingSeats({ replay, asked, allow, preferred }) {
 			: allow[0];
 }
 
-function drawDecks(rule, chosenDecks) {
+function applyDeckChoices(rule, chosenDecks) {
 	const wanted = rule.deckChoices?.includes(chosenDecks)
 		? chosenDecks
 		: rule.deckRebuildLimit;
 	paintDeckChoices(
 		setupDialogElement,
-		$,
-		$$,
+		findElement,
+		selectElements,
 		pageDocument,
 		rule.deckChoices,
 		wanted,
@@ -347,18 +374,18 @@ function selectSetupLength(rule, offer, selectable, choice) {
 	return value === undefined ? null : { unit, value };
 }
 
-function drawLengths(rule, offer) {
+function applyLengthChoices(rule, offer) {
 	const menu = offer.menu ?? offer.counts;
 	const unit = rule.unit;
 	const selectable = rule.listKits ? menu : offer.counts;
 	lengthChoice = menu.length
 		? selectSetupLength(rule, offer, selectable, lengthChoice)
 		: null;
-	const label = menu.length ? word("setup." + unit) : "";
+	const label = menu.length ? formatWord("setup." + unit) : "";
 	paintLengthChoices(
 		setupDialogElement,
-		$,
-		$$,
+		findElement,
+		selectElements,
 		pageDocument,
 		label,
 		menu,
@@ -368,16 +395,16 @@ function drawLengths(rule, offer) {
 	);
 }
 
-function pressArea(id) {
+function onAreaPress(id) {
 	readPageNotices().withdraw(loadDecks);
 	readPageNotices().withdraw(startGame);
-	const all = areaChip(ALL_AREAS),
-		c = areaChip(id);
-	if (!all || !c) return;
-	if (c === all) paintPressedAreas(areaChips, (chip) => chip === all);
+	const all = findAreaChip(ALL_AREAS),
+		chip = findAreaChip(id);
+	if (!all || !chip) return;
+	if (chip === all) paintPressedAreas(areaChips, (chip) => chip === all);
 	else {
-		paintAreaPress(c, !isAreaPressed(c));
+		paintAreaPress(chip, !isAreaPressed(chip));
 		paintAreaPress(all, false);
 	}
-	areasLine();
+	paintAreasLine();
 }

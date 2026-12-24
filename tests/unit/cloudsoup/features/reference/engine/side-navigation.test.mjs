@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { prepareSideNavigation } from "../../../../../../src/cloudsoup/features/reference/engine/side-navigation.mjs";
+import { buildSideNavigation } from "../../../../../../src/cloudsoup/features/reference/engine/side-navigation.mjs";
 
 it("keeps the home alias for the current area and expands only that area's service links", () => {
 	const service = { id: "service" };
 	const storage = { id: "storage", groups: [{ services: [service] }] };
 	const other = { id: "other", groups: [{ services: [{ id: "elsewhere" }] }] };
-	const result = prepareSideNavigation(
+	const result = buildSideNavigation(
 		{ area: storage, kind: "area", at: "home" },
 		[storage, other],
 		{

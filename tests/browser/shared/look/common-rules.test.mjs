@@ -44,7 +44,7 @@ const labelOffsets = (selector, labelSelector) => {
 				});
 			}
 		}
-		// OX.02 centres the words and the outward mark as one group.
+		// The words and outward mark are centred as one group.
 		if (control.matches(".source-link, .web-search-mark")) {
 			const mark = control.querySelector("svg").getBoundingClientRect();
 			const bounds = [...lines.values(), mark];

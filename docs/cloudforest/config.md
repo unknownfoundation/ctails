@@ -107,10 +107,10 @@ The [sound settings](../../src/cloudforest/config/sounds.mjs) define each cue an
 |---|---|
 | `bar`, `tick` | Set each tone’s relative pitch, level and duration. |
 | `deal` | Sets a card’s swish duration, frequency band and level. Successive cards use a lower pitch and quieter level, down to a configured floor. |
-| `glide` | Sets the fraction of a tone over which its pitch changes. |
+| `glideShare` | Sets the fraction of a tone over which its pitch changes. |
 | `horn` | Sets the time-up horn’s level, hold, reed pitches and waveform. |
 | `knock` | Sets the falling tones and the click that make up the knock on wood. |
-| `limiter`, `lowpass` | Set the output limiter and the frequency cutoff for soft noise bursts. |
-| `silence` | Sets the positive floor for exponential volume ramps. |
+| `limiter`, `lowpassHz` | Set the output limiter and the frequency cutoff for soft noise bursts. |
+| `silenceShare` | Sets the positive floor for exponential volume ramps. |
 | `sounds` | Maps cue names to layers and gives their pitches, length tokens, levels and delays. The build checks the cues named by the game. |
-| `volume` | Sets the overall output level. |
+| `volumeShare` | Sets the overall output level. |

@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { createContext, runInContext } from "node:vm";
 import {
 	start,
-	step,
+	applySittingInput,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
 import {
 	question,
@@ -24,33 +24,35 @@ const { text: probe } = buildBrowserBundle(
 		output: "dialog-clock-probe.js",
 		minify: false,
 		contents: `
-  import { initializeQuizPage } from './src/cloudballoon/adapters/core.mjs';
+  import { startQuizPage } from './src/cloudballoon/adapters/core.mjs';
+  import { readQuizElements } from './src/cloudballoon/features/quiz/quiz.mjs';
   import { bindPageNotices } from './src/shared/windows/page-notices.mjs';
-  import { bindQuizVisit, initializeQuizVisit } from './src/cloudballoon/features/quiz/managers/quiz-visit.mjs';
-  import { connectQuizClock, runClock, syncClock, drawTimer } from './src/cloudballoon/features/quiz/managers/answer-timer.mjs';
-  import { connectQuestionInput } from './src/cloudballoon/features/quiz/managers/question-controls.mjs';
-  import { bindQuizSession, dispatch } from './src/cloudballoon/features/quiz/managers/quiz-session.mjs';
-  import { bindQuizDialogs, openDialog, closeDialog } from './src/cloudballoon/features/quiz/managers/dialogs.mjs';
+  import { bindQuizVisit, startQuizVisit } from './src/cloudballoon/features/quiz/managers/quiz-visit.mjs';
+  import { bindQuizClock, runClock, applyClockState, drawTimer } from './src/cloudballoon/features/quiz/managers/answer-timer.mjs';
+  import { bindQuestionDispatch } from './src/cloudballoon/features/quiz/managers/question-controls.mjs';
+  import { bindQuizSession, applyQuizInput } from './src/cloudballoon/features/quiz/managers/quiz-session.mjs';
+  import { bindQuizDialogs, showDialog, hideOpenDialog } from './src/cloudballoon/features/quiz/managers/dialogs.mjs';
   import { bindQuizAbout, openAbout } from './src/cloudballoon/features/quiz/managers/about.mjs';
   import { bindQuizLeave } from './src/cloudballoon/features/quiz/managers/leave-quiz.mjs';
-  import { sittingState, inputTag } from './src/cloudballoon/features/quiz/managers/sitting-state.mjs';
+  import { isMastheadLink } from './src/cloudballoon/features/flight/flight.mjs';
+  import { sittingState, buildInputTag } from './src/cloudballoon/features/quiz/managers/sitting-state.mjs';
   import { dialogState } from './src/cloudballoon/features/quiz/managers/dialog-state.mjs';
-  initializeQuizPage({ params: {}, reviewQuery: new URLSearchParams() });
+  startQuizPage({ params: {}, reviewQuery: new URLSearchParams() }, readQuizElements);
   bindPageNotices();
   bindQuizVisit();
-  connectQuizClock(dispatch, openDialog);
-  connectQuestionInput(dispatch);
+  bindQuizClock(applyQuizInput, showDialog);
+  bindQuestionDispatch(applyQuizInput);
   bindQuizSession(() => {}, {
     bindScoreFlightEndings() {},
   });
-  bindQuizDialogs(syncClock, () => {});
+  bindQuizDialogs(applyClockState, () => {});
   bindQuizAbout();
-  bindQuizLeave();
-  initializeQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] });
+  bindQuizLeave(isMastheadLink);
+  startQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] });
   sittingState.sitting = session.state;
   sittingState.liveCard = document.querySelectorAll('.question')[0];
   runClock();
-  Object.assign(globalThis, { sittingState, dialogState, inputTag, runClock, openDialog, closeDialog, openAbout, drawTimer });
+  Object.assign(globalThis, { sittingState, dialogState, buildInputTag, runClock, showDialog, hideOpenDialog, openAbout, drawTimer });
 `,
 	},
 	BUNDLE_SETTINGS,
@@ -157,7 +159,7 @@ function page() {
 		document,
 		window,
 		session,
-		step,
+		step: applySittingInput,
 		URLSearchParams,
 		performance: { now: () => at },
 		setInterval: (fn) => {
@@ -230,10 +232,10 @@ describe("A question behind a dialog", () => {
 						...modifiers,
 					});
 				p.run(
-					'sittingState.sitting = step(sittingState.sitting, { ...inputTag(), type: "pick", choice: "c", at: 0 }).state',
+					'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "pick", choice: "c", at: 0 }).state',
 				);
 				p.run(
-					'sittingState.sitting = step(sittingState.sitting, { ...inputTag(), type: "next", at: 0 }).state; runClock()',
+					'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "next", at: 0 }).state; runClock()',
 				);
 				const sitting = p.run("sittingState.sitting");
 				assert.equal(sitting.index, 1);
@@ -269,7 +271,7 @@ describe("A question behind a dialog", () => {
 			() => {
 				const p = page();
 				p.advance(20000); // Ten seconds left just before the next display tick.
-				p.run(id === "d-about" ? "openAbout()" : 'openDialog("d-leave")');
+				p.run(id === "d-about" ? "openAbout()" : 'showDialog("d-leave")');
 				assert.equal(p.left(), 10000);
 				assert.equal(p.ticking(), false);
 				assert.deepEqual(p.announcements, []);
@@ -277,7 +279,7 @@ describe("A question behind a dialog", () => {
 				p.document.visibilitychange();
 				assert.equal(p.ticking(), false);
 				if (id === "d-about") p.element("#d-about").close();
-				else p.run("closeDialog()");
+				else p.run("hideOpenDialog()");
 				assert.equal(p.left(), 10000);
 				assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
 				p.advance(1000);
@@ -296,7 +298,7 @@ describe("A question behind a dialog", () => {
 		assert.equal(p.ticking(), false);
 		p.document.hidden = true;
 		p.document.visibilitychange();
-		p.run("closeDialog()");
+		p.run("hideOpenDialog()");
 		assert.equal(p.ticking(), false);
 		p.advance(90000);
 		p.document.hidden = false;
@@ -348,7 +350,7 @@ describe("A question behind a dialog", () => {
 		p.document.visibilitychange();
 		assert.equal(p.run("dialogState.dialog.id"), "d-about");
 		p.element("#d-about").close();
-		p.run("closeDialog()");
+		p.run("hideOpenDialog()");
 		assert.equal(p.run("dialogState.dialog.id"), "d-away");
 		assert.equal(p.ticking(), false);
 		p.advance(90000);

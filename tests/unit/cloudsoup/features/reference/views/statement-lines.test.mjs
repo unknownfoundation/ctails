@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
+import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
 
 it("keeps a local target as field text and a different card as a link", () => {
-	const view = createStatementLines({
+	const view = buildStatementLines({
 		buildDomId: (part) => part,
 		buildCardPagePath: (area, service) => area + "/" + service,
 		buildRelativeAddress: (_at, to) => to,

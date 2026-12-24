@@ -1,6 +1,5 @@
-// RULE, SCOPE, FILE, ASSERT, TWIN, DOUBLE, DETERMINISM, HONEST, RUN
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { ensureDeck } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-deck.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { requireDeckSupply } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-deck.mjs";
 import { bindQuestion } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -16,7 +15,7 @@ import {
 	startBoardGame,
 } from "../../../../../../support/cloudforest/board-game-position.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const HEIGHTS = [5, 10, 15];
 const OPENING_HAND_SIZE = 6;
@@ -68,10 +67,10 @@ function play(position, kind, verdict = "right", next = true) {
 
 function action(position, table, type) {
 	const move = position.engine
-		.legalActions(table)
+		.listLegalActions(table)
 		.find((event) => event.type === type);
 	assert.ok(move, "expected " + type);
-	return position.engine.step(table, {
+	return position.engine.applyTableAction(table, {
 		...move,
 		tableId: table.tableId,
 		revision: table.revision,
@@ -127,7 +126,7 @@ describe("Ladder", () => {
 				for (const _seat of order) {
 					actors.push(position.table.turnSeat);
 					position.answer("wrong");
-					valid.push(position.engine.validate(position.table));
+					valid.push(position.engine.isCheckpointValid(position.table));
 					position.act("next");
 				}
 				assert.deepEqual(actors, order);
@@ -157,7 +156,7 @@ describe("Ladder", () => {
 			};
 			assert.ok(
 				position.engine
-					.legalActions(table)
+					.listLegalActions(table)
 					.some(({ type }) => type === "abandon"),
 				covers.join("+"),
 			);
@@ -200,10 +199,12 @@ describe("Ladder", () => {
 			"LR-02 restores by invariants alone after a change to " + field,
 			async () => {
 				const position = start({ seed: 36102, random: buildSeededRandom });
-				assert.deepEqual((await position.restore()).table?.covers, ["pause"]);
+				assert.deepEqual((await position.loadPlayCheckpoint()).table?.covers, [
+					"pause",
+				]);
 				const changed = structuredClone(position.table);
 				change(changed);
-				const restored = await position.restore(changed);
+				const restored = await position.loadPlayCheckpoint(changed);
 				assert.equal(Boolean(restored.table), valid);
 				if (valid) {
 					assert.deepEqual(restored.table.zones, changed.zones);
@@ -220,9 +221,9 @@ describe("Ladder", () => {
 			position.answer("wrong");
 			position.act("next");
 		}
-		// OX.18 requires a deck press for a missing fit.
+		// A missing fit requires a deck press.
 		position.act("draw");
-		const restored = await position.restore();
+		const restored = await position.loadPlayCheckpoint();
 		assert.deepEqual(restored.events, []);
 		assert.equal(restored.table.takenThisTurn, 1);
 		const resumed = action(position, restored.table, "resume").table;
@@ -231,7 +232,7 @@ describe("Ladder", () => {
 		assert.equal(continued.question.placeId, direct.id);
 		const damaged = structuredClone(position.table);
 		damaged.takenThisTurn = -1;
-		const rejected = await position.restore(damaged);
+		const rejected = await position.loadPlayCheckpoint(damaged);
 		assert.equal(rejected.table?.tableId ?? null, null);
 		assert.deepEqual(rejected.events, []);
 	});
@@ -319,7 +320,7 @@ describe("Ladder", () => {
 				position.act("next");
 				assert.equal(position.table.report?.reason, "top");
 				assert.equal(position.table.report.places[0].place, 1);
-				assert.deepEqual(position.engine.legalActions(position.table), []);
+				assert.deepEqual(position.engine.listLegalActions(position.table), []);
 			},
 		);
 	}
@@ -412,7 +413,7 @@ describe("Ladder", () => {
 		assert.equal(draws.length, 1);
 		assert.deepEqual(hand(position.table), draws);
 		assert.equal(position.table.takenThisTurn, 1);
-		assert.equal(position.engine.validate(position.table), true);
+		assert.equal(position.engine.isCheckpointValid(position.table), true);
 	});
 
 	it("3.14 equal rungs are placed by right answers, and seats equal on both share a place", () => {
@@ -479,7 +480,7 @@ describe("Ladder", () => {
 			position.actions("play").map((a) => a.id),
 			[top],
 		);
-		const { table } = await position.restore();
+		const { table } = await position.loadPlayCheckpoint();
 		assert.deepEqual(table?.cardQuestions, position.table.cardQuestions);
 		position.act("play", { id: top });
 		assert.equal(position.table.question.id, table.cardQuestions[top]);
@@ -521,7 +522,7 @@ describe("Ladder", () => {
 				position.act("next");
 			}
 		}
-		assert.equal((await position.restore()).table?.rebuilds, 1);
+		assert.equal((await position.loadPlayCheckpoint()).table?.rebuilds, 1);
 		const fresh = mixed({ seats: 2, ruleChanges: { deckRebuildLimit: 2 } });
 		assert.equal(fresh.table.rebuilds, 0);
 		assert.equal(fresh.table.deckNote, undefined);
@@ -530,7 +531,7 @@ describe("Ladder", () => {
 	it("3.18 a solo seat draws after using every held card and never ends by supply", () => {
 		const position = start({ cards: makeDeck(6) });
 		for (let turn = 0; turn < 7; turn++) {
-			// OX.18 the game waits for a deck press when there is no play.
+			// The game waits for a deck press when there is no play.
 			while (position.actions("draw").length) position.act("draw");
 			position.answer("wrong");
 			position.act("next");
@@ -591,7 +592,7 @@ describe("Ladder", () => {
 			(place) => place.kind === "ace",
 		);
 		assert.equal(new Set(aces.map((card) => card.suit)).size, 4);
-		assert.equal(position.engine.validate(position.table), true);
+		assert.equal(position.engine.isCheckpointValid(position.table), true);
 	});
 
 	it("LR-10b starts a two-area opening when local hard questions share evidence", () => {
@@ -636,12 +637,12 @@ describe("Ladder", () => {
 		const position = mixed({ count: TOP });
 		play(position, "jack");
 		play(position, "ace", "right", false);
-		const { table: paused } = await position.restore();
+		const { table: paused } = await position.loadPlayCheckpoint();
 		assert.deepEqual(paused?.covers, ["pause"]);
 		assert.equal(paused.ladder.rungs[SEAT], TOP);
 		const changed = structuredClone(position.table);
 		changed.ladder.rungs[SEAT]--;
-		assert.equal((await position.restore(changed)).table, null);
+		assert.equal((await position.loadPlayCheckpoint(changed)).table, null);
 		const resumed = action(position, paused, "resume").table;
 		const { table } = action(position, resumed, "next");
 		assert.equal(table.report.completedTurns, 2);
@@ -657,7 +658,7 @@ describe("Ladder", () => {
 		const other = t.zones.deck.splice(0);
 		t.zones.pile.push(...other);
 		const gathered = [...t.zones.pile];
-		ensureDeck(t, ladder, { random: () => 0, emit() {} });
+		requireDeckSupply(t, ladder, { random: () => 0, applyEvent() {} });
 		assert.deepEqual(t.zones.deck.toSorted(), gathered.toSorted());
 		assert.deepEqual(t.zones.pile, []);
 		assert.equal(t.rebuilds, 1);
@@ -670,7 +671,7 @@ describe("Ladder", () => {
 			position.answer("wrong");
 			position.act("next");
 		}
-		// OX.18 requires a deck press for a missing fit.
+		// A missing fit requires a deck press.
 		while (position.actions("draw").length) position.act("draw");
 		const ids = position.table.ledger.attempts.map(
 			({ questionId }) => questionId,
@@ -681,7 +682,7 @@ describe("Ladder", () => {
 		);
 		position.answer("right");
 		assert.ok(ids.includes(position.table.question.id));
-		const restored = await position.restore();
+		const restored = await position.loadPlayCheckpoint();
 		assert.deepEqual(restored.events, []);
 		assert.equal(restored.table.question.placeId, firstReturn);
 		assert.deepEqual(restored.table.covers, ["pause"]);
@@ -871,12 +872,12 @@ describe("Ladder", () => {
 	]) {
 		it("LR-10e refuses a current position with " + name, () => {
 			const position = mixed({ seats: 2 });
-			assert.equal(position.engine.validate(position.table), true);
+			assert.equal(position.engine.isCheckpointValid(position.table), true);
 			const changed = structuredClone(position.table);
 			damage(changed);
 			let accepted;
 			assert.doesNotThrow(() => {
-				accepted = position.engine.validate(changed);
+				accepted = position.engine.isCheckpointValid(changed);
 			});
 			assert.equal(accepted, false);
 		});
@@ -893,7 +894,7 @@ describe("Ladder", () => {
 				if (phase === "shown" || phase === "judged") position.act("show");
 				if (phase === "judged") position.act("mark", { outcome: "right" });
 				assert.equal(position.table.phase, phase);
-				const valid = await position.restore();
+				const valid = await position.loadPlayCheckpoint();
 				assert.equal(valid.table?.phase, phase);
 				const damaged = structuredClone(position.table);
 				if (phase === "choose") damaged.zones.pile.push(hand(damaged).pop());
@@ -903,7 +904,7 @@ describe("Ladder", () => {
 					damaged.zones.deck.push(damaged.question.placeId);
 					damaged.question.owner = "deck";
 				}
-				assert.equal(position.engine.validate(damaged), false);
+				assert.equal(position.engine.isCheckpointValid(damaged), false);
 			},
 		);
 	}
@@ -911,23 +912,23 @@ describe("Ladder", () => {
 	it("LR-10e a Choose question cannot restore in the Say-only shown phase", () => {
 		const position = mixed({ way: "pick" });
 		position.act("play");
-		assert.equal(position.engine.validate(position.table), true);
+		assert.equal(position.engine.isCheckpointValid(position.table), true);
 		const shown = structuredClone(position.table);
 		shown.phase = "shown";
 		shown.question.revealed = true;
 		shown.answerLeftMs = null;
-		assert.equal(position.engine.validate(shown), false);
+		assert.equal(position.engine.isCheckpointValid(shown), false);
 	});
 
 	it("LR-10e a judged Choose checkpoint keeps the picks from its accepted verdict", () => {
 		const position = mixed({ way: "pick" });
 		position.answer("right");
-		assert.equal(position.engine.validate(position.table), true);
+		assert.equal(position.engine.isCheckpointValid(position.table), true);
 		const changed = structuredClone(position.table);
 		changed.question.picks = [
 			changed.question.choices.find((id) => id !== "answer"),
 		];
-		assert.equal(position.engine.validate(changed), false);
+		assert.equal(position.engine.isCheckpointValid(changed), false);
 	});
 
 	it("LR-10e rejects a pending play borrowed from the draw pile", () => {
@@ -947,7 +948,7 @@ describe("Ladder", () => {
 		changed.ledger.attempts[0].placeId = otherId;
 		let accepted;
 		assert.doesNotThrow(() => {
-			accepted = position.engine.validate(changed);
+			accepted = position.engine.isCheckpointValid(changed);
 		});
 		assert.equal(accepted, false);
 	});
@@ -958,14 +959,14 @@ describe("Ladder", () => {
 		const changed = structuredClone(position.table);
 		const wrong = changed.question.choices.find((id) => id !== "answer");
 		changed.question.picks = changed.results[0].picks = [wrong];
-		assert.equal(position.engine.validate(changed), false);
+		assert.equal(position.engine.isCheckpointValid(changed), false);
 	});
 
 	it("LR-10e an unsubmitted choice survives restore before its verdict", async () => {
 		const position = mixed({ way: "pick" });
 		position.act("play");
 		position.act("pick", { choice: "answer" });
-		const restored = await position.restore();
+		const restored = await position.loadPlayCheckpoint();
 		assert.deepEqual(restored.table?.covers, ["pause"]);
 		assert.deepEqual(restored.table.question.picks, ["answer"]);
 		assert.deepEqual(restored.table.results, []);
@@ -988,15 +989,18 @@ describe("Ladder", () => {
 			true,
 		);
 		assert.equal(
-			(await position.restore()).table?.tableId,
+			(await position.loadPlayCheckpoint()).table?.tableId,
 			position.table.tableId,
 		);
 		assert.equal(
-			position.engine.validate({ ...position.table, previouslyAnswered: [] }),
+			position.engine.isCheckpointValid({
+				...position.table,
+				previouslyAnswered: [],
+			}),
 			true,
 		);
 		assert.equal(
-			position.engine.validate({
+			position.engine.isCheckpointValid({
 				...position.table,
 				previouslyAnswered: ["foreign"],
 			}),
@@ -1015,7 +1019,7 @@ describe("Ladder", () => {
 					position.act("play");
 					position.act("clock", {}, ANSWER_TIME);
 				} else position.answer(outcome);
-				const result = await position.restore();
+				const result = await position.loadPlayCheckpoint();
 				assert.equal(result.table?.results[0].outcome, outcome);
 				assert.deepEqual(
 					result.table.question.picks,
@@ -1081,8 +1085,8 @@ describe("Ladder", () => {
 				const good = position.table;
 				const changed = structuredClone(good);
 				damage(changed);
-				assert.ok(position.engine.validate(good));
-				assert.equal(position.engine.validate(changed), false);
+				assert.ok(position.engine.isCheckpointValid(good));
+				assert.equal(position.engine.isCheckpointValid(changed), false);
 			},
 		);
 	}

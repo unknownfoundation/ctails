@@ -6,7 +6,7 @@ import {
 	seededCards,
 } from "../../support/cloudforest/seeded-table-opening.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
@@ -25,22 +25,22 @@ const BOUND = 1000;
 
 function checkpoint(engine, table) {
 	const store = storeFixture();
-	const saved = savedGame({
+	const saved = buildCheckpointStore({
 		store,
-		validate: engine.validate,
+		isCheckpointValid: engine.isCheckpointValid,
 		exclusive: (read) => read(),
 	});
-	saved.commit(null, { table, events: [] });
+	saved.saveCheckpointTransition(null, { table, events: [] });
 	return { snapshot: storedSnapshot(store), saved };
 }
 
 function verifyCheckpoint(engine, table) {
 	const { snapshot, saved } = checkpoint(engine, table);
 	const label = table.tableId + " revision " + table.revision;
-	assert.equal(engine.validate(snapshot), true, label);
-	const restored = saved.restore().table;
+	assert.equal(engine.isCheckpointValid(snapshot), true, label);
+	const restored = saved.loadPlayCheckpoint().table;
 	assert.ok(restored, label);
-	const resumed = engine.step(restored, {
+	const resumed = engine.applyTableAction(restored, {
 		type: "resume",
 		tableId: table.tableId,
 		revision: restored.revision,
@@ -48,8 +48,8 @@ function verifyCheckpoint(engine, table) {
 	});
 	assert.notEqual(resumed.table, restored, label);
 	assert.deepEqual(
-		engine.legalActions(resumed.table),
-		engine.legalActions(table),
+		engine.listLegalActions(resumed.table),
+		engine.listLegalActions(table),
 		label,
 	);
 }
@@ -70,7 +70,7 @@ describe("Playing and restoring a table", () => {
 					let moves = 0;
 					while (!table.endReason && moves < BOUND) {
 						verifyCheckpoint(engine, table);
-						const available = engine.legalActions(table);
+						const available = engine.listLegalActions(table);
 						let action = pickSeededAction(available, table, random);
 						if (game === lastCardGame) {
 							const priorities = [
@@ -140,7 +140,7 @@ describe("Playing and restoring a table", () => {
 						assert.ok(action, table.phase);
 						const elapsed =
 							action.type === "clock" ? table.answerLeftMs : STEP_INTERVAL_MS;
-						const next = engine.step(table, {
+						const next = engine.applyTableAction(table, {
 							...action,
 							tableId: table.tableId,
 							revision: table.revision,
@@ -179,7 +179,7 @@ describe("Playing and restoring a table", () => {
 		const { engine, table } = openSeededTable(ladder, SEEDS[0]);
 		table.zones.extra = [table.zones.deck[0]];
 		const { snapshot, saved } = checkpoint(engine, table);
-		assert.equal(engine.validate(snapshot), false);
-		assert.deepEqual(saved.restore(), { table: null, events: [] });
+		assert.equal(engine.isCheckpointValid(snapshot), false);
+		assert.deepEqual(saved.loadPlayCheckpoint(), { table: null, events: [] });
 	});
 });

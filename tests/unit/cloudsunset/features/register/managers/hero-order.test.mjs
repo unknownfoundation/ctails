@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { initializeRegister } from "../../../../../../src/cloudsunset/features/register/register.mjs";
+import { buildLayout } from "../../../../../../src/cloudsunset/features/layout/layout.mjs";
+import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { bindHeroOrder } from "../../../../../../src/cloudsunset/features/register/managers/hero-order.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
 test("only the slider crosses the plate as the viewport crosses the breakpoint", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	page.media.matches = false;
-	bindHeroOrder();
+	bindHeroOrder(buildLayout(page.browser));
 	const order = () => page.find(".dial").children.map(({ id }) => id);
 	assert.deepEqual(order(), ["plate", "back", "when"]);
 	page.media.matches = true;
@@ -21,8 +22,8 @@ test("only the slider crosses the plate as the viewport crosses the breakpoint",
 
 test("focus moves back to the same control only if reshuffling displaces it", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
-	bindHeroOrder();
+	startRegisterPage(page.settings, undefined, page.browser);
+	bindHeroOrder(buildLayout(page.browser));
 	const dial = page.find(".dial");
 	const focused = page.select("when");
 	const focus = [];

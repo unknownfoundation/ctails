@@ -1,5 +1,10 @@
 // Setup owns the visit's length preference and the currently requested area parts.
-import { $, RULES, put, say } from "../../../adapters/core.mjs";
+import {
+	findElement,
+	rules,
+	writeWord,
+	formatWord,
+} from "../../../adapters/core.mjs";
 import {
 	LENGTH_CHOICES,
 	QUIZ_ICONS,
@@ -9,15 +14,15 @@ import {
 import {
 	visitSelection,
 	catalogue,
-	chooseQuizLength,
-	chooseQuizTime,
+	applyQuizLength,
+	applyQuizTime,
 	readQuizOffer,
 	rows,
 	selectQuizRow,
 } from "./quiz-visit.mjs";
 import { countAvailableQuestions } from "../engine/quiz-availability.mjs";
 import { SECONDS_PER_MINUTE } from "../../../../shared/controls/clock-figure.mjs";
-import { canSelectQuizLength } from "../engine/quiz-setup.mjs";
+import { isQuizLengthAvailable } from "../engine/quiz-setup.mjs";
 import {
 	paintSetupLoad,
 	paintSetupOptions,
@@ -26,32 +31,32 @@ import {
 import { REVIEW_ADDRESS } from "../config/review-address.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
-import { applyQuizParts, withdrawQuizParts } from "./sitting-state.mjs";
+import { applyQuizParts, clearQuizParts } from "./sitting-state.mjs";
 import { dialogState } from "./dialog-state.mjs";
-import { openDialog } from "./dialogs.mjs";
+import { showDialog } from "./dialogs.mjs";
 import { loadAreas } from "../adapters/load-areas.mjs";
 import { readArea } from "../adapters/question-part-loader.mjs";
 export let set;
 let startButton;
 let loadLine;
 let requestNumber = 0;
-export const getAreaIds = (id) =>
+export const listAreaIds = (id) =>
 	id === "all" ? catalogue.rows.filter((area) => area !== "all") : [id];
 export let capacity = 0;
-export const poolSizeFor = (button) =>
+export const countQuestionsForRow = (button) =>
 	countAvailableQuestions(
 		button.dataset.area,
 		catalogue.rows,
 		(id) => catalogue.areas[id],
 	);
 const formatDuration = (seconds) =>
-	say("setup.minutes", { n: seconds / SECONDS_PER_MINUTE });
+	formatWord("setup.minutes", { n: seconds / SECONDS_PER_MINUTE });
 function drawSet(total, offer) {
-	const isShort = !canSelectQuizLength(RULES.length[0], total, RULES);
+	const isShort = !isQuizLengthAvailable(rules.length[0], total, rules);
 	const lengths = isShort
 		? []
-		: RULES.length.map((size) => {
-				const isAvailable = canSelectQuizLength(size, total, RULES);
+		: rules.length.map((size) => {
+				const isAvailable = isQuizLengthAvailable(size, total, rules);
 				return {
 					value: size,
 					label: size,
@@ -59,30 +64,39 @@ function drawSet(total, offer) {
 					disabled: !isAvailable,
 				};
 			});
-	const times = RULES.time.choices.map((seconds) => ({
+	const times = rules.time.choices.map((seconds) => ({
 		value: seconds,
 		label: formatDuration(seconds),
 		checked: seconds * MILLISECONDS_PER_SECOND === offer.durationMs,
 		disabled: false,
 	}));
-	paintSetupOptions(set, { lengths, times, say });
+	paintSetupOptions(set, { lengths, times, formatWord });
 }
 
-export function showLoadState(state, { n, m } = {}) {
-	const status = $('span[role="status"]', loadLine);
+export function showLoadState(state, { n: loadedCount, m: totalCount } = {}) {
+	const status = findElement('span[role="status"]', loadLine);
 	const statusKey =
-		state === "loading" ? (m > 1 ? "setup.loadingAll" : "setup.loading") : null;
+		state === "loading"
+			? totalCount > 1
+				? "setup.loadingAll"
+				: "setup.loading"
+			: null;
 	paintSetupLoad(
 		startButton,
 		status,
-		{ isReady: state === "ready", word: statusKey, n, m },
-		put,
+		{
+			isReady: state === "ready",
+			word: statusKey,
+			n: loadedCount,
+			m: totalCount,
+		},
+		writeWord,
 	);
 }
 export function selectSetRow(button) {
 	selectQuizRow(button);
 	const row = visitSelection.row;
-	const name = $(".qz-name", row);
+	const name = findElement(".qz-name", row);
 	paintSetupQuiz(set, {
 		area: row.dataset.area,
 		name: name.textContent,
@@ -90,32 +104,33 @@ export function selectSetRow(button) {
 			mark,
 			name.getAttribute(mark),
 		]),
-		icons: $(QUIZ_ICONS, row).innerHTML,
+		icons: findElement(QUIZ_ICONS, row).innerHTML,
 	});
 }
-export async function openSet(
+export async function loadQuizSet(
 	button,
 	{ retry = false, onReady, preview, poolSize = null } = {},
 ) {
 	selectSetRow(button);
-	capacity = poolSize ?? poolSizeFor(button);
-	if (!retry) readPageNotices().withdraw(openSet);
+	capacity = poolSize ?? countQuestionsForRow(button);
+	if (!retry) readPageNotices().withdraw(loadQuizSet);
 	const ticket = ++requestNumber;
-	const ids = getAreaIds(visitSelection.row.dataset.area);
-	withdrawQuizParts();
+	const ids = listAreaIds(visitSelection.row.dataset.area);
+	clearQuizParts();
 	drawSet(capacity, readQuizOffer(capacity));
-	if (dialogState.dialog !== set) openDialog("d-set", visitSelection.row);
+	if (dialogState.dialog !== set) showDialog("d-set", visitSelection.row);
 	const isCurrent = () =>
 		dialogState.dialog === set && ticket === requestNumber;
 	let loadedCount = 0;
 	showLoadState("loading", { n: loadedCount, m: ids.length });
-	const retryLoad = () => openSet(button, { retry: true, onReady, poolSize });
+	const loadAgain = () =>
+		loadQuizSet(button, { retry: true, onReady, poolSize });
 	if (preview) {
 		showLoadState(preview, {
-			n: Math.min(REVIEW_ADDRESS.loadingAreas, ids.length),
+			n: Math.min(REVIEW_ADDRESS.loadingAreasCount, ids.length),
 			m: ids.length,
 		});
-		if (preview === "failed") showQuestionLoadFailure(openSet, retryLoad);
+		if (preview === "failed") showQuestionLoadFailure(loadQuizSet, loadAgain);
 		return;
 	}
 	try {
@@ -137,7 +152,7 @@ export async function openSet(
 			showLoadState("failed");
 			if (retry) throw error;
 			console.error(error);
-			showQuestionLoadFailure(openSet, retryLoad);
+			showQuestionLoadFailure(loadQuizSet, loadAgain);
 		}
 		return;
 	}
@@ -147,15 +162,15 @@ export async function openSet(
 export function showQuestionLoadFailure(owner, retry) {
 	readPageNotices().show({
 		owner,
-		words: say("notice.questions"),
+		words: formatWord("notice.questions"),
 		label: "notice.questions",
 		retry,
 	});
 }
 
-export function withdrawSetupRequests() {
+export function stopSetupRequests() {
 	requestNumber++;
-	readPageNotices().withdraw(openSet);
+	readPageNotices().withdraw(loadQuizSet);
 	readPageNotices().withdraw(startVisit);
 }
 
@@ -164,14 +179,14 @@ let begin, startVisit;
 export function bindQuizSetupControls(beginCallback, startVisitCallback) {
 	begin = beginCallback;
 	startVisit = startVisitCallback;
-	set = $(SETUP_DIALOG);
-	startButton = $('[data-do="start"]', set);
-	loadLine = $(".set-load", set);
-	$(LENGTH_CHOICES, set).addEventListener("change", (event) => {
-		chooseQuizLength(capacity, Number(event.target.value));
+	set = findElement(SETUP_DIALOG);
+	startButton = findElement('[data-do="start"]', set);
+	loadLine = findElement(".set-load", set);
+	findElement(LENGTH_CHOICES, set).addEventListener("change", (event) => {
+		applyQuizLength(capacity, Number(event.target.value));
 	});
-	$(TIME_CHOICES, set).addEventListener("change", (event) => {
-		chooseQuizTime(Number(event.target.value));
+	findElement(TIME_CHOICES, set).addEventListener("change", (event) => {
+		applyQuizTime(Number(event.target.value));
 	});
 	rows.forEach((button) => {
 		button.addEventListener("click", (event) => {
@@ -181,10 +196,10 @@ export function bindQuizSetupControls(beginCallback, startVisitCallback) {
 				button.contains(getSelection().anchorNode)
 			)
 				return;
-			if (catalogue) openSet(button);
+			if (catalogue) loadQuizSet(button);
 			else if (dialogState.dialog !== set) {
 				selectSetRow(button);
-				openDialog("d-set", button);
+				showDialog("d-set", button);
 				showLoadState("failed");
 				showQuestionLoadFailure(startVisit, () => startVisit({ retry: true }));
 			}

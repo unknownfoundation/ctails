@@ -1,11 +1,11 @@
 // A creature plays its own drawing's CSS animation.
 export function startCreatureMove(
 	creature,
-	$,
+	findElement,
 	Animation = globalThis.CSSAnimation,
 ) {
 	creature.classList.add("act");
-	const drawing = $(
+	const drawing = findElement(
 		creature.classList.contains("c-hedgehog") ? ".h-ball" : ".c-body",
 		creature,
 	);

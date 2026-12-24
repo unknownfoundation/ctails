@@ -4,7 +4,7 @@ import { readTableProofSource as readOwnedSource } from "../../../../../support/
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderPile } from "../../../../../../src/cloudforest/features/table/views/pile.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { pileMarkup } from "../../../../../support/cloudforest/build-markup.mjs";
 import {
 	parse,
@@ -13,7 +13,7 @@ import {
 
 it("draws the configured stack of deck backs", () => {
 	const pile = renderPile({
-		T: String,
+		renderWord: String,
 		drawing: String,
 		use: String,
 		HEAP_DIMENSIONS_STYLE: "--w:4px",
@@ -23,7 +23,7 @@ it("draws the configured stack of deck backs", () => {
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const read = readOwnedSource;
 

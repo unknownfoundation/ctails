@@ -6,15 +6,15 @@ import {
 import { isDeckSupplyDue } from "./deck/card-deck.mjs";
 import {
 	countDecksLeft,
-	ensureDeck,
+	requireDeckSupply,
 	dealRankedDeck,
 } from "./deck/card-deck.mjs";
 import { bindQuestion } from "./questions/question-ledger.mjs";
-import { handZone, orderSeatsFromStarter } from "./hands.mjs";
+import { formatHandZone, listSeatsFromStarter } from "./hands.mjs";
 
-export function cycleActions(table, rule, access) {
+export function listCycleActions(table, rule, access) {
 	const seat = table.turnSeat;
-	const hand = table.zones[handZone(seat)];
+	const hand = table.zones[formatHandZone(seat)];
 	switch (table.phase) {
 		case "owing":
 			return [{ type: "draw", seat }];
@@ -56,48 +56,53 @@ export function startCycle(table, rule, play, prepared) {
 		{ ...play, dealRankedDeck: () => dealRankedDeck(table, play, prepared) },
 		prepared,
 	);
-	openCycleTurn(table, rule, play);
+	applyOpenedCycleTurn(table, rule, play);
 }
 
-export function stepCycle(table, action, rule, play) {
+export function applyCycleAction(table, action, rule, play) {
 	const { seat, id } = action;
 	switch (action.type) {
 		case "draw":
-			return takeOne(table, rule, play);
+			return drawOwedCard(table, rule, play);
 		case "play": {
 			// a Collect card stays in the hand while it is asked: a right answer gives it up, a miss keeps it
 			if (table.collect) {
 				table.askedThisTurn = true;
-				return play.open(id, [seat], { zone: handZone(seat) });
+				return play.applyQuestionOpening(id, [seat], {
+					zone: formatHandZone(seat),
+				});
 			}
 			const questionId = table.cardQuestions[id];
-			play.move(id, handZone(seat), "pile");
+			play.applyCardMove(id, formatHandZone(seat), "pile");
 			delete table.cardQuestions[id];
 			table.askedThisTurn = true;
 			if (table.lastCard) table.lastCard.pending = { id, dropsLeft: 0 };
-			play.emit("played", { seat, id });
-			return play.open(id, [seat], { zone: "pile", questionId });
+			play.applyEvent("played", { seat, id });
+			return play.applyQuestionOpening(id, [seat], {
+				zone: "pile",
+				questionId,
+			});
 		}
 		case "verdict":
 			return applyVerdict(table, action, rule);
 		case "next":
-			return continueCycle(table, rule, play);
+			return advanceCycle(table, rule, play);
 		case "nameSuit":
 		case "remove":
-			if (rule.chooseAfterVerdict(table, action, play))
-				return closeCycleTurn(table, rule, play);
+			if (rule.applyAfterVerdictChoice(table, action, play))
+				return applyClosedCycleTurn(table, rule, play);
 			return;
 		default:
 			throw new Error("Unknown table action " + action.type);
 	}
 }
 
-function supplyDue(table, rule, play) {
+function applyDueSupply(table, rule, play) {
 	if (!table.endReason && isDeckSupplyDue(table, rule))
-		ensureDeck(table, rule, play);
+		requireDeckSupply(table, rule, play);
 }
 
-function openCycleTurn(table, rule, play) {
+function applyOpenedCycleTurn(table, rule, play) {
 	table.takenThisTurn = 0;
 	table.askedThisTurn = false;
 	table.phase = table.owed[table.turnSeat].length
@@ -105,8 +110,8 @@ function openCycleTurn(table, rule, play) {
 		: table.collect
 			? "ready"
 			: "choose";
-	supplyDue(table, rule, play);
-	if (!table.endReason) play.emit("turnOpened", { seat: table.turnSeat });
+	applyDueSupply(table, rule, play);
+	if (!table.endReason) play.applyEvent("turnOpened", { seat: table.turnSeat });
 }
 
 function checkFinishers(table, rule, play) {
@@ -121,15 +126,15 @@ function checkFinishers(table, rule, play) {
 		return;
 	}
 	const seats = table.seats.map(({ id }) => id);
-	const order = orderSeatsFromStarter(seats, table.starter);
+	const order = listSeatsFromStarter(seats, table.starter);
 	const toPlay = order
 		.slice(order.indexOf(table.turnSeat) + 1)
 		.filter((id) => !winners.includes(id));
 	round = table.finishingRound = { reached: [...winners], toPlay };
-	play.emit("roundFinishing", structuredClone(round));
+	play.applyEvent("roundFinishing", structuredClone(round));
 }
 
-function closeCycleTurn(table, rule, play, next) {
+function applyClosedCycleTurn(table, rule, play, next) {
 	table.completedTurns++;
 	const seat = table.turnSeat;
 	if (table.lastCard) table.lastCard.pending = null;
@@ -140,36 +145,36 @@ function closeCycleTurn(table, rule, play, next) {
 		next = round.toPlay[0];
 		const kings = Object.values(table.owed).flat();
 		for (const { id } of table.seats) table.owed[id] = [];
-		if (!next) return play.end(rule.endReasons[0]);
+		if (!next) return play.applyGameEnd(rule.endReasons[0]);
 		table.owed[next].push(...kings);
 	}
-	if (table.collect) supplyDue(table, rule, play);
+	if (table.collect) applyDueSupply(table, rule, play);
 	if (table.endReason) return;
 	table.turnSeat = next ?? rule.nextSeat(table, seat);
-	openCycleTurn(table, rule, play);
+	applyOpenedCycleTurn(table, rule, play);
 }
 
-function emptyDeckEvent(table, play) {
+function applyEmptyDeckEvent(table, play) {
 	if (!table.zones.deck.length)
-		play.emit("deckEmptied", { decksLeft: countDecksLeft(table) });
+		play.applyEvent("deckEmptied", { decksLeft: countDecksLeft(table) });
 }
 
-function takeOne(table, rule, play) {
+function drawOwedCard(table, rule, play) {
 	const seat = table.turnSeat,
 		owed = table.owed[seat];
 	const debt = owed[0];
-	const hand = table.zones[handZone(seat)];
+	const hand = table.zones[formatHandZone(seat)];
 	const id = table.zones.deck.shift();
 	hand.push(id);
 	if (!table.collect) bindQuestion(table, id, play.random);
 	table.takenThisTurn++;
-	play.emit("drew", { seat, id, count: hand.length });
-	emptyDeckEvent(table, play);
+	play.applyEvent("drew", { seat, id, count: hand.length });
+	applyEmptyDeckEvent(table, play);
 	if (debt && --debt.count === 0) owed.shift();
 	if (!owed.length && table.askedThisTurn)
-		return closeCycleTurn(table, rule, play);
+		return applyClosedCycleTurn(table, rule, play);
 	table.phase = owed.length ? "owing" : "choose";
-	supplyDue(table, rule, play);
+	applyDueSupply(table, rule, play);
 }
 
 function applyVerdict(table, action, rule) {
@@ -178,15 +183,15 @@ function applyVerdict(table, action, rule) {
 	table.phase = "judged";
 }
 
-function continueCycle(table, rule, play) {
+function advanceCycle(table, rule, play) {
 	const row = table.results.at(-1);
 	table.question = null;
 	const { next, awaitsChoice } =
-		rule.acknowledgeVerdict?.(table, row, play) ?? {};
+		rule.applyVerdictAcknowledgement?.(table, row, play) ?? {};
 	if (awaitsChoice) return;
 	if (table.owed[table.turnSeat].length) {
 		table.phase = "owing";
-		return supplyDue(table, rule, play);
+		return applyDueSupply(table, rule, play);
 	}
-	return closeCycleTurn(table, rule, play, next);
+	return applyClosedCycleTurn(table, rule, play, next);
 }

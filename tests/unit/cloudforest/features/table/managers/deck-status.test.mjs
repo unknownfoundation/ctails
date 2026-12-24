@@ -1,5 +1,5 @@
 // Read the same physical deck count through the projection and clock that paint the table.
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
 import "../../../../../../src/cloudforest/features/table/managers/deck-status.mjs";
@@ -12,7 +12,7 @@ import { game as startGame } from "../../../../../support/cloudforest/sheet-tabl
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
 import { buildReviewTable as frozenTable } from "../../../../../../src/cloudforest/pages/table-reviews.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 function deckReading() {
 	const element = () => ({
@@ -49,10 +49,10 @@ function deckReading() {
 		table: {},
 		DECKS_LEFT: ".title .decks-left",
 		DECK_STACK: ".deck",
-		$: (selector) => parts[selector],
+		findElement: (selector) => parts[selector],
 		MILLISECONDS_PER_SECOND: 1000,
 		CLOCK_MINUTE: 60,
-		word: (key, values, count) =>
+		formatWord: (key, values, count) =>
 			key +
 			":" +
 			(values?.count ?? "") +

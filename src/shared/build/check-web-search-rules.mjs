@@ -5,16 +5,16 @@ import {
 	REPLACEMENT_NONE,
 	REPLACEMENT_NOT_RECORDED,
 } from "../consts/replacement-status.mjs";
-const UNFILLED_BRACE = /[{}]/;
-const VERDICTS = ["right", "wrong", "late"];
-const ANSWERS = ["One", "Two"];
-const REPLACEMENTS = [
+const unfilledBrace = /[{}]/;
+const verdicts = ["right", "wrong", "late"];
+const answers = ["One", "Two"];
+const replacements = [
 	REPLACEMENT_NAMED,
 	REPLACEMENT_NONE,
 	REPLACEMENT_NOT_RECORDED,
 ];
 export const ENTRY_WITHOUT_END_DATE = "no-new-customers";
-const SECTIONS = [
+const sections = [
 	"use",
 	"else",
 	"how-it-works",
@@ -31,7 +31,7 @@ const SECTIONS = [
 	"what-makes-the-bill-grow",
 	"cost-against-a-neighbour",
 ];
-const TEMPLATES = {
+const templates = {
 	answer: ["context", "ask", "answer", "picked", "phrase"],
 	section: ["service", "subHeading", "parent", "items", "phrase"],
 	entry: ["service", "state", "destination", "phrase"],
@@ -39,7 +39,7 @@ const TEMPLATES = {
 
 const buildRouteExamples = () => {
 	const buildAnswerExample = (mode, count, { moment, omitted = false }) => {
-		const choices = ANSWERS.slice(0, count === "pair" ? ANSWERS.length : 1);
+		const choices = answers.slice(0, count === "pair" ? answers.length : 1);
 		const pick = mode === "pick" && moment !== "late" ? choices : [];
 
 		return [
@@ -71,16 +71,16 @@ const buildRouteExamples = () => {
 
 	return [
 		...["single", "pair"].flatMap((count) =>
-			VERDICTS.map((moment) => buildAnswerExample("pick", count, { moment })),
+			verdicts.map((moment) => buildAnswerExample("pick", count, { moment })),
 		),
-		...VERDICTS.map((moment) =>
+		...verdicts.map((moment) =>
 			buildAnswerExample("aloud", "single", { moment }),
 		),
 		buildAnswerExample("aloud", "single", {
 			moment: "unmarked",
 			omitted: true,
 		}),
-		...SECTIONS.map((kind) => [
+		...sections.map((kind) => [
 			`section._rules.${kind}`,
 			{
 				type: "section",
@@ -92,7 +92,7 @@ const buildRouteExamples = () => {
 		]),
 		...["entry", "version"].flatMap((kind) =>
 			["end-date-set", "shut-down", ENTRY_WITHOUT_END_DATE].flatMap((moment) =>
-				REPLACEMENTS.map((replacement) =>
+				replacements.map((replacement) =>
 					buildEntryExample(kind, moment, replacement),
 				),
 			),
@@ -118,14 +118,14 @@ const hasExpectedSlots = (template, expected) => {
 	return (
 		slots.length === expected.length &&
 		expected.every((slot) => slots.includes(slot)) &&
-		!UNFILLED_BRACE.test(template.replace(/\{\w+\}/g, ""))
+		!unfilledBrace.test(template.replace(/\{\w+\}/g, ""))
 	);
 };
 
 const listRuleStructureFindings = (catalogue, routes, expectedPaths) => {
 	const findings = [];
 
-	for (const [type, slots] of Object.entries(TEMPLATES)) {
+	for (const [type, slots] of Object.entries(templates)) {
 		if (!hasExpectedSlots(catalogue?.[type]?.template, slots))
 			findings.push(`${type}.template must bind each of ${slots.join(", ")}`);
 	}
@@ -148,7 +148,7 @@ const listPhraseFindings = (catalogue, types, phrases) => {
 		)) {
 			if (!phrases.has(path))
 				findings.push(`Unused Search the web phrase ${path}`);
-			else if (typeof phrase !== "string" || UNFILLED_BRACE.test(phrase))
+			else if (typeof phrase !== "string" || unfilledBrace.test(phrase))
 				findings.push(`Invalid Search the web phrase ${path}`);
 		}
 	}
@@ -159,7 +159,7 @@ const listPhraseFindings = (catalogue, types, phrases) => {
 export const checkWebSearchRules = (catalogue) => {
 	const examples = buildRouteExamples();
 	const expectedPaths = new Set(examples.map(([path]) => path));
-	const types = Object.keys(TEMPLATES);
+	const types = Object.keys(templates);
 	const routes = new Map(
 		types.flatMap((type) =>
 			listLeaves(catalogue?.[type]?._rules, `${type}._rules`),

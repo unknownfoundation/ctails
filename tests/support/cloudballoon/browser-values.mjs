@@ -1,5 +1,6 @@
 import { gzipSync } from "node:zlib";
-import { initializeQuizPage } from "../../../src/cloudballoon/adapters/core.mjs";
+import { startQuizPage } from "../../../src/cloudballoon/adapters/core.mjs";
+import { readQuizElements } from "../../../src/cloudballoon/features/quiz/quiz.mjs";
 
 export const gzip = (value) =>
 	gzipSync(JSON.stringify(value)).toString("base64");
@@ -51,15 +52,18 @@ export function supplyQuizDocument(
 		getComputedStyle: () => css,
 		...globals,
 	});
-	initializeQuizPage({
-		params: {
-			state: "state",
-			area: "area",
-			dialog: "dialog",
-			time: "time",
-			notice: "notice",
+	startQuizPage(
+		{
+			params: {
+				state: "state",
+				area: "area",
+				dialog: "dialog",
+				time: "time",
+				notice: "notice",
+			},
+			reviewQuery: new URLSearchParams(query),
 		},
-		reviewQuery: new URLSearchParams(query),
-	});
+		readQuizElements,
+	);
 	return document;
 }

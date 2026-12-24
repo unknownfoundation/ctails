@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { serializeRegisterPayload } from "../../../../src/cloudsunset/pages/register-payload.mjs";
+import { formatRegisterPayload } from "../../../../src/cloudsunset/pages/register-payload.mjs";
 
 test("serializes end dates in order and includes the checked day in the words the page reads", () => {
-	const text = serializeRegisterPayload("2027-01-02", {
+	const text = formatRegisterPayload("2027-01-02", {
 		datedEnds: ["2027-01-04", "2027-01-03"],
 		groups: [
 			{

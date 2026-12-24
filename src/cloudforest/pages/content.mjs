@@ -6,9 +6,9 @@ import { REVIEW_CASES_FILE } from "../../shared/build/review-addresses.mjs";
 import { readSourceRecord } from "../../shared/build/source-record.mjs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { SOURCE_ROOT, APP } from "./paths.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
 import { requireValidRecord } from "../../shared/build/schema.mjs";
-import { CONFIG, DECK, initializePageSettings } from "./page-settings.mjs";
+import { config, deck, startPageSettings } from "./page-settings.mjs";
 import { buildRankFactsFromBands } from "../engine/deck/deck-vocabulary.mjs";
 import { writeBuildProblem } from "../../shared/build/problems.mjs";
 
@@ -17,16 +17,16 @@ const SERVICE_NOUN = "service";
 let fieldOrder,
 	exportedRuleBook,
 	aboutCredits,
-	SERVICES,
-	CARDS,
-	QUESTIONS,
-	ANIMALS,
-	PLAYERS,
-	TYPING,
-	SEATS,
-	OWL_BOARD_LINES,
-	OWL_VARIANTS,
-	RULE_SECTIONS,
+	services,
+	cards,
+	questions,
+	animals,
+	players,
+	typing,
+	seats,
+	owlBoardLines,
+	owlVariants,
+	ruleSections,
 	findService,
 	findPlayer,
 	findQuestion,
@@ -34,21 +34,21 @@ let fieldOrder,
 	prints,
 	rankFactsByRank;
 
-export function initializePageContent() {
+export function startPageContent() {
 	if (rankFactsByRank) return;
-	initializePageSettings();
+	startPageSettings();
 	fieldOrder = readData("display/fields");
 	exportedRuleBook = readData("rules/book");
 	const read = (name) => readOrderedRecord("review/" + name);
 	aboutCredits = readOrderedRecord("about/credits");
-	SERVICES = read("services");
-	CARDS = read("cards");
-	QUESTIONS = read("questions");
-	({ animals: ANIMALS, players: PLAYERS, typing: TYPING } = read("players"));
-	SEATS = read("seats");
+	services = read("services");
+	cards = read("cards");
+	questions = read("questions");
+	({ animals, players, typing } = read("players"));
+	seats = read("seats");
 	const owlLocale = readSourceRecord(
 		buildSourceFileReader(SOURCE_ROOT).read(
-			join(APP, "locales", "owl.mjs"),
+			join(siteSourceFolder, "locales", "owl.mjs"),
 			"utf8",
 		),
 	);
@@ -59,13 +59,13 @@ export function initializePageContent() {
 		receipt,
 		...gameLines
 	} = owlLocale;
-	OWL_BOARD_LINES = Object.freeze(
+	owlBoardLines = Object.freeze(
 		buildOwlVariants({ table: tableLines, pause: pauseLines }, 1),
 	);
-	OWL_VARIANTS = Object.freeze(
-		buildOwlVariants(gameLines, CONFIG.owl.minimumVariants),
+	owlVariants = Object.freeze(
+		buildOwlVariants(gameLines, config.owl.minimumVariants),
 	);
-	RULE_SECTIONS = JSON.parse(
+	ruleSections = JSON.parse(
 		buildSourceFileReader(SOURCE_ROOT).read(
 			join(
 				SOURCE_ROOT,
@@ -77,19 +77,19 @@ export function initializePageContent() {
 		),
 	);
 
-	findService = createIdLookup(SERVICES, SERVICE_NOUN);
-	findPlayer = createIdLookup(PLAYERS, "player");
-	findQuestion = createIdLookup(QUESTIONS, QUESTION_NOUN);
-	findTableCard = createIdLookup(CARDS.table, "card");
-	prints = new Map(DECK.ranks.map(({ rank, print }) => [rank, print]));
-	rankFactsByRank = buildRankFactsFromBands(exportedRuleBook.rank_bands, DECK);
+	findService = buildIdLookup(services, SERVICE_NOUN);
+	findPlayer = buildIdLookup(players, "player");
+	findQuestion = buildIdLookup(questions, QUESTION_NOUN);
+	findTableCard = buildIdLookup(cards.table, "card");
+	prints = new Map(deck.ranks.map(({ rank, print }) => [rank, print]));
+	rankFactsByRank = buildRankFactsFromBands(exportedRuleBook.rank_bands, deck);
 }
 
-export const stripServicePrefix = (name) =>
+export const formatShortServiceName = (name) =>
 	name.replace(/^(?:Amazon|AWS) /, "");
 
 export const resolvePlayerWordKey = (playerRecord) =>
-	"review.players." + PLAYERS.indexOf(playerRecord);
+	"review.players." + players.indexOf(playerRecord);
 
 export function readReviewCases() {
 	const catalogue = JSON.parse(
@@ -118,7 +118,10 @@ export function readReviewCases() {
 	});
 	if (findings.length) throw new Error(findings.join("\n"));
 	const { states } = readSourceRecord(
-		buildSourceFileReader(SOURCE_ROOT).read(join(APP, "pages.mjs"), "utf8"),
+		buildSourceFileReader(SOURCE_ROOT).read(
+			join(siteSourceFolder, "pages.mjs"),
+			"utf8",
+		),
 	);
 	const registered = new Set([
 		REVIEW_CASES_FILE,
@@ -144,9 +147,9 @@ export function readReviewCases() {
 
 // a card of a hand by the hook it is played by (its data-card)
 const findPlayedCard = (play) => {
-	let held = SEATS.flatMap((seat) => seat.hand).find(
-		(heldCard) => heldCard.play === play,
-	);
+	let held = seats
+		.flatMap((seat) => seat.hand)
+		.find((heldCard) => heldCard.play === play);
 	if (!held) {
 		writeBuildProblem(`no card played as ${play}`);
 		held = {};
@@ -154,10 +157,10 @@ const findPlayedCard = (play) => {
 	return held.card;
 };
 // the seat after the one in turn: the one a played card asks
-const findAskedSeat = () => SEATS[1];
+const findAskedSeat = () => seats[1];
 
 // a card whole: its own facts, its rank's creature and band, its service
-function assembleCard(card) {
+function buildAssembledCard(card) {
 	let rankFacts = rankFactsByRank.get(card.rank);
 	if (!rankFacts) {
 		writeBuildProblem(`no rank ${card.rank}`);
@@ -171,26 +174,26 @@ function assembleCard(card) {
 	};
 }
 
-const findSeatedPlayer = (i) => findPlayer(SEATS[i].player);
+const findSeatedPlayer = (i) => findPlayer(seats[i].player);
 
 // Forest stores the deal order and catalogue order separately. Parts share the dealt cards.
 export function readForest(readExported = readOrderedRecord) {
-	initializePageContent();
+	startPageContent();
 	const gameRecords = [];
 	const readRecord = (name) => {
 		const record = readExported(name);
 		gameRecords.push([name, structuredClone(record)]);
 		return record;
 	};
-	const pages = indexDeckPages(readRecord("deck/pages"));
-	const cards = prepareDealtCards(readRecord("deck/cards"), pages);
+	const pages = buildDeckPageIndex(readRecord("deck/pages"));
+	const cards = buildDealtCards(readRecord("deck/cards"), pages);
 	const areas = readRecord("deck/areas");
-	const parts = prepareAreaDecks(areas, cards);
-	const nameSuggestions = freezeRecord(readRecord("setup/names"));
-	const names = validateNameSuggestions(nameSuggestions);
+	const parts = buildAreaDecks(areas, cards);
+	const nameSuggestions = buildFrozenRecord(readRecord("setup/names"));
+	const names = requireValidNameSuggestions(nameSuggestions);
 	const places = readRecord("deck/places"),
 		review = readRecord("deck/review");
-	const asks = freezeRecord(readRecord("setup/asks")),
+	const asks = buildFrozenRecord(readRecord("setup/asks")),
 		book = readRecord("rules/book");
 	const fingerprint = calculateGameFingerprint(gameRecords);
 	return {
@@ -203,9 +206,9 @@ export function readForest(readExported = readOrderedRecord) {
 		review,
 		names,
 		nameSuggestions,
-		nameLimit: CONFIG.seatNames.maximumCharacters,
+		nameLimit: config.seatNames.maximumCharacters,
 		asks,
-		rules: freezeRecord({ ...book, fingerprint }),
+		rules: buildFrozenRecord({ ...book, fingerprint }),
 	};
 }
 
@@ -217,7 +220,7 @@ const readData = (name) =>
 		),
 	);
 
-const createIdLookup = (list, what) => {
+const buildIdLookup = (list, what) => {
 	const recordsById = new Map(list.map((record) => [record.id, record]));
 	return (id) => {
 		const record = recordsById.get(id);
@@ -268,9 +271,9 @@ function readOrderedRecord(name) {
 	return value;
 }
 
-function freezeRecord(value) {
+function buildFrozenRecord(value) {
 	if (value && typeof value === "object") {
-		for (const child of Object.values(value)) freezeRecord(child);
+		for (const child of Object.values(value)) buildFrozenRecord(child);
 		Object.freeze(value);
 	}
 	return value;
@@ -285,7 +288,7 @@ function calculateGameFingerprint(records) {
 	return hash.digest("hex");
 }
 
-function indexDeckPages(records) {
+function buildDeckPageIndex(records) {
 	const pages = Object.create(null);
 	for (const { id, ...page } of records) {
 		for (const field of [
@@ -296,14 +299,14 @@ function indexDeckPages(records) {
 			"rests_on",
 			"thread",
 		])
-			freezeRecord(page[field]);
+			buildFrozenRecord(page[field]);
 		pages[id] = page;
 	}
 	return pages;
 }
 
-function prepareDealtCards(records, pages) {
-	return freezeRecord(
+function buildDealtCards(records, pages) {
+	return buildFrozenRecord(
 		records.map((card) => {
 			const service = pages[card.id]?.service;
 			if (service?.id !== card.service)
@@ -313,7 +316,7 @@ function prepareDealtCards(records, pages) {
 	);
 }
 
-function prepareAreaDecks(areas, cards) {
+function buildAreaDecks(areas, cards) {
 	const byCard = new Map(cards.map((card) => [card.id, card]));
 	return areas
 		.filter((area) => area.cards.length)
@@ -327,14 +330,14 @@ function prepareAreaDecks(areas, cards) {
 		}));
 }
 
-function validateNameSuggestions(nameSuggestions) {
+function requireValidNameSuggestions(nameSuggestions) {
 	const names = Object.freeze(nameSuggestions.map(({ name }) => name));
 	const {
 		minimumSuggestions,
 		maximumSuggestions,
 		maximumWords,
 		maximumCharacters,
-	} = CONFIG.seatNames;
+	} = config.seatNames;
 	if (
 		names.length < minimumSuggestions ||
 		names.length > maximumSuggestions ||
@@ -362,20 +365,20 @@ function validateNameSuggestions(nameSuggestions) {
 
 export {
 	aboutCredits,
-	OWL_BOARD_LINES,
-	OWL_VARIANTS,
+	owlBoardLines,
+	owlVariants,
 	rankFactsByRank,
-	CARDS,
-	ANIMALS,
-	TYPING,
-	SEATS,
-	SERVICES,
-	RULE_SECTIONS,
+	cards,
+	animals,
+	typing,
+	seats,
+	services,
+	ruleSections,
 	findSeatedPlayer,
 	findPlayer,
 	findQuestion,
 	findTableCard,
-	assembleCard,
+	buildAssembledCard,
 	findPlayedCard,
 	findAskedSeat,
 };

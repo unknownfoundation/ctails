@@ -1,6 +1,6 @@
 import {
-	QUESTION_POOL as pool,
-	SERVICES_BY_CARD_KEY as SERVICES,
+	questionPool as pool,
+	servicesByCardKey as SERVICES,
 } from "../../../../../../src/cloudballoon/pages/read-catalogue.mjs";
 import {
 	parse,
@@ -9,19 +9,19 @@ import {
 } from "../../../../../../src/shared/build/html.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { renderSourceLinks } from "../../../../../../src/shared/sources/source-links.mjs";
-import { say } from "../../../../../../src/cloudballoon/pages/locales.mjs";
+import { formatWord } from "../../../../../../src/cloudballoon/pages/locales.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { reportView } from "../../../../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
+import { buildReportView } from "../../../../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
 import { question } from "../../../../../support/cloudballoon/fixtures.mjs";
 
 it("shows only the recorded picked choice and the correct choice for a missed question", () => {
 	const fixture = question("one");
-	const { missed } = reportView({
+	const { missed } = buildReportView({
 		result: { missed: [{ id: "one", pickedIds: ["a"] }], timed: [] },
 		questions: [fixture],
 		services: {},
-		say: () => "",
+		formatWord: () => "",
 		escape: (value) => value,
 		render: () => "",
 	});
@@ -42,11 +42,11 @@ const missedPickLine = (question, choice) => {
 		missed: [{ id: question.id, pickedIds: [choice.id] }],
 		timed: [],
 	};
-	const { missed } = reportView({
+	const { missed } = buildReportView({
 		result,
 		questions: [question],
 		services: SERVICES,
-		say,
+		formatWord,
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	});
@@ -87,7 +87,7 @@ it("a picked line puts the statement after a pick that ends a sentence without a
 
 // a missed question's report for one wrong pick, as markup
 const missedMarkup = (question, choice) =>
-	reportView({
+	buildReportView({
 		result: {
 			byService: {},
 			missed: [{ id: question.id, pickedIds: [choice.id] }],
@@ -95,7 +95,7 @@ const missedMarkup = (question, choice) =>
 		},
 		questions: [question],
 		services: SERVICES,
-		say,
+		formatWord,
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	}).missed;
@@ -164,11 +164,11 @@ it("a missed two-answer review places evidence under each correct choice without
 		missed: [{ id: question.id, pickedIds: [picked] }],
 		timed: [],
 	};
-	const view = reportView({
+	const view = buildReportView({
 		result,
 		questions: [question],
 		services: SERVICES,
-		say,
+		formatWord,
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	});

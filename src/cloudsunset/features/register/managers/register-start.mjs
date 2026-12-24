@@ -1,70 +1,70 @@
-import { indexRegisterCounts } from "../adapters/count-index.mjs";
+import { buildRegisterCountIndex } from "../adapters/count-index.mjs";
 import {
-	connectRegisterPage,
+	bindRegisterPage,
 	readRegister,
 	readRegisterElements,
 	readRegisterPayload,
 	readRegisterSelection,
 	readUnindexedRowNames,
 } from "../adapters/register-page.mjs";
-import { prepareRegisterDays } from "../engine/register-days.mjs";
-import { foldSearchCase } from "../engine/search-matches.mjs";
-import { placeDayAnnouncement } from "../views/day-announcement.mjs";
-import { paintDialAvailable, revealDial } from "../views/dial-state.mjs";
+import { buildRegisterDays } from "../engine/register-days.mjs";
+import { formatLowerSearchText } from "../engine/search-matches.mjs";
+import { buildDayAnnouncement } from "../views/day-announcement.mjs";
+import { paintDialAvailable, paintDialVisible } from "../views/dial-state.mjs";
 import { paintSearchName } from "../views/search-results.mjs";
-import { bindRegisterAddress, dayOf } from "./address.mjs";
+import { bindRegisterAddress, parseAddressDay } from "./address.mjs";
 import { bindEntryContext } from "./addressed-entry-context.mjs";
-import { holdOpeningCounts } from "./counts.mjs";
-import { connectDayScene, moveTo } from "./day-display.mjs";
+import { stopLiveCounts } from "./counts.mjs";
+import { bindDayScene, showRegisterDay } from "./day-display.mjs";
 import { bindDateDial } from "./dial-intents.mjs";
 import { bindHeroOrder } from "./hero-order.mjs";
 import { bindPeriodJumps } from "./period-jump.mjs";
-import { initializeRegisterOrder } from "./settle-register.mjs";
-import { indexRetirementQuestions } from "./web-search.mjs";
+import { startRegisterOrder } from "./settle-register.mjs";
+import { buildRetirementQuestionIndex } from "./web-search.mjs";
 
-export function initializeRegister(
+export function startRegisterPage(
 	settings,
 	showSceneDay = () => {},
 	browser = globalThis,
 ) {
 	const { document } = browser;
 	const words = readRegisterPayload(document);
-	const calendar = prepareRegisterDays(words);
+	const calendar = buildRegisterDays(words);
 	const elements = readRegisterElements(document);
 	for (const { row, name } of readUnindexedRowNames(elements.rows))
-		paintSearchName(row, foldSearchCase(name));
-	const said = placeDayAnnouncement(document);
-	connectRegisterPage(
+		paintSearchName(row, formatLowerSearchText(name));
+	const said = buildDayAnnouncement(document);
+	bindRegisterPage(
 		{ ...calendar, words, params: settings.params, ...elements, said },
 		browser,
 	);
-	connectDayScene(showSceneDay);
-	holdOpeningCounts();
+	bindDayScene(showSceneDay);
+	stopLiveCounts();
 }
 
-export function bindRegisterControls() {
-	indexRegisterCounts();
-	initializeRegisterOrder();
-	indexRetirementQuestions();
+export function bindRegisterControls(layout) {
+	buildRegisterCountIndex();
+	startRegisterOrder();
+	buildRetirementQuestionIndex();
 	bindEntryContext();
 	bindRegisterAddress();
 	bindDateDial();
-	bindHeroOrder();
+	bindHeroOrder(layout);
 	bindPeriodJumps();
 }
 
-export function prepareWalk(value) {
-	const day = dayOf(value);
+export function buildAddressedWalk(value) {
+	const day = parseAddressDay(value);
 	return () => {
-		if (day !== null) moveTo(day);
+		if (day !== null) showRegisterDay(day);
 	};
 }
 
 export function showDial() {
-	revealDial(readRegister().dial);
+	paintDialVisible(readRegister().dial);
 }
 
-export function prepareRegisterVisibility() {
+export function showRegisterVisibility() {
 	paintDialAvailable(readRegister().root);
 	return readRegisterSelection();
 }

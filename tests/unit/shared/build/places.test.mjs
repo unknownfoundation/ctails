@@ -7,7 +7,7 @@ import {
 	readSiteBuild,
 	readSiteBuildLayout,
 	readSiteRegistry,
-	validateSiteBuildSettings,
+	resolveSiteBuildSettings,
 } from "../../../../src/shared/build/places.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
 import { buildSettingsFailureReport } from "../../../../scripts/check/build-settings/read-build-settings.mjs";
@@ -33,7 +33,7 @@ import {
 } from "../../../support/build-settings-gate.mjs";
 
 const readSettings = (inputs, distributionFolder, requirements = {}) =>
-	validateSiteBuildSettings(asRegistry(inputs), {
+	resolveSiteBuildSettings(asRegistry(inputs), {
 		product: PRODUCT,
 		root,
 		distributionFolder,

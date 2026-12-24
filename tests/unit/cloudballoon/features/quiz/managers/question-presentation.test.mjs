@@ -1,6 +1,6 @@
 import {
-	QUESTION_POOL as pool,
-	SERVICES_BY_CARD_KEY as SERVICES,
+	questionPool as pool,
+	servicesByCardKey as SERVICES,
 } from "../../../../../../src/cloudballoon/pages/read-catalogue.mjs";
 import {
 	parse,
@@ -21,12 +21,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
 	answerLinks,
-	factLines,
-	questionView,
-	verdictAnswerLinks,
+	renderFactLines,
+	buildQuestionView,
+	buildRenderedVerdictLinks,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
-import { say } from "../../../../../../src/cloudballoon/pages/locales.mjs";
+import { formatWord } from "../../../../../../src/cloudballoon/pages/locales.mjs";
 import { question } from "../../../../../support/cloudballoon/fixtures.mjs";
 
 const AREAS = new URL(
@@ -39,12 +39,12 @@ const ATTRIBUTE_LABEL = "Designed for";
 const FAST_VALUE = "workloads where speed matters";
 const BURST_VALUE = "migrate, back up, or burst";
 const view = (changed) =>
-	questionView({
+	buildQuestionView({
 		renderFace: renderChoiceFace,
 		question: changed,
 		order: changed.choices.map((choice) => choice.id),
 		services: {},
-		say,
+		formatWord,
 		escape: formatHtmlText,
 	});
 const textOf = (markup) => markup.replace(/<[^>]+>/g, "");
@@ -114,7 +114,12 @@ describe("The question as it is drawn", () => {
 		const asked = typesOf();
 		const lines = asked.choices.map((_, index) =>
 			textOf(
-				factLines({ question: asked, index, say, escape: formatHtmlText }),
+				renderFactLines({
+					question: asked,
+					index,
+					formatWord,
+					escape: formatHtmlText,
+				}),
 			),
 		);
 		assert.deepEqual(lines, [
@@ -140,10 +145,10 @@ describe("The question as it is drawn", () => {
 						carrying.id + ": the name of an attribute stands before the answer",
 					);
 				const lines = textOf(
-					factLines({
+					renderFactLines({
 						question: carrying,
 						index,
-						say,
+						formatWord,
 						escape: formatHtmlText,
 					}).replace(/<\/p>/g, "\n"),
 				).trim();
@@ -175,7 +180,7 @@ it("a wrong choice that rests on a page other than the right answer's keeps that
 					question,
 					index,
 					services: SERVICES,
-					word: say,
+					word: formatWord,
 					render: renderSourceLinks,
 					escape: formatHtmlText,
 				}),
@@ -245,7 +250,7 @@ function assertExplanationLinks(question, index, choice, explanation) {
 		index,
 		explanation,
 		services: SERVICES,
-		word: say,
+		word: formatWord,
 		render: renderSourceLinks,
 		escape: formatHtmlText,
 	});
@@ -324,7 +329,7 @@ it("two facts about the same service keep distinguishable AWS link names when th
 				question,
 				index,
 				services: SERVICES,
-				word: say,
+				word: formatWord,
 				render: renderSourceLinks,
 				escape: formatHtmlText,
 			});
@@ -363,7 +368,7 @@ it("a missing evidence pointer fails and a recorded pointer without pages keeps 
 			question,
 			index: right,
 			services: SERVICES,
-			word: say,
+			word: formatWord,
 			render: renderSourceLinks,
 			escape: formatHtmlText,
 		});
@@ -392,11 +397,11 @@ it("a choice and an identical explanation share one line and retain their availa
 		(choice) => choice.text === choice.statement?.text,
 	);
 	const choice = question.choices[index];
-	const markup = questionView({
+	const markup = buildQuestionView({
 		renderFace: renderChoiceFace,
 		question,
 		order: [choice.id],
-		say,
+		formatWord,
 		escape: formatHtmlText,
 		services: SERVICES,
 		staticReading: true,
@@ -417,13 +422,13 @@ it("a verdict keeps the named paired-service sources in the ordinary row with Se
 		.find(({ id }) => id === "amazon-opensearch-service/use-2#compose");
 	assert.ok(question);
 	const correct = question.choices.filter((choice) => choice.is_right);
-	const links = verdictAnswerLinks({
+	const links = buildRenderedVerdictLinks({
 		question,
 		order: question.choices.map(({ id }) => id),
 		verdict: { outcome: "right", pickedIds: correct.map(({ id }) => id) },
 		services: SERVICES,
 		render: renderSourceLinks,
-		word: say,
+		word: formatWord,
 		escape: formatHtmlText,
 	});
 

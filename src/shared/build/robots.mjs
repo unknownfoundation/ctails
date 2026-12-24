@@ -8,8 +8,8 @@ const GENERAL_AGENT = "robots";
 const DENY = "noindex, nofollow, noarchive, nosnippet";
 const ALLOW = "index, follow";
 export const HEAD_START = '<head>\n<meta charset="utf-8">\n';
-const AGENT_NAME = /^[a-z][a-z\d_-]*$/i;
-const CRAWLER_DIRECTIVE =
+const agentName = /^[a-z][a-z\d_-]*$/i;
+const crawlerDirective =
 	/^(?:all|none|(?:no)?(?:index|follow|archive|snippet)|indexifembedded|noimageindex|notranslate|nositelinkssearchbox|nocache|noai|noimageai|max-(?:snippet|image-preview|video-preview):.+|unavailable_after:.+)$/i;
 
 export const readRobotsAgents = (root = ROOT) => {
@@ -20,9 +20,7 @@ export const readRobotsAgents = (root = ROOT) => {
 
 	if (
 		!Array.isArray(allowed) ||
-		allowed.some(
-			(agent) => typeof agent !== "string" || !AGENT_NAME.test(agent),
-		)
+		allowed.some((agent) => typeof agent !== "string" || !agentName.test(agent))
 	) {
 		throw new Error(`${robots} needs a list of crawler names`);
 	}
@@ -36,13 +34,13 @@ export const readRobotsAgents = (root = ROOT) => {
 	return Object.freeze(allowed);
 };
 
-export const renderRobotsMeta = (agents) => {
+export const renderRobotsMetadata = (agents) => {
 	return [[GENERAL_AGENT, DENY], ...agents.map((agent) => [agent, ALLOW])]
 		.map(([name, content]) => `<meta name="${name}" content="${content}">\n`)
 		.join("");
 };
 
-export const findRobotsMetas = (tree, agents) => {
+export const findRobotsMetadata = (tree, agents) => {
 	const names = new Set([
 		GENERAL_AGENT,
 		...agents.map((name) => name.toLowerCase()),
@@ -57,20 +55,20 @@ export const findRobotsMetas = (tree, agents) => {
 			names.has(name.toLowerCase()) ||
 			content
 				.split(",")
-				.every((directive) => CRAWLER_DIRECTIVE.test(directive.trim()))
+				.every((directive) => crawlerDirective.test(directive.trim()))
 		);
 	});
 };
 
-export const writeRobotsMeta = (html, agents) => {
+export const writeRobotsMetadata = (html, agents) => {
 	if (!html.includes(HEAD_START))
 		throw new Error(
 			"the crawler template needs a page head with its character encoding",
 		);
-	if (findRobotsMetas(parse(html), agents).length)
+	if (findRobotsMetadata(parse(html), agents).length)
 		throw new Error(
 			"crawler metadata is already present outside the family template",
 		);
 
-	return html.replace(HEAD_START, HEAD_START + renderRobotsMeta(agents));
+	return html.replace(HEAD_START, HEAD_START + renderRobotsMetadata(agents));
 };

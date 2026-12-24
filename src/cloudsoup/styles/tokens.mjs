@@ -5,12 +5,6 @@ export default {
 			selector: ":root",
 			tokens: [
 				{
-					name: "--q-overview-compact",
-					$value: "(width < 30rem)",
-					$description:
-						"Width where the reference overview uses its compact grid.",
-				},
-				{
 					$comment:
 						"---------- the paper and the inks (the palettes' roles) ----------",
 				},

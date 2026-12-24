@@ -20,7 +20,6 @@
 	align-content: start;
 	gap: var(--window-row-gap);
 	overflow: auto;
-	scrollbar-width: thin;
 	scrollbar-color: var(--l-edge) var(--l-well);
 }
 .set-what {
@@ -97,12 +96,6 @@
 	.action-button:not(.notice-action):is(:disabled, [aria-disabled="true"])
 	> span {
 	transform: none;
-}
-#d-set
-	.dialog-sheet-actions
-	> .action-button:not(.quiet-button):is(:disabled, [aria-disabled="true"])
-	> span {
-	background: var(--l-bg);
 }
 .dialog-sheet a:not(.source-link) {
 	overflow-wrap: anywhere;

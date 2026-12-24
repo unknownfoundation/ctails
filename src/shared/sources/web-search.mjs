@@ -6,8 +6,8 @@ import {
 	WEB_SEARCH_URL_PREFIX,
 } from "./web-search-config.mjs";
 
-const CHOICE_FULL_STOP = /\.$/;
-const WEB_SEARCH_SENTENCE_SEGMENTER = new Intl.Segmenter("en", {
+const choiceFullStop = /\.$/;
+const webSearchSentenceSegmenter = new Intl.Segmenter("en", {
 	granularity: "sentence",
 });
 
@@ -34,7 +34,7 @@ const readWebSearchField = (value, name) => {
 
 const formatWebSearchTemplate = (template, slots) => {
 	return formatWebSearchSpacing(
-		template.replace(/\{(\w+)\}/g, (_, key) => {
+		template.replace(/\{(\w+)\}/g, (_match, key) => {
 			if (!Object.hasOwn(slots, key))
 				throw new Error(`Unknown Search the web slot ${key}`);
 
@@ -64,7 +64,7 @@ const buildAnswerSlots = (subject, word) => {
 		choices
 			.map((choice) =>
 				readWebSearchField(
-					formatWebSearchSpacing(choice).replace(CHOICE_FULL_STOP, ""),
+					formatWebSearchSpacing(choice).replace(choiceFullStop, ""),
 					name,
 				),
 			)
@@ -98,19 +98,19 @@ const buildSectionSlots = (subject, word) => {
 
 	if (rule === "omitLink") return null;
 
-	const subHeading = readWebSearchField(subject.subHeading, "subHeading");
+	const subheading = readWebSearchField(subject.subHeading, "subHeading");
 	const parent = formatWebSearchSpacing(subject.parent);
 	const sectionItems = [
 		...new Set((subject.items ?? []).map(formatWebSearchSpacing)),
 	].filter(
 		(sectionItem) =>
-			sectionItem && sectionItem !== subHeading && sectionItem !== parent,
+			sectionItem && sectionItem !== subheading && sectionItem !== parent,
 	);
 
 	return {
 		rule,
 		service: readWebSearchField(subject.service, "service"),
-		subHeading,
+		subHeading: subheading,
 		parent: parent ? ` (${parent})` : "",
 		items: sectionItems.length ? ` (${sectionItems.join(", ")})` : "",
 	};
@@ -160,7 +160,7 @@ const resolveWebSearchLength = ({ slots, render, cap, type }) => {
 	if (link.href.length <= cap) return link;
 
 	const sentences = [
-		...WEB_SEARCH_SENTENCE_SEGMENTER.segment(slots.situation ?? ""),
+		...webSearchSentenceSegmenter.segment(slots.situation ?? ""),
 	];
 
 	while (sentences.length) {

@@ -8,7 +8,7 @@ import {
 import { showHandoverFocus } from "./focus-effects.mjs";
 
 export function focusAfterTableAction(
-	t,
+	tablePosition,
 	{
 		table,
 		seat,
@@ -42,9 +42,11 @@ export function focusAfterTableAction(
 	if (!action || hasPlayableFocus(table, isVisiblePlayTarget)) return;
 	if (isVisiblePlayTarget(drawButton)) return focusPlay(drawButton);
 	let first;
-	if (!t.rules.game.handSize) {
-		first = readPanelButtons(table, ".g-" + t.game).find(isVisiblePlayTarget);
-	} else if (t.phase === "suit") {
+	if (!tablePosition.rules.game.handSize) {
+		first = readPanelButtons(table, ".g-" + tablePosition.game).find(
+			isVisiblePlayTarget,
+		);
+	} else if (tablePosition.phase === "suit") {
 		first = readActionPicks(table, suitSelector).find(isVisiblePlayTarget);
 	} else {
 		first = readActionPicks(seat, pickSelector + ":enabled").find(

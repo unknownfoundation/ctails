@@ -1,18 +1,20 @@
 // A group's drawing can play again after leaving the window whole.
 import {
-	canObserveVisibility,
-	observeSceneVisibility,
-	readGroupDrawings,
+	hasVisibilityObserver,
+	bindSceneVisibility,
 } from "../scene-page-adapter.mjs";
-import { armDrawing, paintDrawingPlaying } from "../views/scene-state.mjs";
+import {
+	paintDrawingArmed,
+	paintDrawingPlaying,
+} from "../views/scene-state.mjs";
 
 const IN_VIEW_SHARE = 0.6;
 
-export function bindGroupDrawings(browser) {
-	if (!canObserveVisibility(browser)) return;
+export function bindGroupDrawings(readGroupDrawings, browser) {
+	if (!hasVisibilityObserver(browser)) return;
 	const drawings = readGroupDrawings(browser);
-	for (const drawing of drawings) armDrawing(drawing);
-	observeSceneVisibility(
+	for (const drawing of drawings) paintDrawingArmed(drawing);
+	bindSceneVisibility(
 		drawings,
 		(entries) => {
 			for (const { target, intersectionRatio, isIntersecting } of entries) {

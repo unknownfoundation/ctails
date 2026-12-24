@@ -1,4 +1,5 @@
-import { initializeReferencePage } from "../../../src/cloudsoup/adapters/reference-page.mjs";
+import { startReferencePage } from "../../../src/cloudsoup/adapters/reference-page.mjs";
+import { buildReferenceFeatures } from "../../../src/cloudsoup/app.mjs";
 import { markupWindow } from "./markup-window.mjs";
 
 const controls = `<html><body>
@@ -83,6 +84,6 @@ export function mountReference(
 			new window.MutationObserver().observe();
 		},
 	};
-	const page = initializeReferencePage(window, notices);
+	const page = startReferencePage(window, notices, buildReferenceFeatures);
 	return { ...mounted, page, services };
 }

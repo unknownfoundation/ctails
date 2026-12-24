@@ -88,7 +88,7 @@ html:not(.js) .brief-row .row-line,
 [data-product="cloudsoup"] :is(.row-btn)[aria-expanded="true"] > .press-face {
 	background: var(--yellow);
 }
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	:is(.row-btn) > .press-face {
 		border: var(--line) solid ButtonText;
 	}

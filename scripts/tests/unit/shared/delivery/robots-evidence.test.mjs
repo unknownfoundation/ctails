@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { parse } from "../../../../../src/shared/build/html.mjs";
 import {
-	findRobotsMetas,
+	findRobotsMetadata,
 	HEAD_START,
-	renderRobotsMeta,
+	renderRobotsMetadata,
 } from "../../../../../src/shared/build/robots.mjs";
 import {
 	hasRobotsTemplate,
@@ -15,20 +15,20 @@ import { buildSiteFixture } from "../../build/site/fixtures/assembly-values.mjs"
 
 it("recognizes the exact family crawler block under one head", () => {
 	const agents = ["ExampleBot"];
-	const valid = HEAD_START + renderRobotsMeta(agents) + "</head>";
+	const valid = HEAD_START + renderRobotsMetadata(agents) + "</head>";
 	const changed = valid.replace(agents[0], agents[0].toLowerCase());
 
 	assert.equal(
 		hasRobotsTemplate(valid, {
 			agents,
-			metas: findRobotsMetas(parse(valid), agents),
+			metas: findRobotsMetadata(parse(valid), agents),
 		}),
 		true,
 	);
 	assert.equal(
 		hasRobotsTemplate(changed, {
 			agents,
-			metas: findRobotsMetas(parse(changed), agents),
+			metas: findRobotsMetadata(parse(changed), agents),
 		}),
 		false,
 	);

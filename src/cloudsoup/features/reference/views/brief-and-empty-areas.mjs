@@ -1,14 +1,14 @@
 // Brief service rows and the empty area reading.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import {
-	prepareBriefServices,
+	buildBriefServices,
 	selectFirstDefinition,
 } from "../../../engine/area-services.mjs";
-import { ICON_PLATE_PX } from "../consts/icon-sizes.mjs";
+import { ICON_PLATE_PIXELS } from "../consts/icon-sizes.mjs";
 
 // A brief service keeps its own link and a separate control for its definition.
 
-export function createBriefAndEmptyAreas({
+export function buildBriefAndEmptyAreas({
 	renderField,
 	buildDomId,
 	renderLabelledWord,
@@ -20,10 +20,18 @@ export function createBriefAndEmptyAreas({
 	renderServiceIcon,
 	renderStatementLine,
 }) {
-	function renderBriefRow({ id, lead, name, line, cardMarkup, href, isOpen }) {
+	function renderBriefRow({
+		id,
+		lead,
+		name,
+		line,
+		cardMarkup,
+		href: linkAddress,
+		isOpen,
+	}) {
 		const cardId = `${id}--card`;
 		const nameId = `${id}--name`;
-		const link = `<a class="row-link" id="${nameId}" href="${formatHtmlText(href)}">${name}</a>`;
+		const link = `<a class="row-link" id="${nameId}" href="${formatHtmlText(linkAddress)}">${name}</a>`;
 		const button = `<button class="press-control row-btn" type="button" hidden aria-expanded="${isOpen}" aria-controls="${cardId}" aria-labelledby="${nameId}"><span class="press-face"><span class="plus" aria-hidden="true"></span></span></button>`;
 		return `<li class="press-control press-row"><div class="row press-face brief-row${isOpen ? " is-open" : ""}" id="${id}"><div class="row-head">${lead}<div class="row-text"><div class="row-name">${link}</div>${line ? `<span class="row-line">${line}</span>` : ""}</div>${button}</div>
 <div class="row-card" id="${cardId}">${cardMarkup}</div></div></li>`;
@@ -39,13 +47,13 @@ export function createBriefAndEmptyAreas({
 
 	function renderBriefArea(area, pagePath) {
 		const id = buildDomId(area.id);
-		const rows = prepareBriefServices(area)
+		const rows = buildBriefServices(area)
 			.map(({ card, isOpen }) => {
 				const definition = selectFirstDefinition(card);
 				return renderBriefRow({
 					id: buildDomId(card.id),
 					isOpen,
-					lead: renderServiceIcon(card, ICON_PLATE_PX, pagePath),
+					lead: renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath),
 					name: renderField(card.name),
 					href: buildRelativeAddress(
 						pagePath,

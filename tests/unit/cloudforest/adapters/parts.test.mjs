@@ -13,9 +13,9 @@ it("F020 a failed deck retry keeps its error name through bundling", async () =>
 		ROOT,
 		{
 			contents: `
-			import { initializeParts, part } from "./src/cloudforest/adapters/parts.mjs";
-			initializeParts();
-			globalThis.deckRead = part("deck-compute");
+			import { startParts, loadPart } from "./src/cloudforest/adapters/parts.mjs";
+			startParts();
+			globalThis.deckRead = loadPart("deck-compute");
 		`,
 			output: "part-error.js",
 			minify: true,

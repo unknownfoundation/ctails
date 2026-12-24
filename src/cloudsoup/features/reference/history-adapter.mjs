@@ -24,7 +24,7 @@ export function bindReadingPosition(window, history, pageDocument, navigation) {
 	});
 }
 
-export function pushPageFragment(history, location, fragment) {
+export function writePageFragment(history, location, fragment) {
 	if (fragment !== location.hash)
 		history.pushState(null, "", fragment || new URL("", location.href));
 }

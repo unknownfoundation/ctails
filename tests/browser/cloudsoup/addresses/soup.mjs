@@ -162,7 +162,7 @@ const key = async (tab, name, { shift = false } = {}) => {
 	}
 };
 
-const setWidth = async (tab, width, height, mobile) => {
+const paintWidth = async (tab, width, height, mobile) => {
 	await send(tab, "Emulation.setDeviceMetricsOverride", {
 		width,
 		height,
@@ -542,7 +542,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					"#amazon-s3--parts > .kind-head h2",
 				);
 				for (const [address, id, link] of [
-					// The first beta mend (302b1e88) removes in-text jumps. Measure the retained Search the web control.
+					// Measure the Search the web control beside the card text.
 					[S3, "#amazon-s3--limits", "[data-web-search]"],
 				]) {
 					await visit(address + id);
@@ -631,7 +631,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 				const measured = await page.read(() => {
 					const row = document.querySelector(".marks");
 					const card = row.closest(".soup-svc");
-					// The first beta mend (302b1e88) keeps the Search the web control and removes in-text jumps.
+					// Search the web is the control for this measurement.
 					const link = card.querySelector(
 						"#amazon-s3--limits [data-web-search]",
 					);
@@ -987,7 +987,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 			{
 				name: "The four tabs and their focus ring stay reachable at 320 pixels",
 				async run() {
-					await setWidth(tab, ...NARROW_VIEW);
+					await paintWidth(tab, ...NARROW_VIEW);
 					try {
 						await visit(S3);
 						// :focus-visible follows the last input: a script's focus draws the ring only after a key was pressed
@@ -1025,7 +1025,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 							);
 						}
 					} finally {
-						await setWidth(tab, ...PHONE_VIEW);
+						await paintWidth(tab, ...PHONE_VIEW);
 					}
 				},
 			},
@@ -1089,7 +1089,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					try {
 						await send(tab, "Emulation.setScrollbarsHidden", { hidden: false });
 						for (const width of TABLE_WIDTHS) {
-							await setWidth(
+							await paintWidth(
 								tab,
 								width,
 								DESKTOP_VIEW_HEIGHT,
@@ -1158,7 +1158,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 						}
 					} finally {
 						await send(tab, "Emulation.setScrollbarsHidden", { hidden: true });
-						await setWidth(tab, ...DESKTOP_VIEW);
+						await paintWidth(tab, ...DESKTOP_VIEW);
 					}
 					assert.ok(tables > 0, "Measured no comparisons");
 					assert.deepEqual(failures, []);
@@ -1170,7 +1170,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					try {
 						for (const [width, expected] of CARD_GRID_COLUMNS) {
 							const isPhone = width === PHONE_VIEW_WIDTH;
-							await setWidth(tab, width, DESKTOP_VIEW_HEIGHT, isPhone);
+							await paintWidth(tab, width, DESKTOP_VIEW_HEIGHT, isPhone);
 							for (const address of GRID_CARDS) {
 								await visit(address);
 								const result = await page.read(cardGridMeasurements);
@@ -1208,7 +1208,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 							}
 						}
 					} finally {
-						await setWidth(tab, ...DESKTOP_VIEW);
+						await paintWidth(tab, ...DESKTOP_VIEW);
 					}
 				},
 			},
@@ -1240,7 +1240,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 				async run() {
 					try {
 						for (const width of MENU_WIDTHS) {
-							await setWidth(tab, width, DESKTOP_VIEW_HEIGHT, false);
+							await paintWidth(tab, width, DESKTOP_VIEW_HEIGHT, false);
 							await visit(
 								EFS + (width === TABLET_VIEW_WIDTH ? "?drawer=open" : ""),
 							);
@@ -1279,7 +1279,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 							);
 						}
 					} finally {
-						await setWidth(tab, ...DESKTOP_VIEW);
+						await paintWidth(tab, ...DESKTOP_VIEW);
 					}
 				},
 			},
@@ -1305,7 +1305,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 				async run() {
 					try {
 						for (const [width, columns, span] of DATABASE_LAYOUTS) {
-							await setWidth(tab, width, ...DESKTOP_VIEW.slice(1));
+							await paintWidth(tab, width, ...DESKTOP_VIEW.slice(1));
 							await visit("databases/index.html");
 							assert.ok(
 								await page.read(
@@ -1330,7 +1330,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 							);
 						}
 					} finally {
-						await setWidth(tab, ...DESKTOP_VIEW);
+						await paintWidth(tab, ...DESKTOP_VIEW);
 					}
 				},
 			},

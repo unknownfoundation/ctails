@@ -3,12 +3,11 @@ import {
 	onDrawingEnd,
 	onDrawingPress,
 	readBounds,
-	readFootHeron,
 	readHeroHeron,
 } from "../scene-page-adapter.mjs";
 import {
-	fly,
-	flyAway,
+	paintBirdFlying,
+	paintBirdGone,
 	isFlying,
 	playPeck,
 	stopPeck,
@@ -16,15 +15,15 @@ import {
 
 const MANUAL_PECK_LIMIT = 2;
 
-export function bindHeronReplay(browser) {
+export function bindHeronReplay(readFootHeron, browser) {
 	const bird = readHeroHeron(browser);
 	onDrawingEnd(bird, ({ animationName }) => {
-		if (animationName === "fly-up") flyAway(bird);
+		if (animationName === "fly-up") paintBirdGone(bird);
 	});
 	const foot = readFootHeron(browser);
-	onDrawingPress(foot, () => fly(foot));
+	onDrawingPress(foot, () => paintBirdFlying(foot));
 	onDrawingEnd(foot, ({ animationName }) => {
-		if (animationName === "fly-off") flyAway(foot);
+		if (animationName === "fly-off") paintBirdGone(foot);
 	});
 	let manualPecks = 0;
 	return ({ clientX, clientY }) => {
@@ -44,7 +43,7 @@ export function bindHeronReplay(browser) {
 			playPeck(bird);
 		} else {
 			stopPeck(bird);
-			fly(bird);
+			paintBirdFlying(bird);
 		}
 		return true;
 	};

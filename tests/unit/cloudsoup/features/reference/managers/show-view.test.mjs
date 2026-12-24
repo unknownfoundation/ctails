@@ -11,14 +11,14 @@ function setup(fonts) {
 		isReturning: false,
 		focusTargetHeading: (element) => calls.push(["focus", element]),
 	};
-	const view = { inkView: () => calls.push("ink") };
+	const view = { paintInkReady: () => calls.push("ink") };
 	const behaviors = {
-		fitTables: (inView) => calls.push(["fit", inView]),
+		applyTableFits: (inView) => calls.push(["fit", inView]),
 		rows: {
-			setRowOpen: (...args) => calls.push(args),
-			revealPageTarget: (element) => calls.push(["reveal", element]),
+			applyRowOpen: (...args) => calls.push(args),
+			showPageTarget: (element) => calls.push(["reveal", element]),
 		},
-		updateCurrentPanel: () => calls.push("panel"),
+		applyCurrentPanel: () => calls.push("panel"),
 	};
 	return {
 		calls,

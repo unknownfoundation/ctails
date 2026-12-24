@@ -1,5 +1,6 @@
 @import "../../shared/tokens/scale.tokens.mjs";
 @import "../../shared/navigation/wordmarks.css";
+@import "../../shared/navigation/site-bar.tokens.mjs";
 @import "../../shared/navigation/site-bar.css";
 @import "../../shared/tokens/palettes.tokens.mjs";
 @import "../../shared/tokens/balloon-palette.tokens.mjs";

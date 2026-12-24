@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildLadderReviewPosition } from "../../../../src/cloudforest/pages/ladder-review.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 
 it("keeps the addressed rung target at the ready hand", () => {
-	initializePageInputs();
+	startPageInputs();
 	const table = buildLadderReviewPosition(
 		new URLSearchParams("state=choose&seats=2&height=5"),
 	);

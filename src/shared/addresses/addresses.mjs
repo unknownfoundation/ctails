@@ -1,12 +1,12 @@
 // Escaping underscores makes each encoded id unique. Escaping repeated hyphens
 // keeps `--` available to distinguish a whole element from one of its parts.
 
-const TRAILING_SLASHES = /\/+$/;
-const DOM_ID_KEPT = /^[A-Za-z0-9]$/;
-const DOM_ID_PART = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const trailingSlashes = /\/+$/;
+const domIdKept = /^[A-Za-z0-9]$/;
+const domIdPart = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DOM_ID_PART_SEPARATOR = "--";
-const ADDRESS_PAGE_PATH = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
-const ADDRESS_PARAMETER_NAME = /^[A-Za-z][A-Za-z0-9_-]*$/;
+const addressPagePath = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
+const addressParameterName = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const ADDRESS_PATH_UP = "..";
 
 const buildAddressArgumentError = (
@@ -25,7 +25,7 @@ export const buildDomId = (id, part = null) => {
 			reason: "must be a non-empty string",
 			given: id,
 		});
-	if (part !== null && (typeof part !== "string" || !DOM_ID_PART.test(part))) {
+	if (part !== null && (typeof part !== "string" || !domIdPart.test(part))) {
 		throw buildAddressArgumentError("buildDomId", "part", {
 			reason: "must be lowercase words joined by single hyphens",
 			given: part,
@@ -36,7 +36,7 @@ export const buildDomId = (id, part = null) => {
 
 	for (const character of id) {
 		const isSingleHyphen = character === "-" && !encodedId.endsWith("-");
-		if (DOM_ID_KEPT.test(character) || isSingleHyphen) encodedId += character;
+		if (domIdKept.test(character) || isSingleHyphen) encodedId += character;
 		else encodedId += `_${character.codePointAt(0).toString(16)}_`;
 	}
 
@@ -48,7 +48,7 @@ const requireAddressPagePath = (functionName, argument, path) => {
 
 	if (
 		typeof path !== "string" ||
-		!ADDRESS_PAGE_PATH.test(path) ||
+		!addressPagePath.test(path) ||
 		segments.includes(".") ||
 		segments.includes(ADDRESS_PATH_UP)
 	) {
@@ -79,9 +79,9 @@ const buildRelativeAddressPath = (from, page) => {
 	return [...up, ...pageSegments.slice(shared)].join("/");
 };
 
-const writeAddressQuery = (params) => {
-	const pairs = Object.entries(params).map(([name, value]) => {
-		if (!ADDRESS_PARAMETER_NAME.test(name))
+const writeAddressQuery = (parameters) => {
+	const pairs = Object.entries(parameters).map(([name, value]) => {
+		if (!addressParameterName.test(name))
 			throw buildAddressArgumentError("buildAddress", "parameter name", {
 				reason: "must start with a letter and hold letters, figures, - and _",
 				given: name,
@@ -107,7 +107,7 @@ export const buildAddress = ({
 	page,
 	from = null,
 	base = null,
-	params = {},
+	params: parameters = {},
 	anchor = null,
 	part = null,
 }) => {
@@ -125,7 +125,7 @@ export const buildAddress = ({
 		const fromPath = requireAddressPagePath("buildAddress", "from", from);
 		path = buildRelativeAddressPath(fromPath, pagePath);
 	} else {
-		path = `${base.replace(TRAILING_SLASHES, "")}/${pagePath}`;
+		path = `${base.replace(trailingSlashes, "")}/${pagePath}`;
 	}
 	if (anchor !== null && (typeof anchor !== "string" || anchor === ""))
 		throw buildAddressArgumentError("buildAddress", "anchor", {
@@ -140,5 +140,5 @@ export const buildAddress = ({
 
 	const hash = anchor === null ? "" : `#${buildDomId(anchor, part)}`;
 
-	return path + writeAddressQuery(params) + hash;
+	return path + writeAddressQuery(parameters) + hash;
 };

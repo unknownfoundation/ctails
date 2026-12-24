@@ -1,7 +1,7 @@
 // returns the browser animation started with the supplied timing.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { animateElement } from "../../../../../../src/cloudforest/features/table/views/element-motion.mjs";
+import { startElementAnimation } from "../../../../../../src/cloudforest/features/table/views/element-motion.mjs";
 
 it("returns the browser animation started with the supplied timing", () => {
 	const motion = {},
@@ -14,6 +14,6 @@ it("returns the browser animation started with the supplied timing", () => {
 			return motion;
 		},
 	};
-	assert.equal(animateElement(element, frames, timing), motion);
+	assert.equal(startElementAnimation(element, frames, timing), motion);
 	assert.deepEqual(calls, [[frames, timing]]);
 });

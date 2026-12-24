@@ -2,10 +2,11 @@
 // count to pick, and the choices left when the picks are made.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { prepareBoardPresentation } from "../../../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
-import { boardView } from "../../../../../../src/cloudforest/features/table/views/board-view.mjs";
+import { buildBoardPresentation } from "../../../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
+import { buildBoardView } from "../../../../../../src/cloudforest/features/table/views/board-view.mjs";
 
-const drawBoard = (input) => boardView(input, prepareBoardPresentation(input));
+const drawBoard = (input) =>
+	buildBoardView(input, buildBoardPresentation(input));
 
 const CHOICES = ["a", "b", "c"];
 const card = {
@@ -51,7 +52,7 @@ function questionBody({ required, picks = [], confirmable = false }) {
 		actions,
 		cards: new Map([[card.id, card]]),
 		names: {},
-		word,
+		formatWord: word,
 		escape: String,
 		render: (parts) => parts,
 	});
@@ -127,7 +128,7 @@ describe("The choices of the question window", () => {
 			actions,
 			cards: new Map([[card.id, card]]),
 			names: {},
-			word,
+			formatWord: word,
 			knowsWord: () => false,
 			escape: String,
 			render: (parts) => parts,

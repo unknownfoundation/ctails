@@ -1,7 +1,7 @@
 // The gallery picker keeps a list card and Joker in hand when a neutral card can be played.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { spareCard } from "../../../../src/cloudforest/pages/collect-review.mjs";
+import { findSpareCard } from "../../../../src/cloudforest/pages/collect-review.mjs";
 
 it("selects the available neutral card ahead of a listed service and Joker", () => {
 	const plays = [{ id: "needed" }, { id: "joker" }, { id: "spare" }];
@@ -14,5 +14,5 @@ it("selects the available neutral card ahead of a listed service and Joker", () 
 			spare: { kind: "number", service: "ebs" },
 		},
 	};
-	assert.equal(spareCard(table, plays), plays[2]);
+	assert.equal(findSpareCard(table, plays), plays[2]);
 });

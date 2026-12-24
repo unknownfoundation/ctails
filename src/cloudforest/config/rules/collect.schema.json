@@ -39,12 +39,15 @@
 			"maxItems": 2
 		},
 		"handSize": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"defaultListEntries": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"listKits": {
+			"unit": "Count",
 			"type": "array",
 			"items": {
 				"type": "object",
@@ -60,9 +63,11 @@
 			"minItems": 1
 		},
 		"entryCopies": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"spareCardsPerSeat": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"jokerCount": {
@@ -100,12 +105,14 @@
 			"additionalProperties": false
 		},
 		"deckChoices": {
+			"unit": "Count",
 			"type": "array",
 			"items": {
 				"type": "integer"
 			}
 		},
 		"deckRebuildLimit": {
+			"unit": "Count",
 			"type": "integer"
 		}
 	},

@@ -1,16 +1,22 @@
 // Spoken names follow the printed rank and caption.
-import { $ } from "../../../board-page.mjs";
-import { word } from "../../../adapters/script-words.mjs";
+import { findElement } from "../../../board-page.mjs";
+import { formatWord } from "../../../adapters/script-words.mjs";
 import { readCardFace, readCardNameFields } from "../adapters/card-face.mjs";
 
-export function cardOf(row) {
-	return readCardFace(row, $);
+export function readCardOf(row) {
+	return readCardFace(row, findElement);
 }
-export function cardName(card) {
-	const { hasOwnName, name, rank, kind, caption } = readCardNameFields(card, $);
-	return hasOwnName ? name : spokenCardName(rank, kind, caption);
+export function formatCardName(card) {
+	const { hasOwnName, name, rank, kind, caption } = readCardNameFields(
+		card,
+		findElement,
+	);
+	return hasOwnName ? name : formatSpokenCardName(rank, kind, caption);
 }
-function spokenCardName(rank, kind, caption) {
-	const card = word("announce.card", { rank, kind: word("kind." + kind) });
-	return word("announce.cardCaption", { card, caption });
+function formatSpokenCardName(rank, kind, caption) {
+	const card = formatWord("announce.card", {
+		rank,
+		kind: formatWord("kind." + kind),
+	});
+	return formatWord("announce.cardCaption", { card, caption });
 }

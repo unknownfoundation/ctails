@@ -7,7 +7,7 @@ import {
 const CARD_LABEL = "source.cloudSoup";
 const PAGE_LABEL = "source.awsPage";
 
-const FILL_SLOT = /\{(\w+)\}/g;
+const fillSlot = /\{(\w+)\}/g;
 const NEW_TAB_LABEL = "common.newTab";
 const PROVIDER_FILL = Object.freeze({ provider: { label: "source.aws" } });
 const LABEL_FIELDS = Object.freeze({
@@ -81,7 +81,7 @@ const buildLinkLabel = (key, word, formatHtmlText) => {
 		return { label: template, labelFill: null };
 
 	const fields = LABEL_FIELDS[key];
-	const label = template.replace(FILL_SLOT, (_, slot) => {
+	const label = template.replace(fillSlot, (_match, slot) => {
 		if (!Object.hasOwn(fields, slot))
 			throw new Error(`Unknown source word slot ${key}: ${slot}`);
 

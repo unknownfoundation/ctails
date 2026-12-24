@@ -4,24 +4,27 @@ import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
 import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import {
-	afterOpeningFonts,
+	scheduleAfterOpeningFonts,
 	bindOpeningSelection,
 	hasPageSound,
 	readPageRoot,
 } from "./adapters/opening-page.mjs";
 import { bindAboutDialog } from "./features/about/about.mjs";
+import { readFootHeron } from "./features/foot/foot.mjs";
+import { buildLayout } from "./features/layout/layout.mjs";
 import {
 	applyAddressedSearch,
 	bindEntryDisclosure,
 	bindRegisterControls,
 	bindRegisterFocus,
 	bindRegisterSearch,
-	initializeRegister,
-	landAddressedSearch,
-	markCountsLive,
-	openFromHash,
-	prepareRegisterVisibility,
-	prepareWalk,
+	startRegisterPage,
+	scrollToAddressedSearch,
+	startLiveCounts,
+	showAddressedEntry,
+	showRegisterVisibility,
+	buildAddressedWalk,
+	readGroupDrawings,
 	showDial,
 	showOpeningDay,
 } from "./features/register/register.mjs";
@@ -38,32 +41,35 @@ import {
 } from "./views/page-state.mjs";
 
 export function startPage(settings) {
-	const { params, reviewQuery } = settings;
-	initializeRegister(settings, showSceneDay);
+	const { params: parameters, reviewQuery } = settings;
+	startRegisterPage(settings, showSceneDay);
 	bindKeyboard(settings.familyBindings, settings.productBindings);
 	bindScrollbarRoom();
 	bindFocusRing();
-	bindRegisterControls();
-	bindSceneReplay(reviewQuery.has(params.peck));
+	bindRegisterControls(buildLayout());
+	bindSceneReplay(reviewQuery.has(parameters.peck), {
+		readFootHeron,
+		readGroupDrawings,
+	});
 	bindEntryDisclosure();
 	bindRegisterSearch();
-	bindAboutDialog(reviewQuery.get(params.dialog) === "about");
+	bindAboutDialog(reviewQuery.get(parameters.dialog) === "about");
 	bindRegisterFocus();
-	bindGroupDrawings();
+	bindGroupDrawings(readGroupDrawings);
 
 	const root = readPageRoot();
 	paintScriptReady(root);
-	bindOpeningSelection(prepareRegisterVisibility());
+	bindOpeningSelection(showRegisterVisibility());
 	if (hasPageSound()) paintSoundAvailable(root);
 	showDial();
 	showOpeningDay();
-	const addressedSearch = reviewQuery.get(params.q);
+	const addressedSearch = reviewQuery.get(parameters.q);
 	applyAddressedSearch(addressedSearch);
-	markCountsLive();
-	afterOpeningFonts(() => {
-		landAddressedSearch(addressedSearch);
-		openFromHash();
+	startLiveCounts();
+	scheduleAfterOpeningFonts(() => {
+		scrollToAddressedSearch(addressedSearch);
+		showAddressedEntry();
 		paintPageLive(readPageRoot());
 	});
-	bindSceneEntrance(prepareWalk(reviewQuery.get(params.walk)));
+	bindSceneEntrance(buildAddressedWalk(reviewQuery.get(parameters.walk)));
 }

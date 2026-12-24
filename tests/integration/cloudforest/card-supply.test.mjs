@@ -7,7 +7,7 @@ import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs
 import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { admitQuestions } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+import { requireAdmissibleQuestions } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { card } from "../../support/cloudforest/fixtures.mjs";
 import {
 	offerFor,
@@ -57,7 +57,7 @@ const fiveQuestions = ["low", "middle", "court", "low", "middle"].map(
 		}),
 );
 
-// OX.18 checking supply through long play includes the explicit deck move.
+// Checking supply through long play includes the explicit deck move.
 // These runs prove that the supply never runs dry over many passes; the deck limit, which ends a game on purpose,
 // is lifted so it does not end them first.
 const UNBOUNDED_DECKS = {
@@ -141,7 +141,7 @@ describe("Forest card supply", () => {
 				printedBand: "low",
 			};
 			const table = position.table;
-			table.ledger = admitQuestions([
+			table.ledger = requireAdmissibleQuestions([
 				card("middle", { band: "middle" }),
 				card("ace", { band: "ace" }),
 			]);
@@ -188,7 +188,7 @@ describe("Forest card supply", () => {
 					play.act(action);
 					ids.push(play.table.question.id);
 					if (turn === RESTORE_TURN) {
-						const { table, events } = await play.restore();
+						const { table, events } = await play.loadPlayCheckpoint();
 						assert.deepEqual(events, []);
 						assert.deepEqual(table?.covers, ["pause"]);
 						assert.deepEqual(table?.question, play.table.question);
@@ -306,22 +306,22 @@ describe("Forest card supply", () => {
 				);
 				drawUntilPlayable(position);
 				position.act(action);
-				const { table: restored } = await position.restore();
+				const { table: restored } = await position.loadPlayCheckpoint();
 				assert.deepEqual(restored?.covers, ["pause"]);
 				assert.deepEqual(restored.question, position.table.question);
 				assert.deepEqual(restored.answerCounts, table.answerCounts);
 				const invalid = structuredClone(position.table);
 				invalid.earlierAnswers[invalid.turnSeat].missedAnswers++;
-				assert.equal((await position.restore(invalid)).table, null);
-				const resumed = position.engine.step(restored, {
+				assert.equal((await position.loadPlayCheckpoint(invalid)).table, null);
+				const resumed = position.engine.applyTableAction(restored, {
 					type: "resume",
 					tableId: restored.tableId,
 					revision: restored.revision,
 					now: 1,
 				}).table;
 				assert.deepEqual(
-					position.engine.legalActions(resumed),
-					position.engine.legalActions(position.table),
+					position.engine.listLegalActions(resumed),
+					position.engine.listLegalActions(position.table),
 				);
 			},
 		);
@@ -344,7 +344,7 @@ describe("Forest card supply", () => {
 			if (position.actions("draw").length) {
 				position.act("draw");
 				if (position.actions("play").length) {
-					const { table } = await position.restore();
+					const { table } = await position.loadPlayCheckpoint();
 					assert.ok(table, "the saved draw must restore");
 					assert.deepEqual(table.cardQuestions, position.table.cardQuestions);
 					assert.equal(table.turnSeat, position.table.turnSeat);
@@ -437,7 +437,7 @@ describe("Forest card supply", () => {
 					const { table } = play;
 					checkpoint = table;
 					assert.ok(
-						play.engine.validate(table),
+						play.engine.isCheckpointValid(table),
 						policy + " revision " + table.revision,
 					);
 					const owned = Object.values(table.zones).flat();
@@ -473,23 +473,23 @@ describe("Forest card supply", () => {
 				assert.deepEqual(play.table.answerCounts, counts);
 				if (favourKings)
 					assert.ok(Object.values(counts).some((row) => row.rightAnswers > 0));
-				const { table: restored } = await play.restore(checkpoint);
+				const { table: restored } = await play.loadPlayCheckpoint(checkpoint);
 				assert.deepEqual(restored?.covers, ["pause"]);
 				assert.deepEqual(restored.zones, checkpoint.zones);
 				assert.deepEqual(restored.question, checkpoint.question);
 				assert.deepEqual(restored.answerCounts, checkpoint.answerCounts);
 				const invalid = structuredClone(checkpoint);
 				invalid.earlierAnswers[invalid.turnSeat].missedAnswers++;
-				assert.equal((await play.restore(invalid)).table, null);
-				const resumed = play.engine.step(restored, {
+				assert.equal((await play.loadPlayCheckpoint(invalid)).table, null);
+				const resumed = play.engine.applyTableAction(restored, {
 					type: "resume",
 					tableId: restored.tableId,
 					revision: restored.revision,
 					now: 1,
 				}).table;
 				assert.deepEqual(
-					play.engine.legalActions(resumed),
-					play.engine.legalActions(checkpoint),
+					play.engine.listLegalActions(resumed),
+					play.engine.listLegalActions(checkpoint),
 				);
 				t.diagnostic(
 					steps +
@@ -521,7 +521,7 @@ describe("Forest card supply", () => {
 		const available = () => position.actions("choose").map(({ id }) => id);
 		assert.deepEqual(available(), fresh);
 		const before = structuredClone(position.table);
-		const rejected = position.engine.step(position.table, {
+		const rejected = position.engine.applyTableAction(position.table, {
 			type: "choose",
 			id: repeat,
 			seat: before.turnSeat,
@@ -568,7 +568,7 @@ describe("Forest card supply", () => {
 				);
 			seen.add(id);
 			if (turn === FLASH_QUESTION_COUNT) {
-				const restored = await play.restore();
+				const restored = await play.loadPlayCheckpoint();
 				assert.deepEqual(restored.table?.question, play.table.question);
 				assert.deepEqual(restored.table?.zones, play.table.zones);
 			}

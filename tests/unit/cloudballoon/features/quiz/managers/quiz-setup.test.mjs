@@ -39,7 +39,7 @@ async function openHeldStorage() {
 	const page = madePage("", { observeSetup: true });
 	await page.ready;
 	const decode = holdDecodes(page, 1);
-	const opening = page.setup.openSet(rowFor(page, "storage"));
+	const opening = page.setup.loadQuizSet(rowFor(page, "storage"));
 	return { page, decode, opening };
 }
 
@@ -52,7 +52,7 @@ it("withdrawing a Setup request before its late decode leaves Start disabled and
 		assert.ok(page.set.open);
 		assert.equal(page.start.disabled, true);
 
-		page.setup.withdrawSetupRequests();
+		page.setup.stopSetupRequests();
 	} finally {
 		decode.releaseAll();
 		await opening;
@@ -70,7 +70,7 @@ it("All areas announces one of three parts while the second part is still pendin
 	});
 	await page.ready;
 	const decode = holdDecodes(page, 3);
-	const opening = page.setup.openSet(rowFor(page, "all"));
+	const opening = page.setup.loadQuizSet(rowFor(page, "all"));
 	const status = statusFor(page);
 	try {
 		await decode.arrived[0];

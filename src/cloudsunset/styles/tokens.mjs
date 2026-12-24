@@ -6,17 +6,6 @@ export default {
 			selector: ":root",
 			tokens: [
 				{
-					name: "--q-register-compact",
-					$value: "(max-width: 39.99rem)",
-					$description:
-						"Width limit for the register and sky on the smallest screens.",
-				},
-				{
-					name: "--q-register-wide",
-					$value: "(min-width: 64rem)",
-					$description: "Width where the date slider moves before its plate.",
-				},
-				{
 					$comment: "the palette: docs/family/manner.md, Cloud Sunset",
 				},
 				{
@@ -674,7 +663,7 @@ export default {
 		},
 		{
 			selector: ":root",
-			media: "(--q-register-wide)",
+			media: "(--q-desktop)",
 			tokens: [
 				{ name: "--gutter", $value: "var(--s-7)" },
 				{ name: "--t-title", $value: "var(--t-7)" },

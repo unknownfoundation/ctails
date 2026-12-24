@@ -4,12 +4,12 @@ import { readTableProofSource as readOwnedSource } from "../../../../../support/
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderSeats } from "../../../../../../src/cloudforest/features/table/views/seat.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { PAGE_ASSETS } from "../../../../../../scripts/build/render-pages/settings.mjs";
 import { readTableMarkup } from "../../../../../../src/cloudforest/pages/markup-inputs.mjs";
 
 it("connects a waiting seat's toggle and hand through its matching ID", () => {
-	initializePageInputs();
+	startPageInputs();
 	const html = renderSeats(readTableMarkup(PAGE_ASSETS.logos));
 	assert.ok(html.includes('aria-controls="hand-2" aria-expanded="false"'));
 	assert.ok(html.includes('class="hand" id="hand-2"'));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { matchSearchResults as searchResults } from "../../../../../../src/cloudsoup/features/search/engine/search-results.mjs";
+import { selectSearchResults as searchResults } from "../../../../../../src/cloudsoup/features/search/engine/search-results.mjs";
 
 it("keeps the matching retirement when a card matches the same query", () => {
 	const card = {

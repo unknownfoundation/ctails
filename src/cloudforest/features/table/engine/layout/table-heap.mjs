@@ -1,9 +1,9 @@
 // The deck, pile, lantern and take arrow reserve room through every turn.
 import {
 	RIGHT_SIDE,
-	bottomEdge,
+	calculateBottomEdge,
 	buildRectangle,
-	rightEdge,
+	calculateRightEdge,
 } from "./table-geometry.mjs";
 
 export function calculateDeckArrowBox(config, deck) {
@@ -17,7 +17,7 @@ export function calculateDeckArrowBox(config, deck) {
 	);
 }
 
-export function placeMiddle(config, scene, top, foot, hasTopHand) {
+export function calculateMiddlePlacement(config, scene, top, foot, hasTopHand) {
 	const { cardWidth, waitingWidth, bark } = scene;
 	const { labelHeight, gapShare, lanternShare, lanternAspect, deckArrow } =
 		config.centre;
@@ -51,11 +51,11 @@ export function placeMiddle(config, scene, top, foot, hasTopHand) {
 	const box = buildRectangle(bark.x - width / 2, y, width, line);
 	const deck = buildRectangle(
 		box.x,
-		bottomEdge(box) - height,
+		calculateBottomEdge(box) - height,
 		waitingWidth,
 		height,
 	);
-	return placeMiddleObjects(
+	return buildMiddleObjects(
 		config,
 		box,
 		gap,
@@ -71,9 +71,9 @@ function calculateLanternTop(config, deckHeight, width, height) {
 	return (deckHeight - height) / 2 - width * config.centre.lanternFootShare;
 }
 
-function placeMiddleObjects(config, box, gap, deck, width, height) {
+function buildMiddleObjects(config, box, gap, deck, width, height) {
 	const lantern = buildRectangle(
-		rightEdge(box) - width,
+		calculateRightEdge(box) - width,
 		deck.y + calculateLanternTop(config, deck.height, width, height),
 		width,
 		height,
@@ -84,19 +84,19 @@ function placeMiddleObjects(config, box, gap, deck, width, height) {
 			box.x,
 			top,
 			box.width,
-			Math.max(bottomEdge(box), bottomEdge(lantern)) - top,
+			Math.max(calculateBottomEdge(box), calculateBottomEdge(lantern)) - top,
 		),
 		gap,
 		deck,
 		arrow: calculateDeckArrowBox(config, deck),
-		pile: { ...deck, x: rightEdge(deck) + gap },
+		pile: { ...deck, x: calculateRightEdge(deck) + gap },
 		lantern,
 	};
 }
 
 // Size the hands against their reserved middle first. The drawn centre can use
 // the space between those lanes without taking room from any hand.
-export function spreadMiddle(config, scene, plateHeights) {
+export function calculateMiddleSpread(config, scene, plateHeights) {
 	const { centre, seats, tilt, bark, cardWidth, waitingWidth } = scene;
 	const top = seats.find((seat) => seat.at === "top");
 	if (!centre || !top || config.arrangement === "unfitted") return centre;
@@ -119,9 +119,9 @@ export function spreadMiddle(config, scene, plateHeights) {
 	const width = 2 * (oldDeck.width + gap) + oldLantern.width;
 	const lanternHeight = oldLantern.height;
 	const height = Math.max(oldDeck.height, lanternHeight);
-	const plateMiddle = (seat) =>
+	const calculatePlateMiddle = (seat) =>
 		seat.plate.y + (plateHeights[seat.index] ?? seat.plate.height) / 2;
-	const midpoint = (plateMiddle(top) + plateMiddle(foot)) / 2;
+	const midpoint = (calculatePlateMiddle(top) + calculatePlateMiddle(foot)) / 2;
 	const handHeight =
 		waitingWidth * config.turnCardShare * config.cardHeightShare + tilt.down;
 	const highestDeck = top.outerLine + handHeight + config.airToMiddle;
@@ -138,7 +138,7 @@ export function spreadMiddle(config, scene, plateHeights) {
 		oldDeck.width,
 		oldDeck.height,
 	);
-	const spread = placeMiddleObjects(
+	const spread = buildMiddleObjects(
 		config,
 		box,
 		gap,

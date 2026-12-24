@@ -5,41 +5,43 @@
 import { buildSourceFileReader } from "../../shared/build/source-files.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { join } from "node:path";
-import { SOURCE_ROOT, APP } from "./paths.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
 import { requireValidRecord } from "../../shared/build/schema.mjs";
 import { readTableLayoutSettings } from "./read-table-layout-settings.mjs";
 
 const sources = buildSourceFileReader(SOURCE_ROOT);
-const read = (...p) =>
-	readSourceRecord(sources.read(join(APP, "config", ...p), "utf8"));
-let CONFIG, DECK, SOUNDS, TABLE_LAYOUT, SCREEN_CLASSES;
+const read = (...pathSegments) =>
+	readSourceRecord(
+		sources.read(join(siteSourceFolder, "config", ...pathSegments), "utf8"),
+	);
+let config, deck, sounds, tableLayout, screenClasses;
 
-export function initializePageSettings() {
-	if (CONFIG) return;
-	const config = read("site.mjs");
+export function startPageSettings() {
+	if (config) return;
+	const siteSettings = read("site.mjs");
 	if (
-		!Number.isSafeInteger(config.pauseOwlLookMilliseconds) ||
-		config.pauseOwlLookMilliseconds <= 0
+		!Number.isSafeInteger(siteSettings.pauseOwlLookMilliseconds) ||
+		siteSettings.pauseOwlLookMilliseconds <= 0
 	) {
 		throw new Error(
 			"config/site.mjs: pauseOwlLookMilliseconds must be a positive number of milliseconds",
 		);
 	}
-	DECK = read("deck.mjs");
-	SOUNDS = read("sounds.mjs");
-	const screenClasses = read("screen-classes.mjs");
+	deck = read("deck.mjs");
+	sounds = read("sounds.mjs");
+	const screenClassRows = read("screen-classes.mjs");
 	const classFindings = requireValidRecord(
 		read("screen-classes.schema.json"),
-		screenClasses,
+		screenClassRows,
 		{ root: "config/screen-classes.mjs" },
 	);
 	if (classFindings.length) throw new Error(classFindings.join("\n"));
 	const classes = Object.fromEntries(
-		screenClasses.map((screen) => [screen.name, screen]),
+		screenClassRows.map((screen) => [screen.name, screen]),
 	);
 	const { phone } = classes;
 	const { narrowBelow } = phone.dialogs;
-	const bounds = screenClasses.map((screen) => screen.below ?? Infinity);
+	const bounds = screenClassRows.map((screen) => screen.below ?? Infinity);
 	if (
 		narrowBelow > phone.below ||
 		bounds.some((bound, index) => index > 0 && bound <= bounds[index - 1])
@@ -48,9 +50,14 @@ export function initializePageSettings() {
 			"config/screen-classes.mjs: dialog and screen bounds must increase",
 		);
 	}
-	TABLE_LAYOUT = readTableLayoutSettings(sources, APP, config.games, classes);
-	CONFIG = config;
-	SCREEN_CLASSES = classes;
+	tableLayout = readTableLayoutSettings(
+		sources,
+		siteSourceFolder,
+		siteSettings.games,
+		classes,
+	);
+	config = siteSettings;
+	screenClasses = classes;
 }
 
-export { SCREEN_CLASSES, CONFIG, DECK, SOUNDS, TABLE_LAYOUT };
+export { screenClasses, config, deck, sounds, tableLayout };

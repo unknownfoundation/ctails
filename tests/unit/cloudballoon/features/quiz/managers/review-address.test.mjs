@@ -8,14 +8,14 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	dialogAt,
-	initializeReviewAddress,
+	readReviewAddress,
 	requestedSeconds,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/review-address.mjs";
 import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
 
 it("takes the dialog and time from the supplied review address", (test) => {
 	supplyQuizDocument(test, { query: "state=question&dialog=away&time=120" });
-	initializeReviewAddress();
+	readReviewAddress();
 	assert.equal(dialogAt, "away");
 	assert.equal(requestedSeconds, 120);
 });

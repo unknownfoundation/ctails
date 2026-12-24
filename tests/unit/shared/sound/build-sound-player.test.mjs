@@ -72,16 +72,22 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 	const warning = test.mock.method(console, "warn", () => {});
 	const player = buildSoundPlayer(
 		{
-			volume: 0.1,
-			silence: 0.001,
-			limiter: { threshold: -6, knee: 3, ratio: 4 },
-			lowpass: 400,
-			bar: [{ partial: 1, level: 1, length: 1 }],
-			tick: [{ partial: 1, level: 1, length: 1 }],
+			volumeShare: 0.1,
+			silenceShare: 0.001,
+			limiter: { thresholdDb: -6, kneeDb: 3, compressionRatio: 4 },
+			lowpassHz: 400,
+			bar: [{ partialRatio: 1, levelShare: 1, lengthShare: 1 }],
+			tick: [{ partialRatio: 1, levelShare: 1, lengthShare: 1 }],
 			lengths: playback.lengths,
 			sounds: {
 				press: playback.layers ?? [
-					{ kind: "tone", from: 220, to: 220, level: 1, length: "--snd-tap" },
+					{
+						kind: "tone",
+						fromHz: 220,
+						toHz: 220,
+						levelRatio: 1,
+						length: "--snd-tap",
+					},
 				],
 			},
 		},
@@ -125,9 +131,9 @@ it("schedules the cue at the same time when audio can resume", async (test) => {
 it("overlapping cues use visual timing first and fall back to settings for their staggered layers", (test) => {
 	const tone = {
 		kind: "tone",
-		from: 220,
-		to: 220,
-		level: 1,
+		fromHz: 220,
+		toHz: 220,
+		levelRatio: 1,
 		length: "--snd-tap",
 	};
 	const { player, toneStarts } = openSoundPlayer(
@@ -214,11 +220,28 @@ it("dispatches each configured noise and pitched layer of a cue", (test) => {
 		() => Promise.resolve(),
 		{
 			layers: [
-				{ kind: "noise", length: "--snd-tap", band: 700, quality: 1, level: 1 },
-				{ kind: "soft", length: "--snd-tap", band: 500, quality: 1, level: 1 },
-				{ kind: "bar", pitch: 220, level: 1 },
-				{ kind: "tick", pitch: 440 },
-				{ kind: "notes", pitches: [330, 550], step: "--snd-tap", level: 1 },
+				{
+					kind: "noise",
+					length: "--snd-tap",
+					bandHz: 700,
+					qualityRatio: 1,
+					levelRatio: 1,
+				},
+				{
+					kind: "soft",
+					length: "--snd-tap",
+					bandHz: 500,
+					qualityRatio: 1,
+					levelRatio: 1,
+				},
+				{ kind: "bar", pitchHz: 220, levelRatio: 1 },
+				{ kind: "tick", pitchHz: 440 },
+				{
+					kind: "notes",
+					pitchesHz: [330, 550],
+					step: "--snd-tap",
+					levelRatio: 1,
+				},
 			],
 		},
 	);

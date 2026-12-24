@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	indexRegisterCounts,
+	buildRegisterCountIndex,
 	readRegisterCounts,
 	readShownRows,
 } from "../../../../../../src/cloudsunset/features/register/adapters/count-index.mjs";
-import { initializeRegister } from "../../../../../../src/cloudsunset/features/register/register.mjs";
+import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
 test("indexes end dates and Next to go separately from the grouped rows", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
-	indexRegisterCounts();
+	startRegisterPage(page.settings, undefined, page.browser);
+	buildRegisterCountIndex();
 	const { dated, datedRecords, registerRows } = readRegisterCounts();
 	assert.deepEqual(
 		dated.map(({ id, end, isNext }) => [id, end, isNext]),
@@ -29,18 +29,18 @@ test("indexes end dates and Next to go separately from the grouped rows", (t) =>
 		],
 	);
 	assert.equal(
-		registerRows.get("old-service").li.firstElementChild,
+		registerRows.get("old-service").listItem.firstElementChild,
 		page.select("old-service"),
 	);
 });
 
 test("keeps the first displayed quarter label and tile together", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
-	indexRegisterCounts();
+	startRegisterPage(page.settings, undefined, page.browser);
+	buildRegisterCountIndex();
 	const { cells, firstQuarterLabel } = readRegisterCounts();
 	assert.equal(firstQuarterLabel.original, "January");
-	assert.equal(cells[0].g.id, "ends-january");
+	assert.equal(cells[0].group.id, "ends-january");
 });
 
 test("reads only unhidden list rows under the supplied group", (t) => {

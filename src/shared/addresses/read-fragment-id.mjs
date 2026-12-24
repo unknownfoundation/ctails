@@ -1,8 +1,8 @@
 // The address may contain a malformed escape, even when the rest of the page can open.
-const FRAGMENT_MARK = /^#/;
+const fragmentMark = /^#/;
 export const readFragmentId = (hash) => {
 	try {
-		return decodeURIComponent(hash.replace(FRAGMENT_MARK, "")) || null;
+		return decodeURIComponent(hash.replace(fragmentMark, "")) || null;
 	} catch (error) {
 		if (!(error instanceof URIError)) throw error;
 

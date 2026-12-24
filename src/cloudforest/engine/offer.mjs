@@ -6,7 +6,7 @@ import {
 import { GAME, ANSWERS_ALOUD } from "../consts/game-vocabulary.mjs";
 
 export const COLLECT_NO_LIST = "collect-list-undersupplied";
-export const SPOKEN_WAY = ANSWERS_ALOUD;
+export const spokenWay = ANSWERS_ALOUD;
 
 export const isOfferReady = (_rule, offer) =>
 	Boolean(offer && !offer.reasons.length);
@@ -32,7 +32,7 @@ export function buildCatalogueOffer(rule) {
 	return { capable: rule.enabled, enabled: rule.enabled, reasons: [] };
 }
 
-export function selectedOffer({
+export function resolveSelectedOffer({
 	rule,
 	cards,
 	seats,
@@ -83,7 +83,7 @@ export function selectedOffer({
 	};
 }
 
-export function seatName(value, limit) {
+export function formatSeatName(value, limit) {
 	return [...value.trim()].slice(0, limit).join("");
 }
 

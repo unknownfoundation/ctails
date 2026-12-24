@@ -50,8 +50,8 @@ function question(playing, { history, notices, warnings } = {}) {
 		],
 		"",
 		{
-			registerKeyAction: noop,
-			observeKeyboardInput: noop,
+			bindKeyAction: noop,
+			bindKeyboardInput: noop,
 			LEAVE_DIALOG: "#leave",
 			PAUSE_ART: ".pause-art",
 			playing,
@@ -67,8 +67,8 @@ function question(playing, { history, notices, warnings } = {}) {
 			collect: {},
 			ladder: {},
 			flash: {},
-			$: () => null,
-			$$: () => [],
+			findElement: () => null,
+			selectElements: () => [],
 			COVER_PAUSED: "paused",
 			HAND_TOGGLE: ".hand-toggle",
 			STATE_QUESTION: "question",
@@ -76,17 +76,17 @@ function question(playing, { history, notices, warnings } = {}) {
 			RULES_OPEN: "rules-open",
 			PAUSE_RULES: '[data-paused-tool="rules"]',
 			RESUME_CONTROL: '[data-go="resume"]',
-			CRITTER: ".critter",
+			CREATURE_SELECTOR: ".critter",
 			DECK_STACK: ".deck",
 			END_GAME: "over",
 			PAUSE_END: "[data-paused-tool=end]",
 			reviewSetup: false,
 			bindReadingSheet: noop,
 			soundOn: false,
-			pausedIs: noop,
+			paintLanternPressed: noop,
 			release: noop,
 			applyFocusReturn: noop,
-			rememberTableFocus: noop,
+			applyStoredTableFocus: noop,
 			console: {
 				warn(...warning) {
 					warnings?.push(warning);
@@ -109,10 +109,10 @@ function liveTable(covers = []) {
 	const playing = {
 		table: { covers },
 		actions: () => actions,
-		async send(action) {
+		async applyPlayAction(action) {
 			sent.push(action.type);
 		},
-		async visibility(hidden) {
+		async applyVisibility(hidden) {
 			sent.push(hidden);
 		},
 	};
@@ -147,9 +147,9 @@ describe("Forest pause controls", () => {
 					".pause-art": { dataset: {} },
 					".pause-bubble": {},
 				};
-				const { paintPlayCover, confirmEndGame } = runForestModules(
+				const { paintPlayCover, showEndConfirmation } = runForestModules(
 					["features/table/managers/pause.mjs"],
-					"bindPauseCover(); ({ paintPlayCover, confirmEndGame })",
+					"bindPauseCover(); ({ paintPlayCover, showEndConfirmation })",
 					{
 						playing: {
 							table: position,
@@ -160,18 +160,18 @@ describe("Forest pause controls", () => {
 						COVER_SLEPT: "slept",
 						pauseShown: true,
 						pageDocument: { getElementById: (id) => nodes[id] },
-						$: (selector) => elements[selector],
+						findElement: (selector) => elements[selector],
 						table: { dataset: {}, removeAttribute: noop },
 						window: { history: {}, clearTimeout: noop },
 						gameData: {
 							shared: { owlVariants: { "cover.leave": ["End game?"] } },
 						},
-						word: String,
-						pausedIs: noop,
-						holdTable: noop,
-						rememberEndingFocus: (control) => endingFocus.push(control),
+						formatWord: String,
+						paintLanternPressed: noop,
+						applyTableHold: noop,
+						applyStoredEndingFocus: (control) => endingFocus.push(control),
 						applyFocusReturn: noop,
-						updatePlayWake: noop,
+						applyPlayWake: noop,
 					},
 					{ skipInitializers: ["features/table/managers/pause.mjs"] },
 				);
@@ -187,14 +187,14 @@ describe("Forest pause controls", () => {
 					position.covers = reasons;
 					await paintPlayCover(position);
 					assert.equal(endGame.disabled, true, reasons.join("+"));
-					await confirmEndGame();
+					await showEndConfirmation();
 					assert.equal(leave.open, false, reasons.join("+"));
 					assert.equal(endingFocus.length, 0, reasons.join("+"));
 				}
 				position.covers = ["pause"];
 				await paintPlayCover(position);
 				assert.equal(endGame.disabled, false, "plain Pause");
-				await confirmEndGame();
+				await showEndConfirmation();
 				assert.equal(leave.open, true);
 				assert.equal(endingFocus.length, 1);
 			},
@@ -260,10 +260,10 @@ describe("Forest pause controls", () => {
 					const playing = {
 						table: { tableId, covers: ["pause"] },
 						actions: () => [{ type: "wake" }, { type: "resume" }],
-						async send(action) {
+						async applyPlayAction(action) {
 							sent.push(action.type);
 						},
-						async visibility(hidden) {
+						async applyVisibility(hidden) {
 							sent.push(hidden);
 						},
 					};
@@ -320,7 +320,7 @@ describe("Forest pause controls", () => {
 		const pageDocument = { activeElement: first };
 		const run = runForestModules(
 			["features/table/managers/focus.mjs"],
-			"\n({recordPointerPause,rememberTableFocus,restoreTableFocus})",
+			"\n({applyPointerPause,applyStoredTableFocus,focusStoredTableTarget})",
 			{
 				pageDocument,
 				questionWindow: null,
@@ -328,15 +328,15 @@ describe("Forest pause controls", () => {
 				HAND_CARD_ITEM: selector,
 				END_GAME: "over",
 				QUESTION_CONTROLS: "button,a[href]",
-				$$: () => [second, replacement],
+				selectElements: () => [second, replacement],
 				narrow: { matches: false },
 				tablePauseButton: pause,
 			},
 		);
-		run.recordPointerPause({ target: pause });
+		run.applyPointerPause({ target: pause });
 		pageDocument.activeElement = pause;
-		run.rememberTableFocus(pause, { detail: 1 });
-		run.restoreTableFocus();
+		run.applyStoredTableFocus(pause, { detail: 1 });
+		run.focusStoredTableTarget();
 		assert.equal(pageDocument.activeElement, replacement);
 	});
 
@@ -395,7 +395,7 @@ describe("Forest pause controls", () => {
 					],
 					`
         readScene=()=>scene;
-        ({rememberTableFocus,paintPlaying})`,
+        ({applyStoredTableFocus,paintPlaying})`,
 					{
 						pageDocument,
 						table,
@@ -411,14 +411,14 @@ describe("Forest pause controls", () => {
 						DRAW_CARD: "draw-card",
 						PAGE_HEADING: "h1",
 						SUITS_BUTTON: ".suits button",
-						COVER_ACTIONS: ["pause", "resume"],
+						coverActions: ["pause", "resume"],
 						RESUMED: "resumed",
 						motionBusy: true,
 						soundOn: false,
-						$$: () => mounted,
-						mover: () => table,
+						selectElements: () => mounted,
+						readMovingSeat: () => table,
 						questionWindow: { hidden: true },
-						freezeTableMotion() {},
+						applyTableMotionFreeze() {},
 						paintPlayCover(t) {
 							table.dataset.cover = t.covers[0] ?? "";
 							pageDocument.activeElement = t.covers.length
@@ -435,7 +435,7 @@ describe("Forest pause controls", () => {
 					};
 				pageDocument.activeElement =
 					remembered === "pause button" ? pause : old;
-				paint.rememberTableFocus(pause);
+				paint.applyStoredTableFocus(pause);
 				await paint.paintPlaying(
 					{ ...position, covers: ["pause"] },
 					[{ type: "covered" }],

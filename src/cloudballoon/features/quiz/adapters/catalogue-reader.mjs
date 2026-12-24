@@ -1,11 +1,11 @@
 // The embedded catalogue is checked before setup uses its areas.
-import { $, readGzipJson } from "../../../adapters/core.mjs";
+import { findElement, readGzipJson } from "../../../adapters/core.mjs";
 function isCatalogueRecord(value) {
 	return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 export async function readCatalogue(rowIds) {
 	const { areaIds, fingerprint, rows, reviewCases, review } = JSON.parse(
-		$("#catalogue").textContent,
+		findElement("#catalogue").textContent,
 	);
 	const areas = await readGzipJson(areaIds);
 	if (

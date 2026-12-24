@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createPanelTabs } from "../../../../../../src/cloudsoup/features/reference/managers/panel-tabs.mjs";
+import { buildPanelTabs } from "../../../../../../src/cloudsoup/features/reference/managers/panel-tabs.mjs";
 
 function setup({
 	target = null,
@@ -23,10 +23,10 @@ function setup({
 	let tab;
 	let focus;
 	let afterTab;
-	const panelTabs = createPanelTabs(
+	const panelTabs = buildPanelTabs(
 		{
 			readMarks: () => marks,
-			bounds: (element) => (element === link ? targetBox : element),
+			readBounds: (element) => (element === link ? targetBox : element),
 			readViewportHeight: () => 800,
 			readFollowMinimum: () => 0,
 			readPanels: () => [intro, cost],
@@ -71,22 +71,22 @@ function setup({
 }
 
 it("selects the panel crossing the reading line", () => {
-	const { updateCurrentPanel, paints, marks } = setup();
-	updateCurrentPanel();
+	const { applyCurrentPanel, paints, marks } = setup();
+	applyCurrentPanel();
 	assert.deepEqual(paints, [[marks, "#cost"]]);
 });
 
 it("selects a visible short fragment's containing panel", () => {
-	const { updateCurrentPanel, paints, marks } = setup({
+	const { applyCurrentPanel, paints, marks } = setup({
 		target: { top: 48, bottom: 64 },
 	});
-	updateCurrentPanel();
+	applyCurrentPanel();
 	assert.deepEqual(paints, [[marks, "#intro"]]);
 });
 
 it("selects the last panel when no panel crosses the line at the page end", () => {
-	const { updateCurrentPanel, paints, marks } = setup({ isAtEnd: true });
-	updateCurrentPanel();
+	const { applyCurrentPanel, paints, marks } = setup({ isAtEnd: true });
+	applyCurrentPanel();
 	assert.deepEqual(paints, [[marks, "#cost"]]);
 });
 

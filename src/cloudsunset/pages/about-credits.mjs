@@ -2,10 +2,10 @@
 import { renderBundledCredits } from "../../shared/windows/credits.mjs";
 import { renderNamedSource, renderOutwardLink } from "./entry-sources.mjs";
 import { readRawWord, renderLabelledWord, renderWord } from "./locales.mjs";
-import { SITE_CONFIG } from "./page-settings.mjs";
-import { ABOUT_RECORD } from "./read-register.mjs";
+import { siteConfig } from "./page-settings.mjs";
+import { aboutRecord } from "./read-register.mjs";
 
-const PRODUCT = SITE_CONFIG.productId;
+const product = siteConfig.productId;
 export const renderAwsReference = (address, label) =>
 	renderNamedSource({ address, label, name: readRawWord(label) });
 const renderCreditNotice = (kind, inner) =>
@@ -19,24 +19,24 @@ const renderLinkedCredit = (key, link) =>
 	});
 
 export function renderAboutCredits() {
-	const { aws } = ABOUT_RECORD;
+	const { aws } = aboutRecord;
 	const awsCredits = new Map([
 		[aws.architecture_icons, "credits.architectureIcons"],
 		[aws.site_terms, "attribution.siteTerms"],
 	]);
 	const assetSources = [];
-	const assetLink = (address, markedTitle) => {
+	const renderAssetLink = (address, markedTitle) => {
 		const label = awsCredits.get(address);
 		if (!label) return renderOutwardLink(address, markedTitle);
 		assetSources.push(renderAwsReference(address, label));
 		return "";
 	};
 	const assets = renderBundledCredits({
-		product: PRODUCT,
-		...ABOUT_RECORD,
+		product,
+		...aboutRecord,
 		readWord: readRawWord,
-		outLink: assetLink,
-	}).replace(/<p data-notice="icons">([^]*?)<\/p>/, (_, text) =>
+		outLink: renderAssetLink,
+	}).replace(/<p data-notice="icons">([^]*?)<\/p>/, (_match, text) =>
 		renderSourceNotice("icons", text, assetSources.join(" ")),
 	);
 	return (

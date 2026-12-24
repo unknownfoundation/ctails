@@ -2,14 +2,14 @@
 import { KIND_RENAME } from "../../../consts/register-vocabulary.mjs";
 import {
 	compareOrdered,
-	createUtcDay,
+	formatUtcDay,
 	DECEMBER,
 	formatIsoMonth,
 	formatUtcDayIndex,
-	laterDate,
+	resolveLaterDate,
 	parseDateParts,
 	readYear,
-	toUtcDayIndex,
+	calculateUtcDayIndex,
 } from "../../../engine/calendar.mjs";
 import { resolveKeyDay } from "./entry-status.mjs";
 
@@ -19,23 +19,23 @@ const NO_DAY = "";
 function listWindowQuarters(windowStart, windowEnd) {
 	const out = [];
 	const [windowStartYear, windowStartMonth] = parseDateParts(windowStart);
-	let q = createUtcDay(
+	let quarter = formatUtcDay(
 		windowStartYear,
 		Math.floor((windowStartMonth - 1) / QUARTER_MONTHS) * QUARTER_MONTHS + 1,
 		1,
 	);
-	while (q <= windowEnd) {
-		const [y, m] = parseDateParts(q);
-		const next = createUtcDay(
-			y + (m > DECEMBER - QUARTER_MONTHS ? 1 : 0),
-			((m + QUARTER_MONTHS - 1) % DECEMBER) + 1,
+	while (quarter <= windowEnd) {
+		const [y, month] = parseDateParts(quarter);
+		const next = formatUtcDay(
+			y + (month > DECEMBER - QUARTER_MONTHS ? 1 : 0),
+			((month + QUARTER_MONTHS - 1) % DECEMBER) + 1,
 			1,
 		);
 		out.push([
-			laterDate(q, windowStart),
-			formatUtcDayIndex(toUtcDayIndex(next) - 1),
+			resolveLaterDate(quarter, windowStart),
+			formatUtcDayIndex(calculateUtcDayIndex(next) - 1),
 		]);
-		q = next;
+		quarter = next;
 	}
 	return out;
 }
@@ -43,7 +43,7 @@ function listWindowQuarters(windowStart, windowEnd) {
 // Keep period boundaries fixed at build so rewinding the dial can bring an ended period back.
 function listAheadPeriods(checkedOn, windowStart, windowEnd) {
 	let ahead = listWindowQuarters(windowStart, windowEnd).filter(
-		(q) => q[1] > checkedOn,
+		(quarter) => quarter[1] > checkedOn,
 	);
 	// With no period ahead, keep the last day as the destination for rows reopened by a rewind.
 	if (!ahead.length) ahead = [[windowEnd, windowEnd]];
@@ -65,14 +65,14 @@ const resolveSortName = (item) =>
 	).toLowerCase();
 
 // newest first by the day a row shows, a name's order among the same day; an entry without a day last
-function sortNewestFirst(items) {
-	const byName = [...items].sort((a, b) =>
-		compareOrdered(resolveSortName(a), resolveSortName(b)),
+function listNewestFirst(items) {
+	const byName = [...items].sort((first, second) =>
+		compareOrdered(resolveSortName(first), resolveSortName(second)),
 	);
-	return byName.sort((a, b) =>
+	return byName.sort((first, second) =>
 		compareOrdered(
-			resolveKeyDay(b)[0] ?? NO_DAY,
-			resolveKeyDay(a)[0] ?? NO_DAY,
+			resolveKeyDay(second)[0] ?? NO_DAY,
+			resolveKeyDay(first)[0] ?? NO_DAY,
 		),
 	);
 }
@@ -86,4 +86,4 @@ function listQuarterTicks(windowStart, windowEnd) {
 		}));
 }
 
-export { listAheadPeriods, listQuarterTicks, resolveSortName, sortNewestFirst };
+export { listAheadPeriods, listQuarterTicks, resolveSortName, listNewestFirst };

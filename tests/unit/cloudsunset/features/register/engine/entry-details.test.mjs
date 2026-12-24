@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	prepareCardDays,
-	prepareCardFacts,
-	prepareCitations,
-	prepareReplacement,
-	prepareRowDate,
-	prepareRowIdentity,
+	buildCardDays,
+	buildCardFacts,
+	buildCitations,
+	buildReplacement,
+	buildRowDate,
+	buildRowIdentity,
 	resolveSearchReplacement,
 } from "../../../../../../src/cloudsunset/features/register/engine/entry-details.mjs";
 
 test("keeps only the first role of each destination", () => {
-	const result = prepareCitations(
+	const result = buildCitations(
 		{
 			kind: "entry",
 			ref: "register",
@@ -35,7 +35,7 @@ test("keeps only the first role of each destination", () => {
 test("names a replacement only when a named destination is present", () => {
 	assert.throws(
 		() =>
-			prepareReplacement({
+			buildReplacement({
 				id: "retirement",
 				record: { replacement_status: "named", replacement: null },
 			}),
@@ -46,7 +46,7 @@ test("names a replacement only when a named destination is present", () => {
 test("an explicitly absent replacement cannot carry a destination", () => {
 	assert.throws(
 		() =>
-			prepareReplacement({
+			buildReplacement({
 				id: "retirement",
 				record: {
 					replacement_status: "none-named",
@@ -86,7 +86,7 @@ test("keeps a named move apart from an explicit absence and missing information"
 
 test("keeps the retirement name but takes the old name for a rename", () => {
 	assert.deepEqual(
-		prepareRowIdentity(
+		buildRowIdentity(
 			{ kind: "rename", record: { old_name: "Old", new_name: "New" } },
 			"2027-01-02",
 		),
@@ -102,7 +102,7 @@ test("keeps the retirement name but takes the old name for a rename", () => {
 
 test("publishes the key day’s count relative to the selected day", () => {
 	assert.deepEqual(
-		prepareRowDate(
+		buildRowDate(
 			{
 				kind: "entry",
 				ref: "retirement",
@@ -121,7 +121,7 @@ test("publishes the key day’s count relative to the selected day", () => {
 });
 
 test("a rename uses the documentation link word with no recorded page role", () => {
-	const result = prepareCitations(
+	const result = buildCitations(
 		{
 			kind: "rename",
 			ref: "register",
@@ -133,7 +133,7 @@ test("a rename uses the documentation link word with no recorded page role", () 
 });
 
 test("a retirement based on an announcement marks the original citation", () => {
-	const result = prepareCitations(
+	const result = buildCitations(
 		{
 			kind: "entry",
 			ref: "record",
@@ -159,7 +159,7 @@ test("a retirement based on an announcement marks the original citation", () => 
 test("a duplicate role with different destinations is refused", () => {
 	assert.throws(
 		() =>
-			prepareCitations(
+			buildCitations(
 				{
 					id: "sample",
 					kind: "entry",
@@ -185,14 +185,14 @@ test("removes the already displayed date from the card without inventing absent 
 		announced: "2026-12-02",
 		closed_to_new: null,
 	};
-	assert.deepEqual(prepareCardDays({ kind: "entry", record: fields }), [
+	assert.deepEqual(buildCardDays({ kind: "entry", record: fields }), [
 		{ field: "announced", key: "row.announced", day: "2026-12-02" },
 	]);
 });
 
 test("reports scope only for a scoped retirement and uses the rename category’s own closed set", () => {
 	assert.deepEqual(
-		prepareCardFacts({
+		buildCardFacts({
 			kind: "entry",
 			record: { category: null, scope: "region" },
 		}),
@@ -206,7 +206,7 @@ test("reports scope only for a scoped retirement and uses the rename category’
 		],
 	);
 	assert.deepEqual(
-		prepareCardFacts({
+		buildCardFacts({
 			kind: "rename",
 			record: { category: "storage", scope: "region" },
 		}),
@@ -223,7 +223,7 @@ test("reports scope only for a scoped retirement and uses the rename category’
 
 test("a valid named replacement survives validation", () => {
 	assert.deepEqual(
-		prepareReplacement({
+		buildReplacement({
 			id: "sample",
 			record: { replacement_status: "named", replacement: "Next service" },
 		}),
@@ -233,7 +233,7 @@ test("a valid named replacement survives validation", () => {
 
 test("a retirement with no key day has no row date", () => {
 	assert.equal(
-		prepareRowDate(
+		buildRowDate(
 			{ kind: "entry", record: { key_day: null } },
 			"no-new-customers",
 			"2027-01-02",
@@ -244,7 +244,7 @@ test("a retirement with no key day has no row date", () => {
 
 test("a rename date points to its announcement and has no countdown", () => {
 	assert.deepEqual(
-		prepareRowDate(
+		buildRowDate(
 			{
 				kind: "rename",
 				ref: "register",

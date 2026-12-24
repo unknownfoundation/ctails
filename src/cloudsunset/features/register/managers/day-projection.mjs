@@ -2,13 +2,20 @@
 
 import { readRegisterCounts } from "../adapters/count-index.mjs";
 import { readRegister } from "../adapters/register-page.mjs";
-import { projectRegisterDay } from "../engine/project-register-day.mjs";
+import { buildRegisterDayProjection } from "../engine/build-register-day-projection.mjs";
 
-export function projectDay(index) {
+export function buildDayProjection(index) {
 	const { cells, dated, datedRecords, periodPlates } = readRegisterCounts();
-	const { checkedIndex, daysWords, ends, groups, periodSoonOn, soonOn, words } =
-		readRegister();
-	return projectRegisterDay(index, {
+	const {
+		checkedIndex,
+		formatDaysLeft,
+		ends,
+		groups,
+		resolvePeriodUrgency,
+		resolveDayUrgency,
+		words,
+	} = readRegister();
+	return buildRegisterDayProjection(index, {
 		...datedRecords,
 		groups,
 		checkedIndex,
@@ -17,8 +24,8 @@ export function projectDay(index) {
 		cells,
 		ends,
 		periodPlates,
-		soonOn,
-		daysWords,
-		periodSoonOn,
+		resolveDayUrgency,
+		formatDaysLeft,
+		resolvePeriodUrgency,
 	});
 }

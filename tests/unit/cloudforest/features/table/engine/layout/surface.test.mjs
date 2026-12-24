@@ -1,11 +1,11 @@
 import { it } from "node:test";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { TABLE_LAYOUT as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { combinations } from "../../../../../../browser/shared/combinations.mjs";
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 
-initializePageInputs();
+startPageInputs();
 
 const games = ["last-card", "collect", "ladder"];
 

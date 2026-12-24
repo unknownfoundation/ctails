@@ -1,14 +1,14 @@
 // Usage:
 // The incoming cards keep their own tilt as their faces grow to acting size.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { openTable, setSeatInTurn } from "./table-page.mjs";
 import { calculateLaidTiltShare } from "../../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
-import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const WIDTH = 1440;
 const TWO_SEAT_LAST_CARD = "?state=choose&seats=2";
@@ -66,7 +66,7 @@ test.describe("The hands when the turn passes", () => {
 			);
 			for (const card of poses.slice(1)) {
 				const full =
-					calculateLaidTiltShare(card.id) * TABLE_LAYOUT.cardTilt.turn;
+					calculateLaidTiltShare(card.id) * tableLayout.cardTilt.turn;
 				assert.ok(Math.abs(card.turn) <= Math.abs(full) + 0.00001);
 				assert.ok(card.turn === 0 || Math.sign(card.turn) === Math.sign(full));
 			}

@@ -10,7 +10,7 @@ import { readRegister, readRegisterBrowser } from "./register-page.mjs";
 
 export function readRetirementLinks() {
 	const { document } = readRegisterBrowser();
-	const { indexOf } = readRegister();
+	const { calculateDayIndex } = readRegister();
 	return [
 		...document.querySelectorAll(`${ROW}[data-end] [data-web-search="entry"]`),
 	].map((link) => {
@@ -28,7 +28,7 @@ export function readRetirementLinks() {
 			arrow: move ? row.querySelector(".row-arrow").textContent : "",
 			none,
 			noReplacement: none?.textContent,
-			finish: indexOf(row.dataset.end),
+			finish: calculateDayIndex(row.dataset.end),
 			when: row.querySelector(ROW_WHEN),
 		};
 	});

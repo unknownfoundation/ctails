@@ -62,7 +62,6 @@ const CONTROL_SIZE = {
 };
 const TABLE_PADDING = { block: 12, inline: 16 };
 const KIND_COUNT = 4;
-
 const measureSoupSheet = (tolerance) => {
 	const find = (selector) => document.querySelector(selector);
 	const all = (selector) => [...document.querySelectorAll(selector)];
@@ -73,7 +72,8 @@ const measureSoupSheet = (tolerance) => {
 		const { x, y, width, height } = box(node);
 		return { x, y, width, height };
 	};
-	const px = (node, property) => parseFloat(style(node)[property]);
+	const calculateTokenPixels = (node, property) =>
+		parseFloat(style(node)[property]);
 	const paint = (node) => [style(node).backgroundColor, style(node).color];
 	const middle = (node) => box(node).top + box(node).height / 2;
 	const gap = (first, second) => box(second).top - box(first).bottom;
@@ -126,7 +126,7 @@ const measureSoupSheet = (tolerance) => {
 			height: box(link).height,
 			well: rect(well),
 			icon: rect(icon),
-			radius: px(well, "borderRadius"),
+			radius: calculateTokenPixels(well, "borderRadius"),
 			ground: style(well).backgroundColor,
 			rowMiddle: middle(link),
 			opacity: style(icon).opacity,
@@ -135,9 +135,9 @@ const measureSoupSheet = (tolerance) => {
 	const tabs = all(".marks a").map((tab) => ({
 		size: rect(tab),
 		paint: paint(tab),
-		leading: px(tab, "lineHeight"),
-		outline: px(tab, "outlineWidth"),
-		offset: px(tab, "outlineOffset"),
+		leading: calculateTokenPixels(tab, "lineHeight"),
+		outline: calculateTokenPixels(tab, "outlineWidth"),
+		offset: calculateTokenPixels(tab, "outlineOffset"),
 		current: tab.hasAttribute("aria-current"),
 	}));
 	const kinds = all(".panel").map((panel) => {
@@ -150,7 +150,7 @@ const measureSoupSheet = (tolerance) => {
 			sub: sub.map(paint),
 			subContrast: sub.map((heading) => contrast(paint(heading))),
 			well: rect(glyph),
-			border: px(glyph, "borderTopWidth"),
+			border: calculateTokenPixels(glyph, "borderTopWidth"),
 			glyphOutline: style(glyph, "::before").outlineStyle,
 			glyphShadow: style(glyph, "::before").boxShadow,
 			decorative:
@@ -204,7 +204,7 @@ const measureSoupSheet = (tolerance) => {
 			text: label.textContent,
 			lines: new Set(visible.map((fragment) => fragment.top)).size,
 			height: bounds.height,
-			leading: px(label, "lineHeight"),
+			leading: calculateTokenPixels(label, "lineHeight"),
 			fits: visible.every(
 				(fragment) =>
 					fragment.left >= bounds.left - tolerance &&
@@ -219,7 +219,7 @@ const measureSoupSheet = (tolerance) => {
 			usesCounter: markerStyle.content.includes("counter(source)"),
 			markerGap: bounds.left - box(item).left - numberColumn,
 			expectedGap,
-			type: px(label, "fontSize"),
+			type: calculateTokenPixels(label, "fontSize"),
 			weight: style(label).fontWeight,
 		};
 	});
@@ -248,8 +248,8 @@ const measureSoupSheet = (tolerance) => {
 		stacked: style(table.tHead).position === "absolute",
 		cells: [...table.querySelectorAll("th, td")].map((cell) => [
 			style(cell).textAlign,
-			px(cell, "paddingTop"),
-			px(cell, "paddingLeft"),
+			calculateTokenPixels(cell, "paddingTop"),
+			calculateTokenPixels(cell, "paddingLeft"),
 		]),
 	}));
 	const facts = find(".facts");
@@ -268,7 +268,7 @@ const measureSoupSheet = (tolerance) => {
 		title: title && { paint: paint(title), contrast: contrast(paint(title)) },
 		group: group && {
 			paint: paint(group),
-			radius: px(group, "borderTopLeftRadius"),
+			radius: calculateTokenPixels(group, "borderTopLeftRadius"),
 			height: box(group).height,
 			contrast: contrast(paint(group)),
 		},
@@ -277,16 +277,16 @@ const measureSoupSheet = (tolerance) => {
 		subGaps,
 		table,
 		facts: facts && {
-			edge: px(facts, "borderTopWidth"),
+			edge: calculateTokenPixels(facts, "borderTopWidth"),
 			tracks: style(find(".figs")).gridTemplateColumns.split(" ").length,
 			size: [".facts h3", ".facts .pair-nm", ".fig-val"].map((selector) =>
-				px(find(selector), "fontSize"),
+				calculateTokenPixels(find(selector), "fontSize"),
 			),
 		},
 		foot: foot && [
-			px(scene, "paddingTop"),
-			px(foot, "paddingTop"),
-			px(foot, "rowGap"),
+			calculateTokenPixels(scene, "paddingTop"),
+			calculateTokenPixels(foot, "paddingTop"),
+			calculateTokenPixels(foot, "rowGap"),
 		],
 	};
 };

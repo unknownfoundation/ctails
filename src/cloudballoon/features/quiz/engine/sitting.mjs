@@ -1,21 +1,29 @@
 // Runs a sitting from its fixed draw and returns the ordered events for each player or clock input.
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import { selectCorrectChoices } from "./answer-choices.mjs";
-import { clockInstant, durationMs, settleClock } from "./answer-clock.mjs";
-import { report } from "./sitting-report.mjs";
-import { freezeRecord } from "./freeze-record.mjs";
+import {
+	requireClockInstant,
+	calculateDurationMilliseconds,
+	applyClockInstant,
+} from "./answer-clock.mjs";
+import { buildSittingReport } from "./sitting-report.mjs";
+import { applyRecordFreeze } from "./apply-record-freeze.mjs";
 
-const QUESTION_INPUTS = ["pick", "confirm", "tick", "next"];
+const questionInputs = ["pick", "confirm", "tick", "next"];
 
-const getCorrectChoiceIds = (question) =>
+const selectCorrectChoiceIds = (question) =>
 	selectCorrectChoices(question).map((choice) => choice.id);
-const getQuestionId = (state) => state.order[state.index];
-const getCurrentQuestion = (state) =>
-	state.questions.find((question) => question.id === getQuestionId(state));
+const readCurrentQuestionId = (state) => state.order[state.index];
+const findCurrentQuestion = (state) =>
+	state.questions.find(
+		(question) => question.id === readCurrentQuestionId(state),
+	);
 
-export function controls(state) {
-	const question = getCurrentQuestion(state);
-	const requiredPickCount = question ? getCorrectChoiceIds(question).length : 0;
+export function buildQuestionControls(state) {
+	const question = findCurrentQuestion(state);
+	const requiredPickCount = question
+		? selectCorrectChoiceIds(question).length
+		: 0;
 	const isLast = state.index + 1 === state.order.length;
 	const hasAllPicks =
 		requiredPickCount > 1 && state.picks.length === requiredPickCount;
@@ -39,7 +47,7 @@ export function controls(state) {
 }
 
 function buildQuestionOpenedEvent(state) {
-	const id = getQuestionId(state);
+	const id = readCurrentQuestionId(state);
 	return {
 		type: "questionOpened",
 		id,
@@ -49,7 +57,7 @@ function buildQuestionOpenedEvent(state) {
 	};
 }
 
-function openSittingRound(base, order, choiceOrders, at) {
+function buildSittingRound(base, order, choiceOrders, at) {
 	const byId = new Map(
 		base.questions.map((question) => [question.id, question]),
 	);
@@ -66,7 +74,7 @@ function openSittingRound(base, order, choiceOrders, at) {
 		}
 		return [id, Object.freeze([...supplied])];
 	});
-	const duration = durationMs(base.seconds, base.rules);
+	const duration = calculateDurationMilliseconds(base.seconds, base.rules);
 	return {
 		...base,
 		order,
@@ -82,7 +90,7 @@ function openSittingRound(base, order, choiceOrders, at) {
 }
 
 export const readSittingDuration = (state) =>
-	durationMs(state.seconds, state.rules);
+	calculateDurationMilliseconds(state.seconds, state.rules);
 
 export function start({
 	sittingId,
@@ -95,15 +103,15 @@ export function start({
 	seconds = rules.time.chosen,
 	visible: isVisible = true,
 }) {
-	clockInstant(at);
+	requireClockInstant(at);
 	const order = questions.map((question) => question.id);
 	if (!order.length || new Set(order).size !== order.length)
 		throw new Error("A sitting needs distinct questions");
-	const state = openSittingRound(
+	const state = buildSittingRound(
 		{
 			sittingId,
 			scope,
-			questions: freezeRecord(structuredClone(questions)),
+			questions: applyRecordFreeze(structuredClone(questions)),
 			round: 1,
 			height: rules.climb.floor,
 			results: {},
@@ -132,8 +140,8 @@ export function start({
 }
 
 function resolveAnswer(state, picks, isLate, events) {
-	const question = getCurrentQuestion(state);
-	const correctIds = getCorrectChoiceIds(question);
+	const question = findCurrentQuestion(state);
+	const correctIds = selectCorrectChoiceIds(question);
 	const isRight =
 		!isLate &&
 		picks.length === correctIds.length &&
@@ -181,10 +189,10 @@ function resolveAnswer(state, picks, isLate, events) {
 }
 
 function pick(state, choice, events) {
-	const question = getCurrentQuestion(state);
+	const question = findCurrentQuestion(state);
 	if (!question.choices.some((candidate) => candidate.id === choice))
 		return { state, events };
-	const requiredPickCount = getCorrectChoiceIds(question).length;
+	const requiredPickCount = selectCorrectChoiceIds(question).length;
 	if (requiredPickCount === 1)
 		return resolveAnswer(state, [choice], false, events);
 	let picks;
@@ -206,10 +214,10 @@ function advanceQuestion(state, events) {
 	const index = state.index + 1;
 	if (index === state.order.length) {
 		const reportState = { ...state, phase: "report", index, picks: [] };
-		events.push({ type: "ended", ...report(reportState) });
+		events.push({ type: "ended", ...buildSittingReport(reportState) });
 		return { state: reportState, events };
 	}
-	const duration = durationMs(state.seconds, state.rules);
+	const duration = calculateDurationMilliseconds(state.seconds, state.rules);
 	const question = {
 		...state,
 		phase: "question",
@@ -223,18 +231,18 @@ function advanceQuestion(state, events) {
 	return { state: question, events };
 }
 
-export function step(previous, input) {
+export function applySittingInput(previous, input) {
 	const { type } = input;
-	const id = getQuestionId(previous);
+	const id = readCurrentQuestionId(previous);
 	if (
 		input.sittingId !== previous.sittingId ||
 		input.round !== previous.round ||
-		((QUESTION_INPUTS.includes(type) || input.id !== undefined) &&
+		((questionInputs.includes(type) || input.id !== undefined) &&
 			input.id !== id)
 	) {
 		return { state: previous, events: [] };
 	}
-	const { state, events } = settleClock(previous, input.at);
+	const { state, events } = applyClockInstant(previous, input.at);
 	const at = state.lastAt;
 	if (state.phase === "question" && state.remainingMs === 0) {
 		const expired =
@@ -259,7 +267,7 @@ export function step(previous, input) {
 		};
 	if (state.phase === "question") {
 		if (type === "pick") return pick(state, input.choice, events);
-		if (type === "confirm" && controls(state).canConfirm)
+		if (type === "confirm" && buildQuestionControls(state).canConfirm)
 			return resolveAnswer(state, state.picks, false, events);
 	}
 	if (state.phase === "verdict" && type === "next")
@@ -272,9 +280,9 @@ export function step(previous, input) {
 				n: state.questions.length,
 			});
 		if (type === "retry") {
-			const ids = report(state).missed.map((miss) => miss.id);
+			const ids = buildSittingReport(state).missed.map((miss) => miss.id);
 			if (!ids.length) return { state: previous, events };
-			const round = openSittingRound(
+			const round = buildSittingRound(
 				{ ...state, round: state.round + 1 },
 				ids,
 				input.choiceOrders,

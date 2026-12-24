@@ -3,25 +3,25 @@
 // [needs copy: …] inside a word drawn as a gap.
 import { join } from "node:path";
 import { buildWordReader, resolveWordForm } from "../../shared/build/words.mjs";
-import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from "./paths.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
-import { CATALOGUE_LABELS } from "./read-catalogue.mjs";
+import { catalogueLabels } from "./read-catalogue.mjs";
 
-const SLOT = /\{(\w+)\}/g;
-const GAP_MARK = /\[[^[\]]+: [^[\]]+\]/g;
+const slot = /\{(\w+)\}/g;
+const gapMark = /\[[^[\]]+: [^[\]]+\]/g;
 
 const {
-	ABOUT,
+	aboutWords,
 	used,
 	findWord: findLocaleWord,
 	ownWords,
-} = buildWordReader(join(SITE_SOURCE_FOLDER, "locales"), SOURCE_ROOT);
-const PAGE_KEYS = { "next-question": "question.next" };
+} = buildWordReader(join(siteSourceFolder, "locales"), SOURCE_ROOT);
+const pageKeys = { "next-question": "question.next" };
 const supplied = new Map();
-for (const label of CATALOGUE_LABELS) {
-	if (!Object.hasOwn(PAGE_KEYS, label.key))
+for (const label of catalogueLabels) {
+	if (!Object.hasOwn(pageKeys, label.key))
 		throw new Error("Unmapped Balloon label " + label.key);
-	const key = PAGE_KEYS[label.key];
+	const key = pageKeys[label.key];
 	if (supplied.has(key))
 		throw new Error("Duplicate Balloon label " + label.key);
 	supplied.set(key, {
@@ -34,48 +34,58 @@ for (const label of CATALOGUE_LABELS) {
 }
 const findWord = (key) => supplied.get(key)?.word ?? findLocaleWord(key);
 
-function say(key, vars = {}) {
-	const w = findWord(key);
-	if (w === undefined) throw new Error("Missing quiz word " + key);
+function formatWord(key, values = {}) {
+	const word = findWord(key);
+	if (word === undefined) throw new Error("Missing quiz word " + key);
 	used.add(key);
-	return resolveWordForm(w, vars.n).replace(SLOT, (m, k) =>
-		k in vars ? vars[k] : m,
+	return resolveWordForm(word, values.n).replace(slot, (match, slotKey) =>
+		slotKey in values ? values[slotKey] : match,
 	);
 }
 
-const gapped = (s) =>
-	formatHtmlText(s).replace(GAP_MARK, '<span class="gap">$&</span>');
+const renderGappedText = (value) =>
+	formatHtmlText(value).replace(gapMark, '<span class="gap">$&</span>');
 
 // Escaping precedes gap markup so translated text cannot introduce elements of its own.
-function T(key, vars) {
-	return gapped(say(key, vars));
+function renderWord(key, values) {
+	return renderGappedText(formatWord(key, values));
 }
-function L(key, vars = {}, tag = "span", attrs = "") {
+function renderLabelledWord(key, values = {}, tag = "span", attributes = "") {
 	if (supplied.has(key)) {
 		const { field, word } = supplied.get(key);
 		const single =
 			typeof word !== "string" &&
-			(vars.n === undefined || Number(vars.n) === 1);
-		return `<${tag}${attrs} data-field="${formatHtmlText(field)}.${single ? "text_for_one" : "text"}">${T(key, vars)}</${tag}>`;
+			(values.n === undefined || Number(values.n) === 1);
+		return `<${tag}${attributes} data-field="${formatHtmlText(field)}.${single ? "text_for_one" : "text"}">${renderWord(key, values)}</${tag}>`;
 	}
-	return `<${tag}${attrs} data-label="${key}">${T(key, vars)}</${tag}>`;
+	return `<${tag}${attributes} data-label="${key}">${renderWord(key, values)}</${tag}>`;
 }
 
-const scriptWords = (keys) =>
+const buildScriptWords = (keys) =>
 	Object.fromEntries(
-		keys.map((k) => {
-			say(k);
-			return [k, findWord(k)];
+		keys.map((key) => {
+			formatWord(key);
+			return [key, findWord(key)];
 		}),
 	);
 
-function counted(key, count, cls = "") {
-	const attrs =
-		(cls ? ' class="' + cls + '"' : "") +
+function renderCountedWord(key, count, className = "") {
+	const attributes =
+		(className ? ' class="' + className + '"' : "") +
 		' data-label-fill="' +
 		formatHtmlText(JSON.stringify({ count })) +
 		'"';
-	return L(key, { count }, "span", attrs);
+	return renderLabelledWord(key, { count }, "span", attributes);
 }
 
-export { counted, T, L, say, gapped, scriptWords, ABOUT, ownWords, used };
+export {
+	renderCountedWord,
+	renderWord,
+	renderLabelledWord,
+	formatWord,
+	renderGappedText,
+	buildScriptWords,
+	aboutWords,
+	ownWords,
+	used,
+};

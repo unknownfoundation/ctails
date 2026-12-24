@@ -451,7 +451,7 @@ describe("Drawing a sitting", () => {
 		assert.deepEqual(seeds, [0]);
 	});
 	it("A seed fixes membership, play and choice order independently of file arrival", async () => {
-		const { drawQuestions, shuffleChoices } = await subject();
+		const { drawQuestions, buildShuffledChoiceOrders } = await subject();
 		const areas = areasOf([5, 4]);
 		const before = structuredClone(areas);
 		const first = draw(drawQuestions, areas, 6);
@@ -479,7 +479,7 @@ describe("Drawing a sitting", () => {
 		]);
 		assert.deepEqual(single.choiceOrders["A/001"], ["b", "c", "a"]);
 		assert.deepEqual(
-			shuffleChoices([question("z")], () => 0),
+			buildShuffledChoiceOrders([question("z")], () => 0),
 			{ z: ["b", "c", "a"] },
 		);
 		assert.equal(
@@ -487,7 +487,7 @@ describe("Drawing a sitting", () => {
 			6,
 		);
 		assert.deepEqual(
-			shuffleChoices([question("z")], () => 0.999),
+			buildShuffledChoiceOrders([question("z")], () => 0.999),
 			{ z: ["a", "b", "c"] },
 		);
 		for (const n of [-1, 1.5, 10])

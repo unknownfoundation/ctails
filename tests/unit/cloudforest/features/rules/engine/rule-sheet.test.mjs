@@ -1,8 +1,8 @@
 // Every game teaches its goal, turn, scoring or places, and finish in one sheet.
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CONFIG } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { config } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { forest } from "../../../../../../src/cloudforest/pages/page-data.mjs";
 import { shortSheet } from "../../../../../support/cloudforest/build-markup.mjs";
 import { buildEffectiveRules as effectiveRules } from "../../../../../../src/cloudforest/pages/rules.mjs";
@@ -12,7 +12,7 @@ import {
 } from "../../../../../../src/cloudforest/features/rules/engine/rule-sheet.mjs";
 import { gameCards } from "../../../../../support/cloudforest/build-markup.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 describe("Forest rule sheets", () => {
 	it("FN.06 every game reads in the same three sections, and teaches the game, not the site", () => {
@@ -176,7 +176,7 @@ describe("Forest rule sheets", () => {
 				"rules.flash.end",
 			],
 		};
-		assert.deepEqual(Object.keys(lessons).sort(), [...CONFIG.games].sort());
+		assert.deepEqual(Object.keys(lessons).sort(), [...config.games].sort());
 		for (const [game, keys] of Object.entries(lessons)) {
 			const html = shortSheet(game);
 			for (const key of keys)

@@ -6,15 +6,12 @@ import {
 	rules,
 	resolveCountdownSignal,
 } from "../../../../../support/cloudballoon/fixtures.mjs";
-
 import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
-
 import {
 	registerVisibilityCases,
 	registerDeadlineCases,
 	registerClockInstantCases,
 } from "../../../../../support/cloudballoon/features/quiz/engine/sitting-clock-cases.mjs";
-
 const subject = () =>
 	import("../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs");
 const orders = (questions) =>
@@ -48,15 +45,13 @@ const pair = () => {
 	q.choices[0].is_right = true;
 	return q;
 };
-
 async function pairedSitting() {
-	const { start, step } = await subject();
+	const { start, applySittingInput: step } = await subject();
 	const question = pair();
 	const draw = { questions: [question], choiceOrders: orders([question]) };
 	const begin = () => open(start, 1, draw).state;
 	return { step, begin };
 }
-
 describe("The sitting", () => {
 	it("Start opens a complete distinct draw with the supplied choice orders", async () => {
 		const { start } = await subject();
@@ -79,7 +74,7 @@ describe("The sitting", () => {
 		]);
 		assert.equal(result.state.index, 0);
 		assert.equal(result.state.height, 0);
-		const { step: _step } = await subject();
+		const { applySittingInput: _step } = await subject();
 		const twenty = open(start, 20, { seconds: 120 });
 		assert.equal(twenty.events[0].durationMs, 120000);
 		assert.throws(() => open(start, 1, { seconds: 15 }), /time/i);
@@ -87,7 +82,7 @@ describe("The sitting", () => {
 		assert.equal(readSittingDuration(result.state), 30000);
 		assert.equal(result.state.round, 1);
 		assert.ok(Object.isFrozen(result.state.questions[0].choices[0]));
-		const { report } = await import(
+		const { buildSittingReport: report } = await import(
 			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
 		);
 		const reserved = question("constructor");
@@ -118,7 +113,7 @@ describe("The sitting", () => {
 			assert.throws(() => open(start, 1, { questions }), /distinct questions/);
 	});
 	it("Picking one confirms immediately by ID and moves height once", async () => {
-		const { start, step } = await subject();
+		const { start, applySittingInput: step } = await subject();
 		for (const [choice, right] of [
 			["c", true],
 			["a", false],
@@ -166,8 +161,8 @@ describe("The sitting", () => {
 		);
 	});
 	it("Every resolution clamps height and corrections count once per original ID", async () => {
-		const { start, step } = await subject();
-		const { report } = await import(
+		const { start, applySittingInput: step } = await subject();
+		const { buildSittingReport: report } = await import(
 			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
 		);
 		let state = open(start, 4).state;
@@ -202,7 +197,7 @@ describe("The sitting", () => {
 		);
 	});
 	it("Stale tags leave the clock untouched and locked controls emit nothing", async () => {
-		const { start, step } = await subject();
+		const { start, applySittingInput: step } = await subject();
 		const s = open(start, 1).state;
 		for (const stale of [{ sittingId: "x" }, { round: 2 }, { id: "q2" }]) {
 			const result = act(step, s, "tick", { at: 999999, ...stale });
@@ -234,7 +229,7 @@ describe("The sitting", () => {
 			);
 		const end = act(step, locked, "next").state;
 		assert.deepEqual(act(step, end, "tick", { at: 999999 }).events, []);
-		const { controls } = await subject();
+		const { buildQuestionControls: controls } = await subject();
 		assert.equal(controls(end).required, 0);
 	});
 	registerVisibilityCases({ act, open, subject, types });
@@ -242,7 +237,7 @@ describe("The sitting", () => {
 	registerDeadlineCases({ act, open, orders, pair, subject, types });
 	registerClockInstantCases({ act, open, subject });
 	it("Confirmed Leave after expiry follows the late verdict to its destination", async () => {
-		const { start, step } = await subject();
+		const { start, applySittingInput: step } = await subject();
 		for (const at of [30000, 300001]) {
 			const result = act(step, open(start, 1).state, "leave", {
 				destination: "home",
@@ -288,8 +283,12 @@ describe("The sitting", () => {
 		}
 	});
 	it("Only the question that expires is late, Next opens a full clock, and Retry keeps the chosen time", async () => {
-		const { start, step, controls } = await subject();
-		const { report } = await import(
+		const {
+			start,
+			applySittingInput: step,
+			buildQuestionControls: controls,
+		} = await subject();
+		const { buildSittingReport: report } = await import(
 			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
 		);
 		let state = open(start, 3, { seconds: 60 }).state;
@@ -322,7 +321,7 @@ describe("The sitting", () => {
 		assert.equal(started.state.remainingMs, NEW_VISIT_SECONDS * 1000);
 	});
 	it("A question runs on the time the visitor set: an extend input at ten seconds left adds nothing and says nothing", async () => {
-		const { start, step } = await subject();
+		const { start, applySittingInput: step } = await subject();
 		const state = open(start, 2).state;
 		const TEN_SECONDS_LEFT_AT = 20000;
 		const result = act(step, state, "extend", { at: TEN_SECONDS_LEFT_AT });
@@ -332,8 +331,8 @@ describe("The sitting", () => {
 		assert.equal(readSittingDuration(result.state), 30000);
 	});
 	it("Retry carries earned rights and height, and summit Retry is inert", async () => {
-		const { start, step } = await subject();
-		const { report } = await import(
+		const { start, applySittingInput: step } = await subject();
+		const { buildSittingReport: report } = await import(
 			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
 		);
 		let s = open(start, 4).state;
@@ -346,7 +345,11 @@ describe("The sitting", () => {
 		const choiceOrders = { q1: ["c", "b", "a"], q3: ["b", "a", "c"] };
 		let retry = act(step, s, "retry", { choiceOrders, at: 400000 });
 		assert.deepEqual(retry.events, [
-			{ type: "retryStarted", missedIds: ["q1", "q3"], durationMs: 30000 },
+			{
+				type: "retryStarted",
+				missedIds: ["q1", "q3"],
+				durationMs: 30000,
+			},
 			{
 				type: "questionOpened",
 				id: "q1",
@@ -374,7 +377,7 @@ describe("The sitting", () => {
 		assert.deepEqual(retry.events, []);
 	});
 	it("Again requests the original scope and length, Continue preserves play and Leave discards it", async () => {
-		const { start, step } = await subject();
+		const { start, applySittingInput: step } = await subject();
 		let s = open(start, 2).state;
 		assert.deepEqual(act(step, s, "continue", { at: 2 }).events, []);
 		assert.equal(act(step, s, "continue", { at: 2 }).state.remainingMs, 29998);
@@ -395,7 +398,7 @@ describe("The sitting", () => {
 		const fresh = open(start, 2, { sittingId: "fresh" }).state;
 		assert.equal(fresh.height, 0);
 		assert.deepEqual(fresh.results, {});
-		const { createAnswerHistory: answers } = await import(
+		const { buildAnswerHistory: answers } = await import(
 			"../../../../../../src/cloudballoon/adapters/answer-history.mjs"
 		);
 		const { drawQuestions } = await import(
@@ -419,24 +422,27 @@ describe("The sitting", () => {
 				areas: [area],
 				scope: "A",
 				length: 1,
-				histories: { A: history.answered("A") },
+				histories: { A: history.readAnsweredIds("A") },
 				seed: 0,
 			});
 		const initial = draw();
 		const playing = open(start, 1, initial).state;
 		const [event] = act(step, playing, "pick", { choice: "c" }).events;
-		history.add(event.area, event.id);
+		history.saveAnsweredId(event.area, event.id);
 		assert.deepEqual(
-			answers({ fingerprint: "fixture", areas, rows: ["A"], store }).answered(
-				"A",
-			),
+			answers({
+				fingerprint: "fixture",
+				areas,
+				rows: ["A"],
+				store,
+			}).readAnsweredIds("A"),
 			[event.id],
 		);
 		assert.notEqual(draw().questions[0].id, event.id);
 	});
 	it("Each distinct service counts its original questions and current rights", async () => {
-		const { start, step } = await subject();
-		const { report } = await import(
+		const { start, applySittingInput: step } = await subject();
+		const { buildSittingReport: report } = await import(
 			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
 		);
 		const questions = [
@@ -463,7 +469,7 @@ describe("The sitting", () => {
 		assert.deepEqual(report(s).byService.B, { right: 2, n: 2 });
 	});
 	it("Replaying the same inputs gives the same events with sound on or off", async () => {
-		const { start, step } = await subject();
+		const { start, applySittingInput: step } = await subject();
 		function replay(sound) {
 			const options = {
 				sound,

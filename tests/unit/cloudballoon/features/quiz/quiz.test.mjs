@@ -11,12 +11,13 @@ it("the entrance schedules settled after two frames even on a review address", (
 		{
 			output: "entrance-probe.js",
 			contents: `
-    import { initializeQuizPage } from "./src/cloudballoon/adapters/core.mjs";
-    import { initializeReviewAddress } from "./src/cloudballoon/features/quiz/managers/review-address.mjs";
+    import { startQuizPage } from "./src/cloudballoon/adapters/core.mjs";
+    import { readQuizElements } from "./src/cloudballoon/features/quiz/quiz.mjs";
+    import { readReviewAddress } from "./src/cloudballoon/features/quiz/managers/review-address.mjs";
     import { shouldPartClouds } from "./src/cloudballoon/features/quiz/quiz.mjs";
     import { bindQuizEntrance } from "./src/cloudballoon/features/flight/managers/entrance.mjs";
-    initializeQuizPage({ params: { state: "state", dialog: "dialog" }, reviewQuery: new URLSearchParams("state=question") });
-    initializeReviewAddress();
+    startQuizPage({ params: { state: "state", dialog: "dialog" }, reviewQuery: new URLSearchParams("state=question") }, readQuizElements);
+    readReviewAddress();
     bindQuizEntrance({ shouldPartClouds: shouldPartClouds() });
   `,
 		},

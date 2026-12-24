@@ -23,11 +23,11 @@ const has = (node, name) => node.attributes?.class?.split(" ").includes(name);
 const s3Nodes = () => card("storage", s3);
 
 it("OW.01 every card has a coloured, non-link group pill under its name", () => {
-	const css = readFileSync(
+	const readStyleToken = readFileSync(
 		new URL("../../../dist/cloudsoup/cloudsoup.css", import.meta.url),
 		"utf8",
 	);
-	assert.match(css, /\.soup-tabs[^{}]*\{[^}]*--r-pill/);
+	assert.match(readStyleToken, /\.soup-tabs[^{}]*\{[^}]*--r-pill/);
 	for (const { id, services } of AREAS)
 		for (const service of services) {
 			const heading = card(id, service).find((node) => has(node, "soup-tabs"));
@@ -96,16 +96,16 @@ it("OW.03 each retired S3 feature names the feature once and links to Sunset", (
 			),
 		),
 	);
-	const css = readFileSync(
+	const readStyleToken = readFileSync(
 		resolveSourceUrl("src/cloudsoup/features/reference/views/service-card.css"),
 		"utf8",
 	);
 	assert.match(
-		css,
+		readStyleToken,
 		/\.retire-parts\s*\{[^}]*grid-template-columns: max-content max-content minmax\(0, 1fr\) max-content/,
 	);
 	assert.match(
-		css,
+		readStyleToken,
 		/\.retire\.is-part\s*\{[^}]*grid-template-columns: subgrid/,
 	);
 	for (const row of notices) {

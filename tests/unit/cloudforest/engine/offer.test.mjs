@@ -1,6 +1,6 @@
 // Offers follow the configured setup and selected deck.
 
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -8,7 +8,7 @@ import {
 	findDefaultOfferCount as defaultOfferCount,
 	findSeatRange,
 	isOfferReady,
-	selectedOffer,
+	resolveSelectedOffer,
 } from "../../../../src/cloudforest/engine/offer.mjs";
 import { countIndependentStock as independentCount } from "../../../../src/cloudforest/features/table/engine/questions/evidence-supply.mjs";
 import { buildEffectiveRules as effectiveRules } from "../../../../src/cloudforest/pages/rules.mjs";
@@ -25,14 +25,14 @@ import {
 	ladderGame as ladder,
 	lastCardGame,
 } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 import {
 	startBoardGame,
 	offerFor,
 } from "../../../support/cloudforest/board-game-position.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const deck = readForest();
 const { shared, games } = effectiveRules(deck.rules);
@@ -46,7 +46,7 @@ const measuredRule = {
 const allCards = (count) =>
 	Array.from({ length: count }, (_, i) => card(String(i)));
 const offer = (seats, cards, extra = {}) =>
-	selectedOffer({
+	resolveSelectedOffer({
 		rule: measuredRule,
 		cards,
 		seats,
@@ -79,7 +79,7 @@ describe("offer", () => {
 	it("uses the configured setup choices for every current game", () => {
 		for (const rule of Object.values(games))
 			for (const seats of rule.seats) {
-				const result = selectedOffer({
+				const result = resolveSelectedOffer({
 					rule,
 					cards: deck.cards,
 					seats,
@@ -108,7 +108,12 @@ describe("offer", () => {
 				}),
 			);
 			const rule = games.collect;
-			const result = selectedOffer({ rule, cards, seats: 4, areas: ["one"] });
+			const result = resolveSelectedOffer({
+				rule,
+				cards,
+				seats: 4,
+				areas: ["one"],
+			});
 			assert.deepEqual(result.menu, [3, 4, 5]);
 			assert.deepEqual(result.counts, counts);
 			assert.equal(defaultOfferCount(rule, result), chosen);
@@ -132,7 +137,7 @@ describe("offer", () => {
 			);
 			for (const services of [3, 4, 5]) {
 				const select = (extra = {}) =>
-					selectedOffer({
+					resolveSelectedOffer({
 						rule,
 						cards,
 						seats: 4,
@@ -234,7 +239,7 @@ describe("offer", () => {
 									tableId: id,
 									now: 0,
 								});
-								const offer = selectedOffer({
+								const offer = resolveSelectedOffer({
 									rule,
 									cards,
 									areas,
@@ -328,7 +333,8 @@ describe("offer", () => {
 					histories: { one: cards.slice(0, count).map(({ id }) => id) },
 				});
 				const restartOf = (extra) =>
-					selectedOffer({ rule: games[id], cards, seats: 2, ...extra }).restart;
+					resolveSelectedOffer({ rule: games[id], cards, seats: 2, ...extra })
+						.restart;
 				assert.equal(restartOf(answered(39)), false);
 				assert.equal(restartOf(answered(40)), true);
 			},
@@ -348,13 +354,13 @@ describe("offer", () => {
 
 // Every configured height is playable on a single-question Ladder.
 
-initializePageInputs();
+startPageInputs();
 
 it("CS.06 a one-question area keeps every configured Ladder height", () => {
 	const rule = ruleBook.games.ladder;
 	const heights = [5, 10, 15];
 	const cards = [card("one")];
-	const offer = selectedOffer({
+	const offer = resolveSelectedOffer({
 		rule,
 		cards,
 		areas: ["one"],
@@ -368,24 +374,24 @@ it("CS.06 a one-question area keeps every configured Ladder height", () => {
 
 // Ladder's setup offers every configured height for a selected area.
 
-initializePageInputs();
+startPageInputs();
 
 it("CS.06 Ladder offers every height at four seats with a single question", () => {
 	const rule = ruleBook.games.ladder;
 	const selection = { rule, cards: [card("single")], seats: 4 };
-	const offer = selectedOffer({ ...selection, areas: ["one"] });
+	const offer = resolveSelectedOffer({ ...selection, areas: ["one"] });
 	assert.deepEqual(offer.counts, [5, 10, 15]);
 	assert.deepEqual(offer.reasons, []);
 	assert.equal(defaultOfferCount(rule, offer), 10);
 	assert.equal(isOfferReady(rule, offer), true);
-	const empty = selectedOffer({ ...selection, areas: [] });
+	const empty = resolveSelectedOffer({ ...selection, areas: [] });
 	assert.deepEqual(empty.reasons, [{ code: "empty-selection" }]);
 	assert.equal(isOfferReady(rule, empty), false);
 });
 
 // Start the configured games on both local areas and their union.
 
-initializePageInputs();
+startPageInputs();
 
 const AREAS = ["one", "two"];
 const questionsWithServices = (services) =>

@@ -1,7 +1,7 @@
 // A five-service deal keeps the reported exchanges and question order reproducible.
 import assert from "node:assert/strict";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 
 const COLLECT = Object.freeze({
@@ -23,7 +23,7 @@ const COLLECT = Object.freeze({
 		hard: ["ace"],
 	},
 });
-const DECK = Object.freeze({
+const deck = Object.freeze({
 	playSuits: ["cone", "leaf", "acorn", "mushroom"],
 	rankKinds: {
 		number: ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
@@ -50,7 +50,7 @@ const DECK = Object.freeze({
 const AREA = "fixture";
 const ANSWER_SECONDS = 60;
 const SEED = 0;
-const QUESTIONS = Object.freeze(
+const questions = Object.freeze(
 	["cedar", "fir", "oak", "pine", "spruce"].map((service) => ({
 		id: service,
 		area: AREA,
@@ -67,7 +67,7 @@ export function startCollect({
 	seed = SEED,
 	seatCount = 2,
 	way = "pick",
-	cards = QUESTIONS,
+	cards = questions,
 	now = 0,
 } = {}) {
 	const seats = Array.from({ length: seatCount }, (_, index) => ({
@@ -83,7 +83,7 @@ export function startCollect({
 		seeded: buildSeededRandom,
 		fingerprint: "collect-hunt-fixture",
 		shared: {
-			deck: DECK,
+			deck,
 			wrongChoiceCount: 2,
 			starterAdvance: 1,
 			firstPlace: 1,

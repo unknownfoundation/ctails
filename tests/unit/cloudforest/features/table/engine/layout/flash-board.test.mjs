@@ -7,7 +7,7 @@ import { findBoardBandProblems } from "../../../../../../../src/cloudforest/feat
 import { findLayoutProblems } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
 import { resolveLayoutSettings } from "../../../../../../../src/cloudforest/engine/layout-settings.mjs";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { TABLE_LAYOUT as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { combinations } from "../../../../../../browser/shared/combinations.mjs";
 
 it("reports a board crossing the top reserved edge", () => {

@@ -1,6 +1,6 @@
 import { OPENING_DEAL, SEAT_IS_TURN } from "../consts/table-markup.mjs";
 
-export function attachDealFlight(table, flight, face, id) {
+export function paintDealFlight(table, flight, face, id) {
 	const clone = face.cloneNode(true);
 	flight.dataset.card = id;
 	flight.inert = true;
@@ -23,18 +23,18 @@ export function paintTableMotion(table, moving) {
 	}
 }
 
-export function paintDeckArrowState(table, $, shown, bobs) {
-	const arrow = $(".deck-arrow", table);
+export function paintDeckArrowState(table, findElement, shown, bobs) {
+	const arrow = findElement(".deck-arrow", table);
 	arrow.hidden = !shown;
 	arrow.toggleAttribute("data-bobs", bobs());
 }
 
-export function mountShuffle(table, deck, stage) {
+export function paintShuffleStage(table, deck, stage) {
 	deck.after(stage);
 	table.setAttribute("data-rebuilding", "");
 }
 
-export function mountShuffleFace(stage, layer, id, playElement, drawFace) {
+export function paintShuffleFace(stage, layer, id, playElement, drawFace) {
 	layer.setAttribute("aria-hidden", "true");
 	layer.dataset.card = id;
 	const face = playElement("span", "shuffle-face");
@@ -46,7 +46,7 @@ export function mountShuffleFace(stage, layer, id, playElement, drawFace) {
 
 export const readDeckBadge = (deck) => deck.querySelector(".deck-left");
 
-export function removeShuffle(table, deck, layers, stage) {
+export function paintShuffleRemoval(table, deck, layers, stage) {
 	for (const layer of layers) layer.remove();
 	stage?.remove();
 	deck
@@ -65,18 +65,19 @@ export function paintPileFlight(face, moving) {
 	else face.classList.remove("in-flight");
 }
 
-export function mountPileFlight(pile, face, id, drawFace) {
+export function paintMountedPileFlight(pile, face, id, drawFace) {
 	face.dataset.card = id;
 	drawFace(face);
 	pile.append(face);
 }
 
-export const removeFlight = (flight) => flight.remove();
+export const paintFlightRemoval = (flight) => flight.remove();
 
-export const beginOpeningDeal = (table) =>
+export const paintOpeningDealStart = (table) =>
 	table.removeAttribute("data-before-deal");
 
-export const finishOpeningDeal = (table) => table.removeAttribute(OPENING_DEAL);
+export const paintOpeningDealEnd = (table) =>
+	table.removeAttribute(OPENING_DEAL);
 
 export function showDrawingCard({ face, slot }) {
 	if (slot.scrollWidth > slot.clientWidth)

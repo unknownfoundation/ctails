@@ -12,23 +12,23 @@ import {
 	readSearchText,
 	readSearchYears,
 	scrollToFinder,
-	setSearchText,
+	writeSearchText,
 } from "../adapters/search-field.mjs";
-import { fillWord } from "../engine/register-days.mjs";
-import { matchSearch } from "../engine/search-matches.mjs";
+import { formatWordSlots } from "../engine/register-days.mjs";
+import { buildSearchMatches } from "../engine/search-matches.mjs";
 import {
 	paintNoMatches,
 	paintSearchMatches,
 	paintSearchStatus,
 	paintSearchYear,
 } from "../views/search-results.mjs";
-import { recount } from "./counts.mjs";
+import { paintRegisterCounts } from "./counts.mjs";
 
 let statusTargets;
 
-export function filter(raw, animate = true) {
+export function applySearchFilter(raw, animate = true) {
 	const { root, words } = readRegister();
-	const { query, matches, count } = matchSearch(raw, readSearchNames());
+	const { query, matches, count } = buildSearchMatches(raw, readSearchNames());
 	const filtering = Boolean(query);
 	paintSearchMatches(readSearchRows(), matches);
 	for (const holder of readSearchHolders())
@@ -41,36 +41,38 @@ export function filter(raw, animate = true) {
 	const text = !query
 		? ""
 		: count
-			? fillWord(count === 1 ? words.foundOne : words.foundMany, { n: count })
-			: fillWord(words.none, { q: raw.trim() });
+			? formatWordSlots(count === 1 ? words.foundOne : words.foundMany, {
+					n: count,
+				})
+			: formatWordSlots(words.none, { q: raw.trim() });
 	paintSearchStatus(root, statusTargets, {
 		filtering,
 		text,
 		showEmpty: filtering && count === 0,
 	});
-	recount(animate);
+	paintRegisterCounts(animate);
 }
 
-export function clearFilter() {
-	setSearchText("");
-	filter("");
+export function clearSearchFilter() {
+	writeSearchText("");
+	applySearchFilter("");
 }
 
 export function applyAddressedSearch(query) {
 	if (!query) return;
-	setSearchText(query);
-	filter(query);
+	writeSearchText(query);
+	applySearchFilter(query);
 }
 
-export function landAddressedSearch(query) {
+export function scrollToAddressedSearch(query) {
 	if (query && readSearchText() === query) scrollToFinder();
 }
 
 export function bindRegisterSearch() {
 	const { goneBy } = readRegisterCounts();
 	statusTargets = readSearchField(goneBy);
-	onSearchInput(filter, () => {
-		clearFilter();
+	onSearchInput(applySearchFilter, () => {
+		clearSearchFilter();
 		focusSearchField();
 	});
 }

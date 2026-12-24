@@ -1,16 +1,16 @@
 // The review's question, setup, rules and table cases at the two approved widths.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { assertPauseActions, readPauseActions } from "./pause-actions.mjs";
 import { test } from "../../shared/register-case.mjs";
-import { drawTableBoard as boardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
-import { siteWord } from "../../../../src/cloudforest/pages/locales.mjs";
+import { buildTableBoardView as buildBoardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
+import { readSiteWord } from "../../../../src/cloudforest/pages/locales.mjs";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { forestIndex, forestOrigin, openTable } from "./table-page.mjs";
 import { examplePositions } from "./read-example-positions.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const WIDTHS = [360, 1440];
 const TOLERANCE = 1;
@@ -92,12 +92,12 @@ const pairedVerdict = () => {
 		revealed: true,
 		judged: true,
 	};
-	return boardView({
+	return buildBoardView({
 		table: { game: "collect", question, results: [{ outcome: "wrong" }] },
 		actions: [],
 		cards: new Map([[card.id, card]]),
 		names: {},
-		word: siteWord,
+		word: readSiteWord,
 		knowsWord: () => false,
 		escape: formatHtmlText,
 		render: (parts) => parts,

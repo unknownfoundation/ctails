@@ -13,17 +13,21 @@ import {
 	readRegisterBrowser,
 } from "../adapters/register-page.mjs";
 import { paintDialHeld } from "../views/dial-state.mjs";
-import { moveTo, show, tellDay } from "./day-display.mjs";
-import { settleList } from "./settle-register.mjs";
+import {
+	showRegisterDay,
+	show,
+	paintCurrentDayAnnouncement,
+} from "./day-display.mjs";
+import { showRegisterGroups } from "./settle-register.mjs";
 
 // a pointer moved further than this while down is a drag
-const DRAG_MIN_PX = 3;
+const DRAG_MIN_PIXELS = 3;
 
 let isFrameScheduled = false;
 
 let downX = null;
 
-const letGo = () => {
+const onDialRelease = () => {
 	downX = null;
 	paintDialHeld(readRegister().root, false);
 };
@@ -41,19 +45,19 @@ export function bindDateDial() {
 			show(readDialDay());
 		}, browser);
 	});
-	onDial("change", () => settleList(readDialDay()));
-	onDial("pointerdown", (e) => {
-		downX = e.clientX;
+	onDial("change", () => showRegisterGroups(readDialDay()));
+	onDial("pointerdown", (event) => {
+		downX = event.clientX;
 	});
-	onDial("pointermove", (e) => {
-		if (downX !== null && Math.abs(e.clientX - downX) > DRAG_MIN_PX)
+	onDial("pointermove", (event) => {
+		if (downX !== null && Math.abs(event.clientX - downX) > DRAG_MIN_PIXELS)
 			paintDialHeld(root, true);
 	});
 	for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
-		onDial(type, letGo);
+		onDial(type, onDialRelease);
 	onBack(() => {
-		moveTo(checkedIndex);
+		showRegisterDay(checkedIndex);
 		focusDial();
-		tellDay(checkedIndex);
+		paintCurrentDayAnnouncement(checkedIndex);
 	});
 }

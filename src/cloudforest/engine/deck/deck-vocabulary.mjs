@@ -2,10 +2,10 @@
 export const JOKER_KIND_ID = "joker";
 export const NUMBER_KIND = "number";
 export const BANDS = Object.freeze(["low", "middle", "court", "ace"]);
-const RANK_CLASSES = ["number", "number", "court", "ace"];
+const rankClasses = ["number", "number", "court", "ace"];
 
 export function buildRankFactsFromBands(rows, deck) {
-	const fail = () => {
+	const requireValidRankBands = () => {
 		throw new Error(
 			"Rank bands must assign each known rank once in band order",
 		);
@@ -20,13 +20,13 @@ export function buildRankFactsFromBands(rows, deck) {
 				!row.ranks.length,
 		)
 	)
-		fail();
+		requireValidRankBands();
 	const ranks = rows.flatMap(({ ranks }) => ranks);
 	if (
 		ranks.length !== deck.ranks.length ||
 		ranks.some((rank, i) => rank !== deck.ranks[i].rank)
 	)
-		fail();
+		requireValidRankBands();
 	return new Map(
 		rows.flatMap(({ band, ranks }, i) =>
 			ranks.map((rank) => [
@@ -34,7 +34,7 @@ export function buildRankFactsFromBands(rows, deck) {
 				Object.freeze({
 					band,
 					creature: deck.creatures[i].creature,
-					height: RANK_CLASSES[i],
+					height: rankClasses[i],
 				}),
 			]),
 		),
@@ -44,7 +44,7 @@ export function buildRankFactsFromBands(rows, deck) {
 // Legacy deck exports stored the suit under kind.
 export const readCardSuit = (card) => card.suit ?? card.kind;
 
-export function cardChoiceLabel(card, id) {
+export function requireCardChoiceLabel(card, id) {
 	if (card.choiceLabels && Object.hasOwn(card.choiceLabels, id))
 		return card.choiceLabels[id];
 	throw new Error("Missing choice label for " + id + " on " + card.id);

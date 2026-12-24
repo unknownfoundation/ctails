@@ -99,7 +99,7 @@
 		gap: var(--s-1);
 	}
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.ends-bar {
 		grid-area: bar;
 	}

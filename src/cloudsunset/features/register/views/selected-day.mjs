@@ -9,12 +9,12 @@ export function paintDateAnnotations(annotations) {
 		isVisible,
 	} of annotations) {
 		if (binding.days) binding.days.textContent = daysText;
-		binding.el.dataset.soon = urgency;
+		binding.element.dataset.soon = urgency;
 		if (binding.label) {
 			binding.label.textContent = labelText;
 			binding.label.dataset.label = labelKey;
 		}
-		if (binding.isNext) binding.el.hidden = !isVisible;
+		if (binding.isNext) binding.element.hidden = !isVisible;
 	}
 }
 
@@ -23,14 +23,14 @@ export const paintNextEmpty = (empty, visible) => {
 };
 
 export function paintPeriodTile(binding, { passed, urgency, label, labelKey }) {
-	binding.el.toggleAttribute("data-passed", passed);
-	binding.el.dataset.soon = urgency;
+	binding.element.toggleAttribute("data-passed", passed);
+	binding.element.dataset.soon = urgency;
 	binding.verb.textContent = label;
 	binding.verb.dataset.label = labelKey;
 }
 
 export const paintPlateUrgency = (plate, urgency) => {
-	plate.el.dataset.soon = urgency;
+	plate.element.dataset.soon = urgency;
 };
 
 export const paintLinePosition = (root, position) =>

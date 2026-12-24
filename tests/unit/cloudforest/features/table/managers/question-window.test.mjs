@@ -3,7 +3,7 @@ import "../../../../../../src/cloudforest/features/table/managers/question-windo
 import "../../../../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/seats.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
 import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
@@ -28,8 +28,8 @@ describe("The playing table at the page boundary", () => {
 				TOP_CARD: ".top-card",
 				PILE: ".pile",
 				SUITS_BUTTON: ".suits button",
-				$$: () => [],
-				$: (selector) => (selector === ".pile" ? pile : top),
+				selectElements: () => [],
+				findElement: (selector) => (selector === ".pile" ? pile : top),
 			},
 		);
 		paint({});
@@ -65,8 +65,8 @@ describe("The playing table at the page boundary", () => {
 			QUESTION_PANEL: ".question-panel",
 			QUESTION_CONTROLS: "button,a[href]",
 			QUESTION_BODY: ".question-body",
-			$: () => view,
-			$$: () => mounted,
+			findElement: () => view,
+			selectElements: () => mounted,
 			focusQuiet: (element) => focused.push(element),
 			focusPlay: (element) => focused.push(element),
 		};
@@ -75,7 +75,7 @@ describe("The playing table at the page boundary", () => {
 				"features/table/managers/table-control-routing.mjs",
 				"features/table/managers/question-window.mjs",
 			],
-			"\nrestoreQuestionFocus",
+			"\nfocusStoredQuestionTarget",
 			state,
 		);
 		restore("card:question");
@@ -88,7 +88,7 @@ describe("The playing table at the page boundary", () => {
 	});
 });
 
-initializePageInputs();
+startPageInputs();
 
 describe("The slots on the playing table", () => {
 	for (const [id, pile] of [
@@ -136,7 +136,8 @@ describe("The slots on the playing table", () => {
 			{
 				pageDocument: document,
 				showCardCaptions: true,
-				$: (selector) => (selector === ".service-name" ? name : caption),
+				findElement: (selector) =>
+					selector === ".service-name" ? name : caption,
 				CARD_CAPTION: ".caption",
 				SERVICE_NAME: ".service-name",
 				SERVICE_CAPTION: "service",

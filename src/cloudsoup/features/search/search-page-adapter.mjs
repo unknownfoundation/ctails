@@ -1,36 +1,80 @@
 import {
+	LINK,
 	OVERVIEW_SERVICE_LINK,
 	RESULTS,
 } from "../../adapters/reference-page.mjs";
 import { bindSearchPart } from "./load-search-adapter.mjs";
 
-export function connectSearchPage(page, renderResultFragment) {
-	const {
-		$,
-		browser,
-		pageDocument,
-		find,
-		drop,
-		search,
-		root,
-		openSearchButton,
-	} = page;
+export function readSearchElements(findElement) {
+	return {
+		search: findElement("#search"),
+		find: findElement("#find"),
+		drop: findElement("#drop"),
+		slot: findElement(".search-slot"),
+		isFromResults: (link) => Boolean(link.closest(RESULTS)),
+	};
+}
+
+export function buildSearchLayer({ selectElements, drop, find, search }) {
+	return {
+		readQuery: () => find.value,
+		readResultLinks: () => selectElements(LINK, drop),
+		isResult: (element) => drop.contains(element),
+		focusField: () => find.focus(),
+		showSearchPanel() {
+			search.setAttribute("data-window-open", "");
+			search.classList.add("open");
+		},
+		hideSearchPanel() {
+			search.removeAttribute("data-window-open");
+			search.classList.remove("open");
+		},
+	};
+}
+
+export function buildSearchPlacement({
+	app: applicationElement,
+	drop,
+	drawer,
+	main,
+	search,
+	slot,
+}) {
+	return {
+		paintResultsInSearch() {
+			if (drop.parentNode !== search) search.appendChild(drop);
+		},
+		paintResultsInMain() {
+			if (drop.parentNode !== main) main.insertBefore(drop, main.firstChild);
+		},
+		paintPhoneSearch() {
+			if (search.parentNode !== applicationElement)
+				applicationElement.insertBefore(search, drawer);
+		},
+		paintDesktopSearch() {
+			if (search.parentNode !== slot) slot.appendChild(search);
+		},
+	};
+}
+
+export function buildSearchPage(page, renderResultFragment) {
+	const { findElement, browser, pageDocument, find, drop, search, root } = page;
 	const controls = {
-		clearSearchButton: $("#find-clear"),
+		clearSearchButton: findElement("#find-clear"),
 		drop,
-		empty: $("#empty"),
-		emptyWord: $("#empty-word"),
-		found: $("#found"),
-		noCards: $("#no-cards"),
+		empty: findElement("#empty"),
+		emptyWord: findElement("#empty-word"),
+		found: findElement("#found"),
+		noCards: findElement("#no-cards"),
 		pageDocument,
-		results: $(RESULTS),
+		results: findElement(RESULTS),
 		root,
 		search,
-		searchStatus: $("#search-status"),
+		searchStatus: findElement("#search-status"),
 	};
 	const { clearSearchButton, empty, emptyWord, found, noCards, results } =
 		controls;
-	const closeSearchButton = $("#search-close");
+	const closeSearchButton = findElement("#search-close");
 	return {
 		controls,
 		part: bindSearchPart(pageDocument, () => browser.CTales?.parts, drop),
@@ -38,24 +82,24 @@ export function connectSearchPage(page, renderResultFragment) {
 		readQuery: () => find.value,
 		readArea: () => drop.dataset.area,
 		readFailure: () => drop.dataset.failure,
-		isNarrow: () => page.narrow.matches,
+		isNarrow: page.layout.isNarrow,
 		notices: page.notices,
 		reportFailure: (error) => browser.console.error(error),
 		readWords: () => ({
 			found: found.dataset.words,
 			empty: emptyWord.dataset.words,
-			emptyHead: $(".empty-head", empty).textContent,
+			emptyHead: findElement(".empty-head", empty).textContent,
 		}),
 		readRetirement(html) {
 			const fragment = renderResultFragment(html, pageDocument, drop);
-			const line = $(".nocard > span:first-child", fragment);
+			const line = findElement(".nocard > span:first-child", fragment);
 			return { fragment, name: line?.textContent };
 		},
 		onFocus: (callback) => find.addEventListener("focus", callback),
 		onInput: (callback) => find.addEventListener("input", callback),
 		onClear: (callback) =>
 			clearSearchButton.addEventListener("click", callback),
-		onOpen: (callback) => openSearchButton.addEventListener("click", callback),
+		onOpen: page.onOpenSearch,
 		onClose: (callback) =>
 			closeSearchButton.addEventListener("click", callback),
 		onSubmit(callback) {
@@ -65,13 +109,16 @@ export function connectSearchPage(page, renderResultFragment) {
 			});
 		},
 		focusQuery: () => find.focus(),
-		followCard: () => follow($(OVERVIEW_SERVICE_LINK, results)),
+		followCard: () =>
+			applyLinkFollow(findElement(OVERVIEW_SERVICE_LINK, results)),
 		followRetirement: () =>
-			follow($('a:has([data-label="source.cloudSunset"])', noCards)),
+			applyLinkFollow(
+				findElement('a:has([data-label="source.cloudSunset"])', noCards),
+			),
 	};
 }
 
-function follow(link) {
+function applyLinkFollow(link) {
 	if (!link) return false;
 	link.click();
 	return true;

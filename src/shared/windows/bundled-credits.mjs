@@ -1,6 +1,6 @@
 // Group asset credits before drawing; lookup failures stay at the requested licence.
 const ICONS = "architecture-icons";
-const FONT_WORDS = {
+const fontWords = {
 	"atkinson-hyperlegible": "atkinson",
 	besley: "besley",
 	fraunces: "fraunces",
@@ -8,7 +8,7 @@ const FONT_WORDS = {
 	outfit: "outfit",
 	"source-serif-4": "sourceSerif",
 };
-const LICENCE_WORDS = {
+const licenceWords = {
 	"aws-icon-terms": "credits.architectureIcons",
 	"cc-by-4.0": "attributionLicence",
 	"cc-by-sa-4.0": "credits.ownLicence",
@@ -41,7 +41,7 @@ export const buildBundledAssetCredits = (assets, aws) => {
 };
 
 const readFontWordKey = (asset) => {
-	const key = FONT_WORDS[asset.id];
+	const key = fontWords[asset.id];
 
 	return key ? `attribution.${key}` : null;
 };
@@ -51,7 +51,7 @@ function* listFontRows(fonts) {
 }
 
 export const readLicenceWordKey = (asset) => {
-	const key = LICENCE_WORDS[asset.licence];
+	const key = licenceWords[asset.licence];
 
 	if (!key) throw new Error(`Unknown asset licence ${asset.licence}`);
 

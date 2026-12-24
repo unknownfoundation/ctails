@@ -9,12 +9,16 @@ import { registerFixture } from "../../../../../support/cloudsunset/register-fix
 
 test("moving a supplied row exposes an originally empty subgroup", (t) => {
 	const page = registerFixture(t);
-	const sec = page.select("versions-ahead");
+	const section = page.select("versions-ahead");
 	const row = page.select("old-service").parentElement;
-	sec.setAttribute("data-notime", "");
-	paintSubgroup({ sec, list: sec.querySelector(".rows") }, [row], false);
-	assert.equal(sec.contains(row), true);
-	assert.equal(sec.hasAttribute("data-notime"), false);
+	section.setAttribute("data-notime", "");
+	paintSubgroup(
+		{ section, list: section.querySelector(".rows") },
+		[row],
+		false,
+	);
+	assert.equal(section.contains(row), true);
+	assert.equal(section.hasAttribute("data-notime"), false);
 });
 
 test("hiding Ended by closes its native disclosure", (t) => {

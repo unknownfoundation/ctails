@@ -38,7 +38,7 @@
 	color: var(--ink);
 }
 /* Keep the entry facts in the first column and start follow-up reading in the second. */
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	/* an open entry: its card in two columns: no hole beside it */
 	.rows > li:has(> .row.is-open) .card {
 		display: block;

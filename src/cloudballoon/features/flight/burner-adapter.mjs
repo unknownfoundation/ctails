@@ -1,4 +1,4 @@
-export function connectBurnerMotion(aerostat, css) {
+export function buildBurnerMotion(aerostat, css) {
 	const lift = aerostat.parentElement;
 	return {
 		readTokenNumber: (name) => parseFloat(css.getPropertyValue(name)),
@@ -6,7 +6,7 @@ export function connectBurnerMotion(aerostat, css) {
 			const translation = getComputedStyle(aerostat).translate.split(" ");
 			return translation.length > 1 ? -parseFloat(translation[1]) : 0;
 		},
-		move(height, fallShare) {
+		paintLiftHeight(height, fallShare) {
 			const isFalling = fallShare !== undefined;
 			lift.classList.toggle("is-falling", isFalling);
 			if (isFalling) lift.style.setProperty("--up-fall-share", fallShare);
@@ -32,6 +32,6 @@ export function connectBurnerMotion(aerostat, css) {
 			});
 		},
 		scheduleHold: (callback, duration) => setTimeout(callback, duration),
-		cancelHold: (hold) => clearTimeout(hold),
+		stopHold: (hold) => clearTimeout(hold),
 	};
 }

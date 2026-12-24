@@ -2,7 +2,7 @@
 import { STATE_QUESTION, GAME } from "../../../consts/game-vocabulary.mjs";
 import { isDeckSupplyDue } from "./deck/card-deck.mjs";
 import { JOKER_KIND_ID } from "../../../engine/deck/deck-vocabulary.mjs";
-import { handZone, orderSeatsFromStarter } from "./hands.mjs";
+import { formatHandZone, listSeatsFromStarter } from "./hands.mjs";
 
 export function isCycleCheckpointValid(table, rule) {
 	const currentKey = rule.id === GAME.lastCard ? "lastCard" : rule.id;
@@ -14,7 +14,7 @@ export function isCycleCheckpointValid(table, rule) {
 	)
 		return false;
 	const seats = table.seats.map(({ id }) => id);
-	const hands = seats.map(handZone);
+	const hands = seats.map(formatHandZone);
 	const zones = ["deck", "pile", ...hands];
 	const isNonnegativeSafeInteger = (value) =>
 		Number.isSafeInteger(value) && value >= 0;
@@ -44,9 +44,9 @@ export function isCycleCheckpointValid(table, rule) {
 					(Boolean(table.lastCard?.pending) || Boolean(table.collect))))
 	)
 		return false;
-	if (!areCycleDebtsValid(table, seats, isNonnegativeSafeInteger)) return false;
+	if (!hasValidCycleDebts(table, seats, isNonnegativeSafeInteger)) return false;
 	if (isDeckSupplyDue(table, rule)) return false;
-	if (!areCycleBindingsValid(table, hands, hasActiveQuestion)) return false;
+	if (!hasValidCycleBindings(table, hands, hasActiveQuestion)) return false;
 	return isFinishingOrderValid(table, seats, table.owed);
 }
 
@@ -63,7 +63,7 @@ function isFinishingOrderValid(table, seats, owed) {
 			seats.some((id) => !toPlay.includes(id) && owed[id].length)
 		)
 			return false;
-		const ordered = orderSeatsFromStarter(seats, table.starter);
+		const ordered = listSeatsFromStarter(seats, table.starter);
 		if (toPlay[0] !== table.turnSeat) return false;
 		const remaining = ordered
 			.slice(ordered.indexOf(table.turnSeat))
@@ -77,7 +77,7 @@ function isFinishingOrderValid(table, seats, owed) {
 	return true;
 }
 
-function areCycleBindingsValid(table, hands, hasActiveQuestion) {
+function hasValidCycleBindings(table, hands, hasActiveQuestion) {
 	if (
 		!table.cardQuestions ||
 		typeof table.cardQuestions !== "object" ||
@@ -106,7 +106,7 @@ function areCycleBindingsValid(table, hands, hasActiveQuestion) {
 	return true;
 }
 
-function areCycleDebtsValid(table, seats, isNonnegativeSafeInteger) {
+function hasValidCycleDebts(table, seats, isNonnegativeSafeInteger) {
 	const owed = table.owed;
 	if (
 		!owed ||

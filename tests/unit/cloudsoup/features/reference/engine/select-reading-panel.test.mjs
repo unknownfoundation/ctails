@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	panelReadingLine,
+	calculatePanelReadingLine,
 	selectReadingPanel,
 } from "../../../../../../src/cloudsoup/features/reference/engine/select-reading-panel.mjs";
 
 it("uses a quarter of the screen below the tabs unless the minimum gap is greater", () => {
-	assert.equal(panelReadingLine(100, 500, 60), 200);
-	assert.equal(panelReadingLine(100, 500, 120), 220);
+	assert.equal(calculatePanelReadingLine(100, 500, 60), 200);
+	assert.equal(calculatePanelReadingLine(100, 500, 120), 220);
 });
 
 it("chooses the next panel where the line touches two boundaries", () => {

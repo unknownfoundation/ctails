@@ -1,8 +1,8 @@
 // Show the areas and the service links of the area the reader is browsing.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { ICON_SIDE_PX } from "../consts/icon-sizes.mjs";
+import { ICON_SIDE_PIXELS } from "../consts/icon-sizes.mjs";
 
-export function createSideColumn({
+export function buildSideColumn({
 	renderField,
 	renderLabelledWord,
 	buildRelativeAddress,
@@ -17,7 +17,7 @@ export function createSideColumn({
 	function renderServiceRows(services, pagePath) {
 		const rows = services.map(
 			({ card, destination }) =>
-				`<li class="side-row"><a class="go" ${renderLinkAttributes(pagePath, destination)}>${renderServiceIcon(card, ICON_SIDE_PX, pagePath)}${renderField(card.shortName, { attrs: ' class="nm"' })}</a></li>`,
+				`<li class="side-row"><a class="go" ${renderLinkAttributes(pagePath, destination)}>${renderServiceIcon(card, ICON_SIDE_PIXELS, pagePath)}${renderField(card.shortName, { attrs: ' class="nm"' })}</a></li>`,
 		);
 		return rows.length ? `<ul class="side-rows">${rows.join("")}</ul>` : "";
 	}

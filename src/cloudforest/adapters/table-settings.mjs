@@ -1,47 +1,47 @@
 // One record keeps typed names and the current table's setup, including through the result.
 import { GAME } from "../consts/game-vocabulary.mjs";
-import { readStoredTableSettings, seatName } from "../engine/offer.mjs";
+import { readStoredTableSettings, formatSeatName } from "../engine/offer.mjs";
 const SETTINGS_KEY = "cloudforest.settings.v7";
 const SETTINGS_VERSION = 7;
 const isTextList = (value) =>
 	Array.isArray(value) && value.every((entry) => typeof entry === "string");
 
-export function settings({
+export function buildTableSettings({
 	store,
 	origin,
 	notice,
 	maximumCharacters,
 	maximumSeats,
 }) {
-	const access = () => store ?? origin.localStorage;
+	const readStorage = () => store ?? origin.localStorage;
 	let memory = { names: [], table: null },
 		tableId = null,
 		keepsSettings = true;
 
-	function unavailable() {
+	function showSettingsUnavailable() {
 		keepsSettings = false;
 		notice?.();
 	}
 
-	function namesBySlot(names) {
+	function buildNamesBySlot(names) {
 		return isTextList(names)
 			? names
 					.slice(0, maximumSeats)
-					.map((name) => seatName(name, maximumCharacters))
+					.map((name) => formatSeatName(name, maximumCharacters))
 			: [];
 	}
 
 	function read() {
 		if (keepsSettings) {
 			try {
-				const raw = access().getItem(SETTINGS_KEY);
+				const raw = readStorage().getItem(SETTINGS_KEY);
 				let value;
 				try {
 					value = JSON.parse(raw);
 				} catch (error) {
 					if (!(error instanceof SyntaxError)) throw error;
 				}
-				const names = namesBySlot(
+				const names = buildNamesBySlot(
 					value?.v === SETTINGS_VERSION ? value.names : null,
 				);
 				const table =
@@ -52,7 +52,7 @@ export function settings({
 					table && typeof value.tableId === "string" ? value.tableId : null;
 				memory = { names, table };
 			} catch {
-				unavailable();
+				showSettingsUnavailable();
 			}
 		}
 		const { names, table } = structuredClone(memory);
@@ -64,7 +64,7 @@ export function settings({
 		tableId = id;
 		if (keepsSettings) {
 			try {
-				access().setItem(
+				readStorage().setItem(
 					SETTINGS_KEY,
 					JSON.stringify({
 						v: SETTINGS_VERSION,
@@ -73,7 +73,7 @@ export function settings({
 					}),
 				);
 			} catch {
-				unavailable();
+				showSettingsUnavailable();
 			}
 		}
 	}
@@ -93,7 +93,7 @@ export function settings({
 		},
 		id = null,
 	) {
-		const typed = namesBySlot(names);
+		const typed = buildNamesBySlot(names);
 		write(
 			{
 				names: typed,
@@ -116,26 +116,36 @@ export function settings({
 		);
 	}
 
-	function remember(names) {
+	function saveSeatNames(names) {
 		const previous = read();
-		const typed = namesBySlot(names);
+		const typed = buildNamesBySlot(names);
 		if (JSON.stringify(typed) === JSON.stringify(previous.names)) return;
 		write({ ...memory, names: typed }, tableId);
 	}
 
-	function reset(expectedTableId) {
+	function clearTableSettings(expectedTableId) {
 		const { names } = read();
 		if (expectedTableId !== undefined && tableId !== expectedTableId) return;
 		if (memory.table === null) return;
 		write({ names, table: null }, null);
 	}
 
-	const newTable = (defaults) => ({ ...defaults, names: read().names });
+	const buildNewTableSettings = (defaults) => ({
+		...defaults,
+		names: read().names,
+	});
 
-	function forTable(id) {
+	function readSettingsForTable(id) {
 		const { table } = read();
 		return tableId === id ? table : null;
 	}
 
-	return { read, save, remember, reset, newTable, forTable };
+	return {
+		read,
+		save,
+		saveSeatNames,
+		clearTableSettings,
+		buildNewTableSettings,
+		readSettingsForTable,
+	};
 }

@@ -50,7 +50,7 @@ test("the register and the moved dial use the same translated months, date order
 		t.mock.restoreAll();
 		syncBuiltinESMExports();
 	});
-	const { formatDayMonthYear: dmy, renderMonthRange: monthRange } =
+	const { formatDayMonthYear: dmy, renderMonthRange: formatMonthRange } =
 		await import("../../../../src/cloudsunset/pages/date-text.mjs");
 	const { renderPage: page } = await import(
 		"../../../../src/cloudsunset/pages/page.mjs"
@@ -63,12 +63,12 @@ test("the register and the moved dial use the same translated months, date order
 	const visible = (markup) => markup.replace(/<[^>]+>/g, "");
 	assert.equal(dmy(day), "2027/Third/31");
 	assert.equal(
-		visible(monthRange(day, "2027-04-01")),
+		visible(formatMonthRange(day, "2027-04-01")),
 		"2027/Fourth until Third",
 	);
-	assert.equal(visible(monthRange(day, day)), "2027/Third");
+	assert.equal(visible(formatMonthRange(day, day)), "2027/Third");
 	assert.equal(
-		visible(monthRange(day, "2028-04-01")),
+		visible(formatMonthRange(day, "2028-04-01")),
 		"2028/Fourth until 2027/Third",
 	);
 	assert.match(html, /class="sep"[^>]*>DOT</);
@@ -82,11 +82,12 @@ test("the register and the moved dial use the same translated months, date order
 		{
 			output: "locale-probe.js",
 			contents: `
-    import { initializeRegister, bindRegisterControls, bindRegisterSearch, prepareWalk } from './src/cloudsunset/features/register/register.mjs';
-    initializeRegister(settings);
-    bindRegisterControls();
+    import { startRegisterPage, bindRegisterControls, bindRegisterSearch, buildAddressedWalk } from './src/cloudsunset/features/register/register.mjs';
+    import { buildLayout } from './src/cloudsunset/features/layout/layout.mjs';
+    startRegisterPage(settings);
+    bindRegisterControls(buildLayout());
     bindRegisterSearch();
-    prepareWalk("2027-04-01")();
+    buildAddressedWalk("2027-04-01")();
   `,
 		},
 		BUNDLE_SETTINGS,

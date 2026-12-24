@@ -1,10 +1,10 @@
 import { VERDICT_RIGHT } from "../../../consts/game-vocabulary.mjs";
 import {
-	assignPlaces,
+	buildPlaces,
 	buildMissedCardRow,
 	buildRankedReportRows,
 } from "./table-rank.mjs";
-import { mergeMisses } from "./questions/answer-counts.mjs";
+import { buildMergedMisses } from "./questions/answer-counts.mjs";
 
 export function buildTableReport(
 	table,
@@ -15,11 +15,11 @@ export function buildTableReport(
 	firstPlace,
 ) {
 	const misses = usesPlaces
-		? mergeMisses(table.earlierMisses, table.results)
+		? buildMergedMisses(table.earlierMisses, table.results)
 		: table.results.filter((row) => row.outcome !== VERDICT_RIGHT);
 	const standings = usesPlaces
 		? buildRankedReportRows(table, game)
-		: assignPlaces(game.standings(table), firstPlace).map((row) => ({
+		: buildPlaces(game.standings(table), firstPlace).map((row) => ({
 				...row,
 				...table.answerCounts[row.seat],
 				turnMs: table.seatTimes[row.seat],

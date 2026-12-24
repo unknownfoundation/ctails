@@ -16,6 +16,8 @@
 		"release:version-raised": "node scripts/release/version-raised/version-raised.mjs",
 		"run:install-hooks": "lefthook install",
 		"run:mutation-tests": "node scripts/run/mutation-tests/mutation-tests.mjs",
+		"run:name-census": "node scripts/report/name-census/name-census.mjs",
+		"run:node-inventory": "node scripts/report/node-inventory/node-inventory.mjs",
 		"run:site-unit-tests": "node scripts/run/site-unit-tests/site-unit-tests.mjs",
 		"serve": "node scripts/serve/local-server/local-server.mjs",
 		"test": "node tests/runners/levels.mjs",

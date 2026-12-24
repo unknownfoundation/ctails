@@ -4,19 +4,19 @@ import { pageDocument } from "./board-page.mjs";
 
 export let gameData;
 export let seats;
-export const LANTERN_LOOKS = { 60: "1", 30: "2", 10: "3" };
-export let ANIMALS;
+export const lanternLooks = { 60: "1", 30: "2", 10: "3" };
+export let animals;
 
 export let narrow;
 export let readPageViewportClass;
-export function setTableSeats(elements) {
+export function bindTableSeats(elements) {
 	seats = elements;
 }
 
-export function initializeGameTables(readClass) {
+export function startGameTables(readClass) {
 	gameData = JSON.parse(pageDocument.getElementById("game-data").textContent);
 	seats = [];
-	ANIMALS = gameData.animals;
+	animals = gameData.animals;
 	readPageViewportClass = readClass;
 	narrow = {
 		get matches() {

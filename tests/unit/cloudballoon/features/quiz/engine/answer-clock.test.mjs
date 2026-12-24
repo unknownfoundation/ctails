@@ -7,7 +7,7 @@ import {
 	resolveCountdownSignal,
 } from "../../../../../support/cloudballoon/fixtures.mjs";
 import {
-	initializeQuizPreference,
+	buildQuizPreference,
 	selectQuizLength,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/quiz-setup.mjs";
 
@@ -17,7 +17,7 @@ const subject = () =>
 	);
 describe("The question clock and Setup", () => {
 	it("Total pool size determines every length boundary", async () => {
-		const { setup } = await subject();
+		const { buildClockSetup: setup } = await subject();
 		for (const [total, expected] of [
 			[0, 0],
 			[1, 1],
@@ -41,13 +41,13 @@ describe("The question clock and Setup", () => {
 		assert.equal(setup({ total: 80, rules }).length, 20);
 	});
 	it("rejects question totals that are negative, fractional or unreadable", async () => {
-		const { setup } = await subject();
+		const { buildClockSetup: setup } = await subject();
 		for (const total of [-1, 2.5, NaN])
 			assert.throws(() => setup({ total, rules }), /total/i);
 	});
 	it("Only an explicit selection replaces the visit preference", async () => {
-		const { setup } = await subject();
-		const initial = initializeQuizPreference(rules);
+		const { buildClockSetup: setup } = await subject();
+		const initial = buildQuizPreference(rules);
 		assert.deepEqual(initial, { length: 20, seconds: 30 });
 		const visit = selectQuizLength(initial, 100, 60, rules);
 		const open = (total) =>
@@ -69,8 +69,12 @@ describe("The question clock and Setup", () => {
 		assert.deepEqual(shorter, { length: 40, seconds: 30 });
 	});
 	it("Selects the question time for this visit independently of length", async () => {
-		const { selectQuizTime, durationMs, setup } = await subject();
-		const initial = initializeQuizPreference(offeredRules);
+		const {
+			selectQuizTime,
+			calculateDurationMilliseconds,
+			buildClockSetup: setup,
+		} = await subject();
+		const initial = buildQuizPreference(offeredRules);
 		let visit = initial;
 		for (const seconds of [60, 180, 120]) {
 			visit = selectQuizTime(visit, seconds, offeredRules);
@@ -92,26 +96,29 @@ describe("The question clock and Setup", () => {
 			);
 		assert.deepEqual(visit, { ...initial, seconds: 120 });
 		assert.equal(initial.seconds, 60);
-		assert.throws(() => durationMs(90, offeredRules), /time/i);
+		assert.throws(
+			() => calculateDurationMilliseconds(90, offeredRules),
+			/time/i,
+		);
 	});
 	it("The page publishes the three question durations and no way to add time to a question", async () => {
-		const { QUIZ_RULES: RULES } = await import(
+		const { quizRules: rules } = await import(
 			"../../../../../../src/cloudballoon/pages/quiz-rules.mjs"
 		);
-		assert.deepEqual(RULES.time, { choices: [60, 120, 180], chosen: 120 });
-		assert.ok(Object.isFrozen(RULES.time.choices));
+		assert.deepEqual(rules.time, { choices: [60, 120, 180], chosen: 120 });
+		assert.ok(Object.isFrozen(rules.time.choices));
 	});
 	it("A fresh setup has two minutes chosen, and a chosen time of the visit still wins", async () => {
 		const { selectQuizTime } = await subject();
-		const { QUIZ_RULES: RULES } = await import(
+		const { quizRules: rules } = await import(
 			"../../../../../../src/cloudballoon/pages/quiz-rules.mjs"
 		);
-		assert.equal(RULES.time.chosen, 120);
-		const fresh = initializeQuizPreference(RULES);
+		assert.equal(rules.time.chosen, 120);
+		const fresh = buildQuizPreference(rules);
 		assert.equal(fresh.seconds, 120);
-		assert.equal(selectQuizTime(fresh, 180, RULES).seconds, 180);
+		assert.equal(selectQuizTime(fresh, 180, rules).seconds, 180);
 		assert.equal(
-			initializeQuizPreference({
+			buildQuizPreference({
 				...offeredRules,
 				time: { ...offeredRules.time, chosen: 120 },
 			}).seconds,
@@ -120,15 +127,15 @@ describe("The question clock and Setup", () => {
 	});
 	it("Thirty seconds is no choice: a visit cannot select it and the page offers one, two and three minutes", async () => {
 		const { selectQuizTime } = await subject();
-		const { QUIZ_RULES: RULES } = await import(
+		const { quizRules: rules } = await import(
 			"../../../../../../src/cloudballoon/pages/quiz-rules.mjs"
 		);
-		const visit = initializeQuizPreference(RULES);
-		assert.throws(() => selectQuizTime(visit, 30, RULES), /time/i);
+		const visit = buildQuizPreference(rules);
+		assert.throws(() => selectQuizTime(visit, 30, rules), /time/i);
 		assert.equal(visit.seconds, 120);
 	});
 	it("A setup that names no time offers the time a new visit starts with", async () => {
-		const { setup } = await subject();
+		const { buildClockSetup: setup } = await subject();
 		const NEW_VISIT_SECONDS = 120;
 		assert.equal(
 			setup({
@@ -146,7 +153,7 @@ describe("The question clock and Setup", () => {
 		);
 	});
 	it("Every eligible threshold is crossed once, at the exact millisecond", async () => {
-		const { crossings } = await subject();
+		const { listClockSignals: crossings } = await subject();
 		function cross(before, after, sent = []) {
 			return crossings({
 				before,
@@ -177,7 +184,7 @@ describe("The question clock and Setup", () => {
 			["30", "10"],
 		);
 		assert.deepEqual(cross(60000, 59999), []);
-		const { settleClock } = await subject();
+		const { applyClockInstant } = await subject();
 		const running = {
 			remainingMs: 2000,
 			isRunning: true,
@@ -186,12 +193,12 @@ describe("The question clock and Setup", () => {
 			rules,
 			signalAt: resolveCountdownSignal,
 		};
-		assert.equal(settleClock(running, 10.25).state.remainingMs, 1999.75);
-		assert.equal(settleClock(running, 4000).state.remainingMs, 0);
-		assert.equal(settleClock(running, 9).state.remainingMs, 2000);
-		assert.throws(() => settleClock(running, NaN), /instant/);
+		assert.equal(applyClockInstant(running, 10.25).state.remainingMs, 1999.75);
+		assert.equal(applyClockInstant(running, 4000).state.remainingMs, 0);
+		assert.equal(applyClockInstant(running, 9).state.remainingMs, 2000);
+		assert.throws(() => applyClockInstant(running, NaN), /instant/);
 		const paused = { ...running, isRunning: false };
-		assert.deepEqual(settleClock(paused, 10000), {
+		assert.deepEqual(applyClockInstant(paused, 10000), {
 			state: { ...paused, lastAt: 10000 },
 			events: [],
 		});

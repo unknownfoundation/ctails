@@ -10,8 +10,12 @@ export const readRegisterBrowser = () => registerBrowser ?? globalThis;
 export const readRegisterSelection = () =>
 	readRegisterBrowser().document.querySelector(".sec-lists");
 
+export const readGroupDrawings = (browser = globalThis) => [
+	...browser.document.querySelectorAll(".sec-drawing"),
+];
+
 export const readDialDay = () => Number(register.input.value);
-export const setDialDay = (day) => {
+export const writeDialDay = (day) => {
 	register.input.value = String(day);
 };
 export const focusDial = () => register.input.focus();
@@ -19,15 +23,6 @@ export const onDial = (event, listen) =>
 	register.input.addEventListener(event, listen);
 export const onBack = (listen) =>
 	register.backButton.addEventListener("click", listen);
-export const readWideRegister = () =>
-	registerBrowser.matchMedia(
-		registerBrowser
-			.getComputedStyle(register.root)
-			.getPropertyValue("--q-register-wide")
-			.trim(),
-	);
-export const listenToWideRegister = (wide, order) =>
-	wide.addEventListener("change", order);
 
 export const readRegisterPayload = (document) =>
 	JSON.parse(document.getElementById("sunset-words").textContent);
@@ -48,7 +43,7 @@ export function readUnindexedRowNames(rows) {
 		.map((row) => ({ row, name: row.querySelector(ROW_NAME).textContent }));
 }
 
-export function connectRegisterPage(page, browser) {
+export function bindRegisterPage(page, browser) {
 	registerBrowser = browser;
 	register = Object.freeze(page);
 }

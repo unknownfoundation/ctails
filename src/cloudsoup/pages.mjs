@@ -1,4 +1,5 @@
 export default {
+	parameterRegistry: "parameters.mjs",
 	pages: {
 		"cloudsoup/index.html": {
 			name: "The site's address",
@@ -104,13 +105,6 @@ export default {
 			name: "The area of Storage",
 			is: "The area's overview: its groups, each a card of its services' rows, each row a link to its card's page.",
 			hash: "a group (ov-<group>)",
-			params: {
-				dialog: "about: the dialog About this page, open",
-				drawer: "open: the side column's drawer, open on a phone",
-				q: "searches names, former names and first definitions across all areas. Matching cards appear by area, with the current area first. Matching retirement names appear after the cards.",
-				search: "open: the search, open and empty",
-				sound: "off: the bar's sound switch off",
-			},
 		},
 		"cloudsoup/storage/amazon-s3/index.html": {
 			name: "The card of Amazon S3",

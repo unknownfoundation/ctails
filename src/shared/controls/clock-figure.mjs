@@ -25,17 +25,18 @@ export const buildElapsedClock = (
 	const hours = Math.floor(seconds / SECONDS_PER_HOUR);
 	const minutes = Math.floor(seconds / SECONDS_PER_MINUTE) % SECONDS_PER_MINUTE;
 	const remainingSeconds = seconds % SECONDS_PER_MINUTE;
-	const digits = (value) => String(value).padStart(SECOND_FIGURE_COUNT, "0");
-	const secondsFigure = digits(remainingSeconds);
+	const formatSecondDigits = (value) =>
+		String(value).padStart(SECOND_FIGURE_COUNT, "0");
+	const secondsFigure = formatSecondDigits(remainingSeconds);
 	const duration = `PT${hours}H${minutes}M${remainingSeconds}S`;
 	if (showsHours)
 		return {
-			reading: `${digits(hours)}:${digits(minutes)}:${secondsFigure}`,
+			reading: `${formatSecondDigits(hours)}:${formatSecondDigits(minutes)}:${secondsFigure}`,
 			duration,
 		};
 
 	const reading = hours
-		? `${hours}:${digits(minutes)}:${secondsFigure}`
+		? `${hours}:${formatSecondDigits(minutes)}:${secondsFigure}`
 		: `${minutes}:${secondsFigure}`;
 
 	return { reading, duration };

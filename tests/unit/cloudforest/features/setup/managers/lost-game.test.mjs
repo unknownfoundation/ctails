@@ -10,24 +10,24 @@ it("a lost Collect save starts Collect and sends its information notice", async 
 	const notices = [];
 	const replace = runForestModules(
 		["features/setup/managers/lost-game.mjs"],
-		"\nloadAnswerIndex=async()=>{};replaceLostGame",
+		"\nloadAnswerIndex=async()=>{};startReplacementGame",
 		{
 			window: {},
 			setupDialogElement: null,
-			PARAM: {},
+			parameterNames: {},
 			address: new URLSearchParams(),
 			GAME_LAST_CARD: "last-card",
 			gameData: { shared: {}, offers: {} },
 			savedGame() {},
 			settings() {},
-			setupAreas: () => [],
+			readSetupAreas: () => [],
 			loadDecks() {},
-			styleTable() {},
-			setGame: (game) => {
+			loadTableStyles() {},
+			applySelectedGame: (game) => {
 				chosen = game;
 			},
-			gameCard: (g) => g,
-			openSet() {},
+			findGameCard: (g) => g,
+			showSetup() {},
 			startGame: () => started.push(chosen),
 			showPartError: assert.fail,
 			showForestNotice: (key) => notices.push(key),

@@ -30,12 +30,12 @@ export function renderStepsBar(page, presentation) {
 		drawing,
 	} = presentation;
 	const { at: pagePath, steps } = page;
-	const link = (view, { id, word, before = "", after = "" }) =>
+	const renderStepLink = (view, { id, word, before = "", after = "" }) =>
 		view
 			? `<a class="action-button quiet-button step" id="${id}" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(view.area.id, view.card.id)))}"><span><span class="step-label">${before}${renderStepLabel(view, page, word, presentation)}${after}</span> <span class="step-name">${renderField(view.card.shortName)}</span></span></a>`
 			: "";
 	return `<nav class="soup-bar" id="bar" aria-label="${renderWord("steps.navigation")}" hidden>
-${link(steps.previous, { id: "prev", word: "steps.previous", before: drawing("arrow-previous") })}
-${link(steps.next, { id: "next", word: "steps.next", after: drawing("arrow-next") })}
+${renderStepLink(steps.previous, { id: "prev", word: "steps.previous", before: drawing("arrow-previous") })}
+${renderStepLink(steps.next, { id: "next", word: "steps.next", after: drawing("arrow-next") })}
 </nav>`;
 }

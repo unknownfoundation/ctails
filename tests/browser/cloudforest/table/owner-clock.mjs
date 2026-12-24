@@ -1,5 +1,5 @@
 // The elapsed clock paints both readings through the table's normal queries.
-import { initializeBoardPage } from "../../../../src/cloudforest/board-page.mjs";
+import { startBoardPage } from "../../../../src/cloudforest/board-page.mjs";
 import { paintTableClock } from "../../../../src/cloudforest/features/table/managers/clock-display.mjs";
 
 export const ownerClock = () => {
@@ -16,7 +16,7 @@ export const ownerClock = () => {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
 	try {
 		globalThis.document = { getElementById: (id) => elements[id] };
-		initializeBoardPage({ params: { seats: "seats" } });
+		startBoardPage({ params: { seats: "seats" } });
 	} finally {
 		if (previous) Object.defineProperty(globalThis, "document", previous);
 		else delete globalThis.document;

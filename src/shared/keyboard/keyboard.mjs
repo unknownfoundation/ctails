@@ -3,19 +3,19 @@ const keyActions = new Map();
 const keyObservers = [];
 const keyFocusObservers = [];
 let closePageLayer, findPageMainAction;
-export const registerKeyAction = (action, runAction) => {
+export const bindKeyAction = (action, runAction) => {
 	keyActions.set(action, runAction);
 };
-export const observeKeyboardInput = (observe) => {
+export const bindKeyboardInput = (observe) => {
 	keyObservers.push(observe);
 };
-export const observeKeyboardFocus = (observe) => {
+export const bindKeyboardFocus = (observe) => {
 	keyFocusObservers.push(observe);
 };
-export const registerPageLayerCloser = (close) => {
+export const bindPageLayerCloser = (close) => {
 	closePageLayer = close;
 };
-export const registerPageMainAction = (findAction) => {
+export const bindPageMainAction = (findAction) => {
 	findPageMainAction = findAction;
 };
 
@@ -32,7 +32,7 @@ export const findVisibleMainAction = (scope) => {
 	);
 };
 
-const PAGE_KEY_ACTIONS = {
+const pageKeyActions = {
 	closeTopLayer: (event) => {
 		const dialog = findTopKeyWindow();
 
@@ -83,7 +83,7 @@ export const bindKeyboard = (
 	registerProductActions = () => {},
 ) => {
 	for (const { action } of familyKeyboard) {
-		if (!Object.hasOwn(PAGE_KEY_ACTIONS, action))
+		if (!Object.hasOwn(pageKeyActions, action))
 			throw new Error(`Unknown family keyboard action "${action}"`);
 	}
 	registerProductActions();
@@ -111,7 +111,7 @@ export const bindKeyboard = (
 		);
 
 		if (family) {
-			PAGE_KEY_ACTIONS[family.action](event);
+			pageKeyActions[family.action](event);
 
 			return;
 		}

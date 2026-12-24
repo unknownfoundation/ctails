@@ -1,22 +1,22 @@
 // Cloud Forest cases for physical places and question admission.
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildSeededRandom } from "../../../../../../../src/shared/adapters/build-seeded-random.mjs";
 import { buildSeatAnswerCounts as countSeatAnswers } from "../../../../../../../src/cloudforest/features/table/engine/questions/answer-counts.mjs";
 import {
-	CONFIG,
-	DECK,
+	config,
+	deck,
 } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { findGameRules as rules } from "../../../../../../../src/cloudforest/pages/rules.mjs";
 import {
-	admitQuestions,
+	requireAdmissibleQuestions,
 	findQuestionCandidates as questionCandidates,
-	openQuestionAttempt,
-	recordQuestionVerdict,
-	verifyQuestionLedger,
+	buildQuestionAttempt,
+	applyQuestionVerdict,
+	requireValidQuestionLedger,
 } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
-import { createCardPlace as cardPlace } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
+import { buildCardPlace as cardPlace } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
 import { dealOpeningHands } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-deck.mjs";
 import { bindQuestion } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { lastCardGame } from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
@@ -24,7 +24,7 @@ import { ladderGame as ladder } from "../../../../../../../src/cloudforest/pages
 import { card } from "../../../../../../support/cloudforest/fixtures.mjs";
 import { startBoardGame } from "../../../../../../support/cloudforest/board-game-position.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const question = (id, area = "storage", band = "low", pointer = id) => ({
 	id,
@@ -35,19 +35,19 @@ const question = (id, area = "storage", band = "low", pointer = id) => ({
 const place = (rank = "2") =>
 	cardPlace(
 		{ id: "place-1", rank, caption: "storage", suit: "cone", effect: "skip" },
-		DECK,
+		deck,
 	);
 const bands = () => rules("last-card").answerBandsByType;
-const ledger = (...questions) => admitQuestions(questions);
+const ledger = (...questions) => requireAdmissibleQuestions(questions);
 const options = (seat) => ({
 	seat,
 	bands: bands(),
 	random: buildSeededRandom(87),
 });
 function judge(previous, id, outcome, seat = "north") {
-	const opened = openQuestionAttempt(previous, place(), options(seat));
+	const opened = buildQuestionAttempt(previous, place(), options(seat));
 	assert.equal(opened.attempt.questionId, id);
-	return recordQuestionVerdict(opened.ledger, outcome);
+	return applyQuestionVerdict(opened.ledger, outcome);
 }
 
 describe("Physical places and question admission", () => {
@@ -60,21 +60,21 @@ describe("Physical places and question admission", () => {
 		);
 		assert.equal(physical.questionId, undefined);
 		assert.equal(
-			openQuestionAttempt(admitted, physical, options("north")).attempt
+			buildQuestionAttempt(admitted, physical, options("north")).attempt
 				.questionId,
 			"simple",
 		);
 	});
 	it("1.02 a moved place keeps its ID and binds again for its new owner", () => {
 		const hands = { north: [place()], south: [] };
-		const first = openQuestionAttempt(
+		const first = buildQuestionAttempt(
 			ledger(question("a"), question("b")),
 			hands.north[0],
 			options("north"),
 		);
 		hands.south.push(hands.north.shift());
-		const second = openQuestionAttempt(
-			recordQuestionVerdict(first.ledger, "wrong"),
+		const second = buildQuestionAttempt(
+			applyQuestionVerdict(first.ledger, "wrong"),
 			hands.south[0],
 			options("south"),
 		);
@@ -90,7 +90,7 @@ describe("Physical places and question admission", () => {
 		assert.equal(place("7").printedBand, "low");
 		assert.equal(place("8").printedBand, "middle");
 		assert.equal(place("joker").suit, undefined);
-		assert.ok(DECK.jokerPictureIds.includes(place("joker").artId));
+		assert.ok(deck.jokerPictureIds.includes(place("joker").artId));
 	});
 	it("a low card takes the nearest higher band in its own area", () => {
 		const admitted = ledger(
@@ -146,7 +146,7 @@ describe("Physical places and question admission", () => {
 	});
 	it("1.05 fresh questions are offered before returns for either verdict", () => {
 		let admitted = judge(ledger(question("miss")), "miss", "wrong");
-		admitted = admitQuestions(
+		admitted = requireAdmissibleQuestions(
 			[...Object.values(admitted.questions), question("fresh")],
 			admitted.attempts,
 		);
@@ -174,7 +174,7 @@ describe("Physical places and question admission", () => {
 	});
 	it("1.06 the oldest eligible missed opening returns first", () => {
 		let admitted = judge(ledger(question("z")), "z", "late");
-		admitted = admitQuestions(
+		admitted = requireAdmissibleQuestions(
 			[...Object.values(admitted.questions), question("a")],
 			admitted.attempts,
 		);
@@ -189,7 +189,7 @@ describe("Physical places and question admission", () => {
 			"south",
 		);
 		assert.equal(
-			openQuestionAttempt(admitted, place(), options("north")).attempt
+			buildQuestionAttempt(admitted, place(), options("north")).attempt
 				.questionId,
 			"a",
 		);
@@ -209,7 +209,7 @@ describe("Physical places and question admission", () => {
 		);
 	});
 	it("an open question blocks another until its verdict", () => {
-		const opened = openQuestionAttempt(
+		const opened = buildQuestionAttempt(
 			ledger(question("a"), question("b")),
 			place(),
 			{ ...options("north"), random: () => 0 },
@@ -220,10 +220,10 @@ describe("Physical places and question admission", () => {
 			[],
 		);
 		assert.equal(
-			openQuestionAttempt(opened.ledger, place(), options("south")),
+			buildQuestionAttempt(opened.ledger, place(), options("south")),
 			null,
 		);
-		const judged = recordQuestionVerdict(opened.ledger, "wrong");
+		const judged = applyQuestionVerdict(opened.ledger, "wrong");
 		assert.deepEqual(
 			questionCandidates(judged, place(), options("south")).map(({ id }) => id),
 			["b"],
@@ -233,17 +233,17 @@ describe("Physical places and question admission", () => {
 	it("a verdict must belong to one open question and use a known outcome", () => {
 		const initial = ledger(question("a"));
 		assert.throws(
-			() => recordQuestionVerdict(initial, "right"),
+			() => applyQuestionVerdict(initial, "right"),
 			/No open attempt for verdict right/,
 		);
-		const opened = openQuestionAttempt(initial, place(), options("north"));
+		const opened = buildQuestionAttempt(initial, place(), options("north"));
 		assert.throws(
-			() => recordQuestionVerdict(opened.ledger, "unknown"),
+			() => applyQuestionVerdict(opened.ledger, "unknown"),
 			/No open attempt for verdict unknown/,
 		);
-		const judged = recordQuestionVerdict(opened.ledger, "right");
+		const judged = applyQuestionVerdict(opened.ledger, "right");
 		assert.throws(
-			() => recordQuestionVerdict(judged, "wrong"),
+			() => applyQuestionVerdict(judged, "wrong"),
 			/No open attempt for verdict wrong/,
 		);
 		assert.equal(opened.ledger.attempts[0].outcome, null);
@@ -279,7 +279,7 @@ describe("Physical places and question admission", () => {
 			choices: [],
 		});
 		const verify = (attempts) =>
-			verifyQuestionLedger({ ...admitted, attempts }, (rule) => {
+			requireValidQuestionLedger({ ...admitted, attempts }, (rule) => {
 				throw new Error(rule);
 			});
 		assert.doesNotThrow(() =>
@@ -306,7 +306,7 @@ describe("Physical places and question admission", () => {
 				stock,
 				seats: ["north", "south"],
 				starter: "south",
-				handSize: CONFIG.handSize,
+				handSize: config.handSize,
 			});
 			assert.deepEqual(
 				result.hands.south,
@@ -337,7 +337,7 @@ it("CS.03 an ace place steps down to court, middle, then low as free questions r
 	const questions = ["court", "middle", "low"].map((band) =>
 		card(band, { band }),
 	);
-	const ledger = admitQuestions(questions);
+	const ledger = requireAdmissibleQuestions(questions);
 	const place = {
 		id: "ace",
 		caption: "one",
@@ -361,7 +361,7 @@ it("CS.03 an ace place steps down to court, middle, then low as free questions r
 });
 
 it("CS.03 a joker with no ace binds the next free court question", () => {
-	const ledger = admitQuestions([
+	const ledger = requireAdmissibleQuestions([
 		card("middle", { band: "middle" }),
 		card("court", { band: "court" }),
 	]);
@@ -376,7 +376,7 @@ it("CS.03 a joker with no ace binds the next free court question", () => {
 
 it("CS.04 played questions return only after all unplayed questions, irrespective of verdict", () => {
 	const questions = ["low-1", "low-2", "low-3"].map((id) => card(id));
-	const ledger = admitQuestions(questions, [
+	const ledger = requireAdmissibleQuestions(questions, [
 		{
 			questionId: "low-1",
 			placeId: "used",
@@ -423,7 +423,7 @@ for (const rule of [lastCardGame, ladder]) {
 				count: 5,
 				cards,
 			});
-			table.ledger = admitQuestions(cards);
+			table.ledger = requireAdmissibleQuestions(cards);
 			table.cardQuestions = {};
 			const aces = Object.values(table.cardPlaces).filter(
 				(face) => face.kind === "ace",

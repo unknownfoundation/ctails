@@ -15,7 +15,7 @@
 	display: grid;
 	align-content: start;
 }
-@media (--q-narrow) {
+@media (--q-under-desktop) {
 	.js .side {
 		position: fixed;
 		top: calc(var(--bar-end) + var(--top-h));
@@ -38,7 +38,7 @@
 		display: none;
 	}
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	/* the sidebar sticks in the first column; the page's script sets the masthead and the field in its head, the field in the
        slot under the masthead */
 	.side {
@@ -67,7 +67,7 @@
 }
 /* the family's bar is dressed by data-product alone; on a phone the layers open under it, and
    the side column's head is empty there (the masthead heads the page, the field is the search view's) */
-@media (--q-narrow) {
+@media (--q-under-desktop) {
 	.js .side-column-top {
 		display: none;
 	}
@@ -150,7 +150,7 @@
 	inline-size: var(--menu-icon);
 	block-size: var(--menu-icon);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (--q-precise-hover) {
 	.go:hover .nm,
 	.go-aa:hover .aa-n {
 		text-decoration: underline;
@@ -158,7 +158,7 @@
 		text-underline-offset: var(--ul-off);
 	}
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.side .list {
 		padding-inline: var(--s-4);
 	}
@@ -173,18 +173,18 @@
 		font-size: var(--t-4);
 	}
 }
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.aa.is-current > .go-aa {
 		border: var(--line-3) double Highlight;
 	}
 }
 .side .list,
 .js .side {
-	scrollbar-width: thin;
 	scrollbar-color: var(--scroll-thumb) transparent;
 }
 
 .js .side {
+	scrollbar-width: var(--thin-scrollbar-width);
 	transition: transform var(--dur-open) var(--e-out);
 }
 .still .side {

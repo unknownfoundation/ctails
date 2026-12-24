@@ -26,7 +26,7 @@ export function paintSearchStatus(
 
 export const paintQuietFocus = (target, quiet) =>
 	target.toggleAttribute("data-quiet-focus", quiet);
-export const clearQuietFocus = (target) =>
+export const paintQuietFocusEnd = (target) =>
 	target.removeAttribute("data-quiet-focus");
 export function paintSearchName(row, name) {
 	row.dataset.name = name;

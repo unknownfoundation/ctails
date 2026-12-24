@@ -1,7 +1,7 @@
 // The tab title reads the board page and listens for its screen changes.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { initializeBoardPage } from "../../../../../src/cloudforest/board-page.mjs";
+import { startBoardPage } from "../../../../../src/cloudforest/board-page.mjs";
 import {
 	readEndingGame,
 	readTableGame,
@@ -65,5 +65,5 @@ function boardPage() {
 function mountBoardPage(test, page) {
 	test.after(() => Reflect.deleteProperty(globalThis, "document"));
 	globalThis.document = page;
-	assert.equal(initializeBoardPage({ params: { seats: "seats" } }), true);
+	assert.equal(startBoardPage({ params: { seats: "seats" } }), true);
 }

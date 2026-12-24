@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { it } from "node:test";
 import {
 	readRobotsAgents,
-	writeRobotsMeta,
+	writeRobotsMetadata,
 } from "../../../../src/shared/build/robots.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
 import { listElements } from "../../../support/shared/read-family-markup.mjs";
@@ -14,7 +14,7 @@ it("the common page writer refuses crawler metadata authored by a page", () => {
 		'<html><head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex"></head><body></body></html>';
 
 	assert.throws(
-		() => writeRobotsMeta(html, ["FirstBot"]),
+		() => writeRobotsMetadata(html, ["FirstBot"]),
 		/already present outside the family template/,
 	);
 });
@@ -22,7 +22,7 @@ it("the common page writer refuses crawler metadata authored by a page", () => {
 it("writes the default restriction and the named crawler exceptions into a plain page head", () => {
 	const html =
 		'<head>\n<meta charset="utf-8">\n<meta name="description" content="A reference">\n</head>';
-	const result = writeRobotsMeta(html, ["FirstBot", "SecondBot"]);
+	const result = writeRobotsMetadata(html, ["FirstBot", "SecondBot"]);
 
 	assert.deepEqual(
 		listElements(result, "meta").map(({ attributes }) => [
@@ -38,7 +38,7 @@ it("writes the default restriction and the named crawler exceptions into a plain
 		],
 	);
 	assert.throws(
-		() => writeRobotsMeta("<head></head>", []),
+		() => writeRobotsMetadata("<head></head>", []),
 		/needs a page head with its character encoding/,
 	);
 });
@@ -50,7 +50,7 @@ it("refuses a named crawler or crawler directives even when the other field appe
 	]) {
 		const html = '<head>\n<meta charset="utf-8">\n' + content + "</head>";
 		assert.throws(
-			() => writeRobotsMeta(html, ["FirstBot"]),
+			() => writeRobotsMetadata(html, ["FirstBot"]),
 			/already present outside the family template/,
 		);
 	}

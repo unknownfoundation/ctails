@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	loadBoardViews,
-	publishBoardViews,
+	writeBoardViews,
 	readBoardViews,
 } from "../../../../../../src/cloudforest/features/table/adapters/board-script.mjs";
 
@@ -40,7 +40,7 @@ it("retries a failed board script and shares the successful load", async () => {
 it("publishes the first successful factory once, including a repeated script arrival", () => {
 	const view = {};
 	const first = { scene: Symbol("board scene") };
-	publishBoardViews(() => first, view);
-	publishBoardViews(() => assert.fail("factory created again"), view);
+	writeBoardViews(() => first, view);
+	writeBoardViews(() => assert.fail("factory created again"), view);
 	assert.equal(readBoardViews(view), first);
 });

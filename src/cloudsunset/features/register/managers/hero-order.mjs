@@ -2,23 +2,18 @@
 
 import {
 	readActiveElement,
-	restoreEntryFocus,
+	focusEntryTarget,
 } from "../adapters/addressed-entry.mjs";
-import {
-	listenToWideRegister,
-	readRegister,
-	readWideRegister,
-} from "../adapters/register-page.mjs";
-import { placeSlider } from "../views/dial-state.mjs";
+import { readRegister } from "../adapters/register-page.mjs";
+import { paintSliderPlacement } from "../views/dial-state.mjs";
 
-export function bindHeroOrder() {
+export function bindHeroOrder(layout) {
 	const { dial, input } = readRegister();
-	const wide = readWideRegister();
-	const order = () => {
+	const applyHeroOrder = () => {
 		const focused = readActiveElement();
-		placeSlider(dial, input, wide.matches);
-		if (focused && focused !== readActiveElement()) restoreEntryFocus(focused);
+		paintSliderPlacement(dial, input, layout.isDesktop());
+		if (focused && focused !== readActiveElement()) focusEntryTarget(focused);
 	};
-	if (!wide.matches) order();
-	listenToWideRegister(wide, order);
+	if (!layout.isDesktop()) applyHeroOrder();
+	layout.onResponsiveChange(applyHeroOrder);
 }

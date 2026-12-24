@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readLastCloud } from "../../../../../../src/cloudballoon/app.mjs";
 import { bindQuizEntrance } from "../../../../../../src/cloudballoon/features/flight/managers/entrance.mjs";
 import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
 
@@ -55,7 +56,7 @@ for (const { display, lastCloud } of [
 		});
 		document.readyState = "complete";
 
-		bindQuizEntrance({ shouldPartClouds: true });
+		bindQuizEntrance({ shouldPartClouds: true, readLastCloud });
 		assert.ok(classes.has("entering"));
 		assert.equal(classes.has("parted"), false);
 		for (const frame of frames.splice(0)) frame();

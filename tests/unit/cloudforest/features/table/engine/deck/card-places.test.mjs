@@ -3,7 +3,7 @@
 import * as ruleBookFixture from "../../../../../../support/cloudforest/rule-book-fixture.mjs";
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
-import { numberLastCardCopies } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
+import { buildNumberedLastCardCopies } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
 
 it("numbers repeated physical faces in their retained order", () => {
 	const places = [
@@ -13,7 +13,7 @@ it("numbers repeated physical faces in their retained order", () => {
 		{ id: "d", rank: "Joker", artId: "crow" },
 	];
 	assert.deepEqual(
-		[...numberLastCardCopies(places)],
+		[...buildNumberedLastCardCopies(places)],
 		[
 			["a", 1],
 			["b", 1],
@@ -48,7 +48,7 @@ it("numbers repeated physical faces in their retained order", () => {
 					seed,
 				}));
 				choice = engine
-					.legalActions(table)
+					.listLegalActions(table)
 					.find(
 						(action) =>
 							table.cardPlaces[action.id]?.kind === "ace" &&
@@ -63,7 +63,7 @@ it("numbers repeated physical faces in their retained order", () => {
 			assert.ok(choice);
 			const opened = doAction(engine, table, "play", { id: choice.id }).table;
 			assert.equal(opened.ledger.questions[opened.question.id].band, "low");
-			assert.equal(engine.validate(opened), true);
+			assert.equal(engine.isCheckpointValid(opened), true);
 		});
 	});
 }

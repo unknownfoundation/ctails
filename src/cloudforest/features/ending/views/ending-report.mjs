@@ -2,93 +2,106 @@
 import { paintPageScreen } from "../../../shared/page-screen.mjs";
 import { PAGE_SCREEN } from "../../../consts/game-vocabulary.mjs";
 import {
-	PODIUM_FIGURES,
-	STUMP_HEIGHTS,
-	STUMP_TOP,
-	STUMP_WIDTH,
-	STUMP_SHADOW,
-	STUMP_X,
-	STUMP_FACE,
-	STUMP_CENTRE,
-	STUMP_RADIUS,
-	RING_OUT,
-	RING_IN,
-	STAR_OFFSET,
-	FIREFLIES,
+	podiumFigures,
+	stumpHeightsSvgUnits,
+	STUMP_TOP_SVG_UNITS,
+	STUMP_WIDTH_SVG_UNITS,
+	STUMP_SHADOW_SVG_UNITS,
+	STUMP_X_SVG_UNITS,
+	STUMP_FACE_SVG_UNITS,
+	STUMP_CENTRE_SVG_UNITS,
+	STUMP_RADIUS_SVG_UNITS,
+	RING_OUT_SVG_UNITS,
+	RING_IN_SVG_UNITS,
+	STAR_OFFSET_SVG_UNITS,
+	firefliesSvgUnits,
 } from "../../../config/podium.mjs";
-import { tableClock } from "./ending-clock.mjs";
+import { formatTableClock } from "./ending-clock.mjs";
 import { answerSourceRow } from "../../../shared/source-topic.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import {
 	readCardSuit,
-	cardChoiceLabel,
+	requireCardChoiceLabel,
 } from "../../../engine/deck/deck-vocabulary.mjs";
 
 let endDrawings;
 
-export function setEndingDrawings(drawings) {
+export function bindEndingDrawings(drawings) {
 	endDrawings = drawings;
 }
 
-export function revealEnding(end, game, seatCount) {
+export function paintEndingVisibility(end, game, seatCount) {
 	end.hidden = false;
 	end.dataset.engine = game;
 	end.dataset.game = game;
 	end.dataset.seats = seatCount;
 }
 
-export function enterEndingScreen(main) {
+export function paintEndingScreen(main) {
 	paintPageScreen(main, PAGE_SCREEN.end);
 }
 
-function fillDrawing(name, slots) {
-	return endDrawings[name].replace(/\{\{(\w+)\}\}/g, (_, key) => slots[key]);
+function renderFilledDrawing(name, slots) {
+	return endDrawings[name].replace(
+		/\{\{(\w+)\}\}/g,
+		(_match, key) => slots[key],
+	);
 }
 
-function endFigure(animal, place, first) {
-	const figure = PODIUM_FIGURES[animal];
-	const height = STUMP_HEIGHTS[place - 1];
-	const [x, y] = figure.at;
-	const part = (id, cls = "") =>
+function renderEndFigure(animal, place, first) {
+	const figure = podiumFigures[animal];
+	const height = stumpHeightsSvgUnits[place - 1];
+	const [x, y] = figure.atSvgUnits;
+	const renderFigurePart = (id, className = "") =>
 		id
-			? fillDrawing("place-use", { id, cls: cls ? ' class="' + cls + '"' : "" })
+			? renderFilledDrawing("place-use", {
+					id,
+					cls: className ? ' class="' + className + '"' : "",
+				})
 			: "";
-	const stump = fillDrawing("place-stump", {
-		x: STUMP_X,
-		w: STUMP_FACE,
+	const stump = renderFilledDrawing("place-stump", {
+		x: STUMP_X_SVG_UNITS,
+		w: STUMP_FACE_SVG_UNITS,
 		h: height,
-		cx: STUMP_CENTRE,
-		rx: STUMP_RADIUS,
-		top: STUMP_TOP,
-		shadow: STUMP_SHADOW,
-		ringOut: RING_OUT,
-		ringIn: RING_IN,
+		cx: STUMP_CENTRE_SVG_UNITS,
+		rx: STUMP_RADIUS_SVG_UNITS,
+		top: STUMP_TOP_SVG_UNITS,
+		shadow: STUMP_SHADOW_SVG_UNITS,
+		ringOut: RING_OUT_SVG_UNITS,
+		ringIn: RING_IN_SVG_UNITS,
 	});
 	const arms = first
-		? part(figure.arms, "end-arms-down") + part(figure.up, "end-arms-up")
-		: part(figure.arms);
-	const head = fillDrawing("place-head", {
+		? renderFigurePart(figure.arms, "end-arms-down") +
+			renderFigurePart(figure.up, "end-arms-up")
+		: renderFigurePart(figure.arms);
+	const head = renderFilledDrawing("place-head", {
 		x,
 		y,
-		head: part("w-" + animal + "-head"),
+		head: renderFigurePart("w-" + animal + "-head"),
 		arms: figure.body ? "" : arms,
-		eyes: part("w-" + animal + "-eyes"),
+		eyes: renderFigurePart("w-" + animal + "-eyes"),
 	});
 	const star = first
-		? fillDrawing("place-star", {
-				x: STUMP_CENTRE,
-				y: figure.top - STAR_OFFSET,
+		? renderFilledDrawing("place-star", {
+				x: STUMP_CENTRE_SVG_UNITS,
+				y: figure.topSvgUnits - STAR_OFFSET_SVG_UNITS,
 			})
 		: "";
-	const flies = first ? fillDrawing("place-fireflies", FIREFLIES) : "";
-	const body = figure.body ? part(figure.body) + arms : "";
-	const animalDrawing = fillDrawing("place-animal", { animal, body, head });
+	const flies = first
+		? renderFilledDrawing("place-fireflies", firefliesSvgUnits)
+		: "";
+	const body = figure.body ? renderFigurePart(figure.body) + arms : "";
+	const animalDrawing = renderFilledDrawing("place-animal", {
+		animal,
+		body,
+		head,
+	});
 	return (
 		'<svg class="end-figure" aria-hidden="true" viewBox="0 0 ' +
-		STUMP_WIDTH +
+		STUMP_WIDTH_SVG_UNITS +
 		" " +
-		(STUMP_TOP + height + STUMP_SHADOW) +
+		(STUMP_TOP_SVG_UNITS + height + STUMP_SHADOW_SVG_UNITS) +
 		'">' +
 		stump +
 		animalDrawing +
@@ -98,7 +111,7 @@ function endFigure(animal, place, first) {
 	);
 }
 
-function endPortrait(animal, playElement) {
+function buildEndPortrait(animal, playElement) {
 	const image = playElement("img", "end-portrait");
 	image.src = "../shared/animals/" + animal + ".svg";
 	image.alt = "";
@@ -110,7 +123,7 @@ function paintEndSeat(
 	group,
 	unit,
 	beat,
-	{ playElement, placeLabel, readTableScene, word },
+	{ playElement, formatPlaceLabel, readTableScene, formatWord },
 ) {
 	const item = playElement("li", "end-seat");
 	Object.assign(item.dataset, {
@@ -126,10 +139,10 @@ function paintEndSeat(
 	}
 	const stump = readTableScene().stumps.find((row) => row.seat === seat.id);
 	item.toggleAttribute("data-cheers", stump.animated);
-	item.innerHTML = endFigure(seat.animal, stump.place, stump.animated);
+	item.innerHTML = renderEndFigure(seat.animal, stump.place, stump.animated);
 	const details = playElement("div", "end-seat-details");
 	if (group.badge) {
-		const label = placeLabel(group.place, group.seats.length > 1);
+		const label = formatPlaceLabel(group.place, group.seats.length > 1);
 		details.append(playElement("span", "visually-hidden", label));
 	}
 	const totals = playElement("span", "end-seat-totals");
@@ -138,9 +151,9 @@ function paintEndSeat(
 			playElement(
 				"span",
 				"end-seat-right",
-				word("score.answerTotal", {
+				formatWord("score.answerTotal", {
 					count: seat.right,
-					result: word("score.right"),
+					result: formatWord("score.right"),
 				}),
 			),
 		);
@@ -148,12 +161,12 @@ function paintEndSeat(
 		playElement(
 			"span",
 			"end-seat-missed",
-			word("end.missedTotal", { count: seat.missed }),
+			formatWord("end.missedTotal", { count: seat.missed }),
 		),
 		playElement(
 			"span",
 			"end-seat-time",
-			word("end.seatTime", { time: tableClock(seat.turnMs) }),
+			formatWord("end.seatTime", { time: formatTableClock(seat.turnMs) }),
 		),
 	);
 	details.append(
@@ -161,7 +174,7 @@ function paintEndSeat(
 		playElement(
 			"span",
 			"end-seat-score",
-			word("score." + unit, { count: seat.score }, seat.score),
+			formatWord("score." + unit, { count: seat.score }, seat.score),
 		),
 		totals,
 	);
@@ -170,7 +183,7 @@ function paintEndSeat(
 }
 
 function paintEndGroup(group, unit, split, beat, slots, presentation) {
-	const { playElement, placeLabel } = presentation;
+	const { playElement, formatPlaceLabel } = presentation;
 	const item = playElement("div", "end-place");
 	item.dataset.place = group.place;
 	if (split) {
@@ -183,7 +196,7 @@ function paintEndGroup(group, unit, split, beat, slots, presentation) {
 		const badge = playElement(
 			"span",
 			"end-place-badge",
-			placeLabel(group.place, group.seats.length > 1),
+			formatPlaceLabel(group.place, group.seats.length > 1),
 		);
 		badge.setAttribute("aria-hidden", "true");
 		item.append(badge);
@@ -202,16 +215,19 @@ function paintEndGroup(group, unit, split, beat, slots, presentation) {
 	return item;
 }
 
-function answerLinks(card, word, knowsWord) {
+function renderAnswerLinks(card, formatWord, hasWord) {
 	return answerSourceRow(card, {
-		word,
-		knowsWord,
+		formatWord,
+		hasWord,
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	});
 }
 
-function paintEndMiss(miss, { playElement, readMissedCard, word, knowsWord }) {
+function paintEndMiss(
+	miss,
+	{ playElement, readMissedCard, formatWord, hasWord },
+) {
 	const card = readMissedCard(miss.id);
 	if (!card) throw new Error("No missed card " + miss.id);
 	const item = playElement("li", "end-miss");
@@ -227,7 +243,7 @@ function paintEndMiss(miss, { playElement, readMissedCard, word, knowsWord }) {
 			'"></use></svg>',
 	);
 	rank.append(
-		playElement("span", "visually-hidden", word("kind." + card.kind)),
+		playElement("span", "visually-hidden", formatWord("kind." + card.kind)),
 	);
 	heading.append(rank);
 	heading.insertAdjacentHTML("beforeend", card.page.tile);
@@ -235,21 +251,25 @@ function paintEndMiss(miss, { playElement, readMissedCard, word, knowsWord }) {
 	const by = playElement(
 		"p",
 		"end-miss-by",
-		word(miss.count > 1 ? "end.missedByMultiple" : "end.missedBy", {
+		formatWord(miss.count > 1 ? "end.missedByMultiple" : "end.missedBy", {
 			name: miss.name,
 			count: miss.count,
 		}),
 	);
-	by.prepend(endPortrait(miss.animal, playElement));
+	by.prepend(buildEndPortrait(miss.animal, playElement));
 	const { ask, clue } = card.page.prompt;
-	const answer = playElement("p", "end-miss-answer", word("verdict.answer"));
+	const answer = playElement(
+		"p",
+		"end-miss-answer",
+		formatWord("verdict.answer"),
+	);
 	answer.append(
 		playElement(
 			"b",
 			"",
 			card.right
-				.map((id) => cardChoiceLabel(card, id))
-				.join(word("question.mark")),
+				.map((id) => requireCardChoiceLabel(card, id))
+				.join(formatWord("question.mark")),
 		),
 	);
 	item.append(
@@ -262,7 +282,10 @@ function paintEndMiss(miss, { playElement, readMissedCard, word, knowsWord }) {
 		),
 		answer,
 	);
-	item.insertAdjacentHTML("beforeend", answerLinks(card, word, knowsWord));
+	item.insertAdjacentHTML(
+		"beforeend",
+		renderAnswerLinks(card, formatWord, hasWord),
+	);
 	return item;
 }
 
@@ -279,16 +302,22 @@ export function paintEndReport(
 		heading,
 		misses,
 		awardColumns,
-		activeMs,
+		activeMs: activeMilliseconds,
 		completedTurns,
 	} = result;
-	const { readTableScene, owlLineParts, word, gameName, $ } = presentation;
-	$(".end-time", end).textContent = word("end.activeTime", {
-		time: tableClock(activeMs),
+	const {
+		readTableScene,
+		formatOwlLineParts,
+		formatWord,
+		formatGameName,
+		findElement,
+	} = presentation;
+	findElement(".end-time", end).textContent = formatWord("end.activeTime", {
+		time: formatTableClock(activeMilliseconds),
 	});
-	const turns = $(".end-turns", end);
+	const turns = findElement(".end-turns", end);
 	if (turns)
-		turns.textContent = word(
+		turns.textContent = formatWord(
 			"end.turns",
 			{ count: completedTurns },
 			completedTurns,
@@ -296,19 +325,21 @@ export function paintEndReport(
 	const leaders = groups[0].seats;
 	const endingPrompt = readTableScene().endOwl;
 	const { name, score } = leaders[0];
-	$(".end-owl", end).replaceChildren(
-		...owlLineParts(
+	findElement(".end-owl", end).replaceChildren(
+		...formatOwlLineParts(
 			tablePosition,
 			endingPrompt,
 			{ name, score },
 			leaders[0].id,
 		),
 	);
-	const winner = $(".end-winner", end);
-	winner.textContent = word(heading.key, heading.fields);
+	const winner = findElement(".end-winner", end);
+	winner.textContent = formatWord(heading.key, heading.fields);
 	winner.hidden = false;
-	$(".end-game", end).textContent = gameName(tablePosition.game);
-	const places = $(".end-places", end);
+	findElement(".end-game", end).textContent = formatGameName(
+		tablePosition.game,
+	);
+	const places = findElement(".end-places", end);
 	const { timing, beats } = readTiming(groups);
 	places.toggleAttribute("data-one-winner", leaders.length === 1);
 	places.style.setProperty("--award-columns", awardColumns);
@@ -325,8 +356,8 @@ export function paintEndReport(
 			);
 		}),
 	);
-	$(".end-misses", end).hidden = misses.length === 0;
-	$(".missed", end).replaceChildren(
+	findElement(".end-misses", end).hidden = misses.length === 0;
+	findElement(".missed", end).replaceChildren(
 		...misses.map((miss) => paintEndMiss(miss, presentation)),
 	);
 	return timing;

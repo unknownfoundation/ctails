@@ -58,6 +58,7 @@ it("The page builder takes the engine with the existing Balloon features and adm
 		"src/shared/config/keyboard.mjs",
 		app + "config/keyboard.mjs",
 		app + "pages.mjs",
+		app + "parameters.mjs",
 		app + "pages/config.mjs",
 		...inputs,
 	]);

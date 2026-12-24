@@ -1,9 +1,9 @@
 // Read generated markup with source locations so a page finding can identify the text or element it judges.
 
-const HTML_SPACE = /\s/;
-const RAW_CLOSE_TAG = /^<\/[^>]*>/;
+const htmlSpace = /\s/;
+const rawCloseTag = /^<\/[^>]*>/;
 
-const VOID_ELEMENTS = new Set([
+const voidElements = new Set([
 	"area",
 	"base",
 	"br",
@@ -19,11 +19,11 @@ const VOID_ELEMENTS = new Set([
 	"track",
 	"wbr",
 ]);
-const CODE_ELEMENTS = new Set(["script", "style"]);
-export const isCodeElement = (name) => CODE_ELEMENTS.has(name);
+const codeElements = new Set(["script", "style"]);
+export const isCodeElement = (name) => codeElements.has(name);
 
-const PLAIN_TEXT_ELEMENTS = new Set(["textarea", "title"]);
-const ENDS = {
+const plainTextElements = new Set(["textarea", "title"]);
+const ends = {
 	li: ["li"],
 	dt: ["dt", "dd"],
 	dd: ["dt", "dd"],
@@ -33,7 +33,7 @@ const ENDS = {
 	option: ["option"],
 	p: ["p"],
 };
-const NAMED_ENTITIES = new Map([
+const namedEntities = new Map([
 	["amp", "&"],
 	["lt", "<"],
 	["gt", ">"],
@@ -93,7 +93,7 @@ const NAMED_ENTITIES = new Map([
 	["verbar", "|"],
 	["VerticalLine", "|"],
 ]);
-const BLOCKS = new Set([
+const blocks = new Set([
 	"address",
 	"article",
 	"aside",
@@ -128,7 +128,7 @@ const BLOCKS = new Set([
 	"ul",
 ]);
 // A block inside a boundary cannot close a paragraph outside it.
-const PARAGRAPH_BOUNDARIES = new Set([
+const paragraphBoundaries = new Set([
 	"button",
 	"td",
 	"th",
@@ -138,35 +138,40 @@ const PARAGRAPH_BOUNDARIES = new Set([
 	"object",
 	"marquee",
 ]);
-const ENTITY = /&(?:#(\d+);?|#[xX]([0-9a-fA-F]+);?|([a-zA-Z][a-zA-Z0-9]*);)/g;
-const HEX = 16;
+const entity = /&(?:#(\d+);?|#[xX]([0-9a-fA-F]+);?|([a-zA-Z][a-zA-Z0-9]*);)/g;
+const HEXADECIMAL = 16;
 const MAX_CODE_POINT = 0x10ffff;
 const COMMENT_OPEN = "<!--";
 const COMMENT_CLOSE = "-->";
-const TAG_NAME = /^[a-zA-Z][^\s/>]*/;
-const ATTRIBUTE_NAME = /^[^\s=/>]+/;
-const UNQUOTED_VALUE = /^[^\s>]+/;
+const tagName = /^[a-zA-Z][^\s/>]*/;
+const attributeName = /^[^\s=/>]+/;
+const unquotedValue = /^[^\s>]+/;
 
 // Keep unknown entities visible so a checker can report their exact spelling.
 export const parseHtmlEntities = (text, onEscape = () => null) => {
-	return text.replace(ENTITY, (whole, ...[decimal, hex, named, index]) => {
-		const codePoint =
-			decimal !== undefined ? Number(decimal) : parseInt(hex, HEX);
-		let decoded = NAMED_ENTITIES.get(named) ?? whole;
-		if (decimal !== undefined || hex !== undefined)
-			decoded =
-				codePoint <= MAX_CODE_POINT ? String.fromCodePoint(codePoint) : whole;
+	return text.replace(
+		entity,
+		(whole, ...[decimal, hexadecimal, named, index]) => {
+			const codePoint =
+				decimal !== undefined
+					? Number(decimal)
+					: parseInt(hexadecimal, HEXADECIMAL);
+			let decoded = namedEntities.get(named) ?? whole;
+			if (decimal !== undefined || hexadecimal !== undefined)
+				decoded =
+					codePoint <= MAX_CODE_POINT ? String.fromCodePoint(codePoint) : whole;
 
-		onEscape(index, whole, decoded);
+			onEscape(index, whole, decoded);
 
-		return decoded;
-	});
+			return decoded;
+		},
+	);
 };
 
 const findOpenParagraph = (from) => {
 	for (let node = from; node.parent; node = node.parent) {
 		if (node.name === "p") return node;
-		if (PARAGRAPH_BOUNDARIES.has(node.name)) return null;
+		if (paragraphBoundaries.has(node.name)) return null;
 	}
 
 	return null;
@@ -192,7 +197,7 @@ const readAttributeValue = (html, from) => {
 
 	if (html[index] === "=") {
 		index++;
-		while (HTML_SPACE.test(html[index] ?? "")) index++;
+		while (htmlSpace.test(html[index] ?? "")) index++;
 		if (html[index] === '"' || html[index] === "'") {
 			const close = html.indexOf(html[index], index + 1);
 			const stop = close < 0 ? html.length : close;
@@ -201,7 +206,7 @@ const readAttributeValue = (html, from) => {
 			index = stop + 1;
 		} else {
 			start = index;
-			value = UNQUOTED_VALUE.exec(html.slice(index))?.[0] ?? "";
+			value = unquotedValue.exec(html.slice(index))?.[0] ?? "";
 			index += value.length;
 		}
 	}
@@ -216,7 +221,7 @@ const readTag = (html, from, { tagStart, line }) => {
 	const attributeLocations = {};
 
 	while (i < html.length) {
-		while (HTML_SPACE.test(html[i] ?? "")) i++;
+		while (htmlSpace.test(html[i] ?? "")) i++;
 		if (html[i] === ">")
 			return {
 				attributes,
@@ -235,7 +240,7 @@ const readTag = (html, from, { tagStart, line }) => {
 			i++;
 			continue;
 		}
-		const name = ATTRIBUTE_NAME.exec(html.slice(i))?.[0];
+		const name = attributeName.exec(html.slice(i))?.[0];
 		if (!name) {
 			i++;
 			continue;
@@ -243,7 +248,7 @@ const readTag = (html, from, { tagStart, line }) => {
 		const nameStart = i;
 		const nameLine = line + html.slice(tagStart, i).split("\n").length - 1;
 		i += name.length;
-		while (HTML_SPACE.test(html[i] ?? "")) i++;
+		while (htmlSpace.test(html[i] ?? "")) i++;
 		const { value, start, end } = readAttributeValue(html, i);
 		i = end;
 		const key = name.toLowerCase();
@@ -275,14 +280,14 @@ const writeRawText = (html, at, { node, lower, line }) => {
 	if (body !== "")
 		node.children.push({
 			type: "text",
-			text: CODE_ELEMENTS.has(lower) ? body : parseHtmlEntities(body),
+			text: codeElements.has(lower) ? body : parseHtmlEntities(body),
 			parent: node,
 			line: bodyLine,
 			start,
 			end: stop,
 		});
 
-	const closeTag = RAW_CLOSE_TAG.exec(html.slice(stop))?.[0];
+	const closeTag = rawCloseTag.exec(html.slice(stop))?.[0];
 
 	return stop + (closeTag?.length ?? 0);
 };
@@ -309,7 +314,7 @@ const readSpecialMarkupTag = (html, at) => {
 		return { end: close < 0 ? html.length : close + 1 };
 	}
 	if (second === "/") {
-		const closingTag = TAG_NAME.exec(html.slice(at + 2))?.[0];
+		const closingTag = tagName.exec(html.slice(at + 2))?.[0];
 		const close = html.indexOf(">", at);
 
 		return { end: close < 0 ? html.length : close + 1, closingTag };
@@ -345,7 +350,7 @@ export const parse = (html) => {
 	};
 
 	const applyOpeningTag = () => {
-		const name = TAG_NAME.exec(html.slice(at + 1))?.[0];
+		const name = tagName.exec(html.slice(at + 1))?.[0];
 
 		if (!name) {
 			const startLine = line;
@@ -364,8 +369,8 @@ export const parse = (html) => {
 		);
 
 		applySourceOffset(end);
-		if (ENDS[lower]?.includes(open.name)) open = open.parent;
-		if (BLOCKS.has(lower)) {
+		if (ends[lower]?.includes(open.name)) open = open.parent;
+		if (blocks.has(lower)) {
 			const paragraph = findOpenParagraph(open);
 			if (paragraph) open = paragraph.parent;
 		}
@@ -378,9 +383,9 @@ export const parse = (html) => {
 		});
 
 		open.children.push(node);
-		if (VOID_ELEMENTS.has(lower) || selfClosing) return;
+		if (voidElements.has(lower) || selfClosing) return;
 
-		const rawText = CODE_ELEMENTS.has(lower) || PLAIN_TEXT_ELEMENTS.has(lower);
+		const rawText = codeElements.has(lower) || plainTextElements.has(lower);
 
 		if (rawText) {
 			applySourceOffset(writeRawText(html, at, { node, lower, line }));
@@ -431,7 +436,7 @@ export const readTextContent = (node) => {
 	let out = "";
 
 	for (const member of listMarkupNodes(node))
-		if (member.type === "text" && !CODE_ELEMENTS.has(member.parent?.name))
+		if (member.type === "text" && !codeElements.has(member.parent?.name))
 			out += member.text;
 
 	return out;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	initializeQuestionPartLoader,
+	startQuestionPartLoader,
 	readArea,
 } from "../../../../../../src/cloudballoon/features/quiz/adapters/question-part-loader.mjs";
 import {
@@ -40,7 +40,7 @@ it("passes through the first failure, retries the same ID and caches only a chec
 			},
 		},
 	});
-	initializeQuestionPartLoader();
+	startQuestionPartLoader();
 	await assert.rejects(() => readArea("storage"), /missing part/);
 	assert.deepEqual(await readArea("storage", true), area);
 	assert.deepEqual(await readArea("storage"), area);

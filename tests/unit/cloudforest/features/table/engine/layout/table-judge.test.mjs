@@ -2,11 +2,11 @@ import { it } from "node:test";
 import { findLayoutProblems } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
 import { resolveLayoutSettings } from "../../../../../../../src/cloudforest/engine/layout-settings.mjs";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { TABLE_LAYOUT as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 
-initializePageInputs();
+startPageInputs();
 
 it("keeps either extreme of the top card’s tilt on the bark at the smallest face size", () => {
 	const counts = [6, 6, 6, 6],

@@ -10,7 +10,7 @@ function selectNoteDates(note) {
 	].filter(([, day]) => day);
 }
 
-export function prepareRetirementNotes(card) {
+export function buildRetirementNotes(card) {
 	const entryCount = new Set(
 		[...card.notes, ...card.partNotes]
 			.map((note) => note.entry)

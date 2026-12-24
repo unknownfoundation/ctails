@@ -23,7 +23,7 @@ function setup({
 		{
 			part: {
 				hasParts: () => true,
-				retry: () => {
+				loadAgain: () => {
 					requestCount++;
 					return retry(requestCount);
 				},
@@ -80,8 +80,8 @@ function setup({
 			paintResults: (model) => projections.push(model),
 		},
 		{
-			openSearch: () => clicks.push("open"),
-			closeSearch: (restore) => clicks.push(["close", restore]),
+			showSearch: () => clicks.push("open"),
+			hideSearch: (restore) => clicks.push(["close", restore]),
 			isSearchOpen: () => false,
 		},
 	);
@@ -111,7 +111,7 @@ it("projects an addressed query immediately while its search part is pending", a
 	const { search, projections, readState } = setup({
 		retry: () => part.promise,
 	});
-	search.openWithQuery("old");
+	search.showWithQuery("old");
 	assert.equal(readState(), "loading");
 	assert.deepEqual(projections, [
 		{
@@ -131,8 +131,8 @@ it("uses the latest edit when the one pending part arrives", async () => {
 	const { search, projections, readState, readCount } = setup({
 		retry: () => part.promise,
 	});
-	search.openWithQuery("old");
-	search.openWithQuery("new");
+	search.showWithQuery("old");
+	search.showWithQuery("new");
 	assert.equal(readCount(), 1);
 	part.resolve({ state: "ready", content: emptyIndex });
 	await setImmediate();
@@ -166,7 +166,7 @@ it("passes the exact group count and combined announcement for card and retireme
 			},
 		}),
 	});
-	search.openWithQuery("Archive");
+	search.showWithQuery("Archive");
 	await setImmediate();
 	const projection = projections.at(-1);
 	assert.deepEqual(projection.groups, [{ area, hits: area.cards, total: 1 }]);
@@ -210,7 +210,7 @@ it("waits for the failure notice's retry on desktop", async () => {
 	const { search, type, notices, errors, readState, readCount } = setup({
 		retry: failFirst,
 	});
-	search.openWithQuery("soup");
+	search.showWithQuery("soup");
 	await setImmediate();
 	assert.equal(readState(), "failed");
 	assert.deepEqual(errors, ["Connection failed"]);
@@ -226,9 +226,9 @@ it("waits for the failure notice's retry on desktop", async () => {
 
 it("withdraws its own failure notice when the search is dismissed", async () => {
 	const { search, notices, withdrawn, readQuery } = setup({ retry: failFirst });
-	search.openWithQuery("soup");
+	search.showWithQuery("soup");
 	await setImmediate();
-	search.dismiss();
+	search.hideSearchResults();
 	assert.deepEqual(withdrawn, [notices[0].owner]);
 	assert.equal(readQuery(), "");
 });
@@ -238,7 +238,7 @@ it("makes a failed closed phone search eligible for the next edit without showin
 		retry: failFirst,
 		isNarrow: true,
 	});
-	search.openWithQuery("soup");
+	search.showWithQuery("soup");
 	await setImmediate();
 	assert.equal(readState(), "idle-after-load");
 	assert.deepEqual(notices, []);

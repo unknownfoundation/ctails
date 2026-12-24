@@ -1,11 +1,11 @@
 // starts the opening animation from an unlit table.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { showOpeningLight } from "../../../../../../src/cloudforest/features/table/views/opening-light.mjs";
+import { paintOpeningLightStart } from "../../../../../../src/cloudforest/features/table/views/opening-light.mjs";
 
 it("starts the opening animation from an unlit table", () => {
 	const classes = new Set(["m-lit"]);
-	showOpeningLight({
+	paintOpeningLightStart({
 		classList: {
 			remove: (name) => classes.delete(name),
 			add: (name) => classes.add(name),

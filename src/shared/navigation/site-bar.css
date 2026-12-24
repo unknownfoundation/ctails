@@ -199,7 +199,7 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
    or a cross) */
 
 /* a pointer over another item or a button: the same plate as a light tone of the bar's ink */
-@media (hover: hover) {
+@media (--q-hover) {
 	.fam-item:not([aria-current="page"]):hover::before,
 	.family-button:hover::before {
 		background: var(--fam-hover);
@@ -240,7 +240,7 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 .fam-maker {
 	display: none;
 }
-@container fam (min-width: 64rem) {
+@container fam (--q-site-bar-maker) {
 	.fam-maker {
 		display: flex;
 		align-items: center;
@@ -256,7 +256,7 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 }
 
 /* a tablet's width: the items close up */
-@container fam (max-width: 56rem) {
+@container fam (--q-site-bar-close-items) {
 	.fam ul {
 		gap: var(--fam-half);
 	}
@@ -265,7 +265,7 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 	}
 }
 /* The compact horizontal bar keeps the product names and the sound target in view. */
-@container fam (40rem < width < 48rem) {
+@container fam (--q-site-bar-compact-row) {
 	.fam ul {
 		--fam-disc-s: calc(var(--s-6) - var(--s-1));
 	}
@@ -282,7 +282,7 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 	}
 }
 /* a phone: four equal cells, the logo above the product's one word; the round button keeps its target */
-@container fam (max-width: 40rem) {
+@container fam (--q-site-bar-stacked-items) {
 	/* the disc under the current logo is smaller (28, its logo 18), so the disc, the gap and the name stand wholly
      inside the plate with room above and below */
 	.fam ul {
@@ -326,13 +326,13 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 		display: none;
 	}
 }
-@container fam (max-width: 21rem) {
+@container fam (--q-site-bar-short-project) {
 	.fam-project {
 		padding-inline: var(--s-1) 0;
 	}
 }
 
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.fam-name > .fam-cloud,
 	.fam-name > .fam-word {
 		forced-color-adjust: none;

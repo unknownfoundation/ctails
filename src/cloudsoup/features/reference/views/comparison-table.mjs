@@ -2,9 +2,9 @@
 
 import { writeBuildProblem } from "../../../../shared/build/problems.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { prepareComparisonTable } from "../engine/comparison-table.mjs";
+import { buildComparisonTable } from "../engine/comparison-table.mjs";
 
-export function createComparisonView({
+export function buildComparisonView({
 	renderConditionField,
 	renderField,
 	buildDomId,
@@ -14,8 +14,8 @@ export function createComparisonView({
 	renderLegacyId,
 	renderPartLines,
 }) {
-	const YES = drawing("yes-mark");
-	const NO = drawing("no-mark");
+	const yes = drawing("yes-mark");
+	const no = drawing("no-mark");
 	function renderComparisonCell({ value, column, kind, pointer }) {
 		const unit = column.unitLabel;
 		// The phone layout repeats the column header's text alongside the value.
@@ -27,10 +27,10 @@ export function createComparisonView({
 					},
 				})
 			: formatHtmlText(column.heading.text);
-		const wrap = (kind, body) =>
+		const renderCell = (kind, body) =>
 			`<td role="cell" class="${kind}"${value ? ` id="${buildDomId(pointer)}"` : ""} data-heading="${heading}">${body}</td>`;
 		if (kind === "nil")
-			return wrap(
+			return renderCell(
 				kind,
 				renderLabelledWord("panel.emptyCell", { attrs: ' class="cell-value"' }),
 			);
@@ -40,17 +40,17 @@ export function createComparisonView({
 				})
 			: "";
 		if (kind === "yes-no") {
-			return wrap(
+			return renderCell(
 				kind,
-				`<span class="cell-value">${value.flag ? YES : NO}${renderField(value.text, { attrs: ' class="yn-w"' })}${condition}</span>`,
+				`<span class="cell-value">${value.flag ? yes : no}${renderField(value.text, { attrs: ' class="yn-w"' })}${condition}</span>`,
 			);
 		}
 		if (kind === "num")
-			return wrap(
+			return renderCell(
 				kind,
 				`<span class="cell-value">${renderField(value.text, { attrs: ' class="n"' })}${condition}</span>`,
 			);
-		return wrap(
+		return renderCell(
 			kind,
 			`<span class="cell-value">${renderField(value.text)}${condition}</span>`,
 		);
@@ -83,7 +83,7 @@ export function createComparisonView({
 			figureColumnsByIndex,
 			columnCount,
 			tracks,
-		} = prepareComparisonTable(table, {
+		} = buildComparisonTable(table, {
 			rowPrefix,
 			items,
 			reportProblem: writeBuildProblem,

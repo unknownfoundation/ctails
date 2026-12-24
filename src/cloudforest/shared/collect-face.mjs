@@ -2,9 +2,15 @@
 import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
 // Collect keeps the full service name with the face even when only its icon is visible.
 
-export function collectFace(
+export function renderCollectFace(
 	place,
-	{ service, word, suitWord, escape: formatHtmlText, markRank = () => "" },
+	{
+		service,
+		formatWord,
+		formatSuitWord,
+		escape: formatHtmlText,
+		markRank = () => "",
+	},
 ) {
 	const { id, kind, rank, suit, artId } = place;
 	const joker = kind === JOKER_KIND_ID;
@@ -26,19 +32,19 @@ export function collectFace(
 		: '<span class="caption" data-caption="service">' +
 			service.tile +
 			"</span>";
-	const label = joker ? word("card.jokerMark") : rank;
+	const label = joker ? formatWord("card.jokerMark") : rank;
 	const name = joker
-		? word(
+		? formatWord(
 				"card.jokerArt." +
-					artId.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()),
+					artId.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase()),
 			)
 		: service
-			? word("collect.cardName", {
+			? formatWord("collect.cardName", {
 					service: service.service,
 					rank,
-					suit: word(suitWord(suit)),
+					suit: formatWord(formatSuitWord(suit)),
 				})
-			: rank + " " + word(suitWord(suit));
+			: rank + " " + formatWord(formatSuitWord(suit));
 	return (
 		'<span class="card collect-face" data-id="' +
 		formatHtmlText(id) +
@@ -62,17 +68,17 @@ export function collectFace(
 	);
 }
 
-export function collectAim(
+export function renderCollectAim(
 	entries,
 	matched,
-	{ service, word, escape: formatHtmlText },
+	{ service, formatWord, escape: formatHtmlText },
 ) {
 	return entries
 		.map((id, index) => {
 			const entry = service(id);
 			if (!entry?.tile) throw new Error("Collect list has no icon for " + id);
 			const { tile, service: name } = entry;
-			const label = word(
+			const label = formatWord(
 				matched[index] ? "collect.matched" : "collect.unmatched",
 				{ service: name },
 			);

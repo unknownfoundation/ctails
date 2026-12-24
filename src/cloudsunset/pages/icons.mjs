@@ -1,13 +1,13 @@
 // Missing icon assets fail the build so every entry draws the artwork its record names.
 import { buildSourceFileReader } from "../../shared/build/source-files.mjs";
 import { basename, join } from "node:path";
-import { SERVICE_ICON_FILE } from "../../shared/build/service-icon.mjs";
-import { ENTRY_ICON_FILES } from "./page-settings.mjs";
+import { serviceIconFile } from "../../shared/build/service-icon.mjs";
+import { entryIconFiles } from "./page-settings.mjs";
 import { CROSS_PRODUCT_SOURCE_FOLDER } from "./paths.mjs";
 import { writeBuildProblem } from "../../shared/build/problems.mjs";
 import { ICON_PACKAGE } from "../consts/register-vocabulary.mjs";
 
-const PACKAGE_FOLDER = join(
+const packageFolder = join(
 	CROSS_PRODUCT_SOURCE_FOLDER,
 	"assets",
 	"icons",
@@ -15,11 +15,11 @@ const PACKAGE_FOLDER = join(
 );
 const FILE_ENDING = ".svg";
 // "Amazon" and "AWS" are not a name's first letter, as in Cloud Soup
-const NAME_LEAD = /^(?:Amazon|AWS)\s+/;
-const LETTER = /[A-Za-z0-9]/;
+const nameLead = /^(?:Amazon|AWS)\s+/;
+const letter = /[A-Za-z0-9]/;
 function resolveServiceInitial(name) {
-	const m = LETTER.exec(name.replace(NAME_LEAD, ""));
-	return m ? m[0].toUpperCase() : "";
+	const match = letter.exec(name.replace(nameLead, ""));
+	return match ? match[0].toUpperCase() : "";
 }
 
 function listSharedIconFiles() {
@@ -37,9 +37,9 @@ function resolveEntryIcon(item, files) {
 	const file =
 		icon.kind === ICON_PACKAGE
 			? icon.file
-			: (ENTRY_ICON_FILES[icon.value] ?? icon.value);
-	if (SERVICE_ICON_FILE.test(file)) {
-		if (!buildSourceFileReader().exists(join(PACKAGE_FOLDER, file)))
+			: (entryIconFiles[icon.value] ?? icon.value);
+	if (serviceIconFile.test(file)) {
+		if (!buildSourceFileReader().exists(join(packageFolder, file)))
 			writeBuildProblem(
 				`AWS icon package: ${item.id} takes ${file}, which the family’s AWS icons lack`,
 			);

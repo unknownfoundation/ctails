@@ -1,31 +1,9 @@
 export default {
+	parameterRegistry: "parameters.mjs",
 	pages: {
 		"cloudballoon/index.html": {
 			name: "The quiz",
 			is: "Choose an area, play a quiz and read its report. Review addresses open individual examples directly.",
-			params: {
-				area: "The id of an area on the home page, or all for a mixed quiz. Most reviews default to Storage. A review tied to a particular question opens the area that holds it.",
-				clean:
-					"In a question review, every earlier answer is right. Without this parameter the second question is a miss if it precedes the one shown.",
-				dialog:
-					"away opens “Paused” after a hidden tab, leave opens “Leave the quiz?” over a question, and about opens “About this page”.",
-				length:
-					"The preferred length in Set the quiz. A retired length uses the closest configured choice, within the selected pool’s capacity.",
-				load: "loading or failed, the waiting and retry forms of Set the quiz",
-				notice:
-					"1 shows the lost-answers notice. unavailable shows the storage notice. Both leave the quiz available.",
-				picked:
-					"1 leaves one choice selected in a two-answer question review. Otherwise both picks are selected.",
-				q: "Position in the review quiz, limited to its length. The usual position is question 3. The long-statement review uses question 4, and the two-pick review uses question 6.",
-				signal:
-					"60, 30 or 10 seconds left on the question clock. Choose a longer time than the threshold to see its signal and announcement.",
-				sound: "off: the bar's sound switch off",
-				state:
-					"The screen or example to open, as listed below. The plain address opens the home with its entrance.",
-				time: "60, 120 or 180 seconds per question. The default is 120.",
-				steps:
-					"Review length from 2 to 30, limited to the available questions. In an area’s setup, a value below the first offered size previews a smaller pool.",
-			},
 		},
 	},
 	states: [

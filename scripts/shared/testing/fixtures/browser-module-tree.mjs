@@ -27,7 +27,12 @@ export const buildModuleValues = (
 		},
 		[SUNSET_SOURCE_FOLDER + "pages.json"]: {
 			pages: {
-				"cloudsunset/index.html": { params: { sound: "Sound", find: "Find" } },
+				"cloudsunset/index.html": {
+					params: {
+						sound: { values: "Sound", readers: [SOUND], writers: [] },
+						find: { values: "Find", readers: [CORE], writers: [] },
+					},
+				},
 			},
 			states: [],
 		},
@@ -41,11 +46,11 @@ export const buildModuleValues = (
 		[CORE]:
 			'export const PARAM = { find: "find" }; export function initializeRegister() { if (!document.querySelector("#filter")) return false; return true; }',
 		[FEATURE]:
-			'import { PARAM } from "../../features/register/register.mjs"; import { registerKeyAction } from "../../../shared/keyboard/keyboard.mjs"; export function bindFind() { registerKeyAction("find", () => PARAM.find); ' +
+			'import { PARAM } from "../../features/register/register.mjs"; import { bindKeyAction } from "../../../shared/keyboard/keyboard.mjs"; export function bindFind() { bindKeyAction("find", () => PARAM.find); ' +
 			feature +
 			" }",
 		[KEYBOARD]:
-			'export function bindKeyboard() { document.addEventListener("keydown", () => {}); } export function registerKeyAction() {}',
+			'export function bindKeyboard() { document.addEventListener("keydown", () => {}); } export function bindKeyAction() {}',
 		[SOUND]: "const SOUND_PARAMETER = 'sound';",
 	};
 };

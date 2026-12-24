@@ -33,11 +33,11 @@ it("a query mutes this visit while the switch saves the next visit's preference"
 	const next = visit();
 	assert.equal(next.isOn(), true);
 	assert.equal(state.get("aria-pressed"), "true");
-	next.set(false);
+	next.applySoundPreference(false);
 	assert.equal(state.get("aria-pressed"), "false");
 	assert.deepEqual([...stored], [["sound", "off"]]);
 	assert.equal(visit().isOn(), false);
-	next.set(true);
+	next.applySoundPreference(true);
 	assert.deepEqual([...stored], []);
 	assert.equal(visit().isOn(), true);
 });
@@ -69,9 +69,11 @@ it("keeps the existing family API and syncs a late sound switch when storage is 
 	assert.equal(window.CTales, family);
 	assert.equal(window.CTales.sound, sound);
 	assert.equal(sound.isOn(), true);
-	button = { setAttribute: (name, value) => attributes.set(name, value) };
+	button = {
+		setAttribute: (name, value) => attributes.set(name, value),
+	};
 	listeners.dispatchEvent(new Event("DOMContentLoaded"));
 	assert.equal(attributes.get("aria-pressed"), "true");
-	sound.set(false);
+	sound.applySoundPreference(false);
 	assert.equal(attributes.get("aria-pressed"), "false");
 });

@@ -10,6 +10,10 @@ export default {
 					$group: "width",
 				},
 				{
+					$conditions: "src/shared/tokens/conditions.tokens.mjs",
+					$group: "preference",
+				},
+				{
 					$comment: "space: eight steps",
 				},
 				{

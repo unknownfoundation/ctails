@@ -1,12 +1,12 @@
 // A stacked table uses its native layout. Only a wide comparison needs fitted columns.
-import { allocateComparisonWidths } from "../engine/allocate-comparison-widths.mjs";
+import { calculateComparisonWidths } from "../engine/calculate-comparison-widths.mjs";
 import { measureComparisonColumn } from "./measure-comparison-columns.mjs";
 
-export function createComparisonFitting(layout, view, updateCurrentPanel) {
-	function fitTable(frame) {
+export function buildComparisonFitting(layout, view, applyCurrentPanel) {
+	function applyTableFit(frame) {
 		const table = layout.tableIn(frame);
 		const scroll = layout.readScroll(frame);
-		view.resetWidths(table);
+		view.paintDefaultWidths(table);
 		if (!layout.availableWidth(frame) || layout.isStacked(table)) {
 			view.paintOverflow(frame, false);
 			return;
@@ -15,7 +15,7 @@ export function createComparisonFitting(layout, view, updateCurrentPanel) {
 		const columns = layout
 			.readColumns(table)
 			.map(({ head, cells }) => measureComparisonColumn(layout, head, cells));
-		const widths = allocateComparisonWidths(
+		const widths = calculateComparisonWidths(
 			columns,
 			layout.availableWidth(frame),
 		);
@@ -25,16 +25,16 @@ export function createComparisonFitting(layout, view, updateCurrentPanel) {
 		layout.restoreScroll(frame, scroll);
 	}
 
-	function fitTables(inView = false) {
-		layout.frames(inView).forEach(fitTable);
+	function applyTableFits(inView = false) {
+		layout.frames(inView).forEach(applyTableFit);
 	}
 
 	function bindComparisonTables() {
 		layout.onResize(() => {
-			updateCurrentPanel();
-			fitTables();
+			applyCurrentPanel();
+			applyTableFits();
 		});
 	}
 
-	return { bindComparisonTables, fitTables, fitTable };
+	return { bindComparisonTables, applyTableFits, applyTableFit };
 }

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createSearchMarkup } from "../../../../../../src/cloudsoup/features/search/views/search-markup.mjs";
+import { buildSearchMarkup } from "../../../../../../src/cloudsoup/features/search/views/search-markup.mjs";
 import {
-	HOME_PAGE,
-	SUNSET_PAGE,
+	homePage,
+	sunsetPage,
 } from "../../../../../../src/cloudsoup/pages/paths.mjs";
 import { renderNamedSource } from "../../../../../../src/cloudsoup/pages/sources.mjs";
 import {
@@ -16,12 +16,12 @@ import {
 	signs,
 } from "../../../../../support/cloudsoup/reference-presentation.mjs";
 
-const { renderUncoveredService } = createSearchMarkup({
+const { renderUncoveredService } = buildSearchMarkup({
 	...markupInputs,
 	...signs,
 	renderNamedSource,
-	HOME_PAGE,
-	SUNSET_PAGE,
+	homePage,
+	sunsetPage,
 });
 const record = {
 	id: "example",

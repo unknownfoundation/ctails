@@ -3,7 +3,7 @@ import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
 import { AREA_BRIEF } from "../../../engine/area-services.mjs";
 import { LINE_DEFINITION, LINE_PURPOSE } from "../consts/record-kinds.mjs";
 
-export function prepareCardHeading(card, area) {
+export function buildCardHeading(card, area) {
 	const hasIdenticalName = card.shortName.text === card.name.text;
 	return {
 		hasIdenticalName,

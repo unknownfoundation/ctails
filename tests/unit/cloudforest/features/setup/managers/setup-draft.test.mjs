@@ -5,7 +5,7 @@ import "../../../../../../src/cloudforest/features/setup/managers/setup-draft.mj
 import "../../../../../../src/cloudforest/features/setup/adapters/setup-fields.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { seatsForTable } from "../../../../../../src/cloudforest/engine/table-seats.mjs";
+import { buildSeatsForTable } from "../../../../../../src/cloudforest/engine/table-seats.mjs";
 
 const PLAYER_ROWS = ".players li";
 const DRAW_ANIMAL_IMAGE = ".draw-animal img";
@@ -26,7 +26,7 @@ const ROWS = [
 
 function setupPositionFor(
 	rows,
-	assignSeats = seatsForTable,
+	assignSeats = buildSeatsForTable,
 	{ height = 10, captions = true } = {},
 ) {
 	const elements = rows.map((row) => ({ row }));
@@ -43,7 +43,7 @@ function setupPositionFor(
 			"features/setup/managers/setup-draft.mjs",
 			"features/setup/adapters/setup-fields.mjs",
 		],
-		"\nsetupPosition",
+		"\nbuildSetupPosition",
 		{
 			GAME: { ladder: "ladder" },
 			CAPTION_SWITCH: 'input[name="captions"]',
@@ -51,10 +51,10 @@ function setupPositionFor(
 			DRAW_ANIMAL_IMAGE,
 			NAME_INPUT,
 			setupDialogElement: {},
-			$: pick,
-			$$: () => elements,
-			cappedSeatName: (name) => name.trim(),
-			waySaid: () => false,
+			findElement: pick,
+			selectElements: () => elements,
+			formatCappedSeatName: (name) => name.trim(),
+			isSpokenWay: () => false,
 			ANSWERS_ALOUD: "aloud",
 			gameData: {
 				offers: {
@@ -63,9 +63,9 @@ function setupPositionFor(
 				},
 			},
 			lengthChoice: { unit: "rungs", value: height },
-			selectedAreas: () => ["one"],
-			setupSeconds: () => 120,
-			seatsForTable: assignSeats,
+			readSelectedAreas: () => ["one"],
+			readSetupSeconds: () => 120,
+			buildSeatsForTable: assignSeats,
 		},
 	);
 }
@@ -119,7 +119,7 @@ describe("Setup draft", () => {
 				height +
 				" rungs and caption setting to Start",
 			() => {
-				const draft = setupPositionFor(ROWS, seatsForTable, {
+				const draft = setupPositionFor(ROWS, buildSeatsForTable, {
 					height,
 					captions,
 				})("ladder", "2");
@@ -135,7 +135,7 @@ describe("Setup draft", () => {
 		const assignments = [];
 		const setup = setupPositionFor(ROWS, (count, portraits) => {
 			assignments.push([count, [...portraits]]);
-			return seatsForTable(count, portraits);
+			return buildSeatsForTable(count, portraits);
 		});
 		setup("last-card", "2");
 		assert.deepEqual(assignments, [[2, ["owl", "fox"]]]);

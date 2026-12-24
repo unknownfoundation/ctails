@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTableReview } from "./table-preview.mjs";
-import { tableClock } from "../../../../src/cloudforest/features/ending/views/ending-clock.mjs";
+import { formatTableClock } from "../../../../src/cloudforest/features/ending/views/ending-clock.mjs";
 
 const WIDTHS = [360, 1440];
 const END = "?screen=end";
@@ -46,8 +46,8 @@ export const registerResultTime = () => {
 					assert.equal(time.animations, 0);
 					assert.ok(time.seatTimes);
 				}
-			assert.equal(tableClock(3599000), "59:59");
-			assert.equal(tableClock(3661000), "1:01:01");
+			assert.equal(formatTableClock(3599000), "59:59");
+			assert.equal(formatTableClock(3661000), "1:01:01");
 		});
 	});
 };

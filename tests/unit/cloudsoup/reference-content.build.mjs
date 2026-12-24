@@ -1,5 +1,5 @@
 // The content tests compare the shipped reference pages with their records.
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -20,9 +20,7 @@ import {
 	DIST,
 } from "../../support/cloudsoup/page-records.mjs";
 
-const registry = readSourceRecord(
-	readFileSync(resolveSourceUrl("src/cloudsoup/pages.mjs"), "utf8"),
-);
+const registry = readPageRegistry(resolveSourceUrl("src/cloudsoup/pages.mjs"));
 const sample = JSON.parse(
 	readFileSync(
 		new URL("../../browser/cloudsoup/frames/sample.json", import.meta.url),
@@ -284,17 +282,23 @@ describe("Cloud Soup reference pages", () => {
 
 	it("uses ink for table text and headers and uses weight for the header", () => {
 		assert.ok(article(storage, efs).some((node) => node.name === "table"));
-		const css = readFileSync(DIST + "cloudsoup/cloudsoup.css", "utf8");
-		assert.match(css, /\.cmp\s*\{[^}]*color:\s*var\(--ink\)/);
+		const readStyleToken = readFileSync(
+			DIST + "cloudsoup/cloudsoup.css",
+			"utf8",
+		);
+		assert.match(readStyleToken, /\.cmp\s*\{[^}]*color:\s*var\(--ink\)/);
 		assert.match(
-			css,
+			readStyleToken,
 			/\.cmp thead th\s*\{[^}]*font-weight:\s*var\(--w-strong\)/,
 		);
 		assert.doesNotMatch(
-			css,
+			readStyleToken,
 			/(?:\.cmp[^{}]*|\.retire-dates)\s*\{[^}]*color:\s*var\(--ink-soft\)/,
 		);
-		assert.match(css, /\.checked-on\s*\{[^}]*color:\s*var\(--ink-soft\)/);
+		assert.match(
+			readStyleToken,
+			/\.checked-on\s*\{[^}]*color:\s*var\(--ink-soft\)/,
+		);
 	});
 
 	it("puts the service’s practical sections in order and names each retired feature", () => {

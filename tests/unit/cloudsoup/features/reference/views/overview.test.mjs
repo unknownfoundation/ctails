@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createOverview } from "../../../../../../src/cloudsoup/features/reference/views/overview.mjs";
+import { buildOverview } from "../../../../../../src/cloudsoup/features/reference/views/overview.mjs";
 import {
 	listMarkupNodes,
 	parse,
@@ -10,7 +10,7 @@ import {
 	signs,
 } from "../../../../../support/cloudsoup/reference-presentation.mjs";
 
-const { renderOverview: overview, renderServiceRow } = createOverview({
+const { renderOverview: overview, renderServiceRow } = buildOverview({
 	...markupInputs,
 	...signs,
 });

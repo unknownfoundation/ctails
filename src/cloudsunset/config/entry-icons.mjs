@@ -1,3 +1,4 @@
+// Each register entry with fallback artwork names its icon by ID.
 export default [
 	{ id: "appregistry", icon: "a-aws-service-catalog" },
 	{ id: "aws-cli-v1", icon: "a-aws-command-line-interface" },

@@ -1,62 +1,69 @@
 // The plate keeps the player’s list beside the rest of their standing.
-import { SEAT_PORTRAIT_SIZE } from "../../../config/seat-portraits.mjs";
+import { SEAT_PORTRAIT_SIZE_PX } from "../../../config/seat-portraits.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { markedPlace } from "./score.mjs";
+import { renderMarkedPlace } from "./score.mjs";
 
 const FOUR = "four";
 const FIRST = 1;
 
-const portrait = (animal, PORTRAITS) =>
-	`<span class="portrait"><img src="${PORTRAITS}${animal}.svg" alt="" width="${SEAT_PORTRAIT_SIZE}" height="${SEAT_PORTRAIT_SIZE}"></span>`;
+const renderPortrait = (animal, portraits) =>
+	`<span class="portrait"><img src="${portraits}${animal}.svg" alt="" width="${SEAT_PORTRAIT_SIZE_PX}" height="${SEAT_PORTRAIT_SIZE_PX}"></span>`;
 
-function plate(
-	s,
-	p,
-	{ T, renderFigureMark, use, PORTRAITS, findPlayer, resolvePlayerWordKey },
+function renderSeatPlate(
+	seat,
+	seatNumber,
+	{
+		renderWord,
+		renderFigureMark,
+		use,
+		portraits,
+		findPlayer,
+		resolvePlayerWordKey,
+	},
 ) {
-	const me = findPlayer(s.player);
-	const place = s.place[FOUR],
+	const me = findPlayer(seat.player);
+	const place = seat.place[FOUR],
 		first = place === FIRST ? " first" : "";
 
 	const animalKey = "review.animals." + me?.animal;
-	const name = `<b id="n${p}" data-label="${resolvePlayerWordKey(me)}">${T(resolvePlayerWordKey(me))}</b>`;
-	const animal = `<span class="visually-hidden" data-label="seat.portrait" data-label-fill='{"animal":{"label":"${animalKey}"}}'>${T("seat.portrait", { animal: T(animalKey) })}</span>`;
+	const name = `<b id="n${seatNumber}" data-label="${resolvePlayerWordKey(me)}">${renderWord(resolvePlayerWordKey(me))}</b>`;
+	const animal = `<span class="visually-hidden" data-label="seat.portrait" data-label-fill='{"animal":{"label":"${animalKey}"}}'>${renderWord("seat.portrait", { animal: renderWord(animalKey) })}</span>`;
 	return `    <div class="plate">
-      <span class="portraits">${portrait(me?.animal, PORTRAITS)}<span class="pl${first}" hidden aria-hidden="true" data-sample ${renderFigureMark(place)}>${place}</span></span>
-      <div class="who" data-sample>${T("seat.withPortrait", { name, portrait: animal })}</div>
-      <div class="stand" data-sample><p class="pts"><span class="place${first}" data-places="${formatHtmlText(JSON.stringify(s.place))}">${markedPlace(place, T)}</span><span class="score" id="rung-${p}"></span><span class="answer-counts"></span><span class="hand-count" id="hand-count-${p}"></span></p></div>
-      <ul class="collect-aim plate-bar" aria-label="${T("collect.aim")}" hidden></ul>
-      <span class="rung-bar plate-bar" hidden><progress aria-labelledby="n${p} rung-${p}"></progress></span>
-      <button class="hand-toggle" type="button" aria-labelledby="n${p}" aria-describedby="hand-count-${p}" aria-controls="hand-${p}" aria-expanded="false">${use("i-next")}</button>
+      <span class="portraits">${renderPortrait(me?.animal, portraits)}<span class="pl${first}" hidden aria-hidden="true" data-sample ${renderFigureMark(place)}>${place}</span></span>
+      <div class="who" data-sample>${renderWord("seat.withPortrait", { name, portrait: animal })}</div>
+      <div class="stand" data-sample><p class="pts"><span class="place${first}" data-places="${formatHtmlText(JSON.stringify(seat.place))}">${renderMarkedPlace(place, renderWord)}</span><span class="score" id="rung-${seatNumber}"></span><span class="answer-counts"></span><span class="hand-count" id="hand-count-${seatNumber}"></span></p></div>
+      <ul class="collect-aim plate-bar" aria-label="${renderWord("collect.aim")}" hidden></ul>
+      <span class="rung-bar plate-bar" hidden><progress aria-labelledby="n${seatNumber} rung-${seatNumber}"></progress></span>
+      <button class="hand-toggle" type="button" aria-labelledby="n${seatNumber}" aria-describedby="hand-count-${seatNumber}" aria-controls="hand-${seatNumber}" aria-expanded="false">${use("i-next")}</button>
     </div>`;
 }
 
-function handItem(
-	h,
+function renderHandItem(
+	handCard,
 	turn,
-	{ T, findTableCard, buildHandFace, assembleCard, card },
+	{ renderWord, findTableCard, buildHandFace, buildAssembledCard, card },
 ) {
-	const written = findTableCard(h.card) ?? {},
-		c = buildHandFace(h, written) ?? assembleCard(written);
-	const attrs =
-		(h.state ? ` class="${h.state}"` : "") +
-		(h.play ? ` data-card="${h.play}"` : "");
-	const face = card(c, { playable: turn && h.playable });
+	const written = findTableCard(handCard.card) ?? {},
+		handFace = buildHandFace(handCard, written) ?? buildAssembledCard(written);
+	const attributes =
+		(handCard.state ? ` class="${handCard.state}"` : "") +
+		(handCard.play ? ` data-card="${handCard.play}"` : "");
+	const face = card(handFace, { playable: turn && handCard.playable });
 	const inner = turn
-		? `<button class="pick" type="button">${face}${h.playable ? `<span class="visually-hidden" data-label="card.playable">${T("card.playable")}</span>` : ""}</button>`
+		? `<button class="pick" type="button">${face}${handCard.playable ? `<span class="visually-hidden" data-label="card.playable">${renderWord("card.playable")}</span>` : ""}</button>`
 		: face;
-	return `      <li${attrs}>${inner}</li>`;
+	return `      <li${attributes}>${inner}</li>`;
 }
 
-function seat(s, i, markup) {
-	const { T, findPlayer, resolvePlayerWordKey } = markup;
-	const p = i + 1,
+function renderSeat(seat, i, markup) {
+	const { renderWord, findPlayer, resolvePlayerWordKey } = markup;
+	const seatNumber = i + 1,
 		turn = i === 0,
-		me = findPlayer(s.player);
-	return `  <section class="seat${turn ? " is-turn" : ""}" data-at="${s.at}" data-p="${p}" aria-labelledby="n${p}">
-${plate(s, p, markup)}
-    <ul class="hand" id="hand-${p}" tabindex="0" aria-label="${T("seat.hand", { name: T(resolvePlayerWordKey(me)) })}">
-${s.hand.map((h) => handItem(h, turn, markup)).join("\n")}
+		me = findPlayer(seat.player);
+	return `  <section class="seat${turn ? " is-turn" : ""}" data-at="${seat.at}" data-p="${seatNumber}" aria-labelledby="n${seatNumber}">
+${renderSeatPlate(seat, seatNumber, markup)}
+    <ul class="hand" id="hand-${seatNumber}" tabindex="0" aria-label="${renderWord("seat.hand", { name: renderWord(resolvePlayerWordKey(me)) })}">
+${seat.hand.map((handCard) => renderHandItem(handCard, turn, markup)).join("\n")}
     </ul>
   </section>
 
@@ -64,4 +71,4 @@ ${s.hand.map((h) => handItem(h, turn, markup)).join("\n")}
 }
 
 export const renderSeats = (markup) =>
-	markup.SEATS.map((row, index) => seat(row, index, markup)).join("");
+	markup.seats.map((row, index) => renderSeat(row, index, markup)).join("");

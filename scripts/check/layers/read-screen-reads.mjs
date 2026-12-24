@@ -24,6 +24,9 @@ const SCREEN_VALUES = new Set([
 	"width",
 ]);
 const RESIZE_LISTENERS = new Set(["addEventListener", "removeEventListener"]);
+const SCREEN_READ_TOKENS = new RegExp(
+	"\\b(?:" + [...VIEWPORT_VALUES, "screen", "resize"].join("|") + ")\\b",
+);
 
 const isWindow = (node) =>
 	WINDOW_GLOBALS.has(node?.name) ||
@@ -47,13 +50,14 @@ const readViewportMember = (node, parent) => {
 		return node.name;
 };
 
-const readResizeListener = (node) => {
+const readResizeListener = (node, windowNames) => {
 	if (
 		node.type === "CallExpression" &&
 		readString(node.arguments[0]) === "resize" &&
 		(RESIZE_LISTENERS.has(node.callee.name) ||
 			(RESIZE_LISTENERS.has(readMemberName(node.callee)) &&
-				isWindow(node.callee.object)))
+				(isWindow(node.callee.object) ||
+					windowNames.has(node.callee.object?.name))))
 	)
 		return "resize";
 };
@@ -70,8 +74,16 @@ function* readDestructuredScreen(node, parent) {
 
 // Literal members and the bare browser names are visible here. Computed names assembled at runtime require review.
 export function* readScreenReads(source, file) {
-	for (const { node, parent } of readScriptNodes(parseScript(source, file))) {
-		const name = readViewportMember(node, parent) ?? readResizeListener(node);
+	if (!SCREEN_READ_TOKENS.test(source)) return;
+	const nodes = [...readScriptNodes(parseScript(source, file))];
+	const windowNames = new Set(["browser"]);
+	for (const { node } of nodes) {
+		if (node.type === "VariableDeclarator" && isWindow(node.init))
+			windowNames.add(node.id.name);
+	}
+	for (const { node, parent } of nodes) {
+		const name =
+			readViewportMember(node, parent) ?? readResizeListener(node, windowNames);
 		if (name)
 			yield `${file}:${node.loc.start.line}: read ${name} through the family screen adapter`;
 		for (const binding of readDestructuredScreen(node, parent))

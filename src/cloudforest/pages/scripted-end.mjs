@@ -5,7 +5,7 @@ import { buildMissedCardRow } from "../features/table/table.mjs";
 import { buildRankedReportRows } from "../features/table/table.mjs";
 
 export function calculateScoreBands(count, outcome) {
-	const indices = Array.from({ length: count }, (_, index) => index);
+	const indices = Array.from({ length: count }, (_value, index) => index);
 	switch (outcome) {
 		case "one":
 		case "one-seat":
@@ -37,7 +37,7 @@ export function buildScriptedEnd(opening, rule, { end, outcome, cards }) {
 		[bands[1], bands[2]] = [bands[2], bands[1]];
 	}
 	const winners = table.seats
-		.filter((_, index) => bands[index] === 0)
+		.filter((_value, index) => bands[index] === 0)
 		.map(({ id }) => id);
 	const isEarlyEnd = end === "early";
 	if (!isEarlyEnd && end !== "decks")
@@ -48,7 +48,7 @@ export function buildScriptedEnd(opening, rule, { end, outcome, cards }) {
 			? table.height - Number(!isEarlyEnd)
 			: table.seats.length;
 	const scores = bands.map((band) => highest - band);
-	if (table.collect) collectScoreHands(table, scores);
+	if (table.collect) buildCollectScoreHands(table, scores);
 	for (const [index, { id }] of table.seats.entries()) {
 		if (table.ladder)
 			table.ladder.rungs[id] = scores[index] + table.rules.game.base;
@@ -63,11 +63,11 @@ export function buildScriptedEnd(opening, rule, { end, outcome, cards }) {
 		table.zones.pile.push(...table.zones.deck.splice(0));
 		table.rebuilds = table.rules.game.deckRebuildLimit - 1;
 	}
-	completeReviewReport(table, rule, { cards, early: isEarlyEnd, winners });
+	applyCompleteReviewReport(table, rule, { cards, early: isEarlyEnd, winners });
 	return table;
 }
 
-function collectScoreHands(table, scores) {
+function buildCollectScoreHands(table, scores) {
 	const supply = Object.values(table.cardPlaces);
 	// a seat that scores n holds the first n services of its list, then cards that fill none of it
 	const hands = table.seats.map(({ id }, index) => {
@@ -98,7 +98,7 @@ function collectScoreHands(table, scores) {
 	table.zones.deck = supply.map(({ id }) => id);
 }
 
-function completeReviewReport(
+function applyCompleteReviewReport(
 	table,
 	rule,
 	{ cards, early: isEarlyEnd, winners },

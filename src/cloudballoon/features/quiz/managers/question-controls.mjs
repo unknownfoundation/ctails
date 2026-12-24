@@ -1,32 +1,36 @@
 // Live choices retain the tag of their original sitting and question.
-import { controls } from "../engine/sitting.mjs";
+import { buildQuestionControls } from "../engine/sitting.mjs";
 import {
 	applyLiveCard,
-	inputTag,
+	buildInputTag,
 	list,
 	readServicesInPlay,
 	shell,
 	sittingState,
 } from "./sitting-state.mjs";
-import { $, put, say, world } from "../../../adapters/core.mjs";
+import {
+	findElement,
+	writeWord,
+	formatWord,
+	world,
+} from "../../../adapters/core.mjs";
 import { CHOICE, CONFIRM_TWO, NEXT, STEM } from "../consts/quiz-selectors.mjs";
-import { questionView } from "./question-presentation.mjs";
+import { buildQuestionView } from "./question-presentation.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { renderChoiceFace } from "../../../../shared/controls/render-choice-face.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
-import { flight, publishScore } from "./quiz-flight.mjs";
+import { flight, paintCurrentScore } from "./quiz-flight.mjs";
 import { drawTimer, runClock } from "./answer-timer.mjs";
 import {
-	copyQuestionCard,
+	buildQuestionCardCopy,
 	paintPicks,
 	paintQuestionCard,
 	paintQuestionList,
 } from "../views/live-question.mjs";
 import { paintScreen } from "../views/screen.mjs";
 export function drawPicks() {
-	const { question, required, canConfirm, hasAllPicks, picksLeft } = controls(
-		sittingState.sitting,
-	);
+	const { question, required, canConfirm, hasAllPicks, picksLeft } =
+		buildQuestionControls(sittingState.sitting);
 	const choices = new Map(
 		question.choices.map(({ id }) => {
 			const isPicked = sittingState.sitting.picks.includes(id);
@@ -42,16 +46,16 @@ export function drawPicks() {
 			choices,
 			word: canConfirm ? "common.confirm" : "question.confirmWaiting",
 		},
-		put,
+		writeWord,
 	);
 }
-export function activeQuestionView(question, verdict = null) {
-	return questionView({
+export function buildActiveQuestionView(question, verdict = null) {
+	return buildQuestionView({
 		question,
 		order: sittingState.sitting.choiceOrders[question.id],
 		services: readServicesInPlay(),
-		required: controls(sittingState.sitting).required,
-		say,
+		required: buildQuestionControls(sittingState.sitting).required,
+		formatWord,
 		escape: formatHtmlText,
 		renderFace: renderChoiceFace,
 		render: renderSourceLinks,
@@ -59,16 +63,16 @@ export function activeQuestionView(question, verdict = null) {
 	});
 }
 function drawQuestionCard({ question, position, roundLength, endsRound }) {
-	applyLiveCard(copyQuestionCard(shell));
+	applyLiveCard(buildQuestionCardCopy(shell));
 	paintQuestionCard(
 		sittingState.liveCard,
 		{
 			id: question.id,
-			view: activeQuestionView(question),
+			view: buildActiveQuestionView(question),
 			counter: { n: position, m: roundLength },
 			nextWord: endsRound ? "question.toEnd" : "question.next",
 		},
-		put,
+		writeWord,
 	);
 }
 function bindQuestionInput(card, tag) {
@@ -83,33 +87,33 @@ function bindQuestionInput(card, tag) {
 				button.contains(selection.anchorNode)
 			)
 				return;
-			dispatch({ ...tag, type: "pick", choice: button.dataset.choice });
+			applyQuizInput({ ...tag, type: "pick", choice: button.dataset.choice });
 		} else if (button.matches(CONFIRM_TWO))
-			dispatch({ ...tag, type: "confirm" });
-		else if (button.matches(NEXT)) dispatch({ ...tag, type: "next" });
+			applyQuizInput({ ...tag, type: "confirm" });
+		else if (button.matches(NEXT)) applyQuizInput({ ...tag, type: "next" });
 	});
 }
 export function showQuestion(isQuiet) {
-	const model = controls(sittingState.sitting);
-	const tag = inputTag();
+	const model = buildQuestionControls(sittingState.sitting);
+	const tag = buildInputTag();
 	drawQuestionCard(model);
 	bindQuestionInput(sittingState.liveCard, tag);
 	paintQuestionList(list, sittingState.liveCard);
 	paintScreen(world, "question");
-	flight.clearEnding();
+	flight.stopEnding();
 	drawPicks();
 	drawTimer();
-	publishScore();
+	paintCurrentScore();
 	if (!isQuiet) {
-		flight.land();
+		flight.showLanding();
 		window.scrollTo({ top: 0 });
-		$(STEM, sittingState.liveCard).focus({ preventScroll: true });
+		findElement(STEM, sittingState.liveCard).focus({ preventScroll: true });
 	}
 	if (!sittingState.isReviewClockHeld) runClock();
 }
 
-let dispatch;
+let applyQuizInput;
 
-export function connectQuestionInput(dispatchCallback) {
-	dispatch = dispatchCallback;
+export function bindQuestionDispatch(dispatchCallback) {
+	applyQuizInput = dispatchCallback;
 }

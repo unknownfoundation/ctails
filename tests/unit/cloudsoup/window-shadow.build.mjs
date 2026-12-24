@@ -8,7 +8,8 @@ import { DIST } from "../../support/cloudsoup/page-records.mjs";
 const WINDOW_SHADOW = "--sheet-shadow";
 const PALETTE_SHADOW = "var(--shadow)";
 
-const css = () => readFileSync(DIST + "cloudsoup/cloudsoup.css", "utf8");
+const readStyleToken = () =>
+	readFileSync(DIST + "cloudsoup/cloudsoup.css", "utf8");
 // every value the stylesheet gives the window's shadow, in the order of the cascade
 const windowShadows = (text) =>
 	[...text.matchAll(new RegExp(`${WINDOW_SHADOW}:\\s*([^;}]+)`, "g"))].map(
@@ -17,7 +18,7 @@ const windowShadows = (text) =>
 
 describe("the shadow of a window of Soup", () => {
 	it("is the palette’s shadow token, the last word of the cascade", () => {
-		const declarations = windowShadows(css());
+		const declarations = windowShadows(readStyleToken());
 		assert.ok(
 			declarations.length >= 1,
 			"the stylesheet gives the window no shadow",
@@ -29,6 +30,6 @@ describe("the shadow of a window of Soup", () => {
 	});
 
 	it("has no colour of its own beside the palette’s token", () => {
-		assert.doesNotMatch(css(), /--sheet-shadow-colour/);
+		assert.doesNotMatch(readStyleToken(), /--sheet-shadow-colour/);
 	});
 });

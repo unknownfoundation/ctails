@@ -9,12 +9,12 @@ import { requireValidRecord } from "../../shared/build/schema.mjs";
 import { requireServiceIconAsset } from "../../shared/build/service-icon.mjs";
 
 import { SOURCE_ROOT } from "./paths.mjs";
-import { CONFIG } from "./page-settings.mjs";
+import { config } from "./page-settings.mjs";
 
-const DATA = join(SOURCE_ROOT, readDataFolder(), "cloudsoup");
+const data = join(SOURCE_ROOT, readDataFolder(), "cloudsoup");
 const schemas = new Map();
 const readJson = (name) =>
-	JSON.parse(buildSourceFileReader(SOURCE_ROOT).read(join(DATA, name), "utf8"));
+	JSON.parse(buildSourceFileReader(SOURCE_ROOT).read(join(data, name), "utf8"));
 const readCheckedRecord = (kind, path) => {
 	if (!schemas.has(kind))
 		schemas.set(kind, readJson("schemas/" + kind + ".schema.json"));
@@ -35,11 +35,11 @@ const uncoveredEntries = readCheckedRecord(
 );
 // A group that holds no card is left out of the area tiles; it is set aside and named, so the
 // data side hears of it instead of the site drawing "0 services".
-const groupsHoldingCards = (groups) => ({
+const buildGroupPartitions = (groups) => ({
 	shown: groups.filter((group) => group.services.length),
 	empty: groups.filter((group) => !group.services.length),
 });
-const EMPTY_GROUPS = [];
+const emptyGroups = [];
 const areas = areaIds.map(readReferenceArea);
 const areaById = new Map(areas.map((area) => [area.id, area]));
 const cardById = new Map(
@@ -48,14 +48,14 @@ const cardById = new Map(
 const groupById = new Map(
 	areas.flatMap((area) => area.groups.map((group) => [group.id, group])),
 );
-const homeArea = areaById.get(CONFIG.area);
-if (!homeArea) throw new Error("config/site.mjs: unknown area " + CONFIG.area);
+const homeArea = areaById.get(config.area);
+if (!homeArea) throw new Error("config/site.mjs: unknown area " + config.area);
 
-function groupReferenceServices(groupRecords, services) {
+function buildReferenceServiceGroups(groupRecords, services) {
 	const groups = groupRecords.map((group) => ({ ...group, services: [] }));
 	const byGroup = new Map(groups.map((group) => [group.id, group]));
 	for (const card of services) byGroup.get(card.group).services.push(card);
-	return groupsHoldingCards(groups);
+	return buildGroupPartitions(groups);
 }
 
 function readReferenceArea(id) {
@@ -73,8 +73,8 @@ function readReferenceArea(id) {
 					card.group,
 			);
 	}
-	const { shown, empty } = groupReferenceServices(area.groups, services);
-	EMPTY_GROUPS.push(...empty.map((group) => id + "/" + group.id));
+	const { shown, empty } = buildReferenceServiceGroups(area.groups, services);
+	emptyGroups.push(...empty.map((group) => id + "/" + group.id));
 	return { ...area, groups: shown, services };
 }
 
@@ -93,12 +93,12 @@ export {
 	areas,
 	bundledAssets,
 	awsAddresses,
-	EMPTY_GROUPS,
+	emptyGroups,
 	homeArea,
 	siteIdentity,
 	uncoveredEntries,
 	areaById,
 	cardById,
 	groupById,
-	groupsHoldingCards,
+	buildGroupPartitions,
 };

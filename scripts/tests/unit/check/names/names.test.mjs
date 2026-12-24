@@ -24,6 +24,13 @@ const GLOSSARY = [
 	"## Other",
 	"",
 ].join("\n");
+const NAME_GRAMMAR = `## Generic verbs
+| Verb | Operation | Result |
+| paint | Draw | No value |
+## Verbs by role
+| Role | Permitted verbs |
+| Views | paint |
+`;
 const buildTree = (changes = {}) => ({
 	"docs/development/glossary.md": GLOSSARY,
 	"src/soup/lib/reader.mjs": "// reader\n",
@@ -185,6 +192,7 @@ describe("names check", () => {
 		const root = "src/cloudforest/config";
 		const result = inspectNames(
 			buildTree({
+				"docs/development/names.md": NAME_GRAMMAR,
 				[root + "/site.json"]: { games: ["last-card"] },
 				[root + "/table-layout/table.mjs"]:
 					'export default {"last-card": {}, "unlisted-game": {}};',
@@ -214,6 +222,7 @@ describe("names check", () => {
 		};
 		const lawful = inspectNames(
 			buildTree({
+				"docs/development/names.md": NAME_GRAMMAR,
 				...registry,
 				[table]: 'export default {screenClasses: {"small-desktop": {}}};',
 			}),
@@ -221,6 +230,7 @@ describe("names check", () => {
 		assert.equal(lawful.code, 0, lawful.stderr);
 		const plant = inspectNames(
 			buildTree({
+				"docs/development/names.md": NAME_GRAMMAR,
 				...registry,
 				[table]:
 					'export default {screenClasses: {"small-desktop": {}, extraWide: {}}, plate: {"small-desktop": 1}};',

@@ -9,17 +9,21 @@ import {
 import { countDecksLeft } from "../deck/card-deck.mjs";
 import { hasConservedPlaceCount } from "../deck/card-places.mjs";
 import { JOKER_KIND_ID } from "../../../../engine/deck/deck-vocabulary.mjs";
-import { handReceipts } from "../deck/random-draws.mjs";
+import { buildHandReceipts } from "../deck/random-draws.mjs";
 import {
 	listCollectIcons,
 	calculateCollectDeckCounts,
 } from "../../../../engine/collect-opening-supply.mjs";
-import { prepareCollect } from "./collect-supply.mjs";
-import { clockwiseSeat, handZone, orderSeatsFromStarter } from "../hands.mjs";
+import { buildCollectSupply } from "./collect-supply.mjs";
+import {
+	findClockwiseSeat,
+	formatHandZone,
+	listSeatsFromStarter,
+} from "../hands.mjs";
 import { findQuestionCandidates } from "../questions/question-ledger.mjs";
-import { rankSeats } from "../table-rank.mjs";
+import { buildSeatRankings } from "../table-rank.mjs";
 
-const COLLECT_STATE_KEYS = ["aims"];
+const collectStateKeys = ["aims"];
 const CHOOSE = "ready";
 const JUDGED = "judged";
 const OWING = "owing";
@@ -27,7 +31,7 @@ const LIST_MET = "list-met";
 const REFILL = "refill";
 
 const findNextSeat = (table, seat = table.turnSeat) =>
-	clockwiseSeat(table, seat, table.rules.shared.starterAdvance);
+	findClockwiseSeat(table, seat, table.rules.shared.starterAdvance);
 
 export function calculateCollectProgress(entries, places) {
 	const available = [...places];
@@ -47,7 +51,7 @@ export function calculateCollectProgress(entries, places) {
 
 // A card asks about another service in the selected areas; where none is free, any free question at its height will do,
 // so a hand is never left without a card to play.
-const canAskCollectQuestion = (question, place) =>
+const isCollectQuestionAskable = (question, place) =>
 	place.service === undefined || question.service !== place.service;
 
 export function buildCollectStandings(table) {
@@ -66,14 +70,14 @@ export function buildCollectStandings(table) {
 function findMatchedEntries(table, seat) {
 	return calculateCollectProgress(
 		table.collect.aims[seat],
-		table.zones[handZone(seat)].map((id) => table.cardPlaces[id]),
+		table.zones[formatHandZone(seat)].map((id) => table.cardPlaces[id]),
 	);
 }
 
 // Giving up a card requires an available question at its height.
 function listPlayActions(table, { askable }) {
 	const seat = table.turnSeat;
-	return table.zones[handZone(seat)]
+	return table.zones[formatHandZone(seat)]
 		.filter(askable)
 		.map((id) => ({ type: "play", seat, id }));
 }
@@ -81,7 +85,7 @@ function listPlayActions(table, { askable }) {
 function findCollectQuestionCandidates(table, id, bands) {
 	const matches = findQuestionCandidates(table.ledger, table.cardPlaces[id], {
 		bands,
-		accepts: canAskCollectQuestion,
+		accepts: isCollectQuestionAskable,
 	});
 	return matches.length
 		? matches
@@ -128,25 +132,26 @@ function dealCollect(table, play, admission) {
 	table.cardPlaces = physical;
 	table.ledger = ledger;
 	table.zones = Object.fromEntries(
-		Object.entries(hands).map(([id, places]) => [handZone(id), places]),
+		Object.entries(hands).map(([id, places]) => [formatHandZone(id), places]),
 	);
 	table.zones.deck = [...stock];
 	table.zones.pile = [];
-	const clockwise = orderSeatsFromStarter(
+	const clockwise = listSeatsFromStarter(
 		seats.map(({ id }) => id),
 		starter,
 	);
-	for (const receipt of handReceipts(
+	for (const receipt of buildHandReceipts(
 		clockwise,
 		rules.game.handSize,
 		(seat, slot) => hands[seat][slot],
 	)) {
-		play.emit("cardDealt", { id: receipt.id, seat: receipt.seat });
+		play.applyEvent("cardDealt", { id: receipt.id, seat: receipt.seat });
 	}
-	for (const seat of clockwise) play.emit("dealt", { seat, ids: hands[seat] });
+	for (const seat of clockwise)
+		play.applyEvent("dealt", { seat, ids: hands[seat] });
 }
 
-function validateCollect(table, { askable, offer }) {
+function isCollectPositionValid(table, { askable, offer }) {
 	const {
 		collect: collectPosition,
 		question,
@@ -165,7 +170,7 @@ function validateCollect(table, { askable, offer }) {
 		phase === OWING && seat === turnSeat ? 1 : 0;
 	if (
 		!collectPosition ||
-		Object.keys(collectPosition).length !== COLLECT_STATE_KEYS.length ||
+		Object.keys(collectPosition).length !== collectStateKeys.length ||
 		!Object.hasOwn(collectPosition, "aims") ||
 		!collectPosition.aims ||
 		!hasConservedPlaceCount(placed, physical.length) ||
@@ -174,7 +179,7 @@ function validateCollect(table, { askable, offer }) {
 				!Array.isArray(collectPosition.aims[seat]) ||
 				collectPosition.aims[seat].length !== fixedListEntries ||
 				collectPosition.aims[seat].some((service) => !icons.has(service)) ||
-				zones[handZone(seat)]?.length !==
+				zones[formatHandZone(seat)]?.length !==
 					handSize - countMissingHandCards(seat) ||
 				(rules.game.restrictOpeningHand !== false &&
 					findMatchedEntries(table, seat).every(Boolean) &&
@@ -197,7 +202,8 @@ function validateCollect(table, { askable, offer }) {
 			table.owed[turnSeat].some((debt) => debt.reason === REFILL)
 		);
 	return (
-		Boolean(question) && zones[handZone(turnSeat)].includes(question.placeId)
+		Boolean(question) &&
+		zones[formatHandZone(turnSeat)].includes(question.placeId)
 	);
 }
 
@@ -205,9 +211,9 @@ export const collectGame = Object.freeze({
 	id: GAME.collect,
 	phases: [CHOOSE, STATE_QUESTION, "shown", JUDGED, OWING],
 	endReasons: [LIST_MET, "decks-spent"],
-	prepare: prepareCollect,
+	prepare: buildCollectSupply,
 	deal: dealCollect,
-	acceptsQuestion: canAskCollectQuestion,
+	acceptsQuestion: isCollectQuestionAskable,
 	sources: listPlayActions,
 	questionFor: findCollectQuestionCandidates,
 	// a right answer gives the card up and owes the deck's top in its place; a miss keeps the card and burns the deck's top,
@@ -217,7 +223,7 @@ export const collectGame = Object.freeze({
 		{ kind: "owe", seat, reason: REFILL, count: 1 },
 	],
 	miss: (table) => [{ kind: "discard", card: table.zones.deck[0] }],
-	acknowledgeVerdict(table, row, play) {
+	applyVerdictAcknowledgement(table, row, play) {
 		const steps = this[row.outcome === VERDICT_RIGHT ? "hit" : "miss"](
 			table,
 			row.placeId,
@@ -225,9 +231,9 @@ export const collectGame = Object.freeze({
 		);
 		for (const step of steps) {
 			if (step.kind === "giveUp") {
-				const hand = handZone(step.seat);
-				play.move(step.card, hand, "pile");
-				play.emit("shed", {
+				const hand = formatHandZone(step.seat);
+				play.applyCardMove(step.card, hand, "pile");
+				play.applyEvent("shed", {
 					id: step.card,
 					seat: step.seat,
 					count: table.zones[hand].length,
@@ -235,10 +241,10 @@ export const collectGame = Object.freeze({
 			} else if (step.kind === "owe")
 				table.owed[step.seat].push({ reason: step.reason, count: step.count });
 			else {
-				play.move(step.card, "deck", "pile");
-				play.emit("discarded", { id: step.card });
+				play.applyCardMove(step.card, "deck", "pile");
+				play.applyEvent("discarded", { id: step.card });
 				if (!table.zones.deck.length)
-					play.emit("deckEmptied", { decksLeft: countDecksLeft(table) });
+					play.applyEvent("deckEmptied", { decksLeft: countDecksLeft(table) });
 			}
 		}
 	},
@@ -249,9 +255,9 @@ export const collectGame = Object.freeze({
 			findMatchedEntries(table, seat).every(Boolean),
 		),
 	rank: (table) =>
-		rankSeats(
+		buildSeatRankings(
 			table,
 			(seat) => findMatchedEntries(table, seat).filter(Boolean).length,
 		),
-	validate: validateCollect,
+	isGamePositionValid: isCollectPositionValid,
 });

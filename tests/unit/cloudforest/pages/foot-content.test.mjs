@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderPageFoot } from "../../../../src/cloudforest/pages/foot-content.mjs";
-import { initializePageLocales } from "../../../../src/cloudforest/pages/locales.mjs";
+import { startPageLocales } from "../../../../src/cloudforest/pages/locales.mjs";
 
 it("uses a catalogue link for the rules foot", () => {
-	initializePageLocales();
+	startPageLocales();
 	const html = renderPageFoot({
 		templatePath: "src/shared/navigation/foot.html",
 		isAboutLink: true,

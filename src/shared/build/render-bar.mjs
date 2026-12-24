@@ -6,16 +6,16 @@ import { writeBuildProblem } from "./problems.mjs";
 import { readFamilyWord } from "./words.mjs";
 import { CROSS_PRODUCT_OUTPUT } from "./places.mjs";
 
-const PAGE_FILE = /\.html$/;
-const COMMENT = /<!--[\s\S]*?-->\s*/g;
-const ADDRESS = /(href|src)="([^"]+)"/g;
-const KEPT = /^(?:[a-z]+:|#)/i;
+const pageFile = /\.html$/;
+const comment = /<!--[\s\S]*?-->\s*/g;
+const address = /(href|src)="([^"]+)"/g;
+const kept = /^(?:[a-z]+:|#)/i;
 // Preserve template spacing around localized text.
-const WORD =
+const word =
 	/(<([a-z]+)\b[^>]*?) data-word="([^"]+)"([^>]*>)(\s*)([^<]*?)(\s*)(<\/\2>)/g;
-const ARIA = / aria-label="[^"]*" data-word-aria="([^"]+)"/g;
-const PART = /^(.+):(first|rest)$/;
-const HOLDS_PARTS =
+const aria = / aria-label="[^"]*" data-word-aria="([^"]+)"/g;
+const wordPartPattern = /^(.+):(first|rest)$/;
+const holdsParts =
 	/(<[a-z]+\b[^>]*?)(>\s*<[a-z]+\b[^>]*\bdata-word="([^"\s:]+):first")/g;
 const SPACE = " ";
 
@@ -25,7 +25,7 @@ const formatBarWords = (mark) => {
 	return mark
 		.split(SPACE)
 		.map((key) => {
-			const [, whole, part] = PART.exec(key) || [undefined, key];
+			const [, whole, part] = wordPartPattern.exec(key) || [undefined, key];
 			const word = readFamilyWord(whole);
 
 			if (word === undefined) {
@@ -49,7 +49,7 @@ const formatBarWords = (mark) => {
 const renderBarWords = ({ open, mark, close, before, used }) => {
 	const keys = mark.split(SPACE);
 
-	if (!used || keys.some((key) => PART.test(key)))
+	if (!used || keys.some((key) => wordPartPattern.test(key)))
 		return `${open}${close}${before}${formatHtmlText(formatBarWords(mark))}`;
 	for (const key of keys) used.add(key);
 	if (keys.length === 1)
@@ -71,39 +71,39 @@ const renderBar = (page, { banner = false, used = null, templatePath }) => {
 	};
 	const markup = buildSourceFileReader()
 		.read(templatePath, "utf8")
-		.replace(COMMENT, "")
-		.replace(HOLDS_PARTS, renderPartLabel)
+		.replace(comment, "")
+		.replace(holdsParts, renderPartLabel)
 		.replace(
-			ARIA,
+			aria,
 			(_all, mark) => ` aria-label="${formatHtmlText(formatBarWords(mark))}"`,
 		)
 		.replace(
 			/ data-word-href="([^"]+)"/g,
 			(_all, key) => ` href="${formatHtmlText(formatBarWords(key))}"`,
 		)
-		.replace(WORD, (_all, open, ...captures) => {
+		.replace(word, (_all, open, ...captures) => {
 			// Splitting a name across spans can leave a trailing gap in the template.
 			const [_tag, mark, close, space, text, after, end] = captures;
 			const before = text ? space : "";
 
 			return `${renderBarWords({ open, mark, close, before, used })}${text ? after : space}${end}`;
 		})
-		.replace(ADDRESS, (all, attribute, url) => {
-			if (KEPT.test(url)) return all;
+		.replace(address, (all, attribute, url) => {
+			if (kept.test(url)) return all;
 
 			const target = posix.join(CROSS_PRODUCT_OUTPUT, url);
 			const relativeAddress = posix.relative(page, target);
 
 			if (
 				attribute === "href" &&
-				PAGE_FILE.test(target) &&
+				pageFile.test(target) &&
 				readPageOwner(target) === readPageOwner(page)
 			) {
 				current++;
 
 				return `href="${relativeAddress}" aria-current="page"`;
 			}
-			if (attribute === "href" && PAGE_FILE.test(target)) {
+			if (attribute === "href" && pageFile.test(target)) {
 				const label = formatBarWords(
 					`masthead.cloud bar.products.${readPageOwner(target)}`,
 				);

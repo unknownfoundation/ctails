@@ -65,7 +65,7 @@
 		min-height: var(--target);
 	}
 }
-@media (hover: hover) and (pointer: fine) {
+@media (--q-precise-hover) {
 	.next-name:hover {
 		text-decoration: underline;
 		text-underline-offset: var(--underline-offset);
@@ -76,7 +76,7 @@
 	padding: var(--s-2) var(--s-3);
 }
 /* Both clearances are measured from the plate's body. */
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.next {
 		grid-area: next;
 		align-self: center;

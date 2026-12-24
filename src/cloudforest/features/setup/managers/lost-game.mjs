@@ -1,18 +1,18 @@
 // Lost checkpoints recover through the same setup as a new game.
 import { loadAnswerIndex } from "./answer-index.mjs";
-import { setGame, openSet, gameCard } from "./setup.mjs";
+import { applySelectedGame, showSetup, findGameCard } from "./setup.mjs";
 import {
 	showForestNotice,
 	loadDecks,
-	styleTable,
+	loadTableStyles,
 	showPartError,
 } from "../../../adapters/parts.mjs";
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
 import { gameData } from "../../../game-tables.mjs";
-import { savedGame } from "../../../adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "../../../adapters/checkpoint-store.mjs";
 import { GAME } from "../../../consts/game-vocabulary.mjs";
 let lostGame;
-let setupAreas;
+let readSetupAreas;
 let startGame;
 let isReviewSetup;
 
@@ -22,13 +22,13 @@ export function startLostGameRecovery({
 	startTable,
 	readReviewSetup,
 }) {
-	setupAreas = readAreas;
+	readSetupAreas = readAreas;
 	startGame = startTable;
 	isReviewSetup = readReviewSetup;
 	lostGame = null;
 	gameStorageUnavailable = false;
 
-	return savedGame({
+	return buildCheckpointStore({
 		...source,
 		fingerprint: gameData.fingerprint,
 		lost: (game) => {
@@ -48,19 +48,19 @@ export function showGameStorageNotice() {
 	showForestNotice("notice.store", showGameStorageNotice);
 }
 
-export async function replaceLostGame(game) {
-	const areas = setupAreas();
-	const replace = async () => {
-		await Promise.all([loadDecks(areas), styleTable(), loadAnswerIndex()]);
-		setGame(game);
-		openSet(2, gameCard(game));
+export async function startReplacementGame(game) {
+	const areas = readSetupAreas();
+	const startReplacement = async () => {
+		await Promise.all([loadDecks(areas), loadTableStyles(), loadAnswerIndex()]);
+		applySelectedGame(game);
+		showSetup(2, findGameCard(game));
 		await startGame();
 	};
-	showForestNotice("notice.lost", replaceLostGame);
+	showForestNotice("notice.lost", startReplacementGame);
 	try {
-		await replace();
+		await startReplacement();
 	} catch (error) {
-		showPartError(error, replaceLostGame, replace);
+		showPartError(error, startReplacementGame, startReplacement);
 	}
 }
 

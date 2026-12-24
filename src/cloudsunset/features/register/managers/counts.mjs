@@ -4,20 +4,24 @@ import { paintCount, readCount } from "../views/count-label.mjs";
 
 let live = false;
 
-export function setCount(target, value, animate = false) {
+export function paintCountValue(target, value, animate = false) {
 	paintCount(target, String(value), animate && live);
 }
 
-export function recount(animate = false) {
-	const { allSubs } = readRegisterCounts();
-	for (const sub of allSubs)
-		setCount(readCount(sub), readShownRows(sub).length, animate);
+export function paintRegisterCounts(animate = false) {
+	const { allSubgroups } = readRegisterCounts();
+	for (const subgroup of allSubgroups)
+		paintCountValue(
+			readCount(subgroup),
+			readShownRows(subgroup).length,
+			animate,
+		);
 }
 
-export function markCountsLive() {
+export function startLiveCounts() {
 	live = true;
 }
 
-export function holdOpeningCounts() {
+export function stopLiveCounts() {
 	live = false;
 }

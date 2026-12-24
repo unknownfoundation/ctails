@@ -12,16 +12,16 @@ import {
 } from "./review-position.mjs";
 import { buildLadderReviewPosition } from "./ladder-review.mjs";
 import { buildCollectReviewPosition } from "./collect-review.mjs";
-import { collectGame, createTableEngine } from "../features/table/table.mjs";
+import { collectGame, buildTableEngine } from "../features/table/table.mjs";
 import { ladderGame } from "./scheduled-rules.mjs";
 import { buildScriptedEnd } from "./scripted-end.mjs";
 import { buildSeededRandom } from "../../shared/adapters/build-seeded-random.mjs";
 import { forest, ruleBook, faceIds } from "./page-data.mjs";
-import { CONFIG } from "./page-settings.mjs";
-import { findPlayer, SEATS } from "./content.mjs";
-import { seatsForTable } from "../engine/table-seats.mjs";
+import { config } from "./page-settings.mjs";
+import { findPlayer, seats as configuredSeats } from "./content.mjs";
+import { buildSeatsForTable } from "../engine/table-seats.mjs";
 import { lastCardGame } from "./scheduled-rules.mjs";
-import { SPOKEN_WAY } from "../engine/offer.mjs";
+import { spokenWay } from "../engine/offer.mjs";
 import {
 	STATE_RESULT,
 	VERDICT_RIGHT,
@@ -36,16 +36,16 @@ const modules = {
 	ladder: ladderGame,
 	collect: collectGame,
 };
-const QUEEN_STATE = REVIEW_QUEEN;
+const queenState = REVIEW_QUEEN;
 const RESUMED_STATE = "resumed";
 const SEATS_QUERY = "seats";
 const SEED_SEARCH_LIMIT = 4096;
 const SHARED_SECOND_SEATS = 3;
 let areaOrder, faceAreas, reviewAreas, reviewCards, stressAreas;
 
-export function initializeTableReviews() {
+export function startTableReviews() {
 	areaOrder = forest.parts.map((parameters) => parameters.id);
-	const defaultFaces = new Set([...Object.values(CONFIG.cardReviews.faces)]);
+	const defaultFaces = new Set([...Object.values(config.cardReviews.faces)]);
 	faceAreas = new Set(
 		forest.cards
 			.filter((card) => defaultFaces.has(card.id))
@@ -61,37 +61,37 @@ export function initializeTableReviews() {
 	);
 }
 
-export function buildReviewTable(gameId, params) {
-	const state = params.get("state"),
-		screen = params.get("screen");
+export function buildReviewTable(gameId, parameters) {
+	const state = parameters.get("state"),
+		screen = parameters.get("screen");
 	if (cycleReviewStates.includes(state))
-		return buildCycleReview(modules[gameId], params, reviewCards);
+		return buildCycleReview(modules[gameId], parameters, reviewCards);
 	if (gameId !== GAME.lastCard) {
 		if (screen === "end") {
-			const { table } = buildReviewPosition(modules[gameId], params, {
+			const { table } = buildReviewPosition(modules[gameId], parameters, {
 				cards: reviewCards,
 			});
 			return buildScriptedEnd(table, modules[gameId], {
 				cards: reviewCards,
-				end: params.get("end") ?? "early",
+				end: parameters.get("end") ?? "early",
 				outcome:
-					params.get("outcome") ??
+					parameters.get("outcome") ??
 					(table.seats.length === 1 ? "one-seat" : "one"),
 			});
 		}
-		if (gameId === GAME.ladder) return buildLadderReviewPosition(params);
-		return buildCollectReviewPosition(params);
+		if (gameId === GAME.ladder) return buildLadderReviewPosition(parameters);
+		return buildCollectReviewPosition(parameters);
 	}
 	const value =
-		params.get(SEATS_QUERY) ??
-		(params.has("face") ? "2" : String(SEATS.length));
-	const occupied = SEATS.slice(0, Number(value));
-	const seats = seatsForTable(
+		parameters.get(SEATS_QUERY) ??
+		(parameters.has("face") ? "2" : String(configuredSeats.length));
+	const occupied = configuredSeats.slice(0, Number(value));
+	const seats = buildSeatsForTable(
 		occupied.length,
 		occupied.map((row) => findPlayer(row.player)?.animal),
 	);
 	const rule = ruleBook.games[gameId];
-	const stressArea = stressAreas.get(params.get("face"));
+	const stressArea = stressAreas.get(parameters.get("face"));
 	const areas =
 		stressArea && !faceAreas.has(stressArea)
 			? areaOrder.filter((area) => faceAreas.has(area) || area === stressArea)
@@ -100,7 +100,7 @@ export function buildReviewTable(gameId, params) {
 		areas === reviewAreas
 			? reviewCards
 			: forest.cards.filter((card) => areas.includes(card.area));
-	const engine = createTableEngine({
+	const engine = buildTableEngine({
 		cards,
 		areaOrder: areas,
 		game: modules[gameId],
@@ -114,7 +114,7 @@ export function buildReviewTable(gameId, params) {
 		seats,
 		areas,
 		answerSeconds: ruleBook.shared.timer.chosen,
-		way: params.get("answers") ?? rule.ways[0],
+		way: parameters.get("answers") ?? rule.ways[0],
 	};
 	const effectState =
 		{
@@ -125,19 +125,21 @@ export function buildReviewTable(gameId, params) {
 			jack: "jack",
 			king: "king",
 			reverse: "ace",
-		}[state] ?? params.get("card");
+		}[state] ?? parameters.get("card");
 	const face =
-		params.get("face") ?? params.get("card") ?? (!effectState ? "when8" : null);
+		parameters.get("face") ??
+		parameters.get("card") ??
+		(!effectState ? "when8" : null);
 	const wanted = face ? faceIds[face] : null;
 	const findCard = (id) => cards.find((card) => card.id === id);
 	let now = 0,
 		table;
-	const readLegalActions = () => engine.legalActions(table);
-	const move = (type, fields = {}) => {
+	const readLegalActions = () => engine.listLegalActions(table);
+	const applyReviewMove = (type, fields = {}) => {
 		const action = findReviewAction(readLegalActions(), type, fields);
 		if (!action)
 			throw new Error(
-				"Review " + params + " has no " + type + " in " + table.phase,
+				"Review " + parameters + " has no " + type + " in " + table.phase,
 			);
 		table = advanceReviewTable(engine, table, action, now).table;
 	};
@@ -150,8 +152,10 @@ export function buildReviewTable(gameId, params) {
 			seed,
 			tableId: "review-" + gameId,
 		}).table;
-		if (!table) throw new Error("Unavailable review " + gameId + " " + params);
-		if (params.has("turn") && table.turnSeat !== params.get("turn")) continue;
+		if (!table)
+			throw new Error("Unavailable review " + gameId + " " + parameters);
+		if (parameters.has("turn") && table.turnSeat !== parameters.get("turn"))
+			continue;
 		if (
 			state === "joker-ready" &&
 			!readLegalActions().some(
@@ -179,20 +183,25 @@ export function buildReviewTable(gameId, params) {
 			break;
 		}
 		if (seed === SEED_SEARCH_LIMIT - 1)
-			throw new Error("No review question for " + params);
+			throw new Error("No review question for " + parameters);
 	}
 	const outcome =
 		state === VERDICT_WRONG || state === "special-miss"
 			? VERDICT_WRONG
 			: VERDICT_RIGHT;
 	const pickAnswer = (outcome) =>
-		pickReviewAnswer(() => table, findCard(table.question.id), outcome, move);
+		pickReviewAnswer(
+			() => table,
+			findCard(table.question.id),
+			outcome,
+			applyReviewMove,
+		);
 	if (screen === "end")
 		return buildScriptedEnd(table, modules[gameId], {
 			cards,
-			end: params.get("end") ?? "early",
+			end: parameters.get("end") ?? "early",
 			outcome:
-				params.get("outcome") ??
+				parameters.get("outcome") ??
 				(seats.length === SHARED_SECOND_SEATS ? "shared-second" : "one"),
 		});
 	if (!needsQuestion) return table;
@@ -201,36 +210,36 @@ export function buildReviewTable(gameId, params) {
 		return table;
 	}
 	function answerAndEnterEffect() {
-		if (draft.way === SPOKEN_WAY) {
-			move("show");
-			move("mark", { outcome: VERDICT_RIGHT });
+		if (draft.way === spokenWay) {
+			applyReviewMove("show");
+			applyReviewMove("mark", { outcome: VERDICT_RIGHT });
 		} else {
 			pickAnswer(VERDICT_RIGHT);
-			move("confirm");
+			applyReviewMove("confirm");
 		}
-		move("next");
+		applyReviewMove("next");
 	}
 	if (state === "played") return table;
 	if (state?.startsWith("signal")) {
 		now +=
 			table.answerLeftMs -
 			Number(state.slice("signal".length)) * MILLISECONDS_PER_SECOND;
-		move("clock");
+		applyReviewMove("clock");
 		return table;
 	}
 	if (state === "late") {
 		now += table.answerLeftMs;
-		move("clock");
+		applyReviewMove("clock");
 		return table;
 	}
-	if (draft.way === SPOKEN_WAY) {
+	if (draft.way === spokenWay) {
 		const cover = { paused: "pause", away: "hide" }[state];
 		if (cover) {
-			move(cover);
+			applyReviewMove(cover);
 			return table;
 		}
-		move("show");
-		if (state !== "shown") move("mark", { outcome: outcome });
+		applyReviewMove("show");
+		if (state !== "shown") applyReviewMove("mark", { outcome: outcome });
 		return table;
 	}
 	if (
@@ -238,7 +247,7 @@ export function buildReviewTable(gameId, params) {
 			"picked",
 			VERDICT_RIGHT,
 			VERDICT_WRONG,
-			QUEEN_STATE,
+			queenState,
 			STATE_RESULT,
 			"special-miss",
 			"jack",
@@ -251,7 +260,7 @@ export function buildReviewTable(gameId, params) {
 		[
 			VERDICT_RIGHT,
 			VERDICT_WRONG,
-			QUEEN_STATE,
+			queenState,
 			STATE_RESULT,
 			"special-miss",
 			"jack",
@@ -259,7 +268,7 @@ export function buildReviewTable(gameId, params) {
 			"reverse",
 		].includes(state)
 	)
-		move("confirm");
+		applyReviewMove("confirm");
 	const cover = {
 		paused: "pause",
 		away: "hide",
@@ -267,13 +276,13 @@ export function buildReviewTable(gameId, params) {
 		slept: "sleep",
 		resumed: "pause",
 	}[state];
-	if (cover) move(cover);
-	if (state === "back") move("visible");
-	if (state === RESUMED_STATE) move("resume");
+	if (cover) applyReviewMove(cover);
+	if (state === "back") applyReviewMove("visible");
+	if (state === RESUMED_STATE) applyReviewMove("resume");
 	return table;
 }
 
-export function packReviewPosition(table, fields) {
+export function buildPackedReviewPosition(table, fields) {
 	return Object.fromEntries(
 		Object.entries(table).map(([key, value]) => {
 			let choices = fields[key];
@@ -305,8 +314,8 @@ export function buildReviewTables(rows) {
 			!Object.hasOwn(modules, gameId) ||
 			parameters.has("step") ||
 			parameters.get("screen") === "setup" ||
-			!["state", "screen", "turn", "critter", SEATS_QUERY].some((k) =>
-				parameters.has(k),
+			!["state", "screen", "turn", "critter", SEATS_QUERY].some((key) =>
+				parameters.has(key),
 			)
 		)
 			continue;
@@ -318,7 +327,7 @@ export function buildReviewTables(rows) {
 		}
 		parameters.sort();
 		const key = gameId === GAME.lastCard ? address : parameters.toString();
-		group.positions[key] = packReviewPosition(table, group.fields);
+		group.positions[key] = buildPackedReviewPosition(table, group.fields);
 	}
 	return Object.fromEntries(
 		Object.entries(groups).map(([gameId, group]) => [

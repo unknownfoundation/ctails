@@ -20,20 +20,20 @@ import { paintRetirementLink } from "../views/retirement-link.mjs";
 
 let retirementQuestions;
 
-export function updateRetirementQuestions(day) {
+export function applyRetirementQuestions(day) {
 	const { words } = readRegister();
 	for (const { link, subject, finish, when } of retirementQuestions) {
 		const moment = resolveDatedEntryGroup(finish, day);
 		const state = readLinkDate(when);
-		const { href } = buildWebSearch(
+		const { href: linkAddress } = buildWebSearch(
 			{ ...subject, moment, state },
 			(key) => words.webSearch[key],
 		);
-		paintRetirementLink(link, href);
+		paintRetirementLink(link, linkAddress);
 	}
 }
 
-export function indexRetirementQuestions() {
+export function buildRetirementQuestionIndex() {
 	retirementQuestions = readRetirementLinks().map(
 		({
 			link,

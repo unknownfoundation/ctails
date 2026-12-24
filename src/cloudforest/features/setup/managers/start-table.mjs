@@ -1,12 +1,12 @@
 // Setup hands the selected game and seats to the table that owns play.
 import { reviewSetup, currentOffer } from "./areas.mjs";
-import { setupPosition } from "./setup-draft.mjs";
-import { chosen, setupDialogElement } from "./setup.mjs";
-import { SEATS_PARAMETER, pageDocument } from "../../../board-page.mjs";
+import { buildSetupPosition } from "./setup-draft.mjs";
+import { readChosenSetupValue, setupDialogElement } from "./setup.mjs";
+import { seatsParameter, pageDocument } from "../../../board-page.mjs";
 import { GAME } from "../../../consts/game-vocabulary.mjs";
 import { isOfferReady } from "../../../engine/offer.mjs";
 import { gameData } from "../../../game-tables.mjs";
-import { soundOn, audio } from "../../../adapters/sound-cues.mjs";
+import { soundOn, startAudio } from "../../../adapters/sound-cues.mjs";
 import {
 	showPartError,
 	ForestPartError,
@@ -15,37 +15,37 @@ import {
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
 import { bindStartPress, readStartFields } from "../adapters/setup-fields.mjs";
 
-let restorePlaying;
-let openPlayReview;
+let loadPlayingCheckpoint;
+let startPlayReview;
 let startPlaying;
 let loadTable;
 let loadBoardViews;
 
-export function connectStartTable({
-	restorePlaying: restoreTable,
-	openPlayReview: openReview,
+export function bindStartTable({
+	loadPlayingCheckpoint: restoreTable,
+	startPlayReview: openReview,
 	startPlaying: startTable,
 	loadTable: loadTablePart,
 	loadBoardViews: loadBoards,
 }) {
-	restorePlaying = restoreTable;
-	openPlayReview = openReview;
+	loadPlayingCheckpoint = restoreTable;
+	startPlayReview = openReview;
 	startPlaying = startTable;
 	loadTable = loadTablePart;
 	loadBoardViews = loadBoards;
 }
 
-export async function routeTable({ screen, playView, gameId }) {
-	if (!reviewSetup && !playView) return restorePlaying();
+export async function resolveTableOpening({ screen, playView, gameId }) {
+	if (!reviewSetup && !playView) return loadPlayingCheckpoint();
 	if (!playView && screen !== "end") return false;
-	return openPlayReview(gameId);
+	return startPlayReview(gameId);
 }
 let starting;
 export function startGame(selection = readStart()) {
 	if (!selection || readStart()?.scope !== selection.scope)
 		return Promise.resolve();
 	starting ??= (async () => {
-		if (soundOn) audio();
+		if (soundOn) startAudio();
 		await Promise.all([loadTable(selection.game), loadBoardViews()]);
 		if (readStart()?.scope === selection.scope)
 			await startPlaying(selection.game, selection.draft);
@@ -55,7 +55,7 @@ export function startGame(selection = readStart()) {
 	return starting;
 }
 
-export function initializeStartTable() {
+export function startTableControls() {
 	starting = null;
 	bindStartPress(pageDocument, () => {
 		if (starting) return;
@@ -72,7 +72,7 @@ export function initializeStartTable() {
 }
 
 function readStart() {
-	const seatsValue = chosen(SEATS_PARAMETER) || "2";
+	const seatsValue = readChosenSetupValue(seatsParameter) || "2";
 	const {
 		game: selectedGame,
 		isOpen,
@@ -85,6 +85,6 @@ function readStart() {
 		!isOfferReady(gameData.offers[game], currentOffer)
 	)
 		return null;
-	const draft = setupPosition(game, seatsValue);
+	const draft = buildSetupPosition(game, seatsValue);
 	return { game, draft, scope: JSON.stringify(draft) };
 }

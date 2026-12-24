@@ -1,7 +1,7 @@
 // The native finder bindings and reads.
 import {
 	GONE_BY,
-	MAIN_SUB_GROUPS,
+	MAIN_SUBGROUPS,
 	ROWS_SHOWN,
 	SECTION,
 } from "../consts/register-selectors.mjs";
@@ -26,7 +26,7 @@ export function readSearchField(goneBy) {
 	empty = document.getElementById("find-empty");
 	holders = [
 		...document.querySelectorAll(
-			`${MAIN_SUB_GROUPS}, main ${SECTION}, ${GONE_BY}`,
+			`${MAIN_SUBGROUPS}, main ${SECTION}, ${GONE_BY}`,
 		),
 	];
 	years = [...document.querySelectorAll("details.year"), goneBy];
@@ -34,7 +34,7 @@ export function readSearchField(goneBy) {
 }
 
 export const readSearchText = () => searchField.value;
-export const setSearchText = (text) => {
+export const writeSearchText = (text) => {
 	searchField.value = text;
 };
 export const focusSearchField = () => searchField.focus();

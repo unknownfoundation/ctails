@@ -283,8 +283,8 @@ const readQueryRegistries = (context, products, findings) => {
 			const publicDate = readDateParameters(registryProduct);
 			registeredProducts.set(registryProduct, { ...registered, publicDate });
 			for (const param of [
-				...registered.pageParams,
-				...registered.stateParams,
+				...registered.pageParameters,
+				...registered.stateParameters,
 			]) {
 				if (!publicDate.includes(param)) reviewParams.add(param);
 			}

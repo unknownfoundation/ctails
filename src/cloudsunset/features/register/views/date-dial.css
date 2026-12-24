@@ -148,7 +148,7 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		0 0 0 var(--ring-gap) var(--focus-under),
 		0 0 0 calc(var(--ring-gap) + var(--line)) var(--focus);
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.dial {
 		display: contents;
 	}

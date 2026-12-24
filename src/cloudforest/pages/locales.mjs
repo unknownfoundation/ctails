@@ -3,31 +3,36 @@
 // given no value left as it is (the script fills it).
 import { join } from "node:path";
 import { buildWordReader, resolveWordForm } from "../../shared/build/words.mjs";
-import { SOURCE_ROOT, APP } from "./paths.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
 
-const SLOT = /\{(\w+)\}/g;
+const slot = /\{(\w+)\}/g;
 
-let ABOUT, used, findWord, ownWords, ruleSheetWords;
+let aboutWords, used, findWord, ownWords, ruleSheetWords;
 
-export function initializePageLocales() {
+export function startPageLocales() {
 	if (findWord) return;
-	const { OWN, ...words } = buildWordReader(join(APP, "locales"), SOURCE_ROOT);
-	({ ABOUT, used, findWord, ownWords } = words);
-	ruleSheetWords = OWN.rules.sheet;
+	const { OWN: ownWordNames, ...words } = buildWordReader(
+		join(siteSourceFolder, "locales"),
+		SOURCE_ROOT,
+	);
+	({ aboutWords, used, findWord, ownWords } = words);
+	ruleSheetWords = ownWordNames.rules.sheet;
 }
 
 // Raw locale text for the engine or for escaping at the HTML boundary.
-function siteWord(key, n, which) {
-	const w = findWord(key);
-	if (w === undefined) throw new Error("Missing Forest locale key " + key);
+function readSiteWord(key, count, which) {
+	const wordEntry = findWord(key);
+	if (wordEntry === undefined)
+		throw new Error("Missing Forest locale key " + key);
 	used.add(key);
-	return resolveWordForm(w, n, which);
+	return resolveWordForm(wordEntry, count, which);
 }
 
-function T(key, vars, n, which) {
-	return formatHtmlText(siteWord(key, n, which)).replace(SLOT, (m, k) =>
-		vars && k in vars ? String(vars[k]) : m,
+function renderWord(key, values, count, which) {
+	return formatHtmlText(readSiteWord(key, count, which)).replace(
+		slot,
+		(match, key) => (values && key in values ? String(values[key]) : match),
 	);
 }
 
@@ -36,34 +41,34 @@ function renderCountMark(key, count) {
 	return `data-label="${key}" data-label-fill='{"count":${count}}'`;
 }
 function renderCountWord(key, count) {
-	return `<span ${renderCountMark(key, count)}>${T(key, { count }, count)}</span>`;
+	return `<span ${renderCountMark(key, count)}>${renderWord(key, { count }, count)}</span>`;
 }
 
 // Sources of values inserted into a translated sentence, quoted as one HTML attribute.
-export function fillMark(values) {
+export function renderFillMark(values) {
 	return 'data-label-fill="' + formatHtmlText(JSON.stringify(values)) + '"';
 }
-export function wordSpan(key, values, sources, count) {
-	const fill = sources ? ` ${fillMark(sources)}` : "";
-	return `<span data-label="${key}"${fill}>${T(key, values, count)}</span>`;
+export function renderWordSpan(key, values, sources, count) {
+	const fill = sources ? ` ${renderFillMark(sources)}` : "";
+	return `<span data-label="${key}"${fill}>${renderWord(key, values, count)}</span>`;
 }
 export function buildRuleQuantity(value, unit) {
 	const key = "rules.quantity." + unit;
 	return {
-		value: T(key, { count: value }, value),
+		value: renderWord(key, { count: value }, value),
 		source: { label: key, fill: { count: value } },
 	};
 }
 export function renderFigureMark(value, signed = false) {
-	const { label, fill } = figureSource(value, signed);
-	return `data-label="${label}" ${fillMark(fill)}`;
+	const { label, fill } = buildFigureSource(value, signed);
+	return `data-label="${label}" ${renderFillMark(fill)}`;
 }
 
-export function markWordUsed(key) {
+export function applyUsedWord(key) {
 	used.add(key);
 }
 
-function figureSource(value, signed = false) {
+function buildFigureSource(value, signed = false) {
 	const sign =
 		value < 0
 			? "review.sign.loss"
@@ -79,13 +84,13 @@ function figureSource(value, signed = false) {
 }
 
 export {
-	T,
+	renderWord,
 	renderCountMark,
 	renderCountWord,
-	ABOUT,
+	aboutWords,
 	findWord,
 	ownWords,
 	ruleSheetWords,
-	siteWord,
+	readSiteWord,
 	used,
 };

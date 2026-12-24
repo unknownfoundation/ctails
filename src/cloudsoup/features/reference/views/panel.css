@@ -134,7 +134,7 @@
 	outline-offset: calc(-1 * var(--line-3));
 	box-shadow: inset 0 0 0 calc(var(--line-3) + var(--focus-off)) var(--paper);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (--q-precise-hover) {
 	.marks a:hover {
 		text-decoration: underline;
 	}
@@ -147,7 +147,7 @@
 		padding-inline: var(--s-4);
 	}
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.marks {
 		--marks-gutter: var(--gutter-wide);
 		margin-block-end: var(--s-4);
@@ -305,7 +305,7 @@
 		var(--source-focus-ink, var(--ink));
 }
 
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.source-list-link:focus-visible .source-address {
 		forced-color-adjust: none;
 		--source-focus-ground: Canvas;
@@ -396,7 +396,7 @@
 	transform: translateY(var(--press-travel));
 	box-shadow: 0 calc(var(--mark-depth) - var(--press-travel)) var(--ink);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (--q-precise-hover) {
 	.web-search-mark:hover {
 		text-decoration: underline;
 		text-decoration-thickness: var(--ul);
@@ -407,7 +407,7 @@
 		box-shadow: 0 calc(var(--mark-depth) + var(--press-travel)) var(--ink);
 	}
 }
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.marks a {
 		border: var(--line) solid ButtonText;
 	}

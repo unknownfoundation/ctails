@@ -12,7 +12,8 @@ export function bindSceneEntrance(onEntered) {
 	bindEntrance(
 		{
 			animated: isAnimated(disc),
-			onAnimationEnd: (entered) => onDrawingEnd(disc, entered, { once: true }),
+			onAnimationEnd: (onSceneEntered) =>
+				onDrawingEnd(disc, onSceneEntered, { once: true }),
 			enter: () => paintEntered(readSceneRoot()),
 		},
 		onEntered,
@@ -20,10 +21,10 @@ export function bindSceneEntrance(onEntered) {
 }
 
 export function bindEntrance({ animated, onAnimationEnd, enter }, onEntered) {
-	function entered() {
+	function onSceneEntered() {
 		enter();
 		onEntered();
 	}
-	if (animated) onAnimationEnd(entered);
-	else entered();
+	if (animated) onAnimationEnd(onSceneEntered);
+	else onSceneEntered();
 }

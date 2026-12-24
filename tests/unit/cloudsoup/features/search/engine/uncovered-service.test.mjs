@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { prepareUncoveredService } from "../../../../../../src/cloudsoup/features/search/engine/uncovered-service.mjs";
+import { buildUncoveredService } from "../../../../../../src/cloudsoup/features/search/engine/uncovered-service.mjs";
 
 const entry = {
 	id: "service",
@@ -13,7 +13,7 @@ const entry = {
 
 it("labels an uncovered lifecycle-list entry and keeps its field sources", () => {
 	assert.deepEqual(
-		prepareUncoveredService({
+		buildUncoveredService({
 			...entry,
 			listed_on: "https://aws.example/lifecycle",
 		}),
@@ -36,7 +36,7 @@ it("labels an uncovered lifecycle-list entry and keeps its field sources", () =>
 
 it("names an explicitly supplied successor by its original field", () => {
 	assert.deepEqual(
-		prepareUncoveredService({
+		buildUncoveredService({
 			...entry,
 			replacement_status: "named",
 			replacement: "Next service",
@@ -49,7 +49,7 @@ it("names an explicitly supplied successor by its original field", () => {
 it("refuses an AWS page whose evidence role has no word", () => {
 	assert.throws(
 		() =>
-			prepareUncoveredService({
+			buildUncoveredService({
 				...entry,
 				page: "https://aws.example",
 				page_role: "unknown",
@@ -60,7 +60,7 @@ it("refuses an AWS page whose evidence role has no word", () => {
 
 it("refuses a replacement with an unknown status", () => {
 	assert.throws(
-		() => prepareUncoveredService({ ...entry, replacement_status: "made-up" }),
+		() => buildUncoveredService({ ...entry, replacement_status: "made-up" }),
 		/replacement status made-up/,
 	);
 });
@@ -68,7 +68,7 @@ it("refuses a replacement with an unknown status", () => {
 it("refuses a named replacement whose record holds no name", () => {
 	assert.throws(
 		() =>
-			prepareUncoveredService({
+			buildUncoveredService({
 				...entry,
 				replacement_status: "named",
 				replacement: null,

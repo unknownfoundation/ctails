@@ -7,13 +7,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { buildSourceFileReader } from "../../shared/build/source-files.mjs";
 import { join } from "node:path";
 import { requireValidRecord } from "../../shared/build/schema.mjs";
-import { SOURCE_ROOT, APP } from "./paths.mjs";
-import { CONFIG, DECK } from "./page-settings.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
+import { config, deck } from "./page-settings.mjs";
 import { GAME } from "../consts/game-vocabulary.mjs";
 import { BANDS } from "../engine/deck/deck-vocabulary.mjs";
-import { ANIMALS, OWL_VARIANTS, initializePageContent } from "./content.mjs";
+import { animals, owlVariants, startPageContent } from "./content.mjs";
 
-const RULES_FOLDER = join(APP, "config", "rules");
+const RULES_FOLDER = join(siteSourceFolder, "config", "rules");
 const GAME_IDS = Object.freeze({
 	"last-card": "last-card",
 	ladder: "ladder",
@@ -30,8 +30,8 @@ const hasExactKeys = (value, keys) =>
 	Object.keys(value).length === keys.length &&
 	keys.every((key) => Object.hasOwn(value, key));
 const isPositiveInteger = (value) => Number.isSafeInteger(value) && value > 0;
-const areValuesUnique = (values) => new Set(values).size === values.length;
-const areValuesIncreasing = (values) =>
+const hasUniqueValues = (values) => new Set(values).size === values.length;
+const hasIncreasingValues = (values) =>
 	values.every((value, index) => index === 0 || value > values[index - 1]);
 const read = (path) =>
 	readRulesRecord(path, buildSourceFileReader(SOURCE_ROOT));
@@ -43,16 +43,16 @@ function readRulesRecord(path, sources) {
 }
 
 let siteRules;
-export function initializeRuleSettings() {
-	initializePageContent();
-	siteRules ??= readRules(RULES_FOLDER, CONFIG);
+export function startRuleSettings() {
+	startPageContent();
+	siteRules ??= readRules(RULES_FOLDER, config);
 }
 export const findGameRules = (id) => siteRules.games[id];
 export const listSeatCounts = (id) =>
 	findGameRules(id).seats.filter(Number.isInteger);
 
 export function buildEffectiveRules(exported, options) {
-	initializeRuleSettings();
+	startRuleSettings();
 	// A caller's rules folder is independent of the site's logical source locations.
 	const readRule = options?.sources
 		? (path) => readRulesRecord(path, options.sources)
@@ -65,7 +65,7 @@ export function buildEffectiveRules(exported, options) {
 	const site = options
 		? readRules(
 				options.rulesFolder ?? RULES_FOLDER,
-				options.sharedConfig ?? CONFIG,
+				options.sharedConfig ?? config,
 				readRule,
 			)
 		: siteRules;
@@ -85,27 +85,27 @@ export function buildEffectiveRules(exported, options) {
 	if (Object.keys(games).length !== Object.keys(site.games).length) {
 		throw new Error("The rules book has an incomplete game catalogue");
 	}
-	return freezeRules({
+	return buildFrozenRules({
 		shared: {
 			...site.shared,
-			portraits: ANIMALS,
-			deck: DECK,
-			owlVariants: OWL_VARIANTS,
+			portraits: animals,
+			deck,
+			owlVariants,
 			rankBands: structuredClone(exported.rank_bands),
 		},
 		games,
 	});
 }
 
-function freezeRules(value) {
+function buildFrozenRules(value) {
 	if (value && typeof value === "object") {
-		Object.values(value).forEach(freezeRules);
+		Object.values(value).forEach(buildFrozenRules);
 		Object.freeze(value);
 	}
 	return value;
 }
 
-function validateSharedRules(config) {
+function requireValidSharedRules(config) {
 	const {
 		timer,
 		wrongChoiceCount,
@@ -118,16 +118,16 @@ function validateSharedRules(config) {
 		owl,
 		awards,
 	} = config;
-	const rejectSetting = (path) => {
+	const requireValidSetting = (path) => {
 		throw new Error("config/site.mjs: invalid " + path);
 	};
 	if (!hasExactKeys(timer, ["choices", "chosen", "signals", "lastTicks"]))
-		rejectSetting("timer");
+		requireValidSetting("timer");
 	if (
 		!Array.isArray(timer.choices) ||
-		!areValuesUnique(timer.choices) ||
+		!hasUniqueValues(timer.choices) ||
 		!timer.choices.length ||
-		!areValuesIncreasing(timer.choices) ||
+		!hasIncreasingValues(timer.choices) ||
 		!timer.choices.every(
 			(seconds) =>
 				isPositiveInteger(seconds) &&
@@ -136,8 +136,9 @@ function validateSharedRules(config) {
 				(seconds - TIMER_MINIMUM) % TIMER_STEP === 0,
 		)
 	)
-		rejectSetting("timer.choices");
-	if (!timer.choices.includes(timer.chosen)) rejectSetting("timer.chosen");
+		requireValidSetting("timer.choices");
+	if (!timer.choices.includes(timer.chosen))
+		requireValidSetting("timer.chosen");
 	// a signal sounds only under the time chosen, so it must be under the longest choice to sound for any
 	if (
 		!Array.isArray(timer.signals) ||
@@ -149,18 +150,18 @@ function validateSharedRules(config) {
 				(index === 0 || seconds < timer.signals[index - 1]),
 		)
 	)
-		rejectSetting("timer.signals");
+		requireValidSetting("timer.signals");
 	if (
 		!Array.isArray(timer.lastTicks) ||
 		!timer.lastTicks.length ||
-		!areValuesUnique(timer.lastTicks) ||
+		!hasUniqueValues(timer.lastTicks) ||
 		!timer.lastTicks.every(
 			(seconds) =>
 				isPositiveInteger(seconds) && seconds <= timer.signals.at(-1),
 		)
 	)
-		rejectSetting("timer.lastTicks");
-	if (!isPositiveInteger(handSize)) rejectSetting("handSize");
+		requireValidSetting("timer.lastTicks");
+	if (!isPositiveInteger(handSize)) requireValidSetting("handSize");
 	for (const [name, group, keys] of [
 		["stock", stock, ["topUpSize"]],
 		[
@@ -180,14 +181,16 @@ function validateSharedRules(config) {
 			!hasExactKeys(group, keys) ||
 			!keys.every((key) => isPositiveInteger(group[key]))
 		)
-			rejectSetting(name);
+			requireValidSetting(name);
 	}
 	if (seatNames.minimumSuggestions > seatNames.maximumSuggestions)
-		rejectSetting("seatNames.maximumSuggestions");
-	if (!isPositiveInteger(starterAdvance)) rejectSetting("starterAdvance");
-	if (!isPositiveInteger(firstPlace)) rejectSetting("firstPlace");
-	if (!isPositiveInteger(wrongChoiceCount)) rejectSetting("wrongChoiceCount");
-	if (typeof keepScreenAwake !== "boolean") rejectSetting("keepScreenAwake");
+		requireValidSetting("seatNames.maximumSuggestions");
+	if (!isPositiveInteger(starterAdvance)) requireValidSetting("starterAdvance");
+	if (!isPositiveInteger(firstPlace)) requireValidSetting("firstPlace");
+	if (!isPositiveInteger(wrongChoiceCount))
+		requireValidSetting("wrongChoiceCount");
+	if (typeof keepScreenAwake !== "boolean")
+		requireValidSetting("keepScreenAwake");
 	return structuredClone({
 		timer,
 		wrongChoiceCount,
@@ -202,7 +205,7 @@ function validateSharedRules(config) {
 	});
 }
 
-function validateFlashRules(game, rejectSetting) {
+function requireValidFlashRules(game, requireValidSetting) {
 	const boards = game.seats.map(
 		(seats) => game.boardSizeBySeats["forSeats" + seats],
 	);
@@ -212,19 +215,19 @@ function validateFlashRules(game, rejectSetting) {
 				!isPositiveInteger(size) || size % Number(game.seats[index]),
 		)
 	)
-		rejectSetting("boardSizeBySeats");
+		requireValidSetting("boardSizeBySeats");
 	if (
 		game.seats.some(
 			(seats) => !isPositiveInteger(game.boardCountBySeats["forSeats" + seats]),
 		)
 	)
-		rejectSetting("boardCountBySeats");
+		requireValidSetting("boardCountBySeats");
 	if (
 		!isPositiveInteger(game.hardPlacesPerBoard) ||
 		game.hardPlacesPerBoard > Math.min(...boards)
 	)
-		rejectSetting("hardPlacesPerBoard");
-	if (game.initialScore < 0) rejectSetting("initialScore");
+		requireValidSetting("hardPlacesPerBoard");
+	if (game.initialScore < 0) requireValidSetting("initialScore");
 	const scores = BANDS.map((band) => game.pointsByPrintedBand[band]);
 	if (
 		!scores.every(
@@ -232,88 +235,90 @@ function validateFlashRules(game, rejectSetting) {
 				isPositiveInteger(score) && (index === 0 || score >= scores[index - 1]),
 		)
 	)
-		rejectSetting("pointsByPrintedBand");
+		requireValidSetting("pointsByPrintedBand");
 }
 
-function validateCollectRules(game, handSize, rejectSetting) {
+function requireValidCollectRules(game, handSize, requireValidSetting) {
 	const counts = game.listKits.map(({ services }) => services);
-	if (!areValuesIncreasing(counts) || !counts.includes(game.defaultListEntries))
-		rejectSetting("defaultListEntries");
+	if (!hasIncreasingValues(counts) || !counts.includes(game.defaultListEntries))
+		requireValidSetting("defaultListEntries");
 	if (
 		!isPositiveInteger(handSize) ||
 		counts.some((count) => !isPositiveInteger(count) || count > handSize)
 	)
-		rejectSetting("handSize");
+		requireValidSetting("handSize");
 	for (const { services, simple, middle, hard } of game.listKits) {
 		if (
 			![simple, middle, hard].every(isPositiveInteger) ||
 			simple + middle + hard !== services
 		)
-			rejectSetting("listKits for " + services + " services");
+			requireValidSetting("listKits for " + services + " services");
 	}
-	if (!isPositiveInteger(game.entryCopies)) rejectSetting("entryCopies");
+	if (!isPositiveInteger(game.entryCopies)) requireValidSetting("entryCopies");
 	if (!Number.isInteger(game.spareCardsPerSeat) || game.spareCardsPerSeat < 0)
-		rejectSetting("spareCardsPerSeat");
-	if (game.jokerCount > DECK.jokerPictureIds.length)
-		rejectSetting("jokerCount");
+		requireValidSetting("spareCardsPerSeat");
+	if (game.jokerCount > deck.jokerPictureIds.length)
+		requireValidSetting("jokerCount");
 }
 
-function validateDeckChoices(id, game, rejectSetting) {
+function requireValidDeckChoices(id, game, requireValidSetting) {
 	if (
 		id !== GAME.collect &&
-		game.deckSize !== DECK.ranks.length * DECK.playSuits.length
+		game.deckSize !== deck.ranks.length * deck.playSuits.length
 	)
-		rejectSetting("deckSize");
+		requireValidSetting("deckSize");
 	if (
 		!Array.isArray(game.deckChoices) ||
 		!game.deckChoices.length ||
 		!game.deckChoices.every(isPositiveInteger) ||
 		new Set(game.deckChoices).size !== game.deckChoices.length
 	)
-		rejectSetting("deckChoices");
+		requireValidSetting("deckChoices");
 	if (!game.deckChoices.includes(game.deckRebuildLimit))
-		rejectSetting("deckRebuildLimit");
+		requireValidSetting("deckRebuildLimit");
 }
 
-function validateLastCardRules(game, rejectSetting) {
-	if (!isPositiveInteger(game.wrongDrawCount)) rejectSetting("wrongDrawCount");
-	if (!isPositiveInteger(game.jackSkipCount)) rejectSetting("jackSkipCount");
+function requireValidLastCardRules(game, requireValidSetting) {
+	if (!isPositiveInteger(game.wrongDrawCount))
+		requireValidSetting("wrongDrawCount");
+	if (!isPositiveInteger(game.jackSkipCount))
+		requireValidSetting("jackSkipCount");
 	for (const key of [
 		"queenExtraCount",
 		"kingDrawCount",
 		"aceReplaySeatCount",
 		"jokerCount",
 	]) {
-		if (!isPositiveInteger(game[key])) rejectSetting(key);
+		if (!isPositiveInteger(game[key])) requireValidSetting(key);
 	}
-	if (game.jokerCount > DECK.jokerPictureIds.length)
-		rejectSetting("jokerCount");
+	if (game.jokerCount > deck.jokerPictureIds.length)
+		requireValidSetting("jokerCount");
 }
 
-function validateLadderRules(game, rejectSetting) {
+function requireValidLadderRules(game, requireValidSetting) {
 	for (const key of ["numberWeight", "courtWeight", "aceWeight"]) {
-		if (!isPositiveInteger(game[key])) rejectSetting(key);
+		if (!isPositiveInteger(game[key])) requireValidSetting(key);
 	}
 	const bands = Object.values(game.answerBandsByType).flat();
 	if (
 		bands.length !== BANDS.length ||
 		!BANDS.every((band) => bands.includes(band))
 	)
-		rejectSetting("answerBandsByType");
+		requireValidSetting("answerBandsByType");
 	if (
 		!game.heights.every(isPositiveInteger) ||
-		!areValuesIncreasing(game.heights)
+		!hasIncreasingValues(game.heights)
 	)
-		rejectSetting("heights");
+		requireValidSetting("heights");
 	if (
 		!Number.isSafeInteger(game.base) ||
 		game.base < 0 ||
 		game.heights.some((height) => !Number.isSafeInteger(game.base + height))
 	)
-		rejectSetting("base");
+		requireValidSetting("base");
 }
 
-function validateGameRules(id, folder, sharedConfig, read) {
+function requireValidGameRules(id, folder, sharedConfig, read) {
 	const path = join(folder, id + ".mjs");
 	const record = read(path);
 	const findings = requireValidRecord(
@@ -324,26 +329,30 @@ function validateGameRules(id, folder, sharedConfig, read) {
 		},
 	);
 	if (findings.length) throw new Error(findings.join("\n"));
-	const rejectSetting = (key) => {
+	const requireValidSetting = (key) => {
 		throw new Error(path + ": invalid " + key);
 	};
 	const { handSize, ...game } = record;
 	if (
-		!areValuesUnique(game.seats) ||
+		!hasUniqueValues(game.seats) ||
 		!game.seats.length ||
 		game.seats.some((seat) => !sharedConfig.seats.choices.includes(seat))
 	)
-		rejectSetting(SEATS_PATH);
-	if (!areValuesUnique(game.ways)) rejectSetting("ways");
+		requireValidSetting(SEATS_PATH);
+	if (!hasUniqueValues(game.ways)) requireValidSetting("ways");
 	for (const [type, bands] of Object.entries(game.answerBandsByType)) {
-		if (!areValuesUnique(bands)) rejectSetting("answerBandsByType." + type);
+		if (!hasUniqueValues(bands))
+			requireValidSetting("answerBandsByType." + type);
 	}
-	if (id === GAME.flash) validateFlashRules(game, rejectSetting);
-	if (id === GAME.collect) validateCollectRules(game, handSize, rejectSetting);
+	if (id === GAME.flash) requireValidFlashRules(game, requireValidSetting);
+	if (id === GAME.collect)
+		requireValidCollectRules(game, handSize, requireValidSetting);
 	if (game.deckChoices !== undefined)
-		validateDeckChoices(id, game, rejectSetting);
-	if (id === GAME.lastCard) validateLastCardRules(game, rejectSetting);
-	if (id === GAME_IDS.ladder) validateLadderRules(game, rejectSetting);
+		requireValidDeckChoices(id, game, requireValidSetting);
+	if (id === GAME.lastCard)
+		requireValidLastCardRules(game, requireValidSetting);
+	if (id === GAME_IDS.ladder)
+		requireValidLadderRules(game, requireValidSetting);
 	const seats = game.seats.map(Number);
 	return {
 		...game,
@@ -359,12 +368,12 @@ function validateGameRules(id, folder, sharedConfig, read) {
 }
 
 function readRules(rulesFolder, sharedConfig, readRule = read) {
-	const shared = validateSharedRules(sharedConfig);
+	const shared = requireValidSharedRules(sharedConfig);
 	const games = Object.fromEntries(
 		sharedConfig.games.map((id) => [
 			id,
-			validateGameRules(id, rulesFolder, sharedConfig, readRule),
+			requireValidGameRules(id, rulesFolder, sharedConfig, readRule),
 		]),
 	);
-	return freezeRules({ shared, games });
+	return buildFrozenRules({ shared, games });
 }

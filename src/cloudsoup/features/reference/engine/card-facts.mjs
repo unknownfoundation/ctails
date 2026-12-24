@@ -2,7 +2,7 @@
 import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
 import { resolveSectionColumns } from "./section-columns.mjs";
 
-export function prepareCardFacts(card) {
+export function buildCardFacts(card) {
 	return {
 		tracks: resolveSectionColumns("items", card.numbers.length),
 		figures: card.numbers.map((figure) => ({

@@ -937,7 +937,7 @@
       1
     ],
     [
-      "tests/unit/cloudforest/pages/pages.build.mjs",
+      "tests/unit/cloudforest/pages/compose-pages.build.mjs",
       "lint/complexity/noExcessiveLinesPerFunction",
       1
     ],
@@ -1290,9 +1290,9 @@
       [
         [
           "tests/unit/cloudballoon/features/quiz/views/question-markup.test.mjs",
-          "4635e6dc3c781764dd70798659860c8dda4462b3510d18c4fbb2870e58a3cc08",
+          "609d739ec460244890b80c4ca315d147671d78c044ebf7cf3f9829b96536e79c",
           "tests/unit/cloudballoon/features/quiz/views/question-markup.test.mjs",
-          "eedff9ec6ad9622be71ab18a9e9a7a4ee8e1721a07f9660a099f3f7c8c00b294"
+          "8d08d06c467b911eedd2f83fc7ef2f243d42b532cdb79b55df97588d658a123b"
         ],
         "pre-existing duplication that formatting made visible"
       ],
@@ -1308,9 +1308,9 @@
       [
         [
           "tests/unit/cloudballoon/adapters/answer-history.test.mjs",
-          "e4c1a02943bf80259375dd80d3213d4576eafbe1b08e443232532cffd02d122f",
+          "afad65a797a515009e3dbf12db9018c65a790c97c8d3e0f948bb6fea70e92eab",
           "tests/unit/cloudballoon/adapters/answer-history.test.mjs",
-          "e4c1a02943bf80259375dd80d3213d4576eafbe1b08e443232532cffd02d122f"
+          "afad65a797a515009e3dbf12db9018c65a790c97c8d3e0f948bb6fea70e92eab"
         ],
         "pre-existing duplication that formatting made visible"
       ],
@@ -1326,9 +1326,9 @@
       [
         [
           "tests/unit/cloudforest/board-play.build.mjs",
-          "452f3b94f059deff52c3e4bdfb39264834dcf5790c1f08b45f79d60a412f3247",
+          "59c397d718c3fb7fd9d263910bdfe6840e2ef898af2b57ae3b03220cec12c9b1",
           "tests/unit/cloudforest/board-play.build.mjs",
-          "840f736e97bb4c180c1590c136b040488c95c97b5db8649cbf85ab613ffd1b12"
+          "b119f7df4ced15eb93323f665e51ce1d2eeb8188f2d759720326aa0f5507677c"
         ],
         "pre-existing duplication that formatting made visible"
       ],
@@ -1362,9 +1362,9 @@
       [
         [
           "tests/unit/cloudforest/features/table/engine/cycle-checkpoint.test.mjs",
-          "26a7c5d21f7059708e22c693aac21d775af5c437c68ee8986532ebeffb59ee27",
+          "dbdf4e835c77380fb3201259ecaa97a0916937f39b3501436001091c281da00c",
           "tests/unit/cloudforest/features/table/engine/table-cycle.test.mjs",
-          "08605c3239bed7dc85b755cb1804d939202f74a2118418c76fb7d00ebe721a20"
+          "eec5cfebb3bf73a6ae96efc91b31cbd6753983a527ef5c76c319483ded6e1d79"
         ],
         "pre-existing duplication"
       ],
@@ -1461,9 +1461,9 @@
       [
         [
           "tests/support/cloudforest/sheet-table.mjs",
-          "2975bcacc99538a10b4bdcac15f11eba8e9cf7919728a5497f14d0934a1d4ced",
+          "6a6e67268614f33b1514386c4689ea62b6c069d10eb4879371ca1c545d6d02e5",
           "tests/support/cloudforest/sheet-table.mjs",
-          "6c20b84472fc686160c634a2eae97236941f2824c002165a3abb4db0d16c1b0b"
+          "bd2a921dc577d2fd2f7078b2efafc6da6605422c1bffbe5e94cdea629118e292"
         ],
         "pre-existing duplication"
       ],
@@ -1497,9 +1497,9 @@
       [
         [
           "tests/unit/cloudsunset/pages/register-model.build.mjs",
-          "1793a9a384b4d30e6d74622debc105bdbda66deb94b2b72cb23a9085118f8ade",
+          "3b4e06ce45258d0bf3d46c7ae118d64823fae0f3cb7fe18f31da796d7940afdd",
           "tests/unit/cloudsunset/pages/register-model.build.mjs",
-          "8deb976192e7a9497f3132bb4a36e3d96de6fb366ef1db7abb96115d204874ca"
+          "b9fd36c152fe5b376d355235724909da3ad43b8402ec57978ba2cbf0e5c38770"
         ],
         "pre-existing duplication that formatting made visible"
       ],
@@ -1553,7 +1553,7 @@
     ],
     [
       "class-names",
-      "src/cloudballoon/features/flight/views/sky.mjs",
+      "src/cloudballoon/pages/flight/sky.mjs",
       "flag-n",
       "Existing source or test finding held for refactoring."
     ],
@@ -1571,7 +1571,7 @@
     ],
     [
       "class-names",
-      "src/cloudballoon/features/quiz/views/dialogs.mjs",
+      "src/cloudballoon/pages/quiz/dialogs.mjs",
       "qz-icons",
       "Existing source or test finding held for refactoring."
     ],
@@ -1589,7 +1589,7 @@
     ],
     [
       "class-names",
-      "src/cloudballoon/features/quiz/views/end-report.mjs",
+      "src/cloudballoon/pages/quiz/end-report.mjs",
       "verdict-h",
       "Existing source or test finding held for refactoring."
     ],
@@ -1631,31 +1631,31 @@
     ],
     [
       "class-names",
-      "src/cloudballoon/features/quiz/views/home.mjs",
+      "src/cloudballoon/pages/quiz/home.mjs",
       "qz",
       "Existing source or test finding held for refactoring."
     ],
     [
       "class-names",
-      "src/cloudballoon/features/quiz/views/home.mjs",
+      "src/cloudballoon/pages/quiz/home.mjs",
       "qz-icons",
       "Existing source or test finding held for refactoring."
     ],
     [
       "class-names",
-      "src/cloudballoon/features/quiz/views/home.mjs",
+      "src/cloudballoon/pages/quiz/home.mjs",
       "qz-name",
       "Existing source or test finding held for refactoring."
     ],
     [
       "class-names",
-      "src/cloudballoon/features/quiz/views/home.mjs",
+      "src/cloudballoon/pages/quiz/home.mjs",
       "qz-none",
       "Existing source or test finding held for refactoring."
     ],
     [
       "class-names",
-      "src/cloudballoon/features/quiz/views/home.mjs",
+      "src/cloudballoon/pages/quiz/home.mjs",
       "qz-text",
       "Existing source or test finding held for refactoring."
     ],
@@ -2573,13 +2573,13 @@
     ],
     [
       "class-names",
-      "src/cloudsoup/features/phone-layers/phone-head.css",
+      "src/cloudsoup/features/drawer-and-search-layer/phone-head.css",
       "icon-btn",
       "Existing source or test finding held for refactoring."
     ],
     [
       "class-names",
-      "src/cloudsoup/features/phone-layers/phone-head.css",
+      "src/cloudsoup/features/drawer-and-search-layer/phone-head.css",
       "js",
       "Existing source or test finding held for refactoring."
     ],
@@ -2903,7 +2903,7 @@
     ],
     [
       "class-names",
-      "src/cloudsoup/features/phone-layers/phone-head-view.mjs",
+      "src/cloudsoup/features/drawer-and-search-layer/phone-head-view.mjs",
       "icon-btn",
       "Existing source or test finding held for refactoring."
     ],
@@ -3036,19 +3036,19 @@
     [
       "file-length",
       "src/cloudballoon/styles/tokens.mjs",
-      "708 lines",
+      "703 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "src/cloudforest/features/table/engine/table-checkpoint.mjs",
-      "628 lines",
+      "707 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "src/cloudforest/features/table/engine/table.mjs",
-      "739 lines",
+      "822 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3060,13 +3060,13 @@
     [
       "file-length",
       "src/cloudforest/features/table/managers/table-motion.mjs",
-      "588 lines",
+      "610 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "src/cloudforest/features/table/managers/table-painting.mjs",
-      "665 lines",
+      "747 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3084,7 +3084,7 @@
     [
       "file-length",
       "src/cloudforest/pages.mjs",
-      "889 lines",
+      "860 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3096,19 +3096,19 @@
     [
       "file-length",
       "src/cloudsoup/pages.mjs",
-      "1932 lines",
+      "1926 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "src/cloudsoup/styles/tokens.mjs",
-      "539 lines",
+      "533 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "src/cloudsunset/styles/tokens.mjs",
-      "706 lines",
+      "695 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3126,7 +3126,7 @@
     [
       "file-length",
       "tests/browser/cloudforest/addresses/forest-board.mjs",
-      "660 lines",
+      "665 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3312,13 +3312,13 @@
     [
       "file-length",
       "tests/unit/cloudforest/board-play.build.mjs",
-      "1850 lines",
+      "1858 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/integration/cloudforest/browser-stores.test.mjs",
-      "1751 lines",
+      "1767 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3336,43 +3336,43 @@
     [
       "file-length",
       "tests/unit/cloudforest/features/table/engine/games/game-collect.test.mjs",
-      "588 lines",
+      "590 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/unit/cloudforest/features/table/engine/games/game-flash.test.mjs",
-      "1079 lines",
+      "1095 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/unit/cloudforest/features/table/engine/games/game-ladder.test.mjs",
-      "1099 lines",
+      "1103 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/unit/cloudforest/features/table/engine/games/game-last-card.test.mjs",
-      "1318 lines",
+      "1326 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
-      "tests/unit/cloudforest/pages/pages.build.mjs",
-      "762 lines",
+      "tests/unit/cloudforest/pages/compose-pages.build.mjs",
+      "769 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/unit/cloudforest/features/table/managers/play-session.test.mjs",
-      "713 lines",
+      "735 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/unit/cloudforest/features/table/engine/table.test.mjs",
-      "684 lines",
+      "704 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3461,12 +3461,6 @@
     ],
     [
       "magic",
-      "tests/browser/cloudforest/addresses/forest.mjs",
-      ".body[127].declaration.declarations[0].init.body.body[8].expression.arguments[2].body.body[8].declarations[0].init.properties[2].value:29000",
-      "found by the parser reading; named by the source refactoring"
-    ],
-    [
-      "magic",
       "tests/browser/shared/look/visibility-gate.test.mjs",
       ".body[36].expression.arguments[1].body.body[1].declarations[0].init.expressions[0].arguments[2]:8",
       "found by the parser reading; named by the source refactoring"
@@ -3503,13 +3497,13 @@
       [
         "exports",
         "src/cloudsunset/pages/page-settings.mjs",
-        "ENTRY_ICONS",
+        "entryIcons",
         "No consumer; remove during site refactoring."
       ],
       [
         "exports",
         "src/cloudsunset/pages/page-settings.mjs",
-        "RENAME_ANCHORS",
+        "renameAnchors",
         "No consumer; remove during site refactoring."
       ],
       [

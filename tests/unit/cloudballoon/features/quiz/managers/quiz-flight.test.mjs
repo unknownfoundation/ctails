@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	connectQuizFlight,
-	publishScore,
+	bindQuizFlight,
+	paintCurrentScore,
 	readReportScreen,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/quiz-flight.mjs";
 import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
@@ -15,7 +15,7 @@ it("publishes only the scene projection and reads the report screen from the cur
 		lists: { ".question-right": [question] },
 		words: { "question.right": "{n} right" },
 	});
-	connectQuizFlight({ setScore: (score) => projections.push(score) });
+	bindQuizFlight({ paintScore: (score) => projections.push(score) });
 	const state = {
 		phase: "question",
 		height: 1,
@@ -24,7 +24,7 @@ it("publishes only the scene projection and reads the report screen from the cur
 	};
 	applySitting(state);
 	assert.equal(readReportScreen(), "ordinary");
-	publishScore();
+	paintCurrentScore();
 	assert.deepEqual(projections, [{ height: 1, steps: 1, right: 1 }]);
 	assert.equal(question.textContent, "1 right");
 	applySitting({ ...state, phase: "report" });

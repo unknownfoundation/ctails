@@ -1,7 +1,7 @@
 // Made stock pins the reported plays and checkpoints at their original seeds.
 import assert from "node:assert/strict";
 import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 
 const OPENING_HAND_SIZE = 6;
@@ -137,7 +137,7 @@ export function act(
 	now = table.runningSince ?? 0,
 ) {
 	const action = engine
-		.legalActions(table)
+		.listLegalActions(table)
 		.find(
 			(option) =>
 				option.type === type &&
@@ -147,7 +147,7 @@ export function act(
 		action,
 		`seed ${table.seed}, turn ${table.completedTurns}: ${type} is legal`,
 	);
-	const result = engine.step(table, {
+	const result = engine.applyTableAction(table, {
 		...action,
 		tableId: table.tableId,
 		revision: table.revision,

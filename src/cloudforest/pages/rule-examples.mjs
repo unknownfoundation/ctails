@@ -1,11 +1,11 @@
 // Printed suits and question suits share their sign and colour on the table and in the rules.
-import { DECK } from "./page-settings.mjs";
+import { deck } from "./page-settings.mjs";
 import { forest } from "./page-data.mjs";
 import { rankFactsByRank } from "./content.mjs";
 import { JOKER_KIND_ID, NUMBER_KIND } from "../engine/deck/deck-vocabulary.mjs";
 import { calculateFlashPoints } from "../features/table/table.mjs";
 
-const PRINTED_QUESTION_SUITS = {
+const printedQuestionSuits = {
 	cone: "what",
 	leaf: "how",
 	acorn: "when",
@@ -13,29 +13,29 @@ const PRINTED_QUESTION_SUITS = {
 };
 const COURT_BAND = "court";
 const LIST_EXAMPLE_ICONS = 2;
-let exampleAreas, COURT_KINDS, EFFECT_KINDS;
+let exampleAreas, courtKinds, effectKinds;
 
-export function initializeRuleExamples() {
+export function startRuleExamples() {
 	exampleAreas = Object.entries(forest.areaNames)
-		.slice(0, DECK.playSuits.length)
+		.slice(0, deck.playSuits.length)
 		.map(([id, name]) => ({ id, name }));
-	COURT_KINDS = Object.keys(DECK.rankKinds).filter((kind) =>
-		DECK.rankKinds[kind].some(
+	courtKinds = Object.keys(deck.rankKinds).filter((kind) =>
+		deck.rankKinds[kind].some(
 			(rank) => rankFactsByRank.get(rank)?.band === COURT_BAND,
 		),
 	);
-	EFFECT_KINDS = Object.keys(DECK.rankKinds).filter(
+	effectKinds = Object.keys(deck.rankKinds).filter(
 		(kind) => kind !== JOKER_KIND_ID && kind !== NUMBER_KIND,
 	);
 }
 
-export { COURT_KINDS, EFFECT_KINDS };
+export { courtKinds, effectKinds };
 
-export function getExampleArea(index) {
+export function findExampleArea(index) {
 	return exampleAreas[index % exampleAreas.length];
 }
 
-export function getRuleServiceExamples() {
+export function listRuleServiceExamples() {
 	const examples = [];
 	const services = new Set();
 	for (const record of forest.cards) {
@@ -53,17 +53,17 @@ export function getRuleServiceExamples() {
 	return examples;
 }
 
-export function getCollectCardExample() {
+export function findCollectCardExample() {
 	const record = forest.cards.find((card) => card.hasServiceIcon);
 	if (!record) throw new Error("Collect: no card with a service icon to draw");
 	return record;
 }
 
-export function prepareFlashCardExample(rule, band, suit) {
+export function buildFlashCardExample(rule, band, suit) {
 	const record = forest.cards.find(
 		(card) =>
 			card.band === band &&
-			(suit === undefined || card.suit === PRINTED_QUESTION_SUITS[suit]),
+			(suit === undefined || card.suit === printedQuestionSuits[suit]),
 	);
 	if (!record)
 		throw new Error(

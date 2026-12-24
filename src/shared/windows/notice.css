@@ -105,12 +105,12 @@
 .page-notice [hidden] {
 	display: none;
 }
-@media (hover: hover) {
+@media (--q-hover) {
 	.notice-close:hover {
 		background: var(--sheet-well);
 	}
 }
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.page-notice {
 		outline: var(--notice-edge-info) solid CanvasText;
 		outline-offset: calc(-1 * var(--notice-edge-info));

@@ -4,7 +4,7 @@ export const bindReadingSheet = ({
 	trigger,
 	onOpen = () => null,
 	onClose = () => null,
-	restoreFocus = (opener) => opener.focus(),
+	focusOpener = (opener) => opener.focus(),
 }) => {
 	const heading = dialog.querySelector("h2");
 	const close = dialog.querySelector('[data-do="close"]');
@@ -45,7 +45,7 @@ export const bindReadingSheet = ({
 		}
 		if (dialog.open) return;
 		onClose();
-		restoreFocus(opener);
+		focusOpener(opener);
 	});
 
 	return showReadingSheet;

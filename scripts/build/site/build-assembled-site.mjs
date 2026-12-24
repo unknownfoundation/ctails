@@ -36,7 +36,7 @@ import {
 import { runProductBuild } from "../product/run-product-build.mjs";
 import { renderRootPage } from "../render-pages/render-root-page.mjs";
 import {
-	writeRobotsMeta,
+	writeRobotsMetadata,
 	readRobotsAgents,
 } from "../../../src/shared/build/robots.mjs";
 import { renderRobotsFile } from "../../shared/delivery/robots-evidence.mjs";
@@ -346,7 +346,7 @@ const writeAssemblyMetadata = (
 ) => {
 	files.writeFileSync(
 		join(destination, landing.file),
-		writeRobotsMeta(renderLanding(root, landing), agents),
+		writeRobotsMetadata(renderLanding(root, landing), agents),
 	);
 	files.writeFileSync(join(destination, robots), renderRobotsFile(agents));
 	files.writeFileSync(

@@ -4,12 +4,32 @@ import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
 import { bindSiteBar } from "../shared/navigation/bind-site-bar.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/windows/page-notices.mjs";
-import { initializeReferencePage } from "./adapters/reference-page.mjs";
+import { startReferencePage } from "./adapters/reference-page.mjs";
 import { bindAbout } from "./features/about/about.mjs";
-import { bindMasthead } from "./features/masthead/masthead.mjs";
-import { bindPhonePageLayers } from "./features/phone-layers/phone-layers.mjs";
-import { bindReference } from "./features/reference/reference.mjs";
-import { bindSearch } from "./features/search/search.mjs";
+import {
+	buildLayout,
+	buildPlacementView,
+	paintResponsivePlacement,
+} from "./features/layout/layout.mjs";
+import {
+	bindMasthead,
+	buildMastheadPlacement,
+	readMastheadElements,
+} from "./features/masthead/masthead.mjs";
+import {
+	bindPhonePageLayers,
+	readLayerElements,
+} from "./features/drawer-and-search-layer/drawer-and-search-layer.mjs";
+import {
+	bindReference,
+	buildDrawerSideControls,
+} from "./features/reference/reference.mjs";
+import {
+	bindSearch,
+	buildSearchLayer,
+	buildSearchPlacement,
+	readSearchElements,
+} from "./features/search/search.mjs";
 
 const family = {
 	bindKeyboard,
@@ -18,54 +38,81 @@ const family = {
 	bindSiteBar,
 };
 
+export function buildReferenceFeatures(page) {
+	const search = readSearchElements(page.findElement);
+	return {
+		...page,
+		...readLayerElements(page.findElement),
+		...readMastheadElements(page.findElement),
+		...search,
+		searchLayer: buildSearchLayer({ ...page, ...search }),
+		drawerSide: buildDrawerSideControls(page),
+		layout: buildLayout(page.narrow, page.browser),
+	};
+}
+
+export function buildPagePlacement(page) {
+	return buildPlacementView(
+		buildSearchPlacement(page),
+		buildMastheadPlacement(page),
+	);
+}
+
 export function startPage(settings, browser = window, services = family) {
-	const page = initializeReferencePage(browser, services.notices);
+	const page = startReferencePage(
+		browser,
+		services.notices,
+		buildReferenceFeatures,
+	);
 	if (!page) return;
 	services.bindKeyboard(settings.familyBindings, settings.productBindings);
 	services.bindScrollbarRoom();
 	services.bindPageNotices();
 	services.bindSiteBar();
+	const placement = buildPagePlacement(page);
 	const layers = bindPhonePageLayers(
 		page,
-		() => search.dismiss(),
+		() => search.hideSearchResults(),
 		services.keyboard,
+		(isNarrow) => paintResponsivePlacement(isNarrow, placement),
 	);
 	const search = bindSearch(page, layers);
 	const about = bindAbout(page, () => {
-		layers.closeDrawer(false);
-		layers.closeSearch(false);
+		layers.hideDrawer(false);
+		layers.hideSearch(false);
 	});
 	layers.bindKeys({ clearSearch: search.clear, isAboutOpen: about.isOpen });
 	const reference = bindReference(
 		page,
 		(isFromResults) => {
-			layers.closeDrawer(false);
-			if (layers.isSearchOpen()) layers.closeSearch(false);
-			if (isFromResults()) search.clear();
+			layers.hideDrawer(false);
+			if (layers.isSearchOpen()) layers.hideSearch(false);
+			if (isFromResults()) search.clearSearchQuery();
 		},
 		services.keyboard,
 	);
-	reference.openFromAddress({
+	reference.showFromAddress({
 		isLayerOpen: () => layers.isLayerOpen() || about.isOpen(),
-		onInitialLayout: layers.updateResponsiveLayout,
+		onInitialLayout: layers.applyResponsiveLayout,
 		onResponsiveChange: () => {
-			layers.updateResponsiveLayout();
-			search.project();
+			layers.applyResponsiveLayout();
+			search.applySearchProjection();
 		},
 		onAddress: () => {
-			const { reviewQuery, params: PARAM } = settings;
-			if (reviewQuery.get(PARAM.drawer) === "open") layers.openDrawer(true);
+			const { reviewQuery, params: reviewParameters } = settings;
+			if (reviewQuery.get(reviewParameters.drawer) === "open")
+				layers.showDrawer(true);
 			if (
-				reviewQuery.get(PARAM.search) === "open" ||
-				reviewQuery.has(PARAM.q)
+				reviewQuery.get(reviewParameters.search) === "open" ||
+				reviewQuery.has(reviewParameters.q)
 			) {
-				layers.openSearch();
-				if (reviewQuery.has(PARAM.q))
-					search.openWithQuery(reviewQuery.get(PARAM.q));
+				layers.showSearch();
+				if (reviewQuery.has(reviewParameters.q))
+					search.showWithQuery(reviewQuery.get(reviewParameters.q));
 			}
-			about.openFromAddress(
+			about.showFromAddress(
 				browser.location.hash,
-				reviewQuery.get(PARAM.dialog) === "about",
+				reviewQuery.get(reviewParameters.dialog) === "about",
 			);
 		},
 	});

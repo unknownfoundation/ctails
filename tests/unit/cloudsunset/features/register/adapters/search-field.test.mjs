@@ -6,21 +6,21 @@ import {
 	readSearchNames,
 	readSearchText,
 	scrollToFinder,
-	setSearchText,
+	writeSearchText,
 } from "../../../../../../src/cloudsunset/features/register/adapters/search-field.mjs";
-import { initializeRegister } from "../../../../../../src/cloudsunset/features/register/register.mjs";
+import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
 test("only the live field’s entered text is reported to the finder", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	readSearchField(page.find(".gone-by"));
 	const typed = [];
 	onSearchInput(
 		(text) => typed.push(text),
 		() => {},
 	);
-	setSearchText("OLD");
+	writeSearchText("OLD");
 	page.emit(page.select("q"), "input");
 	assert.deepEqual(typed, ["OLD"]);
 	assert.equal(readSearchText(), "OLD");
@@ -29,7 +29,7 @@ test("only the live field’s entered text is reported to the finder", (t) => {
 
 test("landing the finder scrolls to the finder itself", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	readSearchField(page.find(".gone-by"));
 	scrollToFinder();
 	assert.deepEqual(page.landings, [["finder", "start"]]);

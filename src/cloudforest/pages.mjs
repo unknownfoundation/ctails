@@ -1,38 +1,9 @@
 export default {
+	parameterRegistry: "parameters.mjs",
 	pages: {
 		"cloudforest/index.html": {
 			name: "The game",
 			is: 'The game\'s page: the way in ("Choose a game" and "Set the table"), the table of play for each of the four games, and the end of a game.',
-			params: {
-				at: "The millisecond at which a shuffle review opens paused",
-				answers:
-					"pick or aloud: Choose or Say in setup. Existing Flash review addresses without this parameter keep their spoken questions.",
-				areas:
-					"area ids, comma between (storage,databases): the areas in play on the second setup step; all of them when left out",
-				card: 'with state=late, the card whose question runs out of time: ace or queen (the "when" question without it)',
-				ceremony:
-					"1: with screen=end, the end's ceremony plays once, as a game ended by play does",
-				critter:
-					"hedgehog, owl or mushroom: that creature does its one thing once, as a press makes it",
-				dialog: 'about opens "About this page" over the way in',
-				end: "early or decks selects how the reviewed game finished",
-				outcome: "The sharing of places in an end review",
-				face: "long, clue, ask, back or explanation for a question",
-				services: "3, 4 or 5 services to collect on setup and review tables",
-				height: "the selected rung count on the Ladder review table",
-				game: "last-card, ladder, collect or flash selects the game. Review addresses can open their tables",
-				notice:
-					"1 shows the lost-game notice as a fresh game starts. unavailable shows the storage notice. tabs shows the other-tab notice.",
-				screen: 'setup or end: "Choose a game" or the end of a game',
-				seats:
-					"1, 2, 3 or 4: the seats at the table, or the podium of that many at the end",
-				seed: "An unsigned 32-bit decimal number fixes the opening deal of a game for its review",
-				sound: "off: the bar's sound switch off",
-				state:
-					"a review state of the game on the table (Last card's choose, joker-ready, suit, remove, jack, king, reverse, special-miss, played, picked, signal60, signal30, signal10, right, wrong, late, queen, paused, resumed, away, back, slept, shown; another game's own), or of the way in (small, naming, setup)",
-				step: "1 opens Choose a game, 2 opens Your table and 3 opens The game.",
-				turn: "1 to 4: the seat whose turn it is",
-			},
 		},
 		"cloudforest/rules-last-card.html": {
 			name: "Last card rules",

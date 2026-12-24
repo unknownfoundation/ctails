@@ -2,13 +2,13 @@
 import { readSourceRecord } from "../../shared/build/source-record.mjs";
 import { buildSourceFileReader } from "../../shared/build/source-files.mjs";
 import { join } from "node:path";
-import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from "./paths.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
 import { writeBuildProblem } from "../../shared/build/problems.mjs";
 import { SECONDS_PER_MINUTE } from "../../shared/controls/clock-figure.mjs";
-import { freezeRecord } from "../features/quiz/quiz-page.mjs";
+import { applyRecordFreeze } from "./quiz/quiz-page.mjs";
 
 const QUIZ_RULES_PATH = "features/quiz/config/quiz-rules.mjs";
-const KEYS = [
+const keys = [
 	"climb",
 	"length",
 	"signals",
@@ -16,22 +16,22 @@ const KEYS = [
 	"shouldOfferTwoAnswerQuestions",
 ];
 
-const QUIZ_RULES = freezeRecord(
+const quizRules = applyRecordFreeze(
 	readSourceRecord(
 		buildSourceFileReader(SOURCE_ROOT).read(
-			join(SITE_SOURCE_FOLDER, QUIZ_RULES_PATH),
+			join(siteSourceFolder, QUIZ_RULES_PATH),
 			"utf8",
 		),
 	),
 );
-for (const k of Object.keys(QUIZ_RULES))
-	if (!KEYS.includes(k))
-		writeBuildProblem(`${QUIZ_RULES_PATH} holds "${k}", which no rule names`);
-if (typeof QUIZ_RULES.shouldOfferTwoAnswerQuestions !== "boolean")
+for (const key of Object.keys(quizRules))
+	if (!keys.includes(key))
+		writeBuildProblem(`${QUIZ_RULES_PATH} holds "${key}", which no rule names`);
+if (typeof quizRules.shouldOfferTwoAnswerQuestions !== "boolean")
 	throw new Error(
 		`${QUIZ_RULES_PATH}: shouldOfferTwoAnswerQuestions must be true or false`,
 	);
-const lengths = QUIZ_RULES.length;
+const lengths = quizRules.length;
 if (
 	!Array.isArray(lengths) ||
 	!lengths.length ||
@@ -54,7 +54,7 @@ function requireOfferedStartTime(time) {
 	}
 	return time;
 }
-requireOfferedStartTime(QUIZ_RULES.time);
+requireOfferedStartTime(quizRules.time);
 
 // setup words each choice in minutes, so a choice that is not a whole number of them would be worded wrongly
 function requireWholeMinuteChoices(time) {
@@ -68,6 +68,6 @@ function requireWholeMinuteChoices(time) {
 	}
 	return time;
 }
-requireWholeMinuteChoices(QUIZ_RULES.time);
+requireWholeMinuteChoices(quizRules.time);
 
-export { QUIZ_RULES, requireOfferedStartTime, requireWholeMinuteChoices };
+export { quizRules, requireOfferedStartTime, requireWholeMinuteChoices };

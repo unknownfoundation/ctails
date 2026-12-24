@@ -75,7 +75,7 @@ describe("reading sheet", () => {
 				bindReadingSheet({
 					dialog,
 					trigger,
-					restoreFocus: (opener) => restored.push(opener),
+					focusOpener: (opener) => restored.push(opener),
 				});
 				trigger.dispatchEvent(new Event("click"));
 				const click = (clientX, clientY) =>
@@ -113,7 +113,7 @@ it("opens once for a direct opener and returns focus to that opener on close", a
 		trigger,
 		onOpen: () => notices.push("open"),
 		onClose: () => notices.push("close"),
-		restoreFocus: (target) => notices.push(target),
+		focusOpener: (target) => notices.push(target),
 	});
 
 	show(opener);

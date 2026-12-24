@@ -85,11 +85,8 @@ ul {
 }
 .skip-link {
 	min-height: var(--target);
-	position: absolute;
-	left: var(--s-4);
 	top: var(--s-2);
 	z-index: 60;
-	padding: var(--s-2) var(--s-4);
 	background: var(--ink);
 	color: var(--ink-dark);
 	border-radius: var(--r-1);

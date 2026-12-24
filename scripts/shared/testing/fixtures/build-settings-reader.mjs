@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { validateSiteBuildSettings } from "../../../../src/shared/build/places.mjs";
+import { resolveSiteBuildSettings } from "../../../../src/shared/build/places.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
@@ -39,7 +39,7 @@ export const buildSettingsReader =
 							},
 						},
 		};
-		return validateSiteBuildSettings(registry, {
+		return resolveSiteBuildSettings(registry, {
 			product,
 			root,
 			distributionFolder,

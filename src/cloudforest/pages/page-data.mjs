@@ -1,12 +1,12 @@
 // Page projections of the validated Forest content.
 import { buildAddress } from "../../shared/addresses/addresses.mjs";
-import { readForest, CARDS, rankFactsByRank } from "./content.mjs";
+import { readForest, cards, rankFactsByRank } from "./content.mjs";
 import { requireWrongChoices } from "../features/table/table.mjs";
 import { buildEffectiveRules } from "./rules.mjs";
 import { readCardSuit } from "../engine/deck/deck-vocabulary.mjs";
 import { buildCatalogueOffer, findSeatRange } from "../engine/offer.mjs";
 import { selectReviewFaces } from "./review-faces.mjs";
-import { CONFIG, DECK } from "./page-settings.mjs";
+import { config, deck } from "./page-settings.mjs";
 
 let forest,
 	areaNames,
@@ -18,7 +18,7 @@ let forest,
 	faceIds,
 	handFaces;
 
-export function initializePageData() {
+export function startPageData() {
 	if (handFaces) return;
 	forest = readForest();
 	({ areaNames } = forest);
@@ -27,9 +27,9 @@ export function initializePageData() {
 		requireWrongChoices(card, ruleBook.shared.wrongChoiceCount);
 	cardsById = new Map(forest.cards.map((card) => [card.id, card]));
 	artwork = new Map(
-		CARDS.sheet.map((slot) => [slot.suit + slot.rank, slot.art]),
+		cards.sheet.map((slot) => [slot.suit + slot.rank, slot.art]),
 	);
-	ranks = new Map(DECK.ranks.map((rank) => [rank.rank, rank]));
+	ranks = new Map(deck.ranks.map((rank) => [rank.rank, rank]));
 
 	rankFields = new Map(
 		forest.rules.rank_bands.flatMap(({ band, ranks }) =>
@@ -39,11 +39,11 @@ export function initializePageData() {
 			]),
 		),
 	);
-	faceIds = selectReviewFaces(forest, CONFIG.cardReviews.faces);
+	faceIds = selectReviewFaces(forest, config.cardReviews.faces);
 
 	// The visible hands and pile in the two-seat Last card drawing use the existing table positions.
 	handFaces = new Map(
-		CONFIG.cardReviews.hand.map(({ slot, id }) => [slot, id]),
+		config.cardReviews.hand.map(({ slot, id }) => [slot, id]),
 	);
 }
 
@@ -99,12 +99,14 @@ export function buildHandFace(slot, written) {
 		faceIds[slot.play] ??
 		handFaces.get(slot.card) ??
 		forest.cards.find(
-			(c) => readCardSuit(c) === written.suit && c.rank === written.rank,
+			(cardRecord) =>
+				readCardSuit(cardRecord) === written.suit &&
+				cardRecord.rank === written.rank,
 		)?.id;
 	return id ? buildPrintedCard(id) : null;
 }
 
-export function prepareGameCatalogueRow(gameId, book, cards) {
+export function buildGameCatalogueRow(gameId, book, cards) {
 	const rule = book.games[gameId];
 	const offer = buildCatalogueOffer(rule, cards);
 	return {

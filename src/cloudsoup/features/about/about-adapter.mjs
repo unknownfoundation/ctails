@@ -1,7 +1,10 @@
 import { bindReadingSheet } from "../../../shared/windows/bind-reading-sheet.mjs";
 
-export function connectAboutSheet({ $, pageDocument }, trigger) {
-	const dialog = $("#about");
+export function buildAboutSheetControls(
+	{ findElement, pageDocument },
+	trigger,
+) {
+	const dialog = findElement("#about");
 	return {
 		bind: (onOpen, onClose) =>
 			bindReadingSheet({ dialog, trigger, onOpen, onClose }),

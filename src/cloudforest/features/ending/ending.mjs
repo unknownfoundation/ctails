@@ -1,6 +1,6 @@
 import { renderEndingScreen } from "./views/ending-screen.mjs";
 import {
-	connectEnding,
+	bindEnding,
 	readEndingAction,
 	showPlayReport,
 } from "./managers/ending.mjs";
@@ -8,7 +8,7 @@ import { readReplayControl } from "./adapters/end-part.mjs";
 
 export {
 	renderEndingScreen,
-	connectEnding,
+	bindEnding,
 	readEndingAction,
 	readReplayControl,
 	showPlayReport,

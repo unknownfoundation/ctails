@@ -1,19 +1,21 @@
 {
 	"type": "object",
 	"properties": {
-		"designWidth": { "type": "integer", "exclusiveMinimum": 0 },
-		"lowTableBelow": { "type": "integer" },
+		"designWidth": { "unit": "Px", "type": "integer", "exclusiveMinimum": 0 },
+		"lowTableBelow": { "unit": "Px", "type": "integer" },
 		"cardSteps": {
+			"unit": "Px",
 			"type": "array",
 			"items": { "type": "integer" },
 			"minItems": 1
 		},
-		"leastCardWidth": { "type": "integer" },
+		"leastCardWidth": { "unit": "Px", "type": "integer" },
 		"cardHeightShare": { "type": "number" },
 		"leastStepShare": { "type": "number" },
 		"waitingStepShare": { "type": "number" },
 		"turnCardShare": { "type": "number" },
 		"leastBox": {
+			"unit": "Px",
 			"type": "object",
 			"properties": {
 				"width": { "type": "integer" },
@@ -23,6 +25,7 @@
 			"additionalProperties": false
 		},
 		"proofBoxes": {
+			"unit": "Px",
 			"type": "array",
 			"items": {
 				"type": "object",
@@ -36,6 +39,7 @@
 			"minItems": 1
 		},
 		"plate": {
+			"unit": "Px",
 			"type": "object",
 			"properties": {
 				"width": { "type": "integer" },
@@ -64,6 +68,7 @@
 			"additionalProperties": false
 		},
 		"head": {
+			"unit": "Px",
 			"type": "object",
 			"properties": {
 				"title": {
@@ -95,15 +100,16 @@
 		"centre": {
 			"type": "object",
 			"properties": {
-				"topClearance": { "type": "integer" },
-				"labelHeight": { "type": "integer" },
+				"topClearance": { "unit": "Px", "type": "integer" },
+				"labelHeight": { "unit": "Px", "type": "integer" },
 				"gapShare": { "type": "number" },
 				"spreadGapShare": { "type": "number" },
-				"stackedGap": { "type": "integer" },
+				"stackedGap": { "unit": "Px", "type": "integer" },
 				"lanternShare": { "type": "number" },
-				"lanternAspect": { "type": "number" },
+				"lanternAspect": { "unit": "Ratio", "type": "number" },
 				"lanternFootShare": { "type": "number" },
 				"deckArrow": {
+					"unit": "Px",
 					"type": "object",
 					"properties": {
 						"size": { "type": "integer", "exclusiveMinimum": 0 },
@@ -127,6 +133,7 @@
 			"additionalProperties": false
 		},
 		"creatures": {
+			"unit": "Px",
 			"type": "object",
 			"properties": {
 				"size": { "type": "integer" },
@@ -172,18 +179,18 @@
 			"required": ["size", "owl", "hedgehog", "mushroom"],
 			"additionalProperties": false
 		},
-		"air": { "type": "integer" },
+		"air": { "unit": "Px", "type": "integer" },
 		"cardTilt": {
 			"type": "object",
 			"properties": {
-				"turn": { "type": "integer" },
-				"shift": { "type": "integer" },
-				"shiftAcross": { "type": "integer" }
+				"turn": { "unit": "Deg", "type": "integer" },
+				"shift": { "unit": "Px", "type": "integer" },
+				"shiftAcross": { "unit": "Px", "type": "integer" }
 			},
 			"required": ["turn", "shift", "shiftAcross"],
 			"additionalProperties": false
 		},
-		"airToMiddle": { "type": "integer" },
+		"airToMiddle": { "unit": "Px", "type": "integer" },
 		"realSizeKeys": {
 			"type": "array",
 			"items": {
@@ -193,6 +200,7 @@
 			"minItems": 1
 		},
 		"plateBar": {
+			"unit": "Px",
 			"type": "object",
 			"properties": {
 				"offset": { "type": "integer" },
@@ -208,6 +216,7 @@
 			"type": "object",
 			"properties": {
 				"cardWidth": {
+					"unit": "Px",
 					"type": "object",
 					"properties": {
 						"tall": { "type": "integer" },
@@ -216,9 +225,9 @@
 					"required": ["tall", "low"],
 					"additionalProperties": false
 				},
-				"axisHandWidth": { "type": "integer" },
+				"axisHandWidth": { "unit": "Px", "type": "integer" },
 				"waitingShare": { "type": "number" },
-				"stackedCardWidth": { "type": "integer" },
+				"stackedCardWidth": { "unit": "Px", "type": "integer" },
 				"reachShare": {
 					"oneOf": [
 						{
@@ -241,6 +250,7 @@
 			"type": "object",
 			"properties": {
 				"places": {
+					"unit": "Deg",
 					"type": "object",
 					"properties": {
 						"foot": {
@@ -288,9 +298,9 @@
 								"foot": {
 									"type": "object",
 									"properties": {
-										"dx": { "type": "number" },
-										"dy": { "type": "number" },
-										"rotate": { "type": "number" }
+										"dx": { "unit": "Px", "type": "number" },
+										"dy": { "unit": "Px", "type": "number" },
+										"rotate": { "unit": "Deg", "type": "number" }
 									},
 									"required": ["dx", "dy", "rotate"],
 									"additionalProperties": false
@@ -298,9 +308,9 @@
 								"top": {
 									"type": "object",
 									"properties": {
-										"dx": { "type": "number" },
-										"dy": { "type": "number" },
-										"rotate": { "type": "number" }
+										"dx": { "unit": "Px", "type": "number" },
+										"dy": { "unit": "Px", "type": "number" },
+										"rotate": { "unit": "Deg", "type": "number" }
 									},
 									"required": ["dx", "dy", "rotate"],
 									"additionalProperties": false
@@ -308,9 +318,9 @@
 								"left": {
 									"type": "object",
 									"properties": {
-										"dx": { "type": "number" },
-										"dy": { "type": "number" },
-										"rotate": { "type": "number" }
+										"dx": { "unit": "Px", "type": "number" },
+										"dy": { "unit": "Px", "type": "number" },
+										"rotate": { "unit": "Deg", "type": "number" }
 									},
 									"required": ["dx", "dy", "rotate"],
 									"additionalProperties": false
@@ -318,9 +328,9 @@
 								"right": {
 									"type": "object",
 									"properties": {
-										"dx": { "type": "number" },
-										"dy": { "type": "number" },
-										"rotate": { "type": "number" }
+										"dx": { "unit": "Px", "type": "number" },
+										"dy": { "unit": "Px", "type": "number" },
+										"rotate": { "unit": "Deg", "type": "number" }
 									},
 									"required": ["dx", "dy", "rotate"],
 									"additionalProperties": false
@@ -335,9 +345,9 @@
 								"top": {
 									"type": "object",
 									"properties": {
-										"dx": { "type": "number" },
-										"dy": { "type": "number" },
-										"rotate": { "type": "number" }
+										"dx": { "unit": "Px", "type": "number" },
+										"dy": { "unit": "Px", "type": "number" },
+										"rotate": { "unit": "Deg", "type": "number" }
 									},
 									"required": ["dx", "dy", "rotate"],
 									"additionalProperties": false
@@ -352,9 +362,9 @@
 								"top": {
 									"type": "object",
 									"properties": {
-										"dx": { "type": "number" },
-										"dy": { "type": "number" },
-										"rotate": { "type": "number" }
+										"dx": { "unit": "Px", "type": "number" },
+										"dy": { "unit": "Px", "type": "number" },
+										"rotate": { "unit": "Deg", "type": "number" }
 									},
 									"required": ["dx", "dy", "rotate"],
 									"additionalProperties": false
@@ -409,12 +419,16 @@
 				"ring": {
 					"type": "object",
 					"properties": {
-						"inset": { "type": "integer" },
-						"longestInTurn": { "type": "integer" },
-						"longestWaiting": { "type": "integer" },
-						"dealtHand": { "type": "integer" },
-						"topRise": { "type": "integer", "exclusiveMinimum": -1 },
-						"sideApproach": { "type": "number" }
+						"inset": { "unit": "Px", "type": "integer" },
+						"longestInTurn": { "unit": "Count", "type": "integer" },
+						"longestWaiting": { "unit": "Count", "type": "integer" },
+						"dealtHand": { "unit": "Count", "type": "integer" },
+						"topRise": {
+							"unit": "Px",
+							"type": "integer",
+							"exclusiveMinimum": -1
+						},
+						"sideApproach": { "unit": "Share", "type": "number" }
 					},
 					"required": [
 						"inset",

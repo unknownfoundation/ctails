@@ -309,7 +309,7 @@ export const checkAcceptanceRoutes = ({ sources, registered, routes }) => {
 
 // biome-ignore-start lint/security/noSecrets: These are public module paths and reader function names.
 const INLINE_READER_OWNERS = Object.freeze([
-	"scripts/check/class-names/read-class-names.mjs#readDocumentClassNames",
+	"scripts/shared/syntax/read-class-names.mjs#readDocumentClassNames",
 	"scripts/check/family-words/read-word-references.mjs#addTypedReferences",
 	"scripts/check/interface-words/read-source-words.mjs#checkMarkupNode",
 	"scripts/check/laws/check-laws.mjs#checkDeliveredJson",

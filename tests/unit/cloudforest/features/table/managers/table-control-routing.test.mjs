@@ -8,7 +8,7 @@ it("intercepts the plain home press while leaving a new-tab press alone", () => 
 	const events = [];
 	const route = runForestModules(
 		["features/table/managers/table-control-routing.mjs"],
-		"routeTablePress",
+		"onTablePress",
 		{
 			playing: { table: {} },
 			main: {},
@@ -16,8 +16,8 @@ it("intercepts the plain home press while leaving a new-tab press alone", () => 
 			readFamilyPress: () => true,
 			readTableControl: () => null,
 			readRulesPress: () => null,
-			preventPress: () => events.push("prevent"),
-			confirmEndGame: () => events.push("confirm"),
+			stopPressDefault: () => events.push("prevent"),
+			showEndConfirmation: () => events.push("confirm"),
 		},
 	);
 	route({ button: 0, metaKey: true });

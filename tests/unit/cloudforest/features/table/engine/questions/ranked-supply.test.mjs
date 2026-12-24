@@ -1,7 +1,7 @@
 // takes the unanswered question when two equally large supplies share a fact.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { prepareRankedGame } from "../../../../../../../src/cloudforest/features/table/engine/questions/ranked-supply.mjs";
+import { buildRankedSupply } from "../../../../../../../src/cloudforest/features/table/engine/questions/ranked-supply.mjs";
 
 it("takes the unanswered question when two equally large supplies share a fact", () => {
 	const cards = [
@@ -9,7 +9,7 @@ it("takes the unanswered question when two equally large supplies share a fact",
 		{ id: "b", rests_on: ["fact"] },
 	];
 	assert.deepEqual(
-		prepareRankedGame({
+		buildRankedSupply({
 			questions: cards,
 			random: () => 0,
 			answered: new Set(["a"]),

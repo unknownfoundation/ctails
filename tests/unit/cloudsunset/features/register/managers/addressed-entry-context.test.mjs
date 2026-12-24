@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	revealEntryParents,
+	showEntryParents,
 	bindEntryContext,
 	hideEntryContext,
 	showEntryContext,
 } from "../../../../../../src/cloudsunset/features/register/managers/addressed-entry-context.mjs";
-import { initializeRegister } from "../../../../../../src/cloudsunset/features/register/register.mjs";
+import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
 test("places the active group title and meaning inside the addressed card", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	bindEntryContext();
 	showEntryContext(page.select("old-service"));
 	assert.deepEqual(
@@ -26,7 +26,7 @@ test("places the active group title and meaning inside the addressed card", (t) 
 
 test("hiding the context leaves the complete register accessible", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	bindEntryContext();
 	showEntryContext(page.select("old-service"));
 	hideEntryContext();
@@ -36,7 +36,7 @@ test("hiding the context leaves the complete register accessible", (t) => {
 
 test("clicking the address strip’s Back closes it and returns to the current group", (t) => {
 	const page = registerFixture(t, { address: "?q=old#old-service" });
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	bindEntryContext();
 	showEntryContext(page.select("old-service"));
 	page.emit(page.find(".entry-context-back"), "click");
@@ -47,9 +47,9 @@ test("clicking the address strip’s Back closes it and returns to the current g
 
 test("addressed entries can expose the closed details that contain them", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	const row = page.select("old-service");
 	page.find(".gone-by .rows").append(row.parentElement);
-	revealEntryParents(row);
+	showEntryParents(row);
 	assert.equal(page.find(".gone-by").open, true);
 });

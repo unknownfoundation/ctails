@@ -1,5 +1,5 @@
 // Exercise prepared ranks through printed faces.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import deck from "../../../../src/cloudforest/config/deck.mjs";
@@ -9,7 +9,7 @@ import { buildPrintedCard as printedCard } from "../../../../src/cloudforest/pag
 import { card as paintCard } from "../../../support/cloudforest/build-markup.mjs";
 import { buildAreaCardRecords } from "../../../../src/cloudforest/pages/game-data.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const DECK = readForest();
 const BANDS = [

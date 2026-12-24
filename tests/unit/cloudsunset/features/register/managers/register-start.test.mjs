@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { buildLayout } from "../../../../../../src/cloudsunset/features/layout/layout.mjs";
 import {
 	bindRegisterControls,
 	bindRegisterSearch,
-	initializeRegister,
-	markCountsLive,
-	prepareRegisterVisibility,
-	prepareWalk,
+	startRegisterPage,
+	startLiveCounts,
+	showRegisterVisibility,
+	buildAddressedWalk,
 	showDial,
 	showOpeningDay,
 } from "../../../../../../src/cloudsunset/features/register/register.mjs";
@@ -18,15 +19,15 @@ import {
 test("the entry freezes its walk day and moves the dial only when asked to apply it", (t) => {
 	const page = registerFixture(t);
 	const scene = [];
-	initializeRegister(
+	startRegisterPage(
 		page.settings,
 		(...values) => scene.push(values),
 		page.browser,
 	);
-	bindRegisterControls();
+	bindRegisterControls(buildLayout(page.browser));
 	bindRegisterSearch();
 	showOpeningDay();
-	const walk = prepareWalk("2027-01-05");
+	const walk = buildAddressedWalk("2027-01-05");
 	assert.equal(page.select("when").value, "1");
 	walk();
 	assert.deepEqual(
@@ -43,7 +44,7 @@ test("the entry freezes its walk day and moves the dial only when asked to apply
 
 test("the entry leaves the checked day in place for an unselected walk", (t) => {
 	const page = setupRegister(t);
-	prepareWalk(null)();
+	buildAddressedWalk(null)();
 	assert.equal(page.select("when").value, "1");
 });
 
@@ -59,7 +60,7 @@ test("initial control binding places the slider after the plate on a narrow page
 
 test("the newly connected register starts with quiet search counts", (t) => {
 	const previous = setupRegister(t);
-	markCountsLive();
+	startLiveCounts();
 	previous.select("q").value = "old";
 	previous.emit(previous.select("q"), "input");
 	assert.equal(previous.find(".sub-n").classList.contains("is-recount"), true);
@@ -115,7 +116,7 @@ test("the live announcement occupies a visually hidden line before the register"
 
 test("initialization places the live line on the supplied page before controls are bound", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	assert.equal(
 		page.document.body.firstElementChild.getAttribute("aria-live"),
 		"polite",
@@ -124,10 +125,10 @@ test("initialization places the live line on the supplied page before controls a
 
 test("the entry makes its hidden dial available when startup exposes it", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	const dial = page.find(".dial");
 	assert.equal(dial.hidden, true);
-	prepareRegisterVisibility();
+	showRegisterVisibility();
 	showDial();
 	assert.deepEqual(
 		[dial.hidden, page.document.documentElement.classList.contains("has-dial")],

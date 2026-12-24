@@ -6,17 +6,17 @@ import {
 } from "./surface.mjs";
 import {
 	RIGHT_SIDE,
-	bottomEdge,
+	calculateBottomEdge,
 	buildRectangle,
 	buildSeatCountKey,
 	calculateBoxDistance,
 	calculateEllipseHalfChord,
-	rightEdge,
+	calculateRightEdge,
 } from "./table-geometry.mjs";
 import {
 	findLayoutProblems,
 	isPlateOnBark,
-	judge,
+	findTableLayoutProblems,
 	listSceneObjects,
 } from "./table-judge.mjs";
 
@@ -65,24 +65,26 @@ export function buildBoard(
 // board's own air, and clear of the side plates by the common air. A table with both end plates stands the board midway.
 function calculateBoardBand(config, seated) {
 	const air = config.board.endPlateAir;
-	const plateOf = (at) => seated.seats.find((seat) => seat.at === at)?.plate;
-	const top = plateOf("top"),
-		foot = plateOf("foot");
+	const findPlateAt = (at) =>
+		seated.seats.find((seat) => seat.at === at)?.plate;
+	const top = findPlateAt("top"),
+		foot = findPlateAt("foot");
 	const sides = seated.seats
 		.filter((seat) => seat.at !== "top" && seat.at !== "foot")
 		.map((seat) => seat.plate);
 	return {
-		top: top ? bottomEdge(top) + air : null,
+		top: top ? calculateBottomEdge(top) + air : null,
 		bottom: foot ? foot.y - air : null,
 		sides,
 	};
 }
 
 export function findBoardBandProblems(config, board, band) {
-	const slack = Number.EPSILON * Math.max(Math.abs(board.y), bottomEdge(board));
+	const slack =
+		Number.EPSILON * Math.max(Math.abs(board.y), calculateBottomEdge(board));
 	const crowdsTop = band.top !== null && board.y + slack < band.top;
 	const crowdsFoot =
-		band.bottom !== null && bottomEdge(board) > band.bottom + slack;
+		band.bottom !== null && calculateBottomEdge(board) > band.bottom + slack;
 	const crowdsSide = band.sides.some(
 		(plate) => calculateBoxDistance(board, plate) + slack < config.air,
 	);
@@ -95,8 +97,8 @@ function isPlateClear(scene, plate, obstacles, air) {
 	return (
 		plate.x >= 0 &&
 		plate.y >= 0 &&
-		rightEdge(plate) <= scene.box.width &&
-		bottomEdge(plate) <= scene.box.height &&
+		calculateRightEdge(plate) <= scene.box.width &&
+		calculateBottomEdge(plate) <= scene.box.height &&
 		obstacles.every(
 			(other) =>
 				calculateBoxDistance(plate, other) + Number.EPSILON * scene.box.width >=
@@ -112,14 +114,14 @@ export function calculateBoardSeats(config, scene, input) {
 	const plates = new Map();
 	// Side plates must stay on the bark. The two end plates can use the space across the rim.
 	for (const at of places.filter((at) => at === "left" || at === RIGHT_SIDE)) {
-		const plate = placeFlashSidePlate(config, scene, at, obstacles);
+		const plate = calculateFlashSidePlate(config, scene, at, obstacles);
 		plates.set(at, plate);
 		obstacles.push(plate);
 	}
 	const seats = places.map((at, index) => {
 		const hasSidePlate = plates.has(at);
 		const plate =
-			plates.get(at) ?? placeFlashAxisPlate(config, scene, at, obstacles);
+			plates.get(at) ?? calculateFlashAxisPlate(config, scene, at, obstacles);
 		if (!hasSidePlate) obstacles.push(plate);
 		const anchor = calculateCardinalSurfaceAnchor(ring, at, hasSidePlate);
 		return {
@@ -134,7 +136,7 @@ export function calculateBoardSeats(config, scene, input) {
 	return { ...scene, seats };
 }
 
-function placeFlashSidePlate(config, scene, at, obstacles) {
+function calculateFlashSidePlate(config, scene, at, obstacles) {
 	const { board, ring } = scene;
 	const plateWidth = scene.plate.sideWidth,
 		plateHeight = scene.plate.height;
@@ -154,7 +156,7 @@ function placeFlashSidePlate(config, scene, at, obstacles) {
 	const middle = onRing(ring.y - plateHeight / 2);
 	// A wide board can occupy the whole middle chord. The next chords are at its upper and lower edges.
 	const above = onRing(board.y - config.air - plateHeight),
-		below = onRing(bottomEdge(board) + config.air);
+		below = onRing(calculateBottomEdge(board) + config.air);
 	return (
 		(at === "left" ? [middle, above, below] : [middle, below, above]).find(
 			(plate) => isPlateClear(scene, plate, obstacles, config.air),
@@ -162,7 +164,7 @@ function placeFlashSidePlate(config, scene, at, obstacles) {
 	);
 }
 
-function placeFlashAxisPlate(config, scene, at, obstacles) {
+function calculateFlashAxisPlate(config, scene, at, obstacles) {
 	const { air } = config,
 		{ ring, board } = scene;
 	const plateWidth = scene.plate.width,
@@ -174,7 +176,7 @@ function placeFlashAxisPlate(config, scene, at, obstacles) {
 		? Math.max(0, Math.min(ring.y - rim, board.y - air - plateHeight))
 		: Math.min(
 				scene.box.height - plateHeight,
-				Math.max(ring.y + rim - plateHeight, bottomEdge(board) + air),
+				Math.max(ring.y + rim - plateHeight, calculateBottomEdge(board) + air),
 			);
 	const home = buildRectangle(x, y, plateWidth, plateHeight);
 	if (isPlateClear(scene, home, obstacles, air)) return home;
@@ -184,7 +186,7 @@ function placeFlashAxisPlate(config, scene, at, obstacles) {
 		y,
 		isTopSeat ? 0 : scene.box.height - plateHeight,
 		...obstacles.map((box) =>
-			isTopSeat ? bottomEdge(box) + air : box.y - air - plateHeight,
+			isTopSeat ? calculateBottomEdge(box) + air : box.y - air - plateHeight,
 		),
 	];
 	let nearest = home,
@@ -193,14 +195,21 @@ function placeFlashAxisPlate(config, scene, at, obstacles) {
 		if (isTopSeat ? level + plateHeight > ring.y : level < ring.y) continue;
 		const edges = [x];
 		for (const obstacle of obstacles) {
-			const dy = Math.max(
+			const verticalDisplacement = Math.max(
 				0,
 				obstacle.y - level - plateHeight,
-				level - bottomEdge(obstacle),
+				level - calculateBottomEdge(obstacle),
 			);
-			if (dy >= air) continue;
-			const dx = calculateEllipseHalfChord(air, dy, air);
-			edges.push(obstacle.x - plateWidth - dx, rightEdge(obstacle) + dx);
+			if (verticalDisplacement >= air) continue;
+			const horizontalDisplacement = calculateEllipseHalfChord(
+				air,
+				verticalDisplacement,
+				air,
+			);
+			edges.push(
+				obstacle.x - plateWidth - horizontalDisplacement,
+				calculateRightEdge(obstacle) + horizontalDisplacement,
+			);
 		}
 		for (const edge of edges) {
 			const plate = buildRectangle(edge, level, plateWidth, plateHeight);
@@ -217,11 +226,18 @@ function placeFlashAxisPlate(config, scene, at, obstacles) {
 	return nearest;
 }
 
-export function fitFlashBoard(config, frame, input, first, seated, fullTable) {
+export function calculateFittedFlashBoard(
+	config,
+	frame,
+	input,
+	first,
+	seated,
+	fullTable,
+) {
 	const { board: boardRule } = config;
 	const band = calculateBoardBand(config, fullTable);
 	// the board is sized by what it meets; a collision elsewhere on the table is the judge's to report, not the board's to fix
-	const boardProblems = (candidate) => [
+	const findBoardProblems = (candidate) => [
 		...findLayoutProblems(config, candidate).filter((issue) =>
 			issue.includes("board"),
 		),
@@ -233,7 +249,7 @@ export function fitFlashBoard(config, frame, input, first, seated, fullTable) {
 	let board = null;
 	for (const columns of choices) {
 		let fitted = buildBoard(config, frame, input, first, band, columns);
-		if (boardProblems(fitted).length) {
+		if (findBoardProblems(fitted).length) {
 			let low = 0,
 				high = Math.ceil(first);
 			fitted = null;
@@ -247,7 +263,7 @@ export function fitFlashBoard(config, frame, input, first, seated, fullTable) {
 					band,
 					columns,
 				);
-				if (boardProblems(candidate).length) high = width;
+				if (findBoardProblems(candidate).length) high = width;
 				else {
 					low = width;
 					fitted = candidate;
@@ -289,5 +305,5 @@ export function fitFlashBoard(config, frame, input, first, seated, fullTable) {
 			scene.seats[index] = candidate;
 		}
 	}
-	return { ...scene, ...judge(config, scene) };
+	return { ...scene, ...findTableLayoutProblems(config, scene) };
 }

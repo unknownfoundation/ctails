@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createOpeningLayout } from "../../../../../../src/cloudsoup/features/reference/managers/reveal-current-area.mjs";
+import { buildOpeningLayout } from "../../../../../../src/cloudsoup/features/reference/managers/reveal-current-area.mjs";
 
 function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
 	const list = { scroll: 90 };
@@ -18,7 +18,7 @@ function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
 			assert.equal(selected, area);
 			return link;
 		},
-		bounds: (target) =>
+		readBounds: (target) =>
 			target === list ? { top: 12, bottom: 100 } : areaBounds,
 		isNarrow: () => isNarrow,
 		resetAreaScroll: (target) => {
@@ -33,14 +33,15 @@ function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
 		},
 		readAreas: () => areas,
 		canResizeObserve: () => observes,
-		observeSize: (callback, target) => resize.push({ callback, target }),
+		bindSizeObservation: (callback, target) =>
+			resize.push({ callback, target }),
 	};
 	return {
 		list,
 		areas,
 		resize,
 		fonts,
-		opening: createOpeningLayout(layout, () => {
+		opening: buildOpeningLayout(layout, () => {
 			refits++;
 		}),
 		gesture: () => gesture(),
@@ -50,19 +51,19 @@ function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
 
 it("starts from the top before revealing a lower area", () => {
 	const { list, opening } = setup({ top: 140, bottom: 170 });
-	opening.revealArea(true);
+	opening.showCurrentArea(true);
 	assert.equal(list.scroll, 128);
 });
 
 it("adjusts the existing scroll when a reader follows an area above the viewport", () => {
 	const { list, opening } = setup({ top: -4, bottom: 28 });
-	opening.revealArea(false);
+	opening.showCurrentArea(false);
 	assert.equal(list.scroll, 74);
 });
 
 it("keeps the existing scroll when the area already fits", () => {
 	const { list, opening } = setup({ top: 20, bottom: 50 });
-	opening.revealArea(false);
+	opening.showCurrentArea(false);
 	assert.equal(list.scroll, 90);
 });
 
@@ -71,13 +72,13 @@ it("leaves the phone's list scroll alone", () => {
 		{ top: 140, bottom: 170 },
 		{ isNarrow: true },
 	);
-	opening.revealArea(true);
+	opening.showCurrentArea(true);
 	assert.equal(list.scroll, 90);
 });
 
 it("brings the area into view as its list resizes during opening", () => {
 	const { opening, list, areas, resize } = setup({ top: 140, bottom: 170 });
-	opening.trackOpeningLayout();
+	opening.bindOpeningLayout();
 	assert.equal(resize[0].target, areas);
 	resize[0].callback();
 	assert.equal(list.scroll, 128);
@@ -85,7 +86,7 @@ it("brings the area into view as its list resizes during opening", () => {
 
 it("stops automatic resizing of the list after reader input", () => {
 	const { opening, list, resize, gesture } = setup({ top: 140, bottom: 170 });
-	opening.trackOpeningLayout();
+	opening.bindOpeningLayout();
 	gesture();
 	resize[0].callback();
 	assert.equal(list.scroll, 90);
@@ -93,7 +94,7 @@ it("stops automatic resizing of the list after reader input", () => {
 
 it("ends the opening as soon as the reader uses the keyboard", () => {
 	const { opening, gesture } = setup({ top: 140, bottom: 170 });
-	opening.trackOpeningLayout();
+	opening.bindOpeningLayout();
 	assert.equal(opening.isOpeningPage(), true);
 	gesture();
 	assert.equal(opening.isOpeningPage(), false);
@@ -102,13 +103,13 @@ it("ends the opening as soon as the reader uses the keyboard", () => {
 it("ends the opening when a same-page link takes over", () => {
 	const { opening } = setup({});
 	assert.equal(opening.isOpeningPage(), true);
-	opening.finishOpeningLayout();
+	opening.stopOpeningLayout();
 	assert.equal(opening.isOpeningPage(), false);
 });
 
 it("refits comparison widths when fonts arrive", async () => {
 	const { opening, fonts, readRefits } = setup({});
-	opening.trackOpeningLayout();
+	opening.bindOpeningLayout();
 	fonts.resolve();
 	await fonts.promise;
 	assert.equal(readRefits(), 1);
@@ -116,7 +117,7 @@ it("refits comparison widths when fonts arrive", async () => {
 
 it("still tracks reader input without a resize observer", () => {
 	const { opening, resize, gesture } = setup({}, { observes: false });
-	opening.trackOpeningLayout();
+	opening.bindOpeningLayout();
 	assert.equal(resize.length, 0);
 	gesture();
 	assert.equal(opening.isOpeningPage(), false);

@@ -2,25 +2,25 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderFoot } from "../../../../../src/cloudforest/features/foot/foot.mjs";
-import { initializePageInputs } from "../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../src/cloudforest/pages/page-inputs.mjs";
 import {
-	ABOUT,
-	siteWord,
+	aboutWords,
+	readSiteWord,
 	used,
 } from "../../../../../src/cloudforest/pages/locales.mjs";
 import { PAGE_ASSETS } from "../../../../../scripts/build/render-pages/settings.mjs";
 
 it("draws a dialog action in the live foot", () => {
-	initializePageInputs();
+	startPageInputs();
 	const html = renderFoot({
 		isAboutLink: false,
 		buildStamp: {},
 		templatePath: PAGE_ASSETS.foot,
 		aboutTitle: "About this page",
 		scene: "",
-		ABOUT,
+		aboutWords,
 		used,
-		newTab: siteWord("common.newTab"),
+		newTab: readSiteWord("common.newTab"),
 		wordJoiner: () => "",
 	});
 	assert.ok(

@@ -24,7 +24,7 @@ export function showSetupPortraitChoices(choices, opener) {
 
 export function showNextNameFocus(
 	dialog,
-	$$,
+	selectElements,
 	event,
 	following = globalThis.Node?.DOCUMENT_POSITION_FOLLOWING,
 ) {
@@ -37,15 +37,15 @@ export function showNextNameFocus(
 	)
 		return;
 	event.preventDefault();
-	const shown = (element) =>
+	const isShown = (element) =>
 		element.getClientRects().length > 0 && !element.disabled;
 	const row = input.closest("li");
-	const fields = $$(NAME_INPUT, dialog).filter(shown);
+	const fields = selectElements(NAME_INPUT, dialog).filter(isShown);
 	const after =
 		fields[fields.indexOf(input) + 1] ||
-		$$("button, a[href], input", dialog).filter(
+		selectElements("button, a[href], input", dialog).filter(
 			(element) =>
-				shown(element) &&
+				isShown(element) &&
 				row.compareDocumentPosition(element) & following &&
 				!row.contains(element),
 		)[0];

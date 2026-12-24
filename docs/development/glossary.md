@@ -49,6 +49,7 @@ These terms describe what pages read or display.
 | Term | Meaning |
 |---|---|
 | adapter | Code that reads generated records and prepares the values a product uses. |
+| About words | The family locale record supplying the About dialog and the foot's text. |
 | closed set | A field's values the data allows, read from its schema's enumeration. |
 | field reference | Product, record path and field location that identify a displayed value. |
 | part | Named piece of data a page loads on request. |
@@ -63,6 +64,17 @@ These terms describe what pages read or display.
 ## Interface Words
 
 The [Interface Words reference](../family/locales.md) explains namespace keys and where to edit the text.
+
+## Domain action verbs
+
+| Verb | Meaning |
+|---|---|
+| advance | Move a quiz sitting to its next question or end report. |
+| answer | Confirm a question's answer. |
+| deal | Give cards to seats. |
+| draw | Select the cards or questions for play. |
+| pick | Select a quiz answer choice before confirmation. |
+| play | Play a Forest card. |
 
 ## Cloud Soup
 
@@ -83,7 +95,7 @@ The reference groups service cards and terms by area.
 | `other-areas` | The small area and the area of terms. |
 | `panel-tabs` | The tabs that follow the reading. |
 | `phone-head` | The head of a phone's page. |
-| `phone-layers` | The drawer and the search view over the page. |
+| `drawer-and-search-layer` | The drawer and the search view over the page. |
 | `previous-next` | Previous and Next. |
 | `quote-chips` | AWS's words behind one chip, on a phone. |
 | `service-card` | One service's card. |
@@ -101,6 +113,8 @@ A sitting is one run of the quiz, from the question draw through the end report.
 |---|---|
 | `about` | "About this page" and its dialog. |
 | `answer` | A question's answer, shown after the verdict. |
+| explanation | The statement or difference supporting the answer. |
+| question count | The number of eligible questions in a quiz row. |
 | `burner` | The score aerostat’s flame, lift and sound on a press. |
 | `button-marks` | A mark before a button's words. |
 | `dialogs` | The quiz's dialogs. |
@@ -122,6 +136,11 @@ A sitting is one run of the quiz, from the question draw through the end report.
 ## Cloud Forest
 
 A table is the current game and its seats. Forest groups components by setup, table, deck, ending and shared parts.
+
+| Term | Meaning | Existing spelling |
+|---|---|---|
+| creature | One of the animals and the mushroom round the stump. | `critter` in the address, sound and CSS contracts |
+| rank creature | The creature marking a deck rank band. | `creature` in the deck record |
 
 | Term | Meaning |
 |---|---|

@@ -30,12 +30,12 @@ it("RM.03 Escape pause and resume return focus to the same card after the hand r
 		tablePauseButton: {},
 		questionWindow: { hidden: true },
 		narrow: { matches: false },
-		$$: () => [card("first-card"), remounted],
-		sendPlay: () => {
+		selectElements: () => [card("first-card"), remounted],
+		applyPlayIntent: () => {
 			position.covers = ["pause"];
 			document.activeElement = {};
 		},
-		resumePlaying: () => {
+		startPlayingAgain: () => {
 			position.covers = [];
 		},
 	};
@@ -46,9 +46,9 @@ it("RM.03 Escape pause and resume return focus to the same card after the hand r
 		],
 		`
     () => {
-      toggleTablePause();
-      toggleTablePause();
-      if (tablePauseFocus) restoreTableFocus();
+      applyTablePause();
+      applyTablePause();
+      if (tablePauseFocus) focusStoredTableTarget();
     }
   `,
 		sandbox,

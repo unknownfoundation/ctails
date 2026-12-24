@@ -8,14 +8,14 @@ export const hasPageSound = () => Boolean(window.CTales?.sound);
 export const bindOpeningSelection = (container) =>
 	bindWrappedSelection(document, window, container);
 
-export function afterOpeningFonts(onOpened) {
+export function scheduleAfterOpeningFonts(onOpened) {
 	const scheduleOpening = () => scheduleFrame(() => scheduleFrame(onOpened));
-	function landAfterFonts() {
+	function onFontsReady() {
 		document.fonts.ready.then(scheduleOpening).catch((error) => {
 			console.error("Could not settle the register fonts", error);
 			scheduleOpening();
 		});
 	}
-	if (document.readyState === "complete") landAfterFonts();
-	else window.addEventListener("load", landAfterFonts, { once: true });
+	if (document.readyState === "complete") onFontsReady();
+	else window.addEventListener("load", onFontsReady, { once: true });
 }

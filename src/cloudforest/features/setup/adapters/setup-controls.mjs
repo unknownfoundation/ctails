@@ -5,18 +5,18 @@ import {
 	PORTRAIT_OPTION,
 	SET_NEXT,
 } from "../consts/setup-markup.mjs";
-export function readSetupControls(page, $$) {
+export function readSetupControls(page, selectElements) {
 	const dialog = page.getElementById("set");
 	const portraits = page.getElementById("portrait-choices");
 	return {
 		dialog,
 		portraits,
-		options: portraits ? $$(PORTRAIT_OPTION, portraits) : [],
+		options: portraits ? selectElements(PORTRAIT_OPTION, portraits) : [],
 	};
 }
 
-export function readCheckedSetupValue($, name) {
-	const selected = $('input[name="' + name + '"]:checked');
+export function readCheckedSetupValue(findElement, name) {
+	const selected = findElement('input[name="' + name + '"]:checked');
 	return selected ? selected.value : "";
 }
 
@@ -32,12 +32,13 @@ export const isSetupHidden = (dialog) => !dialog || dialog.hidden;
 
 export const isBlockingDialogOpen = (dialog) => dialog?.open;
 
-export const readSetupPortraits = (dialog, $$) => $$(DRAW_ANIMAL_IMAGE, dialog);
+export const readSetupPortraits = (dialog, selectElements) =>
+	selectElements(DRAW_ANIMAL_IMAGE, dialog);
 
 export const readAssignedAnimal = (image) => image.dataset.animal;
 
-export const readGameCard = (setup, $, game) =>
-	$('.game[data-game="' + game + '"] .g-open', setup);
+export const readGameCard = (setup, findElement, game) =>
+	findElement('.game[data-game="' + game + '"] .g-open', setup);
 
 export const readSetupDialogHeading = (page, section = "set") =>
 	page.getElementById(section + "-h");
@@ -47,7 +48,8 @@ export const readSetupOpener = (page) => page.activeElement;
 export const isSetupOpenerAvailable = (page, opener) =>
 	opener?.isConnected && opener !== page.body;
 
-export const readOpenerPortrait = (opener, $) => $("img", opener);
+export const readOpenerPortrait = (opener, findElement) =>
+	findElement("img", opener);
 
 export function writeGameChoiceListener(setup, choose) {
 	setup?.addEventListener("click", (event) => {
@@ -61,19 +63,19 @@ export const readSuggestedNames = (dialog) =>
 
 export function writeSetupFieldListeners(
 	dialog,
-	$$,
+	selectElements,
 	seatsParameter,
 	{ onChange, onNames, onSeats, onCancel, onPointer },
 ) {
-	readSetupPortraits(dialog, $$).forEach((image) => {
+	readSetupPortraits(dialog, selectElements).forEach((image) => {
 		image.dataset.defaultAnimal = readAssignedAnimal(image);
 	});
 	dialog.addEventListener("change", (event) => {
 		onChange();
 		if (event.target.matches(NAME_INPUT))
-			onNames($$(NAME_INPUT, dialog).map((field) => field.value));
+			onNames(selectElements(NAME_INPUT, dialog).map((field) => field.value));
 	});
-	$$(
+	selectElements(
 		'input[name="' +
 			seatsParameter +
 			'"], input[name="timer"], input[name="answers"]',
@@ -97,11 +99,11 @@ export function writeSetupFieldListeners(
 export function writePortraitChoiceListeners(
 	dialog,
 	choices,
-	$$,
+	selectElements,
 	onOpen,
 	onSelect,
 ) {
-	for (const opener of $$(".draw-animal", dialog))
+	for (const opener of selectElements(".draw-animal", dialog))
 		opener.addEventListener("click", () => onOpen(opener));
 	choices?.addEventListener("click", (event) => {
 		const option = event.target.closest(PORTRAIT_OPTION);
@@ -112,20 +114,20 @@ export function writePortraitChoiceListeners(
 export const readNameOfField = (field) =>
 	field.value.trim() || field.placeholder;
 
-export const readNameSuggestions = (dialog, $$, field) => ({
+export const readNameSuggestions = (dialog, selectElements, field) => ({
 	placeholder: field.placeholder,
-	taken: $$(NAME_INPUT, dialog)
+	taken: selectElements(NAME_INPUT, dialog)
 		.filter((other) => other !== field)
 		.map(readNameOfField),
 });
 
 export function writePlayerNameListeners(
 	dialog,
-	$,
-	$$,
+	findElement,
+	selectElements,
 	{ onName, onDraw, onDrawn, cappedName },
 ) {
-	$$(NAME_INPUT, dialog).forEach((input) => {
+	selectElements(NAME_INPUT, dialog).forEach((input) => {
 		input.addEventListener("input", () => {
 			input.value = input.value.replace(/[\r\n]+/g, " ");
 			onName(input);
@@ -135,9 +137,9 @@ export function writePlayerNameListeners(
 			onName(input);
 		});
 	});
-	$$(".draw-name", dialog).forEach((button) => {
+	selectElements(".draw-name", dialog).forEach((button) => {
 		button.addEventListener("click", () => {
-			const input = $(NAME_INPUT, button.parentElement);
+			const input = findElement(NAME_INPUT, button.parentElement);
 			onDraw(input);
 			input.value = "";
 			onName(input);

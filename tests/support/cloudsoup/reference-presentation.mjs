@@ -20,11 +20,11 @@ import {
 	buildRelativeAddress,
 } from "../../../src/cloudsoup/pages/paths.mjs";
 import {
-	prepareSourceList,
+	buildSourceList,
 	renderSourceNamedByField,
 	renderSunsetSource,
 } from "../../../src/cloudsoup/pages/sources.mjs";
-import { createServiceSigns } from "../../../src/cloudsoup/shared/service-icon.mjs";
+import { buildServiceSigns } from "../../../src/cloudsoup/pages/service-icon.mjs";
 
 const words = { readRawWord, renderLabelledWord, renderWord };
 const addresses = {
@@ -43,13 +43,13 @@ export const markupInputs = {
 	renderFieldDay,
 	renderReason,
 	formatWordList,
-	prepareSourceList,
+	buildSourceList,
 	renderSourceNamedByField,
 	renderSunsetSource,
 	resolveAreaCycle: () => 1,
 	groupCycleById: new Map([["storage", 1]]),
 };
-export const signs = createServiceSigns({
+export const signs = buildServiceSigns({
 	drawing,
 	buildRelativeAddress,
 	buildAwsIconPath,

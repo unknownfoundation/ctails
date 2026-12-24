@@ -1,18 +1,18 @@
 // A two-seat table uses opposite positions while setup rows stay contiguous.
-const OPPOSITE_SEAT_IDS = ["1", "3"];
+const oppositeSeatIds = ["1", "3"];
 
-export function seatsForTable(count, animals) {
-	return Array.from({ length: count }, (_, slot) => ({
+export function buildSeatsForTable(count, animals) {
+	return Array.from({ length: count }, (_value, slot) => ({
 		id:
-			count === OPPOSITE_SEAT_IDS.length
-				? OPPOSITE_SEAT_IDS[slot]
+			count === oppositeSeatIds.length
+				? oppositeSeatIds[slot]
 				: String(slot + 1),
 		slots: [slot],
 		animals: [animals[slot]],
 	}));
 }
 
-export function engineDraft(settings, nameAtSeat) {
+export function buildEngineDraft(settings, nameAtSeat) {
 	const players = [];
 	for (const seat of settings.seats) {
 		seat.slots.forEach((slot, index) => {

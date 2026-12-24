@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	bindReadingPosition,
-	pushPageFragment,
+	writePageFragment,
 } from "../../../../../src/cloudsoup/features/reference/history-adapter.mjs";
 
 it("stores the scroll for the current entry and restores it after fonts and a frame", async () => {
@@ -42,8 +42,8 @@ it("pushes a changed fragment once and leaves an already addressed entry alone",
 	const location = new URL(
 		"https://example.test/cloudsoup/index.html#previous",
 	);
-	pushPageFragment(history, location, "#previous");
-	pushPageFragment(history, location, "#cost");
+	writePageFragment(history, location, "#previous");
+	writePageFragment(history, location, "#cost");
 	assert.deepEqual(writes, [[null, "", "#cost"]]);
 });
 

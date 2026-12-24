@@ -1,5 +1,5 @@
 // Every game announces a verdict after its own question controls are pressed.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { browser, sleep } from "../../shared/browser-session.mjs";
@@ -9,7 +9,7 @@ import { forest } from "../../../../src/cloudforest/pages/page-data.mjs";
 import { openTable } from "./table-page.mjs";
 import { startGame, waitForReadyTable } from "./live-table.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const WIDTH = 1440;
 const SEED = 11;

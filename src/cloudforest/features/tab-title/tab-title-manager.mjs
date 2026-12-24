@@ -1,6 +1,6 @@
 // The visible screen determines which title the tab shows.
 import { GAME, PAGE_SCREEN } from "../../consts/game-vocabulary.mjs";
-import { word, gameName } from "../../adapters/script-words.mjs";
+import { formatWord, formatGameName } from "../../adapters/script-words.mjs";
 import {
 	readEndingGame,
 	readTableGame,
@@ -9,10 +9,10 @@ import {
 	writeTabTitleObserver,
 } from "./tab-title-adapter.mjs";
 
-export function initializeTabTitle(readSetupGame) {
-	const update = () => showTabTitle(readSetupGame);
-	writeTabTitleObserver(update);
-	update();
+export function startTabTitle(readSetupGame) {
+	const paintScreenClass = () => showTabTitle(readSetupGame);
+	writeTabTitleObserver(paintScreenClass);
+	paintScreenClass();
 }
 
 function showTabTitle(readSetupGame) {
@@ -25,10 +25,12 @@ function showTabTitle(readSetupGame) {
 				: readTableGame()) || GAME.lastCard;
 	const title =
 		screen === PAGE_SCREEN.setup
-			? word("setup.stepGame")
+			? formatWord("setup.stepGame")
 			: screen === PAGE_SCREEN.end
-				? gameName(game)
-				: word("site.title", { game: gameName(game) });
+				? formatGameName(game)
+				: formatWord("site.title", { game: formatGameName(game) });
 
-	writeTabTitle(word("site.tabTitle", { title, site: word("site.name") }));
+	writeTabTitle(
+		formatWord("site.tabTitle", { title, site: formatWord("site.name") }),
+	);
 }

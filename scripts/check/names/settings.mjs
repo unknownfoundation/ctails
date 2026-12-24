@@ -4,3 +4,13 @@ export const FOREST_WORD_NAMESPACE =
 	/^src\/cloudforest\/locales\/(?:game|game-description|rules)\.(?:json|mjs)$/;
 export const FOREST_LAYOUT =
 	/^src\/cloudforest\/config\/table-layout\/[^/]+\.(?:json|mjs)$/;
+
+export const NAME_GRAMMAR_SITES = Object.freeze([
+	"shared",
+	"cloudballoon",
+	"cloudsoup",
+	"cloudsunset",
+	"cloudforest",
+]);
+
+export const NAME_ROLE_SITES = Object.freeze([]);

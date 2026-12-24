@@ -127,9 +127,9 @@ describe("Forest played-game measurements", () => {
 					timer: "60",
 				}).cells;
 				const prepared = prepareRunCell(inputs, cell);
-				const { legalActions } = prepared.engine;
+				const { listLegalActions } = prepared.engine;
 				let end;
-				prepared.engine.legalActions = (table) => {
+				prepared.engine.listLegalActions = (table) => {
 					if (table.endReason) {
 						const { seat, placeId, outcome } = table.results.at(-1);
 						const { rank, suit } = table.cardPlaces[placeId];
@@ -143,7 +143,7 @@ describe("Forest played-game measurements", () => {
 							stock: table.zones.deck.length,
 						};
 					}
-					return legalActions(table);
+					return listLegalActions(table);
 				};
 				const trial = playForestGame(cell, prepared, inputs.settings, {
 					seed: 0,

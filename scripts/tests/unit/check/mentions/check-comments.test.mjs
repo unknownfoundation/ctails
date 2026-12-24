@@ -1,21 +1,20 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { runMentions } from "../../../../check/mentions/mentions.mjs";
-
 import {
 	readComments,
 	readDiagnosticRanges,
 	readScriptSourceComments,
 } from "../../../../check/mentions/check-comments.mjs";
+import { runMentions } from "../../../../check/mentions/mentions.mjs";
 import { MENTIONS } from "../../../../check/mentions/settings.mjs";
-import {
-	buildTree,
-	buildMentionInspector,
-} from "../../../../shared/testing/fixtures/mention-values.mjs";
 import {
 	INERT_INLINE_NOTE,
 	listScriptAttributes,
 } from "../../../../shared/testing/fixtures/inline-script-values.mjs";
+import {
+	buildMentionInspector,
+	buildTree,
+} from "../../../../shared/testing/fixtures/mention-values.mjs";
 
 const listComments = (path, text) =>
 	[...readComments(path, text, MENTIONS)].map((comment) => [
@@ -118,6 +117,117 @@ it("reads JSON annotations and bundle notes as decoded strings at their source o
 });
 
 const inspectMentions = buildMentionInspector(runMentions);
+
+it("diagnoses checklist-only comments while retaining a reason using ordinary words", () => {
+	const path = "tests/sample.mjs";
+	const labels = "RULE, SCOPE, ASSERT, HONEST, RUN";
+	const declaration = `const value = ${JSON.stringify(labels)};\n`;
+	const lawful = inspectMentions(
+		buildTree({
+			[path]: declaration + "// Check the rule where the input is read.\n",
+		}),
+	);
+	assert.equal(lawful.code, 0);
+	const plant = inspectMentions(
+		buildTree({ [path]: declaration + `// ${labels}\n` }),
+	);
+	assert.equal(plant.code, 1);
+	assert.ok(
+		plant.lines.some((line) =>
+			line.includes(`${path}:2: checklist labels in a comment`),
+		),
+	);
+});
+
+it("diagnoses dotted identifiers in comments and preserves a command's usage argument", () => {
+	const path = "tests/sample.mjs";
+	const lawful = inspectMentions(
+		buildTree({
+			[path]: '// Usage: [--plant=BT.03]\nconst identifier = "OX.18";\n',
+		}),
+	);
+	assert.equal(lawful.code, 0);
+	const plant = inspectMentions(
+		buildTree({
+			[path]: "const body = `(() => {\n// OX.18\nreturn 1;\n})()`;\n",
+		}),
+	);
+	assert.equal(plant.code, 1);
+	assert.ok(
+		plant.lines.some((line) =>
+			line.includes(`${path}:2: a review or campaign identifier`),
+		),
+	);
+});
+
+it("diagnoses historical commit references without judging a colour, digest or fixture value", () => {
+	const path = "tests/sample.mjs";
+	const hash = "302b1e88";
+	const source = `// The colour is #${hash} and the fixture digest is ${hash}.\nconst revision = "${hash}";\n`;
+	assert.equal(inspectMentions(buildTree({ [path]: source })).code, 0);
+	const plant = inspectMentions(
+		buildTree({ [path]: source + `// Fixed in commit ${hash}.\n` }),
+	);
+	assert.equal(plant.code, 1);
+	assert.ok(
+		plant.lines.some((line) =>
+			line.includes(`${path}:3: a commit reference in comment history`),
+		),
+	);
+});
+
+it("diagnoses campaign history in authored comments, preserving ordinary strings", () => {
+	for (const path of [
+		"src/soup/sample.mjs",
+		"tests/sample.mjs",
+		"scripts/sample.mjs",
+	]) {
+		const identifier = "NEW-12";
+		const step = "C7a";
+		const plan = "campaigns/plan.md";
+		const declaration = `const value = ${JSON.stringify([identifier, step, plan])};\n`;
+		assert.equal(inspectMentions(buildTree({ [path]: declaration })).code, 0);
+		const report = inspectMentions(
+			buildTree({
+				[path]: declaration + `// ${identifier}\n// ${step}\n// ${plan}\n`,
+			}),
+		);
+		assert.equal(report.code, 1);
+		assert.ok(
+			report.lines.some((line) =>
+				line.includes(`${path}:2: a review or campaign identifier`),
+			),
+		);
+		assert.ok(
+			report.lines.some((line) =>
+				line.includes(`${path}:3: a review or campaign identifier`),
+			),
+		);
+		assert.ok(
+			report.lines.some((line) =>
+				line.includes(`${path}:4: a campaign or plan reference`),
+			),
+		);
+	}
+});
+
+it("reports a stylesheet comment that names a missing site source", () => {
+	const path = "src/soup/example.css";
+	const reference = "features/table/layout.mjs";
+	const tree = buildTree({ [path]: `/* Placed by ${reference}. */` });
+	const report = inspectMentions(tree);
+	assert.equal(report.code, 1);
+	assert.ok(
+		report.lines.some((line) =>
+			line.includes(`${path}:1: a stale site source reference`),
+		),
+	);
+	assert.equal(
+		inspectMentions({ ...tree, [`src/soup/${reference}`]: "export {};" }).code,
+		0,
+	);
+});
+
 const checkMarkup = (markup) =>
 	inspectMentions({
 		"src/soup/README.md": "A reference.\n",

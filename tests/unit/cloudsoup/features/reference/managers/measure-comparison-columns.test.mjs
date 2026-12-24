@@ -12,14 +12,14 @@ function geometry(content) {
 	return {
 		probes,
 		layout: {
-			probeText(element) {
+			buildTextProbe(element) {
 				let width = element.max;
 				const probe = {
 					readWidth: () => width,
 					minimize: () => {
 						width = element.min;
 					},
-					setWidth: (pixels) => {
+					paintWidth: (pixels) => {
 						width = pixels;
 					},
 					readLineHeight: () => 17,

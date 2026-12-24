@@ -3,13 +3,13 @@
 import { startLiveTable } from "../../../../../support/cloudforest/live-table-fixture.mjs";
 import { moveLiveClock } from "../../../../../support/cloudforest/live-table-fixture.mjs";
 import * as ruleBookFixture from "../../../../../support/cloudforest/rule-book-fixture.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-	initialTime,
-	settleTime,
-	changeCover,
+	buildInitialTime,
+	applyElapsedTime,
+	applyCoverChange,
 	CHECKPOINT_MS,
 } from "../../../../../../src/cloudforest/features/table/engine/table-time.mjs";
 import { collectGame as collect } from "../../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
@@ -19,40 +19,40 @@ import {
 	flashGame as flash,
 } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
-import { CONFIG } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { config } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
 import {
 	startTable,
 	act,
 } from "../../../../../support/cloudforest/last-card-table-fixture.mjs";
 import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
-import { tableClock } from "../../../../../../src/cloudforest/features/ending/views/ending-clock.mjs";
+import { formatTableClock } from "../../../../../../src/cloudforest/features/ending/views/ending-clock.mjs";
 import {
 	tableSetup,
 	questionPart,
 } from "../../../../../support/cloudforest/build-markup.mjs";
 
-initializePageInputs();
+startPageInputs();
 const clock = () => ({
-	...initialTime(1000),
+	...buildInitialTime(1000),
 	answerLeftMs: 180000,
 	question: { id: "q" },
 	signalSeconds: [60, 30, 10],
-	rules: { shared: { timer: CONFIG.timer } },
+	rules: { shared: { timer: config.timer } },
 });
 describe("table time", () => {
 	it("charges flight to the table and starts the answer at exactly its appearance", () => {
 		const t = clock();
-		assert.deepEqual(settleTime(t, 1900, 1900), []);
+		assert.deepEqual(applyElapsedTime(t, 1900, 1900), []);
 		assert.equal(t.activeMs, 900);
 		assert.equal(t.answerLeftMs, 180000);
-		settleTime(t, 1901, 1900);
+		applyElapsedTime(t, 1901, 1900);
 		assert.equal(t.answerLeftMs, 179999);
 	});
 
 	it("advances only the table when the answer is absent or has already expired", () => {
 		for (const balance of [null, 0]) {
 			const t = { ...clock(), answerLeftMs: balance, question: null };
-			assert.deepEqual(settleTime(t, 1500), []);
+			assert.deepEqual(applyElapsedTime(t, 1500), []);
 			assert.equal(t.answerLeftMs, balance);
 			assert.equal(t.activeMs, 500);
 			assert.deepEqual(t.signalsSent, []);
@@ -61,13 +61,13 @@ describe("table time", () => {
 
 	it("refuses a non-finite answer start before changing either clock", () => {
 		const t = clock();
-		assert.throws(() => settleTime(t, 1900, NaN), /answer start/);
+		assert.throws(() => applyElapsedTime(t, 1900, NaN), /answer start/);
 		assert.equal(t.activeMs, 0);
 		assert.equal(t.answerLeftMs, 180000);
 	});
 	it("12 crosses every signal, ten ticks and one horn in descending order once", () => {
 		const t = clock();
-		const events = settleTime(t, 181000);
+		const events = applyElapsedTime(t, 181000);
 		assert.deepEqual(
 			events.filter((e) => e.type === "signal").map((e) => e.seconds),
 			[60, 30, 10],
@@ -77,62 +77,66 @@ describe("table time", () => {
 			[10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
 		);
 		assert.equal(events.at(-1).type, "timeUp");
-		assert.deepEqual(settleTime(t, 181001), []);
+		assert.deepEqual(applyElapsedTime(t, 181001), []);
 	});
 	it("13 hide, an overlapping sleep, wake and reload hold both clocks until explicit resume", () => {
 		const t = clock();
-		settleTime(t, 18000);
-		changeCover(t, "hide", 18000);
-		changeCover(t, "sleep", 18001);
-		changeCover(t, "visible", 3618000);
-		assert.equal(changeCover(t, "resume", 3618000), false);
-		changeCover(t, "wake", 3618000);
-		assert.deepEqual(settleTime(t, 3618000), []);
+		applyElapsedTime(t, 18000);
+		applyCoverChange(t, "hide", 18000);
+		applyCoverChange(t, "sleep", 18001);
+		applyCoverChange(t, "visible", 3618000);
+		assert.equal(applyCoverChange(t, "resume", 3618000), false);
+		applyCoverChange(t, "wake", 3618000);
+		assert.deepEqual(applyElapsedTime(t, 3618000), []);
 		assert.equal(t.answerLeftMs, 163000);
-		assert.equal(changeCover(t, "resume", 3618000), true);
-		settleTime(t, 3619000);
+		assert.equal(applyCoverChange(t, "resume", 3618000), true);
+		applyElapsedTime(t, 3619000);
 		assert.equal(t.activeMs, 18000);
 		t.answerLeftMs = null;
-		settleTime(t, 3620000);
+		applyElapsedTime(t, 3620000);
 		assert.equal(t.activeMs, 19000);
 		assert.equal(t.answerLeftMs, null);
 	});
 	it("12 and 38 deliver at the precise crossing and preserve delivered signals under a cover", () => {
 		assert.equal(CHECKPOINT_MS, 5000);
 		const t = clock();
-		assert.deepEqual(settleTime(t, 60999), []);
-		settleTime(t, 61000);
-		assert.deepEqual(settleTime(t, 120999), []);
-		assert.deepEqual(settleTime(t, 121000), [{ type: "signal", seconds: 60 }]);
+		assert.deepEqual(applyElapsedTime(t, 60999), []);
+		applyElapsedTime(t, 61000);
+		assert.deepEqual(applyElapsedTime(t, 120999), []);
+		assert.deepEqual(applyElapsedTime(t, 121000), [
+			{ type: "signal", seconds: 60 },
+		]);
 		assert.deepEqual(t.signalsSent, [60]);
-		assert.deepEqual(settleTime(t, 121000), []);
-		assert.equal(changeCover(t, "hide", 121000), true);
+		assert.deepEqual(applyElapsedTime(t, 121000), []);
+		assert.equal(applyCoverChange(t, "hide", 121000), true);
 		assert.equal(t.visible, false);
-		assert.equal(changeCover(t, "resume", 121001), false);
-		assert.equal(changeCover(t, "visible", 121002), true);
+		assert.equal(applyCoverChange(t, "resume", 121001), false);
+		assert.equal(applyCoverChange(t, "visible", 121002), true);
 		assert.equal(t.visible, true);
 		assert.equal(t.runningSince, null);
-		assert.equal(changeCover(t, "resume", 121003), true);
+		assert.equal(applyCoverChange(t, "resume", 121003), true);
 		assert.deepEqual(t.covers, []);
-		assert.deepEqual(settleTime(t, 121004), []);
+		assert.deepEqual(applyElapsedTime(t, 121004), []);
 		assert.equal(t.answerLeftMs, 59999);
-		assert.throws(() => settleTime(t, 121003), /instant/);
-		assert.throws(() => settleTime(t, NaN), /instant/);
+		assert.throws(() => applyElapsedTime(t, 121003), /instant/);
+		assert.throws(() => applyElapsedTime(t, NaN), /instant/);
 	});
 	it("12 gives the one horn exactly at zero, after the final millisecond", () => {
 		const t = clock();
 		assert.equal(t.checkpointMs, 0);
-		const before = settleTime(t, 180999);
+		const before = applyElapsedTime(t, 180999);
 		assert.equal(t.answerLeftMs, 1);
 		assert.equal(before.filter((e) => e.type === "timeUp").length, 0);
-		assert.deepEqual(settleTime(t, 181000), [{ type: "timeUp", id: "q" }]);
-		assert.deepEqual(settleTime(t, 181001), []);
+		assert.deepEqual(applyElapsedTime(t, 181000), [
+			{ type: "timeUp", id: "q" },
+		]);
+		assert.deepEqual(applyElapsedTime(t, 181001), []);
 		assert.equal(t.answerLeftMs, 0);
 		assert.equal(t.activeMs, 180001);
-		assert.equal(changeCover(t, "resume", 181001), false);
-		changeCover(t, "pause", 181001);
-		changeCover(t, "sleep", 181001);
-		assert.equal(changeCover(t, "resume", 181001), false);
+		assert.equal(applyCoverChange(t, "resume", 181001), false);
+		applyCoverChange(t, "pause", 181001);
+		applyCoverChange(t, "sleep", 181001);
+		assert.equal(applyCoverChange(t, "resume", 181001), false);
 	});
 });
 
@@ -143,7 +147,7 @@ for (const game of [collect, lastCardGame, ladder, flash]) {
 			" reopens behind Pause when saved with the Leave sheet open",
 		async () => {
 			const position = startBoardGame(game, { count: 10 });
-			const { table } = await position.restore({
+			const { table } = await position.loadPlayCheckpoint({
 				...position.table,
 				v: 18,
 				covers: ["leave"],
@@ -153,7 +157,7 @@ for (const game of [collect, lastCardGame, ladder, flash]) {
 			assert.deepEqual(table?.covers, ["pause"]);
 			assert.ok(
 				position.engine
-					.legalActions(table)
+					.listLegalActions(table)
 					.some((action) => action.type === "resume"),
 			);
 		},
@@ -205,7 +209,7 @@ it("a pause around the warning neither repeats nor loses it", () => {
 	);
 });
 
-// OX.22 measures both clocks over every tool that covers the table, including the time after closing them; the rules are a
+// Measure both clocks over every tool that covers the table, including the time after closing them. The rules are a
 // page of their own and cover nothing.
 
 it("OX.22 Pause stops both clocks until play resumes", () => {
@@ -277,7 +281,7 @@ describe("Answer clock during takes", () => {
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const start = startLiveTable;
 
@@ -288,7 +292,7 @@ describe("Answer clock during takes", () => {
 			const position = start();
 			position.act("choose");
 			const { engine, table } = position;
-			const prior = engine.legalActions(table);
+			const prior = engine.listLegalActions(table);
 			const active = clockAction(
 				engine,
 				table,
@@ -296,7 +300,7 @@ describe("Answer clock during takes", () => {
 				table.runningSince + 1200,
 			);
 			assert.equal(active.activeMs, table.activeMs + 1200);
-			assert.deepEqual(engine.legalActions(active), prior);
+			assert.deepEqual(engine.listLegalActions(active), prior);
 			const covered = clockAction(engine, active, "pause", active.runningSince);
 			const resumed = clockAction(engine, covered, "resume", 8000000);
 			assert.deepEqual(resumed.seatTimes, covered.seatTimes);
@@ -305,11 +309,11 @@ describe("Answer clock during takes", () => {
 				resumed.activeMs,
 			);
 			assert.equal(resumed.answerLeftMs, active.answerLeftMs);
-			assert.deepEqual(engine.legalActions(resumed), prior);
+			assert.deepEqual(engine.listLegalActions(resumed), prior);
 		});
 
 		it("1.12 renders the minute-to-hour boundary and accumulates separate turns", () => {
-			assert.deepEqual([3599000, 3600000, 3661000].map(tableClock), [
+			assert.deepEqual([3599000, 3600000, 3661000].map(formatTableClock), [
 				"59:59",
 				"1:00:00",
 				"1:01:01",
@@ -337,8 +341,8 @@ describe("Answer clock during takes", () => {
 			const book = ruleBook(
 				{},
 				{
-					...CONFIG,
-					timer: { ...CONFIG.timer, chosen: 180, signals: [30, 10] },
+					...config,
+					timer: { ...config.timer, chosen: 180, signals: [30, 10] },
 				},
 			);
 			assert.equal(book.shared.timer.chosen, 180);

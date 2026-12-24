@@ -27,7 +27,10 @@ export default {
 		},
 		"drawings/magnifier.svg": {
 			is: "the search's magnifier",
-			usedBy: ["phone-layers/phone-head-view", "search/views/search-markup"],
+			usedBy: [
+				"drawer-and-search-layer/phone-head-view",
+				"search/views/search-markup",
+			],
 		},
 		"drawings/letter-tile.svg": {
 			is: "the initial on a service without an icon, taken after any leading Amazon or AWS",

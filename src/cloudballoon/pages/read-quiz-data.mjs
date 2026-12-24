@@ -12,14 +12,14 @@ const readQuizRecord = (name) =>
 		),
 	);
 export const catalogue = readQuizRecord("catalogue");
-export const ABOUT_RECORD = readQuizRecord("about");
+export const aboutRecord = readQuizRecord("about");
 export const areaFiles = catalogue.areas.map((id) =>
 	readQuizRecord("areas/" + id),
 );
-export const SERVICE_GROUPS_BY_ID = Object.fromEntries(
+export const serviceGroupsById = Object.fromEntries(
 	catalogue.groups.map(({ id, ...group }) => [id, group]),
 );
-export const SERVICES_BY_CARD_KEY = Object.fromEntries(
+export const servicesByCardKey = Object.fromEntries(
 	readQuizRecord("cards/services").map(({ key, ...service }) => [key, service]),
 );
-export const CATALOGUE_LABELS = catalogue.labels;
+export const catalogueLabels = catalogue.labels;

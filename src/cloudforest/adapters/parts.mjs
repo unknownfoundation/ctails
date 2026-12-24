@@ -1,6 +1,6 @@
 // Parts are checked by the family loader before they are supplied to the table.
 import { readPageNotices } from "../../shared/windows/page-notices.mjs";
-import { word } from "./script-words.mjs";
+import { formatWord } from "./script-words.mjs";
 import {
 	PARTS_DIRECTORY,
 	TABLE_STYLE_FILE,
@@ -17,14 +17,14 @@ export const ForestPartError = class ForestPartError extends Error {
 	}
 };
 
-export async function part(name) {
+export async function loadPart(name) {
 	const result = await loader.retry(name);
 	if (result.state !== "ready") throw new ForestPartError(result.reason);
 	return result.content;
 }
 
 export function showForestNotice(key, owner, retry) {
-	readPageNotices().show({ owner, words: word(key), label: key, retry });
+	readPageNotices().show({ owner, words: formatWord(key), label: key, retry });
 }
 
 export function showPartError(error, owner, retry) {
@@ -35,10 +35,10 @@ export function showPartError(error, owner, retry) {
 
 export function showGameProblem(error) {
 	console.error(error);
-	showForestNotice("notice.problem", reloadGame, reloadGame);
+	showForestNotice("notice.problem", startGameReload, startGameReload);
 }
 
-export function styleTable() {
+export function loadTableStyles() {
 	if (!tableStyles)
 		tableStyles = new Promise((resolve, reject) => {
 			const sheet = pageDocument.createElement("link");
@@ -59,7 +59,7 @@ export async function loadDecks(ids) {
 		ids
 			.filter((id) => !decks.has(id))
 			.map(async (id) => {
-				const cards = await part("deck-" + id);
+				const cards = await loadPart("deck-" + id);
 				decks.set(
 					id,
 					cards.map((card) => ({ ...card, area: id })),
@@ -67,7 +67,7 @@ export async function loadDecks(ids) {
 			}),
 	);
 }
-export function initializeParts() {
+export function startParts() {
 	loader = window.CTales.parts.start({
 		base: PARTS_DIRECTORY + "/",
 		index: root?.dataset?.partList || undefined,
@@ -75,6 +75,6 @@ export function initializeParts() {
 	decks = new Map();
 }
 
-function reloadGame() {
+function startGameReload() {
 	location.reload();
 }

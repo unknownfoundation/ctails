@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { activeQuestionView } from "../../../../../../src/cloudballoon/features/quiz/managers/question-controls.mjs";
+import { buildActiveQuestionView } from "../../../../../../src/cloudballoon/features/quiz/managers/question-controls.mjs";
 import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
 import {
 	question,
@@ -24,7 +24,7 @@ it("uses the chosen order and correct pick count from the current sitting", (tes
 			choiceOrders: { one: ["c", "a", "b"] },
 		}).state,
 	);
-	const view = activeQuestionView(fixture);
+	const view = buildActiveQuestionView(fixture);
 	assert.equal(view.groupRole, "group");
 	assert.match(view.pickCount, /Pick 2/);
 	assert.deepEqual(

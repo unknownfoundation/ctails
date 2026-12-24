@@ -77,6 +77,8 @@ const LIVE_MEMBERS = new Map([
 ]);
 const FEATURE_PATH =
 	/^src\/[^/]+\/features\/[^/]+\/(?:(engine|views|managers|consts)\/|[^/]+-(view|manager)\.mjs$)/;
+const FEATURE_ROOT = /^(src\/[^/]+\/features\/[^/]+)\//;
+const FEATURE_ADAPTER = /\/features\/[^/]+\/(?:adapters\/|[^/]+-adapter\.mjs$)/;
 const DOMAIN_PATH = /^src\/[^/]+\/([^/]+)\//;
 const ROLES = {
 	pages: "build",
@@ -266,6 +268,17 @@ const readImportCrossing = (
 	const specifier = readModulePath(tokens, index);
 
 	if (specifier === "") return folder + " cannot use a nonliteral module path";
+	if (specifier?.startsWith(".")) {
+		const owner = FEATURE_ROOT.exec(file)?.[1];
+		const target = resolveImportPath(file, specifier);
+		if (
+			owner &&
+			target &&
+			FEATURE_ADAPTER.test(target) &&
+			!target.startsWith(owner + "/")
+		)
+			return "use a feature's adapter through site composition: " + specifier;
+	}
 	if (
 		specifier !== null &&
 		!allowed.has(resolveTargetFolder(file, specifier, resolveImportPath))
@@ -364,6 +377,29 @@ function* readBoundaryCrossings(
 	}
 }
 
+function* readSourceFindings(
+	file,
+	source,
+	{ resolveImportPath, hasScreenStandard },
+) {
+	const browserEffectLines = new Set();
+	for (const [line, message] of readBoundaryCrossings(
+		parseLexemes(source),
+		file,
+		{
+			folder: resolveSourceRole(file),
+			resolveImportPath,
+		},
+	)) {
+		yield `${file}:${line}: ${message}`;
+		if (message.endsWith(" cannot use window"))
+			browserEffectLines.add(`${file}:${line}`);
+	}
+	if (hasScreenStandard && file !== SCREEN_STANDARD.familyAdapter)
+		for (const finding of readScreenReads(source, file))
+			if (!browserEffectLines.has(finding.split(": ", 1)[0])) yield finding;
+}
+
 export const runLayers = (context) => {
 	const {
 		root,
@@ -381,21 +417,20 @@ export const runLayers = (context) => {
 		),
 	];
 	const findings = new Set();
+	const hasScreenStandard = selectedProducts.some((product) =>
+		SCREEN_STANDARD.sites.includes(product),
+	);
 	let filesRead = 0;
 	for (const domain of domains) {
 		for (const path of listCheckFiles(domain, (name) => SCRIPT.test(name))) {
 			const file = resolveRelativePath(path);
 			const source = readFileText(path);
 			filesRead++;
-			for (const [line, message] of readBoundaryCrossings(
-				parseLexemes(source),
-				file,
-				{ folder: resolveSourceRole(file), resolveImportPath },
-			))
-				findings.add(`${file}:${line}: ${message}`);
-			if (SCREEN_STANDARD.sites.includes(file.split("/")[1]))
-				for (const finding of readScreenReads(source, file))
-					findings.add(finding);
+			for (const finding of readSourceFindings(file, source, {
+				resolveImportPath,
+				hasScreenStandard,
+			}))
+				findings.add(finding);
 		}
 	}
 	return buildCheckReport("layers", findings, [

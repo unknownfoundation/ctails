@@ -1,9 +1,9 @@
 import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
 import { selectFirstDefinition } from "../../../engine/area-services.mjs";
 
-export const lowerSearchText = (text) => text.toLowerCase();
+export const formatLowerSearchText = (text) => text.toLowerCase();
 
-export function prepareSearchIndex(
+export function buildSearchIndex(
 	searchAreas,
 	uncovered,
 	{ resolveAreaCycle, compareNames },
@@ -17,7 +17,7 @@ export function prepareSearchIndex(
 			.sort((left, right) => compareNames(left.name.text, right.name.text))
 			.map((card) => ({
 				status: card.notes[0]?.status.value ?? null,
-				names: lowerSearchText(
+				names: formatLowerSearchText(
 					[
 						card.name.text,
 						card.shortName.text,

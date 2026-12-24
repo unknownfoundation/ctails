@@ -72,7 +72,7 @@
 .drop:not(.has-query):is([data-part-state="idle"], [data-part-state="ready"]) {
 	display: none;
 }
-@media (--q-narrow) {
+@media (--q-under-desktop) {
 	.js .soup-search {
 		display: none;
 	}
@@ -225,12 +225,12 @@
 	padding-block-end: calc(var(--s-3) + var(--notice-room));
 	gap: var(--s-3);
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.find {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	/* the results in the main column, in the cards' place, under "{n} found for “{q}”" */
 	.drop {
 		gap: var(--s-4);
@@ -259,7 +259,6 @@
 }
 
 .soup-search.open {
-	scrollbar-width: thin;
 	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
 
@@ -272,7 +271,7 @@
 	flex: none;
 	min-height: var(--target);
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.close {
 		display: none;
 	}

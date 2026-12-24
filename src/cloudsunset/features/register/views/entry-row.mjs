@@ -11,7 +11,7 @@ import {
 	FIELD_REPLACEMENT,
 	GROUP_RENAMED,
 } from "../../../consts/register-vocabulary.mjs";
-import { foldSearchCase } from "../engine/search-matches.mjs";
+import { formatLowerSearchText } from "../engine/search-matches.mjs";
 
 // an AWS icon of the shared files, drawn at the slot's size
 const ICON_SIZE = 24;
@@ -46,8 +46,8 @@ function renderMove(
 	}
 	switch (status) {
 		case REPLACEMENT_NAMED: {
-			const moveTo = `<span data-label="row.moveTo" class="visually-hidden copy-spaces"> ${renderWord("row.moveTo")} </span>`;
-			return `<span class="row-move">${arrow}${moveTo} <span data-field="${formatHtmlText(item.ref)}.${FIELD_REPLACEMENT}">${formatHtmlText(replacement)}</span></span>`;
+			const showRegisterDay = `<span data-label="row.moveTo" class="visually-hidden copy-spaces"> ${renderWord("row.moveTo")} </span>`;
+			return `<span class="row-move">${arrow}${showRegisterDay} <span data-field="${formatHtmlText(item.ref)}.${FIELD_REPLACEMENT}">${formatHtmlText(replacement)}</span></span>`;
 		}
 		case REPLACEMENT_NONE:
 			return `<span class="row-move">${renderLabelledWord("row.noReplacement")}</span>`;
@@ -62,11 +62,11 @@ function renderMove(
 // shows none
 function renderWhen(
 	date,
-	{ markWordUsed, renderDaysLeft, renderWord, renderDay },
+	{ applyWordUse, renderDaysLeft, renderWord, renderDay },
 ) {
 	if (!date) return "";
 	const { day, key, daysLeft, field } = date;
-	markWordUsed(key);
+	applyWordUse(key);
 	const left = daysLeft === null ? "" : ` ${renderDaysLeft(daysLeft)}`;
 	return `<span data-label="${key}" class="date-label">${renderWord(key)}</span> ${renderDay(day, field)}${left}`;
 }
@@ -85,10 +85,10 @@ export function renderEntryRow(
 	const { record } = item;
 	const { isRename, name, nameField, end } = identity;
 	const id = formatHtmlText(buildDomId(item.id));
-	let attrs = `class="row" id="${id}"`;
+	let attributes = `class="row" id="${id}"`;
 	if (isRename)
-		attrs += ` data-name="${foldSearchCase(renderWord("row.rename", undefined, { before: formatHtmlText(name), arrow: renderWord("row.arrow"), after: formatHtmlText(record.new_name ?? "") }))}"`;
-	if (end) attrs += ` data-end="${end}" data-soon="${soon}"`;
+		attributes += ` data-name="${formatLowerSearchText(renderWord("row.rename", undefined, { before: formatHtmlText(name), arrow: renderWord("row.arrow"), after: formatHtmlText(record.new_name ?? "") }))}"`;
+	if (end) attributes += ` data-end="${end}" data-soon="${soon}"`;
 	const field = `${item.ref}.${nameField}`;
 	const head =
 		`<div class="row-head" data-press>${renderIcon(icon, { name, field, deferArtwork }, words)}` +
@@ -97,5 +97,5 @@ export function renderEntryRow(
 		`${renderMove(item, replacement, words)}` +
 		'</span></span><button type="button" class="row-knob" aria-expanded="false" ' +
 		`aria-controls="${id}-card" aria-labelledby="${id}-name"><span class="plus" aria-hidden="true"></span></button></div>`;
-	return `<li><div ${attrs}>${head}<div class="card" id="${id}-card">${renderCard()}</div></div></li>`;
+	return `<li><div ${attributes}>${head}<div class="card" id="${id}-card">${renderCard()}</div></div></li>`;
 }

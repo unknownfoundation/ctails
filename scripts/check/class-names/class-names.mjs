@@ -1,15 +1,15 @@
 // Class names communicate the role of the styled element through full words.
 // Usage: [<site>] [--root=<folder>]
 import { join } from "node:path";
-import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
-import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
-import { CLASS_NAME_SETTINGS } from "./settings.mjs";
-import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
+import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
+import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import {
 	readMarkupClassNames,
 	readSelectorClassNames,
-} from "./read-class-names.mjs";
+} from "../../shared/syntax/read-class-names.mjs";
+import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
+import { CLASS_NAME_SETTINGS } from "./settings.mjs";
 
 const RULE = "class-names";
 const CLASS_NAME = /^[a-z]+(?:-[a-z]+)*$/;

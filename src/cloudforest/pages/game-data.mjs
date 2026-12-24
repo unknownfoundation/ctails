@@ -7,13 +7,13 @@ import {
 } from "./page-data.mjs";
 import { SERVICE_ICON_SIZE } from "../shared/card.mjs";
 import { renderPlainCard, renderServiceTile } from "./markup-inputs.mjs";
-import { CONFIG, TABLE_LAYOUT } from "./page-settings.mjs";
-import { ANIMALS, OWL_BOARD_LINES, TYPING } from "./content.mjs";
+import { config, tableLayout } from "./page-settings.mjs";
+import { animals, owlBoardLines, typing } from "./content.mjs";
 import { resolveRulesFileName } from "../features/rules/rules.mjs";
 
 let serviceNames;
 
-export function initializePageGameData() {
+export function startPageGameData() {
 	serviceNames = new Map(
 		forest.cards.map((card) => [
 			card.service,
@@ -41,7 +41,7 @@ export const buildAreaCardRecords = (cards) =>
 			kind,
 			rank,
 			band,
-			creature,
+			creature: rankCreature,
 			height,
 			hasClue,
 			stripHidden,
@@ -70,7 +70,7 @@ export const buildAreaCardRecords = (cards) =>
 			suit: printed.suit,
 			rank,
 			band,
-			creature,
+			creature: rankCreature,
 			height,
 			...(record.ace_reason === null ? {} : { ace_reason: record.ace_reason }),
 			hasClue,
@@ -95,7 +95,7 @@ export const buildAreaCardRecords = (cards) =>
 		};
 	});
 
-function data() {
+function buildGameData() {
 	const offers = Object.fromEntries(
 		Object.entries(ruleBook.games).map(([id, rule]) => {
 			const { dataGame, ...offer } = rule;
@@ -104,21 +104,21 @@ function data() {
 	);
 	const { shared } = ruleBook;
 	const rulesPages = Object.fromEntries(
-		CONFIG.games.map((game) => [game, resolveRulesFileName(game)]),
+		config.games.map((game) => [game, resolveRulesFileName(game)]),
 	);
 	return {
-		games: CONFIG.games,
+		games: config.games,
 		rulesPages,
 		offers,
 		fingerprint: forest.fingerprint,
 		shared,
-		owlBoardLines: OWL_BOARD_LINES,
-		animals: ANIMALS,
-		typing: TYPING,
-		pauseOwlLookMilliseconds: CONFIG.pauseOwlLookMilliseconds,
-		layout: TABLE_LAYOUT,
+		owlBoardLines,
+		animals,
+		typing,
+		pauseOwlLookMilliseconds: config.pauseOwlLookMilliseconds,
+		layout: tableLayout,
 	};
 }
 
-export default () => `<script type="application/json" id="game-data">${JSON.stringify(data()).replaceAll("<", "\\u003c")}</script>
+export default () => `<script type="application/json" id="game-data">${JSON.stringify(buildGameData()).replaceAll("<", "\\u003c")}</script>
 `;

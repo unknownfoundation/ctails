@@ -2,7 +2,7 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 import "../../../../../../src/cloudforest/features/table/managers/seats.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/table-painting.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
 import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
@@ -14,7 +14,7 @@ import {
 import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/table-scenery.mjs";
 import { readFileSync } from "node:fs";
-import { drawLadderBoard as renderLadderBoard } from "../../../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
+import { buildLadderBoardPresentation as renderLadderBoard } from "../../../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
 import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
 
 describe("The playing table at the page boundary", () => {
@@ -23,10 +23,10 @@ describe("The playing table at the page boundary", () => {
 		const els = ring.map((at, i) => ({ dataset: { p: String(i + 1), at } }));
 		const position = runForestModules(
 			["features/table/managers/seats.mjs"],
-			"\n(t,phone)=>positionHands(t,phone)",
+			"\n(t,phone)=>applyHandPositions(t,phone)",
 			{
 				seats: els,
-				RING: ring,
+				ring,
 				GAME_LAST_CARD: "last-card",
 			},
 		);
@@ -58,7 +58,7 @@ describe("The playing table at the page boundary", () => {
 	});
 });
 
-initializePageInputs();
+startPageInputs();
 
 it("the first rung of a ladder starting at one leaves the progress bar empty", () => {
 	const meter = {},
@@ -88,7 +88,7 @@ it("the first rung of a ladder starting at one leaves the progress bar empty", (
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const features = new URL(
 		"../../../../../../src/cloudforest/",
@@ -122,17 +122,17 @@ it("the first rung of a ladder starting at one leaves the progress bar empty", (
 				nodes.some(
 					(node) =>
 						node.type === "CallExpression" &&
-						node.callee.name === "scoreLine" &&
+						node.callee.name === "paintScoreLine" &&
 						node.arguments[0]?.name === "score" &&
-						node.arguments[1]?.callee?.name === "playScore" &&
+						node.arguments[1]?.callee?.name === "buildPlayScore" &&
 						node.arguments[1].arguments
 							.map((argument) => argument.name)
-							.join(",") === "t,rank" &&
+							.join(",") === "tablePosition,rank" &&
 						node.arguments[2]?.properties.some(
 							(property) =>
 								property.key.name === "target" &&
 								property.value.callee?.name === "String" &&
-								property.value.arguments[0]?.object?.name === "t" &&
+								property.value.arguments[0]?.object?.name === "tablePosition" &&
 								property.value.arguments[0]?.property?.name === "height",
 						),
 				),
@@ -203,8 +203,8 @@ it("the first rung of a ladder starting at one leaves the progress bar empty", (
 					"features/table/managers/seats.mjs",
 					"features/table/managers/table-scenery.mjs",
 				],
-				"\ntoggleWaitingHand",
-				{ SEAT: ".seat", HAND: ".hand", $: () => hand },
+				"\napplyWaitingHandToggle",
+				{ SEAT: ".seat", HAND: ".hand", findElement: () => hand },
 			);
 			const attributes = new Set();
 			const seat = {

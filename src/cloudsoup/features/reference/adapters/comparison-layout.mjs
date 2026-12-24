@@ -1,61 +1,71 @@
 import { COMPARISON_FRAME } from "../consts/reference-selectors.mjs";
 
-export function connectComparisonLayout(
-	{ $, $$, browser, computedStyle, pageDocument, view },
-	createComparisonProbe,
+export function buildComparisonLayout(
+	{
+		findElement,
+		selectElements,
+		readComputedStyle,
+		layout,
+		pageDocument,
+		view,
+	},
+	buildComparisonProbe,
 ) {
 	return {
-		frames: (inView) => $$(COMPARISON_FRAME, inView ? view : pageDocument),
-		onResize: (refit) => browser.addEventListener("resize", refit),
-		tableIn: (frame) => $("table", frame),
+		frames: (inView) =>
+			selectElements(COMPARISON_FRAME, inView ? view : pageDocument),
+		onResize: layout?.onViewportResize,
+		tableIn: (frame) => findElement("table", frame),
 		readScroll: (frame) => frame.scrollLeft,
 		restoreScroll: (frame, position) => {
 			frame.scrollLeft = position;
 		},
 		availableWidth: (frame) => frame.clientWidth,
-		isStacked: (table) => computedStyle(table.tHead).position === "absolute",
+		isStacked: (table) =>
+			readComputedStyle(table.tHead).position === "absolute",
 		hasOverflow: (frame) => frame.scrollWidth > frame.clientWidth,
 		readColumns(table) {
-			const rows = $$("tbody tr.ty-row", table);
+			const rows = selectElements("tbody tr.ty-row", table);
 			return Array.from(table.tHead.rows[0].cells, (head, index) => ({
 				head,
 				cells: rows.map((row) => row.cells[index]),
 			}));
 		},
-		probeText(element) {
-			const probe = createComparisonProbe(pageDocument, element);
+		buildTextProbe(element) {
+			const probe = buildComparisonProbe(pageDocument, element);
 			return {
 				minimize: probe.minimize,
-				setWidth: probe.setWidth,
+				paintWidth: probe.paintWidth,
 				remove: probe.remove,
 				readWidth: () => probe.node.getBoundingClientRect().width,
 				readHeight: () => probe.node.scrollHeight,
-				readLineHeight: () => parseFloat(computedStyle(probe.node).lineHeight),
+				readLineHeight: () =>
+					parseFloat(readComputedStyle(probe.node).lineHeight),
 			};
 		},
 		readPadding(element) {
-			const style = computedStyle(element);
+			const style = readComputedStyle(element);
 			return (
 				parseFloat(style.paddingInlineStart) +
 				parseFloat(style.paddingInlineEnd)
 			);
 		},
 		readCell(cell) {
-			const text = $(
+			const text = findElement(
 				".ty-name, .n, .yn-w, .cell-value > :first-child:not(svg)",
 				cell,
 			);
 			if (!text) return null;
-			const flag = $(".flag-mark", cell);
+			const flag = findElement(".flag-mark", cell);
 			return {
 				text,
 				isNumber: text.matches(".n"),
-				condition: $(".cond", cell),
+				condition: findElement(".cond", cell),
 				flag,
 			};
 		},
 		readMarkerWidth: (flag) =>
 			flag.getBoundingClientRect().width +
-			parseFloat(computedStyle(flag.parentElement).columnGap),
+			parseFloat(readComputedStyle(flag.parentElement).columnGap),
 	};
 }

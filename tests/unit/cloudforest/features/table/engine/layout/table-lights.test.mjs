@@ -5,8 +5,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { calculateTableLights as tableLights } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-lights.mjs";
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { TABLE_LAYOUT as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { tableSceneFor } from "../../../../../../support/cloudforest/scene-fixture.mjs";
@@ -15,7 +15,7 @@ import {
 	hand,
 } from "../../../../../../support/cloudforest/sheet-table.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const BOX = { width: 1440, height: 847 };
 const STEPS = 400;
@@ -34,7 +34,7 @@ function expectedPlaces(table, actions) {
 }
 
 function choose(match, step) {
-	const actions = match.engine.legalActions(match.table);
+	const actions = match.engine.listLegalActions(match.table);
 	// a draw now and then, where a seat may draw, so the walk meets the deck as a place to press
 	const draw = actions.find((action) => action.type === "draw");
 	if (draw && step % 4 === 0) return draw;
@@ -87,7 +87,7 @@ describe("The table light", () => {
 						deckLights = 0;
 					for (let step = 0; step < STEPS && !match.table.report; step++) {
 						const table = match.table,
-							actions = match.engine.legalActions(table);
+							actions = match.engine.listLegalActions(table);
 						const scene = tableSceneFor(table, actions, match.events);
 						const expected = expectedPlaces(table, actions);
 						const label =
@@ -195,12 +195,12 @@ describe("The table light", () => {
 		const match = game("last-card", 3);
 		match.press(
 			match.engine
-				.legalActions(match.table)
+				.listLegalActions(match.table)
 				.find((action) => action.type === "pause"),
 		);
 		const scene = tableSceneFor(
 			match.table,
-			match.engine.legalActions(match.table),
+			match.engine.listLegalActions(match.table),
 			match.events,
 		);
 		assert.deepEqual(scene.lights.seats, []);

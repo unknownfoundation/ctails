@@ -4,12 +4,12 @@ import { it } from "node:test";
 import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots.mjs";
 
 it("no kind mark carries an outline: Cost’s diamond is drawn like the other three", () => {
-	const css = readFileSync(
+	const readStyleToken = readFileSync(
 		resolveSourceUrl("src/cloudsoup/features/reference/views/panel.css"),
 		"utf8",
 	);
 	const markRules = [
-		...css.matchAll(/([^{}]*\.mark(?![\w-])[^{}]*)\{([^}]*)\}/g),
+		...readStyleToken.matchAll(/([^{}]*\.mark(?![\w-])[^{}]*)\{([^}]*)\}/g),
 	];
 	assert.ok(markRules.length > 0);
 	for (const [, selector, body] of markRules) {

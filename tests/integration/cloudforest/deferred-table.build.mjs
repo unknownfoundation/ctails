@@ -6,10 +6,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, it } from "node:test";
-import { prepareRankedGame } from "../../../src/cloudforest/features/table/engine/questions/ranked-supply.mjs";
+import { buildRankedSupply } from "../../../src/cloudforest/features/table/engine/questions/ranked-supply.mjs";
 import {
-	handZone,
-	clockwiseSeat,
+	formatHandZone,
+	findClockwiseSeat,
 } from "../../../src/cloudforest/features/table/engine/hands.mjs";
 import { GAME } from "../../../src/cloudforest/consts/game-vocabulary.mjs";
 import {
@@ -89,7 +89,7 @@ it("the Forest module boundaries expose the full names of their owned browser bi
 	assert.ok(
 		"pageDocument" in core &&
 			"tablePauseButton" in core &&
-			"SEATS_PARAMETER" in core,
+			"seatsParameter" in core,
 	);
 	assert.ok(
 		"HAND_CARD_ITEM" in tableHooks &&
@@ -119,9 +119,9 @@ describe("Deferred table rules", () => {
 			);
 			const rules = window.CTales.forestBoards.scheduled({
 				GAME,
-				clockwiseSeat,
-				handZone,
-				prepareRankedGame,
+				findClockwiseSeat,
+				formatHandZone,
+				buildRankedSupply,
 			});
 			const rule = rules[id];
 			assert.equal(rule?.id, id);

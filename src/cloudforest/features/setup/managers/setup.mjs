@@ -4,9 +4,9 @@ import { readSetupSeed } from "../adapters/setup-seed.mjs";
 import { gameData } from "../../../game-tables.mjs";
 import {
 	pageDocument,
-	$$,
-	$,
-	SEATS_PARAMETER,
+	selectElements,
+	findElement,
+	seatsParameter,
 	setup,
 } from "../../../board-page.mjs";
 import {
@@ -34,7 +34,7 @@ import {
 	readSuggestedNames,
 } from "../adapters/setup-controls.mjs";
 import {
-	choosePortrait,
+	paintPortraitChoice,
 	paintNameSuggestion,
 	paintPortraitOption,
 	paintSeatNameLabels,
@@ -53,57 +53,57 @@ import {
 	showSetupDialog,
 } from "./setup-dialog-effects.mjs";
 import { readPortraitOption } from "../adapters/area-controls.mjs";
-import { word, gameName } from "../../../adapters/script-words.mjs";
-import { seatName } from "../../../engine/offer.mjs";
+import { formatWord, formatGameName } from "../../../adapters/script-words.mjs";
+import { formatSeatName } from "../../../engine/offer.mjs";
 import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
-import { chooseOwlPrompt } from "../../../engine/owl-prompt.mjs";
+import { resolveOwlPrompt } from "../../../engine/owl-prompt.mjs";
 import { ANSWERS_ALOUD } from "../../../consts/game-vocabulary.mjs";
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
-import { play, soundOn, audio } from "../../../adapters/sound-cues.mjs";
+import { play, soundOn, startAudio } from "../../../adapters/sound-cues.mjs";
 import {
 	loadDecks,
-	styleTable,
+	loadTableStyles,
 	showPartError,
 } from "../../../adapters/parts.mjs";
 import { applyFocusReturn } from "../../../../shared/keyboard/focus-ring.mjs";
-import { registerKeyAction } from "../../../../shared/keyboard/keyboard.mjs";
+import { bindKeyAction } from "../../../../shared/keyboard/keyboard.mjs";
 
 let focusQuiet;
 let readReviewSetup;
-let restoreSettings;
-let areasLine;
-let setupAreas;
+let applyRestoredSettings;
+let paintAreasLine;
+let readSetupAreas;
 let startGame;
 let readAbout;
-let openAddress;
+let startAddressOpening;
 let loadAnswerIndex;
 let readPreferences;
-let outsideSheet;
+let isOutsideSheet;
 
-export function connectSetup({
+export function bindSetup({
 	focusQuiet: focusQuietInput,
 	readReviewSetup: readReviewSetupInput,
-	restoreSettings: restoreSettingsInput,
-	areasLine: areasLineInput,
-	setupAreas: setupAreasInput,
+	applyRestoredSettings: restoreSettingsInput,
+	paintAreasLine: areasLineInput,
+	readSetupAreas: setupAreasInput,
 	startGame: startGameInput,
 	readAbout: readAboutInput,
-	openAddress: openAddressInput,
+	startAddressOpening: openAddressInput,
 	loadAnswerIndex: loadAnswerIndexInput,
 	readPreferences: readPreferencesInput,
-	outsideSheet: outsideSheetInput,
+	isOutsideSheet: outsideSheetInput,
 }) {
 	focusQuiet = focusQuietInput;
 	readReviewSetup = readReviewSetupInput;
-	restoreSettings = restoreSettingsInput;
-	areasLine = areasLineInput;
-	setupAreas = setupAreasInput;
+	applyRestoredSettings = restoreSettingsInput;
+	paintAreasLine = areasLineInput;
+	readSetupAreas = setupAreasInput;
 	startGame = startGameInput;
 	readAbout = readAboutInput;
-	openAddress = openAddressInput;
+	startAddressOpening = openAddressInput;
 	loadAnswerIndex = loadAnswerIndexInput;
 	readPreferences = readPreferencesInput;
-	outsideSheet = outsideSheetInput;
+	isOutsideSheet = outsideSheetInput;
 }
 
 export let gameOffers;
@@ -111,108 +111,112 @@ export let setupDialogElement;
 const REVIEW_SETUP_SEED = 0;
 let portraitChoices;
 export let portraitOptions;
-export { choosePortrait };
+export { paintPortraitChoice };
 let portraitOpener;
-export function cappedSeatName(name) {
-	return seatName(name, gameData.shared.seatNames.maximumCharacters);
+export function formatCappedSeatName(name) {
+	return formatSeatName(name, gameData.shared.seatNames.maximumCharacters);
 }
 let setupPrompt;
 let setupPresentationRandom;
 export function paintSetupPrompt(key, detail = "") {
-	setupPrompt = chooseOwlPrompt(setupPrompt, {
+	setupPrompt = resolveOwlPrompt(setupPrompt, {
 		key,
 		variants: gameData.shared.owlVariants,
-		random: drawSetupPresentation,
+		random: applySetupPresentation,
 	});
 	const text = [gameData.shared.owlVariants[key][setupPrompt.index], detail]
 		.filter(Boolean)
 		.join(" ");
-	paintSetupOwl(setupDialogElement, $, text);
+	paintSetupOwl(setupDialogElement, findElement, text);
 }
-export function chosen(name) {
-	return readCheckedSetupValue($, name);
+export function readChosenSetupValue(name) {
+	return readCheckedSetupValue(findElement, name);
 }
-export function setupSeconds() {
-	return Number(chosen("timer"));
+export function readSetupSeconds() {
+	return Number(readChosenSetupValue("timer"));
 }
-export function setupDecks() {
-	return Number(chosen("decks"));
+export function readSetupDecks() {
+	return Number(readChosenSetupValue("decks"));
 }
 // the way chosen in the group "Answers", for a game that has two
-export function waySaid() {
+export function isSpokenWay() {
 	return (
-		!!readSetupWays(setupDialogElement) && chosen("answers") === ANSWERS_ALOUD
+		!!readSetupWays(setupDialogElement) &&
+		readChosenSetupValue("answers") === ANSWERS_ALOUD
 	);
 }
-export function setSeats(v) {
+export function applySeatCount(seatCount) {
 	if (!setupDialogElement) return;
-	if (readSetupSeatCount(setupDialogElement) !== v) closePortraitChoices();
-	paintSetupSeatCount(setupDialogElement, v);
+	if (readSetupSeatCount(setupDialogElement) !== seatCount)
+		hideSetupPortraitChoices();
+	paintSetupSeatCount(setupDialogElement, seatCount);
 	// the stump's animals are the players' list in its order, round the table from the bottom
 	const used = new Set();
-	readSetupPortraits(setupDialogElement, $$).forEach((image, index) => {
-		if (index < Number(v)) {
-			if (used.has(readAssignedAnimal(image)))
-				choosePortrait(
-					image,
-					readPortraitOption(
-						portraitOptions.find(
-							(option) => !used.has(readPortraitOption(option)),
+	readSetupPortraits(setupDialogElement, selectElements).forEach(
+		(image, index) => {
+			if (index < Number(seatCount)) {
+				if (used.has(readAssignedAnimal(image)))
+					paintPortraitChoice(
+						image,
+						readPortraitOption(
+							portraitOptions.find(
+								(option) => !used.has(readPortraitOption(option)),
+							),
 						),
-					),
-				);
-			used.add(readAssignedAnimal(image));
-		}
-		paintStumpPortrait(setupDialogElement, $, index, image);
-	});
+					);
+				used.add(readAssignedAnimal(image));
+			}
+			paintStumpPortrait(setupDialogElement, findElement, index, image);
+		},
+	);
 }
 // "Your table" offers only the seat counts the chosen game allows; nothing disabled is drawn. The dialog's head
 // wears the chosen game's mark and name.
-export function setGame(g, replay) {
-	if (!setupDialogElement || !gameOffers[g]) return;
-	const rule = gameData.offers[g],
+export function applySelectedGame(gameId, replay) {
+	if (!setupDialogElement || !gameOffers[gameId]) return;
+	const rule = gameData.offers[gameId],
 		allow = rule.seats.map(String);
 	const ways = rule.ways.length > 1 ? rule.ways.join(" ") : "";
 	paintSetupGame(
 		setupDialogElement,
 		setup,
-		$,
-		$$,
-		g,
+		findElement,
+		selectElements,
+		gameId,
 		ways,
-		gameName(g),
+		formatGameName(gameId),
 		allow,
-		SEATS_PARAMETER,
+		seatsParameter,
 	);
-	restoreSettings(g, allow, replay);
-	setSeats(chosen(SEATS_PARAMETER));
-	areasLine();
+	applyRestoredSettings(gameId, allow, replay);
+	applySeatCount(readChosenSetupValue(seatsParameter));
+	paintAreasLine();
 }
 // The page slides as focus moves to its heading. The footer stays outside the scrolling choices.
 let setOpener;
 // The chosen card opens the settings in a modal dialog.
-export function openSet(n, from) {
+export function showSetup(pageNumber, from) {
 	if (!setupDialogElement || isBlockingDialogOpen(readAbout())) return;
-	areasLine();
+	paintAreasLine();
 	setOpener = from || readSetupOpener(pageDocument);
 	showSetupDialog(setupDialogElement);
-	page(n);
+	showSetupPage(pageNumber);
 	focusQuiet(readSetupDialogHeading(pageDocument));
 	play("sheet");
 }
-export function gameCard(g) {
-	return readGameCard(setup, $, g);
+export function findGameCard(gameId) {
+	return readGameCard(setup, findElement, gameId);
 }
-export function closeSet(quiet) {
+export function hideSetup(quiet) {
 	if (isSetupHidden(setupDialogElement)) return;
-	closePortraitChoices();
+	hideSetupPortraitChoices();
 	readPageNotices().withdraw(loadDecks);
 	readPageNotices().withdraw(startGame);
 	hideSetupDialog(setupDialogElement);
 	if (!quiet) play("sheet");
 	const back = isSetupOpenerAvailable(pageDocument, setOpener)
 		? setOpener
-		: gameCard(readSelectedGame(setupDialogElement));
+		: findGameCard(readSelectedGame(setupDialogElement));
 	applyFocusReturn(back);
 }
 let selection;
@@ -221,13 +225,13 @@ let pool;
 export let named;
 export let suggestName;
 
-export function initializeSetup() {
+export function startSetup() {
 	gameOffers = gameData.offers;
 	({
 		dialog: setupDialogElement,
 		portraits: portraitChoices,
 		options: portraitOptions,
-	} = readSetupControls(pageDocument, $$));
+	} = readSetupControls(pageDocument, selectElements));
 	portraitOpener = null;
 	setOpener = null;
 	selection = 0;
@@ -236,7 +240,7 @@ export function initializeSetup() {
 	bindSetupDialog();
 }
 
-function closePortraitChoices(restoreFocus = false) {
+function hideSetupPortraitChoices(restoreFocus = false) {
 	if (!portraitOpener) return;
 	hidePortraitChoices(portraitChoices, portraitOpener);
 	if (restoreFocus) focusQuiet(portraitOpener);
@@ -245,22 +249,22 @@ function closePortraitChoices(restoreFocus = false) {
 
 function showPortraitChoices(opener) {
 	const wasOpen = portraitOpener === opener;
-	closePortraitChoices();
+	hideSetupPortraitChoices();
 	if (wasOpen) return;
-	const current = readAssignedAnimal(readOpenerPortrait(opener, $));
-	const assigned = readSetupPortraits(setupDialogElement, $$)
-		.slice(0, Number(chosen(SEATS_PARAMETER)))
+	const current = readAssignedAnimal(readOpenerPortrait(opener, findElement));
+	const assigned = readSetupPortraits(setupDialogElement, selectElements)
+		.slice(0, Number(readChosenSetupValue(seatsParameter)))
 		.map(readAssignedAnimal);
 	for (const option of portraitOptions) {
 		const animal = readPortraitOption(option);
 		const owner = assigned.indexOf(animal) + 1;
 		const selected = animal === current;
 		const held = Boolean(owner && !selected);
-		const label = word("review.animals." + animal);
+		const label = formatWord("review.animals." + animal);
 		const title = held
-			? word("setup.portraitHeld", { animal: label, count: owner })
+			? formatWord("setup.portraitHeld", { animal: label, count: owner })
 			: label;
-		paintPortraitOption($, option, held, selected, title, owner);
+		paintPortraitOption(findElement, option, held, selected, title, owner);
 	}
 	portraitOpener = opener;
 	showSetupPortraitChoices(portraitChoices, opener);
@@ -270,7 +274,7 @@ function listAvailableSeatNames(names, placeholder, taken) {
 	return names.filter((name) => name !== placeholder && !taken.includes(name));
 }
 
-function drawSetupPresentation() {
+function applySetupPresentation() {
 	setupPresentationRandom ??= buildSeededRandom(
 		readReviewSetup() ? REVIEW_SETUP_SEED : readSetupSeed(),
 	);
@@ -278,36 +282,43 @@ function drawSetupPresentation() {
 }
 
 function listSetupPages() {
-	return Array.from({ length: SETUP_PAGE_COUNT }, (_, index) =>
+	return Array.from({ length: SETUP_PAGE_COUNT }, (_value, index) =>
 		String(index + 1),
 	);
 }
 
-function page(n, move) {
+function showSetupPage(pageNumber, move) {
 	const list = listSetupPages();
-	n = list.indexOf(String(n)) >= 0 ? String(n) : "1";
+	pageNumber = list.indexOf(String(pageNumber)) >= 0 ? String(pageNumber) : "1";
 	const was = readSetupPage(setupDialogElement) || "1",
-		at = list.indexOf(n),
+		at = list.indexOf(pageNumber),
 		from = list.indexOf(was);
-	closePortraitChoices();
-	if (n !== was) readPageNotices().withdraw(startGame);
-	paintSetupPage(setupDialogElement, pageDocument, $, n, n === list.at(-1));
-	if (n === list.at(-1)) areasLine();
+	hideSetupPortraitChoices();
+	if (pageNumber !== was) readPageNotices().withdraw(startGame);
+	paintSetupPage(
+		setupDialogElement,
+		pageDocument,
+		findElement,
+		pageNumber,
+		pageNumber === list.at(-1),
+	);
+	if (pageNumber === list.at(-1)) paintAreasLine();
 	else paintSetupPrompt("setup.ready");
 	const label =
-		word("set.page", { count: at + 1 }) +
+		formatWord("set.page", { count: at + 1 }) +
 		" " +
-		word("set.of", { count: list.length });
-	const direction = move && n !== was ? (at > from ? "m-fwd" : "m-back") : "";
-	paintSetupPageMove(setupDialogElement, $, label, direction);
+		formatWord("set.of", { count: list.length });
+	const direction =
+		move && pageNumber !== was ? (at > from ? "m-fwd" : "m-back") : "";
+	paintSetupPageMove(setupDialogElement, findElement, label, direction);
 	if (move) {
-		focusQuiet(readSetupDialogHeading(pageDocument, "pg" + n));
+		focusQuiet(readSetupDialogHeading(pageDocument, "pg" + pageNumber));
 		play("choose");
 	}
 }
 
 // the page before or after the one shown (`by` -1 or 1), held at the ends
-function pageBy(by) {
+function findOffsetSetupPage(by) {
 	const list = listSetupPages(),
 		i = list.indexOf(readSetupPage(setupDialogElement) || "1") + by;
 	return list[Math.max(0, Math.min(list.length - 1, i))];
@@ -316,57 +327,65 @@ function pageBy(by) {
 function bindGameChoices() {
 	writeGameChoiceListener(setup, (game, opener) => {
 		const request = ++selection;
-		const areas = setupAreas();
+		const areas = readSetupAreas();
 		readPageNotices().withdraw(gameSelection);
-		readPageNotices().withdraw(openAddress);
-		if (soundOn) audio();
-		const openGame = async () => {
+		readPageNotices().withdraw(startAddressOpening);
+		if (soundOn) startAudio();
+		const loadGameOpening = async () => {
 			if (request !== selection) return;
-			await Promise.all([loadDecks(areas), styleTable(), loadAnswerIndex()]);
+			await Promise.all([
+				loadDecks(areas),
+				loadTableStyles(),
+				loadAnswerIndex(),
+			]);
 			if (request !== selection) return;
-			setGame(game);
-			openSet(1, opener);
+			applySelectedGame(game);
+			showSetup(1, opener);
 		};
-		gameSelection = openGame;
-		openGame().catch((error) => {
-			if (request === selection) showPartError(error, openGame, openGame);
+		gameSelection = loadGameOpening;
+		loadGameOpening().catch((error) => {
+			if (request === selection)
+				showPartError(error, loadGameOpening, loadGameOpening);
 		});
 	});
 }
 
 function bindSetupDialog() {
 	if (!setupDialogElement) return;
-	function previousSetup() {
+	function showPreviousSetup() {
 		if (readSetupPage(setupDialogElement) === String(SETUP_PAGE_COUNT))
-			return page(pageBy(-1), true);
-		closeSet();
+			return showSetupPage(findOffsetSetupPage(-1), true);
+		hideSetup();
 	}
-	writeSetupFieldListeners(setupDialogElement, $$, SEATS_PARAMETER, {
+	writeSetupFieldListeners(setupDialogElement, selectElements, seatsParameter, {
 		onChange: () => readPageNotices().withdraw(startGame),
-		onNames: (names) => readPreferences().remember(names),
-		onSeats: () => setSeats(chosen(SEATS_PARAMETER)),
+		onNames: (names) => readPreferences().saveSeatNames(names),
+		onSeats: () => applySeatCount(readChosenSetupValue(seatsParameter)),
 		onCancel: () => {
-			if (portraitOpener) closePortraitChoices(true);
-			else previousSetup();
+			if (portraitOpener) hideSetupPortraitChoices(true);
+			else showPreviousSetup();
 		},
 		onPointer: (event, isBack, isNext) => {
-			if (outsideSheet(event, setupDialogElement)) return closeSet();
-			if (isBack()) previousSetup();
-			else if (isNext()) page(pageBy(1), true);
+			if (isOutsideSheet(event, setupDialogElement)) return hideSetup();
+			if (isBack()) showPreviousSetup();
+			else if (isNext()) showSetupPage(findOffsetSetupPage(1), true);
 		},
 	});
 	pool = readSuggestedNames(setupDialogElement);
 	writePortraitChoiceListeners(
 		setupDialogElement,
 		portraitChoices,
-		$$,
+		selectElements,
 		showPortraitChoices,
 		(animal) => {
-			choosePortrait(readOpenerPortrait(portraitOpener, $), animal);
-			closePortraitChoices(true);
+			paintPortraitChoice(
+				readOpenerPortrait(portraitOpener, findElement),
+				animal,
+			);
+			hideSetupPortraitChoices(true);
 			play("pick");
-			setSeats(chosen(SEATS_PARAMETER));
-			areasLine();
+			applySeatCount(readChosenSetupValue(seatsParameter));
+			paintAreasLine();
 		},
 	);
 	bindPlayerNameFields();
@@ -379,32 +398,32 @@ function bindPlayerNameFields() {
 	named = (input) => {
 		const name = readNameOfField(input);
 		// the animal's button names its player; the badge's button says whose name it draws again
-		paintSeatNameLabels($, input, name, () =>
-			word("setup.drawAnimal", { name }),
+		paintSeatNameLabels(findElement, input, name, () =>
+			formatWord("setup.drawAnimal", { name }),
 		);
 	};
 	suggestName = (input) => {
 		const { placeholder, taken } = readNameSuggestions(
 			setupDialogElement,
-			$$,
+			selectElements,
 			input,
 		);
 		const choices = listAvailableSeatNames(pool, placeholder, taken);
 		paintNameSuggestion(
 			input,
-			choices[Math.floor(drawSetupPresentation() * choices.length)],
+			choices[Math.floor(applySetupPresentation() * choices.length)],
 		);
 	};
-	writePlayerNameListeners(setupDialogElement, $, $$, {
+	writePlayerNameListeners(setupDialogElement, findElement, selectElements, {
 		onName: named,
 		onDraw: suggestName,
 		onDrawn: () => play("pick"),
-		cappedName: cappedSeatName,
+		cappedName: formatCappedSeatName,
 	});
 }
 
-export const registerNextFieldKeyAction = () => {
-	registerKeyAction("nextField", (event) =>
-		showNextNameFocus(setupDialogElement, $$, event),
+export const bindNextFieldKeyAction = () => {
+	bindKeyAction("nextField", (event) =>
+		showNextNameFocus(setupDialogElement, selectElements, event),
 	);
 };

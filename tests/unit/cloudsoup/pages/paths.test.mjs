@@ -44,7 +44,7 @@ it("write Cloud Sunset's page once, for every file that uses them", () => {
 			),
 		);
 	assert.equal(
-		count(/cloudsunset\/\$\{PAGE_FILE\}|['`]cloudsunset\/index\.html['`]/g)
+		count(/cloudsunset\/\$\{pageFile\}|['`]cloudsunset\/index\.html['`]/g)
 			.length,
 		1,
 	);

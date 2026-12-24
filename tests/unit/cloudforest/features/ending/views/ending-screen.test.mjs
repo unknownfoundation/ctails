@@ -8,7 +8,7 @@ it("draws a hidden ending with focusable heading and accessible starting actions
 		drawing: '<defs>\n    <g id="w-fox-head"/>\n</defs>',
 		animals: ["fox"],
 		masthead: "<figure>Forest</figure>",
-		T: (key) =>
+		renderWord: (key) =>
 			({
 				"leave.other": "Other game",
 				"leave.again": "Play again",

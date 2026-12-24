@@ -15,12 +15,12 @@ import {
 } from "../../shared/build/problems.mjs";
 import { PARTS_DIRECTORY } from "../consts/resource-addresses.mjs";
 import { SOUND_FILE } from "./config.mjs";
-import { APP, PAGE_DIR, SOURCE_ROOT } from "./paths.mjs";
+import { siteSourceFolder, PAGE_DIR, SOURCE_ROOT } from "./paths.mjs";
 import { renderServiceLetterTile } from "./drawings.mjs";
-import { SERVICES } from "./content.mjs";
-import { CONFIG, SOUNDS } from "./page-settings.mjs";
-import { initializePageInputs } from "./page-inputs.mjs";
-import { pages, parts } from "./pages.mjs";
+import { services } from "./content.mjs";
+import { config, sounds } from "./page-settings.mjs";
+import { startPageInputs } from "./page-inputs.mjs";
+import { buildPages, buildParts } from "./compose-pages.mjs";
 import { endReviews } from "./end-reviews.mjs";
 import { buildReviewTables } from "./table-reviews.mjs";
 import { buildBoardReviewParts } from "./board-review-parts.mjs";
@@ -34,7 +34,7 @@ import { requireServiceIconAsset } from "../../shared/build/service-icon.mjs";
 import { resolveParts } from "../../shared/build/resolve-parts.mjs";
 
 import {
-	writeRobotsMeta,
+	writeRobotsMetadata,
 	readRobotsAgents,
 } from "../../shared/build/robots.mjs";
 
@@ -44,18 +44,18 @@ import {
 } from "../../shared/build/review-addresses.mjs";
 
 // The system’s choice specimen reads these words from Forest’s locale.
-const NOT_IN_SIGHT = ["hint.none", "question.owner"];
+const notInSight = ["hint.none", "question.owner"];
 
-export function* renderPages(manifest, _args, readStamp, pageAssets) {
+export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 	const buildStamp = readStamp();
 	const reviewAddresses = isReviewAddressMode(process.env);
-	initializePageInputs();
+	startPageInputs();
 	requireWebSearchRules();
 	const robotsAgents = readRobotsAgents();
-	checkFiguresInWords(ownWords(), CONFIG.namesWithFigures, writeBuildProblem);
+	checkFiguresInWords(ownWords(), config.namesWithFigures, writeBuildProblem);
 	const built = Object.fromEntries(
-		Object.entries(pages({ reviewAddresses, buildStamp, pageAssets })).map(
-			([name, html]) => [name, writeRobotsMeta(html, robotsAgents)],
+		Object.entries(buildPages({ reviewAddresses, buildStamp, pageAssets })).map(
+			([name, html]) => [name, writeRobotsMetadata(html, robotsAgents)],
 		),
 	);
 	const contents = buildPageParts(pageAssets, reviewAddresses);
@@ -73,11 +73,11 @@ export function* renderPages(manifest, _args, readStamp, pageAssets) {
 	const sound = yield {
 		kind: "sound",
 		scripts: manifest.scripts,
-		settings: SOUNDS,
+		settings: sounds,
 		root: SOURCE_ROOT,
 		options: {
 			title: "Cloud Forest's sound",
-			settingsFile: join(APP, "config/sounds.mjs"),
+			settingsFile: join(siteSourceFolder, "config/sounds.mjs"),
 			api: "forestSound",
 		},
 	};
@@ -120,9 +120,11 @@ export function* renderPages(manifest, _args, readStamp, pageAssets) {
 }
 
 function buildPageParts(pageAssets, reviewAddresses) {
-	const contents = parts(pageAssets);
+	const contents = buildParts(pageAssets);
 	const reviewStates = readSourceRecord(
-		buildSourceFileReader(SOURCE_ROOT).read(join(APP, "pages.mjs")),
+		buildSourceFileReader(SOURCE_ROOT).read(
+			join(siteSourceFolder, "pages.mjs"),
+		),
 	).states;
 	const addresses = [
 		...reviewStates,
@@ -147,17 +149,17 @@ function buildPageParts(pageAssets, reviewAddresses) {
 
 function writeDeferredIcons(contents, manifest, iconFolder) {
 	const deferredIcons = new Set();
-	function collectIcons(value) {
+	function listDeferredIcons(value) {
 		if (typeof value === "string") {
 			for (const [, path] of value.matchAll(
 				/<img\b[^>]*\ssrc="\.\.\/(shared\/icons\/[^"#?]+\.svg)"/g,
 			))
 				deferredIcons.add(path);
 		} else if (value && typeof value === "object")
-			Object.values(value).forEach(collectIcons);
+			Object.values(value).forEach(listDeferredIcons);
 	}
-	collectIcons(contents);
-	for (const { id, icon, iconFile, iconLetter } of SERVICES) {
+	listDeferredIcons(contents);
+	for (const { id, icon, iconFile, iconLetter } of services) {
 		const path = "shared/icons/" + icon + ".svg";
 		if (!deferredIcons.has(path)) continue;
 		if (iconFile !== null)
@@ -196,7 +198,7 @@ function checkRenderedWords(built, contents) {
 	}
 	for (const [name, html] of Object.entries(built)) checkPageMarkup(name, html);
 	const shell = built["index.html"];
-	for (const game of CONFIG.games) {
+	for (const game of config.games) {
 		checkPageMarkup(
 			game,
 			shell +
@@ -213,7 +215,7 @@ function checkRenderedWords(built, contents) {
 	checkPageMarkup("end", shell + contents.end.markup);
 	checkShownWords(ownWords(), used, {
 		warn: writeBuildProblem,
-		apart: NOT_IN_SIGHT,
+		apart: notInSight,
 	});
 	return labels;
 }

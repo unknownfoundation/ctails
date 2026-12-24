@@ -15,7 +15,7 @@ export function listEndOutcomes(seats) {
 }
 
 export let endReviews;
-export function initializeEndReviews() {
+export function startEndReviews() {
 	endReviews = [GAME.lastCard, GAME.ladder, GAME.collect, GAME.flash].flatMap(
 		(game) =>
 			ruleBook.games[game].seats.map(Number).flatMap((seats) =>

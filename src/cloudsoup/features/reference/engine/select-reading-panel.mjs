@@ -1,7 +1,7 @@
 // The reading line sits one quarter of the visible page below the tabs, subject to their minimum gap.
 const FOLLOW_SHARE = 0.25;
 
-export function panelReadingLine(top, viewportHeight, minimumGap) {
+export function calculatePanelReadingLine(top, viewportHeight, minimumGap) {
 	return top + Math.max(minimumGap, (viewportHeight - top) * FOLLOW_SHARE);
 }
 

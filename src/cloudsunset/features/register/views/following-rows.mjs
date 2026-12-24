@@ -13,4 +13,4 @@ export function paintRowDisplacement(row, displacement) {
 	row.classList.add("is-flip");
 }
 
-export const clearRowDisplacement = (row) => row.classList.remove("is-flip");
+export const paintRowDisplacementEnd = (row) => row.classList.remove("is-flip");

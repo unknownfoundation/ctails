@@ -4,7 +4,7 @@ import {
 	applyQuizParts,
 	readActiveQuizParts,
 	readServicesInPlay,
-	withdrawQuizParts,
+	clearQuizParts,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
 
 it("withdraws the active request while retaining the last visible services in insertion order", () => {
@@ -15,7 +15,7 @@ it("withdraws the active request while retaining the last visible services in in
 	applyQuizParts(parts);
 	assert.equal(readActiveQuizParts(), parts);
 	assert.deepEqual(readServicesInPlay(), { first: "First", updated: "New" });
-	withdrawQuizParts();
+	clearQuizParts();
 	assert.deepEqual(readActiveQuizParts(), []);
 	assert.deepEqual(readServicesInPlay(), { first: "First", updated: "New" });
 	applyQuizParts([{ services: { latest: "Latest" } }]);

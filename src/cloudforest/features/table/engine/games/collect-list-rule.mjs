@@ -1,4 +1,4 @@
-export function chooseCollectListRule(rule, count) {
+export function resolveCollectListRule(rule, count) {
 	if (!rule.listKits) return rule;
 	const { defaultListEntries, unit, ...settings } = rule;
 	const { services, ...kit } = rule.listKits.find(

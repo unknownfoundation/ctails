@@ -1,5 +1,5 @@
 // The presentation reads the durable position and the receipts for this transition.
-import { handZone } from "./hands.mjs";
+import { formatHandZone } from "./hands.mjs";
 import {
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
@@ -10,7 +10,7 @@ const PROMPT_HASH_MULTIPLIER = 31;
 
 // The heading already names the winners, so the line under it says only how the game ended.
 export function buildEndPrompt(table, variants) {
-	return scenePrompt(table, "ended." + table.report.reason, variants);
+	return buildPrompt(table, "ended." + table.report.reason, variants);
 }
 
 export function findSeatSignals(table, actions) {
@@ -45,26 +45,26 @@ export function findShortOwlKey(table, key) {
 	return table.collect && key === "source" ? key : null;
 }
 
-export function createBoardScene({
+export function buildBoardScene({
 	pileLayers,
 	decksLeft: countDecksLeft,
 	collectStandings: buildCollectStandings,
 	rankedReportRows: buildRankedReportRows,
-	places: assignPlaces,
-	STATE_QUESTION,
+	places: buildPlaces,
+	STATE_QUESTION: stateQuestion,
 	tableOwlKey: findOwlPromptKey,
 }) {
 	function buildSceneStandings(table, rule, signals) {
 		const standings = rule.rank
 			? buildRankedReportRows(table, rule)
-			: assignPlaces(rule.standings(table), table.rules.shared.firstPlace);
+			: buildPlaces(rule.standings(table), table.rules.shared.firstPlace);
 		const aims = table.collect ? buildCollectStandings(table) : [];
 		const plates = Object.fromEntries(
 			standings.map((row) => [
 				row.seat,
 				{
 					...row,
-					...aims.find((a) => a.seat === row.seat),
+					...aims.find((aim) => aim.seat === row.seat),
 					...table.answerCounts[row.seat],
 					gold: row.seat === signals.gold,
 					...(table.ladder && {
@@ -92,7 +92,7 @@ export function createBoardScene({
 	) {
 		const controls = actions
 			.filter((action) => action.type !== "clock")
-			.map((action) => ({ target: controlTarget(action), action }));
+			.map((action) => ({ target: resolveControlTarget(action), action }));
 		const turn = table.turnSeat;
 		const debt = table.owed?.[turn]?.[0];
 		const count = table.zones.deck?.length ?? 0;
@@ -110,7 +110,7 @@ export function createBoardScene({
 				place,
 				animated: place === table.rules.shared.firstPlace,
 			})) ?? [];
-		const moves = sceneMoves(table, events);
+		const moves = buildSceneMoves(table, events);
 		const cover = ["sleep", "away", "pause"].find((reason) =>
 			table.covers.includes(reason),
 		);
@@ -136,7 +136,7 @@ export function createBoardScene({
 		};
 		const short = "table." + fields.shortKey;
 		if (boardLines[short])
-			fields.shortVariant = scenePrompt(table, short, boardLines).variant;
+			fields.shortVariant = buildPrompt(table, short, boardLines).variant;
 		const { standings, plates } = buildSceneStandings(table, rule, signals);
 		const captions = buildSceneCaptions(table, areCaptionsShown);
 		const decks = table.zones.deck ? countDecksLeft(table) : null;
@@ -150,13 +150,13 @@ export function createBoardScene({
 		const focus = lit.find((target) => target !== "deck") ?? lit[0] ?? null;
 		// The light names where a press is wanted: a bright light on every hand whose cards can be pressed and on the deck when it
 		// can be pressed, a dim one on the seat in turn when its own hand waits; the plate's edge stays the turn's mark.
-		const handOf = (id) =>
+		const findCardSeat = (id) =>
 			table.seats.find(({ id: seat }) =>
-				table.zones[handZone(seat)]?.includes(id),
+				table.zones[formatHandZone(seat)]?.includes(id),
 			)?.id;
 		const lights = {
 			actor: signals.inTurn ?? null,
-			seats: cover ? [] : [...new Set(lit.map(handOf).filter(Boolean))],
+			seats: cover ? [] : [...new Set(lit.map(findCardSeat).filter(Boolean))],
 			deck: !cover && lit.includes("deck"),
 		};
 		if (signals.gold) lit.push("plate:" + signals.gold);
@@ -178,27 +178,27 @@ export function createBoardScene({
 					? "closed"
 					: table.question.revealed
 						? "verdict"
-						: STATE_QUESTION,
+						: stateQuestion,
 			handsInert: Boolean(cover || table.question || table.phase === "suit"),
 			dealOwl: moves.some(
 				(move) => move.kind === "deal" || move.kind === "board-deal",
 			)
-				? scenePrompt(table, "dealing", variants, { seat: table.starter })
+				? buildPrompt(table, "dealing", variants, { seat: table.starter })
 				: null,
 			standings,
 			plates,
-			owl: scenePrompt(table, key, variants, fields),
-			owlCover: cover ? scenePrompt(table, "cover." + cover, variants) : null,
+			owl: buildPrompt(table, key, variants, fields),
+			owlCover: cover ? buildPrompt(table, "cover." + cover, variants) : null,
 			endOwl: table.report ? buildEndPrompt(table, variants) : null,
 			captions,
 			moves,
 			focus,
-			cues: sceneCues(table, events, previous),
+			cues: buildSceneCues(table, events, previous),
 		};
 	};
 }
 
-function scenePrompt(table, key, variants, fields = {}) {
+function buildPrompt(table, key, variants, fields = {}) {
 	let hash = table.seed;
 	for (const letter of key)
 		hash = Math.imul(hash ^ letter.charCodeAt(0), PROMPT_HASH_MULTIPLIER);
@@ -206,27 +206,29 @@ function scenePrompt(table, key, variants, fields = {}) {
 	return { key, fields, index, variant: index };
 }
 
-function sceneMoves(_table, events) {
-	const move = (kind, card, from, to) => ({ kind, card, from, to });
+function buildSceneMoves(_table, events) {
+	const buildSceneMove = (kind, card, from, to) => ({ kind, card, from, to });
 	return events.flatMap((event) => {
-		const hand = handZone(event.seat);
+		const hand = formatHandZone(event.seat);
 		switch (event.type) {
 			case "boardLaid":
-				return event.ids.map((id) => move("board-deal", id, "deck", "board"));
+				return event.ids.map((id) =>
+					buildSceneMove("board-deal", id, "deck", "board"),
+				);
 			case "cardDealt":
-				return move("deal", event.id, "deck", hand);
+				return buildSceneMove("deal", event.id, "deck", hand);
 			case "played":
-				return move("play", event.id, hand, "pile");
+				return buildSceneMove("play", event.id, hand, "pile");
 			case "discarded":
-				return move("discard", event.id, "deck", "pile");
+				return buildSceneMove("discard", event.id, "deck", "pile");
 			case "drew":
-				return move("take", event.id, "deck", hand);
+				return buildSceneMove("take", event.id, "deck", hand);
 			case "shed":
-				return move("drop", event.id, hand, "pile");
+				return buildSceneMove("drop", event.id, hand, "pile");
 			case "rebuilt":
 				return [
-					move("gather", event.ids, "pile", "shuffle"),
-					move("lay", event.ids, "shuffle", "deck"),
+					buildSceneMove("gather", event.ids, "pile", "shuffle"),
+					buildSceneMove("lay", event.ids, "shuffle", "deck"),
 				];
 			default:
 				return [];
@@ -234,28 +236,28 @@ function sceneMoves(_table, events) {
 	});
 }
 
-function sceneCues(table, events, previous) {
-	const cue = (name, after) => ({ name, after });
+function buildSceneCues(table, events, previous) {
+	const buildCue = (name, after) => ({ name, after });
 	const isLate =
 		table.question?.judged && table.results.at(-1)?.outcome === "late";
 	return events.flatMap((event) => {
 		switch (event.type) {
 			case "signal":
-				return cue("sig" + event.seconds);
+				return buildCue("sig" + event.seconds);
 			case "picksChanged":
-				return cue(previous?.question?.picks.length ? "change" : "choose");
+				return buildCue(previous?.question?.picks.length ? "change" : "choose");
 			case "answerShown":
 				return isLate
 					? []
 					: [
-							cue(table.flash ? "flip" : "confirm"),
-							...(table.lastCard ? [cue("turn", "cardTurn")] : []),
+							buildCue(table.flash ? "flip" : "confirm"),
+							...(table.lastCard ? [buildCue("turn", "cardTurn")] : []),
 						];
 			case "verdict":
 				return event.seatOutcomes
 					.filter((row) => row.outcome !== "late")
 					.map((row) =>
-						cue(
+						buildCue(
 							row.outcome === VERDICT_RIGHT
 								? table.ladder
 									? "climb"
@@ -267,7 +269,7 @@ function sceneCues(table, events, previous) {
 						),
 					);
 			case "turnOpened":
-				return previous && table.rules.game.handSize ? [cue("pass")] : [];
+				return previous && table.rules.game.handSize ? [buildCue("pass")] : [];
 			default: {
 				const name = {
 					timeUp: "late",
@@ -281,13 +283,13 @@ function sceneCues(table, events, previous) {
 					dealWon: "dealwon",
 					setMade: "dealwon",
 				}[event.type];
-				return name ? [cue(name)] : [];
+				return name ? [buildCue(name)] : [];
 			}
 		}
 	});
 }
 
-function controlTarget(action) {
+function resolveControlTarget(action) {
 	if (
 		action.type === "draw" ||
 		(action.type === "take" && action.source === "deck")

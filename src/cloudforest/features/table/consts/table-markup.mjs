@@ -1,5 +1,5 @@
 // These hooks are owned by the feature that reads them.
-export const CRITTER = ".critter";
+export const CREATURE_SELECTOR = ".critter";
 
 export const HEAP = ".heap";
 

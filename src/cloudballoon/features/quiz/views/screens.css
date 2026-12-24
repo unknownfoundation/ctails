@@ -56,7 +56,7 @@ html:not(.controls-ready) .fam-sound {
 	display: block;
 }
 
-@media (--q-balloon-wide) {
+@media (--q-desktop) {
 	main {
 		--main-gutter: var(--page-edge);
 		--card-inset: var(--s-6);

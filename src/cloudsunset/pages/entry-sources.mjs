@@ -16,8 +16,8 @@ const renderNamedSource = (source) =>
 const renderLeavingMark = () =>
 	` ${renderLabelledWord("common.newTab", { attrs: ' class="visually-hidden copy-spaces"' })}${drawing("leave")}`;
 
-function renderOutwardLink(href, inner) {
-	return `<a href="${formatHtmlText(href)}"${NEW_TAB_ATTRIBUTES}>${inner}${renderLeavingMark()}</a>`;
+function renderOutwardLink(linkAddress, inner) {
+	return `<a href="${formatHtmlText(linkAddress)}"${NEW_TAB_ATTRIBUTES}>${inner}${renderLeavingMark()}</a>`;
 }
 
 export { renderLeavingMark, renderNamedSource, renderOutwardLink };

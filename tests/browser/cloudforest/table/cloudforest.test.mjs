@@ -1,6 +1,6 @@
 // Usage:
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
@@ -13,7 +13,7 @@ import { podiumMoves } from "./podium-moves.mjs";
 import { pressNext } from "./live-table.mjs";
 import { sleep, viewsOf } from "../../shared/browser-session.mjs";
 import { buildLadderReviewPosition as ladderReview } from "../../../../src/cloudforest/pages/ladder-review.mjs";
-import { snapshotKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { findSnapshotKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 import { buildFlashReviewPosition as flashReview } from "../../../../src/cloudforest/pages/flash-review.mjs";
 import {
 	forest,
@@ -21,7 +21,7 @@ import {
 } from "../../../../src/cloudforest/pages/page-data.mjs";
 import { measureQuestionWindow } from "./measure-question-window.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const app = new URL("../../../../src/cloudforest/", import.meta.url);
 
@@ -1295,7 +1295,7 @@ test.describe("The built Forest table in a browser", () => {
 			source: `
       if(location.pathname===${JSON.stringify(forestIndex.pathname)}) {
         if(!location.search) {
-          const key=${JSON.stringify(snapshotKey(checkpoint.game))};
+          const key=${JSON.stringify(findSnapshotKey(checkpoint.game))};
           localStorage.setItem(key,${JSON.stringify(JSON.stringify(checkpoint))});
           localStorage.setItem('cloudforest.current-table-key',key);
         }

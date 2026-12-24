@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createNamedItems } from "../../../../../../src/cloudsoup/features/reference/views/named-items.mjs";
+import { buildNamedItems } from "../../../../../../src/cloudsoup/features/reference/views/named-items.mjs";
 
 it("draws the supplied named part and preserves its current and legacy addresses", () => {
-	const view = createNamedItems({
+	const view = buildNamedItems({
 		renderField: (field, { tag, attrs }) =>
 			`<${tag}${attrs}>${field.text}</${tag}>`,
 		buildDomId: (id) => id,

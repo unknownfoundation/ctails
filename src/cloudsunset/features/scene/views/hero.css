@@ -64,7 +64,7 @@
 	max-width: var(--measure);
 	font-size: var(--t-lede);
 }
-@media (--q-register-compact) {
+@media (--q-phone) {
 	.hero-title {
 		padding-block: var(--s-4);
 	}
@@ -73,7 +73,7 @@
 		margin-top: var(--control-gap);
 	}
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.hero {
 		grid-template-columns: var(--gutter) minmax(0, 1fr) var(--s-7) minmax(
 				0,

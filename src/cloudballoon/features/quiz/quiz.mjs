@@ -1,40 +1,59 @@
 import { frozen } from "../../adapters/core.mjs";
 import { bindQuizVisit } from "./managers/quiz-visit.mjs";
 import { bindQuizPressSound } from "./managers/press-sound.mjs";
-import { connectQuizClock, syncClock } from "./managers/answer-timer.mjs";
-import { connectQuestionInput } from "./managers/question-controls.mjs";
-import { bindQuizSession, dispatch } from "./managers/quiz-session.mjs";
-import { bindQuizDialogs, openDialog } from "./managers/dialogs.mjs";
-import { initializeQuestionPartLoader } from "./adapters/question-part-loader.mjs";
+import { bindQuizClock, applyClockState } from "./managers/answer-timer.mjs";
+import { bindQuestionDispatch } from "./managers/question-controls.mjs";
+import { bindQuizSession, applyQuizInput } from "./managers/quiz-session.mjs";
+import { bindQuizDialogs, showDialog } from "./managers/dialogs.mjs";
+import { startQuestionPartLoader } from "./adapters/question-part-loader.mjs";
 import {
 	bindQuizSetupControls,
-	withdrawSetupRequests,
+	stopSetupRequests,
 } from "./managers/quiz-setup.mjs";
 import { bindQuizLeave } from "./managers/leave-quiz.mjs";
 import { bindQuizAbout } from "./managers/about.mjs";
 import { showReviewStorageNotices } from "./adapters/storage-notices.mjs";
-import {
-	dialogAt,
-	initializeReviewAddress,
-} from "./managers/review-address.mjs";
+import { dialogAt, readReviewAddress } from "./managers/review-address.mjs";
 import { startVisit } from "./managers/start-visit.mjs";
-import { begin } from "./managers/start-sitting.mjs";
+import { startQuizSitting } from "./managers/start-sitting.mjs";
 import { readReportScreen } from "./managers/quiz-flight.mjs";
+import { readQuizElements } from "./adapters/quiz-elements.mjs";
+import { selectCorrectChoices } from "./engine/answer-choices.mjs";
+import { buildCardKey } from "./engine/evidence.mjs";
+import { applyRecordFreeze } from "./engine/apply-record-freeze.mjs";
+import { countAvailableQuestions } from "./engine/quiz-availability.mjs";
+import { buildSittingReport } from "./engine/sitting-report.mjs";
+import { start, applySittingInput } from "./engine/sitting.mjs";
+import { buildReportView } from "./managers/missed-answers-presentation.mjs";
+import { buildQuestionView } from "./managers/question-presentation.mjs";
+
+export {
+	buildCardKey,
+	countAvailableQuestions,
+	applyRecordFreeze,
+	buildQuestionView,
+	readQuizElements,
+	readReportScreen,
+	buildSittingReport as report,
+	buildReportView,
+	selectCorrectChoices,
+	start,
+	applySittingInput as step,
+};
+
 export const shouldPartClouds = () => !frozen && !dialogAt;
-export function bindQuiz(operations) {
+export function bindQuiz(operations, isMastheadLink) {
 	bindQuizVisit();
 	bindQuizPressSound();
-	connectQuizClock(dispatch, openDialog);
-	connectQuestionInput(dispatch);
-	bindQuizSession(begin, operations);
-	bindQuizDialogs(syncClock, withdrawSetupRequests);
-	initializeQuestionPartLoader();
-	bindQuizSetupControls(begin, startVisit);
-	bindQuizLeave();
+	bindQuizClock(applyQuizInput, showDialog);
+	bindQuestionDispatch(applyQuizInput);
+	bindQuizSession(startQuizSitting, operations);
+	bindQuizDialogs(applyClockState, stopSetupRequests);
+	startQuestionPartLoader();
+	bindQuizSetupControls(startQuizSitting, startVisit);
+	bindQuizLeave(isMastheadLink);
 	bindQuizAbout();
 	showReviewStorageNotices();
-	initializeReviewAddress();
+	readReviewAddress();
 	return startVisit();
 }
-
-export { readReportScreen };

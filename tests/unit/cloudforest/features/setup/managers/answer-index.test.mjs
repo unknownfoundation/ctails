@@ -4,7 +4,7 @@ import { it } from "node:test";
 import { gzipSync } from "node:zlib";
 import {
 	ForestPartError,
-	initializeParts,
+	startParts,
 } from "../../../../../../src/cloudforest/adapters/parts.mjs";
 import {
 	history,
@@ -32,7 +32,7 @@ it("shares an in-flight decode, retains its error cause, and publishes history o
 	globalThis.window = {
 		CTales: { parts: { start: () => loader } },
 	};
-	initializeParts();
+	startParts();
 	startAnswerIndex({ store }, () => notices.push("storage unavailable"));
 	store.setItem("cloudforest.answered.storage", '{"v":1,"ids":["first"]}');
 
@@ -53,8 +53,8 @@ it("shares an in-flight decode, retains its error cause, and publishes history o
 	recovered.resolve({ state: "ready", content: packed });
 	await Promise.all([retry, concurrentRetry]);
 
-	assert.deepEqual(history.answered("storage"), ["first"]);
-	assert.deepEqual(history.counts("storage"), { total: 2, left: 1 });
+	assert.deepEqual(history.readAnsweredIds("storage"), ["first"]);
+	assert.deepEqual(history.countAreaAnswers("storage"), { total: 2, left: 1 });
 	await loadAnswerIndex();
 	assert.deepEqual(requests, ["answer-index", "answer-index"]);
 	assert.deepEqual(notices, []);

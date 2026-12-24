@@ -4,25 +4,27 @@ import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { renderSourceAddress } from "../../../../shared/sources/render-source-address.mjs";
 import { renderDetailSection } from "./section.mjs";
 
-export function createSourceList({
+export function buildSourceListView({
 	buildDomId,
 	renderLabelledWord,
 	readRawWord,
-	prepareSourceList,
+	buildSourceList,
 }) {
 	function renderSourceList(
 		addresses,
 		cardId,
 		{ pricing = null, costId = null } = {},
 	) {
-		const pages = prepareSourceList(addresses, pricing, costId);
+		const pages = buildSourceList(addresses, pricing, costId);
 		if (!pages.length) return "";
-		const rows = pages.map(({ address, costId: targetId, hrefRef }) => {
-			const target = targetId
-				? ` id="${formatHtmlText(targetId)}" data-kind="cost"`
-				: "";
-			return `<li${target}>${renderSourceAddress({ address, isFullAddress: true, word: readRawWord, escape: formatHtmlText, hrefRef })}</li>`;
-		});
+		const rows = pages.map(
+			({ address, costId: targetId, hrefRef: addressReference }) => {
+				const target = targetId
+					? ` id="${formatHtmlText(targetId)}" data-kind="cost"`
+					: "";
+				return `<li${target}>${renderSourceAddress({ address, isFullAddress: true, word: readRawWord, escape: formatHtmlText, hrefRef: addressReference })}</li>`;
+			},
+		);
 		return renderDetailSection({
 			id: buildDomId(cardId, "sources"),
 			title: renderLabelledWord("source.pages"),

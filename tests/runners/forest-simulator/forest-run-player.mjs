@@ -1,5 +1,5 @@
 // Pick from visible legal actions. Only the answer oracle inspects the opened question's solution.
-import { handZone } from "../../../src/cloudforest/features/table/engine/hands.mjs";
+import { formatHandZone } from "../../../src/cloudforest/features/table/engine/hands.mjs";
 import { calculateCollectProgress as collectProgress } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 
 const LAST_CARD_PREFERENCE = [
@@ -29,7 +29,9 @@ const select = (actions, random, score = () => 0) => {
 };
 
 const matchingCards = (table, seat, excluded) => {
-	const hand = table.zones[handZone(seat)].filter((id) => id !== excluded);
+	const hand = table.zones[formatHandZone(seat)].filter(
+		(id) => id !== excluded,
+	);
 	return collectProgress(
 		table.collect.aims[seat],
 		hand.map((id) => table.cardPlaces[id]),
@@ -49,7 +51,7 @@ const actionScore = (table, action, cell, cards, middleAccuracy) => {
 	if (action.type === "play" && table.lastCard)
 		return -LAST_CARD_PREFERENCE.indexOf(table.cardPlaces[action.id].kind);
 	if (action.type === "nameSuit")
-		return table.zones[handZone(action.seat)].filter(
+		return table.zones[formatHandZone(action.seat)].filter(
 			(id) => table.cardPlaces[id].suit === action.suit,
 		).length;
 	if (action.type === "play" && table.collect) return spareScore(table, action);
@@ -90,7 +92,7 @@ export const forestPlayer = (
 			late =
 				cell.timeout === "all" ||
 				(cell.timeout === "periodic" &&
-					(questionNumber + timeouts) % settings.timeoutEvery === 0);
+					(questionNumber + timeouts) % settings.timeoutEveryCount === 0);
 		}
 		const pick = (type) => actions.find((action) => action.type === type);
 		if (late) return { action: pick("clock"), elapsed: table.answerLeftMs };
@@ -128,7 +130,13 @@ export const forestPlayer = (
 				actions.filter(({ seat }) => seat === table.turnSeat),
 				choices,
 				(candidate) =>
-					actionScore(table, candidate, cell, cards, settings.accuracy.middle),
+					actionScore(
+						table,
+						candidate,
+						cell,
+						cards,
+						settings.accuracyShare.middle,
+					),
 			);
 		return { action, elapsed: settings.decisionDelayMs };
 	};

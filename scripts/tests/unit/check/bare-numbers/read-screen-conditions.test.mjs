@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { inspectBareNumbers } from "../../../../shared/testing/fixtures/number-check-values.mjs";
+import { renderSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
 
 const stylesheet = "src/cloudforest/features/table/table.css";
 const sharedRegistry = "src/shared/tokens/conditions.tokens.mjs";
@@ -10,6 +11,8 @@ const condition = (name, value) => ({ name, $value: value });
 const tokens = (...values) => ({
 	items: [{ selector: ":root", tokens: values }],
 });
+const conditions = (records) =>
+	"// Named viewport conditions.\n" + renderSourceRecord(records);
 const scan = (css, files = {}, site = "cloudforest") =>
 	inspectBareNumbers(
 		{
@@ -71,13 +74,13 @@ it("rejects an extra family screen condition outside the family registry", () =>
 
 it("rejects a second declaration of a family screen predicate", () => {
 	const plant = scan("@media (--q-hover) {}", {
-		[siteRegistry]: [
+		[siteRegistry]: conditions([
 			{
 				name: "q-hover",
 				predicate: "(hover: hover)",
 				description: "Wide controls.",
 			},
-		],
+		]),
 	});
 	assert.equal(plant.code, 1);
 	assert.deepEqual(plant.lines.slice(0, -1), [
@@ -89,13 +92,13 @@ it("accepts a site screen predicate and a named threshold beside its container",
 	const twin = scan(
 		"@media (--q-shallow) {} @container hand (--q-hand-compact) {}",
 		{
-			[siteRegistry]: [
+			[siteRegistry]: conditions([
 				{
 					name: "q-shallow",
 					predicate: "(max-height: 30rem)",
 					description: "Reduce space around the table.",
 				},
-			],
+			]),
 			"src/cloudforest/features/table/table.tokens.mjs": tokens(
 				condition("--q-hand-compact", "(max-width: 20rem)"),
 			),
@@ -104,16 +107,26 @@ it("accepts a site screen predicate and a named threshold beside its container",
 	assert.equal(twin.code, 0, twin.lines.join("\n"));
 });
 
-it("does not apply the screen law to a stylesheet of an unenrolled site", () => {
-	const twin = scan(
+it("rejects a raw predicate and duplicate condition in Soup", () => {
+	const soupStylesheet = "src/cloudsoup/styles/panel.css";
+	const soupRegistry = "src/cloudsoup/config/conditions.mjs";
+	const plant = scan(
 		"",
 		{
-			"src/cloudsoup/styles/palette.tokens.mjs": tokens(
-				condition("--q-hover-copy", "(hover: hover)"),
-			),
-			"src/cloudsoup/styles/panel.css": "@media (hover: hover) {}",
+			[soupRegistry]: conditions([
+				{
+					name: "q-hover-copy",
+					predicate: "(hover: hover)",
+					description: "Shows an outline on hover.",
+				},
+			]),
+			[soupStylesheet]: "@media (hover: hover) {}",
 		},
 		"cloudsoup",
 	);
-	assert.equal(twin.code, 0, twin.lines.join("\n"));
+	assert.equal(plant.code, 1);
+	assert.deepEqual(plant.lines.slice(0, -1), [
+		`bare-numbers: ${soupRegistry}: --q-hover-copy repeats a screen condition in ${sharedRegistry}`,
+		`bare-numbers: ${soupStylesheet}:1: use --q-hover for that media condition`,
+	]);
 });

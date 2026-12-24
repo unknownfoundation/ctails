@@ -1,5 +1,5 @@
 import {
-	CRITTER,
+	CREATURE_SELECTOR,
 	HAND,
 	TABLE_CENTRE,
 	TABLE_OWL_GROUP,
@@ -15,17 +15,20 @@ const PLATE_BOX = "plate";
 const PX = "px";
 const TENTHS = 10;
 
-export const roundedLayoutLength = (value) =>
+export const calculateRoundedLayoutLength = (value) =>
 	Math.round(value * TENTHS) / TENTHS;
-export const inPixels = (value) => roundedLayoutLength(value) + PX;
+export const formatPixels = (value) => calculateRoundedLayoutLength(value) + PX;
 
-function setLengths(el, lengths) {
+function paintLayoutLengths(element, lengths) {
 	for (const [name, value] of Object.entries(lengths))
-		el.style.setProperty(LAYOUT_PROPERTY_PREFIX + name, inPixels(value));
+		element.style.setProperty(
+			LAYOUT_PROPERTY_PREFIX + name,
+			formatPixels(value),
+		);
 }
 
-function setBox(el, name, rect) {
-	setLengths(el, {
+function paintLayoutBox(element, name, rect) {
+	paintLayoutLengths(element, {
 		[name + "-x"]: rect.x,
 		[name + "-y"]: rect.y,
 		[name + "-w"]: rect.width,
@@ -33,25 +36,31 @@ function setBox(el, name, rect) {
 	});
 }
 
-export function clearTableLayout({ table, seats, $, $$ }) {
-	for (const el of [
+export function paintClearedTableLayout({
+	table,
+	seats,
+	findElement,
+	selectElements,
+}) {
+	for (const element of [
 		table,
 		...seats,
-		$(TABLE_CENTRE, table),
-		$(TABLE_OWL_GROUP, table),
-		...$$(CRITTER, table),
+		findElement(TABLE_CENTRE, table),
+		findElement(TABLE_OWL_GROUP, table),
+		...selectElements(CREATURE_SELECTOR, table),
 	]) {
-		for (const name of [...el.style])
+		for (const name of [...element.style])
 			if (name.startsWith(LAYOUT_PROPERTY_PREFIX))
-				el.style.removeProperty(name);
+				element.style.removeProperty(name);
 	}
-	for (const el of seats) {
-		el.removeAttribute("data-place");
-		const hand = $(HAND, el);
+	for (const element of seats) {
+		element.removeAttribute("data-place");
+		const hand = findElement(HAND, element);
 		hand.removeAttribute("data-hand-scroll");
 		hand.tabIndex = 0;
 	}
-	for (const el of $$(CRITTER, table)) el.removeAttribute("data-left-out");
+	for (const element of selectElements(CREATURE_SELECTOR, table))
+		element.removeAttribute("data-left-out");
 }
 
 export function paintHandScroll(hand, scrolls) {
@@ -60,12 +69,12 @@ export function paintHandScroll(hand, scrolls) {
 	hand.tabIndex = scrolls ? 0 : -1;
 }
 
-export function applySeatPlace(el, seat, $) {
-	el.dataset.place = seat.at;
-	setBox(el, PLATE_BOX, seat.plate);
+export function paintSeatPlacement(element, seat, findElement) {
+	element.dataset.place = seat.at;
+	paintLayoutBox(element, PLATE_BOX, seat.plate);
 	if (!seat.row) return;
 	const { x, y, width, cardWidth, step, exposedWidth, isScrolling } = seat.row;
-	setLengths(el, {
+	paintLayoutLengths(element, {
 		"row-x": x,
 		"row-y": y,
 		"row-w": width,
@@ -73,35 +82,38 @@ export function applySeatPlace(el, seat, $) {
 		"hand-card-width": cardWidth,
 		"hand-exposed-width": exposedWidth,
 	});
-	paintHandScroll($(HAND, el), isScrolling);
+	paintHandScroll(findElement(HAND, element), isScrolling);
 }
 
-export function applyTableCentre(
-	{ table, $ },
+export function paintCentrePlacement(
+	{ table, findElement },
 	{ centre, board, labelHeight, boardWidth },
 ) {
-	const el = $(TABLE_CENTRE, table);
+	const element = findElement(TABLE_CENTRE, table);
 	if (centre) {
-		setBox(el, "deck", centre.deck);
-		setBox(el, "lantern", centre.lantern);
-		setBox(el, "pile", centre.pile);
-		setLengths(el, { "label-h": labelHeight });
+		paintLayoutBox(element, "deck", centre.deck);
+		paintLayoutBox(element, "lantern", centre.lantern);
+		paintLayoutBox(element, "pile", centre.pile);
+		paintLayoutLengths(element, { "label-h": labelHeight });
 	}
 	if (board) {
-		setBox(el, "board", board);
-		setLengths(el, { "board-gap": board.gap, "board-w": boardWidth });
+		paintLayoutBox(element, "board", board);
+		paintLayoutLengths(element, {
+			"board-gap": board.gap,
+			"board-w": boardWidth,
+		});
 		paintFlashColumns(table, board.columns);
 	}
 }
 
-export function applyCreatures(table, $, creatures) {
+export function paintCreaturePlacement(table, findElement, creatures) {
 	for (const name of [CREATURE_OWL, CREATURE_HEDGEHOG, CREATURE_MUSHROOM]) {
-		const el = $(".c-" + name, table);
+		const element = findElement(".c-" + name, table);
 		const rect = creatures[name];
-		const group = el.closest(TABLE_OWL_GROUP);
-		el.toggleAttribute("data-left-out", !rect);
+		const group = element.closest(TABLE_OWL_GROUP);
+		element.toggleAttribute("data-left-out", !rect);
 		if (rect)
-			setLengths(group ?? el, {
+			paintLayoutLengths(group ?? element, {
 				"critter-x": rect.x,
 				"critter-y": rect.y,
 				"critter-w": rect.width,
@@ -109,21 +121,24 @@ export function applyCreatures(table, $, creatures) {
 	}
 }
 
-export function applyHandPoses(hands, seats) {
+export function paintHandPoses(hands, seats) {
 	hands.forEach((hand, index) => {
-		hand.forEach((li, i) => {
+		hand.forEach((listItem, i) => {
 			const pose = seats[index].row.poses[i];
-			li.style.setProperty("--hand-turn", pose.rotate + "deg");
-			setLengths(li, { "hand-shift": pose.dx, "hand-drop": pose.dy });
+			listItem.style.setProperty("--hand-turn", pose.rotate + "deg");
+			paintLayoutLengths(listItem, {
+				"hand-shift": pose.dx,
+				"hand-drop": pose.dy,
+			});
 		});
 	});
 }
 
 export const paintHandWidth = (table, width) =>
-	setLengths(table, { "table-hand-width": width });
+	paintLayoutLengths(table, { "table-hand-width": width });
 
 export const paintTitleBottom = (table, bottom) =>
-	setLengths(table, { "table-title-bottom": bottom });
+	paintLayoutLengths(table, { "table-title-bottom": bottom });
 
 function paintFlashColumns(table, columns) {
 	table.style.setProperty("--flash-columns", columns);
@@ -131,5 +146,5 @@ function paintFlashColumns(table, columns) {
 
 export function paintFlashSpacing(table, columns, gap) {
 	paintFlashColumns(table, columns);
-	setLengths(table, { "flash-gap": gap });
+	paintLayoutLengths(table, { "flash-gap": gap });
 }

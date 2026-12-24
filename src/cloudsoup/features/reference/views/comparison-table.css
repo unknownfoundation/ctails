@@ -6,7 +6,6 @@
 	overflow-y: hidden;
 	overscroll-behavior-x: contain;
 	max-width: 100%;
-	scrollbar-width: thin;
 	scrollbar-color: var(--ink-soft) transparent;
 }
 .tframe[data-overflows] {
@@ -29,7 +28,7 @@
 		background: var(--paper);
 	}
 }
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.tframe::-webkit-scrollbar-thumb {
 		background: CanvasText;
 	}

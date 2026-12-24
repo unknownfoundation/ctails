@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	afterOpeningFonts,
+	scheduleAfterOpeningFonts,
 	bindOpeningSelection,
 } from "../../../../src/cloudsunset/adapters/opening-page.mjs";
 import { registerFixture } from "../../../support/cloudsunset/register-fixture.mjs";
@@ -9,7 +9,7 @@ import { registerFixture } from "../../../support/cloudsunset/register-fixture.m
 test("the opening callback waits for load, fonts and two frames", async (t) => {
 	const page = registerFixture(t, { globals: true, loaded: false });
 	const phases = [];
-	afterOpeningFonts(() => phases.push("opened"));
+	scheduleAfterOpeningFonts(() => phases.push("opened"));
 	assert.equal(page.frames.length, 0);
 	page.listeners.get("load")();
 	assert.equal(page.frames.length, 0);

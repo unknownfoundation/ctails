@@ -1,5 +1,5 @@
 // Count decisions at turn entry and use accepted engine events to attribute their effects.
-import { handZone } from "../../../src/cloudforest/features/table/engine/hands.mjs";
+import { formatHandZone } from "../../../src/cloudforest/features/table/engine/hands.mjs";
 import { calculateCollectProgress as collectProgress } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 
 const increment = (counts, key, amount = 1) => {
@@ -7,7 +7,7 @@ const increment = (counts, key, amount = 1) => {
 };
 
 const matched = (table, seat, omitted) => {
-	const places = table.zones[handZone(seat)]
+	const places = table.zones[formatHandZone(seat)]
 		.filter((id) => id !== omitted)
 		.map((id) => table.cardPlaces[id]);
 	return collectProgress(table.collect.aims[seat], places).filter(Boolean)
@@ -29,7 +29,7 @@ export const forestRunActivity = (initial, cards) => {
 		if (!table.lastCard) return;
 		recordHandSize(
 			table.turnSeat,
-			table.zones[handZone(table.turnSeat)].length,
+			table.zones[formatHandZone(table.turnSeat)].length,
 		);
 	};
 
@@ -89,7 +89,7 @@ export const forestRunActivity = (initial, cards) => {
 			fitSearches: fitSearches.map((search) => ({
 				...search,
 				place: places[search.seat] ?? null,
-				finalHandSize: table.zones[handZone(search.seat)]?.length ?? null,
+				finalHandSize: table.zones[formatHandZone(search.seat)]?.length ?? null,
 			})),
 			initialMatches: table.collect ? startingMatches : null,
 			finalMatches: table.collect

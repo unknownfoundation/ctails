@@ -24,13 +24,15 @@ const hasClass = (node, cls) =>
 	(node.attributes?.class ?? "").split(" ").includes(cls);
 const inside = (node, name) =>
 	[...readAncestors(node.parent)].some((n) => n.name === name);
-const css = read("../../dist/cloudsoup/cloudsoup.css");
+const readStyleToken = read("../../dist/cloudsoup/cloudsoup.css");
 
 describe("Soup accessibility review", () => {
 	it("N1 reserves scroll padding and lets the kind tabs wrap at their content widths", () => {
-		assert.ok(/scroll-padding-(top|block-start)\s*:/.test(css));
+		assert.ok(/scroll-padding-(top|block-start)\s*:/.test(readStyleToken));
 		assert.ok(
-			/\.marks ul\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap/.test(css),
+			/\.marks ul\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap/.test(
+				readStyleToken,
+			),
 		);
 	});
 	it("names the heading once, preserving its animated letters", () => {
@@ -64,7 +66,7 @@ describe("Soup accessibility review", () => {
 	});
 	it("defines forced-colour names, current states and control edges", () => {
 		const rules = [
-			...css.matchAll(
+			...readStyleToken.matchAll(
 				/@media\s*\(forced-colors:\s*active\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g,
 			),
 		]
@@ -99,7 +101,7 @@ describe("Soup accessibility review", () => {
 	it("B1 keeps a full target on the footer maker link", () => {
 		for (const s of [".ft-maker", ".ft-link"]) {
 			assert.ok(
-				css.split("}").some(
+				readStyleToken.split("}").some(
 					(rule) =>
 						/min-(?:height|block-size):\s*var\(--target\)/.test(
 							rule.slice(rule.lastIndexOf("{") + 1),

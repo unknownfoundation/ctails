@@ -8,22 +8,22 @@ export function readToken(name) {
 	return getComputedStyle(root).getPropertyValue(name).trim();
 }
 export function readPixels(name) {
-	const v = readToken(name);
-	return v.slice(-REM.length) === REM
-		? parseFloat(v) * parseFloat(getComputedStyle(root).fontSize)
-		: parseFloat(v);
+	const value = readToken(name);
+	return value.slice(-REM.length) === REM
+		? parseFloat(value) * parseFloat(getComputedStyle(root).fontSize)
+		: parseFloat(value);
 }
 // a token written as a sum (calc(…)) is resolved by the browser on a probe element, as a duration
 export function readMilliseconds(name) {
-	let v = readToken(name);
-	if (/^calc/.test(v)) {
-		const p = pageDocument.createElement("i");
-		p.style.transitionDuration = v;
-		pageDocument.body.appendChild(p);
-		v = getComputedStyle(p).transitionDuration;
-		p.remove();
+	let value = readToken(name);
+	if (/^calc/.test(value)) {
+		const probe = pageDocument.createElement("i");
+		probe.style.transitionDuration = value;
+		pageDocument.body.appendChild(probe);
+		value = getComputedStyle(probe).transitionDuration;
+		probe.remove();
 	}
-	return v.slice(-MS.length) === MS
-		? parseFloat(v)
-		: parseFloat(v) * MILLISECONDS_PER_SECOND;
+	return value.slice(-MS.length) === MS
+		? parseFloat(value)
+		: parseFloat(value) * MILLISECONDS_PER_SECOND;
 }

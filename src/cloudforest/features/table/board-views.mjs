@@ -1,5 +1,5 @@
 // The deferred classic script registers its existing view and rule factories when requested.
-import { numberLastCardCopies } from "./engine/deck/card-places.mjs";
+import { buildNumberedLastCardCopies } from "./engine/deck/card-places.mjs";
 import { buildTableScene } from "./managers/scene-presentation.mjs";
 import { focusAfterTableAction } from "./managers/table-focus.mjs";
 import {
@@ -12,50 +12,53 @@ import { calculateTableLayout } from "./engine/layout/table-layout.mjs";
 import { resolveLayoutSettings } from "../../engine/layout-settings.mjs";
 import { measureSeats } from "./adapters/seat-measurements.mjs";
 import { renderLastCardFace } from "../../shared/last-card-face.mjs";
-import { collectFace, collectAim } from "../../shared/collect-face.mjs";
-import { formatHtmlText } from "../../../shared/markup/escape.mjs";
-import { drawTableBoard } from "./managers/board-presentation.mjs";
 import {
-	drawCollectBoard,
-	drawFlashBoard,
-	drawLadderBoard,
-	drawLastCardBoard,
+	renderCollectFace,
+	renderCollectAim,
+} from "../../shared/collect-face.mjs";
+import { formatHtmlText } from "../../../shared/markup/escape.mjs";
+import { buildTableBoardView } from "./managers/board-presentation.mjs";
+import {
+	buildCollectBoardPresentation,
+	buildFlashBoardPresentation,
+	buildLadderBoardPresentation,
+	buildLastCardBoardPresentation,
 } from "./managers/game-board-presentation.mjs";
 import { GAME } from "../../consts/game-vocabulary.mjs";
-import { createLastCardGame } from "./engine/games/game-last-card.mjs";
+import { buildLastCardGame } from "./engine/games/game-last-card.mjs";
 import {
-	createLadderGame,
+	buildLadderGame,
 	findLadderWeight,
 } from "./engine/games/game-ladder.mjs";
 import { calculateFlashPoints } from "./engine/games/flash-points.mjs";
 import {
-	createFlashGame,
+	buildFlashGame,
 	findFlashQuestionForSlot,
 } from "./engine/games/game-flash.mjs";
-import { publishBoardViews } from "./adapters/board-script.mjs";
-import { clockwiseSeat, handZone } from "./engine/hands.mjs";
-import { prepareRankedGame } from "./engine/questions/ranked-supply.mjs";
+import { writeBoardViews } from "./adapters/board-script.mjs";
+import { findClockwiseSeat, formatHandZone } from "./engine/hands.mjs";
+import { buildRankedSupply } from "./engine/questions/ranked-supply.mjs";
 import {
 	selectFlashBoardQuestions,
 	findFlashBoardSize,
-	prepareFlash,
+	buildFlashSupply,
 } from "./engine/games/flash-supply.mjs";
 
 const scheduledInputs = {
 	GAME,
-	clockwiseSeat,
-	handZone,
-	prepareRankedGame,
+	findClockwiseSeat,
+	formatHandZone,
+	buildRankedSupply,
 	flashBoardQuestions: selectFlashBoardQuestions,
 	flashBoardSize: findFlashBoardSize,
-	prepareFlash,
+	buildFlashSupply,
 };
 
 export function startBoardViews() {
-	publishBoardViews(createBoardViews);
+	writeBoardViews(buildBoardViews);
 }
 
-function createBoardViews() {
+function buildBoardViews() {
 	return {
 		scene: buildTableScene,
 		focusAfterTableAction,
@@ -69,27 +72,27 @@ function createBoardViews() {
 			tableLights: calculateTableLights,
 		},
 		renderLastCardFace,
-		numberLastCardCopies,
-		collectFace,
-		collectAim,
+		buildNumberedLastCardCopies,
+		renderCollectFace,
+		renderCollectAim,
 		escape: formatHtmlText,
-		view: drawTableBoard,
-		scheduled: createScheduledGames,
+		view: buildTableBoardView,
+		scheduled: buildScheduledGames,
 		render: {
-			[GAME.lastCard]: drawLastCardBoard,
-			[GAME.collect]: drawCollectBoard,
-			[GAME.ladder]: drawLadderBoard,
-			[GAME.flash]: drawFlashBoard,
+			[GAME.lastCard]: buildLastCardBoardPresentation,
+			[GAME.collect]: buildCollectBoardPresentation,
+			[GAME.ladder]: buildLadderBoardPresentation,
+			[GAME.flash]: buildFlashBoardPresentation,
 		},
 	};
 }
 
-export function createScheduledGames(inputs = scheduledInputs) {
+export function buildScheduledGames(inputs = scheduledInputs) {
 	return {
-		[inputs.GAME.lastCard]: createLastCardGame(inputs),
-		ladder: createLadderGame(inputs),
+		[inputs.GAME.lastCard]: buildLastCardGame(inputs),
+		ladder: buildLadderGame(inputs),
 		ladderWeight: findLadderWeight,
-		flash: createFlashGame(inputs),
+		flash: buildFlashGame(inputs),
 		flashPoints: calculateFlashPoints,
 	};
 }

@@ -1,70 +1,73 @@
 import {
-	observeKeyboardFocus,
-	observeKeyboardInput,
+	bindKeyboardFocus,
+	bindKeyboardInput,
 } from "../../../shared/keyboard/keyboard.mjs";
-import { connectComparisonLayout } from "./adapters/comparison-layout.mjs";
-import { connectReadingLayout } from "./adapters/reading-layout.mjs";
-import { createReferencePreparation } from "./engine/prepare-reference-page.mjs";
-import { orderViews, resolveSteps } from "./engine/steps.mjs";
-import { createComparisonFitting } from "./managers/fit-comparison-tables.mjs";
-import { bindHistory } from "./managers/history.mjs";
-import { createHeaderSizing } from "./managers/measure-header-sizes.mjs";
-import { createRowDisclosure } from "./managers/open-rows.mjs";
-import { bindPageClicks } from "./managers/page-clicks.mjs";
-import { createPanelTabs } from "./managers/panel-tabs.mjs";
-import { createOpeningLayout } from "./managers/reveal-current-area.mjs";
-import { showView } from "./managers/show-view.mjs";
-import { openFromAddress } from "./managers/start-from-address.mjs";
-import { createBriefAndEmptyAreas } from "./views/brief-and-empty-areas.mjs";
+import { buildComparisonLayout } from "./adapters/comparison-layout.mjs";
 import {
-	connectComparisonFitView,
-	createComparisonProbe,
+	buildDrawerSideControls,
+	buildReadingLayout,
+} from "./adapters/reading-layout.mjs";
+import { buildReferencePreparation } from "./engine/build-reference-preparation.mjs";
+import { listOrderedViews, resolveSteps } from "./engine/steps.mjs";
+import { buildComparisonFitting } from "./managers/fit-comparison-tables.mjs";
+import { bindHistory } from "./managers/history.mjs";
+import { buildHeaderSizing } from "./managers/measure-header-sizes.mjs";
+import { buildRowDisclosure } from "./managers/open-rows.mjs";
+import { bindPageClicks } from "./managers/page-clicks.mjs";
+import { buildPanelTabs } from "./managers/panel-tabs.mjs";
+import { buildOpeningLayout } from "./managers/reveal-current-area.mjs";
+import { showView } from "./managers/show-view.mjs";
+import { showFromAddress } from "./managers/start-from-address.mjs";
+import { buildBriefAndEmptyAreas } from "./views/brief-and-empty-areas.mjs";
+import {
+	buildComparisonFitView,
+	buildComparisonProbe,
 } from "./views/comparison-fit-view.mjs";
-import { createComparisonView } from "./views/comparison-table.mjs";
-import { createNamedItems } from "./views/named-items.mjs";
-import { createOverview } from "./views/overview.mjs";
-import { createPanelView } from "./views/panel.mjs";
-import { connectReadingView } from "./views/reading-view.mjs";
-import { createServiceCard } from "./views/service-card.mjs";
-import { createSideColumn } from "./views/side-column.mjs";
-import { createSourceList } from "./views/source-list.mjs";
-import { createStatementLines } from "./views/statement-lines.mjs";
+import { buildComparisonView } from "./views/comparison-table.mjs";
+import { buildNamedItems } from "./views/named-items.mjs";
+import { buildOverview } from "./views/overview.mjs";
+import { buildPanelView } from "./views/panel.mjs";
+import { buildReadingView } from "./views/reading-view.mjs";
+import { buildServiceCard } from "./views/service-card.mjs";
+import { buildSideColumn } from "./views/side-column.mjs";
+import { buildSourceListView } from "./views/source-list.mjs";
+import { buildStatementLines } from "./views/statement-lines.mjs";
 import { renderStepsBar } from "./views/steps-bar.mjs";
 
-export { orderViews, resolveSteps };
+export { buildDrawerSideControls, listOrderedViews, resolveSteps };
 
 const pageKeyboard = {
-	observeFocus: observeKeyboardFocus,
-	observeInput: observeKeyboardInput,
+	observeFocus: bindKeyboardFocus,
+	observeInput: bindKeyboardInput,
 };
 
 export function bindReference(page, onLocalTarget, keyboard = pageKeyboard) {
-	const layout = connectReadingLayout(page, keyboard);
-	const view = connectReadingView(page);
-	const { bindPanelTabs, updateCurrentPanel } = createPanelTabs(layout, view);
-	const { bindComparisonTables, fitTables } = createComparisonFitting(
-		connectComparisonLayout(page, createComparisonProbe),
-		connectComparisonFitView(page),
-		updateCurrentPanel,
+	const layout = buildReadingLayout(page, keyboard);
+	const view = buildReadingView(page);
+	const { bindPanelTabs, applyCurrentPanel } = buildPanelTabs(layout, view);
+	const { bindComparisonTables, applyTableFits } = buildComparisonFitting(
+		buildComparisonLayout(page, buildComparisonProbe),
+		buildComparisonFitView(page),
+		applyCurrentPanel,
 	);
-	const rows = createRowDisclosure(layout);
-	const headers = createHeaderSizing(layout, view);
-	const opening = createOpeningLayout(layout, fitTables);
-	bindPageClicks(layout, rows.setRowOpen);
+	const rows = buildRowDisclosure(layout);
+	const headers = buildHeaderSizing(layout, view);
+	const opening = buildOpeningLayout(layout, applyTableFits);
+	bindPageClicks(layout, rows.applyRowOpen);
 	bindPanelTabs();
 	bindComparisonTables();
 	bindHistory(
 		layout,
 		{
 			rows,
-			updateCurrentPanel,
-			finishOpeningLayout: opening.finishOpeningLayout,
+			applyCurrentPanel,
+			stopOpeningLayout: opening.stopOpeningLayout,
 		},
 		onLocalTarget,
 	);
 	return {
-		openFromAddress: (intents) =>
-			openFromAddress(
+		showFromAddress: (intents) =>
+			showFromAddress(
 				layout,
 				view,
 				{
@@ -72,55 +75,55 @@ export function bindReference(page, onLocalTarget, keyboard = pageKeyboard) {
 						showView(
 							layout,
 							view,
-							{ fitTables, rows, updateCurrentPanel },
+							{ applyTableFits, rows, applyCurrentPanel },
 							target,
 						),
 					headers,
 					opening,
-					updateCurrentPanel,
+					applyCurrentPanel,
 				},
 				intents,
 			),
 	};
 }
 
-export function createReferencePage(inputs, signs) {
+export function buildReferencePage(inputs, signs) {
 	const presentation = { ...inputs, ...signs };
-	const statements = createStatementLines(presentation);
+	const statements = buildStatementLines(presentation);
 	const details = { ...presentation, ...statements };
-	const overview = createOverview(presentation);
-	const prepared = createReferencePreparation(inputs);
-	const comparison = createComparisonView(details);
-	const panels = createPanelView({
+	const overview = buildOverview(presentation);
+	const prepared = buildReferencePreparation(inputs);
+	const comparison = buildComparisonView(details);
+	const panels = buildPanelView({
 		...details,
 		...comparison,
-		...createNamedItems(details),
+		...buildNamedItems(details),
 	});
-	const sources = createSourceList(presentation);
-	const card = createServiceCard({
+	const sources = buildSourceListView(presentation);
+	const card = buildServiceCard({
 		...details,
 		renderFormerNames: overview.renderFormerNames,
 		...prepared,
 		...panels,
 		...sources,
 	});
-	const sideColumn = createSideColumn(presentation);
+	const sideColumn = buildSideColumn(presentation);
 	return {
 		renderOverview: overview.renderOverview,
 		renderServiceRow: overview.renderServiceRow,
-		...createBriefAndEmptyAreas(details),
+		...buildBriefAndEmptyAreas(details),
 		...sources,
 		renderServiceCard: (service, area, path, group) =>
 			card.renderServiceCard(
 				service,
 				area,
 				path,
-				prepared.prepareServiceArticle(service, area, group),
+				prepared.buildServiceArticle(service, area, group),
 			),
 		renderSideColumn: (page, masthead) =>
 			sideColumn.renderSideColumn(
 				page.at,
-				prepared.prepareReferenceNavigation(page),
+				prepared.buildReferenceNavigation(page),
 				masthead,
 			),
 		renderStepsBar: (page) => renderStepsBar(page, presentation),

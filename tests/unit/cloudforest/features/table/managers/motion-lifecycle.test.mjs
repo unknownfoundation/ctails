@@ -8,13 +8,13 @@ it("routes the motion to the active table's animation clock", () => {
 	const calls = [];
 	const animate = runForestModules(
 		["features/table/managers/motion-lifecycle.mjs"],
-		"animate",
+		"startAnimation",
 		{
 			motionBusy: true,
-			canAnimate: () => true,
+			hasAnimationSupport: () => true,
 			readMilliseconds: () => 320,
 			readToken: () => "ease-out",
-			trackMotion: (element, frames, timing) => {
+			startTrackedMotion: (element, frames, timing) => {
 				calls.push([element, frames, timing]);
 				return { finished: Promise.resolve() };
 			},

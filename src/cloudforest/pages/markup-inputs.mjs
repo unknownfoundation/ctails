@@ -1,27 +1,27 @@
-import { card, renderServiceIcon } from "../shared/card.mjs";
+import { renderCard, renderServiceIcon } from "../shared/card.mjs";
 import {
 	buildGameRuleSource,
 	resolveRulesFileName,
 } from "../features/rules/rules.mjs";
 import {
-	ANIMALS,
-	RULE_SECTIONS,
-	SEATS,
-	assembleCard,
+	animals,
+	ruleSections,
+	seats,
+	buildAssembledCard,
 	findPlayer,
 	findTableCard,
 	resolvePlayerWordKey,
-	stripServicePrefix,
+	formatShortServiceName,
 } from "./content.mjs";
-import { drawing, use } from "./drawings.mjs";
+import { drawing, renderDrawingUse } from "./drawings.mjs";
 import { renderClockReading } from "./figures.mjs";
 import {
-	T,
-	fillMark,
+	renderWord,
+	renderFillMark,
 	renderCountMark,
 	renderCountWord,
 	renderFigureMark,
-	wordSpan,
+	renderWordSpan,
 } from "./locales.mjs";
 import { renderLargeMasthead, renderSmallMasthead } from "./masthead.mjs";
 import {
@@ -30,137 +30,140 @@ import {
 	buildPrintedCard,
 	findRankFieldPath,
 	forest,
-	prepareGameCatalogueRow,
+	buildGameCatalogueRow,
 	ruleBook,
 } from "./page-data.mjs";
-import { CONFIG, DECK } from "./page-settings.mjs";
-import { ICONS, PORTRAITS } from "./paths.mjs";
+import { config, deck } from "./page-settings.mjs";
+import { icons, portraits } from "./paths.mjs";
 import {
-	COURT_KINDS,
-	EFFECT_KINDS,
-	getCollectCardExample,
-	getExampleArea,
-	getRuleServiceExamples,
-	prepareFlashCardExample,
+	courtKinds,
+	effectKinds,
+	findCollectCardExample,
+	findExampleArea,
+	listRuleServiceExamples,
+	buildFlashCardExample,
 } from "./rule-examples.mjs";
-import { getRuleSlots, prepareRuleParameters } from "./rule-parameters.mjs";
-import { DECK_BACK_COUNT, HEAP_DIMENSIONS_STYLE } from "./table-dimensions.mjs";
+import { buildRuleSlots, buildRuleParameters } from "./rule-parameters.mjs";
+import { DECK_BACK_COUNT, heapDimensionsStyle } from "./table-dimensions.mjs";
 
 const readCardMarkup = () => ({
-	T,
-	wordSpan,
-	use,
+	renderWord,
+	renderWordSpan,
+	use: renderDrawingUse,
 	areaNames,
 	findRankFieldPath,
 });
 export const renderPlainCard = (face, options) =>
-	card(face, readCardMarkup(), options);
+	renderCard(face, readCardMarkup(), options);
 export const renderServiceTile = (service, size, area) =>
-	renderServiceIcon(service, size, area, { ICONS, stripServicePrefix });
+	renderServiceIcon(service, size, area, {
+		icons,
+		formatShortServiceName: formatShortServiceName,
+	});
 
 export const readQuestionWords = () => ({
-	T,
+	renderWord,
 	renderCountMark,
 	renderClockReading,
 });
 export const readPileMarkup = () => ({
-	T,
+	renderWord,
 	drawing,
-	use,
+	use: renderDrawingUse,
 	DECK_BACK_COUNT,
-	HEAP_DIMENSIONS_STYLE,
+	HEAP_DIMENSIONS_STYLE: heapDimensionsStyle,
 });
 
 export function readTableMarkup(logosFolder) {
-	const game = CONFIG.firstGame;
+	const game = config.firstGame;
 	// The suit chooser puts the leaf last and keeps the deck order for the other suits.
-	const suitChoices = DECK.playSuits.toSorted(
+	const suitChoices = deck.playSuits.toSorted(
 		(first, second) => Number(first === "leaf") - Number(second === "leaf"),
 	);
 	return {
 		...readPileMarkup(),
-		wordSpan,
+		renderWordSpan,
 		renderFigureMark,
 		game,
 		masthead: renderSmallMasthead(logosFolder),
-		rulesHref: resolveRulesFileName(game),
-		seatCount: SEATS.length,
+		rulesAddress: resolveRulesFileName(game),
+		seatCount: seats.length,
 		suitChoices,
-		PORTRAITS,
-		SEATS,
+		portraits,
+		seats,
 		findPlayer,
 		resolvePlayerWordKey,
 		findTableCard,
 		buildHandFace,
-		assembleCard,
+		buildAssembledCard,
 		card: renderPlainCard,
 	};
 }
 
 export function readSetupMarkup(book = ruleBook) {
 	return {
-		T,
+		renderWord,
 		drawing,
-		use,
+		use: renderDrawingUse,
 		renderClockReading,
 		renderCountMark,
 		renderCountWord,
 		areaNames,
 		forest,
-		PORTRAITS,
-		SEATS,
+		portraits,
+		seats,
 		findPlayer,
 		areas: forest.parts.map(({ id, cards }) => ({ id, cards: cards.length })),
 		nameSuggestions: forest.names,
-		SEAT_SETTINGS: CONFIG.seats,
-		SEAT_PORTRAITS: ANIMALS.filter((animal) => animal !== "owl"),
+		seatSettings: config.seats,
+		seatPortraits: animals.filter((animal) => animal !== "owl"),
 		answerTimer: book.shared.timer,
-		gameId: CONFIG.firstGame,
-		answers: CONFIG.answers,
+		gameId: config.firstGame,
+		answers: config.answers,
 	};
 }
 
 export function readGameCatalogueRow(gameId, book, cards = forest.cards) {
 	return {
-		...prepareGameCatalogueRow(gameId, book, cards),
+		...buildGameCatalogueRow(gameId, book, cards),
 		gameId,
 		seatSources: {
 			min: buildGameRuleSource(gameId, "seatRange.minimum"),
 			max: buildGameRuleSource(gameId, "seatRange.maximum"),
 		},
-		rulesHref: resolveRulesFileName(gameId),
+		rulesAddress: resolveRulesFileName(gameId),
 	};
 }
 
 export const readGameCatalogue = (logosFolder, book = ruleBook) => ({
-	T,
+	renderWord,
 	drawing,
-	use,
-	wordSpan,
-	firstGame: CONFIG.firstGame,
-	games: CONFIG.games.map((game) => readGameCatalogueRow(game, book)),
+	use: renderDrawingUse,
+	renderWordSpan,
+	firstGame: config.firstGame,
+	games: config.games.map((game) => readGameCatalogueRow(game, book)),
 	renderMasthead: () => renderLargeMasthead(logosFolder),
 });
 
 export const readRulesMarkup = () => ({
-	T,
-	fillMark,
-	wordSpan,
+	renderWord,
+	renderFillMark,
+	renderWordSpan,
 	renderClockReading,
-	use,
-	prepareRuleParameters,
-	getRuleSlots,
-	DECK,
-	COURT_KINDS,
-	EFFECT_KINDS,
-	RULE_SECTIONS,
+	use: renderDrawingUse,
+	buildRuleParameters,
+	buildRuleSlots,
+	deck,
+	courtKinds,
+	effectKinds,
+	ruleSections,
 	forest,
 	buildPrintedCard,
 	findRankFieldPath,
-	getCollectCardExample,
-	getExampleArea,
-	getRuleServiceExamples,
-	prepareFlashCardExample,
+	findCollectCardExample,
+	findExampleArea,
+	listRuleServiceExamples,
+	buildFlashCardExample,
 	card: renderPlainCard,
 	renderServiceIcon: renderServiceTile,
 });

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	summarizeAheadVersions,
+	buildAheadVersionSummary,
 	resolveRegisterOnDay as registerOnDay,
 } from "../../../../../../src/cloudsunset/features/register/engine/register-day.mjs";
 
@@ -172,7 +172,7 @@ it("the later quarter keeps a deadline on the first index of the window", () => 
 });
 
 it("the version summary uses the first and last of the supplied order", () => {
-	assert.deepEqual(summarizeAheadVersions([12, 14, 18]), {
+	assert.deepEqual(buildAheadVersionSummary([12, 14, 18]), {
 		count: 3,
 		firstEnd: 12,
 		lastEnd: 18,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { report } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs";
+import { buildSittingReport } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs";
 
 it("counts each question once per service and keeps misses in question order", () => {
 	const questions = [
@@ -8,7 +8,7 @@ it("counts each question once per service and keeps misses in question order", (
 		{ id: "right", services: ["database", "storage"] },
 		{ id: "unanswered", services: ["storage"] },
 	];
-	const result = report({
+	const result = buildSittingReport({
 		questions,
 		height: 1,
 		results: {

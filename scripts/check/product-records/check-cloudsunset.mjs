@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { buildAddress } from "../../../src/shared/addresses/addresses.mjs";
 import {
 	buildCardPagePath,
-	SUNSET_PAGE,
+	sunsetPage,
 } from "../../../src/cloudsoup/pages/paths.mjs";
-import { SERVICE_ICON_FILE } from "../../../src/shared/build/service-icon.mjs";
+import { serviceIconFile } from "../../../src/shared/build/service-icon.mjs";
 import { isRecord } from "../../../src/shared/build/is-record.mjs";
 import { resolveServiceFieldReference } from "./check-cloudsoup.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
@@ -41,7 +41,7 @@ export const readSunset = (reader) => {
 	const landingRegistered = retirements.size
 		? Object.hasOwn(
 				reader.registeredPages(reader.settings.roles.register) ?? {},
-				SUNSET_PAGE,
+				sunsetPage,
 			)
 		: undefined;
 
@@ -78,7 +78,7 @@ const checkIcon = (
 	if (item.icon?.kind === "site") {
 		if (!localFiles) return;
 		const file = localFiles.get(item.icon.value) ?? item.icon.value;
-		if (SERVICE_ICON_FILE.test(file)) icon(file, path + ".value");
+		if (serviceIconFile.test(file)) icon(file, path + ".value");
 		else
 			expect(
 				SERVICE_ICON_FILENAME.test(file) &&
@@ -119,7 +119,7 @@ const checkRetirement = (
 		const page = card && buildCardPagePath(card.area, card.card.id);
 		const expectedAddress =
 			page && soup.pages && Object.hasOwn(soup.pages, page)
-				? buildAddress({ page, from: SUNSET_PAGE })
+				? buildAddress({ page, from: sunsetPage })
 				: null;
 		equal(item.card, expectedAddress, {
 			path: path + ".card",

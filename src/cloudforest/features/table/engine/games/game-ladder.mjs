@@ -4,7 +4,7 @@ import {
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
 } from "../../../../consts/game-vocabulary.mjs";
-import { rankSeats } from "../table-rank.mjs";
+import { buildSeatRankings } from "../table-rank.mjs";
 const LADDER_SIMPLE_TYPE = "simple";
 const LADDER_MIDDLE_TYPE = "middle";
 
@@ -21,7 +21,11 @@ export function findLadderWeight(place, rule) {
 	}
 }
 
-export function createLadderGame({ GAME, clockwiseSeat, prepareRankedGame }) {
+export function buildLadderGame({
+	GAME: game,
+	findClockwiseSeat,
+	buildRankedSupply,
+}) {
 	const NEXT_SEAT = 1;
 
 	function buildInitialRungs(seats, base) {
@@ -48,10 +52,10 @@ export function createLadderGame({ GAME, clockwiseSeat, prepareRankedGame }) {
 	}
 
 	return Object.freeze({
-		id: GAME.ladder,
+		id: game.ladder,
 		phases: ["choose", STATE_QUESTION, "shown", "judged"],
 		endReasons: ["top", "decks-spent"],
-		prepare: prepareRankedGame,
+		prepare: buildRankedSupply,
 		deal(table, play) {
 			table.ladder = {
 				rungs: buildInitialRungs(table.seats, table.rules.game.base),
@@ -71,19 +75,20 @@ export function createLadderGame({ GAME, clockwiseSeat, prepareRankedGame }) {
 			table.ladder.rungs[row.seat] += step.delta;
 			row.delta = step.delta;
 		},
-		nextSeat: (table, seat) => clockwiseSeat(table, seat, NEXT_SEAT),
+		nextSeat: (table, seat) => findClockwiseSeat(table, seat, NEXT_SEAT),
 		wins: (table) =>
 			table.ladder.rungs[table.turnSeat] ===
 			table.rules.game.base + table.height
 				? [table.turnSeat]
 				: [],
-		rank: (table) => rankSeats(table, (seat) => table.ladder.rungs[seat]),
-		retainVerdictTotals(table, retired) {
+		rank: (table) =>
+			buildSeatRankings(table, (seat) => table.ladder.rungs[seat]),
+		applyRetainedVerdictTotals(table, retired) {
 			// Replay of retained verdicts starts at the rungs reached by discarded answers.
 			for (const { seat, delta } of retired)
 				table.ladder.rungsBeforeRetained[seat] += delta;
 		},
-		validate(table) {
+		isGamePositionValid(table) {
 			const ladderPosition = table.ladder,
 				rule = table.rules.game,
 				top = rule.base + table.height;

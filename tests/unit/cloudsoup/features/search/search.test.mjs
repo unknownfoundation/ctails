@@ -7,8 +7,8 @@ it("uses the supplied phone intents from its controls", (context) => {
 	const { document, page } = mountReference(context);
 	const actions = [];
 	bindSearch(page, {
-		openSearch: () => actions.push("open"),
-		closeSearch: (focus) => actions.push(focus),
+		showSearch: () => actions.push("open"),
+		hideSearch: (focus) => actions.push(focus),
 		isSearchOpen: () => false,
 	});
 	document.getElementById("search-open").emit("click");

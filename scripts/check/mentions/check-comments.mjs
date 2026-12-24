@@ -19,6 +19,7 @@ const MARKUP_CONTEXTS = new Set(["svg", "math", "foreignobject"]);
 const STYLE_TOKENS = /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
 const SCRIPT_TOKENS =
 	/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|`(?:\\[\s\S]|[^`\\])*`|\/(?![/*\s])(?:\\.|\[(?:\\.|[^\]\\\r\n])*\]|[^/\\[\r\n])+\/[dgimsuvy]*(?=$|[\s,;.)}\]])/g;
+const SCRIPT_TEMPLATE = /^\s*\(\s*(?:async\s+)?(?:\([^)]*\)\s*=>|function\b)/;
 const PYTHON_TOKENS =
 	/#[^\r\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'/g;
 const YAML_TOKENS =
@@ -155,11 +156,19 @@ function* readMarkupComments(text, { isSvg }) {
 	}
 }
 
-/** @param {string} text */
+/** @param {string} text @returns {Generator<RegExpExecArray, void, unknown>} */
 function* readScriptComments(text) {
 	for (const token of text.matchAll(SCRIPT_TOKENS)) {
 		if (token[0].startsWith("//") || token[0].startsWith("/*")) yield token;
 		if (token[0].startsWith("`")) {
+			const body = token[0].slice(1, -1);
+			if (SCRIPT_TEMPLATE.test(body)) {
+				for (const comment of readScriptComments(body)) {
+					comment.index += token.index + 1;
+					yield comment;
+				}
+				continue;
+			}
 			for (const comment of token[0].matchAll(MARKUP_COMMENT)) {
 				comment.index += token.index;
 				yield comment;

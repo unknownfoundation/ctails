@@ -1,4 +1,4 @@
-export function observeGroupEntrance(groups, onEntrance, view = window) {
+export function bindGroupEntrance(groups, onEntrance, view = window) {
 	if (!("IntersectionObserver" in view)) {
 		groups.forEach(onEntrance);
 		return;

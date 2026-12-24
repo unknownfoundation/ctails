@@ -9,7 +9,7 @@ it("Ladder points to the forced draw after a seat has played its whole hand", ()
 	const picture = () =>
 		tableSceneFor(
 			match.table,
-			match.engine.legalActions(match.table),
+			match.engine.listLegalActions(match.table),
 			match.events,
 		);
 	assert.equal(picture().deckArrow, false);

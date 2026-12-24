@@ -2,7 +2,7 @@
 import { buildAddress } from "../../../src/shared/addresses/addresses.mjs";
 import {
 	buildCardPagePath,
-	SUNSET_PAGE,
+	sunsetPage,
 } from "../../../src/cloudsoup/pages/paths.mjs";
 import { readRecordBranches } from "./check-record-relations.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
@@ -380,7 +380,7 @@ const checkCardRetirementNotes = (
 			const hasDestination = sunset.landingRegistered ?? note.entry !== null;
 			const href = hasDestination
 				? buildAddress({
-						page: SUNSET_PAGE,
+						page: sunsetPage,
 						from: buildCardPagePath(area, card.id),
 						anchor: note.id,
 					})

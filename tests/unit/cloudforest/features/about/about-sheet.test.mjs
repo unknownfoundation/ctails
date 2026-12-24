@@ -10,10 +10,10 @@ it("keeps About closed while the active table blocks reading", () => {
 	let blocked = true;
 	const open = runForestModules(
 		["features/about/about-sheet.mjs"],
-		"openAbout",
+		"showAboutSheet",
 		{
 			pageDocument: {},
-			$: () => undefined,
+			findElement: () => undefined,
 			play: () => undefined,
 			bindForestAbout: () => ({ dialog, open: () => opens.push("open") }),
 			isTableLayerOpen: () => blocked,

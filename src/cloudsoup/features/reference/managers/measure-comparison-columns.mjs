@@ -1,6 +1,6 @@
 // Measure with the same face, wrapping and numeric features as the cell that will show the text.
 function measureComparisonText(layout, element, lines) {
-	const probe = layout.probeText(element);
+	const probe = layout.buildTextProbe(element);
 	let widest = Math.ceil(probe.readWidth());
 	if (lines === 1) {
 		probe.remove();
@@ -12,7 +12,7 @@ function measureComparisonText(layout, element, lines) {
 	let lower = minimum;
 	while (lower < widest) {
 		const middle = Math.floor((lower + widest) / 2);
-		probe.setWidth(middle);
+		probe.paintWidth(middle);
 		if (probe.readHeight() > height) lower = middle + 1;
 		else widest = middle;
 	}

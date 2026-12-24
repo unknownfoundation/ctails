@@ -1,62 +1,75 @@
 // Translates game events into one card, the clock, verdict, report and their sounds.
-import { $, $$, end, say, sound, world } from "../../../adapters/core.mjs";
+import {
+	findElement,
+	selectElements,
+	end,
+	formatWord,
+	sound,
+	world,
+} from "../../../adapters/core.mjs";
 import { CONFIRM_TWO, NEXT } from "../consts/quiz-selectors.mjs";
 import { paintScreen } from "../views/screen.mjs";
-import { step } from "../engine/sitting.mjs";
+import { applySittingInput } from "../engine/sitting.mjs";
 import {
 	drawTimer,
-	announceSignal,
-	clockAvailable,
+	showClockSignal,
+	isClockAvailable,
 	runClock,
 	stopClock,
-	syncClockForVisibility,
+	applyClockVisibility,
 } from "./answer-timer.mjs";
 import {
 	findVisibleMainAction,
-	registerPageMainAction,
+	bindPageMainAction,
 } from "../../../../shared/keyboard/keyboard.mjs";
-import { connectQuizFlight, flight } from "./quiz-flight.mjs";
+import { bindQuizFlight, flight } from "./quiz-flight.mjs";
 import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
-import { leaveQuizPage } from "../adapters/quiz-input.mjs";
+import { writeQuizDestination } from "../adapters/quiz-input.mjs";
 import { historyManager } from "./quiz-visit.mjs";
 import { drawPicks, showQuestion } from "./question-controls.mjs";
 import { showVerdict } from "./verdict-presentation.mjs";
 import { showEnd } from "./report-presentation.mjs";
-import { report } from "../engine/sitting-report.mjs";
-import { shuffleChoices } from "../engine/draw-questions.mjs";
+import { buildSittingReport } from "../engine/sitting-report.mjs";
+import { buildShuffledChoiceOrders } from "../engine/draw-questions.mjs";
 import {
 	applySitting,
-	initializeQuestionList,
-	inputTag,
+	bindQuestionList,
+	buildInputTag,
 	sittingState,
 	stopReviewClockHold,
 	stopSitting,
 } from "./sitting-state.mjs";
 
-export function dispatch(input) {
+export function applyQuizInput(input) {
 	if (!sittingState.sitting) return;
 	const at = readMonotonicTime();
 	if (sittingState.isReviewClockHeld) {
 		stopReviewClockHold();
 		applySitting(
-			step(sittingState.sitting, {
-				...inputTag(),
+			applySittingInput(sittingState.sitting, {
+				...buildInputTag(),
 				type: "visibility",
-				visible: clockAvailable(),
+				visible: isClockAvailable(),
 				at,
 			}).state,
 		);
 		runClock();
 	}
-	consume(step(sittingState.sitting, { ...inputTag(), at, ...input }));
+	applySittingTransition(
+		applySittingInput(sittingState.sitting, {
+			...buildInputTag(),
+			at,
+			...input,
+		}),
+	);
 }
 
-export function consume(transition, isQuiet = false) {
+export function applySittingTransition(transition, isQuiet = false) {
 	applySitting(transition.state);
 	const departure = transition.events.find((event) => event.type === "left");
 	if (departure) {
 		stopClock();
-		leaveQuizPage(departure.destination);
+		writeQuizDestination(departure.destination);
 		return;
 	}
 	for (const event of transition.events) {
@@ -70,7 +83,7 @@ export function consume(transition, isQuiet = false) {
 					event.right &&
 					sittingState.sitting.sittingId !== sittingState.reviewSittingId
 				)
-					historyManager.add(event.area, event.id);
+					historyManager.saveAnsweredId(event.area, event.id);
 				break;
 			case "questionOpened":
 				showQuestion(isQuiet);
@@ -79,7 +92,7 @@ export function consume(transition, isQuiet = false) {
 				drawPicks();
 				break;
 			case "timeSignal":
-				if (!isQuiet) announceSignal(event);
+				if (!isQuiet) showClockSignal(event);
 				break;
 			case "timeUp":
 				if (!isQuiet) sound.play("late");
@@ -100,25 +113,25 @@ export function consume(transition, isQuiet = false) {
 	if (sittingState.sitting?.phase === "question") drawTimer();
 }
 
-function returnToQuizHome(event) {
+function onReturnToQuizHome(event) {
 	if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 	event.preventDefault();
 	stopClock();
 	stopSitting();
 	paintScreen(world, "home");
-	flight.resetScore();
-	document.title = say("site.name");
+	flight.paintInitialScore();
+	document.title = formatWord("site.name");
 	window.scrollTo({ top: 0 });
-	$("#home-h").focus({ preventScroll: true });
+	findElement("#home-h").focus({ preventScroll: true });
 }
 
 let begin;
 
 export function bindQuizSession(beginCallback, operations) {
 	begin = beginCallback;
-	connectQuizFlight(operations);
-	initializeQuestionList();
-	registerPageMainAction(() => {
+	bindQuizFlight(operations);
+	bindQuestionList();
+	bindPageMainAction(() => {
 		if (sittingState.sitting?.phase === "report")
 			return findVisibleMainAction(end);
 		return sittingState.liveCard?.querySelector(
@@ -126,22 +139,22 @@ export function bindQuizSession(beginCallback, operations) {
 		);
 	});
 	flight.bindScoreFlightEndings();
-	document.addEventListener("visibilitychange", syncClockForVisibility);
-	$(".retry", end).addEventListener("click", () => {
-		const missed = report(sittingState.sitting).missed.map((miss) =>
+	document.addEventListener("visibilitychange", applyClockVisibility);
+	findElement(".retry", end).addEventListener("click", () => {
+		const missed = buildSittingReport(sittingState.sitting).missed.map((miss) =>
 			sittingState.sitting.questions.find(
 				(question) => question.id === miss.id,
 			),
 		);
-		dispatch({
+		applyQuizInput({
 			type: "retry",
-			choiceOrders: shuffleChoices(missed, sittingState.random),
+			choiceOrders: buildShuffledChoiceOrders(missed, sittingState.random),
 		});
 	});
-	$$(".again", end).forEach((button) => {
-		button.addEventListener("click", () => dispatch({ type: "again" }));
+	selectElements(".again", end).forEach((button) => {
+		button.addEventListener("click", () => applyQuizInput({ type: "again" }));
 	});
-	for (const link of $$(".other-quizzes, .masthead-small a", end)) {
-		link.addEventListener("click", returnToQuizHome);
+	for (const link of selectElements(".other-quizzes, .masthead-small a", end)) {
+		link.addEventListener("click", onReturnToQuizHome);
 	}
 }

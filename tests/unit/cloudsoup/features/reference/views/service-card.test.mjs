@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createServiceCard } from "../../../../../../src/cloudsoup/features/reference/views/service-card.mjs";
-import { createStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
+import { buildServiceCard } from "../../../../../../src/cloudsoup/features/reference/views/service-card.mjs";
+import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
 import {
 	listMarkupNodes,
 	parse,
@@ -37,15 +37,15 @@ import {
 		cost: null,
 		costId: null,
 	};
-	const cardView = createServiceCard({
+	const cardView = buildServiceCard({
 		...markupInputs,
 		...signs,
-		...createStatementLines(markupInputs),
+		...buildStatementLines(markupInputs),
 		renderFormerNames: () => "",
 		renderUseSections: () => "",
 		renderSourceList: () => "",
 		renderPanel: () => "",
-		prepareBowl: () => ({
+		buildBowl: () => ({
 			nameSource: "made#services[0]",
 			placed: [{ letter: "SG", index: 2, x: 452, y: 352 }],
 			escapedLetter: null,

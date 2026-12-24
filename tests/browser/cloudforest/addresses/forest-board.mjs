@@ -186,10 +186,15 @@ const forestBoardMeasures = (address, board) => {
 			const leftPlate = rect('.seat[data-place="left"] .plate'),
 				rightPlate = rect('.seat[data-place="right"] .plate');
 			const leftEdge = left.left - bounds.left,
-				rightEdge = bounds.right - right.right;
+				calculateRightEdge = bounds.right - right.right;
 			const leftPlateEdge = leftPlate.left - bounds.left,
 				rightPlateEdge = bounds.right - rightPlate.right;
-			const edges = [leftEdge, rightEdge, leftPlateEdge, rightPlateEdge];
+			const edges = [
+				leftEdge,
+				calculateRightEdge,
+				leftPlateEdge,
+				rightPlateEdge,
+			];
 			const acting = find(".seat.is-turn").dataset.place;
 			const pairedWidths = (turn, waiting) =>
 				near(turn, waiting) ||
@@ -203,7 +208,7 @@ const forestBoardMeasures = (address, board) => {
 			check(
 				"T.07",
 				edges.every((edge) => edge >= 0) &&
-					near(leftEdge, rightEdge) &&
+					near(leftEdge, calculateRightEdge) &&
 					near(leftPlateEdge, rightPlateEdge) &&
 					widthsMatch &&
 					near(leftPlate.width, rightPlate.width),

@@ -1,22 +1,23 @@
 // Read review query inputs without acting on the page or changing the query.
-export function listTableAddressParameters(PARAM) {
+export function listTableAddressParameters(parameterNames) {
 	return [
-		PARAM.state,
-		PARAM.screen,
-		PARAM.game,
-		PARAM.seats,
-		PARAM.turn,
-		PARAM.critter,
+		parameterNames.state,
+		parameterNames.screen,
+		parameterNames.game,
+		parameterNames.seats,
+		parameterNames.turn,
+		parameterNames.critter,
 	];
 }
 
-export function hasTableAddress(query, params) {
-	return listTableAddressParameters(params).some((name) => query.has(name));
+export function hasTableAddress(query, parameters) {
+	return listTableAddressParameters(parameters).some((name) => query.has(name));
 }
 
-export function readReviewNormalization(query, params, isKnownGame) {
+export function readReviewNormalization(query, parameters, isKnownGame) {
 	return {
-		invalidGame: query.has(params.game) && !isKnownGame(query.get(params.game)),
-		legacyPause: query.get(params.state) === "abandon",
+		invalidGame:
+			query.has(parameters.game) && !isKnownGame(query.get(parameters.game)),
+		legacyPause: query.get(parameters.state) === "abandon",
 	};
 }

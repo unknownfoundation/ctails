@@ -115,10 +115,10 @@ const hasKeyRegistration = (callee, bindings) => {
 	const namespace = findImportedBinding(callee.object, bindings);
 
 	return (
-		(direct?.source === MANAGER && direct.name === "registerKeyAction") ||
+		(direct?.source === MANAGER && direct.name === "bindKeyAction") ||
 		(namespace?.source === MANAGER &&
 			namespace.name === "*" &&
-			readMemberProperty(callee) === "registerKeyAction")
+			readMemberProperty(callee) === "bindKeyAction")
 	);
 };
 
@@ -201,7 +201,7 @@ const readSuccessfulStartup = async (
 			file === core
 				? coreExports
 				: file === manager
-					? ["bindKeyboard", "registerKeyAction"]
+					? ["bindKeyboard", "bindKeyAction"]
 					: [];
 
 		const exports = Object.fromEntries(names.map((name) => [name, undefined]));
@@ -220,7 +220,7 @@ const readSuccessfulStartup = async (
 						events.push("bindKeyboard");
 						onListenerRegistration("keydown");
 					};
-				if (file === manager && name === "registerKeyAction")
+				if (file === manager && name === "bindKeyAction")
 					return (action) => keys.push(action);
 
 				return new Proxy(stub, {
@@ -352,7 +352,7 @@ const readRefusedStartup = async (
 		[
 			join(root, manager),
 			new Map(
-				["bindKeyboard", "registerKeyAction"].map((name) => [
+				["bindKeyboard", "bindKeyAction"].map((name) => [
 					name,
 					"globalThis.writeKeyBinding();",
 				]),
@@ -476,7 +476,7 @@ const checkKeyboardActions = (
 		const actionParts = describedActions.get(key.action) || [];
 		if (!actionParts.length)
 			findings.push(
-				`src/${product}: the map's action "${key.action}" is said by no part (registerKeyAction)`,
+				`src/${product}: the map's action "${key.action}" is said by no part (bindKeyAction)`,
 			);
 		if (actionParts.length > 1)
 			findings.push(
@@ -511,7 +511,7 @@ const checkProductKeyboard = async (
 		? readSourceRecord(readFileText(pagesPath)).pages
 		: {};
 	const params = hasPath(pagesPath)
-		? [...readRegisteredQueries(pagesPath, readFileText).pageParams]
+		? [...readRegisteredQueries(pagesPath, readFileText).pageParameters]
 		: [];
 	const startupSettings = {
 		familyBindings: family.keys.map(({ keys, action }) => ({ keys, action })),

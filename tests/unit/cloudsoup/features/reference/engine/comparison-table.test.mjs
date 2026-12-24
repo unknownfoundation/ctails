@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { prepareComparisonTable } from "../../../../../../src/cloudsoup/features/reference/engine/comparison-table.mjs";
+import { buildComparisonTable } from "../../../../../../src/cloudsoup/features/reference/engine/comparison-table.mjs";
 
 it("distinguishes figures, flags and empty cells on scoped row addresses", () => {
 	const table = {
@@ -12,7 +12,7 @@ it("distinguishes figures, flags and empty cells on scoped row addresses", () =>
 		rows: [{ type: "known", cells: [{ maximum: 17 }, { flag: false }, null] }],
 	};
 	const failures = [];
-	const result = prepareComparisonTable(table, {
+	const result = buildComparisonTable(table, {
 		rowPrefix: "scoped/",
 		reportProblem: (failure) => failures.push(failure),
 	});
@@ -43,7 +43,7 @@ it("requires a measured kind, unit and finite maximum before a column aligns as 
 		{ attribute: "missing-limit", kind: "range", unit: "byte" },
 		{ attribute: "missing-flag", kind: "flag" },
 	];
-	const result = prepareComparisonTable(
+	const result = buildComparisonTable(
 		{ columns, rows: [row] },
 		{ rowPrefix: "" },
 	);
@@ -65,7 +65,7 @@ it("reports an unmatched kind and the corresponding unowned table row", () => {
 			{ type: "unexpected", cells: [] },
 		],
 	};
-	prepareComparisonTable(table, {
+	buildComparisonTable(table, {
 		rowPrefix: "",
 		items,
 		reportProblem: (problem) => problems.push(problem),

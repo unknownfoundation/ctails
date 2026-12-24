@@ -103,7 +103,7 @@ function element() {
 	};
 }
 describe("Forest renders the locale in page templates and during play", () => {
-	let pages, parts, siteWord, words;
+	let pages, parts, readSiteWord, words;
 	before(async () => {
 		const root = buildTestScratch("forest-words-");
 		try {
@@ -135,24 +135,26 @@ describe("Forest renders the locale in page templates and during play", () => {
 			}
 			const page = await import(
 				pathToFileURL(
-					buildSourceFileReader(root).locate(join(app, "pages/pages.mjs")),
+					buildSourceFileReader(root).locate(
+						join(app, "pages/compose-pages.mjs"),
+					),
 				)
 			);
-			({ siteWord } = await import(
+			({ readSiteWord } = await import(
 				pathToFileURL(
 					buildSourceFileReader(root).locate(join(app, "pages/locales.mjs")),
 				)
 			));
-			const { initializePageInputs } = await import(
+			const { startPageInputs } = await import(
 				pathToFileURL(
 					buildSourceFileReader(root).locate(
 						join(app, "pages/page-inputs.mjs"),
 					),
 				)
 			);
-			initializePageInputs();
-			pages = page.pages({ pageAssets: PAGE_ASSETS });
-			parts = page.parts(PAGE_ASSETS);
+			startPageInputs();
+			pages = page.buildPages({ pageAssets: PAGE_ASSETS });
+			parts = page.buildParts(PAGE_ASSETS);
 			words = {
 				...JSON.parse(pages["index.html"].match(/id="words">([^<]+)/)[1]),
 				...parts.table.words,
@@ -179,7 +181,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 		const state = {
 			pageDocument,
 			STATE_RIGHT: "right",
-			$$: () => [],
+			selectElements: () => [],
 			DATA_LABEL: "label",
 			...extra,
 		};
@@ -213,17 +215,18 @@ describe("Forest renders the locale in page templates and during play", () => {
 		assert.equal(state.pageDocument.title, "Cloud Forest / Choose a game");
 		state.main.dataset.screen = "end";
 		state.end = { dataset: { game: "last-card" } };
-		state.WORDS["game.last-card"] = { one: "Last card" };
+		state.words["game.last-card"] = { one: "Last card" };
 		updateTabTitle();
 		assert.equal(state.pageDocument.title, "Cloud Forest / Last card");
 	});
 	it("keeps the lost-effect explanation and leaves the draw count to the table", async () => {
-		const { drawLastCardBoard: lastCardBoard } = await import(
-			"../../../src/cloudforest/features/table/managers/game-board-presentation.mjs"
-		);
-		const word = runtime().word;
+		const { buildLastCardBoardPresentation: renderLastCardBoard } =
+			await import(
+				"../../../src/cloudforest/features/table/managers/game-board-presentation.mjs"
+			);
+		const word = runtime().formatWord;
 		const q = { placeId: "one", handEffect: 2, seats: ["1"] };
-		const { question } = lastCardBoard({
+		const { question } = renderLastCardBoard({
 			t: {
 				question: q,
 				zones: { "hand:1": ["a", "b"] },
@@ -234,7 +237,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 			result: { outcome: "wrong", seat: "1" },
 			name: () => "{count} and Pat",
 			words: word,
-			word,
+			formatWord: word,
 			question: ({ effect }) => effect,
 		});
 		assert.match(question, /The card’s effect is lost/);
@@ -251,9 +254,11 @@ describe("Forest renders the locale in page templates and during play", () => {
 		);
 		const state = runtime({
 			table: { addEventListener: noop },
-			registerPageLayerCloser: noop,
-			registerPageMainAction: noop,
-			$: (selector) => ({ textContent: selector === ".rk" ? "Q" : "Storage" }),
+			bindPageLayerCloser: noop,
+			bindPageMainAction: noop,
+			findElement: (selector) => ({
+				textContent: selector === ".rk" ? "Q" : "Storage",
+			}),
 		});
 		runForestModules(
 			[
@@ -265,7 +270,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 			state,
 		);
 		assert.equal(
-			state.cardName({ matches: () => false, dataset: { kind: "how" } }),
+			state.formatCardName({ matches: () => false, dataset: { kind: "how" } }),
 			"Storage (Q / How it works)",
 		);
 		const portrait = element(),
@@ -274,8 +279,8 @@ describe("Forest renders the locale in page templates and during play", () => {
 		first.textContent = "River";
 		portrait.parentElement = plate;
 		Object.assign(state, {
-			$: () => portrait,
-			$$: () => [first],
+			findElement: () => portrait,
+			selectElements: () => [first],
 			SEAT_ANIMAL_NAME: "animal",
 			SEAT_NAME: "name",
 		});
@@ -298,19 +303,19 @@ describe("Forest renders the locale in page templates and during play", () => {
 			"",
 			state,
 		);
-		assert.equal(state.placeLabel(1, false), "place gold");
-		assert.equal(state.placeLabel(2, false), "place silver");
+		assert.equal(state.formatPlaceLabel(1, false), "place gold");
+		assert.equal(state.formatPlaceLabel(2, false), "place silver");
 		const score = element();
 		const RIGHT_ANSWERS = 4;
-		state.scoreLine(score, { cardsLeft: 0, right: RIGHT_ANSWERS });
+		state.paintScoreLine(score, { cardsLeft: 0, right: RIGHT_ANSWERS });
 		assert.equal(score.textContent, "4 right / 0 cards left");
 		assert.equal(score.children[1].className, "visually-hidden");
 	});
 	it("formats each named source, Flash verdict and points with their slots in locale order", async () => {
-		const { drawTableBoard: boardView } = await import(
+		const { buildTableBoardView: buildBoardView } = await import(
 			"../../../src/cloudforest/features/table/managers/board-presentation.mjs"
 		);
-		const { drawFlashBoard: flashBoard } = await import(
+		const { buildFlashBoardPresentation: renderFlashBoard } = await import(
 			"../../../src/cloudforest/features/table/managers/game-board-presentation.mjs"
 		);
 		const { formatHtmlText } = await import(
@@ -355,7 +360,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 			results: [{ outcome: "right", delta: FLASH_POINTS }],
 		};
 		const draw = (table) =>
-			boardView({
+			buildBoardView({
 				table,
 				areaNames: { one: "Storage" },
 				flashWorth: () => FLASH_POINTS,
@@ -365,9 +370,9 @@ describe("Forest renders the locale in page templates and during play", () => {
 					{ type: "mark", outcome: "wrong" },
 				],
 				names: { 1: "A & B" },
-				word: runtime().word,
+				formatWord: runtime().formatWord,
 				escape: formatHtmlText,
-				render: flashBoard,
+				render: renderFlashBoard,
 			});
 		const marks = draw({
 			...table,
@@ -388,13 +393,13 @@ describe("Forest renders the locale in page templates and during play", () => {
 			() => {
 				const prompt = element();
 				const state = runtime({
-					$: () => prompt,
+					findElement: () => prompt,
 					table: {},
 					questionWindow: {},
 					reviewing: false,
 					HAND_CARD_ITEM: "li",
 					GAME: { ladder: "ladder" },
-					boardNames: () => ({ one: "Rowan", two: "Willow" }),
+					buildBoardNames: () => ({ one: "Rowan", two: "Willow" }),
 					findActor: () => ({ dataset: { p: actor } }),
 					tableScene: {
 						owl: {
@@ -444,7 +449,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 	}
 
 	it("names the missing locale key at the build and page boundaries", () => {
-		assert.throws(() => siteWord("absent.word"), /absent\.word/);
-		assert.throws(() => runtime().word("absent.word"), /absent\.word/);
+		assert.throws(() => readSiteWord("absent.word"), /absent\.word/);
+		assert.throws(() => runtime().formatWord("absent.word"), /absent\.word/);
 	});
 });

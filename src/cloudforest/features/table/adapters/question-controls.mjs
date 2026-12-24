@@ -4,7 +4,7 @@ import {
 	QUESTION_PANEL,
 } from "../consts/table-markup.mjs";
 
-function questionControlIdentity(control) {
+function readQuestionControlIdentity(control) {
 	if (control.matches("a[href]")) return "link:" + control.href;
 	const label = control.getAttribute("aria-label");
 	if (label)
@@ -18,16 +18,16 @@ function questionControlIdentity(control) {
 export const readQuestionHeading = (page) =>
 	page.getElementById(QUESTION_HEADING);
 
-export const findQuestionFocus = (dialog, $$, identity) =>
-	$$(QUESTION_CONTROLS, dialog).find(
+export const findQuestionFocus = (dialog, selectElements, identity) =>
+	selectElements(QUESTION_CONTROLS, dialog).find(
 		(control) =>
-			!control.disabled && questionControlIdentity(control) === identity,
+			!control.disabled && readQuestionControlIdentity(control) === identity,
 	);
 
 export function bindQuestionControls(page, { focus, pausePointer, press }) {
 	page.addEventListener("focusin", (event) => {
 		if (event.target.closest?.(QUESTION_PANEL)) {
-			const identity = questionControlIdentity(event.target);
+			const identity = readQuestionControlIdentity(event.target);
 			if (identity !== null) focus(identity);
 		}
 	});

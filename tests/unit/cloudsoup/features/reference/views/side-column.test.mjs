@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createSideColumn } from "../../../../../../src/cloudsoup/features/reference/views/side-column.mjs";
+import { buildSideColumn } from "../../../../../../src/cloudsoup/features/reference/views/side-column.mjs";
 
 it("draws the current area with the supplied masthead and original link", () => {
-	const view = createSideColumn({
+	const view = buildSideColumn({
 		renderField: ({ text }) => text,
 		renderLabelledWord: (key) => key,
 		buildRelativeAddress: (_page, target) => target,

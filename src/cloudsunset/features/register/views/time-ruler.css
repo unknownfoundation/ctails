@@ -45,7 +45,7 @@
 .ruler-end.is-end {
 	right: var(--gutter);
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.ruler {
 		grid-area: ruler;
 		height: var(--s-7);

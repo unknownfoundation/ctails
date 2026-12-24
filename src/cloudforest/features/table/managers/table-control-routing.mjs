@@ -1,25 +1,28 @@
 // A covered table accepts presses only on the active window or cover and the table controls.
 import { PAGE_SCREEN } from "../../../consts/game-vocabulary.mjs";
 import { playing, reviewing } from "./table-opening.mjs";
-import { main, table, $ } from "../../../board-page.mjs";
-import { confirmEndGame, openRulesFromTable } from "./pause.mjs";
+import { main, table, findElement } from "../../../board-page.mjs";
+import { showEndConfirmation, showRulesFromTable } from "./pause.mjs";
 import { showGameProblem } from "../../../adapters/parts.mjs";
-import { sendPlay, resumePlaying } from "./table-session-actions.mjs";
+import {
+	applyPlayIntent,
+	startPlayingAgain,
+} from "./table-session-actions.mjs";
 import { ABANDON } from "../engine/table.mjs";
-import { restartFromConfirmation } from "./table-leaving.mjs";
-import { rememberTableFocus, focusQuiet } from "./focus.mjs";
+import { startConfirmedRestart } from "./table-leaving.mjs";
+import { applyStoredTableFocus, focusQuiet } from "./focus.mjs";
 import { motionBusy } from "./table-motion.mjs";
 import { tableScene } from "./table-painting.mjs";
-import { toggleWaitingHand } from "./seats.mjs";
-import { pressTableCard } from "./question-window.mjs";
-import { pressBoardControl } from "./deferred-board-views.mjs";
+import { applyWaitingHandToggle } from "./seats.mjs";
+import { onTableCardPress } from "./question-window.mjs";
+import { onBoardControlPress } from "./deferred-board-views.mjs";
 import { readTableCover } from "../views/table-cover.mjs";
 import { readPageScreen } from "../../../shared/page-screen.mjs";
 import { readPageSelection } from "../../../adapters/page-lifecycle.mjs";
 import {
-	capturePress,
+	stopPressPropagation,
 	isQuestionControl,
-	preventPress,
+	stopPressDefault,
 	readBoardMove,
 	readChoiceButton,
 	readControlAddress,
@@ -33,7 +36,7 @@ import {
 	readTableControlKind,
 } from "../adapters/table-controls.mjs";
 
-export function routeTablePress(event) {
+export function onTablePress(event) {
 	if (
 		!playing?.table ||
 		playing.table.endReason ||
@@ -48,30 +51,30 @@ export function routeTablePress(event) {
 		!event.altKey;
 	const home = readFamilyPress(event);
 	if (home && isPlainPress) {
-		preventPress(event);
-		return confirmEndGame();
+		stopPressDefault(event);
+		return showEndConfirmation();
 	}
 	const rules = readRulesPress(event);
 	if (rules && !reviewing && isPlainPress) {
-		preventPress(event);
-		openRulesFromTable(readControlAddress(rules)).catch(showGameProblem);
+		stopPressDefault(event);
+		showRulesFromTable(readControlAddress(rules)).catch(showGameProblem);
 		return;
 	}
 	const control = readTableControl(event);
 	if (!control) return;
-	capturePress(event);
+	stopPressPropagation(event);
 	const leave = readLeaveControl(control);
-	if (leave === "leave") return sendPlay(ABANDON);
+	if (leave === "leave") return applyPlayIntent(ABANDON);
 	if (leave === "replay")
-		return restartFromConfirmation(control).catch(showGameProblem);
+		return startConfirmedRestart(control).catch(showGameProblem);
 	const command = readTableControlKind(control);
 	if (command === "pause") {
-		if (readTableCover(table)) return resumePlaying();
-		rememberTableFocus(control, event);
-		return sendPlay("pause");
+		if (readTableCover(table)) return startPlayingAgain();
+		applyStoredTableFocus(control, event);
+		return applyPlayIntent("pause");
 	}
-	if (command === "end") return confirmEndGame();
-	if (command === "abandon") return sendPlay(ABANDON);
+	if (command === "end") return showEndConfirmation();
+	if (command === "abandon") return applyPlayIntent(ABANDON);
 	if (readTableCover(table) || (motionBusy && !isQuestionControl(control)))
 		return;
 	const kind = readPlayControlKind(control);
@@ -79,21 +82,22 @@ export function routeTablePress(event) {
 		const draw = tableScene.controls.find(
 			({ action }) => action.type === "draw",
 		)?.action;
-		if (draw) return sendPlay(draw.type, { seat: draw.seat });
+		if (draw) return applyPlayIntent(draw.type, { seat: draw.seat });
 		return;
 	}
-	if (kind === "hand") return toggleWaitingHand(control);
+	if (kind === "hand") return applyWaitingHandToggle(control);
 	if (kind === "choice" && readPageSelection()) return;
-	const button = kind === "choice" ? readChoiceButton(control, $) : control;
+	const button =
+		kind === "choice" ? readChoiceButton(control, findElement) : control;
 	if (kind === "choice") focusQuiet(button);
 	const card = readPressedCard(button);
 	if (card) {
 		const action = tableScene.controls.find(
 			(control) => control.target === card.id,
 		)?.action;
-		return pressTableCard(button, event, card.row, action);
+		return onTableCardPress(button, event, card.row, action);
 	}
-	if (readBoardMove(button)) return pressBoardControl(button);
+	if (readBoardMove(button)) return onBoardControlPress(button);
 	const suit = readPressedSuit(button);
-	if (suit) return sendPlay("nameSuit", suit);
+	if (suit) return applyPlayIntent("nameSuit", suit);
 }

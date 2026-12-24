@@ -1,25 +1,25 @@
 // The editable field owns the current query, including edits made while a part is pending.
 
-import { describeSearchResults } from "./engine/search-announcement.mjs";
-import { lowerSearchText } from "./engine/search-index.mjs";
-import { matchSearchResults } from "./engine/search-results.mjs";
+import { formatSearchAnnouncement } from "./engine/search-announcement.mjs";
+import { formatLowerSearchText } from "./engine/search-index.mjs";
+import { selectSearchResults } from "./engine/search-results.mjs";
 
 export function bindSearchManager(
 	page,
 	view,
-	{ openSearch, closeSearch, isSearchOpen },
+	{ showSearch, hideSearch, isSearchOpen },
 ) {
 	const { part } = page;
 	const words = page.readWords();
 	let pending;
 	let searchIndex = null;
 
-	function project() {
+	function applySearchProjection() {
 		const displayedQuery = page.readQuery().trim();
-		const normalizedQuery = lowerSearchText(displayedQuery);
+		const normalizedQuery = formatLowerSearchText(displayedQuery);
 		const matches =
 			normalizedQuery && searchIndex
-				? matchSearchResults(searchIndex, page.readArea(), normalizedQuery)
+				? selectSearchResults(searchIndex, page.readArea(), normalizedQuery)
 				: null;
 		const hasQuery = Boolean(displayedQuery);
 		const isFinding = hasQuery && !page.isNarrow();
@@ -32,7 +32,12 @@ export function bindSearchManager(
 		const retirements =
 			matches?.uncovered.map(({ html }) => page.readRetirement(html)) ?? [];
 		const resultWords = matches
-			? describeSearchResults(words, displayedQuery, matches.total, retirements)
+			? formatSearchAnnouncement(
+					words,
+					displayedQuery,
+					matches.total,
+					retirements,
+				)
 			: null;
 		view.paintResults({
 			hasQuery,
@@ -47,11 +52,11 @@ export function bindSearchManager(
 		view.paintLoadState("loading");
 		try {
 			if (!part.hasParts()) await part.loadParts();
-			const result = await part.retry();
+			const result = await part.loadAgain();
 			if (result.state !== "ready") throw new Error(result.reason);
 			searchIndex = result.content;
 			view.paintLoadState("ready");
-			project();
+			applySearchProjection();
 		} catch (error) {
 			view.paintLoadState("failed");
 			throw error;
@@ -66,7 +71,7 @@ export function bindSearchManager(
 		return pending;
 	}
 
-	function requestSearch() {
+	function startSearchLoad() {
 		if (pending || !["idle", "idle-after-load"].includes(page.readLoadState()))
 			return;
 		loadSearch().catch((error) => {
@@ -84,40 +89,40 @@ export function bindSearchManager(
 		});
 	}
 
-	function clear() {
+	function clearSearchQuery() {
 		view.paintQuery("");
-		project();
+		applySearchProjection();
 	}
 
 	view.showSearch();
-	page.onFocus(requestSearch);
+	page.onFocus(startSearchLoad);
 	page.onInput(() => {
-		requestSearch();
-		project();
+		startSearchLoad();
+		applySearchProjection();
 	});
 	page.onClear(() => {
-		clear();
+		clearSearchQuery();
 		page.focusQuery();
 	});
 	page.onSubmit(() => {
 		if (!page.followCard()) page.followRetirement();
 	});
-	page.onOpen(() => openSearch());
-	page.onClose(() => closeSearch(true));
+	page.onOpen(() => showSearch());
+	page.onClose(() => hideSearch(true));
 
 	return {
-		clear,
-		dismiss() {
+		clearSearchQuery,
+		hideSearchResults() {
 			page.notices().withdraw(loadSearch);
 			if (!searchIndex && page.readLoadState() !== "idle")
 				view.paintLoadState(pending ? "loading-dismissed" : "idle-after-load");
-			clear();
+			clearSearchQuery();
 		},
-		project,
-		openWithQuery(query) {
+		applySearchProjection,
+		showWithQuery(query) {
 			view.paintQuery(query);
-			requestSearch();
-			project();
+			startSearchLoad();
+			applySearchProjection();
 		},
 	};
 }

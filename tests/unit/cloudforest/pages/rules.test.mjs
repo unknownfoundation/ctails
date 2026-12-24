@@ -6,7 +6,7 @@ import {
 	renderSourceRecord,
 } from "../../../../src/shared/build/source-record.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { copySourceFolder } from "../../../../scripts/shared/testing/roots.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -18,21 +18,24 @@ import {
 	listSeatCounts as seatCounts,
 } from "../../../../src/cloudforest/pages/rules.mjs";
 import { readForest } from "../../../../src/cloudforest/pages/content.mjs";
-import { T, used } from "../../../../src/cloudforest/pages/locales.mjs";
+import {
+	renderWord,
+	used,
+} from "../../../../src/cloudforest/pages/locales.mjs";
 import { calculateFlashPoints as flashPoints } from "../../../../src/cloudforest/features/table/engine/games/flash-points.mjs";
 import {
 	shortSheet,
 	gameCards,
 } from "../../../support/cloudforest/build-markup.mjs";
-import { CONFIG } from "../../../../src/cloudforest/pages/page-settings.mjs";
-import { savedGame } from "../../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { config } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { buildCheckpointStore } from "../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { cards as collectCards } from "../../../support/cloudforest/sheet-table.mjs";
 import {
 	storeFixture,
 	storeSnapshot,
 } from "../../../support/cloudforest/fixtures.mjs";
 
-initializePageInputs();
+startPageInputs();
 const exported = readForest().rules;
 describe("effective rules", () => {
 	it("F09 takes Flash scores from the rules file and refuses invalid score order, floor and quota", (t) => {
@@ -73,10 +76,10 @@ describe("effective rules", () => {
 	});
 	it("resolves locale forms and slots", () => {
 		effectiveRules(exported);
-		assert.equal(T("rules.title", {}), "{game}");
-		assert.equal(T("rules.title", { game: "Last card" }), "Last card");
+		assert.equal(renderWord("rules.title", {}), "{game}");
+		assert.equal(renderWord("rules.title", { game: "Last card" }), "Last card");
 		assert.equal(
-			T("score.points", undefined, undefined, "many"),
+			renderWord("score.points", undefined, undefined, "many"),
 			"{count} points",
 		);
 		assert.ok(used.has("score.points"));
@@ -238,7 +241,7 @@ describe("effective rules", () => {
 
 		it("Invalid timers, score order, set size and effect ranks are refused beside their valid twins", () => {
 			assert.ok(ruleBook());
-			const timer = { ...CONFIG.timer, chosen: 180, signals: [60, 30, 10] };
+			const timer = { ...config.timer, chosen: 180, signals: [60, 30, 10] };
 			for (const [field, value] of [
 				["choices", [60, 121, 180]],
 				["choices", [180, 120]],
@@ -253,14 +256,14 @@ describe("effective rules", () => {
 			]) {
 				assert.throws(
 					() =>
-						ruleBook({}, { ...CONFIG, timer: { ...timer, [field]: value } }),
+						ruleBook({}, { ...config, timer: { ...timer, [field]: value } }),
 					new RegExp("site\\.mjs.*timer\\." + field),
 					field + " " + JSON.stringify(value),
 				);
 			}
 			for (const retired of ["extensionSeconds", "extensionOpensAt"]) {
 				assert.throws(
-					() => ruleBook({}, { ...CONFIG, timer: { ...timer, [retired]: 60 } }),
+					() => ruleBook({}, { ...config, timer: { ...timer, [retired]: 60 } }),
 					/site\.mjs: invalid timer$/,
 					retired,
 				);
@@ -365,15 +368,18 @@ describe("effective rules", () => {
 					const { table } = engine.start(draft(book, id, 2), inputs);
 					assert.ok(table);
 					const storage = storeFixture();
-					const keeper = savedGame({
+					const keeper = buildCheckpointStore({
 						store: storage,
 						exclusive: (operation) => operation(),
-						validate: engine.validate,
+						isCheckpointValid: engine.isCheckpointValid,
 					});
 					storeSnapshot(storage, table);
-					assert.equal(keeper.restore().table?.tableId, table.tableId);
+					assert.equal(
+						keeper.loadPlayCheckpoint().table?.tableId,
+						table.tableId,
+					);
 					storeSnapshot(storage, { ...table, ruleFingerprint: 1 });
-					const wrongHash = keeper.restore();
+					const wrongHash = keeper.loadPlayCheckpoint();
 					assert.equal(wrongHash.table?.tableId ?? null, null);
 					assert.deepEqual(wrongHash.events, []);
 				},

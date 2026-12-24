@@ -26,9 +26,9 @@ it("AF.01 a restored full question keeps the same removable picks", async () => 
 	position.act("play");
 	position.act("pick", { choice: "second" });
 	position.act("pick", { choice: "first" });
-	const { table: paused } = await position.restore();
+	const { table: paused } = await position.loadPlayCheckpoint();
 	assert.deepEqual(paused.covers, ["pause"]);
-	const { table: resumed } = position.engine.step(paused, {
+	const { table: resumed } = position.engine.applyTableAction(paused, {
 		type: "resume",
 		tableId: paused.tableId,
 		revision: paused.revision,
@@ -37,7 +37,7 @@ it("AF.01 a restored full question keeps the same removable picks", async () => 
 	assert.deepEqual(resumed.question.picks, ["second", "first"]);
 	assert.deepEqual(
 		position.engine
-			.legalActions(resumed)
+			.listLegalActions(resumed)
 			.filter((action) => action.type === "pick")
 			.map((action) => action.choice),
 		resumed.question.choices.filter(

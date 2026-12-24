@@ -4,12 +4,12 @@ import {
 	renderScreenClassScript,
 } from "./layout-adapter.mjs";
 import {
-	observeViewportResize,
+	bindViewportResize,
 	readViewportHeight,
 } from "../../../shared/adapters/screen.mjs";
 
 export {
-	observeViewportResize,
+	bindViewportResize,
 	readReducedMotion,
 	readViewportClass,
 	readViewportHeight,

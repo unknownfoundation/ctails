@@ -8,11 +8,11 @@ it("declines an ending address that supplies only the end reason", async () => {
 	const reads = [];
 	const open = runForestModules(
 		["features/table/managers/table-opening.mjs"],
-		"openPlayReview",
+		"startPlayReview",
 		{
 			address: new URLSearchParams("end=decks"),
-			PARAM: { end: "end", outcome: "outcome" },
-			part: (name) => reads.push(name),
+			parameterNames: { end: "end", outcome: "outcome" },
+			loadPart: (name) => reads.push(name),
 		},
 	);
 	assert.equal(await open("last-card"), false);

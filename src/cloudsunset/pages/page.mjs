@@ -5,7 +5,7 @@ import { renderFoot as siteFoot } from "../../shared/build/foot.mjs";
 import { readLogoBody } from "../../shared/build/logo.mjs";
 import { writeBuildProblem } from "../../shared/build/problems.mjs";
 import { renderBar } from "../../shared/build/render-bar.mjs";
-import { renderNoticeHost } from "../../shared/windows/render-notice-host.mjs";
+import { renderNoticeHost } from "../../shared/build/render-notice-host.mjs";
 import {
 	GROUP_AHEAD,
 	GROUP_GONE,
@@ -14,7 +14,7 @@ import {
 	GROUP_VERSIONS,
 } from "../consts/register-vocabulary.mjs";
 import { renderAbout } from "../features/about/about.mjs";
-import { renderFoot } from "../features/foot/foot-view.mjs";
+import { renderFoot } from "./foot-view.mjs";
 import {
 	renderDateDial,
 	renderEntryContext,
@@ -37,34 +37,34 @@ import { renderDay, renderMonthYear } from "./date-text.mjs";
 import { drawing } from "./drawings.mjs";
 import { renderLeavingMark, renderOutwardLink } from "./entry-sources.mjs";
 import {
-	ABOUT_WORDS,
+	aboutWords,
 	readRawWord,
 	renderLabelledWord,
 	renderWord,
 	usedWordKeys,
 } from "./locales.mjs";
-import { SITE_CONFIG } from "./page-settings.mjs";
+import { siteConfig } from "./page-settings.mjs";
 import {
 	CROSS_PRODUCT_ADDRESS,
 	PRODUCT_ID,
-	SCRIPT_FILE,
-	STYLESHEET_FILE,
+	scriptFile,
+	stylesheetFile,
 } from "./paths.mjs";
 import {
-	ABOUT_RECORD,
-	CHECKED_DAY,
-	CHECKED_DAY_FIELD,
-	SCHEDULES,
+	aboutRecord,
+	checkedDay,
+	checkedDayField,
+	schedules,
 } from "./read-register.mjs";
 import { calculateLinePosition } from "./register-model.mjs";
-import { serializeRegisterPayload } from "./register-payload.mjs";
+import { formatRegisterPayload } from "./register-payload.mjs";
 import {
-	prepareClosedGroups,
-	prepareDateDial,
-	prepareEndedGroups,
-	prepareQuarters,
-	prepareTimeRuler,
-	prepareVersionGroups,
+	buildClosedGroups,
+	buildDateDial,
+	buildEndedGroups,
+	buildQuarterGroups,
+	buildTimeRuler,
+	buildVersionPresentation,
 	registerWords,
 } from "./register-presentation.mjs";
 import { renderRows } from "./render-entry-rows.mjs";
@@ -76,8 +76,8 @@ function renderPage(
 	buildStamp,
 	pageAssets,
 ) {
-	const rows = (items) => renderRows(items, { checkedOn, icons });
-	const deferredRows = (items) =>
+	const renderEntryRows = (items) => renderRows(items, { checkedOn, icons });
+	const renderDeferredEntryRows = (items) =>
 		renderRows(items, { checkedOn, icons, deferArtwork: true });
 	const style = `--now-t:${calculateLinePosition(checkedOn)};--share:${standing.share};--rise-f:${standing.rise};--night:${standing.night}`;
 	const hero = {
@@ -91,8 +91,8 @@ function renderPage(
 		writeBuildProblem,
 		slots: {
 			next: () => renderNextToGo(standing.next, registerWords),
-			ruler: () => renderTimeRuler(prepareTimeRuler(), renderMonthYear),
-			dial: () => renderDateDial(prepareDateDial(checkedOn), registerWords),
+			ruler: () => renderTimeRuler(buildTimeRuler(), renderMonthYear),
+			dial: () => renderDateDial(buildDateDial(checkedOn), registerWords),
 			tiles: () =>
 				renderTiles(
 					standing.periodTiles,
@@ -104,7 +104,7 @@ function renderPage(
 		},
 	};
 	return `<!DOCTYPE html>
-<html lang="en" data-product="${SITE_CONFIG.productId}" style="${style}">
+<html lang="en" data-product="${siteConfig.productId}" style="${style}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -113,10 +113,10 @@ function renderPage(
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${CROSS_PRODUCT_ADDRESS}logos/cloud-sunset.svg">
 <link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
-<link rel="stylesheet" href="${STYLESHEET_FILE}">
-<script type="application/json" id="sunset-words">${serializeRegisterPayload(checkedOn, standing)}</script>
+<link rel="stylesheet" href="${stylesheetFile}">
+<script type="application/json" id="sunset-words">${formatRegisterPayload(checkedOn, standing)}</script>
 <script src="../shared/sound/press.js" defer></script>
-<script src="${SCRIPT_FILE}" defer></script>
+<script src="${scriptFile}" defer></script>
 </head>
 <body>
 ${renderLabelledWord("site.skip", { tag: "a", attrs: ' class="skip-link" href="#register"' })}
@@ -132,37 +132,37 @@ ${renderEntryContext(renderLabelledWord)}
 <section class="sec sec-ends" id="${GROUP_AHEAD}" aria-labelledby="${GROUP_AHEAD}-title">
 ${renderGroupHead(renderLabelledWord, GROUP_AHEAD, "status.endDateSet", "meaning.endDateSet", drawing("group-ends"))}
 <div class="sec-body">
-${renderQuarters(prepareQuarters(standing, checkedOn), rows, renderLabelledWord)}
+${renderQuarters(buildQuarterGroups(standing, checkedOn), renderEntryRows, renderLabelledWord)}
 </div>
 </section>
 
 <section class="sec sec-nnc" id="${GROUP_UNDATED}" aria-labelledby="${GROUP_UNDATED}-title">
 ${renderGroupHead(renderLabelledWord, GROUP_UNDATED, "status.noNewCustomers", "meaning.noNewCustomers", drawing("group-undated"))}
-<div class="sec-body">${renderSince(prepareClosedGroups(standing.closedGroups), rows, registerWords)}</div>
+<div class="sec-body">${renderSince(buildClosedGroups(standing.closedGroups), renderEntryRows, registerWords)}</div>
 </section>
 
 <section class="sec group-section-shut-down" id="${GROUP_GONE}" aria-labelledby="${GROUP_GONE}-title">
 ${renderGroupHead(renderLabelledWord, GROUP_GONE, "status.ended", "meaning.shutDown", drawing("group-shut-down"))}
 <div class="sec-body">
 ${renderShutDownLine()}
-${renderYears(prepareEndedGroups(standing.endedGroups), deferredRows, registerWords)}
+${renderYears(buildEndedGroups(standing.endedGroups), renderDeferredEntryRows, registerWords)}
 </div>
 </section>
 
 <section class="sec sec-renamed" id="${GROUP_RENAMED}" aria-labelledby="${GROUP_RENAMED}-title">
 ${renderGroupHead(renderLabelledWord, GROUP_RENAMED, "status.renamed", "meaning.renamed", drawing("group-renamed"))}
-<div class="sec-body">${rows(standing.renamed)}</div>
+<div class="sec-body">${renderEntryRows(standing.renamed)}</div>
 </section>
 
 <section class="sec sec-versions" id="${GROUP_VERSIONS}" aria-labelledby="${GROUP_VERSIONS}-title">
-${renderGroupHead(renderLabelledWord, GROUP_VERSIONS, "group.versions", "meaning.versions", drawing("group-versions"), renderSchedules(SCHEDULES, registerWords))}
-<div class="sec-body">${renderVersions(prepareVersionGroups(standing), rows, registerWords)}</div>
+${renderGroupHead(renderLabelledWord, GROUP_VERSIONS, "group.versions", "meaning.versions", drawing("group-versions"), renderSchedules(schedules, registerWords))}
+<div class="sec-body">${renderVersions(buildVersionPresentation(standing), renderEntryRows, registerWords)}</div>
 </section>
 </div>
 </main>
 
-${renderFoot(buildStamp, pageAssets.foot, { siteFoot, drawing, about: ABOUT_WORDS, used: usedWordKeys, readRawWord, renderLeavingMark })}
-${renderAbout({ about: ABOUT_WORDS, product: PRODUCT_ID, record: ABOUT_RECORD, checkedDay: CHECKED_DAY, checkedDayField: CHECKED_DAY_FIELD, renderDay, renderLabelledWord, renderWord, renderAboutCredits, renderAwsReference, renderOutwardLink })}
+${renderFoot(buildStamp, pageAssets.foot, { siteFoot, drawing, about: aboutWords, used: usedWordKeys, readRawWord, renderLeavingMark })}
+${renderAbout({ about: aboutWords, product: PRODUCT_ID, record: aboutRecord, checkedDay, checkedDayField, renderDay, renderLabelledWord, renderWord, renderAboutCredits, renderAwsReference, renderOutwardLink })}
 ${renderNoticeHost(readRawWord)}
 </body>
 </html>

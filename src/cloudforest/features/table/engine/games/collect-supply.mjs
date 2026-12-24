@@ -5,14 +5,14 @@ import {
 	calculateSavedSpareCount,
 } from "../../../../engine/collect-opening-supply.mjs";
 import { JOKER_KIND_ID } from "../../../../engine/deck/deck-vocabulary.mjs";
-import { createCardPlace } from "../deck/card-places.mjs";
-import { takeOpeningCard } from "../deck/card-deck.mjs";
-import { shuffleCards } from "../deck/random-draws.mjs";
-import { independentQuestions } from "../questions/evidence-supply.mjs";
-import { admitQuestions } from "../questions/question-ledger.mjs";
+import { buildCardPlace } from "../deck/card-places.mjs";
+import { drawOpeningCard } from "../deck/card-deck.mjs";
+import { buildShuffledCards } from "../deck/random-draws.mjs";
+import { selectIndependentQuestions } from "../questions/evidence-supply.mjs";
+import { requireAdmissibleQuestions } from "../questions/question-ledger.mjs";
 const COLLECT_HARD = "hard";
 
-export function prepareCollect({
+export function buildCollectSupply({
 	questions,
 	seats,
 	rule,
@@ -21,8 +21,8 @@ export function prepareCollect({
 	answered,
 	replaying,
 }) {
-	const selected = independentQuestions(questions, random, answered);
-	const icons = shuffleCards(listCollectIcons(questions), random);
+	const selected = selectIndependentQuestions(questions, random, answered);
+	const icons = buildShuffledCards(listCollectIcons(questions), random);
 	const supply = buildCollectOpeningSupply({
 		icons,
 		seats,
@@ -43,7 +43,7 @@ export function prepareCollect({
 		deck,
 		random,
 	});
-	const ledger = admitQuestions(
+	const ledger = requireAdmissibleQuestions(
 		selected.map(({ id, area, band, service, rests_on }) => ({
 			id,
 			area,
@@ -74,52 +74,49 @@ function buildDeckCards({ lists, spares, spareCount, rule }) {
 			})),
 		),
 	);
-	const spare = Array.from({ length: spareCount }, (_, index) => ({
+	const spare = Array.from({ length: spareCount }, (_value, index) => ({
 		service: spares[index % spares.length],
 		type: types[index % types.length],
 	}));
 	return [...listed, ...spare];
 }
 
-function printCollectStock({ lists, spares, spareCount, rule, deck, random }) {
+function buildCollectStock({ lists, spares, spareCount, rule, deck, random }) {
 	const jokers = deck.jokerPictureIds
 		.slice(0, rule.jokerCount)
 		.map((artId) => ({ type: COLLECT_HARD, artId }));
 	const ranks = Object.entries(deck.rankKinds).filter(
 		([kind]) => kind !== JOKER_KIND_ID,
 	);
-	function print({ service, type, artId }, index) {
+	function buildStockCard({ service, type, artId }, index) {
 		const id = "place-" + index;
 		if (artId)
-			return createCardPlace(
-				{ id, rank: deck.rankKinds.joker[0], artId },
-				deck,
-			);
+			return buildCardPlace({ id, rank: deck.rankKinds.joker[0], artId }, deck);
 		const choices = ranks
 			.filter(([kind]) => deck.difficultyByKind[kind] === type)
 			.flatMap(([, values]) => values);
 		const rank = choices[Math.floor(random() * choices.length)];
 		const suit = deck.playSuits[Math.floor(random() * deck.playSuits.length)];
-		return createCardPlace(
+		return buildCardPlace(
 			{ id, ...(service && { service }), rank, suit },
 			deck,
 		);
 	}
-	return shuffleCards(
+	return buildShuffledCards(
 		[...buildDeckCards({ lists, spares, spareCount, rule }), ...jokers],
 		random,
-	).map(print);
+	).map(buildStockCard);
 }
 
 function buildPhysicalRecipe(inputs) {
 	const { lists, rule } = inputs;
-	const stock = printCollectStock(inputs);
+	const stock = buildCollectStock(inputs);
 	const hands = lists.map((list) => {
 		const allows = rule.restrictOpeningHand
 			? (place) => place.kind !== JOKER_KIND_ID && !list.includes(place.service)
 			: null;
 		return Array.from({ length: rule.handSize }, () =>
-			takeOpeningCard(stock, allows),
+			drawOpeningCard(stock, allows),
 		);
 	});
 	return { hands, stock };

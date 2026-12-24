@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { connectBurnerMotion } from "../../../../../src/cloudballoon/features/flight/burner-adapter.mjs";
+import { buildBurnerMotion } from "../../../../../src/cloudballoon/features/flight/burner-adapter.mjs";
 import { supplyGlobals } from "../../../../support/cloudballoon/browser-values.mjs";
 
 it("reads the interrupted lift and scopes transitions to the aerostat's translated movement", (test) => {
@@ -22,10 +22,10 @@ it("reads the interrupted lift and scopes transitions to the aerostat's translat
 		getComputedStyle: (node) =>
 			node === sky ? { overflowY: "hidden" } : { translate: "0px -14.75px" },
 	});
-	const motion = connectBurnerMotion(aero, {});
+	const motion = buildBurnerMotion(aero, {});
 	assert.equal(motion.readLiftHeight(), 14.75);
 	assert.deepEqual(motion.readEdges(), { bottom: 23, edge: 30 });
-	motion.move(12.75);
+	motion.paintLiftHeight(12.75);
 	assert.deepEqual([...properties], [["--up", "12.8px"]]);
 	assert.equal(motionClasses.get("is-falling"), false);
 	const endings = [];

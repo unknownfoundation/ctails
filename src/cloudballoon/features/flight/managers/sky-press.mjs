@@ -1,17 +1,17 @@
 // The home panel can cover the sky with its empty space. Use the drawings' bounds there while leaving controls
 // and the masthead to their own listeners. The score aerostat is drawn over the sun where they meet.
 import {
-	$,
+	findElement,
 	css,
-	readDurationMs,
+	readDurationMilliseconds,
 	sound,
 	world,
 } from "../../../adapters/core.mjs";
-import { prepareBurner } from "./burner.mjs";
+import { buildBurner } from "./burner.mjs";
 import { isSunMoving, rays, showSunRays } from "./score-flight.mjs";
 let skyAerostat;
 let skySun;
-let burn;
+let startBurn;
 const SKY_PRESS_EXCLUSIONS =
 	'a, button, input, select, textarea, label, summary, [role="button"], dialog, .masthead-large .masthead-logo';
 function findSkyPress(event) {
@@ -35,9 +35,13 @@ function findSkyPress(event) {
 }
 
 export function bindSkyPress(readReportScreen) {
-	skyAerostat = $(".flyer .aero");
-	skySun = $(".sun");
-	burn = prepareBurner(skyAerostat, { css, readDurationMs, sound });
+	skyAerostat = findElement(".flyer .aero");
+	skySun = findElement(".sun");
+	startBurn = buildBurner(skyAerostat, {
+		css,
+		readDurationMilliseconds,
+		sound,
+	});
 	world.addEventListener("pointermove", (event) =>
 		world.toggleAttribute("data-sky-pointer", Boolean(findSkyPress(event))),
 	);
@@ -48,7 +52,7 @@ export function bindSkyPress(readReportScreen) {
 		const drawing = findSkyPress(event);
 		if (!drawing) return;
 		if (drawing === skyAerostat) {
-			burn(skyAerostat.getBoundingClientRect().height);
+			startBurn(skyAerostat.getBoundingClientRect().height);
 			return;
 		}
 		if (isSunMoving()) return;

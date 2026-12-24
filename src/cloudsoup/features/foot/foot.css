@@ -26,7 +26,7 @@
 .on-card .main > .ft {
 	margin-block-start: 0;
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.main > .ft {
 		inline-size: calc(100% - var(--gutter-wide) * 2);
 		max-inline-size: calc(var(--page-w) - var(--gutter-wide) * 2);

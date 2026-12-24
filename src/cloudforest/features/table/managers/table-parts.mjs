@@ -1,84 +1,84 @@
 // Mount and bind the parts once the page has received them.
-import { part, styleTable } from "../../../adapters/parts.mjs";
+import { loadPart, loadTableStyles } from "../../../adapters/parts.mjs";
 import {
-	setSpokenWordField,
+	bindSpokenWordField,
 	readWord,
-	mergeTableWords,
+	applyTableWords,
 } from "../../../adapters/script-words.mjs";
 import {
 	pageDocument,
 	table,
-	$,
-	$$,
-	setPauseControls,
+	findElement,
+	selectElements,
+	bindPauseControls,
 	main,
 } from "../../../board-page.mjs";
 import { GAME } from "../../../consts/game-vocabulary.mjs";
-import { gameData, setTableSeats, seats } from "../../../game-tables.mjs";
+import { gameData, bindTableSeats, seats } from "../../../game-tables.mjs";
 import { bindCreatures } from "./creature-motion.mjs";
 import {
-	applyTableLabels,
+	paintTableLabels,
 	bindTableHands,
-	mountBoardPanel,
-	mountQuestionWindow,
-	mountTableArt,
-	mountTableBoard,
-	mountTableSeats,
-	putQuestionBeforeTableTools,
+	paintBoardPanelMount,
+	paintQuestionWindow,
+	paintTableArt,
+	paintTableBoard,
+	paintMountedTableSeats,
+	paintQuestionBeforeTableTools,
 	readTableAnnouncer,
 	readTableControls,
 } from "../views/table-parts.mjs";
 
 let readQuestionWindow;
-let setQuestionWindow;
+let bindQuestionWindowElements;
 let bindHandRail;
 let bindPauseCover;
 
-export function connectParts({
+export function bindParts({
 	readQuestionWindow: readQuestionWindowInput,
-	setQuestionWindow: setQuestionWindowInput,
+	bindQuestionWindowElements: setQuestionWindowInput,
 	bindHandRail: bindHandRailInput,
 	bindPauseCover: bindPauseCoverInput,
 }) {
 	readQuestionWindow = readQuestionWindowInput;
-	setQuestionWindow = setQuestionWindowInput;
+	bindQuestionWindowElements = setQuestionWindowInput;
 	bindHandRail = bindHandRailInput;
 	bindPauseCover = bindPauseCoverInput;
 	tableArtReady = false;
 }
 
-export async function loadTable(g) {
+export async function loadTable(gameId) {
 	const [base, question] = await Promise.all([
-		tableResources(),
-		part("game-last-card"),
-		styleTable(),
+		loadTableResources(),
+		loadPart("game-last-card"),
+		loadTableStyles(),
 	]);
-	mountTableBoard(table, base.board, base.cover);
+	paintTableBoard(table, base.board, base.cover);
 	if (!readQuestionWindow()) {
-		setQuestionWindow(
-			mountQuestionWindow(pageDocument, table, question.markup),
+		bindQuestionWindowElements(
+			paintQuestionWindow(pageDocument, table, question.markup),
 			question.pieces.timer,
 		);
 	}
 	// the window's controls come in the focus order before the table's three buttons
-	putQuestionBeforeTableTools(table, $, readQuestionWindow());
-	if (g === GAME.collect || !gameData.offers[g].handSize)
-		mountBoardPanel(pageDocument, table, $, g);
-	setTableSeats(mountTableSeats(table, $$));
-	bindTableHands(seats, $, bindHandRail);
-	setPauseControls(...readTableControls(pageDocument, table, $));
+	paintQuestionBeforeTableTools(table, findElement, readQuestionWindow());
+	if (gameId === GAME.collect || !gameData.offers[gameId].handSize)
+		paintBoardPanelMount(pageDocument, table, findElement, gameId);
+	bindTableSeats(paintMountedTableSeats(table, selectElements));
+	bindTableHands(seats, findElement, bindHandRail);
+	bindPauseControls(...readTableControls(pageDocument, table, findElement));
 	bindPauseCover();
-	setSpokenWordField(readTableAnnouncer(pageDocument));
-	applyTableLabels(table, $$, readWord);
+	bindSpokenWordField(readTableAnnouncer(pageDocument));
+	paintTableLabels(table, selectElements, readWord);
 	bindCreatures();
 }
 let tableArtReady;
 
-async function tableResources() {
-	const [base] = await Promise.all([part("table"), styleTable()]);
+async function loadTableResources() {
+	const [base] = await Promise.all([loadPart("table"), loadTableStyles()]);
 	if (!tableArtReady) {
-		mountTableArt(main, base.art);
-		mergeTableWords(base.words);
+		paintTableArt(main, base.art);
+		applyTableWords(base.words);
 		tableArtReady = true;
 	}
 	return base;

@@ -29,7 +29,7 @@ export const COVER_PAUSED = "paused";
 export const COVER_SLEPT = "slept";
 export const ANSWERS_ALOUD = "aloud";
 // the small stump's places, round the table from the bottom, as the seats' data-at names them
-export const RING = ["bottom", "left", "top", "right"];
+export const ring = ["bottom", "left", "top", "right"];
 export const CREATURE_OWL = "owl";
 export const CREATURE_HEDGEHOG = "hedgehog";
 export const CREATURE_MUSHROOM = "mushroom";

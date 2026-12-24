@@ -32,7 +32,7 @@ const listHeadingAddresses = (card) => [
 const listNumberAddresses = (card) =>
 	listEvidenceAddresses(card.numbers.flatMap((figure) => figure.quotes));
 
-export function cardEvidenceAddresses(card, uses, otherPanels, cost) {
+export function listCardEvidenceAddresses(card, uses, otherPanels, cost) {
 	return [
 		...listHeadingAddresses(card),
 		...uses.flatMap(listRecordAddresses),

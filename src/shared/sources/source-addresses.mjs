@@ -1,18 +1,18 @@
 // Strip the AWS fragment before comparing source destinations.
-const BAD_ADDRESS_CHARACTER = /[\s\\]/;
-const NON_WEB_SCHEME = /^(?!https?:)[a-z][a-z\d+.-]*:/i;
-const AWS_HOST_PATTERN =
+const badAddressCharacter = /[\s\\]/;
+const nonWebScheme = /^(?!https?:)[a-z][a-z\d+.-]*:/i;
+const awsHostPattern =
 	/(?:^|\.)(?:aws\.amazon\.com|amazonaws\.com(?:\.cn)?|repost\.aws)\.?$/i;
-const WEB_ADDRESS_PATTERN = /^(?:https?:)?\/\//i;
+const webAddressPattern = /^(?:https?:)?\/\//i;
 
 export const isAwsHost = (hostname) => {
-	return AWS_HOST_PATTERN.test(hostname);
+	return awsHostPattern.test(hostname);
 };
 
 export const resolveSourcePageAddress = (address) => {
 	const fragment = address.indexOf("#");
 
-	if (fragment < 0 || !WEB_ADDRESS_PATTERN.test(address.trim())) return address;
+	if (fragment < 0 || !webAddressPattern.test(address.trim())) return address;
 
 	const url =
 		URL.canParse(address, "https://family.invalid") &&
@@ -25,8 +25,8 @@ export const requireSourceAddress = (address) => {
 	if (
 		typeof address !== "string" ||
 		!address ||
-		BAD_ADDRESS_CHARACTER.test(address) ||
-		NON_WEB_SCHEME.test(address)
+		badAddressCharacter.test(address) ||
+		nonWebScheme.test(address)
 	) {
 		throw new Error(`Invalid source address ${address}`);
 	}

@@ -2,17 +2,17 @@
 export function showView(
 	layout,
 	view,
-	{ fitTables, rows, updateCurrentPanel },
+	{ applyTableFits, rows, applyCurrentPanel },
 	target,
 ) {
 	const fonts = layout.readFonts();
-	if (fonts) fonts.then(view.inkView, view.inkView);
-	else view.inkView();
-	fitTables(true);
+	if (fonts) fonts.then(view.paintInkReady, view.paintInkReady);
+	else view.paintInkReady();
+	applyTableFits(true);
 	if (target) {
-		if (layout.isRow(target)) rows.setRowOpen(target, true, false);
-		if (!layout.isReturning) rows.revealPageTarget(target);
+		if (layout.isRow(target)) rows.applyRowOpen(target, true, false);
+		if (!layout.isReturning) rows.showPageTarget(target);
 		layout.focusTargetHeading(target);
 	}
-	updateCurrentPanel();
+	applyCurrentPanel();
 }

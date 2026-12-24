@@ -1,3 +1,4 @@
+// The reference's sample area, panel identities and names with figures serve the build and the reader's navigation.
 export default {
 	area: "storage",
 	kinds: ["rules", "parts", "choose", "cost"],

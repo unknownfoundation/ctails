@@ -1,22 +1,22 @@
 // The rules borrow the table’s card faces and sprite, at the scale of a reading margin.
 import { renderFlashFace } from "../../../shared/flash-face.mjs";
-import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../../../consts/last-card-effect.mjs";
+import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../../../consts/last-card-effect-fields.mjs";
 import { JOKER_KIND_ID } from "../../../engine/deck/deck-vocabulary.mjs";
-import { suitWord } from "../../../shared/suit-words.mjs";
+import { formatSuitWord } from "../../../shared/suit-words.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { buildGameRuleSource } from "../engine/rule-fields.mjs";
 import { renderLastCardFace } from "../../../shared/last-card-face.mjs";
 import { SERVICE_ICON_SIZE } from "../../../shared/card.mjs";
 import { GAME } from "../../../consts/game-vocabulary.mjs";
-import { collectFace } from "../../../shared/collect-face.mjs";
+import { renderCollectFace } from "../../../shared/collect-face.mjs";
 
 const DRAW_FAN_SIZE = 3;
-const BACK_COUNT_BY_PICTURE = {
-	hand: getOpeningHandSize,
+const backCountByPicture = {
+	hand: readOpeningHandSize,
 	draw: () => DRAW_FAN_SIZE,
 };
 // a played card in a rule line is a plain face, its suit and its rank, in every game
-const FACES = {
+const faces = {
 	"cone-four": ["cone", "4"],
 	"leaf-seven": ["leaf", "7"],
 	"acorn-seven": ["acorn", "7"],
@@ -26,13 +26,13 @@ const FLASH_EXAMPLE_BAND = "middle";
 const RUNG_BAR = "rung-bar";
 const SERVICE_LIST = "list";
 // a card drawn beside words is a picture, so its spoken name is left to the table
-const SPOKEN_NAME = / role="img" aria-label="[^"]*"/;
-const MARKS = {
+const spokenName = / role="img" aria-label="[^"]*"/;
+const marks = {
 	empty: ["rule-empty-card", "rule-empty-card"],
 };
 
 export function renderPlayFace(
-	{ T, fillMark, findRankFieldPath },
+	{ renderWord, renderFillMark, findRankFieldPath },
 	book,
 	suit,
 	rank,
@@ -55,8 +55,8 @@ export function renderPlayFace(
 			showEffects: shouldShowEffects,
 			followMark,
 			decorative: true,
-			word: T,
-			suitWord,
+			formatWord: renderWord,
+			formatSuitWord,
 			escape: formatHtmlText,
 			areaName: area?.name,
 			mark: (key, count) => {
@@ -65,7 +65,9 @@ export function renderPlayFace(
 					count === undefined
 						? ""
 						: " " +
-							fillMark({ count: buildGameRuleSource(GAME.lastCard, field) });
+							renderFillMark({
+								count: buildGameRuleSource(GAME.lastCard, field),
+							});
 				return ' data-label="' + key + '"' + source;
 			},
 			markRank: (value) =>
@@ -77,46 +79,46 @@ export function renderPlayFace(
 // Collect's card as its table draws it: the service's icon at its foot; the first card with an icon stands for every service
 export function renderCollectCardFace(markup, suit, rank, kind) {
 	const {
-		T,
-		getCollectCardExample,
+		renderWord,
+		findCollectCardExample,
 		forest,
 		findRankFieldPath,
 		renderServiceIcon,
 	} = markup;
-	const example = getCollectCardExample();
+	const example = findCollectCardExample();
 	const named = forest.pages[example.id].service;
 	const service = {
 		service: named.name,
 		tile: renderServiceIcon(named, SERVICE_ICON_SIZE, example.area),
 	};
-	return collectFace(
+	return renderCollectFace(
 		{ id: suit + rank, kind, rank, suit, service: example.service },
 		{
 			service,
-			word: T,
-			suitWord,
+			formatWord: renderWord,
+			formatSuitWord,
 			escape: formatHtmlText,
 			markRank: (value) =>
 				' data-field="' + formatHtmlText(findRankFieldPath(value)) + '"',
 		},
-	).replace(SPOKEN_NAME, "");
+	).replace(spokenName, "");
 }
 
-export function renderCollectJokerFace({ T }, artId, book) {
-	return collectFace(
+export function renderCollectJokerFace({ renderWord }, artId, book) {
+	return renderCollectFace(
 		{
 			id: artId,
 			kind: JOKER_KIND_ID,
 			rank: book.shared.deck.rankKinds.joker[0],
 			artId,
 		},
-		{ word: T, suitWord, escape: formatHtmlText },
-	).replace(SPOKEN_NAME, "");
+		{ formatWord: renderWord, formatSuitWord, escape: formatHtmlText },
+	).replace(spokenName, "");
 }
 
 // a Flash card as its board lays it: what it is worth in the corner, its creature, and no caption
 export function renderRulesFlashCard(
-	{ T, card, buildPrintedCard },
+	{ renderWord, card, buildPrintedCard },
 	{ record, band, worth },
 	isCaptioned = true,
 ) {
@@ -127,7 +129,7 @@ export function renderRulesFlashCard(
 	const attributes = ` data-label="deck.worth" data-label-fill='${JSON.stringify({ n: { setting } })}'`;
 	return renderFlashFace(
 		card(buildPrintedCard(record.id), { isCaptioned }),
-		formatHtmlText(T("deck.worth", { n: worth })),
+		formatHtmlText(renderWord("deck.worth", { n: worth })),
 		attributes,
 	);
 }
@@ -135,11 +137,11 @@ export function renderRulesFlashCard(
 export function renderRulePicture(markup, picture, game, book) {
 	const { use } = markup;
 	const { deck } = book.shared;
-	if (Object.hasOwn(BACK_COUNT_BY_PICTURE, picture))
-		return renderBacks(BACK_COUNT_BY_PICTURE[picture](game, book));
-	if (Object.hasOwn(FACES, picture))
-		return renderPlayFace(markup, book, ...FACES[picture]);
-	if (Object.hasOwn(MARKS, picture)) return use(...MARKS[picture]);
+	if (Object.hasOwn(backCountByPicture, picture))
+		return renderBacks(backCountByPicture[picture](game, book));
+	if (Object.hasOwn(faces, picture))
+		return renderPlayFace(markup, book, ...faces[picture]);
+	if (Object.hasOwn(marks, picture)) return use(...marks[picture]);
 	if (picture === "pile") {
 		return renderPlayFace(
 			markup,
@@ -159,17 +161,17 @@ export function renderRulePicture(markup, picture, game, book) {
 	throw new Error("Unknown rules picture " + picture);
 }
 
-function getOpeningHandSize(game, book) {
+function readOpeningHandSize(game, book) {
 	return book.games[game].handSize ?? book.shared.handSize;
 }
 
 // services as a list shows them: two AWS icons stand for the list, small enough to keep to the picture's column
 function renderServiceList({
 	forest,
-	getRuleServiceExamples,
+	listRuleServiceExamples,
 	renderServiceIcon,
 }) {
-	const tiles = getRuleServiceExamples().map((record) =>
+	const tiles = listRuleServiceExamples().map((record) =>
 		renderServiceIcon(
 			forest.pages[record.id].service,
 			SERVICE_ICON_SIZE,
@@ -180,10 +182,10 @@ function renderServiceList({
 }
 
 function renderFlashCardFace(book, markup) {
-	const { prepareFlashCardExample } = markup;
+	const { buildFlashCardExample } = markup;
 	return renderRulesFlashCard(
 		markup,
-		prepareFlashCardExample(book.games[GAME.flash], FLASH_EXAMPLE_BAND),
+		buildFlashCardExample(book.games[GAME.flash], FLASH_EXAMPLE_BAND),
 		false,
 	);
 }

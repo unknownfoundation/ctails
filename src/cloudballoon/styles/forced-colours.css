@@ -1,5 +1,5 @@
 /* Keep controls distinguishable with the reader’s forced colours. */
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.action-button > span,
 	.choice-face,
 	.press-face,

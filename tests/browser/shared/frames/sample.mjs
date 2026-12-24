@@ -8,7 +8,7 @@ import {
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
-	HOME_PAGE,
+	homePage,
 } from "../../../../src/cloudsoup/pages/paths.mjs";
 import { buildDomId } from "../../../../src/shared/addresses/addresses.mjs";
 import { listMarkupNodes, parse } from "../../../../src/shared/build/html.mjs";
@@ -70,7 +70,7 @@ export const pickSample = (areas, registry, readPage) => {
 		reasons.get(page).push(reason);
 	};
 
-	add(HOME_PAGE, "Home");
+	add(homePage, "Home");
 	for (const form of [AREA_FULL, AREA_BRIEF, AREA_EMPTY]) {
 		const area = areas.find((area) => area.form === form);
 		if (area || form === AREA_FULL)

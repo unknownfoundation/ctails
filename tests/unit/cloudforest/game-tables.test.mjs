@@ -8,7 +8,7 @@ it("reads a changed viewport class without reloading table data", () => {
 	let className = "phone";
 	const read = runForestModules(
 		["game-tables.mjs"],
-		"initializeGameTables(readClass); () => narrow.matches",
+		"startGameTables(readClass); () => narrow.matches",
 		{
 			pageDocument: {
 				getElementById: () => ({

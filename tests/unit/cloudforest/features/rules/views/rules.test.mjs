@@ -4,9 +4,9 @@ import { buildOpeningSettings } from "../../../../../../src/cloudforest/engine/o
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { resolveRulesFileName } from "../../../../../../src/cloudforest/features/rules/views/rules.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { savedGame } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
-import { selectedOffer } from "../../../../../../src/cloudforest/engine/offer.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { buildCheckpointStore } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { resolveSelectedOffer } from "../../../../../../src/cloudforest/engine/offer.mjs";
 import { forest } from "../../../../../../src/cloudforest/pages/page-data.mjs";
 import {
 	card,
@@ -30,7 +30,7 @@ it("keeps Flash's public Rules address stable", () => {
 
 // Rule sheets give the expected play through the public table actions.
 
-initializePageInputs();
+startPageInputs();
 
 // All seat counts offer the same heights in Ladder.
 const expectedMenus = {
@@ -56,7 +56,7 @@ describe("Cloud Forest rule sheets", () => {
 					seats +
 					" seats",
 				() => {
-					const offer = selectedOffer({
+					const offer = resolveSelectedOffer({
 						rule: rule(id),
 						cards: id === "ladder" ? ladderCards : cards,
 						seats,
@@ -280,18 +280,24 @@ describe("Cloud Forest rule sheets", () => {
 				);
 				g.playCard();
 				if (label === "missing verdict picks") g.answer("right");
-				assert.equal(g.engine.validate(g.table), true);
+				assert.equal(g.engine.isCheckpointValid(g.table), true);
 				const store = storeFixture();
-				const keeper = savedGame({
+				const keeper = buildCheckpointStore({
 					store,
-					validate: g.engine.validate,
+					isCheckpointValid: g.engine.isCheckpointValid,
 					exclusive: (operation) => operation(),
 				});
 				const damaged = structuredClone(g.table);
 				damage(damaged);
 				storeSnapshot(store, damaged);
-				assert.deepEqual(keeper.restore(), { table: null, events: [] });
-				assert.deepEqual(keeper.restore(), { table: null, events: [] });
+				assert.deepEqual(keeper.loadPlayCheckpoint(), {
+					table: null,
+					events: [],
+				});
+				assert.deepEqual(keeper.loadPlayCheckpoint(), {
+					table: null,
+					events: [],
+				});
 			});
 	}
 
@@ -310,22 +316,22 @@ describe("Cloud Forest rule sheets", () => {
 					id === "collect" ? 0 : 17,
 				);
 				const store = storeFixture();
-				const keeper = savedGame({
+				const keeper = buildCheckpointStore({
 					store,
-					validate: g.engine.validate,
+					isCheckpointValid: g.engine.isCheckpointValid,
 					exclusive: (operation) => operation(),
 				});
 				function reopen() {
 					const before = g.table;
 					storeSnapshot(store, before);
-					const { table, events } = keeper.restore();
+					const { table, events } = keeper.loadPlayCheckpoint();
 					assert.deepEqual(events, []);
 					assert.deepEqual(table, {
 						...before,
 						runningSince: null,
 						covers: ["pause"],
 					});
-					g.restore(table);
+					g.loadPlayCheckpoint(table);
 					g.choose("resume");
 				}
 				reopen();
@@ -349,7 +355,7 @@ describe("Cloud Forest rule sheets", () => {
 		);
 
 	it("A saved setting from the preceding setup falls back to the sheet default when it is unavailable", async () => {
-		const { settings } = await import(
+		const { buildTableSettings: settings } = await import(
 			"../../../../../../src/cloudforest/adapters/table-settings.mjs"
 		);
 		const previous = {
@@ -357,7 +363,7 @@ describe("Cloud Forest rule sheets", () => {
 			shared: { seats: makeSeats(4) },
 			games: { collect: { length: { unit: "rounds", value: 5 } } },
 		};
-		const offers = selectedOffer({
+		const offers = resolveSelectedOffer({
 			rule: rule("collect"),
 			cards,
 			seats: 4,
@@ -365,7 +371,7 @@ describe("Cloud Forest rule sheets", () => {
 		});
 		const draft = settings({
 			store: { getItem: () => JSON.stringify(previous) },
-		}).newTable(
+		}).buildNewTableSettings(
 			buildOpeningSettings({
 				game: "collect",
 				rule: rule("collect"),

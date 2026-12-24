@@ -1,13 +1,13 @@
 // Replays the frozen desktop matrix and supplies independent geometry for its comparisons.
 import { combinations } from "../../browser/shared/combinations.mjs";
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
-import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { tableLayout as config } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { buildSeatCountKey } from "../../../src/cloudforest/features/table/engine/layout/table-geometry.mjs";
 import { calculateTableLayout as calculateLayout } from "../../../src/cloudforest/features/table/engine/layout/table-layout.mjs";
 
 import { findScreenClass } from "../../../src/cloudforest/shared/screen-class.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const calculateTableLayout = (settings, input) =>
 	calculateLayout(settings, {

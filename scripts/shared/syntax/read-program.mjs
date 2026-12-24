@@ -49,6 +49,12 @@ export const isNamedConstant = (node) => {
 	return node.type === "ArrayPattern" && node.elements.every(isNamedConstant);
 };
 
+export const isNamedLiteralTable = (node, parent) =>
+	node?.type === "VariableDeclarator" &&
+	parent?.kind === "const" &&
+	node.id.type === "Identifier" &&
+	["ArrayExpression", "ObjectExpression"].includes(node.init?.type);
+
 export const readMemberName = (node) => {
 	if (node?.type !== "MemberExpression") return;
 

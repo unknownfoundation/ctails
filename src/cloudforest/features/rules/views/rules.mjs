@@ -4,33 +4,36 @@ import { buildRuleSource } from "../engine/rule-fields.mjs";
 import { findRuleSheetProblems } from "../engine/rule-sheet.mjs";
 
 const FLASH_TIMER_LINE = "rules.flash.timer";
-const renderActionWord = (label, T) => "<strong>" + T(label) + "</strong>";
+const renderActionWord = (label, renderWord) =>
+	"<strong>" + renderWord(label) + "</strong>";
 
 // The rules link and the built reading use the same filename so each game always names its own page.
 export const resolveRulesFileName = (game) => "rules-" + game + ".html";
 
 // one rule line of a game with its values filled, for a page that shows a rule beside its card
 export function renderGameRuleLine(game, key, book, markup) {
-	const { T, prepareRuleParameters } = markup;
+	const { renderWord, buildRuleParameters } = markup;
 	return renderRuleLine(
 		key,
-		prepareRuleParameters(game, book, (label) => renderActionWord(label, T)),
+		buildRuleParameters(game, book, (label) =>
+			renderActionWord(label, renderWord),
+		),
 		markup,
 	);
 }
 
-export function validateRulesSheetWords(ruleSheetWords) {
+export function requireValidRulesSheetWords(ruleSheetWords) {
 	const sheetFindings = findRuleSheetProblems(ruleSheetWords);
 	if (sheetFindings.length) throw new Error(sheetFindings.join("\n"));
 }
 
 export function renderRulesSheet(gameId, book, services, markup) {
-	const { RULE_SECTIONS, prepareRuleParameters, T } = markup;
-	const { lead, sections } = RULE_SECTIONS[gameId];
-	const values = prepareRuleParameters(
+	const { ruleSections, buildRuleParameters, renderWord } = markup;
+	const { lead, sections } = ruleSections[gameId];
+	const values = buildRuleParameters(
 		gameId,
 		book,
-		(label) => renderActionWord(label, T),
+		(label) => renderActionWord(label, renderWord),
 		services,
 	);
 	return (
@@ -66,9 +69,13 @@ export function renderRulesReading(game, ruleBook, markup) {
 	);
 }
 
-function renderRuleLine(key, ruleParameters, { getRuleSlots, wordSpan }) {
-	const { values, sources } = getRuleSlots(key, ruleParameters);
-	return wordSpan(key, values, sources);
+function renderRuleLine(
+	key,
+	ruleParameters,
+	{ buildRuleSlots, renderWordSpan },
+) {
+	const { values, sources } = buildRuleSlots(key, ruleParameters);
+	return renderWordSpan(key, values, sources);
 }
 
 function renderRuleSection(
@@ -78,7 +85,7 @@ function renderRuleSection(
 	book,
 	markup,
 ) {
-	const { T, renderClockReading } = markup;
+	const { renderWord, renderClockReading } = markup;
 	const key = "rules.heading." + heading;
 	const entries = lines.map(({ word, picture }) => {
 		const clocks =
@@ -112,7 +119,7 @@ function renderRuleSection(
 		'<section><h3 data-label="' +
 		key +
 		'">' +
-		T(key) +
+		renderWord(key) +
 		"</h3><ul>" +
 		entries.join("") +
 		"</ul></section>"

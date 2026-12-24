@@ -2,7 +2,7 @@
 import { constants, gzipSync } from "node:zlib";
 import { forest } from "./page-data.mjs";
 
-export function packAnswerIndex() {
+export function buildPackedAnswerIndex() {
 	const ids = Object.fromEntries(
 		forest.parts.map(({ id, cards }) => [id, cards.map((card) => card.id)]),
 	);

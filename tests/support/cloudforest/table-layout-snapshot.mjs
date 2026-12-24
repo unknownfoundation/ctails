@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { GAME } from "../../../src/cloudforest/consts/game-vocabulary.mjs";
 import { resolveLayoutSettings } from "../../../src/cloudforest/engine/layout-settings.mjs";
-import { roundedLayoutLength } from "../../../src/cloudforest/features/table/views/table-layout.mjs";
+import { calculateRoundedLayoutLength } from "../../../src/cloudforest/features/table/views/table-layout.mjs";
 import {
-	HEAP_DIMENSIONS_STYLE,
-	TABLE_DIMENSIONS_STYLE,
+	heapDimensionsStyle,
+	tableDimensionsStyle,
 } from "../../../src/cloudforest/pages/table-dimensions.mjs";
 import { findScreenClass } from "../../../src/cloudforest/shared/screen-class.mjs";
 import {
@@ -75,7 +75,7 @@ function createSceneryReader(config) {
 			boardWidth: findBoardWidth,
 			stacked(game) {
 				playing.table.game = game;
-				layOutTable();
+				applyTableLayout();
 			},
 		})`,
 		{
@@ -90,12 +90,12 @@ function createSceneryReader(config) {
 			narrow: { matches: true },
 			readPageViewportClass: () => config.screenBounds.phone.name,
 			handsOnPhone: true,
-			light() {},
+			paintSeatLights() {},
 			readTableBox: () => ({ width: 360, height: 780 }),
 			readTableStump() {},
-			observeTableBox: () => ({}),
+			bindTableBox: () => ({}),
 			readBoardViews: () => ({ layout: { resolveLayoutSettings } }),
-			clearTableLayout() {},
+			paintClearedTableLayout() {},
 			schedulePageFrame() {},
 			paintFlashSpacing(_table, columns, gap) {
 				Object.assign(stacked, { columns, gap });
@@ -106,7 +106,7 @@ function createSceneryReader(config) {
 				stacked.width = width;
 			},
 			readVisibleHands: () => [],
-			roundedLayoutLength,
+			calculateRoundedLayoutLength,
 		},
 		{ skipInitializers: [SCENERY] },
 	);
@@ -188,8 +188,8 @@ export function buildTableLayoutSnapshot(
 			matrix: "M6",
 			game,
 			stacked: scenery.stacked(game),
-			tableDimensions: TABLE_DIMENSIONS_STYLE,
-			heapDimensions: HEAP_DIMENSIONS_STYLE,
+			tableDimensions: tableDimensionsStyle,
+			heapDimensions: heapDimensionsStyle,
 		});
 
 	return Object.fromEntries(

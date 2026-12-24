@@ -66,6 +66,13 @@
 .action-button > span {
 	padding: var(--button-padding, var(--button-default-padding));
 }
+[data-product="cloudsoup"]
+	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
+	.action-button
+	svg {
+	inline-size: var(--icon-s);
+	block-size: var(--icon-s);
+}
 .press-control > .press-face {
 	padding: var(
 		--press-padding,

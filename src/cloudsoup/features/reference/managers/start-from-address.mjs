@@ -1,18 +1,18 @@
 // Show the controls before measuring the bars and restoring the addressed view.
-export function openFromAddress(
+export function showFromAddress(
 	layout,
 	view,
-	{ showAddressedView, headers, opening, updateCurrentPanel },
+	{ showAddressedView, headers, opening, applyCurrentPanel },
 	{ isLayerOpen, onInitialLayout, onResponsiveChange, onAddress },
 ) {
 	view.showControls();
-	headers.observeHeaderSizes();
-	opening.trackOpeningLayout();
+	headers.bindHeaderSizes();
+	opening.bindOpeningLayout();
 	layout.onResponsiveChange(onResponsiveChange);
 	const target = layout.resolveViewFragment(layout.readHash());
 	showAddressedView(target);
 	layout.onLoad(() => {
-		if (opening.isOpeningPage()) opening.revealArea(true);
+		if (opening.isOpeningPage()) opening.showCurrentArea(true);
 		headers.measureTabs();
 		if (
 			target &&
@@ -21,9 +21,9 @@ export function openFromAddress(
 			!isLayerOpen()
 		)
 			layout.scrollTo(target, { block: "start" });
-		updateCurrentPanel();
+		applyCurrentPanel();
 	});
 	onInitialLayout();
-	opening.revealArea(true);
+	opening.showCurrentArea(true);
 	onAddress();
 }

@@ -7,7 +7,7 @@ it("returns the question part with the reading connected to its turn announcemen
 	const question = buildQuestionPart(
 		{ chosen: 30, signals: [] },
 		{
-			T: String,
+			renderWord: String,
 			renderCountMark: String,
 			renderClockReading: (seconds) => "" + seconds,
 		},

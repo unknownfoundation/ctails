@@ -13,19 +13,24 @@ export function paintQuestionList(list, ...cards) {
 	list.replaceChildren(...cards);
 }
 
-export function copyQuestionCard(template) {
+export function buildQuestionCardCopy(template) {
 	return template.cloneNode(true);
 }
 
-export function paintQuestionScore(counters, right, put) {
-	for (const counter of counters) put(counter, "question.right", { n: right });
+export function paintQuestionScore(counters, right, writeWord) {
+	for (const counter of counters)
+		writeWord(counter, "question.right", { n: right });
 }
 
-export function paintQuestionRestart(status, put) {
-	put(status, "question.allAnswered");
+export function paintQuestionRestart(status, writeWord) {
+	writeWord(status, "question.allAnswered");
 }
 
-export function paintQuestionCard(card, { id, view, counter, nextWord }, put) {
+export function paintQuestionCard(
+	card,
+	{ id, view, counter, nextWord },
+	writeWord,
+) {
 	card.classList.add("is-current");
 	card.dataset.question = id;
 	card.querySelector(STEM).innerHTML = view.stem;
@@ -35,8 +40,8 @@ export function paintQuestionCard(card, { id, view, counter, nextWord }, put) {
 	const pickCount = card.querySelector(".pick-count");
 	pickCount.innerHTML = view.pickCount;
 	pickCount.hidden = !view.pickCount;
-	put(card.querySelector(".counter"), "question.counter", counter);
-	put(card.querySelector(NEXT_WORD), nextWord);
+	writeWord(card.querySelector(".counter"), "question.counter", counter);
+	writeWord(card.querySelector(NEXT_WORD), nextWord);
 	card.querySelector(ANSWER).open = false;
 	card.querySelector(".static-answer").remove();
 	for (const button of card.querySelectorAll("button")) button.disabled = false;
@@ -45,12 +50,12 @@ export function paintQuestionCard(card, { id, view, counter, nextWord }, put) {
 export function paintPicks(
 	card,
 	{ confirmHidden, canConfirm, picksLeft, choices, word },
-	put,
+	writeWord,
 ) {
 	const confirm = card.querySelector(CONFIRM_TWO);
 	confirm.hidden = confirmHidden;
 	confirm.setAttribute("aria-disabled", String(!canConfirm));
-	put(card.querySelector(".confirm-two > span"), word, { n: picksLeft });
+	writeWord(card.querySelector(".confirm-two > span"), word, { n: picksLeft });
 	for (const button of card.querySelectorAll(CHOICE)) {
 		const { isPicked, isCapped } = choices.get(button.dataset.choice);
 		button.dataset.state = isPicked ? "picked" : "rest";
@@ -63,7 +68,7 @@ export function paintPicks(
 export function paintQuestionVerdict(
 	card,
 	{ view, choices, outcome, nextWord },
-	put,
+	writeWord,
 	makeElement,
 ) {
 	card.querySelector(CHOICES).innerHTML = view.choices;
@@ -77,7 +82,7 @@ export function paintQuestionVerdict(
 		if (word) {
 			const mark = makeElement("span");
 			mark.className = "visually-hidden";
-			put(mark, word);
+			writeWord(mark, word);
 			button.append(mark);
 		}
 	}
@@ -85,7 +90,7 @@ export function paintQuestionVerdict(
 	card.querySelector(ANSWER).open = true;
 	card.querySelector(CONFIRM_TWO).hidden = true;
 	card.querySelector(NEXT).hidden = false;
-	put(card.querySelector(NEXT_WORD), nextWord);
+	writeWord(card.querySelector(NEXT_WORD), nextWord);
 	card.querySelector(TIMER).hidden = true;
 	card.querySelector(".question-result").hidden = false;
 	const stem = card.querySelector(STEM);

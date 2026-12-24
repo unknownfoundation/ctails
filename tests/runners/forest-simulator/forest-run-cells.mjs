@@ -9,12 +9,12 @@ import { collectGame as collect } from "../../../src/cloudforest/features/table/
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
-import { seatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
+import { resolveSelectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildSeatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 
-const APP = "src/cloudforest/";
+const siteSourceFolder = "src/cloudforest/";
 const ENGINES = { "last-card": lastCardGame, ladder, collect, flash };
 const STRATEGIES = ["neutral", "strategic"];
 const TIMEOUTS = ["none", "periodic", "all"];
@@ -68,26 +68,26 @@ const integer = (value, name, maximum, minimum = 0) => {
 const runSettings = () => {
 	const settings = forestRunSettings;
 	const {
-		accuracy,
+		accuracyShare: accuracy,
 		mixedAccuracyBySeats,
-		answerTimeFractions,
-		defaultAnswerTimeFraction,
-		handSizeTrials,
+		answerTimeFractionsShare,
+		defaultAnswerTimeShare,
+		handSizeTrialsCount,
 		ladderLengthBandMinutes,
 	} = settings;
 	const positive = (n) => Number.isSafeInteger(n) && n > 0;
 	const distinct = (values) => new Set(values).size === values.length;
 	const valid =
 		[
-			"gamesPerCell",
-			"stepLimit",
-			"decisionStepAllowancePerQuestion",
-			"housekeepingStepsPerSeat",
+			"gamesPerCellCount",
+			"stepLimitCount",
+			"decisionStepAllowancePerQuestionCount",
+			"housekeepingStepsPerSeatCount",
 			"decisionDelayMs",
 			"interruptionMs",
-			"coverFrequency",
-			"restoreFrequency",
-			"timeoutEvery",
+			"coverFrequencyCount",
+			"restoreFrequencyCount",
+			"timeoutEveryCount",
 		].every((key) => positive(settings[key])) &&
 		accuracy.wrong === 0 &&
 		accuracy.right === 1 &&
@@ -100,20 +100,20 @@ const runSettings = () => {
 				distinct(rates) &&
 				rates.every((rate) => Object.hasOwn(accuracy, rate)),
 		) &&
-		answerTimeFractions.every((n) => n > 0 && n < 1) &&
-		distinct(answerTimeFractions) &&
-		answerTimeFractions.includes(defaultAnswerTimeFraction) &&
-		Object.keys(handSizeTrials).length === 1 &&
-		handSizeTrials.lastCard.length &&
-		handSizeTrials.lastCard.every(positive) &&
-		distinct(handSizeTrials.lastCard) &&
+		answerTimeFractionsShare.every((n) => n > 0 && n < 1) &&
+		distinct(answerTimeFractionsShare) &&
+		answerTimeFractionsShare.includes(defaultAnswerTimeShare) &&
+		Object.keys(handSizeTrialsCount).length === 1 &&
+		handSizeTrialsCount.lastCard.length &&
+		handSizeTrialsCount.lastCard.every(positive) &&
+		distinct(handSizeTrialsCount.lastCard) &&
 		Object.values(ladderLengthBandMinutes).every(positive) &&
 		ladderLengthBandMinutes.medianMinimum <=
 			ladderLengthBandMinutes.medianMaximum &&
 		ladderLengthBandMinutes.medianMaximum <=
 			ladderLengthBandMinutes.ninetiethPercentileMaximum &&
-		settings.unfinishedShareMaximum >= 0 &&
-		settings.unfinishedShareMaximum < 1;
+		settings.unfinishedMaximumShare >= 0 &&
+		settings.unfinishedMaximumShare < 1;
 	if (!valid) throw new Error("Invalid config/forest-runs.mjs");
 	return settings;
 };
@@ -135,7 +135,7 @@ export const forestRunInputs = () => {
 	const sourceFiles = buildSourceFileReader();
 	const sources = [
 		...["engine", "adapters", "features", "shared"]
-			.flatMap((folder) => sourceFiles.listRoleFiles(APP + folder))
+			.flatMap((folder) => sourceFiles.listRoleFiles(siteSourceFolder + folder))
 			.filter((name) => name.endsWith(".mjs"))
 			.map((name) => sourceFiles.locate(name)),
 		...readdirSync(new URL("./", import.meta.url))
@@ -152,7 +152,10 @@ export const forestRunInputs = () => {
 	return { deck, book, settings, areaOrder, fingerprint: hash.digest("hex") };
 };
 
-const profilesFor = (seats, { accuracy, mixedAccuracyBySeats }) => {
+const profilesFor = (
+	seats,
+	{ accuracyShare: accuracy, mixedAccuracyBySeats },
+) => {
 	const uniform = Object.fromEntries(
 		Object.entries(accuracy).map(([id, value]) => [
 			id,
@@ -190,7 +193,12 @@ const gameChoices = ({ book, settings }, game) => {
 		rule.heights ??
 		(rule.listKits
 			? rule.listKits.map(({ services }) => services)
-			: [...new Set([baseline, ...(settings.handSizeTrials[trialKey] ?? [])])]);
+			: [
+					...new Set([
+						baseline,
+						...(settings.handSizeTrialsCount[trialKey] ?? []),
+					]),
+				]);
 	return { rule, baseline, values, strategies: STRATEGIES };
 };
 
@@ -235,8 +243,8 @@ const cell = (inputs, flags) => {
 		"accuracy profile",
 	);
 	const fraction = requireChoice(
-		Number(flags.fraction ?? settings.defaultAnswerTimeFraction),
-		settings.answerTimeFractions,
+		Number(flags.fraction ?? settings.defaultAnswerTimeShare),
+		settings.answerTimeFractionsShare,
 		"answer fraction",
 	);
 	const timeout = requireChoice(
@@ -307,7 +315,7 @@ const runCellMatrix = (inputs, filters = {}) => {
 					add({ ...selected, accuracy: "wrong", timeout: "all" });
 					if (game === "ladder") {
 						for (const timer of book.shared.timer.choices) {
-							for (const fraction of settings.answerTimeFractions)
+							for (const fraction of settings.answerTimeFractionsShare)
 								add({ ...selected, timer, fraction });
 						}
 					}
@@ -349,7 +357,7 @@ export const planForestRuns = (inputs, flags) => {
 	const seed = integer(seedText, "seed", UINT32_MAX);
 	const games =
 		gamesText === undefined
-			? inputs.settings.gamesPerCell
+			? inputs.settings.gamesPerCellCount
 			: integer(gamesText, "game count", UINT32_MAX, 1);
 	const maximumIndex =
 		cellId !== undefined && gamesText === undefined ? UINT32_MAX : games - 1;
@@ -402,7 +410,7 @@ export const prepareRunCell = ({ deck, book, areaOrder }, cell) => {
 	const rule = cell.game === "last-card" ? { ...base, handSize } : base;
 	const shared =
 		cell.game === "last-card" ? { ...book.shared, handSize } : book.shared;
-	const offer = selectedOffer({
+	const offer = resolveSelectedOffer({
 		rule,
 		cards: deck.cards,
 		seats: cell.seats,
@@ -421,7 +429,7 @@ export const prepareRunCell = ({ deck, book, areaOrder }, cell) => {
 	const draft = {
 		game: cell.game,
 		areas: cell.areas,
-		seats: seatsForTable(cell.seats, shared.portraits),
+		seats: buildSeatsForTable(cell.seats, shared.portraits),
 		way: cell.way,
 		answerSeconds: cell.timer,
 		...(rule.heights && { height: Number(cell.setting) }),

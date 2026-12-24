@@ -36,7 +36,7 @@ Run these commands from the repository root. Start with `npm run build` to build
 - [check/notices](check/notices/) — Checks published notices and icon credits. `npm run check -- notices`
 - [check/owl-lines](check/owl-lines/) — Finds commas immediately after portrait slots in Forest owl lines. `npm run check -- owl-lines`
 - [check/pages](check/pages/) — Checks the page, state and parameter registry. `npm run check -- pages`
-- [check/params](check/params/) — Checks that script parts read only registered query parameters. `npm run check -- params`
+- [check/params](check/params/) — Checks parameter records and registered query reads and writes. `npm run check -- params`
 - [check/prefers-color-scheme](check/prefers-color-scheme/) — Finds uses of the system colour-scheme preference. `npm run check -- prefers-color-scheme`
 - [check/product-records](check/product-records/) — Validates generated records and checks relations across them. `npm run check -- product-records`
 - [check/review-addresses](check/review-addresses/) — Finds review-only addresses and readers in published output. `npm run check -- review-addresses`
@@ -83,6 +83,8 @@ Run these commands from the repository root. Start with `npm run build` to build
 - [report/capture-frames](report/capture-frames/) — Takes settled page screenshots or combines an existing pair. `node scripts/report/capture-frames/capture-frames.mjs --out <folder> name=<page>`
 - [report/changed-pages](report/changed-pages/) — Lists pages changed or removed since a reference build. `node scripts/report/changed-pages/changed-pages.mjs <site> --against=<reference>`
 - [report/dump-pages](report/dump-pages/) — Captures the live markup and an image of each page. `node scripts/report/dump-pages/dump-pages.mjs --out <folder> name=<page>`
+- [report/name-census](report/name-census/) — Lists authored names and naming candidates by site as TSV. `npm run --silent run:name-census`
+- [report/node-inventory](report/node-inventory/) — Lists source nodes, imports, shared state and reached concerns as TSV. `npm run --silent run:node-inventory`
 - [report/review-page](report/review-page/) — Turns screenshots and their index into an offline review page. `node scripts/report/review-page/review-page.mjs <run folder>`
 - [report/style-audit](report/style-audit/) — Measures where built styles depart from the family scales. `node scripts/report/style-audit/style-audit.mjs`
 - [report/table-layout-capture](report/table-layout-capture/) — Captures matching Forest table states with and without guides. `node scripts/report/table-layout-capture/table-layout-capture.mjs`

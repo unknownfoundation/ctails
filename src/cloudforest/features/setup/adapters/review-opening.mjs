@@ -7,7 +7,8 @@ export const readSetupHeading = (page) => page.getElementById("setup-h");
 export const writeOpeningTableRelease = (page) =>
 	page.documentElement?.removeAttribute("data-opening-table");
 
-export const readReviewNameField = (dialog, $) => $(NAME_INPUT, dialog);
+export const readReviewNameField = (dialog, findElement) =>
+	findElement(NAME_INPUT, dialog);
 
 export const readReviewNameHolder = (field) => field.closest(".name-field");
 

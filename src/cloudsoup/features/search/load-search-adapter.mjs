@@ -19,7 +19,7 @@ export function bindSearchPart(pageDocument, readParts, drop) {
 	return {
 		hasParts: () => Boolean(readParts()),
 		loadParts: () => loadPartsScript(pageDocument, drop.dataset.loader),
-		retry() {
+		loadAgain() {
 			loader ??= readParts().start({ index: drop.dataset.partList });
 			return loader.retry(drop.dataset.part);
 		},

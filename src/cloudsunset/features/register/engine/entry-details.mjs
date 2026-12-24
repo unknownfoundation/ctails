@@ -38,7 +38,7 @@ const FIELD_ANNOUNCED = "announced";
 
 // the three days a retirement may hold, each with the key of its word: the one its row uses, so a day is named the same
 // in the row and in the card
-const DATE_FIELDS = [
+const dateFields = [
 	[FIELD_ANNOUNCED, "row.announced"],
 	[FIELD_CLOSED, "row.since"],
 	[FIELD_ENDS, "row.ends"],
@@ -52,7 +52,7 @@ const DAY_FIELD = Object.freeze({
 	[DAY_RENAMED]: FIELD_ANNOUNCED,
 });
 
-const PAGE_ROLE_LABELS = {
+const pageRoleLabels = {
 	documentation: "source.awsPage",
 	"lifecycle-list": "source.lifecycleList",
 	support: "source.supportPage",
@@ -62,7 +62,7 @@ const CATEGORY_SET = "cloudsunset/register#retirements[].category";
 const RENAME_CATEGORY_SET = "cloudsunset/register#renames[].category";
 const SERVICE_SCOPE = "service";
 // the field of a row that holds its name, for the words a screen reader hears after a link
-const NAME_FIELDS_BY_KIND = {
+const nameFieldsByKind = {
 	[KIND_ENTRY]: "name",
 	[KIND_VERSION]: "name",
 	[KIND_RENAME]: "old_name",
@@ -71,20 +71,20 @@ const NAME_FIELDS_BY_KIND = {
 // the word of the link to the page a retirement stands on: its role in the register names it; a rename's page is always
 // documentation, the register gives a rename no role
 function resolvePageLabel(item) {
-	if (item.kind === KIND_RENAME) return PAGE_ROLE_LABELS.documentation;
+	if (item.kind === KIND_RENAME) return pageRoleLabels.documentation;
 	const role = item.record[FIELD_PAGE_ROLE];
-	if (!Object.hasOwn(PAGE_ROLE_LABELS, role))
+	if (!Object.hasOwn(pageRoleLabels, role))
 		throw new Error(
-			`${item.id}: page_role ${role} is not one of ${Object.keys(PAGE_ROLE_LABELS).join(", ")}`,
+			`${item.id}: page_role ${role} is not one of ${Object.keys(pageRoleLabels).join(", ")}`,
 		);
-	return PAGE_ROLE_LABELS[role];
+	return pageRoleLabels[role];
 }
 
-export function prepareCitations(item, normalizeAddress) {
+export function buildCitations(item, normalizeAddress) {
 	const { record } = item;
-	const nameField = NAME_FIELDS_BY_KIND[item.kind];
+	const nameField = nameFieldsByKind[item.kind];
 	const name = record[nameField];
-	const ref = `${item.ref}.${nameField}`;
+	const fieldReference = `${item.ref}.${nameField}`;
 	const isBasedOnAnnouncement = record.stands_on === STANDS_ON_ANNOUNCEMENT;
 	const readOn = record[FIELD_ANNOUNCEMENT_READ_ON];
 	const page = record[FIELD_PAGE];
@@ -121,17 +121,17 @@ export function prepareCitations(item, normalizeAddress) {
 		labels.add(source.label);
 		citations.push(source);
 	}
-	return { name, ref, isBasedOnAnnouncement, citations };
+	return { name, ref: fieldReference, isBasedOnAnnouncement, citations };
 }
 
-export function prepareCardDays(item) {
+export function buildCardDays(item) {
 	const [, shownKind] = resolveKeyDay(item);
-	return DATE_FIELDS.filter(
-		([field]) => field !== DAY_FIELD[shownKind] && item.record[field],
-	).map(([field, key]) => ({ field, key, day: item.record[field] }));
+	return dateFields
+		.filter(([field]) => field !== DAY_FIELD[shownKind] && item.record[field])
+		.map(([field, key]) => ({ field, key, day: item.record[field] }));
 }
 
-export function prepareCardFacts(item) {
+export function buildCardFacts(item) {
 	const { category, scope } = item.record;
 	const facts = [];
 	if (category !== null)
@@ -151,7 +151,7 @@ export function prepareCardFacts(item) {
 	return facts;
 }
 
-export function prepareReplacement(item) {
+export function buildReplacement(item) {
 	const { record } = item;
 	if (item.kind === KIND_RENAME)
 		return { status: GROUP_RENAMED, name: record.new_name ?? "" };
@@ -177,7 +177,7 @@ export function prepareReplacement(item) {
 	return { status, name: replacement };
 }
 
-export function prepareRowDate(item, state, checkedOn) {
+export function buildRowDate(item, state, checkedOn) {
 	const [day, kind] = resolveKeyDay(item);
 	if (day === null) return null;
 	const key = resolveDateWordKey(kind, state);
@@ -190,7 +190,7 @@ export function prepareRowDate(item, state, checkedOn) {
 	};
 }
 
-export function prepareRowIdentity(item, checkedOn) {
+export function buildRowIdentity(item, checkedOn) {
 	const isRename = item.kind === KIND_RENAME;
 	const nameField = isRename ? "old_name" : "name";
 	return {

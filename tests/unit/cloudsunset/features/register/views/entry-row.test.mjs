@@ -51,7 +51,7 @@ function renderSampleRow(record, identity, date, replacement, used) {
 			renderLabelledWord: (key) => key,
 			renderDay: (day) => `<time>${day}</time>`,
 			renderDaysLeft: (count) => `<span class="days-left">${count} days</span>`,
-			markWordUsed: (key) => used.push(key),
+			applyWordUse: (key) => used.push(key),
 		},
 	);
 	return builtDocument(html);

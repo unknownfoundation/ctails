@@ -2,11 +2,11 @@
 // Usage:
 import { describe, it } from "node:test";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { TABLE_LAYOUT as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { performance } from "node:perf_hooks";
 import { combinations } from "../../../../../../browser/shared/combinations.mjs";
 import { calculateLeastHandStep as leastHandStep } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import {
 	parseScript,
 	readScriptNodes,
@@ -312,7 +312,7 @@ import assert from "node:assert/strict";
 }
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const source = listBrowserModulePaths(
 		ROOT,

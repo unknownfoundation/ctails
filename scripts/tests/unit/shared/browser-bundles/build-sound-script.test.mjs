@@ -172,7 +172,7 @@ it("sound validation checks only the scripts reached from the manifest", () => {
 
 const limiterSettings = ([threshold, knee, ratio]) => ({
 	sounds: {},
-	limiter: { threshold, knee, ratio },
+	limiter: { thresholdDb: threshold, kneeDb: knee, compressionRatio: ratio },
 });
 
 it("the product sound script preserves its settings without naming source files", () => {

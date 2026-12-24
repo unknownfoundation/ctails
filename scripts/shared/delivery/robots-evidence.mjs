@@ -1,6 +1,6 @@
 import {
 	HEAD_START,
-	renderRobotsMeta,
+	renderRobotsMetadata,
 } from "../../../src/shared/build/robots.mjs";
 
 export const hasRobotsTemplate = (html, { metas, agents }) => {
@@ -16,7 +16,7 @@ export const hasRobotsTemplate = (html, { metas, agents }) => {
 	return lines
 		.join("\n")
 		.concat("\n")
-		.endsWith(HEAD_START + renderRobotsMeta(agents));
+		.endsWith(HEAD_START + renderRobotsMetadata(agents));
 };
 
 export const renderRobotsFile = (agents) => {

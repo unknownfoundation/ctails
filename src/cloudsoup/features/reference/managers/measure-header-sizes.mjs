@@ -1,20 +1,22 @@
 // Font loading and a wrapped heading can change either bar after the page opens.
-export function createHeaderSizing(layout, view) {
+export function buildHeaderSizing(layout, view) {
 	let stickyTabs;
 
 	function measureTabs() {
 		if (stickyTabs)
-			view.paintTabsHeight(Math.ceil(layout.bounds(stickyTabs).height));
+			view.paintTabsHeight(Math.ceil(layout.readBounds(stickyTabs).height));
 	}
 
-	function observeHeaderSizes() {
+	function bindHeaderSizes() {
 		stickyTabs = layout.readTabs();
 		measureTabs();
 		if (stickyTabs && layout.canResizeObserve())
-			layout.observeSize(measureTabs, stickyTabs);
+			layout.bindSizeObservation(measureTabs, stickyTabs);
 		if (layout.canResizeObserve())
-			layout.observeBars(() => view.paintBarHeights(layout.readBarHeights()));
+			layout.bindBarObservation(() =>
+				view.paintBarHeights(layout.readBarHeights()),
+			);
 	}
 
-	return { measureTabs, observeHeaderSizes };
+	return { measureTabs, bindHeaderSizes };
 }

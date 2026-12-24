@@ -27,6 +27,10 @@ const elements = (node) =>
 const all = elements(page);
 const has = (node, name) => node.attributes.class?.split(" ").includes(name);
 const withClass = (name) => all.filter((node) => has(node, name));
+const sceneReplayImports = `
+	import { bindSceneReplay } from './src/cloudsunset/features/scene/scene.mjs';
+	import { readFootHeron } from './src/cloudsunset/features/foot/foot.mjs';
+	import { readGroupDrawings } from './src/cloudsunset/features/register/register.mjs';`;
 
 function runFeatureProbe(contents, document, search, globals = {}) {
 	const { text } = buildBrowserBundle(
@@ -172,9 +176,9 @@ describe("Cloud Sunset accessibility", () => {
 			const heron = heronFixture(withObserver);
 			runFeatureProbe(
 				{
-					imports:
-						"import { bindSceneReplay } from './src/cloudsunset/features/scene/scene.mjs';",
-					calls: "bindSceneReplay(search.has('peck'));",
+					imports: sceneReplayImports,
+					calls:
+						"bindSceneReplay(search.has('peck'), { readFootHeron, readGroupDrawings });",
 				},
 				{
 					documentElement: {},
@@ -230,9 +234,8 @@ describe("Cloud Sunset accessibility", () => {
 		let runAfterDelay;
 		runFeatureProbe(
 			{
-				imports: `
-          import { bindSceneReplay } from './src/cloudsunset/features/scene/scene.mjs';`,
-				calls: "bindSceneReplay(false);",
+				imports: sceneReplayImports,
+				calls: "bindSceneReplay(false, { readFootHeron, readGroupDrawings });",
 			},
 			{
 				documentElement: { hasAttribute: () => false },

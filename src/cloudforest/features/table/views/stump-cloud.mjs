@@ -3,11 +3,12 @@ import { REAR_CLOUD } from "../consts/table-markup.mjs";
 export const paintCloudTransform = (cloud, transform) =>
 	cloud.setAttribute("transform", transform);
 
-export const showCloud = (cloud, shown) =>
+export const paintCloudVisibility = (cloud, shown) =>
 	cloud.toggleAttribute("data-cloud-hidden", !shown);
 export const readStumpMatrix = (stump) => stump.getScreenCTM();
 
-export const readStumpClouds = (stump, $$) => $$(".moss > g", stump);
+export const readStumpClouds = (stump, selectElements) =>
+	selectElements(".moss > g", stump);
 
 export const readCloudBox = (cloud) => cloud.getBBox();
 

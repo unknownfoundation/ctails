@@ -2,6 +2,6 @@
 
 import { buildElapsedClock } from "../../../../shared/controls/clock-figure.mjs";
 
-export function tableClock(milliseconds) {
+export function formatTableClock(milliseconds) {
 	return buildElapsedClock(milliseconds).reading;
 }

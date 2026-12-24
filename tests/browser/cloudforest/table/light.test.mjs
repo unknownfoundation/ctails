@@ -1,6 +1,6 @@
 // Usage:
 // The lantern and the hands share one crisp pool shape.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
@@ -13,10 +13,10 @@ import {
 	SEAT_NUMBERS,
 } from "./table-page.mjs";
 import { pressNext, startGame, waitForReadyTable } from "./live-table.mjs";
-import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
 import { registerReviewTurnLight } from "./review-turn-light.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const WINDOWS = [
 	{ width: 1440, height: 900 },
@@ -47,7 +47,7 @@ const EVERY_STATE = [
 ];
 const PRESSES_IN_A_ROUND = 40;
 const SEATS_IN_A_ROUND = 4;
-const { poolHeightShare } = TABLE_LAYOUT.turnLight;
+const { poolHeightShare } = tableLayout.turnLight;
 // run in the page: whose question's window is open, by the portraits it shows (none where no window is open)
 const WINDOW_OWNERS = `(() => {
   const sheet = document.querySelector('#question-window');
@@ -585,9 +585,9 @@ test.describe("The table's light", () => {
 					);
 					const minimum =
 						width < 1000
-							? TABLE_LAYOUT.centre.stackedGap
+							? tableLayout.centre.stackedGap
 							: Math.round(
-									TABLE_LAYOUT.leastCardWidth * TABLE_LAYOUT.centre.gapShare,
+									tableLayout.leastCardWidth * tableLayout.centre.gapShare,
 								);
 					assert.ok(
 						measured.first >= minimum - tolerance && measured.stockClear,
@@ -624,7 +624,7 @@ test.describe("The table's light", () => {
 							);
 							if (width === 1440)
 								assert.ok(
-									Math.abs(bar.gap - TABLE_LAYOUT.plateBar.rungOffset) <=
+									Math.abs(bar.gap - tableLayout.plateBar.rungOffset) <=
 										tolerance,
 									JSON.stringify(bar),
 								);

@@ -1,17 +1,10 @@
 export default {
+	parameterRegistry: "parameters.mjs",
 	pages: {
 		"cloudsunset/index.html": {
 			name: "The list",
 			is: "The register lists AWS retirements, renames and version deadlines in five groups. At every width the reading order is Next to go, the date dial, the period tiles and their key, then search; only the slider moves, to stand before the date’s plate at 64rem and wider and after it on a phone.",
 			hash: "an entry by its id: its row opens (and the year of what is gone it stands in), scrolled to",
-			params: {
-				at: "a day of the line's window, as YYYY-MM (read as the month's first day) or YYYY-MM-DD: the page as of that day, the list settled on it",
-				dialog: "about: the dialog About this page, open",
-				peck: "no value: the heron plays one peck as soon as it is in view, and rests",
-				q: "filters entry names, including both names of a rename. Years containing a match open, the status reports the result, and the search comes into view.",
-				sound: "off: the bar's sound switch off",
-				walk: "a month, as YYYY-MM: after the entrance the day moves to the month's first day, the sun travelling there",
-			},
 		},
 	},
 	states: [

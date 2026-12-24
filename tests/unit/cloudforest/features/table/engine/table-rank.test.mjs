@@ -4,10 +4,10 @@ import { it } from "node:test";
 import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
 import { collectGame as collect } from "../../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
-	assignPlaces,
+	buildPlaces,
 	buildMissedCardRow,
 	buildRankedReportRows as rankedReportRows,
-	rankSeats,
+	buildSeatRankings,
 } from "../../../../../../src/cloudforest/features/table/engine/table-rank.mjs";
 
 it("uses the supplied first place and skips the next place after a tie", () => {
@@ -17,7 +17,7 @@ it("uses the supplied first place and skips the next place after a tie", () => {
 		{ seat: "top", keys: [9] },
 	];
 	assert.deepEqual(
-		assignPlaces(rows, 3).map(({ seat, place }) => [seat, place]),
+		buildPlaces(rows, 3).map(({ seat, place }) => [seat, place]),
 		[
 			["left", 3],
 			["top", 3],
@@ -28,7 +28,7 @@ it("uses the supplied first place and skips the next place after a tie", () => {
 
 it("gives a seat with no placement priority the same priority as zero", () => {
 	assert.deepEqual(
-		assignPlaces(
+		buildPlaces(
 			[
 				{ seat: "left", keys: [10], priority: 0 },
 				{ seat: "bottom", keys: [1] },
@@ -52,7 +52,7 @@ it("groups seats with equal scores and equal numbers of right answers", () => {
 		rules: { shared: { firstPlace: 1 } },
 	};
 	assert.deepEqual(
-		rankSeats(table, () => 4),
+		buildSeatRankings(table, () => 4),
 		[
 			{ place: 1, seats: ["bottom", "left"], points: 4 },
 			{ place: 3, seats: ["top"], points: 4 },

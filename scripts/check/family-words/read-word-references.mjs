@@ -10,7 +10,7 @@ const SEGMENT = /^[A-Za-z][\w]*$/;
 const MODULE = /\.m?js$/;
 const COMMENT = /<!--[\s\S]*?-->/g;
 const MEMBER = /^[\w.]+$/;
-const ABOUT = /^ABOUT\./;
+const ABOUT = /^(?:ABOUT|aboutWords)\./;
 
 const addLiteral = (references, text) => {
 	for (const key of text.match(KEY) ?? []) references.keys.add(key);

@@ -11,15 +11,15 @@ it("starts the selected game only after both parts arrive", async () => {
 	const draft = { game: "last-card", seats: 2 };
 	const { start, connect } = runForestModules(
 		["features/setup/managers/start-table.mjs"],
-		"({ start: startGame, connect: connectStartTable })",
+		"({ start: startGame, connect: bindStartTable })",
 		{
-			SEATS_PARAMETER: "seats",
-			chosen: () => "2",
+			seatsParameter: "seats",
+			readChosenSetupValue: () => "2",
 			readStartFields: () => ({ game: "last-card", isOpen: true, page: "2" }),
 			setupDialogElement: {},
 			gameData: { offers: { "last-card": {} } },
 			isOfferReady: () => true,
-			setupPosition: () => draft,
+			buildSetupPosition: () => draft,
 			soundOn: false,
 		},
 		{ skipInitializers: ["features/setup/managers/start-table.mjs"] },

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	randomTableSeed,
+	buildRandomTableSeed,
 	readPlayClock,
 } from "../../../../../../src/cloudforest/features/table/adapters/table-source.mjs";
 
@@ -14,6 +14,6 @@ it("hands through the clock reading and one unsigned seed", () => {
 			return numbers;
 		},
 	};
-	assert.equal(randomTableSeed(entropy), 4294967295);
+	assert.equal(buildRandomTableSeed(entropy), 4294967295);
 	assert.equal(readPlayClock({ now: () => 31.25 }), 31.25);
 });

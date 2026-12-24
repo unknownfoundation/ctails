@@ -50,8 +50,8 @@ it("the burner rises higher on the next press and returns to its score when the 
 		{
 			output: "burner-probe.js",
 			contents: `
-    import { prepareBurner } from './src/cloudballoon/features/flight/managers/burner.mjs';
-    globalThis.burn = prepareBurner(aero, { css, readDurationMs: ms, sound });
+    import { buildBurner } from './src/cloudballoon/features/flight/managers/burner.mjs';
+    globalThis.startBurn = buildBurner(aero, { css, readDurationMilliseconds: ms, sound });
   `,
 		},
 		BUNDLE_SETTINGS,
@@ -74,15 +74,15 @@ it("the burner rises higher on the next press and returns to its score when the 
 		clearTimeout() {},
 	};
 	runInNewContext(text, context);
-	const { burn } = context;
-	burn(height);
+	const { startBurn } = context;
+	startBurn(height);
 	assert.equal(aero.classList.contains("is-puff"), true);
 	assert.equal(lift.classList.contains("is-up"), true);
 	assert.equal(properties.get("--up"), "10.0px");
 	assert.equal(lift.classList.contains("is-falling"), false);
 	assert.equal(sounds, 1);
 	translate = "0px -10px";
-	burn(height);
+	startBurn(height);
 	assert.equal(properties.get("--up"), "22.5px");
 	assert.equal(sounds, 2);
 	assert.equal(typeof finishBurn, "function");

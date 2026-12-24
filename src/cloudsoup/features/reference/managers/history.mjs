@@ -10,15 +10,18 @@ function isPlainClick(event) {
 	);
 }
 
-function findLinkTarget(layout, { link, href, isLocal, isFromSide }) {
-	if (isLocal) return layout.resolveViewFragment(href);
+function findLinkTarget(
+	layout,
+	{ link, href: linkAddress, isLocal, isFromSide },
+) {
+	if (isLocal) return layout.resolveViewFragment(linkAddress);
 	if (isFromSide && layout.isCurrentPageLink(link)) return layout.readHeading();
 	return null;
 }
 
 export function bindHistory(
 	layout,
-	{ rows, updateCurrentPanel, finishOpeningLayout },
+	{ rows, applyCurrentPanel, stopOpeningLayout },
 	onLocalTarget,
 ) {
 	if (layout.isCard()) layout.bindReadingPosition();
@@ -29,36 +32,41 @@ export function bindHistory(
 		if (!link || !isPlainClick(event)) return;
 		if (layout.isSkipLink(link)) return;
 
-		const href = layout.readHref(link);
-		const isLocal = href.startsWith("#");
+		const linkAddress = layout.readHref(link);
+		const isLocal = linkAddress.startsWith("#");
 		const isFromSide = layout.isInSide(link);
-		const target = findLinkTarget(layout, { link, href, isLocal, isFromSide });
+		const target = findLinkTarget(layout, {
+			link,
+			href: linkAddress,
+			isLocal,
+			isFromSide,
+		});
 		if (!target) return;
 
 		onLocalTarget(() => layout.isFromResults(link));
-		if (layout.isRow(target)) rows.setRowOpen(target, true, true);
+		if (layout.isRow(target)) rows.applyRowOpen(target, true, true);
 		if (isFromSide) {
 			// The native fragment jump would compete with bringing the heading into view.
 			event.preventDefault();
-			finishOpeningLayout();
-			layout.pushFragment(isLocal ? href : "");
-			rows.revealPageTarget(target, { behavior: "smooth" });
+			stopOpeningLayout();
+			layout.pushFragment(isLocal ? linkAddress : "");
+			rows.showPageTarget(target, { behavior: "smooth" });
 			layout.focusTargetHeading(target);
-			updateCurrentPanel();
+			applyCurrentPanel();
 			return;
 		}
-		if (layout.readHash() === href) {
-			rows.revealPageTarget(target);
+		if (layout.readHash() === linkAddress) {
+			rows.showPageTarget(target);
 			layout.focusTargetHeading(target);
-			updateCurrentPanel();
+			applyCurrentPanel();
 		}
 	});
 	layout.onHashChange(() => {
 		const target = layout.resolveViewFragment(layout.readHash());
 		if (!target) return;
-		if (layout.isRow(target)) rows.setRowOpen(target, true, false);
-		rows.revealPageTarget(target);
+		if (layout.isRow(target)) rows.applyRowOpen(target, true, false);
+		rows.showPageTarget(target);
 		layout.focusTargetHeading(target);
-		updateCurrentPanel();
+		applyCurrentPanel();
 	});
 }

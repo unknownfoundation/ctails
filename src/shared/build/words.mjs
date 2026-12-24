@@ -11,7 +11,7 @@ import { isRecord } from "./is-record.mjs";
 import { formatHtmlText } from "../markup/escape.mjs";
 import { isSourceRecordFile, readSourceRecord } from "./source-record.mjs";
 
-const INDEX = /^\d+$/;
+const index = /^\d+$/;
 const NOTE = "_";
 const ONE = "one";
 const MANY = "many";
@@ -55,7 +55,7 @@ const findLocaleValue = (tree, key) => {
 	let value = tree;
 
 	for (const part of key.split(".")) {
-		if (Array.isArray(value) && INDEX.test(part) && Number(part) < value.length)
+		if (Array.isArray(value) && index.test(part) && Number(part) < value.length)
 			value = value[Number(part)];
 		else if (isRecord(value) && Object.hasOwn(value, part)) value = value[part];
 		else return;
@@ -113,7 +113,7 @@ const buildWordReader = (
 	return {
 		OWN: productWords,
 		SHARED: sharedWords,
-		ABOUT: sharedWords.about,
+		aboutWords: sharedWords.about,
 		used: usedWordKeys,
 		findWord,
 		renderSlotSourceAttribute,

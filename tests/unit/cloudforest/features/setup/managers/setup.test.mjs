@@ -5,17 +5,17 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import "../../../../../../src/cloudforest/features/setup/managers/setup.mjs";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { readSourceRecord } from "../../../../../../src/shared/build/source-record.mjs";
 import "../../../../../../src/cloudforest/features/setup/managers/areas.mjs";
 
 it("limits a player's editable name to the current configuration", () => {
 	const cap = runForestModules(
 		["features/setup/managers/setup.mjs"],
-		"cappedSeatName",
+		"formatCappedSeatName",
 		{
 			gameData: { shared: { seatNames: { maximumCharacters: 7 } } },
-			seatName: (name, maximum) => name.slice(0, maximum),
+			formatSeatName: (name, maximum) => name.slice(0, maximum),
 		},
 		{ skipInitializers: ["features/setup/managers/setup.mjs"] },
 	);
@@ -23,14 +23,14 @@ it("limits a player's editable name to the current configuration", () => {
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const read = readOwnedSource;
 
 	it("OW.18 the game button opens the first setting directly and keeps a separate Rules link", () => {
 		assert.match(
 			read("features/setup/managers/setup.mjs"),
-			/setGame\(game\);\s*openSet\(1, opener\)/,
+			/applySelectedGame\(game\);\s*showSetup\(1, opener\)/,
 		);
 		// the rules are a page of their own, reached by a link on the game's card
 		assert.match(
@@ -46,7 +46,7 @@ it("limits a player's editable name to the current configuration", () => {
 	it("setup opens on the configured two seats in every game that allows two, a replay and an address keeping theirs", () => {
 		const openingSeats = runForestModules(
 			["features/setup/managers/areas.mjs"],
-			"openingSeats",
+			"resolveOpeningSeats",
 			{},
 			{ skipInitializers: ["features/setup/managers/areas.mjs"] },
 		);

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createAboutView } from "../../../../../src/cloudsoup/features/about/about-view.mjs";
+import { buildAboutView } from "../../../../../src/cloudsoup/features/about/about-view.mjs";
 import {
 	renderField,
 	renderFieldDay,
 } from "../../../../../src/cloudsoup/pages/field-markup.mjs";
 import {
-	ABOUT_WORDS,
+	aboutWords,
 	formatWordPair,
 	renderLabelledWord,
 } from "../../../../../src/cloudsoup/pages/locales.mjs";
@@ -22,8 +22,8 @@ import {
 import { renderNamedSource } from "../../../../../src/cloudsoup/pages/sources.mjs";
 
 function renderAbout(assets) {
-	const view = createAboutView({
-		ABOUT_WORDS,
+	const view = buildAboutView({
+		aboutWords,
 		awsAddresses,
 		bundledAssets: assets,
 		formatWordPair,

@@ -1,4 +1,4 @@
-export function createComparisonProbe(pageDocument, element) {
+export function buildComparisonProbe(pageDocument, element) {
 	const node = pageDocument.createElement("span");
 	node.className = "comparison-probe";
 	node.textContent = element.textContent.trim();
@@ -6,7 +6,7 @@ export function createComparisonProbe(pageDocument, element) {
 	return {
 		node,
 		minimize: () => node.classList.add("probe-minimum"),
-		setWidth(width) {
+		paintWidth(width) {
 			node.style.setProperty("--col-width", width + "px");
 			node.classList.remove("probe-minimum");
 		},
@@ -14,10 +14,10 @@ export function createComparisonProbe(pageDocument, element) {
 	};
 }
 
-export function connectComparisonFitView({ pageDocument, $ }) {
+export function buildComparisonFitView({ pageDocument, findElement }) {
 	return {
-		resetWidths(table) {
-			$("colgroup", table)?.remove();
+		paintDefaultWidths(table) {
+			findElement("colgroup", table)?.remove();
 			table.classList.remove("is-fitted");
 			table.style.removeProperty("--table-width");
 		},

@@ -1,5 +1,5 @@
 // A retry replaces the latest result of each answered question before the sitting is tallied.
-export function report(state) {
+export function buildSittingReport(state) {
 	const missed = [],
 		timed = [],
 		services = new Map();

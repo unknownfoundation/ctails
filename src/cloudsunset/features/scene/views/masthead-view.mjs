@@ -10,7 +10,7 @@ const CUT_LEFT = 34,
 const CUT_REACH = 14;
 // a length of the drawing is written to this many significant digits
 const LENGTH_DIGITS = 6;
-const SUN = /<circle([^>]*?)\sclip-path="(url\(#mh-[\w-]+\))"\s*\/>/;
+const sunPattern = /<circle([^>]*?)\sclip-path="(url\(#mh-[\w-]+\))"\s*\/>/;
 
 const formatLength = (length) =>
 	String(Number(length.toPrecision(LENGTH_DIGITS)));
@@ -20,7 +20,7 @@ const renderRectangle = (left, top, width, height) =>
 // The sun's cut becomes a window that stands still while the sun moves behind it. At rest the picture is the file's.
 function renderMastheadLogo({ readLogo, drawing, writeBuildProblem }) {
 	let body = readLogo();
-	const sun = SUN.exec(body);
+	const sun = sunPattern.exec(body);
 	const top = renderRectangle(CUT_LEFT, CUT_TOP, CUT_WIDTH, CUT_HEIGHT);
 	if (!sun || !body.includes(top)) {
 		writeBuildProblem(

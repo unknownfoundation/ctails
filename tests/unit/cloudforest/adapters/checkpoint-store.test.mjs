@@ -7,12 +7,12 @@ import assert from "node:assert/strict";
 import { ladderGame as ladder } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { startBoardGame } from "../../../support/cloudforest/board-game-position.mjs";
 import { lastCardTable } from "../../../support/cloudforest/sheet-table.mjs";
-import { savedGame } from "../../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import {
 	storeFixture,
 	storeSnapshot,
 } from "../../../support/cloudforest/fixtures.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { tableSceneFor } from "../../../support/cloudforest/scene-fixture.mjs";
 import { CURRENT_GAME_KEY } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 
@@ -33,10 +33,10 @@ const base = {
 	seats: [{ id: "a", slots: [0], animals: ["fox"] }],
 };
 const fixture = (store) =>
-	savedGame({
+	buildCheckpointStore({
 		store,
 		exclusive: (operation) => operation(),
-		validate: (table) => table.phase === "pick",
+		isCheckpointValid: (table) => table.phase === "pick",
 	});
 
 describe("saved game", () => {
@@ -58,15 +58,15 @@ describe("saved game", () => {
 				const key = "cloudforest.game.v" + version + "." + game;
 				store.setItem(key, JSON.stringify({ ...base, game, v: version }));
 				store.setItem("cloudforest.current-table-key", key);
-				const keeper = savedGame({
+				const keeper = buildCheckpointStore({
 					store,
 					exclusive: (operation) => operation(),
 					lost: (id) => notices.push(id),
 				});
-				assert.equal(keeper.restore().table, null);
+				assert.equal(keeper.loadPlayCheckpoint().table, null);
 				assert.equal(store.getItem(key), null);
 				assert.equal(store.getItem("cloudforest.current-table-key"), null);
-				keeper.restore();
+				keeper.loadPlayCheckpoint();
 				assert.deepEqual(notices, [game]);
 			},
 		);
@@ -79,10 +79,13 @@ describe("saved game", () => {
 				const oldKey = "cloudforest.game.v15." + game;
 				store.setItem(oldKey, JSON.stringify({ ...base, game, v: 15 }));
 				store.setItem("cloudforest.current-table-key", oldKey);
-				assert.deepEqual(fixture(store).restore(), { table: null, events: [] });
+				assert.deepEqual(fixture(store).loadPlayCheckpoint(), {
+					table: null,
+					events: [],
+				});
 				const key = storeSnapshot(store, { ...base, game, v: 18 });
 				assert.equal(key, "cloudforest.table-checkpoint.v18." + game);
-				assert.equal(fixture(store).restore().table?.game, game);
+				assert.equal(fixture(store).loadPlayCheckpoint().table?.game, game);
 			},
 		);
 	}
@@ -118,19 +121,19 @@ describe("saved game", () => {
 				const store = storeFixture(),
 					lost = [];
 				const key = storeSnapshot(store, checkpoint);
-				const keeper = savedGame({
+				const keeper = buildCheckpointStore({
 					store,
 					exclusive: (operation) => operation(),
 					lost: (game) => lost.push(game),
 				});
-				const { table } = keeper.restore((candidate) => {
+				const { table } = keeper.loadPlayCheckpoint((candidate) => {
 					if (normalized) assert.deepEqual(candidate.covers, normalized);
 					return (
 						Array.isArray(candidate.covers) &&
 						!candidate.covers.includes("leave") &&
-						position.engine.validate(candidate)
+						position.engine.isCheckpointValid(candidate)
 					);
-				}, keeper.peek());
+				}, keeper.readCurrentCheckpoint());
 
 				if (normalized === null) {
 					assert.equal(table, null);
@@ -148,7 +151,7 @@ describe("saved game", () => {
 				assert.deepEqual(table.question.picks, ["answer"]);
 				assert.equal(table.answerLeftMs, 29_000);
 				assert.ok(table.signalsSent.length);
-				const resumed = position.engine.step(table, {
+				const resumed = position.engine.applyTableAction(table, {
 					type: "resume",
 					now: 95_000,
 					revision: table.revision,
@@ -164,10 +167,10 @@ describe("saved game", () => {
 		const store = storeFixture();
 		storeSnapshot(store, { ...base, covers: ["leave"] });
 		const keeper = fixture(store);
-		const expected = keeper.peek();
+		const expected = keeper.readCurrentCheckpoint();
 		const newer = { ...base, tableId: "newer", covers: ["pause"] };
 		const key = storeSnapshot(store, newer);
-		assert.deepEqual(keeper.restore(undefined, expected), {
+		assert.deepEqual(keeper.loadPlayCheckpoint(undefined, expected), {
 			table: null,
 			events: [],
 			changed: true,
@@ -178,7 +181,7 @@ describe("saved game", () => {
 	it("restores a current one-character table ID behind Pause", () => {
 		const raw = storeFixture();
 		storeSnapshot(raw, { ...base, tableId: "a" });
-		const { table } = fixture(raw).restore();
+		const { table } = fixture(raw).loadPlayCheckpoint();
 		assert.equal(table?.tableId, "a");
 		assert.deepEqual(table.covers, ["pause"]);
 	});
@@ -186,21 +189,28 @@ describe("saved game", () => {
 		const raw = storeFixture(),
 			a = fixture(raw),
 			b = fixture(raw);
-		await a.commit(null, { table: base, events: [] });
+		await a.saveCheckpointTransition(null, { table: base, events: [] });
 		const next = { ...base, revision: 1 };
-		const first = await a.commit(base, { table: next, events: [] });
+		const first = await a.saveCheckpointTransition(base, {
+			table: next,
+			events: [],
+		});
 		assert.equal(first.table.revision, 1);
-		const stale = await b.commit(base, { table: next, events: [] });
+		const stale = await b.saveCheckpointTransition(base, {
+			table: next,
+			events: [],
+		});
 		assert.equal(stale.events[0].type, "newerTableFound");
-		assert.deepEqual(b.restore().table.covers, ["pause"]);
-		assert.equal(b.restore().table.phase, "pick");
-		assert.equal(b.restore().table.runningSince, null);
-		await a.commit(next, {
+		assert.deepEqual(b.loadPlayCheckpoint().table.covers, ["pause"]);
+		assert.equal(b.loadPlayCheckpoint().table.phase, "pick");
+		assert.equal(b.loadPlayCheckpoint().table.runningSince, null);
+		await a.saveCheckpointTransition(next, {
 			table: { ...next, revision: 2 },
 			events: [{ type: "abandoned" }],
 		});
 		assert.equal(
-			(await b.commit(base, { table: next, events: [] })).events[0].type,
+			(await b.saveCheckpointTransition(base, { table: next, events: [] }))
+				.events[0].type,
 			"newerTableFound",
 		);
 		assert.equal(raw.getItem("cloudforest.current-table-key"), null);
@@ -210,7 +220,7 @@ describe("saved game", () => {
 			saved = fixture(raw);
 		for (const text of ["{", "{}"]) {
 			const key = storeSnapshot(raw, text, "last-card");
-			assert.deepEqual(saved.restore(), { table: null, events: [] });
+			assert.deepEqual(saved.loadPlayCheckpoint(), { table: null, events: [] });
 			assert.equal(raw.getItem("cloudforest.current-table-key"), null);
 			assert.equal(raw.getItem(key), null);
 		}
@@ -225,7 +235,7 @@ describe("saved game", () => {
 		];
 		for (const key of unrelated) raw.setItem(key, "another value");
 		const stray = storeSnapshot(raw, "{}", "ladder");
-		await saved.restore();
+		await saved.loadPlayCheckpoint();
 		assert.equal(raw.getItem(stray), null);
 		for (const key of unrelated)
 			assert.equal(raw.getItem(key), "another value");
@@ -277,25 +287,28 @@ describe("The saved table at opening", () => {
 			edit(table, store, key);
 			if (["other Forest data", "other format"].includes(label))
 				store.setItem(key, JSON.stringify(table));
-			const keeper = savedGame({
+			const keeper = buildCheckpointStore({
 				store,
 				exclusive: (fn) => fn(),
 				fingerprint,
 				lost: () => lost++,
 				notice: () => unavailable++,
 			});
-			const head = keeper.peek();
+			const head = keeper.readCurrentCheckpoint();
 			assert.equal(
 				head?.game ?? null,
 				outcome === "restored" ? "last-card" : null,
 			);
-			const opened = await keeper.restore(engine.validate, head);
+			const opened = await keeper.loadPlayCheckpoint(
+				engine.isCheckpointValid,
+				head,
+			);
 			assert.equal(Boolean(opened.table), outcome === "restored");
 			assert.equal(lost, Number(outcome === "lost"));
 			assert.equal(unavailable, Number(outcome === "unavailable"));
 			if (outcome === "lost") {
 				assert.equal(store.getItem(key), null);
-				await keeper.restore(engine.validate);
+				await keeper.loadPlayCheckpoint(engine.isCheckpointValid);
 				assert.equal(lost, 1);
 			}
 		});
@@ -307,21 +320,28 @@ it("prunes a retired checkpoint without reading the old game", () => {
 	const retired = "cloudforest.game.v18.last-card";
 	store.setItem(oldPointer, retired);
 	store.setItem(retired, JSON.stringify(base));
-	assert.equal(fixture(store).peek(), null);
-	assert.deepEqual(fixture(store).restore(), { table: null, events: [] });
+	assert.equal(fixture(store).readCurrentCheckpoint(), null);
+	assert.deepEqual(fixture(store).loadPlayCheckpoint(), {
+		table: null,
+		events: [],
+	});
 	assert.equal(store.getItem(oldPointer), null);
 	assert.equal(store.getItem(retired), null);
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const start = startLiveTable;
 
 	const clockAction = moveLiveClock;
 
-	const visit = (raw, validate) =>
-		savedGame({ store: raw, exclusive: (operation) => operation(), validate });
+	const visit = (raw, isCheckpointValid) =>
+		buildCheckpointStore({
+			store: raw,
+			exclusive: (operation) => operation(),
+			isCheckpointValid,
+		});
 
 	describe("Shared live table", () => {
 		it("1.17 and 7.07 restores the covered question and continues at the same active time", () => {
@@ -335,9 +355,9 @@ it("prunes a retired checkpoint without reading the old game", () => {
 				table.runningSince + 900,
 			);
 			const raw = storeFixture(),
-				keeper = visit(raw, engine.validate);
-			keeper.commit(null, { table: covered, events: [] });
-			const restored = keeper.restore().table;
+				keeper = visit(raw, engine.isCheckpointValid);
+			keeper.saveCheckpointTransition(null, { table: covered, events: [] });
+			const restored = keeper.loadPlayCheckpoint().table;
 			const resumed = clockAction(engine, restored, "resume", 5000000);
 			const direct = clockAction(
 				engine,
@@ -358,8 +378,8 @@ it("prunes a retired checkpoint without reading the old game", () => {
 			assert.ok(tableSceneFor(restored).owlCover.key);
 			assert.deepEqual(tableSceneFor(resumed).owl, tableSceneFor(direct).owl);
 			assert.deepEqual(
-				engine.legalActions(resumed),
-				engine.legalActions(direct),
+				engine.listLegalActions(resumed),
+				engine.listLegalActions(direct),
 			);
 			const shown = clockAction(engine, resumed, "show", 5000020, {
 				seat: table.turnSeat,
@@ -381,7 +401,7 @@ it("prunes a retired checkpoint without reading the old game", () => {
 				first = visit(raw, () => true);
 			const { table } = start(ladder);
 			const original = { ...table, game: "last-card" };
-			first.commit(null, { table: original, events: [] });
+			first.saveCheckpointTransition(null, { table: original, events: [] });
 			const write = raw.setItem.bind(raw);
 			let pointerWrites = 0;
 			raw.setItem = (key, value) => {
@@ -391,28 +411,34 @@ it("prunes a retired checkpoint without reading the old game", () => {
 				}
 				write(key, value);
 			};
-			first.commit(original, {
+			first.saveCheckpointTransition(original, {
 				table: { ...table, game: "ladder", tableId: "other" },
 				events: [],
 			});
 			assert.equal(pointerWrites, 1);
 			const reopened = visit(raw, () => true);
-			assert.equal(reopened.restore().table.tableId, original.tableId);
+			assert.equal(
+				reopened.loadPlayCheckpoint().table.tableId,
+				original.tableId,
+			);
 			const newer = { ...original, revision: original.revision + 1 };
-			reopened.commit(original, { table: newer, events: [] });
-			const stale = visit(raw, () => true).commit(original, {
+			reopened.saveCheckpointTransition(original, { table: newer, events: [] });
+			const stale = visit(raw, () => true).saveCheckpointTransition(original, {
 				table: { ...newer, seed: 99 },
 				events: [],
 			});
 			assert.equal(stale.events[0].type, "newerTableFound");
 			assert.deepEqual(stale.table.covers, ["pause"]);
 			const otherGame = { ...newer, game: "ladder" };
-			const wrongGame = visit(raw, () => true).commit(otherGame, {
-				table: { ...otherGame, revision: otherGame.revision + 1 },
-				events: [],
-			});
+			const wrongGame = visit(raw, () => true).saveCheckpointTransition(
+				otherGame,
+				{
+					table: { ...otherGame, revision: otherGame.revision + 1 },
+					events: [],
+				},
+			);
 			assert.equal(wrongGame.events[0]?.type, "newerTableFound");
-			assert.equal(reopened.restore().table.seed, original.seed);
+			assert.equal(reopened.loadPlayCheckpoint().table.seed, original.seed);
 		});
 	});
 }

@@ -7,6 +7,7 @@ These rules govern automated checks, their authority, hooks and exceptions.
 These rules govern tool selection and maintenance.
 
 - `tool-owner` — Use maintained, exactly pinned development tools, one owner per concern a machine can judge. The tool's configuration defines its exact checks and options. The development guides give the code conventions those checks hold. No development tool reaches the delivered product. (review)
+- `tool-own-check` — Write a project check only for a rule no pinned tool holds by configuration and no existing check can absorb; its header names the rule it holds. (review)
 - `tool-command` — Route direct hook and continuous integration (CI) commands, including cleanup, through named project commands; do not duplicate runner descendants as commands. (review)
 - `tool-guard` — Guards judge parsed structure from a supported public parser, refuse parse failure or empty required input, retain scope and counts, and prove the intended plant. (review)
 - `tool-hook` — Apply the formatting command and run the hook before commit; CI runs non-mutating checks through named project commands and rejects findings outside the baseline. (review)

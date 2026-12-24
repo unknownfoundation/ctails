@@ -1,11 +1,12 @@
 // The site starts and builds the register through this entry.
+import { readGroupDrawings } from "./adapters/register-page.mjs";
 import {
-	prepareCardDays,
-	prepareCardFacts,
-	prepareCitations,
-	prepareReplacement,
-	prepareRowDate,
-	prepareRowIdentity,
+	buildCardDays,
+	buildCardFacts,
+	buildCitations,
+	buildReplacement,
+	buildRowDate,
+	buildRowIdentity,
 	resolveSearchReplacement,
 } from "./engine/entry-details.mjs";
 import {
@@ -17,32 +18,32 @@ import {
 	listAheadPeriods,
 	listQuarterTicks,
 	resolveSortName,
-	sortNewestFirst,
+	listNewestFirst,
 } from "./engine/periods.mjs";
 import {
-	closedYearId,
-	endedYearId,
+	buildClosedYearId,
+	buildEndedYearId,
 	resolveRegisterOnDay,
-	summarizeAheadVersions,
-	versionYearId,
+	buildAheadVersionSummary,
+	buildVersionYearId,
 } from "./engine/register-day.mjs";
 import { resolvePeriodSoon, resolveSoonStep } from "./engine/urgency.mjs";
-import { openFromHash } from "./managers/address.mjs";
-import { markCountsLive } from "./managers/counts.mjs";
+import { showAddressedEntry } from "./managers/address.mjs";
+import { startLiveCounts } from "./managers/counts.mjs";
 import { showOpeningDay } from "./managers/day-display.mjs";
 import { bindRegisterFocus } from "./managers/focus.mjs";
 import {
 	bindRegisterControls,
-	initializeRegister,
-	prepareRegisterVisibility,
-	prepareWalk,
+	startRegisterPage,
+	showRegisterVisibility,
+	buildAddressedWalk,
 	showDial,
 } from "./managers/register-start.mjs";
 import { bindEntryDisclosure } from "./managers/row-disclosure.mjs";
 import {
 	applyAddressedSearch,
 	bindRegisterSearch,
-	landAddressedSearch,
+	scrollToAddressedSearch,
 } from "./managers/search-filter.mjs";
 import { renderDateDial } from "./views/date-dial.mjs";
 import { renderEntryCardView } from "./views/entry-card.mjs";
@@ -68,22 +69,23 @@ export {
 	bindRegisterControls,
 	bindRegisterFocus,
 	bindRegisterSearch,
-	closedYearId,
-	endedYearId,
-	initializeRegister,
-	landAddressedSearch,
+	buildClosedYearId,
+	buildEndedYearId,
+	startRegisterPage,
+	scrollToAddressedSearch,
 	listAheadPeriods,
 	listQuarterTicks,
-	markCountsLive,
-	openFromHash,
-	prepareCardDays,
-	prepareCardFacts,
-	prepareCitations,
-	prepareRegisterVisibility,
-	prepareReplacement,
-	prepareRowDate,
-	prepareRowIdentity,
-	prepareWalk,
+	startLiveCounts,
+	showAddressedEntry,
+	buildCardDays,
+	buildCardFacts,
+	buildCitations,
+	showRegisterVisibility,
+	buildReplacement,
+	buildRowDate,
+	buildRowIdentity,
+	buildAddressedWalk,
+	readGroupDrawings,
 	renderDateDial,
 	renderEntryCardView,
 	renderEntryContext,
@@ -110,7 +112,7 @@ export {
 	resolveStatusOnDay,
 	showDial,
 	showOpeningDay,
-	sortNewestFirst,
-	summarizeAheadVersions,
-	versionYearId,
+	listNewestFirst,
+	buildAheadVersionSummary,
+	buildVersionYearId,
 };

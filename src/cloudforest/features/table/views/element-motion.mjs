@@ -1,4 +1,4 @@
-export const canAnimate = (element) => Boolean(element.animate);
+export const hasAnimationSupport = (element) => Boolean(element.animate);
 
-export const animateElement = (element, frames, timing) =>
+export const startElementAnimation = (element, frames, timing) =>
 	element.animate(frames, timing);

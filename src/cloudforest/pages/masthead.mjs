@@ -2,7 +2,7 @@
 // the small home link.
 // The loading screen needs the mark before the table's controls are available.
 import { buildLogoParts } from "../../shared/build/logo.mjs";
-import { T } from "./locales.mjs";
+import { renderWord } from "./locales.mjs";
 import { drawing } from "./drawings.mjs";
 import { writeBuildProblem } from "../../shared/build/problems.mjs";
 
@@ -14,7 +14,7 @@ const STAR = '<path fill="#efbf55" d="M54 4';
 let drawnLogoCount = 0;
 
 const renderMastheadWords = (star = "") =>
-	`<span class="masthead-name"><span class="masthead-cloud" data-label="masthead.cloud">${T("masthead.cloud")}</span> <span class="masthead-wordmark" data-label="bar.products.cloudforest">${T("bar.products.cloudforest")}${star}</span></span>`;
+	`<span class="masthead-name"><span class="masthead-cloud" data-label="masthead.cloud">${renderWord("masthead.cloud")}</span> <span class="masthead-wordmark" data-label="bar.products.cloudforest">${renderWord("bar.products.cloudforest")}${star}</span></span>`;
 const renderSmallLogo = (logosFolder) =>
 	renderInlineLogo(SMALL_LOGO, logosFolder);
 

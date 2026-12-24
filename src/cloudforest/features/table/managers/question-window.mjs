@@ -1,23 +1,31 @@
 // The panel stays mounted while the engine changes what is on the card.
 import { readBoardViews } from "../adapters/board-script.mjs";
-import { suitWord } from "../../../shared/suit-words.mjs";
-import { pageDocument, $, table, $$ } from "../../../board-page.mjs";
+import { formatSuitWord } from "../../../shared/suit-words.mjs";
 import {
-	playSeat,
+	pageDocument,
+	findElement,
+	table,
+	selectElements,
+} from "../../../board-page.mjs";
+import {
+	findPlaySeat,
 	showCardCaptions,
 	collectServices,
 } from "./table-opening.mjs";
-import { word, tell } from "../../../adapters/script-words.mjs";
-import { nameOf } from "./seats.mjs";
-import { handPress } from "../engine/hand-press.mjs";
+import {
+	formatWord,
+	writeSpokenWord,
+} from "../../../adapters/script-words.mjs";
+import { readNameOf } from "./seats.mjs";
+import { resolveHandPress } from "../engine/hand-press.mjs";
 import { play } from "../../../adapters/sound-cues.mjs";
-import { cardName } from "./card-names.mjs";
+import { formatCardName } from "./card-names.mjs";
 import { GAME } from "../../../consts/game-vocabulary.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import {
 	buildPlayElement,
-	clearCardCaption,
-	closeQuestionPanel,
+	paintClearedCardCaption,
+	hideQuestionPanel,
 	isLiftedCard,
 	paintCardMarkup,
 	paintLiftedCard,
@@ -49,33 +57,33 @@ import {
 
 let focusPlay;
 let focusQuiet;
-let recordPointerPause;
-let routeTablePress;
-let lowerLiftedCards;
-let sendPlay;
+let applyPointerPause;
+let onTablePress;
+let clearCardLifts;
+let applyPlayIntent;
 let readTableScene;
-let boardNames;
+let buildBoardNames;
 let readSetupAreaName;
 
-export function connectQuestionWindow({
+export function bindQuestionWindow({
 	focusPlay: focusPlayInput,
 	focusQuiet: focusQuietInput,
-	recordPointerPause: recordPointerPauseInput,
-	routeTablePress: routeTablePressInput,
-	lowerLiftedCards: lowerLiftedCardsInput,
-	sendPlay: sendPlayInput,
+	applyPointerPause: recordPointerPauseInput,
+	onTablePress: routeTablePressInput,
+	clearCardLifts: lowerLiftedCardsInput,
+	applyPlayIntent: sendPlayInput,
 	readTableScene: readTableSceneInput,
-	boardNames: boardNamesInput,
+	buildBoardNames: boardNamesInput,
 	readSetupAreaName: readAreaName,
 }) {
 	focusPlay = focusPlayInput;
 	focusQuiet = focusQuietInput;
-	recordPointerPause = recordPointerPauseInput;
-	routeTablePress = routeTablePressInput;
-	lowerLiftedCards = lowerLiftedCardsInput;
-	sendPlay = sendPlayInput;
+	applyPointerPause = recordPointerPauseInput;
+	onTablePress = routeTablePressInput;
+	clearCardLifts = lowerLiftedCardsInput;
+	applyPlayIntent = sendPlayInput;
 	readTableScene = readTableSceneInput;
-	boardNames = boardNamesInput;
+	buildBoardNames = boardNamesInput;
 	readSetupAreaName = readAreaName;
 }
 
@@ -85,21 +93,21 @@ export let questionPhase;
 export let questionFocus;
 let questionScroll;
 let coveredQuestionFocus;
-export function playElement(tag, cls, text) {
-	return buildPlayElement(pageDocument, tag, cls, text);
+export function playElement(tag, className, text) {
+	return buildPlayElement(pageDocument, tag, className, text);
 }
-export function closeQuestionWindow(covered = false) {
+export function hideQuestionWindow(covered = false) {
 	if (!isQuestionShowing(questionWindow)) return;
 	if (covered) coveredQuestionFocus = questionFocus;
-	questionScroll = readQuestionScroll(questionWindow, $);
-	closeQuestionPanel(questionWindow);
-	holdTable();
+	questionScroll = readQuestionScroll(questionWindow, findElement);
+	hideQuestionPanel(questionWindow);
+	applyTableHold();
 }
-export function holdTable() {
+export function applyTableHold() {
 	const questionOpen = Boolean(isQuestionShowing(questionWindow));
 	const covered = Boolean(readTableCover(table));
 	const choosingSuit = readTablePhase(table) === "suit";
-	paintTableHold(table, $, $$, {
+	paintTableHold(table, findElement, selectElements, {
 		questionOpen,
 		held: questionOpen || covered || choosingSuit,
 		suitOpen: choosingSuit && !covered,
@@ -107,130 +115,152 @@ export function holdTable() {
 }
 export function paintQuestionContents(game, view) {
 	if (!isQuestionHidden(questionWindow))
-		questionScroll = readQuestionScroll(questionWindow, $);
-	paintQuestionPanel(questionWindow, $, game, questionTimer, view);
+		questionScroll = readQuestionScroll(questionWindow, findElement);
+	paintQuestionPanel(questionWindow, findElement, game, questionTimer, view);
 }
-export function paintQuestionAttribution(t, actor) {
+export function paintQuestionAttribution(tablePosition, actor) {
 	const seat =
-		t.question.seats.length === 1 ? playSeat(t.question.seats[0]) : null;
-	paintQuestionPortrait(questionWindow, $, $$, seat);
+		tablePosition.question.seats.length === 1
+			? findPlaySeat(tablePosition.question.seats[0])
+			: null;
+	paintQuestionPortrait(questionWindow, findElement, selectElements, seat);
 	const announcement = actor
-		? word("announce.turn", { name: nameOf(actor) })
+		? formatWord("announce.turn", { name: readNameOf(actor) })
 		: "";
-	paintQuestionTurn(questionWindow, $, announcement);
+	paintQuestionTurn(questionWindow, findElement, announcement);
 }
-export function openQuestionWindow() {
+export function showQuestionWindow() {
 	if (!isQuestionHidden(questionWindow)) return;
 	showQuestionPanel(questionWindow);
-	holdTable();
+	applyTableHold();
 }
-export function restoreQuestionFocus(phase, priorFocus = questionFocus) {
+export function focusStoredQuestionTarget(phase, priorFocus = questionFocus) {
 	const identity = coveredQuestionFocus ?? priorFocus;
 	coveredQuestionFocus = null;
 	const changed = questionPhase !== phase;
 	questionPhase = phase;
 	if (changed) questionFocus = null;
-	paintQuestionScroll(questionWindow, $, changed ? 0 : questionScroll);
+	paintQuestionScroll(
+		questionWindow,
+		findElement,
+		changed ? 0 : questionScroll,
+	);
 	const target =
 		changed || identity === null
 			? null
-			: findQuestionFocus(questionWindow, $$, identity);
+			: findQuestionFocus(questionWindow, selectElements, identity);
 	if (target) focusPlay(target);
 	else focusQuiet(readQuestionHeading(pageDocument));
 }
 // A touch first lifts a card so the player can read it before playing it.
-export function pressTableCard(button, event, row, action) {
-	const decision = handPress({
+export function onTableCardPress(button, event, row, action) {
+	const decision = resolveHandPress({
 		legal: !!action,
 		touch: event.pointerType === "touch",
 		revealed: isLiftedCard(row),
 	});
 	if (decision === "ignore") return;
-	lowerLiftedCards();
+	clearCardLifts();
 	if (decision === "reveal") {
 		paintLiftedCard(row);
 		focusQuiet(button);
 		play("pick");
-		tell(
-			word("announce.lifted", {
-				card: readLiftedCardLabel(button, $, cardName),
+		writeSpokenWord(
+			formatWord("announce.lifted", {
+				card: readLiftedCardLabel(button, findElement, formatCardName),
 			}),
 		);
 		return;
 	}
 	const { type, ...fields } = action;
-	return sendPlay(type, fields);
+	return applyPlayIntent(type, fields);
 }
 export function paintTableCard(container, card) {
 	paintCardMarkup(container, card?.face ?? "");
-	if (!showCardCaptions) clearCardCaption(container, $);
+	if (!showCardCaptions) paintClearedCardCaption(container, findElement);
 }
-export function paintPhysicalCard(container, place, t, copyNumber, followMark) {
+export function paintPhysicalCard(
+	container,
+	place,
+	tablePosition,
+	copyNumber,
+	followMark,
+) {
 	paintCardMarkup(
 		container,
-		renderPhysicalCard(place, t, copyNumber, followMark),
+		renderPhysicalCard(place, tablePosition, copyNumber, followMark),
 	);
 }
 
-function renderPhysicalCard(place, t, copyNumber, followMark) {
+function renderPhysicalCard(place, tablePosition, copyNumber, followMark) {
 	return place
 		? readBoardViews().renderLastCardFace(
 				{ ...place, caption: readTableScene().captions[place.id] },
 				{
-					deck: t.rules.shared.deck,
-					rule: t.rules.game,
-					...projectCardFace(t, place, copyNumber, followMark),
-					word,
-					suitWord,
+					deck: tablePosition.rules.shared.deck,
+					rule: tablePosition.rules.game,
+					...buildCardFace(tablePosition, place, copyNumber, followMark),
+					formatWord,
+					formatSuitWord,
 					escape: formatHtmlText,
 				},
 			)
 		: "";
 }
-export function readCardCopyNumbers(t) {
-	return readBoardViews().numberLastCardCopies(Object.values(t.cardPlaces));
+export function readCardCopyNumbers(tablePosition) {
+	return readBoardViews().buildNumberedLastCardCopies(
+		Object.values(tablePosition.cardPlaces),
+	);
 }
-export function paintPile(t) {
+export function paintPile(tablePosition) {
 	const { pile, followMark, controls } = readTableScene();
 	const top = pile.at(-1);
-	const copies = !t.collect && top && readCardCopyNumbers(t);
-	paintPileFaces({ table, $, $$, playElement }, pile, top, (layer, id) => {
-		const place = t.cardPlaces[id];
-		if (t.collect)
-			paintCardMarkup(
-				layer,
-				readBoardViews().collectFace(place, {
-					service: collectServices.get(place.service),
-					word,
-					suitWord,
-					escape: formatHtmlText,
-				}),
-			);
-		else
-			paintPhysicalCard(
-				layer,
-				place,
-				t,
-				copies?.get(id),
-				id === top ? followMark : null,
-			);
-	});
-	if (t.phase === "suit")
+	const copies =
+		!tablePosition.collect && top && readCardCopyNumbers(tablePosition);
+	paintPileFaces(
+		{ table, findElement, selectElements, playElement },
+		pile,
+		top,
+		(layer, id) => {
+			const place = tablePosition.cardPlaces[id];
+			if (tablePosition.collect)
+				paintCardMarkup(
+					layer,
+					readBoardViews().renderCollectFace(place, {
+						service: collectServices.get(place.service),
+						formatWord,
+						formatSuitWord,
+						escape: formatHtmlText,
+					}),
+				);
+			else
+				paintPhysicalCard(
+					layer,
+					place,
+					tablePosition,
+					copies?.get(id),
+					id === top ? followMark : null,
+				);
+		},
+	);
+	if (tablePosition.phase === "suit")
 		paintSuitHeading(
 			table,
-			$,
-			word("heap.nameSuit", { name: boardNames(t)[t.turnSeat] }),
+			findElement,
+			formatWord("heap.nameSuit", {
+				name: buildBoardNames(tablePosition)[tablePosition.turnSeat],
+			}),
 		);
 	paintSuitControls(
 		table,
-		$$,
+		selectElements,
 		controls
 			.filter(({ action }) => action.type === "nameSuit")
 			.map(({ action }) => action.suit),
 	);
 }
 
-export function setQuestionWindow(element, timer) {
+export function bindQuestionWindowElements(element, timer) {
 	questionWindow = element;
 	questionTimer = timer;
 }
@@ -238,7 +268,7 @@ export function clearQuestionPhase() {
 	questionPhase = null;
 }
 
-export function initializeQuestionWindow() {
+export function startQuestionWindow() {
 	questionFocus = null;
 	questionScroll = 0;
 	coveredQuestionFocus = null;
@@ -246,17 +276,17 @@ export function initializeQuestionWindow() {
 		focus(identity) {
 			questionFocus = identity;
 		},
-		pausePointer: recordPointerPause,
-		press: routeTablePress,
+		pausePointer: applyPointerPause,
+		press: onTablePress,
 	});
 }
 
-function projectCardFace(t, place, copyNumber, followMark) {
+function buildCardFace(tablePosition, place, copyNumber, followMark) {
 	return {
 		copyNumber,
 		followMark,
-		showEffects: t.game === GAME.lastCard,
-		again: t.seats.length === 2,
+		showEffects: tablePosition.game === GAME.lastCard,
+		again: tablePosition.seats.length === 2,
 		areaName: showCardCaptions
 			? readSetupAreaName(readTableScene().captions[place.id])
 			: null,

@@ -4,20 +4,17 @@ import {
 	VERDICT_RIGHT,
 	GAME,
 } from "../../../consts/game-vocabulary.mjs";
-import { SPOKEN_WAY } from "../../../engine/offer.mjs";
+import { spokenWay } from "../../../engine/offer.mjs";
 import { JOKER_KIND_ID } from "../../../engine/deck/deck-vocabulary.mjs";
-import { verifyQuestionLedger } from "./questions/question-ledger.mjs";
-import {
-	createCardPlace,
-	hasConservedPlaceCount,
-} from "./deck/card-places.mjs";
+import { requireValidQuestionLedger } from "./questions/question-ledger.mjs";
+import { buildCardPlace, hasConservedPlaceCount } from "./deck/card-places.mjs";
 import {
 	buildSeatAnswerCounts,
-	areAnswerCountsValid,
+	hasValidAnswerCounts,
 } from "./questions/answer-counts.mjs";
-import { doPicksMatchVerdict } from "./questions/choice-sampling.mjs";
+import { isVerdictConsistentWithPicks } from "./questions/choice-sampling.mjs";
 import { isCycleCheckpointValid } from "./cycle-checkpoint.mjs";
-const RETIRED_SETUP_FIELDS = [
+const retiredSetupFields = [
 	"length",
 	"round",
 	"deal",
@@ -35,7 +32,7 @@ export function resolveCheckpointRules(
 	playRules,
 	fixedBoard,
 ) {
-	const ruleFingerprint = fingerprintRules(playRules);
+	const ruleFingerprint = calculateRuleFingerprint(playRules);
 	// Existing Collect positions already hold their opening hands and can keep the rules they were dealt under.
 	const legacyCollectRules =
 		game.id === GAME.collect && Object.hasOwn(gamePlay, "restrictOpeningHand")
@@ -43,14 +40,14 @@ export function resolveCheckpointRules(
 			: null;
 	if (legacyCollectRules) delete legacyCollectRules.game.restrictOpeningHand;
 	const legacyCollectFingerprint =
-		legacyCollectRules && fingerprintRules(legacyCollectRules);
+		legacyCollectRules && calculateRuleFingerprint(legacyCollectRules);
 	// A saved Flash table retains the answer mode and exact rules it was dealt with.
 	const legacyFlashRules =
 		fixedBoard && rule.ways.includes("pick")
-			? { ...playRules, game: { ...playRules.game, ways: [SPOKEN_WAY] } }
+			? { ...playRules, game: { ...playRules.game, ways: [spokenWay] } }
 			: null;
 	const legacyFlashFingerprint =
-		legacyFlashRules && fingerprintRules(legacyFlashRules);
+		legacyFlashRules && calculateRuleFingerprint(legacyFlashRules);
 	return {
 		ruleFingerprint,
 		legacyCollectRules,
@@ -60,7 +57,7 @@ export function resolveCheckpointRules(
 	};
 }
 export function isTableCheckpointValid(
-	t,
+	tablePosition,
 	{
 		version,
 		fingerprint,
@@ -71,17 +68,17 @@ export function isTableCheckpointValid(
 		areaOrder,
 		records,
 		playRules,
-		tableOffer,
-		validSetup,
+		resolveTableOffer,
+		isValidSetup,
 		card,
-		validSeat,
+		isValidSeat,
 		legacyCollectRules,
 		legacyCollectFingerprint,
 		legacyFlashRules,
 		legacyFlashFingerprint,
-		configuredRules,
+		buildConfiguredRules,
 		whole,
-		uniqueList,
+		isUniqueList,
 		cardSuit,
 		seedRange,
 		outcomes,
@@ -94,38 +91,38 @@ export function isTableCheckpointValid(
 	},
 ) {
 	if (
-		!isCheckpointIdentityValid(t, {
+		!isCheckpointIdentityValid(tablePosition, {
 			version,
 			fingerprint,
 			game,
 			whole,
-			validSeat,
-			uniqueList,
+			isValidSeat,
+			isUniqueList,
 			place,
 			seedRange,
 		})
 	)
 		return false;
-	const services = t.rules?.game?.fixedListEntries;
+	const services = tablePosition.rules?.game?.fixedListEntries;
 	if (rule.listKits && !rule.listKits.some((kit) => kit.services === services))
 		return false;
 	const expectedRules =
-		t.ruleFingerprint === ruleFingerprint
+		tablePosition.ruleFingerprint === ruleFingerprint
 			? rule.listKits
-				? configuredRules(services)
+				? buildConfiguredRules(services)
 				: playRules
-			: t.ruleFingerprint === legacyCollectFingerprint
+			: tablePosition.ruleFingerprint === legacyCollectFingerprint
 				? legacyCollectRules
-				: t.ruleFingerprint === legacyFlashFingerprint
+				: tablePosition.ruleFingerprint === legacyFlashFingerprint
 					? legacyFlashRules
 					: null;
 	if (!expectedRules) return false;
-	if (RETIRED_SETUP_FIELDS.some((field) => Object.hasOwn(t, field)))
+	if (retiredSetupFields.some((field) => Object.hasOwn(tablePosition, field)))
 		return false;
 	if (
-		!areCheckpointSettingsValid(t, {
+		!hasValidCheckpointSettings(tablePosition, {
 			shared,
-			uniqueList,
+			isUniqueList,
 			areaOrder,
 			expectedRules,
 			answerSecondsOf,
@@ -134,24 +131,24 @@ export function isTableCheckpointValid(
 	)
 		return false;
 	if (place)
-		return validPlaceCheckpoint(t, {
+		return isValidPlaceCheckpoint(tablePosition, {
 			game,
 			rule,
 			shared,
 			records,
-			validSetup,
-			tableOffer,
+			isValidSetup,
+			resolveTableOffer,
 			card,
 			whole,
-			uniqueList,
+			isUniqueList,
 			place,
 			askable,
 			opening,
 		});
-	return isFlashCheckpointValid(t, {
-		tableOffer,
-		validSetup,
-		uniqueList,
+	return isFlashCheckpointValid(tablePosition, {
+		resolveTableOffer,
+		isValidSetup,
+		isUniqueList,
 		whole,
 		card,
 		outcomes,
@@ -161,7 +158,7 @@ export function isTableCheckpointValid(
 		replayChoices,
 	});
 }
-function fingerprintRules(rules) {
+function calculateRuleFingerprint(rules) {
 	let hash = FINGERPRINT_OFFSET;
 	const source = JSON.stringify(rules);
 	for (let index = 0; index < source.length; index++)
@@ -179,83 +176,99 @@ function hasTableRules(rules, playRules) {
 	return JSON.stringify(rules) === JSON.stringify(expected);
 }
 
-function isActiveQuestionValid(t, activeQuestion, card, uniqueList) {
+function isActiveQuestionValid(
+	tablePosition,
+	activeQuestion,
+	card,
+	isUniqueList,
+) {
 	return (
-		activeQuestion.mode === t.way &&
+		activeQuestion.mode === tablePosition.way &&
 		typeof activeQuestion.revealed === "boolean" &&
 		typeof activeQuestion.judged === "boolean" &&
-		(activeQuestion.revealed ? t.answerLeftMs === null : t.answerLeftMs > 0) &&
+		(activeQuestion.revealed
+			? tablePosition.answerLeftMs === null
+			: tablePosition.answerLeftMs > 0) &&
 		!(
 			activeQuestion.mode === "pick" &&
 			activeQuestion.revealed &&
 			!activeQuestion.judged
 		) &&
-		uniqueList(activeQuestion.choices) &&
-		uniqueList(activeQuestion.picks) &&
+		isUniqueList(activeQuestion.choices) &&
+		isUniqueList(activeQuestion.picks) &&
 		activeQuestion.picks.length <= activeQuestion.required &&
 		activeQuestion.picks.every((pick) =>
 			activeQuestion.choices.includes(pick),
 		) &&
 		(!activeQuestion.judged ||
 			JSON.stringify(activeQuestion.picks) ===
-				JSON.stringify(t.results.at(-1)?.picks)) &&
+				JSON.stringify(tablePosition.results.at(-1)?.picks)) &&
 		activeQuestion.required === card(activeQuestion.id).right.length
 	);
 }
 
 function isCheckpointIdentityValid(
-	t,
+	tablePosition,
 	{
 		version,
 		fingerprint,
 		game,
 		whole,
-		validSeat,
-		uniqueList,
+		isValidSeat,
+		isUniqueList,
 		place,
 		seedRange,
 	},
 ) {
 	if (
-		t?.v !== version ||
-		t.fingerprint !== fingerprint ||
-		t.game !== game.id ||
-		!t.tableId ||
-		t.endReason ||
-		typeof t.tableId !== "string" ||
-		typeof t.visible !== "boolean" ||
-		!whole(t.revision) ||
-		!whole(t.seed) ||
-		t.seed >= seedRange ||
-		!whole(t.draws) ||
-		!game.phases.includes(t.phase) ||
-		!Array.isArray(t.seats) ||
-		!t.seats.length ||
-		!t.seats.every(validSeat) ||
-		!uniqueList(t.seats.map((s) => s.id)) ||
-		!t.seats.some((s) => s.id === t.turnSeat) ||
-		!uniqueList(t.covers) ||
-		!t.zones ||
-		Array.isArray(t.zones) ||
-		typeof t.zones !== "object" ||
-		!uniqueList(t.seats.flatMap((s) => s.slots)) ||
-		!uniqueList(t.seats.flatMap((s) => s.animals)) ||
-		t.seats.some((s) => s.animals.length !== 1 || s.slots.length !== 1) ||
-		(!place && !Array.isArray(t.stock))
+		tablePosition?.v !== version ||
+		tablePosition.fingerprint !== fingerprint ||
+		tablePosition.game !== game.id ||
+		!tablePosition.tableId ||
+		tablePosition.endReason ||
+		typeof tablePosition.tableId !== "string" ||
+		typeof tablePosition.visible !== "boolean" ||
+		!whole(tablePosition.revision) ||
+		!whole(tablePosition.seed) ||
+		tablePosition.seed >= seedRange ||
+		!whole(tablePosition.draws) ||
+		!game.phases.includes(tablePosition.phase) ||
+		!Array.isArray(tablePosition.seats) ||
+		!tablePosition.seats.length ||
+		!tablePosition.seats.every(isValidSeat) ||
+		!isUniqueList(tablePosition.seats.map((seat) => seat.id)) ||
+		!tablePosition.seats.some((seat) => seat.id === tablePosition.turnSeat) ||
+		!isUniqueList(tablePosition.covers) ||
+		!tablePosition.zones ||
+		Array.isArray(tablePosition.zones) ||
+		typeof tablePosition.zones !== "object" ||
+		!isUniqueList(tablePosition.seats.flatMap((seat) => seat.slots)) ||
+		!isUniqueList(tablePosition.seats.flatMap((seat) => seat.animals)) ||
+		tablePosition.seats.some(
+			(seat) => seat.animals.length !== 1 || seat.slots.length !== 1,
+		) ||
+		(!place && !Array.isArray(tablePosition.stock))
 	)
 		return false;
 	return true;
 }
 
-function areCheckpointSettingsValid(
-	t,
-	{ shared, uniqueList, areaOrder, expectedRules, answerSecondsOf, lastTicks },
+function hasValidCheckpointSettings(
+	tablePosition,
+	{
+		shared,
+		isUniqueList,
+		areaOrder,
+		expectedRules,
+		answerSecondsOf,
+		lastTicks,
+	},
 ) {
-	const seatIds = t.seats.map((s) => s.id);
+	const seatIds = tablePosition.seats.map((seat) => seat.id);
 	if (
-		!t.playerNames ||
-		Array.isArray(t.playerNames) ||
-		Object.entries(t.playerNames).some(
+		!tablePosition.playerNames ||
+		Array.isArray(tablePosition.playerNames) ||
+		Object.entries(tablePosition.playerNames).some(
 			([id, name]) =>
 				!seatIds.includes(id) ||
 				typeof name !== "string" ||
@@ -263,59 +276,72 @@ function areCheckpointSettingsValid(
 				name !== name.trim() ||
 				[...name].length > (shared.seatNames?.maximumCharacters ?? Infinity),
 		) ||
-		Object.hasOwn(t, "owl") ||
-		!t.seatTimes ||
-		Object.keys(t.seatTimes).length !== seatIds.length ||
+		Object.hasOwn(tablePosition, "owl") ||
+		!tablePosition.seatTimes ||
+		Object.keys(tablePosition.seatTimes).length !== seatIds.length ||
 		seatIds.some(
-			(id) => !Number.isFinite(t.seatTimes[id]) || t.seatTimes[id] < 0,
+			(id) =>
+				!Number.isFinite(tablePosition.seatTimes[id]) ||
+				tablePosition.seatTimes[id] < 0,
 		) ||
 		Math.abs(
-			Object.values(t.seatTimes).reduce((total, ms) => total + ms, 0) -
-				t.activeMs,
+			Object.values(tablePosition.seatTimes).reduce(
+				(total, milliseconds) => total + milliseconds,
+				0,
+			) - tablePosition.activeMs,
 		) >
-			Number.EPSILON * Math.max(1, t.activeMs) * seatIds.length
+			Number.EPSILON * Math.max(1, tablePosition.activeMs) * seatIds.length
 	)
 		return false;
 	if (
-		!uniqueList(t.areas) ||
-		!t.areas.length ||
-		t.areas.some((id) => !areaOrder.includes(id)) ||
-		!Object.values(t.zones).every(Array.isArray) ||
-		t.covers.some((r) => !["pause", "away", "sleep"].includes(r)) ||
-		!Number.isFinite(t.activeMs) ||
-		t.activeMs < 0 ||
-		!Number.isFinite(t.checkpointMs) ||
-		t.checkpointMs < 0 ||
-		t.checkpointMs > t.activeMs ||
-		!(t.runningSince === null || Number.isFinite(t.runningSince)) ||
-		!seatIds.includes(t.starter) ||
-		!expectedRules.game.ways.includes(t.way) ||
-		!shared.timer.choices.includes(answerSecondsOf(t.answerMs)) ||
+		!isUniqueList(tablePosition.areas) ||
+		!tablePosition.areas.length ||
+		tablePosition.areas.some((id) => !areaOrder.includes(id)) ||
+		!Object.values(tablePosition.zones).every(Array.isArray) ||
+		tablePosition.covers.some(
+			(reason) => !["pause", "away", "sleep"].includes(reason),
+		) ||
+		!Number.isFinite(tablePosition.activeMs) ||
+		tablePosition.activeMs < 0 ||
+		!Number.isFinite(tablePosition.checkpointMs) ||
+		tablePosition.checkpointMs < 0 ||
+		tablePosition.checkpointMs > tablePosition.activeMs ||
 		!(
-			t.answerLeftMs === null ||
-			(Number.isFinite(t.answerLeftMs) &&
-				t.answerLeftMs >= 0 &&
-				t.answerLeftMs <= t.answerMs)
+			tablePosition.runningSince === null ||
+			Number.isFinite(tablePosition.runningSince)
 		) ||
-		!uniqueList(t.signalsSent) ||
-		!Array.isArray(t.signalSeconds) ||
-		JSON.stringify(t.signalSeconds) !== JSON.stringify(shared.timer.signals) ||
-		(t.answerLeftMs > 0 && t.signalsSent.includes(0)) ||
-		t.signalsSent.some(
-			(s) => s !== 0 && !lastTicks.includes(s) && !t.signalSeconds.includes(s),
+		!seatIds.includes(tablePosition.starter) ||
+		!expectedRules.game.ways.includes(tablePosition.way) ||
+		!shared.timer.choices.includes(answerSecondsOf(tablePosition.answerMs)) ||
+		!(
+			tablePosition.answerLeftMs === null ||
+			(Number.isFinite(tablePosition.answerLeftMs) &&
+				tablePosition.answerLeftMs >= 0 &&
+				tablePosition.answerLeftMs <= tablePosition.answerMs)
 		) ||
-		!hasTableRules(t.rules, expectedRules)
+		!isUniqueList(tablePosition.signalsSent) ||
+		!Array.isArray(tablePosition.signalSeconds) ||
+		JSON.stringify(tablePosition.signalSeconds) !==
+			JSON.stringify(shared.timer.signals) ||
+		(tablePosition.answerLeftMs > 0 && tablePosition.signalsSent.includes(0)) ||
+		tablePosition.signalsSent.some(
+			(seconds) =>
+				seconds !== 0 &&
+				!lastTicks.includes(seconds) &&
+				!tablePosition.signalSeconds.includes(seconds),
+		) ||
+		!hasTableRules(tablePosition.rules, expectedRules)
 	)
 		return false;
 	return true;
 }
 
 function isFlashCheckpointValid(
-	t,
+	tablePosition,
 	{
-		tableOffer,
-		validSetup,
-		uniqueList,
+		resolveTableOffer,
+		isValidSetup,
+		isUniqueList,
 		whole,
 		card,
 		outcomes,
@@ -325,50 +351,68 @@ function isFlashCheckpointValid(
 		replayChoices,
 	},
 ) {
-	const offer = tableOffer(t.areas, t.seats.length, {});
+	const offer = resolveTableOffer(
+		tablePosition.areas,
+		tablePosition.seats.length,
+		{},
+	);
 	const allowed = new Set(offer.pool.map((record) => record.id));
 	if (
-		!validSetup(t.height, offer) ||
-		!uniqueList(t.previouslyAnswered) ||
-		!t.previouslyAnswered.every((id) => allowed.has(id)) ||
-		!uniqueList(t.pool) ||
-		!t.pool.length ||
-		t.pool.some((id) => !allowed.has(id)) ||
-		!uniqueList(t.asked) ||
-		!whole(t.completedTurns) ||
-		!Array.isArray(t.results) ||
-		!areAnswerCountsValid(t.seats, t.results, t.answerCounts)
+		!isValidSetup(tablePosition.height, offer) ||
+		!isUniqueList(tablePosition.previouslyAnswered) ||
+		!tablePosition.previouslyAnswered.every((id) => allowed.has(id)) ||
+		!isUniqueList(tablePosition.pool) ||
+		!tablePosition.pool.length ||
+		tablePosition.pool.some((id) => !allowed.has(id)) ||
+		!isUniqueList(tablePosition.asked) ||
+		!whole(tablePosition.completedTurns) ||
+		!Array.isArray(tablePosition.results) ||
+		!hasValidAnswerCounts(
+			tablePosition.seats,
+			tablePosition.results,
+			tablePosition.answerCounts,
+		)
 	)
 		return false;
-	const pointers = t.pool.flatMap((id) => card(id).rests_on);
-	if (!uniqueList(pointers)) return false;
-	const activeQuestion = t.question;
-	if (activeQuestion === null && t.answerLeftMs !== null) return false;
+	const pointers = tablePosition.pool.flatMap((id) => card(id).rests_on);
+	if (!isUniqueList(pointers)) return false;
+	const activeQuestion = tablePosition.question;
+	if (activeQuestion === null && tablePosition.answerLeftMs !== null)
+		return false;
 	if (
 		activeQuestion !== null &&
 		(!activeQuestion ||
-			!t.pool.includes(activeQuestion.id) ||
-			!isActiveQuestionValid(t, activeQuestion, card, uniqueList) ||
+			!tablePosition.pool.includes(activeQuestion.id) ||
+			!isActiveQuestionValid(
+				tablePosition,
+				activeQuestion,
+				card,
+				isUniqueList,
+			) ||
 			(activeQuestion.judged && !activeQuestion.revealed) ||
 			!Array.isArray(activeQuestion.seats))
 	)
 		return false;
 	if (
-		t.results.some(
+		tablePosition.results.some(
 			(row) =>
 				!row ||
 				!allowed.has(row.id) ||
 				!outcomes.includes(row.outcome) ||
 				row.suit !== cardSuit(card(row.id)) ||
 				row.kind !== card(row.id).kind ||
-				!uniqueList(row.picks),
+				!isUniqueList(row.picks),
 		)
 	)
 		return false;
-	return game.validate(t, { card, opening, replayChoices });
+	return game.isGamePositionValid(tablePosition, {
+		card,
+		opening,
+		replayChoices,
+	});
 }
 
-function validRetainedAnswers(table, whole) {
+function hasValidRetainedAnswers(table, whole) {
 	const {
 		seats,
 		results,
@@ -425,8 +469,8 @@ function validRetainedAnswers(table, whole) {
 	return discarded === ledger.discarded;
 }
 
-function arePlaceSourcesValid(t, deck, collect, records, opening) {
-	const { cardPlaces, ledger } = t;
+function hasValidPlaceSources(tablePosition, deck, collect, records, opening) {
+	const { cardPlaces, ledger } = tablePosition;
 	try {
 		for (const [id, physical] of Object.entries(cardPlaces)) {
 			const { rank, suit, artId, caption, service } = physical;
@@ -436,7 +480,7 @@ function arePlaceSourcesValid(t, deck, collect, records, opening) {
 					? caption !== undefined
 					: caption !== undefined || service !== undefined) ||
 				JSON.stringify(
-					createCardPlace(
+					buildCardPlace(
 						{
 							id,
 							...(collect && service ? { service } : {}),
@@ -451,7 +495,7 @@ function arePlaceSourcesValid(t, deck, collect, records, opening) {
 				return false;
 		}
 		// Ranked places bind their questions when drawn. Their play order can differ from their draw order.
-		verifyQuestionLedger(
+		requireValidQuestionLedger(
 			ledger,
 			(rule) => {
 				throw new Error(rule);
@@ -470,7 +514,7 @@ function arePlaceSourcesValid(t, deck, collect, records, opening) {
 				!source ||
 				source.area !== area ||
 				source.band !== band ||
-				!t.areas.includes(area) ||
+				!tablePosition.areas.includes(area) ||
 				JSON.stringify(source.rests_on) !== JSON.stringify(rests_on) ||
 				(collect && source.service !== service)
 			);
@@ -482,7 +526,7 @@ function arePlaceSourcesValid(t, deck, collect, records, opening) {
 		if (
 			!initial ||
 			JSON.stringify(initial.collect.aims) !==
-				JSON.stringify(t.collect?.aims) ||
+				JSON.stringify(tablePosition.collect?.aims) ||
 			Object.keys(initial.ledger.questions).length !== admitted.length ||
 			admitted.some(([id]) => !Object.hasOwn(initial.ledger.questions, id))
 		)
@@ -493,15 +537,18 @@ function arePlaceSourcesValid(t, deck, collect, records, opening) {
 }
 
 function isPlaceQuestionValid(
-	t,
+	tablePosition,
 	ledger,
 	activeQuestion,
 	card,
-	uniqueList,
+	isUniqueList,
 	shared,
 ) {
 	if (!activeQuestion) {
-		if (t.answerLeftMs !== null || ledger.attempts.at(-1)?.outcome === null)
+		if (
+			tablePosition.answerLeftMs !== null ||
+			ledger.attempts.at(-1)?.outcome === null
+		)
 			return false;
 	} else {
 		const attempt = ledger.attempts.at(-1);
@@ -511,9 +558,16 @@ function isPlaceQuestionValid(
 			activeQuestion.placeId !== attempt.placeId ||
 			activeQuestion.seats?.length !== 1 ||
 			activeQuestion.seats[0] !== attempt.seat ||
-			!t.zones[activeQuestion.owner]?.includes(activeQuestion.placeId) ||
+			!tablePosition.zones[activeQuestion.owner]?.includes(
+				activeQuestion.placeId,
+			) ||
 			activeQuestion.judged !== (attempt.outcome !== null) ||
-			!isActiveQuestionValid(t, activeQuestion, card, uniqueList) ||
+			!isActiveQuestionValid(
+				tablePosition,
+				activeQuestion,
+				card,
+				isUniqueList,
+			) ||
 			JSON.stringify(activeQuestion.choices) !== JSON.stringify(attempt.choices)
 		)
 			return false;
@@ -536,64 +590,77 @@ function isPlaceQuestionValid(
 	return true;
 }
 
-function validPlaceCheckpoint(
-	t,
+function isValidPlaceCheckpoint(
+	tablePosition,
 	{
 		game,
 		rule,
 		shared,
 		records,
-		validSetup,
-		tableOffer,
+		isValidSetup,
+		resolveTableOffer,
 		card,
 		whole,
-		uniqueList,
+		isUniqueList,
 		place,
 		askable,
 		opening,
 	},
 ) {
-	const { cardPlaces, ledger, question: activeQuestion, results } = t;
+	const {
+		cardPlaces,
+		ledger,
+		question: activeQuestion,
+		results,
+	} = tablePosition;
 	const { deck } = shared;
 	const collect = Boolean(game.acceptsQuestion);
-	const owned = Object.values(t.zones).flat();
-	const offer = tableOffer(t.areas, t.seats.length, {});
+	const owned = Object.values(tablePosition.zones).flat();
+	const offer = resolveTableOffer(
+		tablePosition.areas,
+		tablePosition.seats.length,
+		{},
+	);
 	if (
-		(!collect && !validSetup(t.height, offer)) ||
+		(!collect && !isValidSetup(tablePosition.height, offer)) ||
 		!cardPlaces ||
 		!hasConservedPlaceCount(owned, Object.keys(cardPlaces).length) ||
 		!owned.every((id) => Object.hasOwn(cardPlaces, id)) ||
 		!ledger?.questions ||
 		!Array.isArray(ledger.attempts) ||
 		!Array.isArray(results) ||
-		!uniqueList(t.previouslyAnswered) ||
-		!t.previouslyAnswered.every((id) => t.areas.includes(records.get(id)?.area))
+		!isUniqueList(tablePosition.previouslyAnswered) ||
+		!tablePosition.previouslyAnswered.every((id) =>
+			tablePosition.areas.includes(records.get(id)?.area),
+		)
 	)
 		return false;
 
-	if (!arePlaceSourcesValid(t, deck, collect, records, opening)) return false;
+	if (!hasValidPlaceSources(tablePosition, deck, collect, records, opening))
+		return false;
 	const jokers = Object.values(cardPlaces).filter(
 		(physical) => physical.kind === JOKER_KIND_ID,
 	);
 	if (
 		jokers.length !== (rule.jokerCount ?? 0) ||
-		!uniqueList(jokers.map(({ artId }) => artId))
+		!isUniqueList(jokers.map(({ artId }) => artId))
 	)
 		return false;
 	const settled = ledger.attempts.filter((attempt) => attempt.outcome !== null);
-	const seats = t.seats.map(({ id }) => id);
+	const seats = tablePosition.seats.map(({ id }) => id);
 	if (
 		settled.length !== results.length ||
 		results.some((row) => !row || !seats.includes(row.seat)) ||
-		!validRetainedAnswers(t, whole) ||
-		!whole(t.completedTurns) ||
-		t.completedTurns !==
+		!hasValidRetainedAnswers(tablePosition, whole) ||
+		!whole(tablePosition.completedTurns) ||
+		tablePosition.completedTurns !==
 			ledger.discarded +
 				settled.length -
 				Number(
-					t.askedThisTurn && ![STATE_QUESTION, "shown"].includes(t.phase),
+					tablePosition.askedThisTurn &&
+						![STATE_QUESTION, "shown"].includes(tablePosition.phase),
 				) ||
-		!isCycleCheckpointValid(t, game)
+		!isCycleCheckpointValid(tablePosition, game)
 	)
 		return false;
 	for (const attempt of ledger.attempts) {
@@ -612,17 +679,29 @@ function validPlaceCheckpoint(
 				row.outcome !== attempt.outcome ||
 				row.kind !== physical.kind ||
 				row.suit !== physical.suit ||
-				!uniqueList(row.picks) ||
+				!isUniqueList(row.picks) ||
 				row.picks.some((value) => !attempt.choices.includes(value))
 			)
 				return true;
-			return !doPicksMatchVerdict(t.way, row, card, VERDICT_RIGHT);
+			return !isVerdictConsistentWithPicks(
+				tablePosition.way,
+				row,
+				card,
+				VERDICT_RIGHT,
+			);
 		})
 	)
 		return false;
 	if (
-		!isPlaceQuestionValid(t, ledger, activeQuestion, card, uniqueList, shared)
+		!isPlaceQuestionValid(
+			tablePosition,
+			ledger,
+			activeQuestion,
+			card,
+			isUniqueList,
+			shared,
+		)
 	)
 		return false;
-	return game.validate(t, { place, askable, offer });
+	return game.isGamePositionValid(tablePosition, { place, askable, offer });
 }

@@ -9,11 +9,11 @@ it("clears the opening glow when animation readiness rejects", async () => {
 	const error = new Error("animation interrupted");
 	const light = runForestModules(
 		["features/table/managers/opening-light.mjs"],
-		"lightUp",
+		"startOpeningLight",
 		{
-			showOpeningLight: () => writes.push("show"),
-			clearOpeningLight: () => writes.push("clear"),
-			showTableLit: () => writes.push("lit"),
+			paintOpeningLightStart: () => writes.push("show"),
+			paintOpeningLightEnd: () => writes.push("clear"),
+			paintTableLit: () => writes.push("lit"),
 			readMilliseconds: () => 40,
 		},
 	);

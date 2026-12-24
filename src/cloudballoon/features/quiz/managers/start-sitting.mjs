@@ -4,7 +4,7 @@ import {
 	historyManager,
 	readQuizOffer,
 } from "./quiz-visit.mjs";
-import { capacity, getAreaIds } from "./quiz-setup.mjs";
+import { capacity, listAreaIds } from "./quiz-setup.mjs";
 import {
 	applyNextSittingId,
 	applySittingRandom,
@@ -14,28 +14,33 @@ import {
 } from "./sitting-state.mjs";
 import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
 import { drawQuestions } from "../engine/draw-questions.mjs";
-import { $, RULES, put, say } from "../../../adapters/core.mjs";
+import {
+	findElement,
+	rules,
+	writeWord,
+	formatWord,
+} from "../../../adapters/core.mjs";
 import { SIGNAL_LOG } from "../consts/quiz-selectors.mjs";
 import { paintQuestionRestart } from "../views/live-question.mjs";
-import { clearClockSignals } from "../views/timer-bar.mjs";
+import { paintEmptyClockSignals } from "../views/timer-bar.mjs";
 import { dialogState } from "./dialog-state.mjs";
-import { closeDialog } from "./dialogs.mjs";
-import { clockAvailable, withdrawSignals } from "./answer-timer.mjs";
+import { hideOpenDialog } from "./dialogs.mjs";
+import { isClockAvailable, clearPendingSignals } from "./answer-timer.mjs";
 import { start } from "../engine/sitting.mjs";
 import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
-import { consume } from "./quiz-session.mjs";
+import { applySittingTransition } from "./quiz-session.mjs";
 import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
 import { readSittingSeed } from "../adapters/quiz-input.mjs";
-export function begin(requestedLength) {
+export function startQuizSitting(requestedLength) {
 	const offer = readQuizOffer(capacity);
 	const length = requestedLength ?? offer.length;
 	const parts = readActiveQuizParts();
 	if (!parts.length || !length) return;
 	applySittingRandom(buildSeededRandom(readSittingSeed()));
-	const areaOrder = getAreaIds(visitSelection.row.dataset.area);
+	const areaOrder = listAreaIds(visitSelection.row.dataset.area);
 	const histories = Object.fromEntries(
-		areaOrder.map((id) => [id, historyManager.answered(id)]),
+		areaOrder.map((id) => [id, historyManager.readAnsweredIds(id)]),
 	);
 	const previous =
 		requestedLength === undefined
@@ -50,24 +55,25 @@ export function begin(requestedLength) {
 		areaOrder,
 		random: sittingState.random,
 	});
-	if (draw.areasRestarted.length) paintQuestionRestart($(".restart-say"), put);
-	if (dialogState.dialog) closeDialog(false);
+	if (draw.areasRestarted.length)
+		paintQuestionRestart(findElement(".restart-say"), writeWord);
+	if (dialogState.dialog) hideOpenDialog(false);
 	stopReviewClockHold();
-	withdrawSignals();
-	clearClockSignals($(SIGNAL_LOG));
+	clearPendingSignals();
+	paintEmptyClockSignals(findElement(SIGNAL_LOG));
 	const transition = start({
 		...draw,
 		sittingId: applyNextSittingId(),
 		scope: visitSelection.row.dataset.area,
-		rules: RULES,
+		rules,
 		signalAt: resolveCountdownSignal,
 		seconds: offer.durationMs / MILLISECONDS_PER_SECOND,
 		at: readMonotonicTime(),
-		visible: clockAvailable(),
+		visible: isClockAvailable(),
 	});
-	document.title = say("site.quizTitle", {
+	document.title = formatWord("site.quizTitle", {
 		quiz: visitSelection.row.dataset.name,
-		site: say("site.name"),
+		site: formatWord("site.name"),
 	});
-	consume(transition);
+	applySittingTransition(transition);
 }

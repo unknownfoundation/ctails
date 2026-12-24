@@ -3,10 +3,10 @@
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 export const CHECKPOINT_MS = 5000;
 
-const OPEN_COVERS = { pause: "pause", hide: "away", sleep: "sleep" };
-const CLOSE_COVERS = { visible: "away", wake: "sleep" };
+const openCovers = { pause: "pause", hide: "away", sleep: "sleep" };
+const closeCovers = { visible: "away", wake: "sleep" };
 
-export function initialTime(now, seats = []) {
+export function buildInitialTime(now, seats = []) {
 	if (!Number.isFinite(now)) throw new Error("Invalid monotonic instant");
 	return {
 		activeMs: 0,
@@ -20,7 +20,11 @@ export function initialTime(now, seats = []) {
 	};
 }
 
-export function settleTime(table, now, answerStartsAt = table.runningSince) {
+export function applyElapsedTime(
+	table,
+	now,
+	answerStartsAt = table.runningSince,
+) {
 	if (
 		!Number.isFinite(now) ||
 		(table.runningSince !== null && now < table.runningSince)
@@ -34,7 +38,7 @@ export function settleTime(table, now, answerStartsAt = table.runningSince) {
 	if (Object.hasOwn(table.seatTimes, table.turnSeat)) {
 		table.seatTimes[table.turnSeat] += elapsed;
 		table.activeMs = Object.values(table.seatTimes).reduce(
-			(total, ms) => total + ms,
+			(total, milliseconds) => total + milliseconds,
 			0,
 		);
 	} else table.activeMs += elapsed;
@@ -49,7 +53,7 @@ export function settleTime(table, now, answerStartsAt = table.runningSince) {
 		);
 		const ticks = table.rules.shared.timer.lastTicks;
 		const thresholds = [...new Set([...table.signalSeconds, ...ticks, 0])].sort(
-			(a, b) => b - a,
+			(first, second) => second - first,
 		);
 		for (const seconds of thresholds) {
 			const threshold = seconds * MILLISECONDS_PER_SECOND;
@@ -69,19 +73,19 @@ export function settleTime(table, now, answerStartsAt = table.runningSince) {
 	return events;
 }
 
-export function changeCover(table, type, now) {
+export function applyCoverChange(table, type, now) {
 	const wasStopped = table.runningSince === null;
-	if (Object.hasOwn(OPEN_COVERS, type)) {
-		const reason = OPEN_COVERS[type];
+	if (Object.hasOwn(openCovers, type)) {
+		const reason = openCovers[type];
 		if (table.covers.includes(reason)) return false;
 		table.covers.push(reason);
 		if (type === "hide") table.visible = false;
 		table.runningSince = null;
 		delete table.answerDeadline;
-	} else if (Object.hasOwn(CLOSE_COVERS, type)) {
-		const reason = CLOSE_COVERS[type];
+	} else if (Object.hasOwn(closeCovers, type)) {
+		const reason = closeCovers[type];
 		if (!table.covers.includes(reason)) return false;
-		table.covers = table.covers.filter((r) => r !== reason);
+		table.covers = table.covers.filter((coverReason) => coverReason !== reason);
 		if (!table.covers.includes("pause")) table.covers.push("pause");
 		if (type === "visible") table.visible = true;
 	} else if (type === "resume") {

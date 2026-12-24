@@ -1,5 +1,8 @@
 // The features share the handles of the single loaded page.
+import { readScreenCondition } from "../../shared/adapters/screen.mjs";
 import { readFragmentId } from "../../shared/addresses/read-fragment-id.mjs";
+import { readSiteBar } from "../../shared/navigation/bind-site-bar.mjs";
+import { readPageFoot } from "../../shared/navigation/foot-controls.mjs";
 import { readPageNotices } from "../../shared/windows/page-notices.mjs";
 
 export const RESULTS = "#results";
@@ -16,38 +19,40 @@ export function focusWithoutRing(element) {
 	)
 		element.setAttribute("tabindex", "-1");
 	element.setAttribute("data-quiet", "");
-	element.addEventListener("blur", function off() {
+	element.addEventListener("blur", function onBlur() {
 		element.removeAttribute("data-quiet");
-		element.removeEventListener("blur", off);
+		element.removeEventListener("blur", onBlur);
 	});
 	element.focus({ preventScroll: true });
 }
 
-export function initializeReferencePage(
+export function startReferencePage(
 	browser = window,
 	notices = readPageNotices,
+	connectFeatures,
 ) {
 	const pageDocument = browser.document;
 	const root = pageDocument.documentElement;
-	const $ = (selector, element = pageDocument) =>
+	const findElement = (selector, element = pageDocument) =>
 		(element || pageDocument).querySelector(selector);
-	const $$ = (selector, element = pageDocument) =>
+	const selectElements = (selector, element = pageDocument) =>
 		Array.from((element || pageDocument).querySelectorAll(selector));
-	const main = $("#main");
+	const main = findElement("#main");
 	if (!main) return null;
-	const computedStyle = (element) => browser.getComputedStyle(element);
-	const css = (name) => computedStyle(root).getPropertyValue(name).trim();
-	const px = (name) => {
-		const tokenValue = css(name);
+	const readComputedStyle = (element) => browser.getComputedStyle(element);
+	const readStyleToken = (name) =>
+		readComputedStyle(root).getPropertyValue(name).trim();
+	const calculateTokenPixels = (name) => {
+		const tokenValue = readStyleToken(name);
 		const numericValue = parseFloat(tokenValue);
 		return /rem$/.test(tokenValue)
-			? numericValue * parseFloat(computedStyle(root).fontSize)
+			? numericValue * parseFloat(readComputedStyle(root).fontSize)
 			: numericValue;
 	};
 	const navigation = browser.performance.getEntriesByType("navigation")[0];
 	const isReturning =
 		navigation?.type === BACK_FORWARD || navigation?.type === "reload";
-	const view = $(".overview, article.soup-svc", main);
+	const view = findElement(".overview, article.soup-svc", main);
 	const resolveViewFragment = (hash) => {
 		const id = readFragmentId(hash);
 		const element = id ? pageDocument.getElementById(id) : null;
@@ -55,12 +60,12 @@ export function initializeReferencePage(
 			? element
 			: null;
 	};
-	return {
-		$,
-		$$,
-		css,
-		px,
-		computedStyle,
+	return connectFeatures({
+		findElement,
+		selectElements,
+		readStyleToken,
+		calculateTokenPixels,
+		readComputedStyle,
 		browser,
 		pageDocument,
 		root,
@@ -70,22 +75,12 @@ export function initializeReferencePage(
 		view,
 		resolveViewFragment,
 		hasSelection: () => Boolean(browser.getSelection?.()?.toString()),
-		narrow: browser.matchMedia(css("--q-narrow")),
-		siteBar: $(".fam"),
-		side: $("#side"),
-		bar: $("#bar"),
-		topbar: $("#topbar"),
-		foot: $("#foot"),
-		servicesButton: $("#services"),
-		search: $("#search"),
-		find: $("#find"),
-		openSearchButton: $("#search-open"),
-		drop: $("#drop"),
-		mastheadElement: $("#mast"),
-		sideMastheadSlot: $(".side-column-top"),
-		phoneMastheadSlot: $(".phone-head-masthead"),
-		slot: $(".search-slot"),
-		app: $(".app"),
+		narrow: readScreenCondition("--q-under-desktop", browser),
+		siteBar: readSiteBar(findElement),
+		side: findElement("#side"),
+		bar: findElement("#bar"),
+		foot: readPageFoot(findElement),
+		app: findElement(".app"),
 		notices,
-	};
+	});
 }

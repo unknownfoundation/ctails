@@ -92,14 +92,14 @@
 	width: calc(var(--cloud-w) * 37 / 50);
 	background: var(--coral);
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.sky-stage {
 		grid-area: stage;
 	}
 }
 
 /* On a narrow stage the scenery can reach an edge before the date reaches either end of the line. */
-@media (--q-register-compact) {
+@media (--q-phone) {
 	.sun-zone {
 		left: max(
 			calc(var(--sun-d) / -2),

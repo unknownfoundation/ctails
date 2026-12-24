@@ -2,13 +2,13 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	initializePageLocales,
-	wordSpan,
+	startPageLocales,
+	renderWordSpan,
 } from "../../../../src/cloudforest/pages/locales.mjs";
 
 it("carries a place source with the localized seat label", () => {
-	initializePageLocales();
-	const html = wordSpan(
+	startPageLocales();
+	const html = renderWordSpan(
 		"score.place",
 		{ count: 2, suffix: "nd" },
 		{ count: { setting: "example.place" } },

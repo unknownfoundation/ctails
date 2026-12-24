@@ -3,13 +3,13 @@
 import { readSourceRecord } from "../../shared/build/source-record.mjs";
 import { buildSourceFileReader } from "../../shared/build/source-files.mjs";
 import { join } from "node:path";
-import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from "./paths.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
 
-const CONFIG = readSourceRecord(
+const config = readSourceRecord(
 	buildSourceFileReader(SOURCE_ROOT).read(
-		join(SITE_SOURCE_FOLDER, "config", "site.mjs"),
+		join(siteSourceFolder, "config", "site.mjs"),
 		"utf8",
 	),
 );
 
-export { CONFIG };
+export { config };

@@ -1,9 +1,9 @@
 // The physical card stays the same before and after its question is bound.
-import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../consts/last-card-effect.mjs";
+import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../consts/last-card-effect-fields.mjs";
 import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
 import { renderAreaCardCaption } from "./area-card-caption.mjs";
 
-const RANK_ART = {
+const rankArt = {
 	jack: "fox-head",
 	queen: "boar",
 	king: "wolf-howl",
@@ -17,8 +17,8 @@ export function renderLastCardFace(
 		copyNumber,
 		followMark,
 		areaName,
-		word,
-		suitWord,
+		formatWord,
+		formatSuitWord,
 		escape: formatHtmlText,
 		mark = () => "",
 		markRank = () => "",
@@ -30,9 +30,9 @@ export function renderLastCardFace(
 	const { id, rank, kind, suit, artId, caption } = place;
 	const joker = kind === JOKER_KIND_ID;
 	const key = "card.effect." + (kind === "ace" && again ? "aceAgain" : kind);
-	const sign = (name, cls = "sign") =>
+	const renderSign = (name, className = "sign") =>
 		'<svg class="' +
-		cls +
+		className +
 		'" data-suit="' +
 		formatHtmlText(name) +
 		'" aria-hidden="true"><use href="#s-' +
@@ -41,32 +41,36 @@ export function renderLastCardFace(
 	// A joker has no suit of its own: its corner holds its star, and under it, once named, the suit to follow, as a card's
 	// corner holds its rank and its suit.
 	const jokerFollows = joker && Boolean(followMark);
-	const marks = jokerFollows ? sign(followMark) : joker ? "" : sign(suit);
-	const picture = artId ?? (showEffects ? RANK_ART[kind] : undefined);
+	const marks = jokerFollows
+		? renderSign(followMark)
+		: joker
+			? ""
+			: renderSign(suit);
+	const picture = artId ?? (showEffects ? rankArt[kind] : undefined);
 	const art = picture
 		? '<svg class="art" data-art="' +
 			formatHtmlText(picture) +
 			'" aria-hidden="true"><use href="#gi-' +
 			formatHtmlText(picture) +
 			'"></use></svg>'
-		: sign(suit, "art");
+		: renderSign(suit, "art");
 	const effect = rule[LAST_CARD_EFFECT_COUNT_FIELDS[kind]];
 	const hasEffect = showEffects && kind !== "number" && !joker;
 	const hint = hasEffect
 		? '<span class="effect-corner">' +
-			lastCardSign(kind, {
+			renderLastCardSign(kind, {
 				again,
 				count: effect,
-				word,
+				formatWord,
 				escape: formatHtmlText,
 				mark,
 			}) +
 			"</span>"
 		: "";
-	const label = joker ? word("card.jokerMark") : rank;
+	const label = joker ? formatWord("card.jokerMark") : rank;
 	const identityName = decorative
 		? ""
-		: faceIdentity(place, copyNumber, word, suitWord);
+		: formatFaceIdentity(place, copyNumber, formatWord, formatSuitWord);
 	const identity =
 		!joker || copyNumber === undefined
 			? ""
@@ -75,18 +79,20 @@ export function renderLastCardFace(
 				"</span>";
 	const name = decorative
 		? ""
-		: word("card.playName", { rank: label, suit: identityName });
+		: formatWord("card.playName", { rank: label, suit: identityName });
 	const spokenName = areaName
-		? word("card.playCaption", { card: name, caption: areaName })
+		? formatWord("card.playCaption", { card: name, caption: areaName })
 		: name;
 	const follow =
 		followMark && !jokerFollows
-			? '<span class="follow-mark">' + sign(followMark, "suit-sign") + "</span>"
+			? '<span class="follow-mark">' +
+				renderSign(followMark, "suit-sign") +
+				"</span>"
 			: "";
 	const pileName = followMark
-		? word("heap.follow", {
+		? formatWord("heap.follow", {
 				card: spokenName,
-				suit: word(suitWord(followMark)),
+				suit: formatWord(formatSuitWord(followMark)),
 			})
 		: spokenName;
 	const nameAttributes = decorative
@@ -95,7 +101,7 @@ export function renderLastCardFace(
 	const description =
 		!decorative && hasEffect
 			? ' aria-description="' +
-				formatHtmlText(word(key, { count: effect }, effect)) +
+				formatHtmlText(formatWord(key, { count: effect }, effect)) +
 				'"' +
 				mark(key, effect)
 			: "";
@@ -135,9 +141,9 @@ export function renderLastCardFace(
 	);
 }
 
-function lastCardSign(
+function renderLastCardSign(
 	kind,
-	{ again = false, count, word, escape: formatHtmlText, mark = () => "" },
+	{ again = false, count, formatWord, escape: formatHtmlText, mark = () => "" },
 ) {
 	const shape = {
 		jack: "skip",
@@ -159,18 +165,18 @@ function lastCardSign(
 		'" aria-hidden="true"' +
 		mark(key, count) +
 		">" +
-		formatHtmlText(word(key, { count })) +
+		formatHtmlText(formatWord(key, { count })) +
 		"</span>"
 	);
 }
 
-function faceIdentity(place, copyNumber, word, suitWord) {
+function formatFaceIdentity(place, copyNumber, formatWord, formatSuitWord) {
 	const key = place.artId
 		? "card.jokerArt." +
-			place.artId.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
-		: suitWord(place.suit);
-	const name = word(key);
+			place.artId.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase())
+		: formatSuitWord(place.suit);
+	const name = formatWord(key);
 	return copyNumber > 1
-		? word("card.faceCopy", { name, count: copyNumber })
+		? formatWord("card.faceCopy", { name, count: copyNumber })
 		: name;
 }

@@ -20,13 +20,13 @@ export const stopPeck = (bird) => bird.classList.remove("is-peck");
 export const playPeck = (bird) => play(bird, "is-peck");
 export const isPecking = (bird) => bird.classList.contains("is-peck");
 export const isFlying = (bird) => bird.classList.contains("is-off");
-export const fly = (bird) => bird.classList.add("is-off");
-export const flyAway = (bird) => bird.classList.add("is-gone");
-export const replaySun = (disc) => play(disc, "is-again");
+export const paintBirdFlying = (bird) => bird.classList.add("is-off");
+export const paintBirdGone = (bird) => bird.classList.add("is-gone");
+export const paintSunReplay = (disc) => play(disc, "is-again");
 export const stopSunReplay = (disc) => disc.classList.remove("is-again");
 export const isLogoPlaying = (logo) => logo.classList.contains("is-again");
-export const replayLogo = (logo) => logo.classList.add("is-again");
-export const armDrawing = (drawing) => drawing.classList.add("is-armed");
+export const paintLogoReplay = (logo) => logo.classList.add("is-again");
+export const paintDrawingArmed = (drawing) => drawing.classList.add("is-armed");
 export const playDrawing = (drawing) => play(drawing, "is-play");
 export const paintDrawingPlaying = (drawing, playing) => {
 	if (playing) drawing.classList.add("is-play");

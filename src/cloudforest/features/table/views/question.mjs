@@ -1,24 +1,27 @@
 // The shared question shell and the timed reading configured by Forest.
 import { SECONDS_PER_MINUTE } from "../../../../shared/controls/clock-figure.mjs";
 
-function timeBar(timer, { T, renderCountMark, renderClockReading }) {
+function renderTimeBar(
+	timer,
+	{ renderWord, renderCountMark, renderClockReading },
+) {
 	const words = timer.signals
-		.map((s) => {
-			const minute = s === SECONDS_PER_MINUTE;
+		.map((seconds) => {
+			const minute = seconds === SECONDS_PER_MINUTE;
 			const key = minute ? "timer.minutesLeft" : "timer.secondsLeft";
-			const count = minute ? s / SECONDS_PER_MINUTE : s;
-			return `<span class="s${s}" ${renderCountMark(key, count)}>${T(key, { count })}</span>`;
+			const count = minute ? seconds / SECONDS_PER_MINUTE : seconds;
+			return `<span class="s${seconds}" ${renderCountMark(key, count)}>${renderWord(key, { count })}</span>`;
 		})
 		.join("");
 	const figures = timer.signals
-		.map((s, i) =>
-			renderClockReading(s, {
-				className: "s" + s,
+		.map((seconds, i) =>
+			renderClockReading(seconds, {
+				className: "s" + seconds,
 				setting: `cloudforest/config#shared.timer.signals[${i}]`,
 			}),
 		)
 		.join("");
-	return `<div class="t-bar" role="timer"><span class="t-word" aria-live="polite"><span class="s0" data-label="timer.toAnswer">${T("timer.toAnswer")}</span>${words}</span><span class="t-fig">${renderClockReading(timer.chosen, { className: "s0", setting: "cloudforest/config#shared.timer.chosen" })}${figures}</span></div>`;
+	return `<div class="t-bar" role="timer"><span class="t-word" aria-live="polite"><span class="s0" data-label="timer.toAnswer">${renderWord("timer.toAnswer")}</span>${words}</span><span class="t-fig">${renderClockReading(timer.chosen, { className: "s0", setting: "cloudforest/config#shared.timer.chosen" })}${figures}</span></div>`;
 }
 
 export const buildQuestionPart = (timer, words) => ({
@@ -34,5 +37,5 @@ export const buildQuestionPart = (timer, words) => ({
         <footer class="question-actions dialog-sheet-actions dialog-sheet-foot"></footer>
       </article>
     </dialog>`,
-	pieces: { timer: timeBar(timer, words) },
+	pieces: { timer: renderTimeBar(timer, words) },
 });

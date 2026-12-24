@@ -8,23 +8,23 @@ import {
 } from "./surface.mjs";
 import {
 	RIGHT_SIDE,
-	bottomEdge,
+	calculateBottomEdge,
 	buildRectangle,
 	buildSeatCountKey,
-	convertDegreesToRadians,
+	calculateRadians,
 	findFullestSeatCount,
-	rightEdge,
+	calculateRightEdge,
 } from "./table-geometry.mjs";
-import { placeMiddle } from "./table-heap.mjs";
+import { calculateMiddlePlacement } from "./table-heap.mjs";
 
 // Every hand lies in a lane of one width on a screen, the narrowest any seat has at the fullest table of either plate shape,
 // so a hand of a given length closes, shrinks and scrolls alike at every seat, in every game and at every count of seats.
 const sharedLanes = new WeakMap();
 
 // Plain and barred plates both set the lane, regardless of which one is drawn.
-export const PLATE_BAR_VARIANTS = [false, true];
+export const plateBarVariants = [false, true];
 
-function placeAxis(config, scene, place, bar, minimumBottom = 0) {
+function calculateAxisSeat(config, scene, place, bar, minimumBottom = 0) {
 	const { ring, plate, head, share } = scene;
 	const { at } = place,
 		isTopSeat = at === "top";
@@ -62,7 +62,8 @@ function placeAxis(config, scene, place, bar, minimumBottom = 0) {
 		scene.waitingWidth +
 		(config.seats.ring.longestInTurn - 1) *
 			calculateLeastHandStep(config, scene.waitingWidth);
-	const beside = x - rightEdge(obstacle) - config.air - plate.gapBeside;
+	const beside =
+		x - calculateRightEdge(obstacle) - config.air - plate.gapBeside;
 	const width = isTopSeat
 		? Math.min(
 				plate.width,
@@ -115,7 +116,7 @@ function calculateSideRowTop(config, scene, place, top, barRoom) {
 		referenceTop,
 		...obstacles.map(
 			(box) =>
-				bottomEdge(box) +
+				calculateBottomEdge(box) +
 				config.air +
 				plate.height +
 				barRoom +
@@ -134,7 +135,7 @@ function calculateSideRowTop(config, scene, place, top, barRoom) {
 	return restTop + (target - restTop) * config.seats.ring.sideApproach;
 }
 
-function placeSide(config, scene, place, axes, bar, rowTop) {
+function calculateSideSeat(config, scene, place, axes, bar, rowTop) {
 	const { ring, plate, cardHeight } = scene,
 		{ at } = place,
 		isLeftSeat = at === "left";
@@ -148,19 +149,27 @@ function placeSide(config, scene, place, axes, bar, rowTop) {
 	const middleGap = config.airToMiddle + scene.tilt.across;
 	let inner = isLeftSeat
 		? scene.centre.box.x - middleGap
-		: rightEdge(scene.centre.box) + middleGap;
+		: calculateRightEdge(scene.centre.box) + middleGap;
 	for (const axis of axes) {
 		const y = axis.at === "top" ? axis.outerLine : axis.outerLine - cardHeight;
-		const dy = Math.max(
+		const verticalDisplacement = Math.max(
 			y - rowTop - cardHeight - 2 * scene.tilt.down,
 			rowTop - y - cardHeight - 2 * scene.tilt.down,
 			0,
 		);
-		if (dy >= config.air) continue;
-		const dx = Math.sqrt(config.air ** 2 - dy ** 2);
+		if (verticalDisplacement >= config.air) continue;
+		const horizontalDisplacement = Math.sqrt(
+			config.air ** 2 - verticalDisplacement ** 2,
+		);
 		inner = isLeftSeat
-			? Math.min(inner, axis.lane[0] - dx - 2 * scene.tilt.across)
-			: Math.max(inner, axis.lane[1] + dx + 2 * scene.tilt.across);
+			? Math.min(
+					inner,
+					axis.lane[0] - horizontalDisplacement - 2 * scene.tilt.across,
+				)
+			: Math.max(
+					inner,
+					axis.lane[1] + horizontalDisplacement + 2 * scene.tilt.across,
+				);
 	}
 	const y = place.rotate ? rowTop + cardHeight / 2 : ring.y;
 	const anchorX =
@@ -182,7 +191,7 @@ function placeSide(config, scene, place, axes, bar, rowTop) {
 	};
 }
 
-export function placeTableFurniture(
+export function buildTableFurniture(
 	config,
 	frame,
 	input,
@@ -195,7 +204,7 @@ export function placeTableFurniture(
 		waitingWidth: cardWidth * config.hand.waitingShare,
 		cardHeight: cardWidth * config.cardHeightShare,
 	};
-	const sin = Math.sin(convertDegreesToRadians(config.cardTilt.turn));
+	const sin = Math.sin(calculateRadians(config.cardTilt.turn));
 	scene.tilt = {
 		across: (scene.cardHeight * sin) / 2 + config.cardTilt.shiftAcross,
 		down: (cardWidth * sin) / 2 + config.cardTilt.shift,
@@ -210,7 +219,7 @@ export function placeTableFurniture(
 		...config.seats.seatShifts[key]?.[at],
 	}));
 	const topPlace = places.find((place) => place.at === "top");
-	const top = placeAxis(config, scene, topPlace ?? { at: "top" }, bar);
+	const top = calculateAxisSeat(config, scene, topPlace ?? { at: "top" }, bar);
 	const sideTops = new Map(
 		places
 			.filter((place) => place.at === "left" || place.at === RIGHT_SIDE)
@@ -228,7 +237,7 @@ export function placeTableFurniture(
 			frame.plate.height +
 			barRoom
 		: 0;
-	const foot = placeAxis(
+	const foot = calculateAxisSeat(
 		config,
 		scene,
 		places.find((place) => place.at === "foot"),
@@ -236,11 +245,24 @@ export function placeTableFurniture(
 		minimumBottom,
 	);
 	const axes = topPlace ? [top, foot] : [foot];
-	scene.centre = placeMiddle(config, scene, top, foot, Boolean(topPlace));
+	scene.centre = calculateMiddlePlacement(
+		config,
+		scene,
+		top,
+		foot,
+		Boolean(topPlace),
+	);
 	const seats = places.map((place, index) => {
 		const seat =
 			axes.find((axis) => axis.at === place.at) ??
-			placeSide(config, scene, place, axes, bar, sideTops.get(place.at));
+			calculateSideSeat(
+				config,
+				scene,
+				place,
+				axes,
+				bar,
+				sideTops.get(place.at),
+			);
 		const angle = calculateSurfaceAngle(scene.ring, seat.anchor);
 		return { ...seat, index, angle, rotate: 0 };
 	});
@@ -250,7 +272,7 @@ export function placeTableFurniture(
 		...scene,
 		board: null,
 		seats: seats.map((seat) =>
-			placeSeatBesideLane(seat, lane, scene.plate.gapBeside),
+			buildSeatBesideLane(seat, lane, scene.plate.gapBeside),
 		),
 	};
 }
@@ -270,8 +292,8 @@ function calculateSharedLaneWidth(config, frame, input, cardWidth) {
 	].join();
 	if (!byScreen.has(key)) {
 		const fullest = findFullestSeatCount(config.seats.seatPlaces);
-		const widths = PLATE_BAR_VARIANTS.flatMap((hasPlateBar) =>
-			placeTableFurniture(
+		const widths = plateBarVariants.flatMap((hasPlateBar) =>
+			buildTableFurniture(
 				config,
 				frame,
 				{ ...input, seatCount: fullest },
@@ -294,7 +316,7 @@ function buildSharedLane(seat, width) {
 	return [seat.anchor.x - width / 2, seat.anchor.x + width / 2];
 }
 
-function placeSeatBesideLane(seat, width, gapBeside) {
+function buildSeatBesideLane(seat, width, gapBeside) {
 	const lane = buildSharedLane(seat, width);
 	if (seat.side) return { ...seat, lane };
 	return {

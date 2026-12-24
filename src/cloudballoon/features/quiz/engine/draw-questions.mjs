@@ -4,7 +4,7 @@ const BANDS = Object.freeze(["low", "middle", "court", "ace"]);
 const DIFFICULTIES = Object.freeze(["recognise", "explain"]);
 const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 
-function shuffle(values, random) {
+function buildShuffledValues(values, random) {
 	const result = [...values];
 	for (let end = result.length - 1; end > 0; end--) {
 		const index = Math.floor(random() * (end + 1));
@@ -13,11 +13,11 @@ function shuffle(values, random) {
 	return result;
 }
 
-export function shuffleChoices(questions, random) {
+export function buildShuffledChoiceOrders(questions, random) {
 	return Object.fromEntries(
 		questions.map((question) => [
 			question.id,
-			shuffle(
+			buildShuffledValues(
 				question.choices.map((choice) => choice.id),
 				random,
 			),
@@ -25,7 +25,7 @@ export function shuffleChoices(questions, random) {
 	);
 }
 
-function prepareAreaHistory(
+function buildAreaHistory(
 	area,
 	{ history, previous: previousSittingIds, random },
 ) {
@@ -77,7 +77,7 @@ function compareLayers(first, second) {
 	);
 }
 
-function sampleArea(area, length, random) {
+function selectAreaQuestions(area, length, random) {
 	const count = Math.min(length, area.fresh.length);
 	const candidates = area.fresh.sort(compareLayers);
 	const questions = [];
@@ -97,7 +97,7 @@ function sampleArea(area, length, random) {
 }
 
 // The first eligible area with the fewest slots wins. The caller supplies them in seeded tie order.
-function allocate(areas, length, available, award) {
+function runAreaAllocation(areas, length, available, award) {
 	for (let slot = 0; slot < length; slot++) {
 		let next = null;
 		for (const area of areas) {
@@ -178,11 +178,11 @@ function selectStratifiedQuestions(areas, deficits, total) {
 	return questions;
 }
 
-function sampleAll(areas, length, areaTieBreaks) {
+function selectAllAreaQuestions(areas, length, areaTieBreaks) {
 	const priority = [...areas].sort(
 		(left, right) => areaTieBreaks.get(left.id) - areaTieBreaks.get(right.id),
 	);
-	allocate(
+	runAreaAllocation(
 		priority,
 		length,
 		(area) => area.quota < area.fresh.length,
@@ -190,13 +190,13 @@ function sampleAll(areas, length, areaTieBreaks) {
 	);
 	const { deficits, total } = calculateBandDeficits(areas, length);
 	const questions = selectStratifiedQuestions(areas, deficits, total);
-	allocate(
+	runAreaAllocation(
 		priority,
 		length - questions.length,
 		(area) => area.oldestQuestions.length,
 		(area) => questions.push(area.oldestQuestions.shift()),
 	);
-	allocate(
+	runAreaAllocation(
 		priority,
 		length - questions.length,
 		(area) => area.previousSittingQuestions.length,
@@ -234,7 +234,7 @@ export function drawQuestions({
 	if (scope === "all")
 		for (const area of selected) areaTieBreaks.set(area.id, random());
 	const parts = selected.map((area) =>
-		prepareAreaHistory(area, {
+		buildAreaHistory(area, {
 			history: histories[area.id] ?? [],
 			previous: previousSittingIds,
 			random,
@@ -242,12 +242,12 @@ export function drawQuestions({
 	);
 	const membership =
 		scope === "all"
-			? sampleAll(parts, length, areaTieBreaks)
-			: sampleArea(parts[0], length, random);
-	const questions = shuffle(membership, random);
+			? selectAllAreaQuestions(parts, length, areaTieBreaks)
+			: selectAreaQuestions(parts[0], length, random);
+	const questions = buildShuffledValues(membership, random);
 	return {
 		questions,
-		choiceOrders: shuffleChoices(questions, random),
+		choiceOrders: buildShuffledChoiceOrders(questions, random),
 		areasRestarted: parts
 			.filter((area) => area.hasRestarted)
 			.map((area) => area.id),

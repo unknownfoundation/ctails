@@ -26,7 +26,7 @@ export function selectLineLabels(record, sectionName, labelText) {
 	return labels;
 }
 
-export function classifyPartLine(record) {
+export function resolvePartLineClass(record) {
 	return record.kind === LINE_DEFINITION
 		? "def"
 		: record.kind === LINE_PURPOSE

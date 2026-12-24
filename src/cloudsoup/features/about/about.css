@@ -6,6 +6,5 @@
 }
 
 .dialog-sheet {
-	scrollbar-width: thin;
 	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }

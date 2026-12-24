@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	animateFollowingRows,
+	startFollowingRowsMotion,
 	measureFollowingRows,
 } from "../../../../../../src/cloudsoup/features/reference/managers/row-disclosure-motion.mjs";
 
@@ -24,15 +24,15 @@ it("remeasures after setting the row shift and clears it when the transition sta
 	};
 	const positions = [35, 50, 50];
 	const layout = {
-		followingRows: () => [row],
-		bounds: () => {
+		selectFollowingRows: () => [row],
+		readBounds: () => {
 			const top = positions.shift();
 			writes.push(["measure", top]);
 			return { top };
 		},
 	};
 	const before = measureFollowingRows(layout, {}, true);
-	animateFollowingRows(layout, before);
+	startFollowingRowsMotion(layout, before);
 	assert.deepEqual(writes, [
 		["measure", 35],
 		["measure", 50],

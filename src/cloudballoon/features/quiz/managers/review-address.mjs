@@ -1,11 +1,11 @@
 // Review addresses use the review length, or the area's first offer for a drawn example, without recording answers.
 import {
-	$,
-	PARAM,
-	RULES,
+	findElement,
+	reviewParameters,
+	rules,
 	frozen,
-	params,
-	say,
+	parameters,
+	formatWord,
 } from "../../../adapters/core.mjs";
 import { visitSelection, catalogue, readQuizOffer } from "./quiz-visit.mjs";
 import {
@@ -13,39 +13,42 @@ import {
 	startReviewSitting,
 	applySitting,
 	applySittingRandom,
-	inputTag,
+	buildInputTag,
 	readActiveQuizParts,
 	sittingState,
 	startReviewClockHold,
 } from "./sitting-state.mjs";
-import { controls, step } from "../engine/sitting.mjs";
+import {
+	buildQuestionControls,
+	applySittingInput,
+} from "../engine/sitting.mjs";
 import { selectCorrectChoices } from "../engine/answer-choices.mjs";
 import {
-	arrangeReviewQuestions,
+	buildReviewQuestionOrder,
 	findLongestWrongChoice,
 	findReviewQuestion,
 	resolveReviewLength,
 } from "../engine/review-arrangement.mjs";
 import { REVIEW_ADDRESS } from "../config/review-address.mjs";
-import { closeDialog } from "./dialogs.mjs";
+import { hideOpenDialog } from "./dialogs.mjs";
 import { capacity } from "./quiz-setup.mjs";
 import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
 import { showEnd } from "./report-presentation.mjs";
-import { report } from "../engine/sitting-report.mjs";
+import { buildSittingReport } from "../engine/sitting-report.mjs";
 import { drawPicks, showQuestion } from "./question-controls.mjs";
 import { showVerdict } from "./verdict-presentation.mjs";
-import { consume } from "./quiz-session.mjs";
+import { applySittingTransition } from "./quiz-session.mjs";
 import {
-	announceSignal,
-	pauseClockForAway,
-	syncClock,
+	showClockSignal,
+	stopClockForAbsence,
+	applyClockState,
 } from "./answer-timer.mjs";
-import { openLeave } from "./leave-quiz.mjs";
+import { showLeaveDialog } from "./leave-quiz.mjs";
 import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
 export let dialogAt;
-export const REVIEW_STATES = [
+export const reviewStates = [
 	"question",
 	"right",
 	"wrong",
@@ -57,15 +60,15 @@ export const REVIEW_STATES = [
 export let requestedSeconds;
 function applyReview(input) {
 	applySitting(
-		step(sittingState.sitting, {
-			...inputTag(),
+		applySittingInput(sittingState.sitting, {
+			...buildInputTag(),
 			at: sittingState.sitting.lastAt,
 			...input,
 		}).state,
 	);
 }
 function answerReview(isRight, wrongChoice) {
-	const question = controls(sittingState.sitting).question;
+	const question = buildQuestionControls(sittingState.sitting).question;
 	const correct = selectCorrectChoices(question);
 	const picks = isRight
 		? correct
@@ -76,33 +79,35 @@ function answerReview(isRight, wrongChoice) {
 	for (const choice of picks) applyReview({ type: "pick", choice: choice.id });
 	if (picks.length > 1) applyReview({ type: "confirm" });
 }
-export function openReview() {
-	closeDialog(false);
+export function showReviewSitting() {
+	hideOpenDialog(false);
 	const candidates = readActiveQuizParts().flatMap((part) => part.questions);
-	const requested = Number(params.get(PARAM.steps));
+	const requested = Number(parameters.get(reviewParameters.steps));
 	const hasDrawnExample = Boolean(
 		catalogue.reviewCases[frozen] && frozen !== "picktwo",
 	);
 	const defaultLength =
 		hasDrawnExample ||
-		(visitSelection.row.dataset.area === "all" && params.has(PARAM.signal))
+		(visitSelection.row.dataset.area === "all" &&
+			parameters.has(reviewParameters.signal))
 			? readQuizOffer(capacity).length
 			: catalogue.review.length;
 	const special = findReviewQuestion(candidates, {
 		example: catalogue.reviewCases[frozen],
 		state: frozen,
 	});
-	const { questions, length, position } = arrangeReviewQuestions({
+	const { questions, length, position } = buildReviewQuestionOrder({
 		candidates,
 		special,
 		length: resolveReviewLength(requested, {
 			fallback: defaultLength,
-			minimum: REVIEW_ADDRESS.minimumSteps,
-			maximum: REVIEW_ADDRESS.maximumSteps,
+			minimum: REVIEW_ADDRESS.minimumStepsCount,
+			maximum: REVIEW_ADDRESS.maximumStepsCount,
 		}),
 		position:
-			Math.trunc(Number(params.get(PARAM.q))) ||
-			(REVIEW_ADDRESS.positions[frozen] ?? REVIEW_ADDRESS.defaultPosition),
+			Math.trunc(Number(parameters.get(reviewParameters.q))) ||
+			(REVIEW_ADDRESS.positionsIndex[frozen] ??
+				REVIEW_ADDRESS.defaultPositionIndex),
 	});
 	applySittingRandom(buildSeededRandom(0));
 	const choiceOrders = Object.fromEntries(
@@ -111,9 +116,9 @@ export function openReview() {
 			question.choices.map((choice) => choice.id),
 		]),
 	);
-	const signal = Number(params.get(PARAM.signal));
+	const signal = Number(parameters.get(reviewParameters.signal));
 	const duration = readQuizOffer(capacity).durationMs;
-	const remaining = RULES.signals.some((item) => item.at === signal)
+	const remaining = rules.signals.some((item) => item.at === signal)
 		? Math.min(duration, signal * MILLISECONDS_PER_SECOND)
 		: duration;
 	startReviewClockHold();
@@ -124,7 +129,7 @@ export function openReview() {
 		scope: visitSelection.row.dataset.area,
 		questions,
 		choiceOrders,
-		rules: RULES,
+		rules,
 		signalAt: resolveCountdownSignal,
 		seconds: duration / MILLISECONDS_PER_SECOND,
 		at: shownAt - (duration - remaining),
@@ -134,21 +139,21 @@ export function openReview() {
 		answerReview(
 			isEnding
 				? frozen === "summit" || !catalogue.review.misses.includes(index)
-				: params.has(PARAM.clean) || index !== 1,
+				: parameters.has(reviewParameters.clean) || index !== 1,
 		);
 		applyReview({ type: "next" });
 	}
-	document.title = say("site.quizTitle", {
+	document.title = formatWord("site.quizTitle", {
 		quiz: visitSelection.row.dataset.name,
-		site: say("site.name"),
+		site: formatWord("site.name"),
 	});
 	if (isEnding) {
-		showEnd(report(sittingState.sitting), true);
+		showEnd(buildSittingReport(sittingState.sitting), true);
 		return;
 	}
 	applyReview({ type: "tick", at: shownAt });
 	showQuestion(true);
-	const question = controls(sittingState.sitting).question;
+	const question = buildQuestionControls(sittingState.sitting).question;
 	if (
 		[
 			"right",
@@ -171,19 +176,23 @@ export function openReview() {
 		);
 		showVerdict(sittingState.sitting.results[question.id], true);
 	} else if (frozen === "late") {
-		consume(
-			step(sittingState.sitting, { ...inputTag(), type: "tick", at: now }),
+		applySittingTransition(
+			applySittingInput(sittingState.sitting, {
+				...buildInputTag(),
+				type: "tick",
+				at: now,
+			}),
 			true,
 		);
 	} else if (
 		["picktwo", "sentencepair", "longest-pair", "longstem"].includes(frozen) &&
-		controls(sittingState.sitting).required > 1
+		buildQuestionControls(sittingState.sitting).required > 1
 	) {
 		applyReview({
 			type: "pick",
 			choice: question.choices.find((choice) => choice.is_right).id,
 		});
-		if (params.get(PARAM.picked) !== "1")
+		if (parameters.get(reviewParameters.picked) !== "1")
 			applyReview({
 				type: "pick",
 				choice: question.choices.find((choice) => !choice.is_right).id,
@@ -191,21 +200,21 @@ export function openReview() {
 		drawPicks();
 	}
 	applyReview({ type: "visibility", visible: false });
-	if (dialogAt === "away") pauseClockForAway();
+	if (dialogAt === "away") stopClockForAbsence();
 	if (dialogAt === "leave")
-		openLeave($(".masthead-small a", sittingState.liveCard));
+		showLeaveDialog(findElement(".masthead-small a", sittingState.liveCard));
 	if (sittingState.sitting.phase === "question" && signal) {
-		syncClock();
-		const due = RULES.signals.find(
+		applyClockState();
+		const due = rules.signals.find(
 			(item) =>
 				item.at === signal &&
 				sittingState.sitting.signalsSent.includes(item.signal),
 		);
-		if (due) announceSignal({ signalId: due.signal, figure: due.figure });
+		if (due) showClockSignal({ signalId: due.signal, figure: due.figure });
 	}
 }
 
-export function initializeReviewAddress() {
-	dialogAt = params.get(PARAM.dialog);
-	requestedSeconds = Number(params.get(PARAM.time));
+export function readReviewAddress() {
+	dialogAt = parameters.get(reviewParameters.dialog);
+	requestedSeconds = Number(parameters.get(reviewParameters.time));
 }

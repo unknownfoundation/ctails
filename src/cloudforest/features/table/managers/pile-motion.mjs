@@ -1,9 +1,9 @@
 // The pile is the point of origin for the throw and its suit choice.
 import { focusPlay } from "./focus.mjs";
-import { $, table } from "../../../board-page.mjs";
+import { findElement, table } from "../../../board-page.mjs";
 import { gameData } from "../../../game-tables.mjs";
-import { delta } from "./flight-geometry.mjs";
-import { animate } from "./motion-lifecycle.mjs";
+import { calculateFlightDisplacement } from "./flight-geometry.mjs";
+import { startAnimation } from "./motion-lifecycle.mjs";
 import { readPixels, readToken } from "../../../adapters/token-reads.mjs";
 import { questionWindow } from "./question-window.mjs";
 import {
@@ -17,29 +17,29 @@ import { readQuestionBody } from "../views/question-panel.mjs";
 
 let readViewportHeight;
 
-export function connectPileMotion({ readViewportHeight: readHeight }) {
+export function bindPileMotion({ readViewportHeight: readHeight }) {
 	readViewportHeight = readHeight;
 }
 
-export function openSuitChoice() {
-	focusPlay(readSuitButton(table, $));
-	fromPile(readSuitWindow(table, $));
+export function showSuitChoice() {
+	focusPlay(readSuitButton(table, findElement));
+	startPileFlight(readSuitWindow(table, findElement));
 }
-export function openLastCardQuestion(landed) {
-	return fromPile(questionWindow, landed, "--last-card-question-time");
+export function startLastCardQuestionMotion(landed) {
+	return startPileFlight(questionWindow, landed, "--last-card-question-time");
 }
 
-export function swapLastCardVerdict() {
-	return animate(
-		readQuestionBody(questionWindow, $),
+export function startLastCardVerdictMotion() {
+	return startAnimation(
+		readQuestionBody(questionWindow, findElement),
 		[{ opacity: 0 }, { opacity: 1 }],
 		"--last-card-verdict-time",
 		"--e-out",
 	);
 }
 
-export function foldLastCardQuestion() {
-	return animate(
+export function startLastCardQuestionFold() {
+	return startAnimation(
 		questionWindow,
 		[
 			{ transform: "none", opacity: 1 },
@@ -51,26 +51,26 @@ export function foldLastCardQuestion() {
 }
 
 // The suit choice unfolds from the centre card.
-function fromPile(el, from, duration = "--dur-open") {
-	const pile = readTopPileCard(table, $);
-	const to = readFlightBounds(el);
+function startPileFlight(element, from, duration = "--dur-open") {
+	const pile = readTopPileCard(table, findElement);
+	const to = readFlightBounds(element);
 	from ??= readPileOrigin(pile);
 	if (!from?.width) {
 		const tb = readFlightBounds(table),
-			w = readPixels("--cw-pile");
+			pileWidth = readPixels("--cw-pile");
 		from = {
-			left: tb.left + tb.width / 2 - w / 2,
+			left: tb.left + tb.width / 2 - pileWidth / 2,
 			top:
 				Math.max(tb.top, 0) +
 				Math.min(tb.height, readViewportHeight()) / 2 -
-				(w * gameData.layout.cardHeightShare) / 2,
-			width: w,
-			height: w * gameData.layout.cardHeightShare,
+				(pileWidth * gameData.layout.cardHeightShare) / 2,
+			width: pileWidth,
+			height: pileWidth * gameData.layout.cardHeightShare,
 		};
 	}
-	const { x, y, s } = delta(from, to);
-	return animate(
-		el,
+	const { x, y, s: scale } = calculateFlightDisplacement(from, to);
+	return startAnimation(
+		element,
 		[
 			{
 				transform:
@@ -79,7 +79,7 @@ function fromPile(el, from, duration = "--dur-open") {
 					"px," +
 					y +
 					"px) scale(" +
-					s +
+					scale +
 					") rotate(" +
 					readToken("--open-tilt") +
 					")",

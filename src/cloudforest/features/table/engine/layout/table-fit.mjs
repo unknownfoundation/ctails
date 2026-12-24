@@ -1,14 +1,17 @@
 // The fullest table sets one card size and one reach for the screen.
 import {
-	fitFlashBoard,
+	calculateFittedFlashBoard,
 	buildBoard,
 	calculateBoardSeats,
 } from "./flash-board.mjs";
 import { calculateHandRows } from "./hand-rows.mjs";
-import { PLATE_BAR_VARIANTS, placeTableFurniture } from "./seat-furniture.mjs";
+import { plateBarVariants, buildTableFurniture } from "./seat-furniture.mjs";
 import { buildTableFrame } from "./table-frame.mjs";
 import { findFullestSeatCount } from "./table-geometry.mjs";
-import { findTurnSizeProblems, judge } from "./table-judge.mjs";
+import {
+	findTurnSizeProblems,
+	findTableLayoutProblems,
+} from "./table-judge.mjs";
 
 // A desktop's wider reach for the top and foot hands is taken only where it gives every hand more room at the same card
 // size; the choice is made once a screen, on its fullest table, so every game and every count of seats on it agree.
@@ -18,7 +21,7 @@ const handReaches = new WeakMap();
 
 const standardWidths = new WeakMap();
 
-export function chooseTable(config, input, reference) {
+export function resolveTableLayout(config, input, reference) {
 	const frame = buildTableFrame(config, input);
 	const { board, middle } = config;
 	const first =
@@ -36,7 +39,7 @@ export function chooseTable(config, input, reference) {
 						buildBoard(config, frame, input, first),
 						input,
 					)
-				: placeTableFurniture(config, frame, input, first);
+				: buildTableFurniture(config, frame, input, first);
 		return { ...table, problems: [] };
 	}
 	// The centred board fits the bark and fixed scenery before any seat takes its place.
@@ -45,23 +48,40 @@ export function chooseTable(config, input, reference) {
 		const plainFrame = buildTableFrame(reference, input);
 		const width =
 			reference.hand.cardWidth[plainFrame.viewClass] * plainFrame.share;
-		const seated = fitSeatedPlan(reference, plainFrame, input, width);
+		const seated = calculateFittedSeatedPlan(
+			reference,
+			plainFrame,
+			input,
+			width,
+		);
 		const fullest = findFullestSeatCount(reference.seats.seatPlaces);
 		const full = {
 			...input,
 			seatCount: fullest,
 		};
-		const fullTable = fitSeatedPlan(reference, plainFrame, full, width);
-		return fitFlashBoard(config, frame, input, first, seated, fullTable);
+		const fullTable = calculateFittedSeatedPlan(
+			reference,
+			plainFrame,
+			full,
+			width,
+		);
+		return calculateFittedFlashBoard(
+			config,
+			frame,
+			input,
+			first,
+			seated,
+			fullTable,
+		);
 	}
-	return fitSeatedPlan(config, frame, input, first);
+	return calculateFittedSeatedPlan(config, frame, input, first);
 }
 
-function fitSeatedPlan(config, frame, input, first) {
+function calculateFittedSeatedPlan(config, frame, input, first) {
 	// One card size a screen: every count of seats lays its cards at the size the most demanding count allows, so a table of
 	// two and a table of four show the same cards.
 	const standard = findStandardCardWidth(config, frame, input, first);
-	return fitSeatedTable(config, frame, input, standard);
+	return calculateFittedSeatedTable(config, frame, input, standard);
 }
 
 function findStandardCardWidth(config, frame, input, first) {
@@ -87,7 +107,7 @@ function findStandardCardWidth(config, frame, input, first) {
 			Math.min(
 				...counts.map(
 					(seatCount) =>
-						fitSeatedTable(
+						calculateFittedSeatedTable(
 							sizing,
 							frame,
 							{ ...input, seatCount, counts: [], hands: undefined },
@@ -101,7 +121,7 @@ function findStandardCardWidth(config, frame, input, first) {
 }
 
 // The largest card width, no larger than the first, at which the table passes every rule with its longest hands.
-function fitSeatedTable(config, frame, input, first) {
+function calculateFittedSeatedTable(config, frame, input, first) {
 	// All hand games use the same card width. The plate with a bar and the plate without one
 	// each constrain the choice, even on a table where only one of them is drawn.
 	const smaller = config.cardSteps.map((width) =>
@@ -110,19 +130,19 @@ function fitSeatedTable(config, frame, input, first) {
 	const widths = [first, ...new Set(smaller.filter((width) => width < first))];
 	let best;
 	for (const width of widths) {
-		const candidates = PLATE_BAR_VARIANTS.map((hasPlateBar) => {
-			const scene = placeTableFurniture(config, frame, input, width, {
+		const candidates = plateBarVariants.map((hasPlateBar) => {
+			const scene = buildTableFurniture(config, frame, input, width, {
 				hasPlateBar,
 			});
 			const problems = new Set();
 			let overlap = 0;
 			for (let turn = -1; turn < input.seatCount; turn++) {
-				const counts = scene.seats.map((s) =>
-					s.index === turn
+				const counts = scene.seats.map((seat) =>
+					seat.index === turn
 						? config.seats.ring.longestInTurn
 						: config.seats.ring.longestWaiting,
 				);
-				const judged = judge(
+				const judged = findTableLayoutProblems(
 					config,
 					calculateHandRows(config, scene, { turn, counts }, true),
 				);
@@ -186,8 +206,8 @@ export function selectHandConfig(config, input) {
 		const fullest = findFullestSeatCount(config.seats.seatPlaces);
 		const full = { ...input, seatCount: fullest };
 		const plain = buildPlainHandConfig(config);
-		const wide = chooseTable(config, full),
-			narrow = chooseTable(plain, full);
+		const wide = resolveTableLayout(config, full),
+			narrow = resolveTableLayout(plain, full);
 		// the cards keep their size: only the room for them grows
 		const isWider =
 			wide.cardWidth === narrow.cardWidth &&

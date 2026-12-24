@@ -76,9 +76,11 @@
 			"type": "integer"
 		},
 		"deckSize": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"deckRebuildLimit": {
+			"unit": "Count",
 			"type": "integer"
 		},
 		"jackSkipCount": {
@@ -97,6 +99,7 @@
 			"type": "integer"
 		},
 		"deckChoices": {
+			"unit": "Count",
 			"type": "array",
 			"items": {
 				"type": "integer"

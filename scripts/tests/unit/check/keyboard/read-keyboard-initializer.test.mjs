@@ -29,3 +29,12 @@ it("requires the initializer's defining module to belong to the startup selectio
 		undefined,
 	);
 });
+
+it("distinguishes the page initializer from a later lifecycle start", () => {
+	const source =
+		"export function startRegisterPage() {} export function startLiveCounts() {}";
+	assert.equal(
+		readKeyboardInitializer(ENTRY, source, () => undefined).name,
+		"startRegisterPage",
+	);
+});

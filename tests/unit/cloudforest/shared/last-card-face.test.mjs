@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { renderLastCardFace as lastCardFace } from "../../../../src/cloudforest/shared/last-card-face.mjs";
-import { numberLastCardCopies as lastCardCopyNumbers } from "../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
-import { suitWord } from "../../../../src/cloudforest/shared/suit-words.mjs";
+import { buildNumberedLastCardCopies as lastCardCopyNumbers } from "../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
+import { formatSuitWord } from "../../../../src/cloudforest/shared/suit-words.mjs";
 
 const rule = { kingDrawCount: 2 };
 const deck = { playSuits: ["cone", "leaf", "acorn", "mushroom"] };
@@ -50,8 +50,8 @@ function faceIdentity(place, places, areaName) {
 		rule,
 		copyNumber,
 		areaName,
-		word,
-		suitWord,
+		formatWord: word,
+		formatSuitWord,
 		escape: String,
 	});
 	if (place.kind !== "joker")
@@ -77,8 +77,8 @@ describe("Last card faces", () => {
 			deck,
 			rule,
 			followMark: "cone",
-			word: label,
-			suitWord,
+			formatWord: label,
+			formatSuitWord,
 			escape: String,
 		});
 		assert.match(card, /aria-label="Cone to follow on 4, Acorn"/);
@@ -108,8 +108,8 @@ describe("Last card faces", () => {
 					lastCardFace(place, {
 						deck,
 						rule,
-						word: label,
-						suitWord,
+						formatWord: label,
+						formatSuitWord,
 						escape: String,
 						showEffects,
 					});

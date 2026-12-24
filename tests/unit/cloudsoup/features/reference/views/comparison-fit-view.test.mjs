@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	connectComparisonFitView,
-	createComparisonProbe,
+	buildComparisonFitView,
+	buildComparisonProbe,
 } from "../../../../../../src/cloudsoup/features/reference/views/comparison-fit-view.mjs";
 
 function element(tag) {
@@ -38,7 +38,10 @@ const pageDocument = { createElement: element };
 
 it("passes allocated column and table widths to the stylesheet", () => {
 	const table = element("table");
-	const view = connectComparisonFitView({ pageDocument, $: () => null });
+	const view = buildComparisonFitView({
+		pageDocument,
+		findElement: () => null,
+	});
 	view.paintWidths(table, [25, 30], 55);
 	assert.equal(table.classes.has("is-fitted"), true);
 	assert.equal(table.properties.get("--table-width"), "55px");
@@ -53,9 +56,9 @@ it("passes allocated column and table widths to the stylesheet", () => {
 it("clears fitted sizing when the table returns to native layout", () => {
 	const table = element("table");
 	const old = { remove: () => table.children.shift() };
-	const view = connectComparisonFitView({ pageDocument, $: () => old });
+	const view = buildComparisonFitView({ pageDocument, findElement: () => old });
 	view.paintWidths(table, [25, 30], 55);
-	view.resetWidths(table);
+	view.paintDefaultWidths(table);
 	assert.deepEqual(table.children, []);
 	assert.equal(table.classes.has("is-fitted"), false);
 	assert.equal(table.properties.has("--table-width"), false);
@@ -63,7 +66,10 @@ it("clears fitted sizing when the table returns to native layout", () => {
 
 it("adds and removes a horizontal comparison keyboard stop with overflow", () => {
 	const frame = element("div");
-	const view = connectComparisonFitView({ pageDocument, $: () => null });
+	const view = buildComparisonFitView({
+		pageDocument,
+		findElement: () => null,
+	});
 	view.paintOverflow(frame, true);
 	assert.equal(frame.attributes.has("data-overflows"), true);
 	assert.equal(frame.tabIndex, 0);
@@ -76,17 +82,17 @@ it("adds and removes a horizontal comparison keyboard stop with overflow", () =>
 it("attaches the probe within its cell to inherit the cell's type metrics", () => {
 	const parent = element("th");
 	parent.textContent = "  Speed ";
-	const probe = createComparisonProbe(pageDocument, parent);
+	const probe = buildComparisonProbe(pageDocument, parent);
 	assert.deepEqual(parent.children, [probe.node]);
 	assert.equal(probe.node.textContent, "Speed");
 	assert.equal(probe.node.className, "comparison-probe");
 });
 
 it("changes the probe from minimum sizing to the decided width", () => {
-	const probe = createComparisonProbe(pageDocument, element("th"));
+	const probe = buildComparisonProbe(pageDocument, element("th"));
 	probe.minimize();
 	assert.equal(probe.node.classes.has("probe-minimum"), true);
-	probe.setWidth(30);
+	probe.paintWidth(30);
 	assert.equal(probe.node.properties.get("--col-width"), "30px");
 	assert.equal(probe.node.classes.has("probe-minimum"), false);
 });

@@ -3,23 +3,23 @@ import {
 	isPageFocus,
 	writeHandoverListeners,
 } from "../adapters/focus-controls.mjs";
-export function showQuietFocus(el, narrow) {
-	if (!el) return;
+export function showQuietFocus(element, narrow) {
+	if (!element) return;
 	if (
-		!el.hasAttribute("tabindex") &&
-		!el.matches("a[href], button, summary, input")
+		!element.hasAttribute("tabindex") &&
+		!element.matches("a[href], button, summary, input")
 	)
-		el.setAttribute("tabindex", "-1");
-	el.focus({ preventScroll: true });
-	if (narrow.matches && el.matches(".hand .pick"))
-		el.scrollIntoView({ block: "nearest", inline: "nearest" });
+		element.setAttribute("tabindex", "-1");
+	element.focus({ preventScroll: true });
+	if (narrow.matches && element.matches(".hand .pick"))
+		element.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
-export function showPlayFocus(el, page, narrow) {
-	if (!el) return;
-	showQuietFocus(el, narrow);
-	if (!isPageFocus(page, el)) return;
-	el.scrollIntoView({
+export function showPlayFocus(element, page, narrow) {
+	if (!element) return;
+	showQuietFocus(element, narrow);
+	if (!isPageFocus(page, element)) return;
+	element.scrollIntoView({
 		block: "nearest",
 		inline: "nearest",
 		behavior: "instant",
@@ -28,13 +28,13 @@ export function showPlayFocus(el, page, narrow) {
 
 export function showHandoverFocus(table, card, focus) {
 	const listeners = new AbortController();
-	const release = () => {
+	const clearQuietFocus = () => {
 		card.removeAttribute("data-quiet-focus");
 		listeners.abort();
 	};
 	card.setAttribute("data-quiet-focus", "");
 	const options = { capture: true, signal: listeners.signal };
-	writeHandoverListeners(table, card, release, options);
+	writeHandoverListeners(table, card, clearQuietFocus, options);
 	focus(card);
 }
 

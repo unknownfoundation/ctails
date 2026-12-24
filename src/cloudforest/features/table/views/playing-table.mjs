@@ -16,7 +16,7 @@ export function paintPlayingSeatCount(main, table, count) {
 
 export const hasPlayingCover = (table) => Boolean(table.dataset.cover);
 
-export function showPlayingTable(main, table, game, hasHand, seatCount) {
+export function paintPlayingTable(main, table, game, hasHand, seatCount) {
 	paintPageScreen(main, PAGE_SCREEN.play);
 	table.dataset.engine = game;
 	table.dataset.game = game;
@@ -24,10 +24,10 @@ export function showPlayingTable(main, table, game, hasHand, seatCount) {
 	paintPlayingSeatCount(main, table, seatCount);
 }
 
-export const beginTableRebuild = (table) =>
+export const paintTableRebuild = (table) =>
 	table.setAttribute("data-rebuilding", "");
 
-export function showOpeningDeal(table) {
+export function paintOpeningDeal(table) {
 	table.setAttribute(OPENING_DEAL, "");
 	table.setAttribute("data-before-deal", "");
 }
@@ -39,7 +39,7 @@ export function paintCollectRulesAddress(page, hash) {
 		link.hash = hash;
 }
 
-export function hideEndOnPlay(end) {
+export function paintHiddenEnding(end) {
 	if (end) end.hidden = true;
 }
 
@@ -59,8 +59,8 @@ export function paintQuestionInert(question, inert) {
 	question.inert = inert;
 }
 
-export function paintFlashCount(table, $, board) {
-	const figure = $(CARD_FIGURE, table);
+export function paintFlashCount(table, findElement, board) {
+	const figure = findElement(CARD_FIGURE, table);
 	figure.hidden = !board;
 	if (!board) {
 		figure.textContent = "";

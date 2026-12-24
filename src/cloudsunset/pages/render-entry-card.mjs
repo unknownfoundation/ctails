@@ -10,9 +10,9 @@ import {
 	KIND_RENAME,
 } from "../consts/register-vocabulary.mjs";
 import {
-	prepareCardDays,
-	prepareCardFacts,
-	prepareCitations,
+	buildCardDays,
+	buildCardFacts,
+	buildCitations,
 	renderEntryCardView,
 	resolveDateWordKey,
 	resolveKeyDay,
@@ -33,9 +33,9 @@ export function renderEntryCard(item, state) {
 		item,
 		state,
 		{
-			facts: prepareCardFacts(item),
-			days: prepareCardDays(item),
-			citations: prepareCitations(item, resolveSourcePageAddress),
+			facts: buildCardFacts(item),
+			days: buildCardDays(item),
+			citations: buildCitations(item, resolveSourcePageAddress),
 			date:
 				day && kind !== DAY_ANNOUNCED
 					? { day, key: resolveDateWordKey(kind, state) }

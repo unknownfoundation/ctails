@@ -1,71 +1,75 @@
-import { end, $, pageDocument, main } from "../../../board-page.mjs";
-import { word, knowsWord, gameName } from "../../../adapters/script-words.mjs";
+import { end, findElement, pageDocument, main } from "../../../board-page.mjs";
+import {
+	formatWord,
+	hasWord,
+	formatGameName,
+} from "../../../adapters/script-words.mjs";
 import { scrollToPageTop } from "../../../adapters/page-lifecycle.mjs";
 import {
 	writeEndingActionListeners,
 	readEndingHeading,
 } from "../adapters/ending-controls.mjs";
 import {
-	enterEndingScreen,
+	paintEndingScreen,
 	paintEndReport,
-	revealEnding,
-	setEndingDrawings,
+	paintEndingVisibility,
+	bindEndingDrawings,
 } from "../views/ending-report.mjs";
 import { readEnding } from "../views/ending-summary.mjs";
 import { showPartError, showGameProblem } from "../../../adapters/parts.mjs";
 import { loadEnd, readReplayControl } from "../adapters/end-part.mjs";
 import {
-	cancelEndCeremonyTimers,
-	endAwardTiming,
+	stopEndCeremonyTimers,
+	calculateEndAwardTiming,
 	selectAwardBeat,
 	startEndCeremony,
 } from "./award-timing.mjs";
 import {
-	clearAwardMotion,
+	paintAwardMotionEnd,
 	isAwardMotionShown,
 	isEndingScreenShown,
 } from "../views/award-ceremony.mjs";
 let endingPresentation;
-let playName;
-let replayPosition;
-let returnToGameChoice;
+let readPlayName;
+let startReplayPosition;
+let showGameChoice;
 let focusPlay;
 
-export function connectEnding({
+export function bindEnding({
 	playElement: createElement,
 	readTableScene: readEndingScene,
-	placeLabel: readPlaceLabel,
+	formatPlaceLabel: readPlaceLabel,
 	readMissedCard: readCard,
-	playName: readSeatName,
-	owlLineParts: renderOwlPrompt,
-	replayPosition: replayTable,
-	returnToGameChoice: leaveTable,
+	readPlayName: readSeatName,
+	formatOwlLineParts: renderOwlPrompt,
+	startReplayPosition: replayTable,
+	showGameChoice: leaveTable,
 	focusPlay: focusEnding,
 }) {
 	endingPresentation = {
 		playElement: createElement,
 		readTableScene: readEndingScene,
-		placeLabel: readPlaceLabel,
+		formatPlaceLabel: readPlaceLabel,
 		readMissedCard: readCard,
-		owlLineParts: renderOwlPrompt,
-		word,
-		knowsWord,
-		gameName,
-		$,
+		formatOwlLineParts: renderOwlPrompt,
+		formatWord,
+		hasWord,
+		formatGameName,
+		findElement,
 	};
-	playName = readSeatName;
-	replayPosition = replayTable;
-	returnToGameChoice = leaveTable;
+	readPlayName = readSeatName;
+	startReplayPosition = replayTable;
+	showGameChoice = leaveTable;
 	focusPlay = focusEnding;
 }
 
-function finishEndCeremony() {
-	clearAwardMotion(end);
-	cancelEndCeremonyTimers();
+function stopEndCeremony() {
+	paintAwardMotionEnd(end);
+	stopEndCeremonyTimers();
 }
 
 export function readEndingAction() {
-	if (isAwardMotionShown(end)) return finishEndCeremony;
+	if (isAwardMotionShown(end)) return stopEndCeremony;
 	if (isEndingScreenShown(main)) return readReplayControl(pageDocument);
 }
 
@@ -75,17 +79,18 @@ export async function showPlayReport(
 	retrying = false,
 ) {
 	const names = Object.fromEntries(
-		tablePosition.seats.map((row) => [row.id, playName(row.id)]),
+		tablePosition.seats.map((row) => [row.id, readPlayName(row.id)]),
 	);
 	const result = readEnding(tablePosition, names);
 	if (!result) return;
 	if (!end) {
 		try {
-			await loadEnd(setEndingDrawings);
+			await loadEnd(bindEndingDrawings);
 		} catch (error) {
 			if (retrying) throw error;
-			const retry = () => showPlayReport(tablePosition, animateEnd, true);
-			showPartError(error, showPlayReport, retry);
+			const runReportRetry = () =>
+				showPlayReport(tablePosition, animateEnd, true);
+			showPartError(error, showPlayReport, runReportRetry);
 			return;
 		}
 	}
@@ -94,8 +99,8 @@ export async function showPlayReport(
 		tablePosition,
 		result,
 		(groups) => {
-			const timing = animateEnd ? endAwardTiming(groups) : null;
-			const beats = groups.map((_, index) =>
+			const timing = animateEnd ? calculateEndAwardTiming(groups) : null;
+			const beats = groups.map((_value, index) =>
 				selectAwardBeat(timing, groups.length - index - 1),
 			);
 			return { timing, beats };
@@ -105,20 +110,20 @@ export async function showPlayReport(
 	writeEndingActionListeners(
 		pageDocument,
 		() =>
-			replayPosition().catch((error) =>
-				showPartError(error, replayPosition, replayPosition),
+			startReplayPosition().catch((error) =>
+				showPartError(error, startReplayPosition, startReplayPosition),
 			),
-		() => returnToGameChoice().catch(showGameProblem),
+		() => showGameChoice().catch(showGameProblem),
 	);
-	revealEnding(end, tablePosition.game, tablePosition.seats.length);
-	finishEndCeremony();
-	enterEndingScreen(main);
+	paintEndingVisibility(end, tablePosition.game, tablePosition.seats.length);
+	stopEndCeremony();
+	paintEndingScreen(main);
 	if (timing)
 		startEndCeremony(
 			timing,
 			result.groups.length,
 			result.winners.length > 0,
-			finishEndCeremony,
+			stopEndCeremony,
 		);
 	scrollToPageTop();
 	focusPlay(readEndingHeading(pageDocument));

@@ -1,3 +1,4 @@
+// The fallback entry artwork names the corresponding licensed package files.
 export default [
 	{ id: "a-amazon-chime-sdk", file: "Arch_Amazon-Chime-SDK_64.svg" },
 	{ id: "a-amazon-cloudwatch", file: "Arch_Amazon-CloudWatch_64.svg" },

@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { BUNDLE_SETTINGS } from "../../shared/config/bundles.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
@@ -56,9 +56,10 @@ const isContainerThreshold = (name, tokenPath, queries) => {
 	);
 	const stem = tokenPath.replace(TOKEN_FILE_EXTENSION, "");
 	return (
-		uses.length > 0 &&
+		uses.some(({ path }) => path === stem + ".css") &&
 		uses.every(
-			({ kind, path }) => kind === "container" && path === stem + ".css",
+			({ kind, path }) =>
+				kind === "container" && dirname(path) === dirname(stem),
 		)
 	);
 };
@@ -78,17 +79,21 @@ const addCondition = (conditions, { path, name, predicate }, findings) => {
 	conditions.push({ name, normalized, path });
 };
 
-const checkMedia = (queries, conditions, findings) => {
+const checkQueries = (queries, conditions, findings) => {
 	for (const { path, kind, predicate, line } of queries) {
-		if (kind !== "media") continue;
+		if (!predicate.replace(NAMED_CONDITION, "").includes("(")) continue;
 		const normalized = normalize(predicate);
 		const named =
-			conditions.find((condition) => normalized === condition.normalized) ??
-			conditions.find((condition) => normalized.includes(condition.normalized));
-		if (named)
-			findings.push(
-				`${path}:${line}: use ${named.name} for that media condition`,
-			);
+			kind === "media" &&
+			(conditions.find((condition) => normalized === condition.normalized) ??
+				conditions.find((condition) =>
+					normalized.includes(condition.normalized),
+				));
+		findings.push(
+			named
+				? `${path}:${line}: use ${named.name} for that media condition`
+				: `${path}:${line}: use a named ${kind} condition`,
+		);
 	}
 };
 
@@ -110,27 +115,41 @@ const checkConditionHomes = (
 	}
 };
 
+const readQueriesInScope = (context, { scope, conditionFile }, findings) => {
+	const { listCheckFiles, readFileText, resolveRelativePath } = context;
+	return listCheckFiles(scope, (name) => name.endsWith(".css")).flatMap(
+		(file) => {
+			const path = resolveRelativePath(file);
+			const { css, queries } = readCssQueries(path, readFileText(file));
+			for (const [, name] of css.matchAll(CSS_DECLARATIONS))
+				findings.push(`${path}: declare ${name} in ${conditionFile}`);
+			return queries;
+		},
+	);
+};
+
 export const readScreenConditionFindings = (context) => {
-	const {
-		root,
-		selectedProducts,
-		hasPath,
-		listCheckFiles,
-		readFileText,
-		resolveRelativePath,
-	} = context;
+	const { root, selectedProducts, hasPath, readFileText } = context;
 	const findings = [];
 	const enrolled = SCREEN_STANDARD.sites.filter((site) =>
 		selectedProducts.includes(site),
 	);
+	const familyFile = join(root, SCREEN_STANDARD.familyConditions);
+	const familyConditions = [];
 	if (enrolled.length) {
 		const shared = join(root, REPOSITORY_LAYOUT.familyFolder);
-		const familyQueries = listCheckFiles(shared, (name) =>
-			name.endsWith(".css"),
-		).flatMap(
-			(file) =>
-				readCssQueries(resolveRelativePath(file), readFileText(file)).queries,
+		const familyQueries = readQueriesInScope(
+			context,
+			{ scope: shared, conditionFile: SCREEN_STANDARD.familyConditions },
+			findings,
 		);
+		if (hasPath(familyFile))
+			for (const condition of readConditionFile(familyFile, readFileText))
+				addCondition(
+					familyConditions,
+					{ ...condition, path: SCREEN_STANDARD.familyConditions },
+					findings,
+				);
 		checkConditionHomes(
 			context,
 			{
@@ -140,6 +159,7 @@ export const readScreenConditionFindings = (context) => {
 			},
 			findings,
 		);
+		checkQueries(familyQueries, familyConditions, findings);
 	}
 	for (const product of enrolled) {
 		const conditionFile = SCREEN_STANDARD.siteConditions.replace(
@@ -147,29 +167,28 @@ export const readScreenConditionFindings = (context) => {
 			product,
 		);
 		const scope = join(root, REPOSITORY_LAYOUT.sourceFolder, product);
-		const queries = [];
-		const conditions = [];
-		for (const file of listCheckFiles(scope, (name) => name.endsWith(".css"))) {
-			const path = resolveRelativePath(file);
-			const { css, queries: stylesheetQueries } = readCssQueries(
-				path,
-				readFileText(file),
-			);
-			queries.push(...stylesheetQueries);
-			for (const [, name] of css.matchAll(CSS_DECLARATIONS))
-				findings.push(`${path}: declare ${name} in ${conditionFile}`);
-		}
-		for (const path of [SCREEN_STANDARD.familyConditions, conditionFile]) {
-			const file = join(root, path);
-			if (!hasPath(file)) continue;
+		const queries = readQueriesInScope(
+			context,
+			{ scope, conditionFile },
+			findings,
+		);
+		const conditions = [...familyConditions];
+		const file = join(root, conditionFile);
+		if (hasPath(file)) {
 			for (const condition of readConditionFile(file, readFileText)) {
-				if (path === conditionFile && !condition.description?.trim())
-					findings.push(`${path}: give ${condition.name} a content reason`);
-				addCondition(conditions, { ...condition, path }, findings);
+				if (!condition.description?.trim())
+					findings.push(
+						`${conditionFile}: give ${condition.name} a content reason`,
+					);
+				addCondition(
+					conditions,
+					{ ...condition, path: conditionFile },
+					findings,
+				);
 			}
 		}
 		checkConditionHomes(context, { scope, conditionFile, queries }, findings);
-		checkMedia(queries, conditions, findings);
+		checkQueries(queries, conditions, findings);
 	}
 	return findings;
 };

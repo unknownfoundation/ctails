@@ -5,6 +5,7 @@ import { COMMAND_PATHS } from "../check-policies/settings.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
 import { readMotionTimingFindings } from "./read-motion-timing.mjs";
 import { readScreenConditionFindings } from "./read-screen-conditions.mjs";
+import { readSettingFindings } from "./read-setting-findings.mjs";
 import { TOOL_VALUES } from "./settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
@@ -15,6 +16,7 @@ import { checkHeldSourceFindings } from "../source-rules/check-held-source-findi
 import {
 	parseScript,
 	isNamedConstant,
+	isNamedLiteralTable,
 	readScriptNodes,
 } from "../../shared/syntax/read-program.mjs";
 
@@ -208,7 +210,7 @@ const isToolNumericSetting = (file, node) => {
 const readNumberExemptions = (program, file, findings) => {
 	const exemptNodes = new Set();
 
-	for (const { node } of readScriptNodes(program)) {
+	for (const { node, parent } of readScriptNodes(program)) {
 		if (isToolNumericSetting(file, node))
 			findings.push(
 				`${file}:${node.loc.start.line}: supply ${node.id.name} from tool settings`,
@@ -219,6 +221,8 @@ const readNumberExemptions = (program, file, findings) => {
 			node.init
 		)
 			writeNamedConstantNumbers(node, exemptNodes);
+		else if (isNamedLiteralTable(node, parent))
+			writeStructuredNumbers(node.init, exemptNodes);
 		const radix = isRadixArgument(node);
 		if (isStandardRadix(radix)) exemptNodes.add(radix);
 	}
@@ -273,8 +277,11 @@ export const runBareNumbers = (checkContext) => {
 	const readJavaScript = (path) => {
 		filesRead++;
 		const file = resolveRelativePath(path);
-		if (!TOOL_VALUES.configFile.test(file))
-			checkJavaScript(file, readFileText(path), { findings, rawNumbers });
+		if (!TOOL_VALUES.configFile.test(file)) {
+			const source = readFileText(path);
+			checkJavaScript(file, source, { findings, rawNumbers });
+			findings.push(...readSettingFindings(path, source, checkContext));
+		}
 	};
 
 	for (const product of selectedProducts) {

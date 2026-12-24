@@ -5,7 +5,7 @@ import {
 	QUIZ_ICONS,
 	TIME_CHOICES,
 } from "../consts/quiz-selectors.mjs";
-export function renderRadios(name, choices, say) {
+export function renderRadios(name, choices, formatWord) {
 	return choices
 		.map(
 			({ value, label, checked, disabled }) =>
@@ -22,7 +22,7 @@ export function renderRadios(name, choices, say) {
 				formatHtmlText(label) +
 				(disabled
 					? '<span class="visually-hidden">, ' +
-						formatHtmlText(say("setup.lengthShort")) +
+						formatHtmlText(formatWord("setup.lengthShort")) +
 						"</span>"
 					: "") +
 				"</span></label>",
@@ -41,10 +41,15 @@ export function paintSetupQuiz(sheet, { area, name, marks, icons }) {
 	sheet.querySelector(QUIZ_ICONS).innerHTML = icons;
 }
 
-export function paintSetupLoad(start, status, { isReady, word, n, m }, put) {
+export function paintSetupLoad(
+	start,
+	status,
+	{ isReady, word, n: loadedCount, m: totalCount },
+	writeWord,
+) {
 	start.disabled = !isReady;
 	if (word) {
-		put(status, word, { n, m });
+		writeWord(status, word, { n: loadedCount, m: totalCount });
 		return;
 	}
 	status.textContent = "";
@@ -52,13 +57,15 @@ export function paintSetupLoad(start, status, { isReady, word, n, m }, put) {
 	status.removeAttribute("data-label-fill");
 }
 
-export function paintSetupOptions(sheet, { lengths, times, say }) {
+export function paintSetupOptions(sheet, { lengths, times, formatWord }) {
 	const options = sheet.querySelector(LENGTH_CHOICES);
 	options.closest("fieldset").hidden = lengths.length === 0;
-	options.innerHTML = lengths.length ? renderRadios("len", lengths, say) : "";
+	options.innerHTML = lengths.length
+		? renderRadios("len", lengths, formatWord)
+		: "";
 	sheet.querySelector(TIME_CHOICES).innerHTML = renderRadios(
 		"time",
 		times,
-		say,
+		formatWord,
 	);
 }

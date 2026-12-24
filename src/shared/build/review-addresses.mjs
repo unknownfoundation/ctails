@@ -7,7 +7,8 @@ export const isReviewAddressMode = (environment) => {
 };
 
 export const buildReviewEnvironment = (environment, { reviewAddresses }) => {
-	const { [REVIEW_MODE_VARIABLE]: _, ...buildEnvironment } = environment;
+	const { [REVIEW_MODE_VARIABLE]: _reviewMode, ...buildEnvironment } =
+		environment;
 
 	if (reviewAddresses)
 		buildEnvironment[REVIEW_MODE_VARIABLE] = REVIEW_MODE_ENABLED;

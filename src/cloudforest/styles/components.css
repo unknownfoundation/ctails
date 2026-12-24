@@ -26,8 +26,10 @@
 @import "../../shared/windows/notice.motion.css";
 @import "../../shared/styles/motion.css";
 @import "../../shared/styles/reset.css";
+@import "../../shared/navigation/masthead.tokens.mjs";
 @import "../../shared/navigation/masthead.css";
 @import "../../shared/controls/press.css";
+@import "../../shared/navigation/foot.tokens.mjs";
 @import "../../shared/navigation/foot.css";
 @import "./page.css";
 @import "./button.css";

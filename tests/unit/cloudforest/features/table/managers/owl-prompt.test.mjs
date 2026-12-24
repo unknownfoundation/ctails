@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import * as owl from "../../../../../../src/cloudforest/features/table/engine/owl.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import {
 	parseScript,
 	readScriptNodes,
@@ -29,12 +29,12 @@ const read = (path) =>
 
 describe("The accepted owl presentation", () => {
 	it("T.16 schedules the next peek within the full 20 to 40 second interval", () => {
-		assert.equal(typeof owl.owlPeekDelay, "function");
+		assert.equal(typeof owl.calculateOwlPeekDelay, "function");
 		assert.equal(
-			owl.owlPeekDelay(() => 0, 20000, 40000),
+			owl.calculateOwlPeekDelay(() => 0, 20000, 40000),
 			20000,
 		);
-		assert.ok(owl.owlPeekDelay(() => 0.99999, 20000, 40000) >= 39999);
+		assert.ok(owl.calculateOwlPeekDelay(() => 0.99999, 20000, 40000) >= 39999);
 	});
 
 	it("T.20 keeps approved prompts and both sets of wake lines in the locale", () => {
@@ -106,11 +106,11 @@ describe("The visible owl line", () => {
 			"\npaintShortOwl",
 			{
 				table: {},
-				$: (selector) =>
+				findElement: (selector) =>
 					selector === ".owl-line" ? line : signs.get(selector),
 				CSS: { escape: (value) => value.replaceAll(quote, escapedQuote) },
-				suitWord: (suit) => suit,
-				word: (key) => key,
+				formatSuitWord: (suit) => suit,
+				formatWord: (key) => key,
 				GAME_LAST_CARD: "last-card",
 				GAME: { ladder: "ladder" },
 				holdTurnLight: false,
@@ -230,7 +230,7 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const read = readOwnedSource;
 
@@ -278,7 +278,7 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 					),
 			),
 		);
-		// OX.23 shares the branch click's cue with an automatic showing of the speech.
+		// A branch click and the automatically shown speech share the cue.
 		assert.ok(
 			speech.some(
 				(node) =>
@@ -313,11 +313,11 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 				tableScene,
 				SHORT_OWL_LINE: ".owl-line",
 				table: {},
-				$: (selector) => (selector === ".owl-line" ? speech : prompt),
-				boardNames: () => ({ one: "One" }),
+				findElement: (selector) => (selector === ".owl-line" ? speech : prompt),
+				buildBoardNames: () => ({ one: "One" }),
 				findActor: () => null,
 				playingGame: { standings: () => [{ seat: "one", keys: [2] }] },
-				word: (key, fields) =>
+				formatWord: (key, fields) =>
 					key === "owl.detail.lastDeck"
 						? "Last deck."
 						: (fields?.detail ?? key),
@@ -420,9 +420,10 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 			{
 				table: {},
 				SHORT_OWL_LINE: ".owl-line",
-				$: (selector) => (selector === ".owl-line" ? visible : prompt),
+				findElement: (selector) =>
+					selector === ".owl-line" ? visible : prompt,
 				tableScene: { dealOwl: { key: "dealing", index: 0 } },
-				boardNames: () => ({ a: "Fox" }),
+				buildBoardNames: () => ({ a: "Fox" }),
 				gameData: {
 					shared: {
 						owlVariants: {
@@ -454,7 +455,7 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 }
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const sampleDuration = 800;
 
@@ -466,7 +467,7 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 				["features/table/managers/owl-prompt.mjs"],
 				"\nshowTableSpeech",
 				{
-					$: () => speech,
+					findElement: () => speech,
 					table: {},
 					readMilliseconds: () => sampleDuration,
 					soundOn,

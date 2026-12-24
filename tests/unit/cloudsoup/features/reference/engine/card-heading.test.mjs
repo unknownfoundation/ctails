@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { prepareCardHeading } from "../../../../../../src/cloudsoup/features/reference/engine/card-heading.mjs";
+import { buildCardHeading } from "../../../../../../src/cloudsoup/features/reference/engine/card-heading.mjs";
 
 it("marks an identical short name on a full area but not on a brief area", () => {
 	const card = {
@@ -9,17 +9,14 @@ it("marks an identical short name on a full area but not on a brief area", () =>
 		shortName: { text: "Service" },
 		definitions: [],
 	};
-	assert.deepEqual(prepareCardHeading(card, { form: "full" }), {
+	assert.deepEqual(buildCardHeading(card, { form: "full" }), {
 		hasIdenticalName: true,
 		marksShortName: true,
 		hasExpansion: false,
 		shortId: "service--short-name",
 		definitions: [],
 	});
-	assert.equal(
-		prepareCardHeading(card, { form: "brief" }).marksShortName,
-		false,
-	);
+	assert.equal(buildCardHeading(card, { form: "brief" }).marksShortName, false);
 });
 
 it("keeps definitions and purposes distinct in their original order", () => {
@@ -31,7 +28,7 @@ it("keeps definitions and purposes distinct in their original order", () => {
 		name: { text: "Full name" },
 		definitions: [definition, purpose],
 	};
-	assert.deepEqual(prepareCardHeading(card, { form: "full" }).definitions, [
+	assert.deepEqual(buildCardHeading(card, { form: "full" }).definitions, [
 		{ record: definition, kind: "def" },
 		{ record: purpose, kind: "purpose" },
 	]);

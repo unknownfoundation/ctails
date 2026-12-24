@@ -9,8 +9,8 @@ const CREATURE_MUSHROOMS = "mushrooms";
 // Crop the family cloud to its own bounding box so the creature stands over its centre.
 const CLOUD_VIEW_BOX = "8 14 48 34";
 
-export const renderTableOwl = ({ T, drawing }) =>
-	`<button class="critter c-owl" data-animated-press type="button" aria-label="${T("cover.owl")}">${drawing("owl")}</button>`;
+export const renderTableOwl = ({ renderWord, drawing }) =>
+	`<button class="critter c-owl" data-animated-press type="button" aria-label="${renderWord("cover.owl")}">${drawing("owl")}</button>`;
 
 export const renderCreatures = ({
 	drawing,

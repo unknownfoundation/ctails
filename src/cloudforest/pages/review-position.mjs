@@ -4,18 +4,21 @@ import { ANSWERS_ALOUD } from "../consts/game-vocabulary.mjs";
 import { VERDICT_RIGHT } from "../consts/game-vocabulary.mjs";
 import { buildSeededRandom } from "../../shared/adapters/build-seeded-random.mjs";
 import { forest, ruleBook } from "./page-data.mjs";
-import { SEATS, findSeatedPlayer } from "./content.mjs";
-import { findDefaultOfferCount, selectedOffer } from "../engine/offer.mjs";
-import { seatsForTable } from "../engine/table-seats.mjs";
-import { createTableEngine } from "../features/table/table.mjs";
+import { seats as configuredSeats, findSeatedPlayer } from "./content.mjs";
+import {
+	findDefaultOfferCount,
+	resolveSelectedOffer,
+} from "../engine/offer.mjs";
+import { buildSeatsForTable } from "../engine/table-seats.mjs";
+import { buildTableEngine } from "../features/table/table.mjs";
 
 const HEIGHT_PARAM = "height";
 const SERVICES_PARAM = "services";
 
-export const COVER_STATES = ["paused", "away", "back", "slept"];
+export const coverStates = ["paused", "away", "back", "slept"];
 
 export function advanceReviewTable(engine, table, action, now) {
-	return engine.step(table, {
+	return engine.applyTableAction(table, {
 		...action,
 		tableId: table.tableId,
 		revision: table.revision,
@@ -46,25 +49,25 @@ export function pickReviewAnswer(table, source, outcome, move) {
 		move("pick", { choice });
 }
 
-export function buildReviewPosition(game, params, options = {}) {
+export function buildReviewPosition(game, parameters, options = {}) {
 	const rule = ruleBook.games[game.id];
 	const PARAM_SEATS = "seats";
-	const count = Number(params.get(PARAM_SEATS) ?? SEATS.length);
+	const count = Number(parameters.get(PARAM_SEATS) ?? configuredSeats.length);
 	const animals = Array.from(
 		{ length: count },
-		(_, slot) => findSeatedPlayer(slot)?.animal,
+		(_value, slot) => findSeatedPlayer(slot)?.animal,
 	);
-	const seats = seatsForTable(count, animals);
-	const engine = createTableEngine({
+	const seats = buildSeatsForTable(count, animals);
+	const engine = buildTableEngine({
 		game,
 		rule,
 		shared: ruleBook.shared,
 		seeded: buildSeededRandom,
 		cards: options.cards ?? forest.cards,
-		areaOrder: forest.parts.map((p) => p.id),
+		areaOrder: forest.parts.map((part) => part.id),
 		fingerprint: forest.fingerprint,
 	});
-	const offer = selectedOffer({
+	const offer = resolveSelectedOffer({
 		rule,
 		cards: options.cards ?? forest.cards,
 		seats: count,
@@ -74,30 +77,42 @@ export function buildReviewPosition(game, params, options = {}) {
 	const draft = {
 		game: game.id,
 		seats,
-		way: params.get("answers") ?? rule.ways[0],
+		way: parameters.get("answers") ?? rule.ways[0],
 		answerSeconds: ruleBook.shared.timer.chosen,
 		...(rule.heights && {
 			height: Number(
-				params.get(HEIGHT_PARAM) ?? findDefaultOfferCount(rule, offer),
+				parameters.get(HEIGHT_PARAM) ?? findDefaultOfferCount(rule, offer),
 			),
 		}),
 		...(rule.listKits && {
 			services: Number(
-				params.get(SERVICES_PARAM) ?? findDefaultOfferCount(rule, offer),
+				parameters.get(SERVICES_PARAM) ?? findDefaultOfferCount(rule, offer),
 			),
 		}),
 	};
 	let now = 0;
 	const inputs = { seed: options.seed ?? 0, tableId: "review-" + game.id, now };
 	let { table } = engine.start(draft, inputs);
-	if (!table) throw new Error("Unavailable review " + game.id + " " + params);
+	if (!table)
+		throw new Error("Unavailable review " + game.id + " " + parameters);
 	const readLegalActions = (type) =>
-		engine.legalActions(table).filter((action) => action.type === type);
-	function move(type, fields = {}, elapsed = 0) {
-		const action = findReviewAction(engine.legalActions(table), type, fields);
+		engine.listLegalActions(table).filter((action) => action.type === type);
+	function applyReviewMove(type, fields = {}, elapsed = 0) {
+		const action = findReviewAction(
+			engine.listLegalActions(table),
+			type,
+			fields,
+		);
 		if (!action)
 			throw new Error(
-				"No " + type + " for " + game.id + " " + params + " in " + table.phase,
+				"No " +
+					type +
+					" for " +
+					game.id +
+					" " +
+					parameters +
+					" in " +
+					table.phase,
 			);
 		now += elapsed;
 		const next = advanceReviewTable(engine, table, action, now);
@@ -106,29 +121,30 @@ export function buildReviewPosition(game, params, options = {}) {
 		return next.events;
 	}
 	function answer(outcome) {
-		if (outcome === "late") return move("clock", {}, table.answerLeftMs);
+		if (outcome === "late")
+			return applyReviewMove("clock", {}, table.answerLeftMs);
 		if (table.question.mode === ANSWERS_ALOUD) {
-			move("show");
-			return move("mark", { outcome });
+			applyReviewMove("show");
+			return applyReviewMove("mark", { outcome });
 		}
 		const source = (options.cards ?? forest.cards).find(
 			(card) => card.id === table.question.id,
 		);
-		pickReviewAnswer(() => table, source, outcome, move);
-		return move("confirm");
+		pickReviewAnswer(() => table, source, outcome, applyReviewMove);
+		return applyReviewMove("confirm");
 	}
-	function cover(state) {
+	function applyReviewCover(state) {
 		for (const type of {
 			paused: ["pause"],
 			away: ["hide"],
 			back: ["hide", "visible"],
 			slept: ["sleep", "wake"],
 		}[state] ?? [])
-			move(type);
+			applyReviewMove(type);
 		return table;
 	}
 	function advanceToFirstWarning() {
-		move(
+		applyReviewMove(
 			"clock",
 			{},
 			table.answerLeftMs -
@@ -137,14 +153,14 @@ export function buildReviewPosition(game, params, options = {}) {
 		return table;
 	}
 	return {
-		cover,
+		cover: applyReviewCover,
 		firstWarning: advanceToFirstWarning,
-		canRestore: () => engine.validate(table),
+		canRestore: () => engine.isCheckpointValid(table),
 		get table() {
 			return table;
 		},
 		actions: readLegalActions,
-		move,
+		move: applyReviewMove,
 		answer,
 	};
 }

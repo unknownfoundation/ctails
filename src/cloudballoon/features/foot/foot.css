@@ -16,7 +16,7 @@ html[data-product="cloudballoon"] .ft {
 	min-block-size: var(--target);
 	align-content: center;
 }
-@media (--q-balloon-wide) {
+@media (--q-desktop) {
 	/* on the scene the foot is a plate in the panel's column (the card's form and its flat shadow), so the aerostat's
      side of the scene stays clear */
 	.ft {

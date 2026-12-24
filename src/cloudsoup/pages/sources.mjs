@@ -61,7 +61,7 @@ export function listSourcePagesInOrder(addresses) {
 }
 
 // Pricing shares the source order but also owns the cost address when no cost claim was drawn.
-export function prepareSourceList(addresses, pricing, costId) {
+export function buildSourceList(addresses, pricing, costId) {
 	const pages = listSourcePagesInOrder(
 		pricing ? [...addresses, pricing.text] : addresses,
 	);
@@ -80,18 +80,21 @@ export function prepareSourceList(addresses, pricing, costId) {
 export function renderNamedSource(
 	address,
 	label,
-	{ name = readRawWord(label), hrefRef } = {},
+	{ name = readRawWord(label), hrefRef: addressReference } = {},
 ) {
 	const text = typeof name === "string" ? name : name.text;
-	const ref = typeof name === "string" ? null : name.ref;
+	const fieldReference = typeof name === "string" ? null : name.ref;
 	const link = renderNamedSourceLink({
-		source: { address, label, name: text, nameRef: ref },
+		source: { address, label, name: text, nameRef: fieldReference },
 		word: readRawWord,
 		escape: formatHtmlText,
 	});
-	const marked = markNameField(link, ref);
-	return hrefRef
-		? marked.replace("<a ", `<a data-href-field="${formatHtmlText(hrefRef)}" `)
+	const marked = renderMarkedNameField(link, fieldReference);
+	return addressReference
+		? marked.replace(
+				"<a ",
+				`<a data-href-field="${formatHtmlText(addressReference)}" `,
+			)
 		: marked;
 }
 
@@ -103,15 +106,18 @@ export function renderSourceNamedByField(address, name) {
 		word: readRawWord,
 		escape: formatHtmlText,
 	});
-	return markNameField(link, name.ref);
+	return renderMarkedNameField(link, name.ref);
 }
 
 export function renderSunsetSource(address, service) {
-	const label = readRawWord(SUNSET_LABEL).replace(/\{(\w+)\}/g, (_, slot) => {
-		if (!Object.hasOwn(SUNSET_WORDS, slot))
-			throw new Error(`Unknown word slot ${SUNSET_LABEL}.${slot}`);
-		return readRawWord(SUNSET_WORDS[slot].label);
-	});
+	const label = readRawWord(SUNSET_LABEL).replace(
+		/\{(\w+)\}/g,
+		(_match, slot) => {
+			if (!Object.hasOwn(SUNSET_WORDS, slot))
+				throw new Error(`Unknown word slot ${SUNSET_LABEL}.${slot}`);
+			return readRawWord(SUNSET_WORDS[slot].label);
+		},
+	);
 	const source = {
 		address,
 		label: SUNSET_LABEL,
@@ -124,18 +130,18 @@ export function renderSunsetSource(address, service) {
 		escape: formatHtmlText,
 	});
 	const fill = formatHtmlText(JSON.stringify(SUNSET_WORDS));
-	return markNameField(markup, service.ref).replace(
+	return renderMarkedNameField(markup, service.ref).replace(
 		`data-label="${SUNSET_LABEL}"`,
 		`data-label="${SUNSET_LABEL}" data-label-fill="${fill}"`,
 	);
 }
 
 // The source component owns the link. The app identifies the field supplying its accessible name.
-function markNameField(markup, ref) {
-	return ref && !markup.includes(' data-field-aria="')
+function renderMarkedNameField(markup, fieldReference) {
+	return fieldReference && !markup.includes(' data-field-aria="')
 		? markup.replaceAll(
 				"<a class=",
-				`<a data-field-aria="${formatHtmlText(ref)}" class=`,
+				`<a data-field-aria="${formatHtmlText(fieldReference)}" class=`,
 			)
 		: markup;
 }

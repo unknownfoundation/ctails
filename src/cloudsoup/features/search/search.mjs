@@ -1,14 +1,27 @@
-import { lowerSearchText, prepareSearchIndex } from "./engine/search-index.mjs";
+import {
+	formatLowerSearchText,
+	buildSearchIndex,
+} from "./engine/search-index.mjs";
 import { bindSearchManager } from "./search-manager.mjs";
-import { connectSearchPage } from "./search-page-adapter.mjs";
-import { createSearchMarkup } from "./views/search-markup.mjs";
+import {
+	buildSearchLayer,
+	buildSearchPage,
+	buildSearchPlacement,
+	readSearchElements,
+} from "./search-page-adapter.mjs";
+import { buildSearchMarkup } from "./views/search-markup.mjs";
 import { renderResultFragment } from "./views/search-result-group.mjs";
 import { bindSearchResultsView } from "./views/search-results-view.mjs";
 
-export { createSearchMarkup };
+export {
+	buildSearchLayer,
+	buildSearchPlacement,
+	buildSearchMarkup,
+	readSearchElements,
+};
 
 export function bindSearch(page, layers) {
-	const search = connectSearchPage(page, renderResultFragment);
+	const search = buildSearchPage(page, renderResultFragment);
 	return bindSearchManager(
 		search,
 		bindSearchResultsView({ ...search.controls, find: page.find }),
@@ -25,7 +38,7 @@ export function renderSearchIndex({
 	renderServiceRow,
 	renderUncoveredService,
 }) {
-	const prepared = prepareSearchIndex(areas, uncovered, {
+	const prepared = buildSearchIndex(areas, uncovered, {
 		resolveAreaCycle,
 		compareNames,
 	});
@@ -38,7 +51,7 @@ export function renderSearchIndex({
 			cards: cards.map(({ card, status, names, definition }) => ({
 				status,
 				names,
-				definition: lowerSearchText(definition?.text ?? ""),
+				definition: formatLowerSearchText(definition?.text ?? ""),
 				// Every page resolves the same search part's result links from the site's home.
 				html: renderServiceRow(card, area, home, {
 					isSearchResult: true,
@@ -47,7 +60,7 @@ export function renderSearchIndex({
 			})),
 		})),
 		uncovered: prepared.uncovered.map((entry) => ({
-			name: lowerSearchText(entry.name),
+			name: formatLowerSearchText(entry.name),
 			html: renderUncoveredService(entry),
 		})),
 	};

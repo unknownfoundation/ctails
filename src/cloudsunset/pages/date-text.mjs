@@ -7,13 +7,13 @@ import {
 	resolveMonthRangeShape,
 } from "../engine/calendar.mjs";
 import {
-	markWordUsed,
+	applyWordUse,
 	readMonthNames,
 	renderLabelledWord,
 	renderWord,
 } from "./locales.mjs";
 
-const MONTH_NAMES = readMonthNames();
+const monthNames = readMonthNames();
 const DAYS_LEFT = "days.left",
 	DAYS_LEFT_CLASS = "days-left";
 
@@ -21,7 +21,7 @@ function formatDayMonthYear(iso) {
 	const [year, month, day] = parseDateParts(iso);
 	return renderWord("date.day", undefined, {
 		day,
-		month: formatHtmlText(MONTH_NAMES[month - 1]),
+		month: formatHtmlText(monthNames[month - 1]),
 		year,
 	});
 }
@@ -29,24 +29,24 @@ function formatDayMonthYear(iso) {
 function renderMonthYear(iso) {
 	const [year, month] = parseDateParts(iso);
 	return renderWord("date.monthYear", undefined, {
-		month: formatHtmlText(MONTH_NAMES[month - 1]),
+		month: formatHtmlText(monthNames[month - 1]),
 		year,
 	});
 }
 
 function renderMonthTime(iso, alone = false) {
-	const month = formatHtmlText(MONTH_NAMES[parseDateParts(iso)[1] - 1]);
+	const month = formatHtmlText(monthNames[parseDateParts(iso)[1] - 1]);
 	return `<time datetime="${formatHtmlText(iso)}">${alone ? month : renderMonthYear(iso)}</time>`;
 }
 // a day of the data in its <time>, naming the field it is (`<product>/<file>#<path>`)
 const renderDay = (day, field) =>
 	`<time data-field="${formatHtmlText(field)}" datetime="${formatHtmlText(day)}">${formatDayMonthYear(day)}</time>`;
 // a day the page shows that the moved day rewrites, in its <time>
-const renderRewritableDay = (day, cls = "") =>
-	`<time${cls ? ` class="${cls}"` : ""} datetime="${day}" data-now>${formatDayMonthYear(day)}</time>`;
+const renderRewritableDay = (day, className = "") =>
+	`<time${className ? ` class="${className}"` : ""} datetime="${day}" data-now>${formatDayMonthYear(day)}</time>`;
 function renderDaysLeft(left) {
 	if (left <= 0) {
-		markWordUsed(DAYS_LEFT);
+		applyWordUse(DAYS_LEFT);
 		return `<span class="${DAYS_LEFT_CLASS}"></span>`;
 	}
 	return renderLabelledWord(DAYS_LEFT, {
@@ -73,7 +73,7 @@ function renderMonthRange(first, last) {
 
 export {
 	formatDayMonthYear,
-	MONTH_NAMES,
+	monthNames,
 	renderDay,
 	renderDaysLeft,
 	renderMonthRange,

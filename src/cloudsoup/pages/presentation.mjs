@@ -3,14 +3,14 @@ import {
 	renderFootScene,
 	renderFoot as renderSiteFoot,
 } from "../../shared/build/foot.mjs";
-import { createAboutView } from "../features/about/about.mjs";
-import { renderFoot } from "../features/foot/foot-view.mjs";
-import { createMastheadView } from "../features/masthead/masthead.mjs";
-import { renderPhoneHead } from "../features/phone-layers/phone-layers.mjs";
-import { createReferencePage } from "../features/reference/reference.mjs";
-import { createSearchMarkup } from "../features/search/search.mjs";
-import { createServiceSigns } from "../shared/service-icon.mjs";
-import { cardEvidenceAddresses } from "./card-evidence.mjs";
+import { buildAboutView } from "../features/about/about.mjs";
+import { renderFoot } from "./foot-view.mjs";
+import { buildMastheadView } from "../features/masthead/masthead.mjs";
+import { renderPhoneHead } from "../features/drawer-and-search-layer/drawer-and-search-layer.mjs";
+import { buildReferencePage } from "../features/reference/reference.mjs";
+import { buildSearchMarkup } from "../features/search/search.mjs";
+import { buildServiceSigns } from "./service-icon.mjs";
+import { listCardEvidenceAddresses } from "./card-evidence.mjs";
 import { drawing } from "./drawings.mjs";
 import {
 	buildDomId,
@@ -21,7 +21,7 @@ import {
 	renderReason,
 } from "./field-markup.mjs";
 import {
-	ABOUT_WORDS,
+	aboutWords,
 	formatWordList,
 	formatWordPair,
 	readRawWord,
@@ -34,15 +34,15 @@ import {
 	renderNamedOutwardLink,
 	renderOutwardLink,
 } from "./outward-links.mjs";
-import { CONFIG } from "./page-settings.mjs";
+import { config } from "./page-settings.mjs";
 import {
 	buildAreaPagePath,
 	buildAwsIconPath,
 	buildCardPagePath,
 	buildRelativeAddress,
-	HOME_PAGE,
-	LOGO_PATH,
-	SUNSET_PAGE,
+	homePage,
+	logoPath,
+	sunsetPage,
 } from "./paths.mjs";
 import { groupCycleById, resolveAreaCycle } from "./plate-cycles.mjs";
 import {
@@ -53,7 +53,7 @@ import {
 	siteIdentity,
 } from "./read-reference.mjs";
 import {
-	prepareSourceList,
+	buildSourceList,
 	renderNamedSource,
 	renderSourceNamedByField,
 	renderSunsetSource,
@@ -65,7 +65,7 @@ const addresses = {
 	buildAreaPagePath,
 	buildCardPagePath,
 };
-const signs = createServiceSigns({
+const signs = buildServiceSigns({
 	...words,
 	...addresses,
 	buildAwsIconPath,
@@ -78,19 +78,19 @@ const fields = {
 	renderConditionField,
 };
 
-export const reference = createReferencePage(
+export const reference = buildReferencePage(
 	{
 		...words,
 		...addresses,
 		...fields,
-		CONFIG,
+		config,
 		areas,
-		cardEvidenceAddresses,
+		listCardEvidenceAddresses,
 		drawing,
 		formatWordList,
 		groupById,
 		groupCycleById,
-		prepareSourceList,
+		buildSourceList,
 		renderCheckedDate,
 		renderReason,
 		renderSourceNamedByField,
@@ -100,10 +100,10 @@ export const reference = createReferencePage(
 	signs,
 );
 
-export const search = createSearchMarkup({
+export const search = buildSearchMarkup({
 	...words,
-	HOME_PAGE,
-	SUNSET_PAGE,
+	homePage,
+	sunsetPage,
 	buildRelativeAddress,
 	drawing,
 	renderField,
@@ -112,15 +112,15 @@ export const search = createSearchMarkup({
 	renderSunsetSource,
 });
 
-export const masthead = createMastheadView({
+export const masthead = buildMastheadView({
 	...addresses,
 	renderLabelledWord,
-	LOGO_PATH,
+	logoPath,
 });
 export const renderPagePhoneHead = () => renderPhoneHead({ ...words, drawing });
-export const about = createAboutView({
+export const about = buildAboutView({
 	...fields,
-	ABOUT_WORDS,
+	aboutWords,
 	awsAddresses,
 	bundledAssets,
 	formatWordPair,
@@ -133,7 +133,7 @@ export const about = createAboutView({
 
 export const renderPageFoot = (pagePath, buildStamp, templatePath) =>
 	renderFoot(pagePath, buildStamp, templatePath, {
-		ABOUT_WORDS,
+		aboutWords,
 		drawing,
 		readRawWord,
 		renderFootScene,

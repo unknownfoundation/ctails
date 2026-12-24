@@ -3,80 +3,84 @@ import { playing, lostTable } from "./table-opening.mjs";
 import { pageDocument, table } from "../../../board-page.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { motionBusy } from "./table-motion.mjs";
-import { ABANDON, COVER_ACTIONS } from "../engine/table.mjs";
-import { ANSWER_PRESSES } from "./play-session.mjs";
+import { ABANDON, coverActions } from "../engine/table.mjs";
+import { answerPresses } from "./play-session.mjs";
 import { questionWindow } from "./question-window.mjs";
 import { showGameProblem } from "../../../adapters/parts.mjs";
 import {
 	clearPageInterval,
 	isPageHidden,
-	reloadPage,
+	startPageReload,
 	schedulePageInterval,
 } from "../../../adapters/page-lifecycle.mjs";
 import { isQuestionReady, paintTableCover } from "../views/table-cover.mjs";
 
-let resumeAfterRules;
+let startAfterRules;
 let isSetupReview;
 export let playingClock;
 
-export function connectTableSessionActions({
-	resumeAfterRules: resumeAfterRulesInput,
+export function bindTableSessionActions({
+	startAfterRules: resumeAfterRulesInput,
 	isSetupReview: readSetupReview,
 }) {
-	resumeAfterRules = resumeAfterRulesInput;
+	startAfterRules = resumeAfterRulesInput;
 	isSetupReview = readSetupReview;
 }
 
-export function armPlayClock() {
+export function startPlayClock() {
 	clearPageInterval(playingClock);
 	playingClock = schedulePageInterval(() => {
 		if (playing?.table?.runningSince != null && !isPageHidden(pageDocument))
-			sendPlay("clock");
+			applyPlayIntent("clock");
 	}, readMilliseconds("--second"));
 }
-export function sendPlay(type, fields = {}) {
+export function applyPlayIntent(type, fields = {}) {
 	if (!playing?.table || playing.table.endReason || lostTable) return;
 	if (
 		motionBusy &&
 		type !== ABANDON &&
-		!COVER_ACTIONS.includes(type) &&
-		!(ANSWER_PRESSES.has(type) && isQuestionReady(questionWindow))
+		!coverActions.includes(type) &&
+		!(answerPresses.has(type) && isQuestionReady(questionWindow))
 	)
 		return;
 	const action = playing
 		.actions()
 		.find(
-			(a) =>
-				a.type === type && Object.entries(fields).every(([k, v]) => a[k] === v),
+			(action) =>
+				action.type === type &&
+				Object.entries(fields).every(([key, value]) => action[key] === value),
 		);
-	if (action) return playing.send(action).catch(showGameProblem);
+	if (action) return playing.applyPlayAction(action).catch(showGameProblem);
 }
-export function resumePlaying() {
+export function startPlayingAgain() {
 	if (lostTable) {
-		reloadPage();
+		startPageReload();
 		return;
 	}
 	const covers = playing.table.covers;
 	if (isSetupReview() && !isPageHidden(pageDocument) && covers.includes("away"))
-		return sendPlay("visible");
-	if (isSetupReview() && covers.includes("sleep")) return sendPlay("wake");
+		return applyPlayIntent("visible");
+	if (isSetupReview() && covers.includes("sleep"))
+		return applyPlayIntent("wake");
 	if (!covers.length) {
 		paintTableCover(table, "");
 		return;
 	}
-	return sendPlay("resume");
+	return applyPlayIntent("resume");
 }
 
-export async function resumeAfterRulesOnPageReturn() {
+export async function startAfterRulesOnPageReturn() {
 	try {
-		await resumeAfterRules();
+		await startAfterRules();
 	} catch (error) {
 		console.warn("Could not resume the table after Rules", error);
 	}
 }
 
-export async function visibilityMove() {
+export async function applyVisibilityMove() {
 	if (lostTable) return;
-	await playing.visibility(isPageHidden(pageDocument)).catch(showGameProblem);
-	if (!isPageHidden(pageDocument)) await resumeAfterRulesOnPageReturn();
+	await playing
+		.applyVisibility(isPageHidden(pageDocument))
+		.catch(showGameProblem);
+	if (!isPageHidden(pageDocument)) await startAfterRulesOnPageReturn();
 }

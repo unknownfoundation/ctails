@@ -35,28 +35,28 @@ const renderTableScenery = (drawing) => `  ${drawing("stump")}
 `;
 
 const renderTableHeading = ({
-	T,
+	renderWord,
 	use,
 	drawing,
 	game,
 	masthead,
-	rulesHref,
+	rulesAddress,
 }) => `  <header class="title">
     ${masthead}
-    <h1 id="h1" tabindex="-1" data-label="game.${game}">${T("game." + game)}</h1>
-    <p class="clock"><span class="game-clock"><span class="visually-hidden" data-label="clock.elapsed">${T("clock.elapsed")}</span><time class="game-elapsed"></time></span><span class="decks-left" hidden><span class="decks-portrait" aria-hidden="true"><span class="cb"></span><span class="decks-count"></span></span><span class="visually-hidden decks-words"></span></span><span class="c-fig" hidden></span></p>
+    <h1 id="h1" tabindex="-1" data-label="game.${game}">${renderWord("game." + game)}</h1>
+    <p class="clock"><span class="game-clock"><span class="visually-hidden" data-label="clock.elapsed">${renderWord("clock.elapsed")}</span><time class="game-elapsed"></time></span><span class="decks-left" hidden><span class="decks-portrait" aria-hidden="true"><span class="cb"></span><span class="decks-count"></span></span><span class="visually-hidden decks-words"></span></span><span class="c-fig" hidden></span></p>
   </header>
   <div class="table-owl">
     <div class="table-speech">
       <p class="owl-line" aria-hidden="true"></p>
       <p class="owl-prompt" role="status"></p>
     </div>
-    ${renderTableOwl({ T, drawing })}
+    ${renderTableOwl({ renderWord, drawing })}
   </div>
   <div class="tools">
-    <button class="action-button tool wood" type="button" id="pause"><span>${use("i-pause", "ic-pause")}${use("i-play", "ic-play")}<span class="tool-word tool-word-pause" data-label="tool.pause">${T("tool.pause")}</span><span class="tool-word w-play" data-label="act.resume">${T("act.resume")}</span></span></button>
-    <a class="action-button tool wood" id="rules-open" href="${rulesHref}"><span>${use("i-rules")}<span class="tool-word" data-label="tool.rules">${T("tool.rules")}</span></span></a>
-    <button class="action-button tool wood" type="button" id="over" aria-haspopup="dialog"><span>${renderEndGameIcon(use)}<span class="tool-word" data-label="tool.end">${T("tool.end")}</span></span></button>
+    <button class="action-button tool wood" type="button" id="pause"><span>${use("i-pause", "ic-pause")}${use("i-play", "ic-play")}<span class="tool-word tool-word-pause" data-label="tool.pause">${renderWord("tool.pause")}</span><span class="tool-word w-play" data-label="act.resume">${renderWord("act.resume")}</span></span></button>
+    <a class="action-button tool wood" id="rules-open" href="${rulesAddress}"><span>${use("i-rules")}<span class="tool-word" data-label="tool.rules">${renderWord("tool.rules")}</span></span></a>
+    <button class="action-button tool wood" type="button" id="over" aria-haspopup="dialog"><span>${renderEndGameIcon(use)}<span class="tool-word" data-label="tool.end">${renderWord("tool.end")}</span></span></button>
   </div>
 
 `;

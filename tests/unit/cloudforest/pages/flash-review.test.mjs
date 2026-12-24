@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildFlashReviewPosition } from "../../../../src/cloudforest/pages/flash-review.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 
 it("prepares a clean pick board for the requested two seats", () => {
-	initializePageInputs();
+	startPageInputs();
 	const table = buildFlashReviewPosition(
 		new URLSearchParams("state=pick&seats=2"),
 	);

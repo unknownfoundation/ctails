@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { loadPreviewPage } from "../../shared/load-preview-page.mjs";
-import { drawTableBoard as boardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
+import { buildTableBoardView as buildBoardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
 import { openTable } from "./table-page.mjs";
 
 export const registerChoiceMarkObservations = () => {
@@ -59,7 +59,7 @@ export const registerChoiceMarkObservations = () => {
 			judged: false,
 		};
 		const actions = CHOICES.map((choice) => ({ type: "pick", choice }));
-		return boardView({
+		return buildBoardView({
 			table: { game: "collect", question, results: [] },
 			actions,
 			cards: new Map([["card", card(family)]]),

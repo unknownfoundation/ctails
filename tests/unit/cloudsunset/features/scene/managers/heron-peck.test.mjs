@@ -1,7 +1,7 @@
 // The clock and visibility decide when the natural and deliberate pecks can play.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { observeHeronPeck } from "../../../../../../src/cloudsunset/features/scene/managers/heron-peck.mjs";
+import { bindHeronPeck } from "../../../../../../src/cloudsunset/features/scene/managers/heron-peck.mjs";
 
 const BEFORE_WINDOW = 7_999;
 const LAST_ALLOWED = 12_000;
@@ -11,7 +11,7 @@ function scene(options = {}) {
 	const timers = [];
 	const starts = [];
 	const stops = [];
-	const visible = observeHeronPeck({
+	const visible = bindHeronPeck({
 		forced: false,
 		awake: () => true,
 		schedule: (play, delay) => timers.push({ play, at: now + delay }),

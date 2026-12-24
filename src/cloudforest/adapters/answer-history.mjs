@@ -1,14 +1,14 @@
 // The right verdict is the only write to an area's ordered answer set.
 const ANSWER_PREFIX = "cloudforest.answered.";
 
-export function answers({ areas, store, origin, notice }) {
+export function buildAnswerHistory({ areas, store, origin, notice }) {
 	const current = new Map(
 		Object.entries(areas).map(([area, ids]) => [area, new Set(ids)]),
 	);
 	const memory = new Map();
 	let keepsAnswers = true;
 
-	function access(operation) {
+	function runStorageOperation(operation) {
 		if (!keepsAnswers) return;
 		try {
 			operation(store ?? origin.localStorage);
@@ -18,14 +18,14 @@ export function answers({ areas, store, origin, notice }) {
 		}
 	}
 
-	function valid(area) {
+	function requireArea(area) {
 		if (!current.has(area)) throw new Error("Unknown answer area " + area);
 		return current.get(area);
 	}
 
-	function answered(area) {
-		const admitted = valid(area);
-		access((storage) => {
+	function readAnsweredIds(area) {
+		const admitted = requireArea(area);
+		runStorageOperation((storage) => {
 			const text = storage.getItem(ANSWER_PREFIX + area);
 			let record;
 			try {
@@ -40,28 +40,28 @@ export function answers({ areas, store, origin, notice }) {
 		return [...(memory.get(area) ?? [])];
 	}
 
-	function add(area, id) {
-		if (!valid(area).has(id))
+	function saveAnsweredId(area, id) {
+		if (!requireArea(area).has(id))
 			throw new Error("Unknown answer " + id + " in " + area);
-		const ids = answered(area);
+		const ids = readAnsweredIds(area);
 		if (ids.includes(id)) return;
 		ids.push(id);
 		memory.set(area, ids);
-		access((storage) =>
+		runStorageOperation((storage) =>
 			storage.setItem(ANSWER_PREFIX + area, JSON.stringify({ v: 1, ids })),
 		);
 	}
 
-	function counts(area) {
-		const total = valid(area).size;
-		return { total, left: total - answered(area).length };
+	function countAreaAnswers(area) {
+		const total = requireArea(area).size;
+		return { total, left: total - readAnsweredIds(area).length };
 	}
 
 	return {
-		answered,
-		add,
-		counts,
+		readAnsweredIds,
+		saveAnsweredId,
+		countAreaAnswers,
 		histories: (selected) =>
-			Object.fromEntries(selected.map((area) => [area, answered(area)])),
+			Object.fromEntries(selected.map((area) => [area, readAnsweredIds(area)])),
 	};
 }

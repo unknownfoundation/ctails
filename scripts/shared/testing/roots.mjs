@@ -1,9 +1,16 @@
 // Comparisons use an explicit reference. Its registry determines whether to open a state at its design address.
-import { REPOSITORY_LAYOUT } from "../config/repository-layout.mjs";
-import { writeOutputLine } from "../repository/output-lines.mjs";
+
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
+import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
+import {
+	readSourceRecord,
+	resolveSourceRecordPath,
+} from "../../../src/shared/build/source-record.mjs";
+import { REPOSITORY_LAYOUT } from "../config/repository-layout.mjs";
+import { writeOutputLine } from "../repository/output-lines.mjs";
 import {
 	openBuildReference,
 	productPages,
@@ -11,11 +18,6 @@ import {
 	referenceSourceFile,
 	requireBuiltHtml,
 } from "./build-reference.mjs";
-import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
-import {
-	readSourceRecord,
-	resolveSourceRecordPath,
-} from "../../../src/shared/build/source-record.mjs";
 
 export const ROOT = resolve(
 	dirname(fileURLToPath(import.meta.url)),
@@ -146,7 +148,7 @@ export const registry = (site, root = ROOT, historical = false) => {
 				registrySources.exists,
 			);
 
-	return readSourceRecord(registrySources.read(file, "utf8"));
+	return readPageRegistry(file, registrySources.read);
 };
 // A sweep uses the site's sample where one is declared.
 // every page of its registry; a sample page the registry does not hold stops the run

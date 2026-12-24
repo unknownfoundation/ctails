@@ -2,7 +2,7 @@
 // item marked current, in a header: the page's masthead stands inside its main, so the bar is its banner. Dressed by
 // data-product alone.
 import { renderBar as siteBar } from "../../shared/build/render-bar.mjs";
-import { T, used } from "./locales.mjs";
+import { renderWord, used } from "./locales.mjs";
 import { PAGE } from "./paths.mjs";
 
 export const DECK_BODY = "page-deck";
@@ -12,7 +12,7 @@ const renderBodyOpening = (
 	skipLabelKey,
 	templatePath,
 ) => `<body class="${pageClass ? pageClass + " " : ""}ft-page">
-<a class="skip" href="#main" data-label="${skipLabelKey}">${T(skipLabelKey)}</a>
+<a class="skip" href="#main" data-label="${skipLabelKey}">${renderWord(skipLabelKey)}</a>
 ${siteBar(PAGE, { banner: true, used, templatePath })}
 
 `;

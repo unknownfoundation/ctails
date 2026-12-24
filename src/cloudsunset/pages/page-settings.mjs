@@ -2,19 +2,19 @@
 import { readSourceRecord } from "../../shared/build/source-record.mjs";
 import { buildSourceFileReader } from "../../shared/build/source-files.mjs";
 import { join } from "node:path";
-import { SOURCE_ROOT, CONFIG_FOLDER } from "./paths.mjs";
+import { SOURCE_ROOT, configFolder } from "./paths.mjs";
 
 const readConfiguration = (name) =>
 	readSourceRecord(
 		buildSourceFileReader(SOURCE_ROOT).read(
-			join(CONFIG_FOLDER, name + ".mjs"),
+			join(configFolder, name + ".mjs"),
 			"utf8",
 		),
 	);
-const SITE_CONFIG = readConfiguration("site");
-const ENTRY_ICONS = readKeyedSettings("entry-icons", "id", "icon");
-const ENTRY_ICON_FILES = readKeyedSettings("entry-icon-files", "id", "file");
-const RENAME_ANCHORS = readKeyedSettings("rename-anchors", "anchor", "id");
+const siteConfig = readConfiguration("site");
+const entryIcons = readKeyedSettings("entry-icons", "id", "icon");
+const entryIconFiles = readKeyedSettings("entry-icon-files", "id", "file");
+const renameAnchors = readKeyedSettings("rename-anchors", "anchor", "id");
 
 function readKeyedSettings(file, key, value) {
 	const rows = readConfiguration(file);
@@ -30,4 +30,4 @@ function readKeyedSettings(file, key, value) {
 	return settings;
 }
 
-export { SITE_CONFIG, ENTRY_ICONS, ENTRY_ICON_FILES, RENAME_ANCHORS };
+export { siteConfig, entryIcons, entryIconFiles, renameAnchors };

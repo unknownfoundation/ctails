@@ -1,7 +1,7 @@
 // An addressed peck plays on sight. The natural peck is timed from opening.
 import {
-	canObserveVisibility,
-	observeSceneVisibility,
+	hasVisibilityObserver,
+	bindSceneVisibility,
 	onDrawingEnd,
 	readHeroHeron,
 	readSceneRoot,
@@ -14,7 +14,7 @@ import {
 	playPeck,
 	stopPeck,
 } from "../views/scene-state.mjs";
-import { observeHeronPeck } from "./heron-peck.mjs";
+import { bindHeronPeck } from "./heron-peck.mjs";
 
 export function bindHeronVisibility(forced, browser) {
 	const bird = readHeroHeron(browser);
@@ -22,15 +22,15 @@ export function bindHeronVisibility(forced, browser) {
 	onDrawingEnd(bird, ({ animationName }) => {
 		if (animationName === "peck-tilt") stopPeck(bird);
 	});
-	const updateVisibility = observeHeronPeck({
+	const updateVisibility = bindHeronPeck({
 		forced,
 		awake: () => !isFlying(bird) && !isPecking(bird) && !isDark(root),
 		schedule: (peck, delay) => schedulePeck(peck, delay, browser),
 		play: () => playPeck(bird),
 		stop: () => stopPeck(bird),
 	});
-	if (canObserveVisibility(browser)) {
-		observeSceneVisibility(
+	if (hasVisibilityObserver(browser)) {
+		bindSceneVisibility(
 			[bird],
 			(entries) => {
 				for (const { isIntersecting } of entries)

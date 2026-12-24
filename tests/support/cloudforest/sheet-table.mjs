@@ -1,9 +1,9 @@
 // A table driven by accepted actions and an injected clock.
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { bindQuestion } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import assert from "node:assert/strict";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
@@ -11,7 +11,7 @@ import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-r
 import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { card, makeSeats } from "./fixtures.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const games = { collect, ladder, "last-card": lastCardGame };
 export const cards = Array.from({ length: 240 }, (_, i) =>
@@ -71,11 +71,11 @@ export function game(
 	});
 	assert.ok(table, id + " must admit the sheet length");
 	const actions = (type) =>
-		engine.legalActions(table).filter((action) => action.type === type);
+		engine.listLegalActions(table).filter((action) => action.type === type);
 	function press(action, now = table.runningSince ?? 0) {
 		assert.ok(action, "expected a legal action");
 		const prior = table;
-		({ table, events } = engine.step(table, {
+		({ table, events } = engine.applyTableAction(table, {
 			...action,
 			tableId: table.tableId,
 			revision: table.revision,
@@ -98,7 +98,7 @@ export function game(
 		press,
 		playCard,
 		answer,
-		restore(position) {
+		loadPlayCheckpoint(position) {
 			table = position;
 		},
 		get table() {
@@ -147,14 +147,14 @@ export function lastCardTable({
 	const opening = engine.start(draft, { seed, tableId: "slice", now: 0 });
 	let { table, events } = opening;
 	const actions = (type) =>
-		engine.legalActions(table).filter((action) => action.type === type);
+		engine.listLegalActions(table).filter((action) => action.type === type);
 	function press(type, fields = {}, now = table.runningSince ?? 0) {
 		const action = actions(type).find((action) =>
 			Object.entries(fields).every(([key, value]) => action[key] === value),
 		);
 		assert.ok(action, "expected " + type + " " + JSON.stringify(fields));
 		const prior = table;
-		({ table, events } = engine.step(table, {
+		({ table, events } = engine.applyTableAction(table, {
 			...action,
 			tableId: table.tableId,
 			revision: table.revision,
@@ -240,7 +240,7 @@ export function lastCardTable({
 		get events() {
 			return events;
 		},
-		restore(position) {
+		loadPlayCheckpoint(position) {
 			table = position;
 		},
 	};

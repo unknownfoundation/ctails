@@ -7,7 +7,7 @@ import { renderTableOwl } from "../../../../../../src/cloudforest/features/table
 
 it("labels the owl control with the supplied words", () => {
 	const owl = renderTableOwl({
-		T: () => "Replay speech",
+		renderWord: () => "Replay speech",
 		drawing: () => "<svg/>",
 	});
 	assert.ok(

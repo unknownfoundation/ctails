@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	observeViewportResize,
-	prefersReducedMotion,
+	bindViewportResize,
+	hasReducedMotionPreference,
 	readViewportHeight,
 	readViewportWidth,
 } from "../../../../src/shared/adapters/screen.mjs";
@@ -18,7 +18,7 @@ it("gives the current height in viewport pixels", () => {
 it("passes resize to the supplied listener without an initial invocation", () => {
 	const viewport = new EventTarget();
 	const calls = [];
-	observeViewportResize((event) => calls.push(event.type), viewport);
+	bindViewportResize((event) => calls.push(event.type), viewport);
 	assert.deepEqual(calls, []);
 	viewport.dispatchEvent(new Event("resize"));
 	assert.deepEqual(calls, ["resize"]);
@@ -33,7 +33,7 @@ it("reads reduced motion using the supplied screen predicate", () => {
 		},
 	};
 	assert.equal(
-		prefersReducedMotion("(prefers-reduced-motion: reduce)", viewport),
+		hasReducedMotionPreference("(prefers-reduced-motion: reduce)", viewport),
 		true,
 	);
 	assert.deepEqual(queries, ["(prefers-reduced-motion: reduce)"]);

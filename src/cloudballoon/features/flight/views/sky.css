@@ -83,7 +83,7 @@
 	transform: translateY(var(--sink-out));
 }
 /* a desktop: the sky is the whole screen; the panel sits in it; the aerostat stands at the scene's right */
-@media (--q-balloon-wide) {
+@media (--q-desktop) {
 	.sky {
 		position: fixed;
 		inset: 0;

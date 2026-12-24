@@ -1,7 +1,7 @@
 // Saved answer history supplies IDs to the next question draw.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createAnswerHistory as answers } from "../../../src/cloudballoon/adapters/answer-history.mjs";
+import { buildAnswerHistory as answers } from "../../../src/cloudballoon/adapters/answer-history.mjs";
 import { drawQuestions } from "../../../src/cloudballoon/features/quiz/engine/draw-questions.mjs";
 
 const answerKey = "cloudballoon.answered.storage";
@@ -27,13 +27,13 @@ describe("Quiz answer history", () => {
 			areas: { storage: ids },
 		});
 		ids.forEach((id) => {
-			history.add("storage", id);
+			history.saveAnsweredId("storage", id);
 		});
 		const draw = drawQuestions({
 			areas: [{ id: "storage", questions }],
 			scope: "storage",
 			length: 2,
-			histories: { storage: history.answered("storage") },
+			histories: { storage: history.readAnsweredIds("storage") },
 			random: () => 0,
 		});
 		assert.deepEqual(

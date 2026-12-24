@@ -1,3 +1,4 @@
+// The quiz catalogue uses these representative icons and the storage example; locale validation accepts figures in the listed names.
 export default {
 	quizIcons: {
 		all: ["amazon-ec2", "amazon-fsx", "aws-secrets-manager"],

@@ -9,7 +9,7 @@ export function calculateTableLights(
 	scene,
 	{ actor, seats: actionSeats, deck },
 ) {
-	const rowOf = (seat) =>
+	const calculateLightRow = (seat) =>
 		seat.count
 			? seat.row
 			: seat.lane
@@ -19,7 +19,7 @@ export function calculateTableLights(
 	for (const seat of scene.seats) {
 		const isBright = actionSeats.includes(seat.index),
 			isDim = !isBright && seat.index === actor;
-		const row = (isBright || isDim) && rowOf(seat);
+		const row = (isBright || isDim) && calculateLightRow(seat);
 		if (row)
 			pools.push({
 				key: "hand:" + seat.index,

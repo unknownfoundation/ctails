@@ -1,26 +1,34 @@
 // the stump is drawn in a box of this size and stretched to the table, which squeezes its rings one way more than the other
 import { buildSeatPlaceWords } from "../../../shared/seat-places.mjs";
-import { $, table, $$, pageDocument } from "../../../board-page.mjs";
+import {
+	findElement,
+	table,
+	selectElements,
+	pageDocument,
+} from "../../../board-page.mjs";
 import { seats } from "../../../game-tables.mjs";
-import { RING, VERDICT_RIGHT } from "../../../consts/game-vocabulary.mjs";
-import { word, wordParts } from "../../../adapters/script-words.mjs";
+import { ring, VERDICT_RIGHT } from "../../../consts/game-vocabulary.mjs";
+import {
+	formatWord,
+	formatWordParts,
+} from "../../../adapters/script-words.mjs";
 import { readSeatId } from "../views/acting-seat.mjs";
 import {
-	drawSeatName,
-	drawWrappedNames,
+	paintSeatNameWords,
+	paintWrappedNameWords,
 	paintPortraitLabel,
 	paintSeatPosition,
 	paintSeatScore,
 	paintTableCentre,
 	readSeatName,
 	readTurnSeat,
-	toggleHandRail,
+	applyHandRailToggle,
 } from "../views/table-seats.mjs";
 
 let readTableScene;
 let measureStackedHand;
 
-export function connectSeats({
+export function bindSeats({
 	readTableScene: readTableSceneInput,
 	measureStackedHand: measureStackedHandInput,
 }) {
@@ -28,63 +36,66 @@ export function connectSeats({
 	measureStackedHand = measureStackedHandInput;
 }
 
-export function mover() {
-	return readTurnSeat(table, $, seats);
+export function readMovingSeat() {
+	return readTurnSeat(table, findElement, seats);
 }
 export let handsOnPhone;
-export function positionHands(t, phone, receivingSeat) {
+export function applyHandPositions(tablePosition, phone, receivingSeat) {
 	handsOnPhone = phone;
-	const active = t.seats.map((row) => row.id);
+	const active = tablePosition.seats.map((row) => row.id);
 	const turn =
-		phone && t.rules.game.handSize
-			? active.indexOf(receivingSeat ?? t.turnSeat)
+		phone && tablePosition.rules.game.handSize
+			? active.indexOf(receivingSeat ?? tablePosition.turnSeat)
 			: 0;
-	for (const el of seats) {
-		const id = readSeatId(el),
+	for (const element of seats) {
+		const id = readSeatId(element),
 			i = active.indexOf(id);
 		const slot =
 			i < 0 || turn < 1
 				? id
 				: active[(i - turn + active.length) % active.length];
-		paintSeatPosition(el, RING[Number(slot) - 1], i < 0);
+		paintSeatPosition(element, ring[Number(slot) - 1], i < 0);
 	}
 }
-export function showTableCentre(t, _canDraw) {
-	paintTableCentre(table, $, findCentreContents(t));
+export function showTableCentre(tablePosition, _canDraw) {
+	paintTableCentre(table, findElement, findCentreContents(tablePosition));
 }
-export function toggleWaitingHand(button) {
-	measureStackedHand(toggleHandRail(button, $));
+export function applyWaitingHandToggle(button) {
+	measureStackedHand(applyHandRailToggle(button, findElement));
 }
-export function nameOf(seat) {
-	return readSeatName(seat, $);
+export function readNameOf(seat) {
+	return readSeatName(seat, findElement);
 }
 export function paintPortraitNames(seat, ids) {
-	const label = word("seat.portraits", {
-		animals: word("review.animals." + ids[0]),
+	const label = formatWord("seat.portraits", {
+		animals: formatWord("review.animals." + ids[0]),
 	});
-	paintPortraitLabel(seat, $, $$, label, wordParts);
+	paintPortraitLabel(seat, findElement, selectElements, label, formatWordParts);
 }
 // a name breaks only at a space; each word of a name stands in a span that does not break (.w)
-export function setName(el, text) {
-	drawSeatName(pageDocument, el, text);
+export function paintSeatName(element, text) {
+	paintSeatNameWords(pageDocument, element, text);
 }
-export function wrapNames() {
-	drawWrappedNames(pageDocument, $$);
+export function paintWrappedNames() {
+	paintWrappedNameWords(pageDocument, selectElements);
 }
-export function placeLabel(place, shared) {
+export function formatPlaceLabel(place, shared) {
 	const { label, suffix } = buildSeatPlaceWords(place, shared);
-	return word(label, { count: place, suffix: word(suffix) });
+	return formatWord(label, { count: place, suffix: formatWord(suffix) });
 }
-export function scoreLine(el, score, fields = {}) {
+export function paintScoreLine(element, score, fields = {}) {
 	const pairs = Object.entries(score).map(([key, value]) => ({
 		label: key === VERDICT_RIGHT ? "score.answerTotal" : "score." + key,
 		value,
 	}));
-	paintSeatScore(pageDocument, el, pairs, fields, { word, wordParts });
+	paintSeatScore(pageDocument, element, pairs, fields, {
+		formatWord,
+		formatWordParts,
+	});
 }
 
-function findCentreContents(t) {
-	const hasHand = Boolean(t.rules.game.handSize);
+function findCentreContents(tablePosition) {
+	const hasHand = Boolean(tablePosition.rules.game.handSize);
 	const timer = hasHand;
 	const deck = readTableScene().deck.shown;
 	const pile = readTableScene().pileShown;

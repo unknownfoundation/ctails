@@ -13,15 +13,15 @@ import {
 import { NIGHT_DIGITS, SHARE_DIGITS } from "../consts/scene-precision.mjs";
 import {
 	calculateRegisterWindow,
-	clampLinePosition,
+	calculateClampedLinePosition,
 	compareOrdered,
 	countDaysBetween,
 	readYear,
-	toUtcDayIndex,
+	calculateUtcDayIndex,
 } from "../engine/calendar.mjs";
 import {
-	closedYearId,
-	endedYearId,
+	buildClosedYearId,
+	buildEndedYearId,
 	listAheadPeriods,
 	listQuarterTicks,
 	resolveDateWordKey,
@@ -31,67 +31,70 @@ import {
 	resolveRegisterOnDay,
 	resolveSortName,
 	resolveStatusOnDay,
-	sortNewestFirst,
-	summarizeAheadVersions,
-	versionYearId,
+	listNewestFirst,
+	buildAheadVersionSummary,
+	buildVersionYearId,
 } from "../features/register/register.mjs";
 import { calculateDayScene } from "../features/scene/scene.mjs";
-import { formatRoundedNumber, formatShare } from "../shared/numbers.mjs";
+import { formatRoundedNumber, formatShare } from "./numbers.mjs";
 import { renderMonthRange } from "./date-text.mjs";
 import { resolveEntryIcons } from "./icons.mjs";
-import { SITE_CONFIG } from "./page-settings.mjs";
+import { siteConfig } from "./page-settings.mjs";
 import {
-	CHECKED_DAY,
-	CHECKED_DAY_FIELD,
-	ENTRIES,
-	RENAMES,
-	VERSIONS,
+	checkedDay,
+	checkedDayField,
+	entries,
+	renames,
+	versions,
 } from "./read-register.mjs";
 
 // the share of dated entries still ahead below which night begins to fall
-const NIGHT_SHARE = SITE_CONFIG.nightShare;
+const nightShare = siteConfig.nightShare;
 const PERIOD_TILE_LIMIT = 4;
-const ENDS = [...ENTRIES, ...VERSIONS]
+const ends = [...entries, ...versions]
 	.map((entry) => entry.record[FIELD_ENDS])
 	.filter(Boolean)
 	.sort(compareOrdered);
 const {
-	start: WINDOW_START,
-	end: WINDOW_END,
-	span: WINDOW_SPAN_DAYS,
-} = calculateRegisterWindow(CHECKED_DAY, ENDS, SITE_CONFIG.windowMonths);
+	start: windowStart,
+	end: windowEnd,
+	span: windowSpanDays,
+} = calculateRegisterWindow(checkedDay, ends, siteConfig.windowMonths);
 
 function calculateLinePosition(day) {
 	return formatShare(
-		clampLinePosition(countDaysBetween(WINDOW_START, day), WINDOW_SPAN_DAYS),
+		calculateClampedLinePosition(
+			countDaysBetween(windowStart, day),
+			windowSpanDays,
+		),
 		SHARE_DIGITS,
 	);
 }
 
 function resolveSoonStep(day, end) {
 	return resolveDayUrgency(
-		toUtcDayIndex(day),
-		toUtcDayIndex(end),
-		SITE_CONFIG.nearDays,
-		SITE_CONFIG.midDays,
+		calculateUtcDayIndex(day),
+		calculateUtcDayIndex(end),
+		siteConfig.nearDays,
+		siteConfig.midDays,
 	);
 }
 
 function resolvePeriodSoon(period, day) {
 	return resolvePeriodUrgency(
 		{
-			first: toUtcDayIndex(period.first),
-			last: toUtcDayIndex(period.last),
+			first: calculateUtcDayIndex(period.first),
+			last: calculateUtcDayIndex(period.last),
 			reachesBack: period.reachesBack,
 		},
-		toUtcDayIndex(day),
-		SITE_CONFIG.nearDays,
-		SITE_CONFIG.midDays,
+		calculateUtcDayIndex(day),
+		siteConfig.nearDays,
+		siteConfig.midDays,
 	);
 }
 
 function buildAheadGroups(checkedOn) {
-	return listAheadPeriods(checkedOn, WINDOW_START, WINDOW_END).map(
+	return listAheadPeriods(checkedOn, windowStart, windowEnd).map(
 		({ id, first, last, shownFirst, reachesBack }) => ({
 			id,
 			first,
@@ -103,24 +106,25 @@ function buildAheadGroups(checkedOn) {
 }
 
 function listTimeRulerMarks() {
-	return listQuarterTicks(WINDOW_START, WINDOW_END).map((mark) => ({
+	return listQuarterTicks(windowStart, windowEnd).map((mark) => ({
 		...mark,
 		position: calculateLinePosition(mark.day),
 	}));
 }
 
-const newestYears = (years) => [...new Set(years)].sort((a, b) => b - a);
+const listNewestYears = (years) =>
+	[...new Set(years)].sort((first, second) => second - first);
 
-function registerDates(item) {
+function buildRegisterDates(item) {
 	const end = item.record[FIELD_ENDS];
 	const [keyDay] = resolveKeyDay(item);
 	const closed = item.record[FIELD_CLOSED];
 	return {
 		id: item.id,
 		name: resolveSortName(item),
-		end: end ? countDaysBetween(WINDOW_START, end) : null,
+		end: end ? countDaysBetween(windowStart, end) : null,
 		endYear: end ? readYear(end) : null,
-		sortDay: keyDay ? countDaysBetween(WINDOW_START, keyDay) : null,
+		sortDay: keyDay ? countDaysBetween(windowStart, keyDay) : null,
 		closedYear: closed ? readYear(closed) : null,
 	};
 }
@@ -128,12 +132,12 @@ function registerDates(item) {
 // On the day the register was checked, the page's state of each retirement is the register's own status: where they
 // part, the page would say what the register does not.
 function checkStates() {
-	return [...ENTRIES, ...VERSIONS].flatMap((item) => {
-		const state = resolveStatusOnDay(item.record, CHECKED_DAY);
+	return [...entries, ...versions].flatMap((item) => {
+		const state = resolveStatusOnDay(item.record, checkedDay);
 		return state === item.record.status
 			? []
 			: [
-					`Register entry or version ${item.id}: recorded status ${item.record.status} on ${CHECKED_DAY}, computed status ${state}`,
+					`Register entry or version ${item.id}: recorded status ${item.record.status} on ${checkedDay}, computed status ${state}`,
 				];
 	});
 }
@@ -144,27 +148,27 @@ function buildRegisterModel(checkedOn) {
 	const groups = buildAheadGroups(checkedOn);
 	const periods = groups.map(({ id, first, last }) => ({
 		id,
-		first: countDaysBetween(WINDOW_START, first),
-		last: countDaysBetween(WINDOW_START, last),
+		first: countDaysBetween(windowStart, first),
+		last: countDaysBetween(windowStart, last),
 	}));
-	const day = countDaysBetween(WINDOW_START, checkedOn);
+	const day = countDaysBetween(windowStart, checkedOn);
 	const selected = resolveRegisterOnDay({
-		entries: ENTRIES.map(registerDates),
-		versions: VERSIONS.map(registerDates),
+		entries: entries.map(buildRegisterDates),
+		versions: versions.map(buildRegisterDates),
 		periods,
 		checkedDay: day,
 		day,
-		nextLimit: SITE_CONFIG.nextToGoCount,
+		nextLimit: siteConfig.nextToGoCount,
 	});
 	const items = new Map(
-		[...ENTRIES, ...VERSIONS].map((item) => [item.id, item]),
+		[...entries, ...versions].map((item) => [item.id, item]),
 	);
-	const entriesIn = (group) =>
+	const listEntriesInGroup = (group) =>
 		selected.entriesByGroup.get(group)?.map((id) => items.get(id)) ?? [];
-	const versionsIn = (group) =>
+	const listVersionsInGroup = (group) =>
 		selected.versionsByGroup.get(group).map((id) => items.get(id));
-	const aheadVersions = versionsIn(GROUP_VERSIONS_AHEAD);
-	const summary = summarizeAheadVersions(
+	const aheadVersions = listVersionsInGroup(GROUP_VERSIONS_AHEAD);
+	const summary = buildAheadVersionSummary(
 		aheadVersions.map((item) => item.record[FIELD_ENDS]),
 	);
 	const versionSummary = {
@@ -177,33 +181,36 @@ function buildRegisterModel(checkedOn) {
 	const dated = selected.datedIds.map((id) => items.get(id));
 	const datedEnds = dated.map((item) => item.record[FIELD_ENDS]);
 	const aheadCount = datedEnds.filter((end) => end > checkedOn).length;
-	const years = newestYears(
+	const years = listNewestYears(
 		datedEnds.filter((end) => end <= checkedOn).map(readYear),
 	);
-	const versionYears = newestYears(
-		VERSIONS.map((item) => item.record[FIELD_ENDS])
+	const versionYears = listNewestYears(
+		versions
+			.map((item) => item.record[FIELD_ENDS])
 			.filter(Boolean)
 			.map(readYear),
 	);
-	const sinceYears = newestYears(
-		ENTRIES.filter((e) => !e.record[FIELD_ENDS] && e.record[FIELD_CLOSED]).map(
-			(e) => readYear(e.record[FIELD_CLOSED]),
-		),
+	const sinceYears = listNewestYears(
+		entries
+			.filter(
+				(entry) => !entry.record[FIELD_ENDS] && entry.record[FIELD_CLOSED],
+			)
+			.map((entry) => readYear(entry.record[FIELD_CLOSED])),
 	);
 	const endedGroups = years.map((year) => ({
-		id: endedYearId(year),
+		id: buildEndedYearId(year),
 		year,
-		entries: entriesIn(endedYearId(year)),
+		entries: listEntriesInGroup(buildEndedYearId(year)),
 	}));
 	const closedGroups = [...sinceYears, null].map((year) => ({
-		id: closedYearId(year),
+		id: buildClosedYearId(year),
 		year,
-		entries: entriesIn(closedYearId(year)),
+		entries: listEntriesInGroup(buildClosedYearId(year)),
 	}));
 	const endedVersionGroups = versionYears.map((year) => ({
-		id: versionYearId(year),
+		id: buildVersionYearId(year),
 		year,
-		entries: versionsIn(versionYearId(year)),
+		entries: listVersionsInGroup(buildVersionYearId(year)),
 	}));
 	const undatedCount = closedGroups.reduce(
 		(total, group) => total + group.entries.length,
@@ -218,9 +225,12 @@ function buildRegisterModel(checkedOn) {
 			count: counts.get(period.id),
 			urgency: resolvePeriodSoon(period, checkedOn),
 		}));
-	if ([...counts.values()].reduce((a, n) => a + n, 0) !== aheadCount)
+	if (
+		[...counts.values()].reduce((total, count) => total + count, 0) !==
+		aheadCount
+	)
 		writeBuildProblem("an entry ahead stands outside every quarter");
-	const scene = calculateDayScene(aheadCount, datedEnds.length, NIGHT_SHARE);
+	const scene = calculateDayScene(aheadCount, datedEnds.length, nightShare);
 	const nextIds = new Set(selected.nextIds);
 	const nextEntries = dated.map((entry) => {
 		const end = entry.record[FIELD_ENDS];
@@ -233,13 +243,13 @@ function buildRegisterModel(checkedOn) {
 		};
 	});
 	return {
-		recordedDay: CHECKED_DAY,
-		recordedDayField: CHECKED_DAY_FIELD,
-		icons: resolveEntryIcons([...ENTRIES, ...VERSIONS, ...RENAMES]),
+		recordedDay: checkedDay,
+		recordedDayField: checkedDayField,
+		icons: resolveEntryIcons([...entries, ...versions, ...renames]),
 		aheadCount,
 		goneCount: dated.length - aheadCount,
 		undatedCount,
-		renamed: sortNewestFirst(RENAMES),
+		renamed: listNewestFirst(renames),
 		groups,
 		counts,
 		periodTiles,
@@ -249,12 +259,12 @@ function buildRegisterModel(checkedOn) {
 		endedGroups,
 		closedGroups,
 		endedVersionGroups,
-		entriesIn,
-		versionsIn,
+		listEntriesInGroup,
+		listVersionsInGroup,
 		next: {
 			entries: nextEntries,
 			visibleCount: nextIds.size,
-			limit: SITE_CONFIG.nextToGoCount,
+			limit: siteConfig.nextToGoCount,
 			dateWord: resolveDateWordKey(DAY_END, GROUP_AHEAD),
 		},
 		share: datedEnds.length
@@ -272,7 +282,7 @@ export {
 	listTimeRulerMarks,
 	resolvePeriodSoon,
 	resolveSoonStep,
-	WINDOW_END,
-	WINDOW_SPAN_DAYS,
-	WINDOW_START,
+	windowEnd,
+	windowSpanDays,
+	windowStart,
 };

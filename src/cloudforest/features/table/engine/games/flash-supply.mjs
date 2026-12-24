@@ -1,7 +1,7 @@
 // Flash keeps the remaining question order between boards and can deal from a new pass.
 import { BANDS } from "../../../../engine/deck/deck-vocabulary.mjs";
-import { shuffleCards } from "../deck/random-draws.mjs";
-import { independentQuestions } from "../questions/evidence-supply.mjs";
+import { buildShuffledCards } from "../deck/random-draws.mjs";
+import { selectIndependentQuestions } from "../questions/evidence-supply.mjs";
 
 const isAce = (card) => card.band === BANDS.at(-1);
 
@@ -13,15 +13,20 @@ export function findFlashBoardSize(rule, seats) {
 	return rule.boardSizeBySeats["forSeats" + seats];
 }
 
-export function prepareFlash({ questions, random, answered, rule, seats }) {
-	let independent = independentQuestions(questions, random, answered);
+export function buildFlashSupply({ questions, random, answered, rule, seats }) {
+	let independent = selectIndependentQuestions(questions, random, answered);
 	const reservations = countFlashBoards(rule, seats) * rule.hardPlacesPerBoard;
 	const aces = independent.filter(isAce).length;
 	if (aces < reservations && questions.filter(isAce).length > aces) {
-		const withAces = independentQuestions(questions, null, answered, isAce);
+		const withAces = selectIndependentQuestions(
+			questions,
+			null,
+			answered,
+			isAce,
+		);
 		if (withAces.filter(isAce).length > aces) independent = withAces;
 	}
-	const ordered = shuffleCards(
+	const ordered = buildShuffledCards(
 		independent.map((card) => card.id),
 		random,
 	).sort(

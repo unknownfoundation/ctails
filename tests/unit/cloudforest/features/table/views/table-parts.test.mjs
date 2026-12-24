@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	mountQuestionWindow,
-	putQuestionBeforeTableTools,
+	paintQuestionWindow,
+	paintQuestionBeforeTableTools,
 } from "../../../../../../src/cloudforest/features/table/views/table-parts.mjs";
 
 it("keeps the question before the persistent controls in focus order", () => {
@@ -20,8 +20,8 @@ it("keeps the question before the persistent controls in focus order", () => {
 		getElementById: (id) =>
 			id === "question-window" && read ? question : null,
 	};
-	const newWindow = mountQuestionWindow(page, table, "<dialog></dialog>");
-	putQuestionBeforeTableTools(
+	const newWindow = paintQuestionWindow(page, table, "<dialog></dialog>");
+	paintQuestionBeforeTableTools(
 		table,
 		() => ({ before: (element) => actions.push(element) }),
 		newWindow,

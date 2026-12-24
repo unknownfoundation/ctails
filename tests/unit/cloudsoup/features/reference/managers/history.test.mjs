@@ -37,14 +37,14 @@ function setup({
 		readHash: () => hash,
 	};
 	const rows = {
-		revealPageTarget: (...args) => actions.push(["reveal", ...args]),
+		showPageTarget: (...args) => actions.push(["reveal", ...args]),
 	};
 	bindHistory(
 		layout,
 		{
 			rows,
-			updateCurrentPanel: () => actions.push("panel"),
-			finishOpeningLayout: () => actions.push("finish opening"),
+			applyCurrentPanel: () => actions.push("panel"),
+			stopOpeningLayout: () => actions.push("finish opening"),
 		},
 		(isFromResults) => actions.push(["local", isFromResults()]),
 	);

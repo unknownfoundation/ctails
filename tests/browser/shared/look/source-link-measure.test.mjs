@@ -359,7 +359,7 @@ test.describe("The source link on the four products", () => {
 				"storage/" + service + "/index.html#" + service + "--limits",
 			);
 			await page.open(url);
-			// The first beta mend (302b1e88) removes inline jumps from the card text.
+			// The Limits paragraphs contain plain text.
 			const paragraphs = await page.read(
 				(id) =>
 					[...document.querySelectorAll("#" + id + "--limits .see")].map(

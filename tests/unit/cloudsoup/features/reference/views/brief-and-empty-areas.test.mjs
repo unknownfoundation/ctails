@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createBriefAndEmptyAreas } from "../../../../../../src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs";
-import { createStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
+import { buildBriefAndEmptyAreas } from "../../../../../../src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs";
+import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
 import {
 	listMarkupNodes,
 	parse,
@@ -13,10 +13,10 @@ import {
 } from "../../../../../support/cloudsoup/reference-presentation.mjs";
 
 const { renderBriefArea: briefArea, renderEmptyArea: emptyArea } =
-	createBriefAndEmptyAreas({
+	buildBriefAndEmptyAreas({
 		...markupInputs,
 		...signs,
-		...createStatementLines(markupInputs),
+		...buildStatementLines(markupInputs),
 	});
 const STORAGE = { id: "storage", name: { text: "Storage", ref: "area.name" } };
 const service = (id, name, definition) => ({

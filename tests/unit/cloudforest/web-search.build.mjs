@@ -134,13 +134,13 @@ function assertPauseOwlWake() {
 		Number(tokens.match(new RegExp(token + ":\\s*([\\d.]+)s"))?.[1]) * 1000;
 	const wake = runInNewContext(
 		builtFunctions([
-			"cancelPageTask",
+			"stopPageTask",
 			"schedulePageTask",
 			"readPauseArt",
-			"clearPauseOwl",
+			"paintClearedPauseOwl",
 			"paintPauseOwl",
-			"closePauseOwl",
-			"quietPauseOwl",
+			"hidePauseOwl",
+			"stopPauseOwl",
 			"schedulePausePeek",
 			"showPauseOwl",
 		]) + "\n() => showPauseOwl('wake')",
@@ -155,10 +155,10 @@ function assertPauseOwlWake() {
 			owlSleep: 0,
 			owlPeek: 0,
 			pauseRandom: () => 0,
-			nextOwlLine: () => 0,
-			owlPeekDelay: () => 20000,
+			selectNextOwlLine: () => 0,
+			calculateOwlPeekDelay: () => 20000,
 			soundOn: false,
-			$: (selector) => (selector === ".pause-art" ? art : speech),
+			findElement: (selector) => (selector === ".pause-art" ? art : speech),
 		},
 	);
 	wake();
@@ -188,7 +188,8 @@ describe("The Forest web search in built files", () => {
 			]) + "\npaintTableClock",
 			{
 				table: {},
-				$: (selector) => (selector.startsWith(".title") ? title : pause),
+				findElement: (selector) =>
+					selector.startsWith(".title") ? title : pause,
 			},
 		);
 		for (const activeMs of [1859999, 1860000, 1919999, 3600000, 360000000])

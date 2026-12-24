@@ -3,10 +3,10 @@
 import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { flashBoard } from "../../../../../../src/cloudforest/features/table/views/flash-board.mjs";
+import { renderFlashBoard } from "../../../../../../src/cloudforest/features/table/views/flash-board.mjs";
 
 it("keeps an answered board place and covers the face", () => {
-	const board = flashBoard({
+	const board = renderFlashBoard({
 		slots: [
 			{
 				id: "slot",
@@ -20,7 +20,7 @@ it("keeps an answered board place and covers the face", () => {
 		showQuestion: false,
 		captions: true,
 		escape: String,
-		word: (key) => key,
+		formatWord: (key) => key,
 	});
 	assert.match(
 		board.html,

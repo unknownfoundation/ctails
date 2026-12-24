@@ -1,8 +1,8 @@
 // A made stock and a held save lock keep Flash deals and answer timing deterministic.
 import assert from "node:assert/strict";
-import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 
 const AREA = "fixture-area";
@@ -102,7 +102,7 @@ export function startTable(options) {
 
 export function availableAction(engine, table, type, fields = {}) {
 	const action = engine
-		.legalActions(table)
+		.listLegalActions(table)
 		.find(
 			(candidate) =>
 				candidate.type === type &&
@@ -128,7 +128,7 @@ export function step(
 	{ now = table.runningSince ?? START_MS, fields = {} } = {},
 ) {
 	const action = availableAction(engine, table, type, fields);
-	const result = engine.step(table, {
+	const result = engine.applyTableAction(table, {
 		...action,
 		tableId: table.tableId,
 		revision: table.revision,
@@ -161,5 +161,5 @@ export function makeKeeper(
 		setItem: (key, value) => entries.set(key, value),
 		removeItem: (key) => entries.delete(key),
 	};
-	return { store, keeper: savedGame({ store, exclusive }) };
+	return { store, keeper: buildCheckpointStore({ store, exclusive }) };
 }

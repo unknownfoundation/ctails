@@ -1,23 +1,23 @@
 // The site's catalogue computes its rule and its displayed quantities.
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	buildCatalogueOffer as catalogueOffer,
-	selectedOffer,
+	resolveSelectedOffer,
 } from "../../../../../../src/cloudforest/engine/offer.mjs";
 import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
 import { card } from "../../../../../support/cloudforest/fixtures.mjs";
 import { catalogueRow } from "../../../../../support/cloudforest/build-markup.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 it("A small Ladder deck leaves its catalogue control open", () => {
 	const rule = ruleBook.games.ladder;
 	const cards = Array.from({ length: 12 }, (_, index) =>
 		card("ladder-" + index),
 	);
-	assert.deepEqual(selectedOffer({ rule, cards, seats: 4 }).reasons, []);
+	assert.deepEqual(resolveSelectedOffer({ rule, cards, seats: 4 }).reasons, []);
 	assert.deepEqual(catalogueOffer(rule, cards).reasons, []);
 	const html = catalogueRow("ladder", ruleBook, cards);
 	assert.match(html, /data-game="ladder"/);

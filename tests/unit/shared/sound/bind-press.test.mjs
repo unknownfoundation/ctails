@@ -40,7 +40,7 @@ const bindSound = (test) => {
 	let on = true;
 	const sound = {
 		play: (name) => cues.push([name, on]),
-		set: (enabled) => {
+		applySoundPreference: (enabled) => {
 			on = enabled;
 		},
 		isOn: () => on,

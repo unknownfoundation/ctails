@@ -89,7 +89,7 @@
 .sec-lists .source-link {
 	white-space: nowrap;
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	/* the versions keep the rail of every other section, so their list starts where the others' do; the schedules stack
      in it one to a row */
 	.sec-versions .sec-lists ul {
@@ -149,7 +149,7 @@ h2.gplate.is-quiet .plate-words {
 	background: var(--soon);
 	color: var(--ink-dark);
 }
-@media (--q-register-compact) {
+@media (--q-phone) {
 	.sub .gplate {
 		--group-plate-min: var(--group-plate-min-phone);
 	}
@@ -197,7 +197,7 @@ h2.gplate.is-quiet .plate-words {
 .year[open] > summary {
 	margin-bottom: var(--heading-gap);
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.sec {
 		display: grid;
 		grid-template-columns: var(--rail-w) minmax(0, 1fr);

@@ -7,7 +7,7 @@ import { PART_DELIVERY } from "../../../scripts/shared/config/part-delivery.mjs"
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { readPart } from "../../../scripts/shared/delivery/write-parts.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
-import { matchSearchResults as searchResults } from "../../../src/cloudsoup/features/search/engine/search-results.mjs";
+import { selectSearchResults as searchResults } from "../../../src/cloudsoup/features/search/engine/search-results.mjs";
 import { reference } from "../../../src/cloudsoup/pages/presentation.mjs";
 import {
 	areas as AREAS,
@@ -15,7 +15,7 @@ import {
 	cardById as byId,
 	siteIdentity as SITE,
 } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { NAME_COLLATOR } from "../../../src/cloudsoup/pages/search-index.mjs";
+import { nameCollator } from "../../../src/cloudsoup/pages/search-index.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import {
 	listMarkupNodes,
@@ -236,7 +236,7 @@ describe("the integrated pages", () => {
 		);
 		for (const [i, area] of AREAS.entries()) {
 			const cards = [...area.services].sort((a, b) =>
-				NAME_COLLATOR.compare(a.name.text, b.name.text),
+				nameCollator.compare(a.name.text, b.name.text),
 			);
 			assert.equal(content.areas[i].cards.length, cards.length);
 			for (const [j, card] of cards.entries()) {
@@ -342,7 +342,7 @@ describe("the integrated pages", () => {
 			assert.equal(area.headingId, buildDomId("results-" + area.id));
 	});
 	it("uses one English name collator for the card order and search index", () => {
-		assert.ok(NAME_COLLATOR instanceof Intl.Collator);
+		assert.ok(nameCollator instanceof Intl.Collator);
 		const markup = "src/cloudsoup/features/search/views/search-markup.mjs";
 		const search = readFileSync(resolveSourceUrl(markup), "utf8");
 		assert.doesNotMatch(search, /new Intl\.Collator/);

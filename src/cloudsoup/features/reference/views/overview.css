@@ -164,7 +164,7 @@
 	text-decoration-thickness: var(--ul);
 	text-underline-offset: var(--ul-off);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (--q-precise-hover) {
 	.ov-grp .ov-svc:hover .ov-nm {
 		text-decoration: underline;
 	}
@@ -186,7 +186,7 @@
 .target-arrow.after {
 	margin: 0 0 0 var(--s-2);
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.ov-head .plate h2 {
 		font-size: var(--t-7);
 	}
@@ -229,7 +229,7 @@
 	scroll-margin-top: 100vh;
 	padding: 0 var(--gutter) var(--s-7);
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.overview {
 		padding: 0 var(--gutter-wide) var(--s-7);
 	}

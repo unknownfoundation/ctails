@@ -1,11 +1,11 @@
 // Statements and named parts share the same claim, reason and target markup.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import {
-	classifyPartLine,
+	resolvePartLineClass,
 	selectLineLabels,
 } from "../engine/statement-labels.mjs";
 
-export function createStatementLines({
+export function buildStatementLines({
 	renderField,
 	renderReason,
 	buildDomId,
@@ -74,7 +74,7 @@ export function createStatementLines({
 	function renderPartLines(lines, { at: pagePath, hasTargetLinks = true }) {
 		return lines
 			.map((record) => {
-				const className = classifyPartLine(record);
+				const className = resolvePartLineClass(record);
 				return renderStatementLine(record, {
 					at: pagePath,
 					className,

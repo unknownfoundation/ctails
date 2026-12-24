@@ -1,7 +1,7 @@
 // Joins a verdict’s choice markings to their statements and differences.
 import { selectCorrectChoices } from "./answer-choices.mjs";
 
-export function evidence(question, pickedIds = null) {
+export function buildQuestionEvidence(question, pickedIds = null) {
 	const choices = question.choices.map((choice) => {
 		const { id, text, facts, statement } = choice;
 		if (pickedIds === null) return { id, text, facts };
@@ -25,25 +25,25 @@ export function evidence(question, pickedIds = null) {
 	return { choices };
 }
 
-export function cardKey(card) {
+export function buildCardKey(card) {
 	return card.service == null
 		? "terms/" + card.area + "/" + card.term
 		: card.area + "/" + card.service;
 }
 
-export function questionSource(question, path, field = question.field) {
+export function buildQuestionSource(question, path, field = question.field) {
 	return field && field + "." + path;
 }
 
-function verdictReasonField(choice) {
+function resolveVerdictReasonField(choice) {
 	return choice.statement?.text === choice.text && choice.difference?.text
 		? "difference"
 		: "statement";
 }
 
-export function prepareVerdictReason(question, index) {
+export function buildVerdictReason(question, index) {
 	const choice = question.choices[index];
-	const explanation = verdictReasonField(choice);
+	const explanation = resolveVerdictReasonField(choice);
 	const statement = choice[explanation]?.text;
 	return {
 		explanation,
@@ -52,8 +52,8 @@ export function prepareVerdictReason(question, index) {
 	};
 }
 
-export function prepareMissedPicks(question, miss) {
-	const { choices } = evidence(question, miss.pickedIds);
+export function buildMissedPicks(question, miss) {
+	const { choices } = buildQuestionEvidence(question, miss.pickedIds);
 	const shown = new Set(
 		choices
 			.filter(
@@ -103,7 +103,7 @@ export function resolveLinkSources({
 	if (position < 0)
 		throw new Error(question.id + ": missing evidence pointer " + pointer);
 	const line = question.thread[position];
-	const key = cardKey(line.card);
+	const key = buildCardKey(line.card);
 	const record = services[key];
 	if (!record || (line.card.service != null && !record.href))
 		throw new Error(question.id + ": no registered card " + key);
@@ -112,22 +112,31 @@ export function resolveLinkSources({
 		question.rests_on.includes(entry.pointer),
 	);
 	const candidates = line.pages;
-	const uses = (address) =>
+	const countAddressUses = (address) =>
 		deciding.filter((entry) => entry.pages.includes(address)).length;
 	const address = [...new Set(candidates)]
 		.sort()
 		.reduce(
 			(preferred, candidate) =>
-				preferred === undefined || uses(candidate) > uses(preferred)
+				preferred === undefined ||
+				countAddressUses(candidate) > countAddressUses(preferred)
 					? candidate
 					: preferred,
 			undefined,
 		);
 	const pageIndex = line.pages.indexOf(address);
 	const name = namedCard ? (record.reportName ?? record.name) : record.name;
-	const ref = namedCard ? (record.reportField ?? record.field) : record.field;
+	const fieldReference = namedCard
+		? (record.reportField ?? record.field)
+		: record.field;
 	const card = record.href
-		? { address: record.href, name, ref, standsOn: record.field, nameRef: ref }
+		? {
+				address: record.href,
+				name,
+				ref: fieldReference,
+				standsOn: record.field,
+				nameRef: fieldReference,
+			}
 		: undefined;
 	const awsPage =
 		address === undefined
@@ -136,14 +145,14 @@ export function resolveLinkSources({
 					address,
 					name:
 						explanation === "difference" ? choice.difference.text : choice.text,
-					nameRef: questionSource(
+					nameRef: buildQuestionSource(
 						question,
 						"choices[" +
 							index +
 							"]." +
 							(explanation === "difference" ? "difference.text" : "text"),
 					),
-					standsOn: questionSource(
+					standsOn: buildQuestionSource(
 						question,
 						"thread[" + position + "].pages[" + pageIndex + "]",
 					),
@@ -152,7 +161,7 @@ export function resolveLinkSources({
 }
 
 // Cite each choice’s own line and list shared destinations only once.
-export function prepareAnswerLinks({
+export function buildAnswerLinks({
 	question,
 	index,
 	explanation = "statement",
@@ -190,7 +199,7 @@ export function prepareAnswerLinks({
 	};
 }
 
-export function prepareVerdictAnswerLinks({
+export function buildVerdictAnswerLinks({
 	question,
 	order,
 	verdict: { outcome, pickedIds },
@@ -230,7 +239,7 @@ export function prepareVerdictAnswerLinks({
 		).size > 1;
 	return indexes.flatMap((index) => {
 		const choice = question.choices[index];
-		const explanation = verdictReasonField(choice);
+		const explanation = resolveVerdictReasonField(choice);
 		if (!choice[explanation]?.pointer) return [];
 		const namedCards = nameAnswerCards && choice.is_right;
 		const { card, awsPage } = resolveLinkSources({

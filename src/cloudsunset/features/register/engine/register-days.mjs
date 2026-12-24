@@ -1,24 +1,26 @@
 // Format the selected day using the locale and window declared in the page.
 import {
-	DAY_MS,
+	MILLISECONDS_PER_DAY,
 	formatUtcDayIndex,
 	readIsoDayTime,
 	resolveMonthRangeShape,
 } from "../../../engine/calendar.mjs";
 import { resolvePeriodSoon, resolveSoonStep } from "./urgency.mjs";
 
-export const fillWord = (pattern, slots) =>
-	pattern.replace(/\{(\w+)\}/g, (_, key) => slots[key]);
+export const formatWordSlots = (pattern, slots) =>
+	pattern.replace(/\{(\w+)\}/g, (_match, key) => slots[key]);
 
-export function prepareRegisterDays(words) {
+export function buildRegisterDays(words) {
 	const span = words.span;
 	const start = readIsoDayTime(words.start);
-	const indexOf = (iso) => Math.round((readIsoDayTime(iso) - start) / DAY_MS);
+	const calculateDayIndex = (iso) =>
+		Math.round((readIsoDayTime(iso) - start) / MILLISECONDS_PER_DAY);
 
-	const isoOf = (index) => formatUtcDayIndex(start / DAY_MS + index);
+	const formatDayIndexIso = (index) =>
+		formatUtcDayIndex(start / MILLISECONDS_PER_DAY + index);
 
-	const dateParts = (index) => {
-		const date = new Date(start + index * DAY_MS);
+	const buildDateParts = (index) => {
+		const date = new Date(start + index * MILLISECONDS_PER_DAY);
 		return {
 			day: date.getUTCDate(),
 			monthIndex: date.getUTCMonth(),
@@ -27,12 +29,12 @@ export function prepareRegisterDays(words) {
 		};
 	};
 
-	const format = (index) => fillWord(words.day, dateParts(index));
+	const format = (index) => formatWordSlots(words.day, buildDateParts(index));
 
-	const soonOn = (index, end) =>
+	const resolveDayUrgency = (index, end) =>
 		resolveSoonStep(index, end, words.near, words.mid);
 
-	const periodSoonOn = (group, index) =>
+	const resolvePeriodUrgency = (group, index) =>
 		resolvePeriodSoon(
 			{ first: group.first, last: group.last, reachesBack: group.i === 0 },
 			index,
@@ -40,15 +42,17 @@ export function prepareRegisterDays(words) {
 			words.mid,
 		);
 
-	const daysWords = (left) =>
+	const formatDaysLeft = (left) =>
 		left <= 0
 			? ""
-			: fillWord(left === 1 ? words.inOneDay : words.inDays, { count: left });
+			: formatWordSlots(left === 1 ? words.inOneDay : words.inDays, {
+					count: left,
+				});
 
-	const monthRange = (a, b) => {
-		const from = dateParts(a),
-			to = dateParts(b);
-		const last = fillWord(words.monthYear, to);
+	const formatMonthRange = (firstIndex, lastIndex) => {
+		const from = buildDateParts(firstIndex),
+			to = buildDateParts(lastIndex);
+		const last = formatWordSlots(words.monthYear, to);
 		const shape = resolveMonthRangeShape(
 			from.year,
 			from.monthIndex,
@@ -57,19 +61,21 @@ export function prepareRegisterDays(words) {
 		);
 		if (shape === "same-month") return last;
 		const first =
-			shape === "same-year" ? from.month : fillWord(words.monthYear, from);
-		return fillWord(words.range, { first, last });
+			shape === "same-year"
+				? from.month
+				: formatWordSlots(words.monthYear, from);
+		return formatWordSlots(words.range, { first, last });
 	};
 
-	const firstPeriodLabel = (from, last, own) =>
-		from <= last ? { text: monthRange(from, last) } : { markup: own };
-	const checkedIndex = indexOf(words.checkedOn);
-	const ends = words.ends_all.map(indexOf);
-	const groups = words.groups.map((g, i) => ({
-		...g,
+	const buildFirstPeriodLabel = (from, last, own) =>
+		from <= last ? { text: formatMonthRange(from, last) } : { markup: own };
+	const checkedIndex = calculateDayIndex(words.checkedOn);
+	const ends = words.ends_all.map(calculateDayIndex);
+	const groups = words.groups.map((group, i) => ({
+		...group,
 		i,
-		first: indexOf(g.first),
-		last: indexOf(g.last),
+		first: calculateDayIndex(group.first),
+		last: calculateDayIndex(group.last),
 	}));
 	return {
 		start,
@@ -77,13 +83,13 @@ export function prepareRegisterDays(words) {
 		checkedIndex,
 		ends,
 		groups,
-		indexOf,
-		isoOf,
+		calculateDayIndex,
+		formatDayIndexIso,
 		format,
-		soonOn,
-		periodSoonOn,
-		daysWords,
-		firstPeriodLabel,
-		monthRange,
+		resolveDayUrgency,
+		resolvePeriodUrgency,
+		formatDaysLeft,
+		buildFirstPeriodLabel,
+		formatMonthRange,
 	};
 }

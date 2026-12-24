@@ -6,11 +6,6 @@ export default {
 			selector: ":root",
 			tokens: [
 				{
-					name: "--q-balloon-wide",
-					$value: "(min-width: 64rem)",
-					$description: "Width where the sky and quiz use the desktop layout.",
-				},
-				{
 					$comment:
 						"colour: the picture's own (docs/family/manner.md, Balloon): the sky, its clouds, the aerostat",
 				},
@@ -569,7 +564,7 @@ export default {
 				"a desktop: the sky is the whole screen, the panel stands in it at the page's edge, the aerostat rides a rail beside it",
 		},
 		{
-			media: "(--q-balloon-wide)",
+			media: "(--q-desktop)",
 			selector: ":root",
 			tokens: [
 				{

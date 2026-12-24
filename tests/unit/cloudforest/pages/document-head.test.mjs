@@ -5,10 +5,10 @@ import {
 	renderTableDocumentHead,
 	renderRulesDocumentHead,
 } from "../../../../src/cloudforest/pages/document-head.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 
 it("ships the deferred board address and eager script only with the live table head", () => {
-	initializePageInputs();
+	startPageInputs();
 	const table = renderTableDocumentHead();
 	const rules = renderRulesDocumentHead("ladder");
 	assert.ok(table.includes('data-board-views="board-views.js"'));

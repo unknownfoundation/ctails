@@ -2,36 +2,40 @@
 // The one sound button is the bar's (aria-pressed "true" is on), one switch for the four products, which the sound
 // keeps under the family's key, so the game opens as the last page was left; the browser lets it speak after the
 // first tap.
-import { RULES_DEPARTURE, $, $$ } from "../board-page.mjs";
+import {
+	RULES_DEPARTURE,
+	findElement,
+	selectElements,
+} from "../board-page.mjs";
 
-let SND;
+let soundPlayer;
 export let soundOn;
-export function audio() {
-	return SND.wake();
+export function startAudio() {
+	return soundPlayer.wake();
 }
 // Back from the rules is silent until the next press
 let isPressedSinceShown;
 let quietRulesReturn;
 // `after` (ms) lets a sound be laid along a motion, as the deal's flicks are along its cards
 export function play(name, after) {
-	if (soundOn && !isQuietReturn()) SND.play(name, after);
+	if (soundOn && !isQuietReturn()) soundPlayer.play(name, after);
 }
-let soundB;
+let soundButton;
 
-export function quietNextRulesReturn() {
+export function applyQuietRulesReturn() {
 	quietRulesReturn = true;
 }
 
-export function initializeSoundCues() {
-	SND = window.CTales?.forestSound || {
+export function startSoundCues() {
+	soundPlayer = window.CTales?.forestSound || {
 		play: () => {},
-		set: () => {},
+		applySoundPreference: () => {},
 		isOn: () => true,
 		wake: () => null,
 		isAudioReady: () => false,
 		isAudioRunning: () => false,
 	};
-	soundOn = SND.isOn();
+	soundOn = soundPlayer.isOn();
 	isPressedSinceShown = false;
 	quietRulesReturn = false;
 	if (window.addEventListener) {
@@ -49,16 +53,16 @@ export function initializeSoundCues() {
 			);
 		});
 	}
-	soundB = $(".fam-sound");
-	if (soundB)
-		soundB.addEventListener("click", () => {
+	soundButton = findElement(".fam-sound");
+	if (soundButton)
+		soundButton.addEventListener("click", () => {
 			soundOn = !soundOn;
-			SND.set(soundOn);
+			soundPlayer.applySoundPreference(soundOn);
 			if (soundOn) play("sheet"); // it speaks as it is turned on
 		});
-	$$("[data-sound]").forEach((b) => {
-		b.addEventListener("click", () => {
-			play(b.dataset.sound);
+	selectElements("[data-sound]").forEach((button) => {
+		button.addEventListener("click", () => {
+			play(button.dataset.sound);
 		});
 	});
 }

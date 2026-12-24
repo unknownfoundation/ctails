@@ -1,15 +1,21 @@
 import { renderFoot } from "../features/foot/foot.mjs";
 import { renderFootScene } from "../../shared/build/foot.mjs";
 import { drawing } from "./drawings.mjs";
-import { T, ABOUT, siteWord, used, wordSpan } from "./locales.mjs";
+import {
+	renderWord,
+	aboutWords,
+	readSiteWord,
+	used,
+	renderWordSpan,
+} from "./locales.mjs";
 
 export const renderPageFoot = (options) =>
 	renderFoot({
 		...options,
 		scene: renderFootScene(drawing("foot-scene")),
-		aboutTitle: T("about.title"),
-		ABOUT,
+		aboutTitle: renderWord("about.title"),
+		aboutWords,
 		used,
-		newTab: siteWord("common.newTab"),
-		wordJoiner: () => wordSpan("link.wordJoiner"),
+		newTab: readSiteWord("common.newTab"),
+		wordJoiner: () => renderWordSpan("link.wordJoiner"),
 	});

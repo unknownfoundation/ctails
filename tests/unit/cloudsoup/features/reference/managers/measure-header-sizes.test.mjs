@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createHeaderSizing } from "../../../../../../src/cloudsoup/features/reference/managers/measure-header-sizes.mjs";
+import { buildHeaderSizing } from "../../../../../../src/cloudsoup/features/reference/managers/measure-header-sizes.mjs";
 
 it("rounds the measured reading-tab height up to cover fractional pixels", () => {
 	const marks = {};
 	const writes = [];
-	createHeaderSizing(
+	buildHeaderSizing(
 		{
 			readTabs: () => marks,
-			bounds: (target) => {
+			readBounds: (target) => {
 				assert.equal(target, marks);
 				return { height: 45.25 };
 			},
 			canResizeObserve: () => false,
 		},
 		{ paintTabsHeight: (height) => writes.push(height) },
-	).observeHeaderSizes();
+	).bindHeaderSizes();
 	assert.deepEqual(writes, [46]);
 });
 
@@ -23,21 +23,21 @@ it("updates both bar heights from the same observation", () => {
 	const tabs = {};
 	const writes = [];
 	const observations = [];
-	createHeaderSizing(
+	buildHeaderSizing(
 		{
 			readTabs: () => tabs,
-			bounds: () => ({ height: 0 }),
+			readBounds: () => ({ height: 0 }),
 			canResizeObserve: () => true,
-			observeSize: (callback, element) =>
+			bindSizeObservation: (callback, element) =>
 				observations.push({ callback, element }),
-			observeBars: (callback) => observations.push({ callback }),
+			bindBarObservation: (callback) => observations.push({ callback }),
 			readBarHeights: () => ({ top: 58, family: 37 }),
 		},
 		{
 			paintTabsHeight() {},
 			paintBarHeights: (heights) => writes.push(heights),
 		},
-	).observeHeaderSizes();
+	).bindHeaderSizes();
 	assert.equal(observations[0].element, tabs);
 	observations[1].callback();
 	assert.deepEqual(writes, [{ top: 58, family: 37 }]);

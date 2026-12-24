@@ -1,13 +1,19 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words and the rules the script reads,
 // the scripts), the skip link (the first stop), the family's bar as the page's banner, the sprite, then the world: the sky, the entrance's clouds, the
 // screens (the home, the questions, the end) and the dialogs; the foot last.
-import { SCRIPT_FILE, STYLESHEET_FILE } from "./paths.mjs";
-import { renderNoticeHost } from "../../shared/windows/render-notice-host.mjs";
-import { serializeQuizCatalogue } from "./catalogue.mjs";
-import { L, T, say, scriptWords, used } from "./locales.mjs";
-import { QUIZ_RULES } from "./quiz-rules.mjs";
-import { REVIEW_QUESTIONS } from "./read-catalogue.mjs";
-import { QUIZ_VERDICT_GLYPHS } from "../../shared/controls/verdict-heading.mjs";
+import { scriptFile, stylesheetFile } from "./paths.mjs";
+import { renderNoticeHost } from "../../shared/build/render-notice-host.mjs";
+import { formatQuizCatalogue } from "./catalogue.mjs";
+import {
+	renderLabelledWord,
+	renderWord,
+	formatWord,
+	buildScriptWords,
+	used,
+} from "./locales.mjs";
+import { quizRules } from "./quiz-rules.mjs";
+import { reviewQuestions } from "./read-catalogue.mjs";
+import { QUIZ_VERDICT_GLYPHS } from "./quiz/verdict-heading.mjs";
 import { drawing } from "./drawings.mjs";
 import { CROSS_PRODUCT_ADDRESS, LOGO_ADDRESS, PRODUCT_ID } from "./paths.mjs";
 import { listWebSearchAnswerWords } from "../../shared/build/web-search-words.mjs";
@@ -26,7 +32,7 @@ import {
 // the one line that runs before the page is drawn: the styles for a page with its script
 const EARLY = `document.documentElement.className = 'js';`;
 // the words the script writes, in the order its features first write them
-const SCRIPT_WORDS = [
+const scriptWordKeys = [
 	"question.allAnswered",
 	"question.right",
 	"question.counter",
@@ -37,7 +43,7 @@ const SCRIPT_WORDS = [
 	"question.pickCount",
 	"question.factLine",
 	"choice.answer",
-	...QUIZ_RULES.signals.map(({ word }) => word),
+	...quizRules.signals.map(({ word }) => word),
 	"verdict.right",
 	"verdict.wrong",
 	"end.right",
@@ -61,43 +67,43 @@ const SCRIPT_WORDS = [
 	]),
 ];
 
-function page(buildStamp, pageAssets) {
+function renderQuizPage(buildStamp, pageAssets) {
 	return `<!DOCTYPE html>
 <html lang="en" class="no-js" data-product="cloudballoon" data-part-list="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${T("site.name")}</title>
-<meta name="description" content="${T("site.description")}">
+<title>${renderWord("site.name")}</title>
+<meta name="description" content="${renderWord("site.description")}">
 <meta name="color-scheme" content="light">
 <script>${EARLY}</script>
 <link rel="icon" href="${LOGO_ADDRESS}">
 <link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
-<link rel="stylesheet" href="${STYLESHEET_FILE}">
-<script type="application/json" id="script-words">${JSON.stringify(scriptWords(SCRIPT_WORDS)).replaceAll("<", "\\u003c")}</script>
-<script type="application/json" id="rules">${JSON.stringify(QUIZ_RULES)}</script>
-<script type="application/json" id="catalogue">${serializeQuizCatalogue()}</script>
+<link rel="stylesheet" href="${stylesheetFile}">
+<script type="application/json" id="script-words">${JSON.stringify(buildScriptWords(scriptWordKeys)).replaceAll("<", "\\u003c")}</script>
+<script type="application/json" id="rules">${JSON.stringify(quizRules)}</script>
+<script type="application/json" id="catalogue">${formatQuizCatalogue()}</script>
 <script src="sound.js" defer></script>
-<script src="${SCRIPT_FILE}" defer></script>
+<script src="${scriptFile}" defer></script>
 </head>
 <body class="ft-page">
-${L("site.skip", {}, "a", ' class="skip" href="#round"')}
+${renderLabelledWord("site.skip", {}, "a", ' class="skip" href="#round"')}
 ${renderBar(PRODUCT_ID, { banner: true, used, templatePath: pageAssets.bar })}
 
 ${drawing("sprite", { choiceSigns: QUIZ_VERDICT_GLYPHS })}
 
-<div class="world" data-state="home" style="--steps: ${REVIEW_QUESTIONS.length}">
+<div class="world" data-state="home" style="--steps: ${reviewQuestions.length}">
 ${renderFlightSky()}
 
 ${renderEntranceClouds()}
 
   <main id="round" tabindex="-1">
-    ${L("site.name", {}, "h1", ' class="visually-hidden" id="page-h"')}
+    ${renderLabelledWord("site.name", {}, "h1", ' class="visually-hidden" id="page-h"')}
 <div class="visually-hidden signal-log" role="log" aria-live="polite"></div>
     <p class="visually-hidden restart-say" role="status"></p>
 ${renderHome(pageAssets.logos)}
 
-    <ol class="questions">${REVIEW_QUESTIONS.map(renderReadingQuestion).join("\n")}
+    <ol class="questions">${reviewQuestions.map(renderReadingQuestion).join("\n")}
     </ol>
 
 ${renderReadingReport()}
@@ -107,10 +113,10 @@ ${renderQuizDialogs()}
 </div>
 
 ${renderPageFoot(buildStamp, pageAssets.foot)}
-${renderNoticeHost(say)}
+${renderNoticeHost(formatWord)}
 </body>
 </html>
 `;
 }
 
-export { page };
+export { renderQuizPage as page };

@@ -15,45 +15,50 @@ export function paintAreaPress(chip, pressed) {
 	chip.setAttribute("aria-pressed", String(pressed));
 }
 
-export function paintChosenSeats(dialog, $$, seatParameter, seatsValue) {
-	$$('input[name="' + seatParameter + '"]', dialog).find(
+export function paintChosenSeats(
+	dialog,
+	selectElements,
+	seatParameter,
+	seatsValue,
+) {
+	selectElements('input[name="' + seatParameter + '"]', dialog).find(
 		(input) => input.value === seatsValue,
 	).checked = true;
 }
 
-export function paintCaptionChoice(dialog, $, visible, checked) {
-	const caption = $(CAPTION_SWITCH, dialog);
+export function paintCaptionChoice(dialog, findElement, visible, checked) {
+	const caption = findElement(CAPTION_SWITCH, dialog);
 	caption.closest(".caption-setting").hidden = !visible;
 	caption.checked = checked;
-	$(CAPTION_OFF, dialog).checked = !caption.checked;
+	findElement(CAPTION_OFF, dialog).checked = !caption.checked;
 }
 
-export function paintDraftNames(dialog, $$, names, onName) {
-	$$(NAME_INPUT, dialog).forEach((field, index) => {
+export function paintDraftNames(dialog, selectElements, names, onName) {
+	selectElements(NAME_INPUT, dialog).forEach((field, index) => {
 		field.value = names[index] || "";
 		onName(field);
 	});
 }
 
-export function drawDraftPortraits(dialog, $$, assignAnimal) {
-	$$(DRAW_ANIMAL_IMAGE, dialog).forEach((image, index) => {
+export function paintDraftPortraits(dialog, selectElements, assignAnimal) {
+	selectElements(DRAW_ANIMAL_IMAGE, dialog).forEach((image, index) => {
 		assignAnimal(image, index, image.dataset.defaultAnimal);
 	});
 }
 
-export function paintDraftRules(dialog, $$, way, answerSeconds) {
-	$$('input[name="answers"]', dialog).forEach((input) => {
+export function paintDraftRules(dialog, selectElements, way, answerSeconds) {
+	selectElements('input[name="answers"]', dialog).forEach((input) => {
 		input.checked = input.value === way;
 	});
-	$$('input[name="timer"]', dialog).forEach((input) => {
+	selectElements('input[name="timer"]', dialog).forEach((input) => {
 		input.checked = Number(input.value) === answerSeconds;
 	});
 }
 
-export function holdUnavailableStart(start, dialog, $) {
+export function paintUnavailableStart(start, dialog, findElement) {
 	start.disabled = true;
 	start.setAttribute("aria-disabled", "true");
-	$(LENGTH_FIELD, dialog).hidden = true;
+	findElement(LENGTH_FIELD, dialog).hidden = true;
 }
 
 export function paintStartDisabled(start, disabled) {
@@ -65,27 +70,34 @@ export function paintStartAvailability(start, disabled) {
 	else start.removeAttribute("aria-disabled");
 }
 
-export function paintOfferReason(dialog, $, reason) {
-	const line = $(".start-reason", dialog);
+export function paintOfferReason(dialog, findElement, reason) {
+	const line = findElement(".start-reason", dialog);
 	line.textContent = reason;
 	line.hidden = !reason;
 }
 
-export function paintDeckChoices(dialog, $, $$, page, deckChoices, wanted) {
-	const field = $(DECKS_FIELD, dialog);
+export function paintDeckChoices(
+	dialog,
+	findElement,
+	selectElements,
+	page,
+	deckChoices,
+	wanted,
+) {
+	const field = findElement(DECKS_FIELD, dialog);
 	field.hidden = !deckChoices;
 	if (field.hidden) return;
-	const choices = $(".deck-choices", field);
-	drawNumberChoices(choices, page, "decks", deckChoices);
-	$$("input", choices).forEach((input) => {
+	const choices = findElement(".deck-choices", field);
+	paintNumberChoices(choices, page, "decks", deckChoices);
+	selectElements("input", choices).forEach((input) => {
 		input.checked = Number(input.value) === wanted;
 	});
 }
 
 export function paintLengthChoices(
 	dialog,
-	$,
-	$$,
+	findElement,
+	selectElements,
 	page,
 	label,
 	menu,
@@ -93,22 +105,22 @@ export function paintLengthChoices(
 	selectable,
 	chosen,
 ) {
-	const field = $(LENGTH_FIELD, dialog);
+	const field = findElement(LENGTH_FIELD, dialog);
 	field.hidden = !menu.length;
 	if (field.hidden) return;
-	const legend = $("legend", field);
+	const legend = findElement("legend", field);
 	legend.textContent = label;
 	legend.dataset.label = "setup." + unit;
-	const choices = $(".length-choices", field);
-	drawNumberChoices(choices, page, "length", menu, unit);
-	$$("input", choices).forEach((input) => {
+	const choices = findElement(".length-choices", field);
+	paintNumberChoices(choices, page, "length", menu, unit);
+	selectElements("input", choices).forEach((input) => {
 		input.checked = Number(input.value) === chosen;
 		input.disabled = !selectable.includes(Number(input.value));
 	});
 }
 
 // Keep the checked control when a repaint offers the same choices.
-function drawNumberChoices(choices, page, name, values, unit = "") {
+function paintNumberChoices(choices, page, name, values, unit = "") {
 	const signature = unit + "-" + values.join("-");
 	if (choices.dataset.menu === signature) return;
 	choices.replaceChildren(

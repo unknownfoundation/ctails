@@ -8,14 +8,14 @@ it("passes the printed rank, kind and caption to the spoken name", () => {
 	const card = { dataset: { kind: "what" }, matches: () => false };
 	const speak = runForestModules(
 		["features/table/managers/card-names.mjs"],
-		"cardName",
+		"formatCardName",
 		{
-			$: (selector) =>
+			findElement: (selector) =>
 				new Map([
 					[".rk", { textContent: " 7 " }],
 					[".caption", { textContent: " Storage " }],
 				]).get(selector),
-			word: (key, fields) =>
+			formatWord: (key, fields) =>
 				({
 					"kind.what": "What",
 					"announce.card": fields && fields.rank + " " + fields.kind,

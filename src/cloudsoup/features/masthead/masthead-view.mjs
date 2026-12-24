@@ -4,16 +4,16 @@
 // an area's masthead's bowl, and the first short names of the area's services rise out of the soup and sink back.
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
 
-export function createMastheadView({
+export function buildMastheadView({
 	renderLabelledWord,
-	LOGO_PATH,
+	logoPath,
 	buildRelativeAddress,
 	buildAreaPagePath,
 }) {
 	const LOGO_SIZE = 72;
 
 	const renderMastheadLogo = (pagePath, isAnimated = false) =>
-		`<img class="masthead-logo"${isAnimated ? " data-animated-press" : ""} src="${formatHtmlText(buildRelativeAddress(pagePath, LOGO_PATH))}" alt="" width="${LOGO_SIZE}" height="${LOGO_SIZE}">`;
+		`<img class="masthead-logo"${isAnimated ? " data-animated-press" : ""} src="${formatHtmlText(buildRelativeAddress(pagePath, logoPath))}" alt="" width="${LOGO_SIZE}" height="${LOGO_SIZE}">`;
 	const renderMastheadName = () =>
 		`<span class="masthead-name">${renderLabelledWord("masthead.cloud", { attrs: ' class="masthead-cloud"' })} ${renderLabelledWord("bar.products.cloudsoup", { attrs: ' class="masthead-wordmark"' })}</span>`;
 

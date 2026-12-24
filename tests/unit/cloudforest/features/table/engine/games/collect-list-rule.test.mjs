@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { chooseCollectListRule } from "../../../../../../../src/cloudforest/features/table/engine/games/collect-list-rule.mjs";
+import { resolveCollectListRule } from "../../../../../../../src/cloudforest/features/table/engine/games/collect-list-rule.mjs";
 
 const rule = {
 	id: "collect",
@@ -14,7 +14,7 @@ const rule = {
 };
 
 it("takes the requested kit and preserves the other play settings", () => {
-	assert.deepEqual(chooseCollectListRule(rule, 6), {
+	assert.deepEqual(resolveCollectListRule(rule, 6), {
 		id: "collect",
 		entryCopies: 2,
 		fixedListEntries: 6,
@@ -24,9 +24,9 @@ it("takes the requested kit and preserves the other play settings", () => {
 
 it("passes through a game with no list settings", () => {
 	const flash = { id: "flash", boardSize: 6 };
-	assert.equal(chooseCollectListRule(flash, undefined), flash);
+	assert.equal(resolveCollectListRule(flash, undefined), flash);
 });
 
 it("refuses a list size absent from the rules", () => {
-	assert.throws(() => chooseCollectListRule(rule, 5), TypeError);
+	assert.throws(() => resolveCollectListRule(rule, 5), TypeError);
 });

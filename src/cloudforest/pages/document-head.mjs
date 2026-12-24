@@ -10,24 +10,24 @@ import {
 	TABLE_STYLE_FILE,
 } from "../consts/resource-addresses.mjs";
 import { SCRIPT_FILE, STYLESHEET_FILE } from "./paths.mjs";
-import { T } from "./locales.mjs";
+import { renderWord } from "./locales.mjs";
 import { CROSS_PRODUCT_ADDRESS, LOGO } from "./paths.mjs";
-import { CONFIG, SCREEN_CLASSES } from "./page-settings.mjs";
-import { TABLE_DIMENSIONS_STYLE } from "./table-dimensions.mjs";
+import { config, screenClasses } from "./page-settings.mjs";
+import { tableDimensionsStyle } from "./table-dimensions.mjs";
 import { renderEarlyOpeningScript } from "./early-opening.mjs";
 import { renderScreenClassScript } from "../features/layout/layout.mjs";
 
 function renderDocumentHead({ title, description, isGamePage }) {
 	return `<!DOCTYPE html>
-<html style="${TABLE_DIMENSIONS_STYLE}" lang="en" class="no-js" data-product="cloudforest"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
+<html style="${tableDimensionsStyle}" lang="en" class="no-js" data-product="cloudforest"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${T("site.tabTitle", { title, site: T("site.name") })}</title>
+<title>${renderWord("site.tabTitle", { title, site: renderWord("site.name") })}</title>
 <meta name="description" content="${description}">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${LOGO}">
-<script>${renderScreenClassScript(SCREEN_CLASSES)}</script>
+<script>${renderScreenClassScript(screenClasses)}</script>
 ${isGamePage ? `<script>${renderEarlyOpeningScript()}</script>\n` : ""}<link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
 <link rel="stylesheet" href="${STYLESHEET_FILE}">
 <link rel="stylesheet" href="${COMPONENT_STYLE_FILE}">
@@ -38,14 +38,16 @@ ${isGamePage ? `<script id="table-style-end" src="${SOUND_FILE}" defer></script>
 
 const renderTableDocumentHead = () =>
 	renderDocumentHead({
-		title: T("site.title", { game: T("game." + CONFIG.firstGame) }),
-		description: T("site.description"),
+		title: renderWord("site.title", {
+			game: renderWord("game." + config.firstGame),
+		}),
+		description: renderWord("site.description"),
 		isGamePage: true,
 	});
 const renderRulesDocumentHead = (game) =>
 	renderDocumentHead({
-		title: T("deck.title", { game: T("game." + game) }),
-		description: T("site.rulesDescription"),
+		title: renderWord("deck.title", { game: renderWord("game." + game) }),
+		description: renderWord("site.rulesDescription"),
 	});
 
 export { renderDocumentHead, renderTableDocumentHead, renderRulesDocumentHead };

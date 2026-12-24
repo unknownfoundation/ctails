@@ -1,6 +1,6 @@
 // A named part and a settings choice share their heading, statement lines and public address.
 
-export function createNamedItems({
+export function buildNamedItems({
 	renderField,
 	buildDomId,
 	renderLegacyId,

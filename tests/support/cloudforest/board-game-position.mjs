@@ -1,17 +1,17 @@
 // Drive scheduled board games through their actual table and save entry points.
 import { buildOpeningSettings } from "../../../src/cloudforest/engine/offer.mjs";
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
-import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { resolveSelectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { card, makeSeats, storeFixture, storeSnapshot } from "./fixtures.mjs";
-import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
-import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
+import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildTableSettings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const { shared } = ruleBook;
 export const makeDeck = (count) =>
@@ -26,7 +26,7 @@ export const makeDeck = (count) =>
 	);
 
 export function offerFor(game, cards, seats, areas) {
-	return selectedOffer({
+	return resolveSelectedOffer({
 		rule: { id: game.id, enabled: true, ...rules(game.id) },
 		game,
 		cards,
@@ -39,7 +39,9 @@ export function offerFor(game, cards, seats, areas) {
 // the length a fresh visitor's setup chooses from an offer
 export function defaultLengthOf(id, offer) {
 	const rule = { id, enabled: true, ...rules(id) };
-	const draft = settings({ store: storeFixture() }).newTable(
+	const draft = buildTableSettings({
+		store: storeFixture(),
+	}).buildNewTableSettings(
 		buildOpeningSettings({
 			game: id,
 			rule,
@@ -98,7 +100,9 @@ export function startBoardGame(
 	let { table, events } = engine.start(draft, inputs);
 	let now = 0;
 	function actions(type) {
-		return engine.legalActions(table).filter((action) => action.type === type);
+		return engine
+			.listLegalActions(table)
+			.filter((action) => action.type === type);
 	}
 	function act(type, fields = {}, elapsed = 0) {
 		const action = actions(type).find((candidate) =>
@@ -107,7 +111,7 @@ export function startBoardGame(
 		assert.ok(action, "Expected " + type + " in " + table.phase);
 		now += elapsed;
 		const previous = table;
-		({ table, events } = engine.step(table, {
+		({ table, events } = engine.applyTableAction(table, {
 			...action,
 			now,
 			tableId: table.tableId,
@@ -129,15 +133,15 @@ export function startBoardGame(
 			act("mark", { outcome });
 		}
 	}
-	async function restore(snapshot = table) {
+	async function loadPlayCheckpoint(snapshot = table) {
 		const storage = storeFixture();
 		storeSnapshot(storage, snapshot);
-		const save = savedGame({
+		const save = buildCheckpointStore({
 			store: storage,
 			exclusive: (operation) => operation(),
-			validate: engine.validate,
+			isCheckpointValid: engine.isCheckpointValid,
 		});
-		return save.restore();
+		return save.loadPlayCheckpoint();
 	}
 	return {
 		get table() {
@@ -150,6 +154,6 @@ export function startBoardGame(
 		actions,
 		act,
 		answer,
-		restore,
+		loadPlayCheckpoint,
 	};
 }

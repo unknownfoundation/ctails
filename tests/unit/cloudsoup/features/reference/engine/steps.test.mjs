@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	orderViews,
+	listOrderedViews,
 	resolveSteps as stepsOf,
 } from "../../../../../../src/cloudsoup/features/reference/engine/steps.mjs";
 
@@ -17,7 +17,7 @@ const AREAS = [
 	area("developer-tools"),
 	area("databases", ["amazon-rds"]),
 ];
-const VIEWS = orderViews(AREAS);
+const VIEWS = listOrderedViews(AREAS);
 const name = (view) =>
 	view === null ? null : view.kind === "area" ? view.area.id : view.card.id;
 const steps = (key) => {

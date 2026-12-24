@@ -1,5 +1,5 @@
 // The guarded quiz startup waits for the catalogue before it begins the entrance.
-import { initializeQuizPage } from "./adapters/core.mjs";
+import { startQuizPage } from "./adapters/core.mjs";
 import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/windows/page-notices.mjs";
@@ -8,19 +8,39 @@ import { writePartsLoader } from "../shared/parts/write-parts-loader.mjs";
 import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
 import {
 	bindQuiz,
+	readQuizElements,
 	readReportScreen,
 	shouldPartClouds,
 } from "./features/quiz/quiz.mjs";
-import { bindFlight, scoreFlight } from "./features/flight/flight.mjs";
+import {
+	bindFlight,
+	isDesktopEntranceVisible,
+	isMastheadLink,
+	readDesktopEntranceCloud,
+	readPhoneEntranceCloud,
+	scoreFlight,
+} from "./features/flight/flight.mjs";
+import { readEntranceCloud } from "./features/layout/layout.mjs";
+
+export const readLastCloud = () =>
+	readEntranceCloud({
+		isDesktopEntranceVisible,
+		readDesktopEntranceCloud,
+		readPhoneEntranceCloud,
+	});
 
 export async function startPage(settings) {
-	if (!initializeQuizPage(settings)) return;
+	if (!startQuizPage(settings, readQuizElements)) return;
 	bindKeyboard(settings.familyBindings, settings.productBindings);
 	bindScrollbarRoom();
 	bindPageNotices();
 	bindSiteBar();
 	writePartsLoader();
 	bindFocusRing();
-	await bindQuiz(scoreFlight);
-	bindFlight({ shouldPartClouds: shouldPartClouds(), readReportScreen });
+	await bindQuiz(scoreFlight, isMastheadLink);
+	bindFlight({
+		shouldPartClouds: shouldPartClouds(),
+		readLastCloud,
+		readReportScreen,
+	});
 }

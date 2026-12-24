@@ -22,7 +22,7 @@ export function listUseRecords(card) {
 	return card.panels.choose.filter((record) => record.form === FORM_USE);
 }
 
-export function prepareServicePanels(
+export function buildServicePanels(
 	card,
 	group,
 	{ kinds, panelId, panelLabel },
@@ -109,7 +109,7 @@ export function selectLeadingUses(card, choosing, choosingId) {
 	}));
 }
 
-export function groupPanelSections(kind, records) {
+export function buildPanelSectionGroups(kind, records) {
 	const owned =
 		kind === KIND_PARTS ? records.filter((record) => record.component) : [];
 	return {
@@ -118,7 +118,7 @@ export function groupPanelSections(kind, records) {
 	};
 }
 
-export function prepareStatementSection(record, card) {
+export function buildStatementSection(record, card) {
 	const names = record.id === SECTION_LIMITS ? selectLimitNames(card) : [];
 	return {
 		names,
@@ -129,7 +129,7 @@ export function prepareStatementSection(record, card) {
 	};
 }
 
-export function preparePartsSection(record, isNested) {
+export function buildPartsSection(record, isNested) {
 	return {
 		selected: resolveDefaultType(record),
 		table: record.table,
@@ -140,7 +140,7 @@ export function preparePartsSection(record, isNested) {
 	};
 }
 
-export function prepareSectionHeading(record, card, isNested, owned) {
+export function buildSectionHeading(record, card, isNested, owned) {
 	const sectionsByComponent = new Map();
 	for (const section of owned) {
 		const children = sectionsByComponent.get(section.component) ?? [];

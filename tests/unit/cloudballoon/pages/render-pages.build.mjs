@@ -813,7 +813,7 @@ it("a multi-answer list follows its own format inside the translated answer line
 	});
 	const source = (path) =>
 		pathToFileURL(buildSourceFileReader(scratch).locate(join(app, path))).href;
-	const { REVIEW_QUESTIONS: QUESTIONS } = await import(
+	const { reviewQuestions: QUESTIONS } = await import(
 		source("pages/read-catalogue.mjs")
 	);
 	const { renderReadingQuestion } = await import(
@@ -839,8 +839,8 @@ it("a multi-answer list follows its own format inside the translated answer line
 
 it("the static report and the live catalogue use the length and misses of the same review fixture", (t) => {
 	plant(t, app + "/features/quiz/config/review.mjs", (review) => {
-		review.length = 5;
-		review.misses = [0];
+		review.lengthCount = 5;
+		review.missPositionsIndex = [0];
 	});
 	const run = build();
 	assert.equal(run.status, 0, run.stderr);

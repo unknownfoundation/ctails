@@ -1,5 +1,5 @@
 import { registerStumpObservations } from "./stump-observations.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { test, usingBrowser } from "../../shared/register-case.mjs";
 import assert from "node:assert/strict";
 import { openTablePreview } from "./table-preview.mjs";
@@ -9,11 +9,11 @@ import {
 	setSeatInTurn,
 	tableWithSeats,
 } from "./table-page.mjs";
-import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
 import { calculateDeckArrowBox as deckArrowBox } from "../../../../src/cloudforest/features/table/engine/layout/table-heap.mjs";
 import { startGame, pressNext } from "./live-table.mjs";
 import { registerReviewHandScale } from "./review-hand-scale.mjs";
-initializePageInputs();
+startPageInputs();
 test.describe("The playing table composition", () => {
 	let page;
 	openTablePreview((preview) => {
@@ -155,7 +155,7 @@ test.describe("The playing table composition", () => {
 						topBack > 0,
 						"the top back stands up and left of the stack",
 					);
-					const swept = deckArrowBox(TABLE_LAYOUT, {
+					const swept = deckArrowBox(tableLayout, {
 						...deck,
 						x: deck.x - topBack,
 						y: deck.y - topBack,
@@ -201,7 +201,7 @@ test.describe("The playing table composition", () => {
 						);
 					}
 					for (const [name, gap] of gaps)
-						assert.ok(gap >= TABLE_LAYOUT.air - 0.1, name + " gap " + gap);
+						assert.ok(gap >= tableLayout.air - 0.1, name + " gap " + gap);
 					t.diagnostic(
 						"Arrow gaps at " +
 							width +
@@ -434,7 +434,7 @@ test.describe("The playing table composition", () => {
 		}
 	});
 	test("keeps the hand in turn a tenth larger than a waiting hand, including when it scrolls", async () => {
-		const { turnCardShare } = TABLE_LAYOUT;
+		const { turnCardShare } = tableLayout;
 		for (const [width, height] of [
 			[1288, 660],
 			[1440, 900],
@@ -483,7 +483,7 @@ test.describe("The playing table composition", () => {
 			endPlateAir,
 			cardWidth,
 			board: { rows },
-		} = TABLE_LAYOUT.games.flash;
+		} = tableLayout.games.flash;
 		await openTable(
 			page,
 			tableWithSeats("?game=flash&state=pick", 4),
@@ -528,7 +528,7 @@ test.describe("The playing table composition", () => {
 		);
 		assert.equal(gaps.length, 4);
 		assert.ok(
-			gaps.every((gap) => gap >= TABLE_LAYOUT.air - 0.1),
+			gaps.every((gap) => gap >= tableLayout.air - 0.1),
 			String(gaps),
 		);
 		assert.ok(
@@ -542,7 +542,7 @@ test.describe("The playing table composition", () => {
 		// one pixel more of card width would take half of the board's added height from each of the two gaps
 		assert.ok(
 			Math.min(vertical.top, vertical.foot) - endPlateAir <
-				(rows * TABLE_LAYOUT.cardHeightShare) / 2 + 0.5,
+				(rows * tableLayout.cardHeightShare) / 2 + 0.5,
 			"a larger card would still clear " + JSON.stringify(vertical),
 		);
 	});
@@ -568,7 +568,7 @@ test.describe("The playing table composition", () => {
 	test("keeps every rank of a hand in turn exposed until the hand scrolls, and scrolls it at the same length at every seat", async () => {
 		const {
 			ring: { dealtHand, longestInTurn },
-		} = TABLE_LAYOUT;
+		} = tableLayout;
 		await openTable(page, tableWithSeats("?state=choose", 4), 1288, 660);
 		assert.deepEqual(
 			await read(() => {
@@ -630,12 +630,12 @@ test.describe("The playing table composition", () => {
 		);
 	});
 	test("keeps the owl at its common home on each occupied table", async () => {
-		const small = TABLE_LAYOUT.screenClasses.find(
+		const small = tableLayout.screenClasses.find(
 			(screenClass) => screenClass.name === "small-desktop",
 		).table.creatures.owl;
 		for (const [width, { right, top }] of [
-			[1440, TABLE_LAYOUT.creatures.owl],
-			[1100, { ...TABLE_LAYOUT.creatures.owl, ...small }],
+			[1440, tableLayout.creatures.owl],
+			[1100, { ...tableLayout.creatures.owl, ...small }],
 		]) {
 			for (const address of [
 				"?state=choose",

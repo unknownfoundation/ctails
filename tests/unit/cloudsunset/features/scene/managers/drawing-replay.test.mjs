@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bindDrawingReplay } from "../../../../../../src/cloudsunset/features/scene/managers/drawing-replay.mjs";
+import { readFootHeron } from "../../../../../../src/cloudsunset/features/foot/foot.mjs";
+import { readGroupDrawings } from "../../../../../../src/cloudsunset/features/register/register.mjs";
+import { bindDrawingReplay as bindDrawingReplayWithGroups } from "../../../../../../src/cloudsunset/features/scene/managers/drawing-replay.mjs";
 import { bindSceneReplay } from "../../../../../../src/cloudsunset/features/scene/scene.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+
+const bindDrawingReplay = (tryReplayHeron, browser) =>
+	bindDrawingReplayWithGroups(tryReplayHeron, readGroupDrawings, browser);
 
 test("the masthead can replay only after the entrance finishes", (t) => {
 	const page = registerFixture(t);
@@ -63,7 +68,7 @@ test("a visible group drawing can replay from its own press", (t) => {
 test("the forced peck plays when the heron comes into sight", (t) => {
 	const page = registerFixture(t, { globals: true, observes: true });
 	const heron = page.find(".hero-heron");
-	bindSceneReplay(true);
+	bindSceneReplay(true, { readFootHeron, readGroupDrawings });
 	assert.equal(heron.classList.contains("is-peck"), false);
 	const observation = page.observers.find(({ targets }) =>
 		targets.includes(heron),
@@ -82,7 +87,7 @@ test("pressing inside the heron's bounds plays its peck", (t) => {
 		top: 0,
 		bottom: 20,
 	});
-	bindSceneReplay(false);
+	bindSceneReplay(false, { readFootHeron, readGroupDrawings });
 	const stage = page.find(".sky-stage");
 	page.emit(stage, "click", { clientX: 25, clientY: 5 });
 	assert.equal(heron.classList.contains("is-peck"), false);

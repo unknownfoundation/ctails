@@ -8,7 +8,7 @@ export const isHandDragCaptured = (hand, pointer) =>
 export const readHandDragFontSize = (root) =>
 	parseFloat(getComputedStyle(root).fontSize);
 
-export function captureHandDrag(hand, pointer) {
+export function startHandDrag(hand, pointer) {
 	hand.setPointerCapture(pointer);
 	hand.setAttribute("data-hand-drag", "");
 }
@@ -20,13 +20,13 @@ export function scrollHandTo(hand, offset) {
 export function bindHandRailEvents(hand, { press, move, release }) {
 	hand.addEventListener("pointerdown", press);
 	hand.addEventListener("pointermove", move);
-	const finish = () => {
+	const stopHandDrag = () => {
 		release();
 		hand.removeAttribute("data-hand-drag");
 	};
-	hand.addEventListener("pointerup", finish);
-	hand.addEventListener("pointercancel", finish);
-	hand.addEventListener("lostpointercapture", finish);
+	hand.addEventListener("pointerup", stopHandDrag);
+	hand.addEventListener("pointercancel", stopHandDrag);
+	hand.addEventListener("lostpointercapture", stopHandDrag);
 	hand.addEventListener("dragstart", (event) => {
 		if (isHandScrollable(hand)) event.preventDefault();
 	});

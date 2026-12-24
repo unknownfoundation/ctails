@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { renderSun } from "../../../../../src/cloudballoon/pages/flight/sun.mjs";
+
+it("supplies the sun drawing with twelve evenly spaced wedges in order", () => {
+	const drawing = (name, slots) => ({ name, ...slots });
+	const rendered = renderSun(drawing);
+	assert.equal(rendered.name, "sun");
+	assert.equal(rendered.rays.split("Z").length - 1, 12);
+	assert.ok(rendered.rays.startsWith("M250.0 100.0L"));
+	assert.match(rendered.rays, /M100\.0 250\.0L/);
+	assert.match(rendered.rays, /M-50\.0 100\.0L/);
+	assert.match(rendered.rays, /M100\.0 -50\.0L/);
+});

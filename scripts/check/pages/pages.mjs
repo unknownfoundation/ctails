@@ -1,15 +1,14 @@
 // Page parameters need a declared state so every advertised address has a reader-facing meaning.
 // Usage: [<site>] [--root=<folder>]
-import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
-import {
-	readSourceRecord,
-	resolveSourceRecordPath,
-} from "../../../src/shared/build/source-record.mjs";
-import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
-import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
-import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
+
 import { join } from "node:path";
 import { isRecord } from "../../../src/shared/build/is-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
+import { resolveSourceRecordPath } from "../../../src/shared/build/source-record.mjs";
+import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
+import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
+import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
+import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 
 const readRegistry = (
 	file,
@@ -20,7 +19,7 @@ const readRegistry = (
 	let listing;
 
 	try {
-		listing = readSourceRecord(readFileText(file));
+		listing = readPageRegistry(file, readFileText);
 	} catch (error) {
 		const problem =
 			error instanceof SyntaxError

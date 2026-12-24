@@ -4,19 +4,19 @@
 // data-label-fill naming the source of each (docs/family/composition.md, Page Marks).
 import { join } from "node:path";
 import { buildWordReader, resolveWordForm } from "../../shared/build/words.mjs";
-import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from "./paths.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
 
-const SLOT = /\{(\w+)\}/g;
+const slot = /\{(\w+)\}/g;
 const COUNT = "count";
 
 const {
-	ABOUT: ABOUT_WORDS,
+	aboutWords,
 	used: usedWordKeys,
 	findWord,
 	renderSlotSourceAttribute,
 	ownWords: readOwnWords,
-} = buildWordReader(join(SITE_SOURCE_FOLDER, "locales"), SOURCE_ROOT);
+} = buildWordReader(join(siteSourceFolder, "locales"), SOURCE_ROOT);
 
 // A missing interface word stops the build before a reader can see its untranslated key.
 function readRawWord(key, count) {
@@ -32,7 +32,7 @@ function renderWord(key, { count, fill = {} } = {}) {
 			? fill
 			: { ...fill, [COUNT]: String(count) };
 	return formatHtmlText(readRawWord(key, count)).replace(
-		SLOT,
+		slot,
 		(matchedSlot, name) => (name in slots ? String(slots[name]) : matchedSlot),
 	);
 }
@@ -76,7 +76,7 @@ export {
 	renderLabelledWord,
 	formatWordList,
 	formatWordPair,
-	ABOUT_WORDS,
+	aboutWords,
 	readOwnWords,
 	usedWordKeys,
 	readRawWord,

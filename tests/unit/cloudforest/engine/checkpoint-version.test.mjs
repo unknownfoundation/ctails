@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
 	isSnapshotRecord,
-	samePosition,
+	isSamePosition,
 } from "../../../../src/cloudforest/engine/checkpoint-version.mjs";
 
 it("keeps the same checkpoint identity across presentation changes", () => {
@@ -20,24 +20,27 @@ it("keeps the same checkpoint identity across presentation changes", () => {
 	assert.equal(isSnapshotRecord(checkpoint), true);
 	assert.equal(isSnapshotRecord({ ...checkpoint, v: 17 }), false);
 	assert.equal(
-		samePosition(checkpoint, { ...checkpoint, phase: "question" }),
+		isSamePosition(checkpoint, { ...checkpoint, phase: "question" }),
 		true,
 	);
-	assert.equal(samePosition(checkpoint, { ...checkpoint, revision: 8 }), false);
-	assert.equal(samePosition(checkpoint, null), false);
+	assert.equal(
+		isSamePosition(checkpoint, { ...checkpoint, revision: 8 }),
+		false,
+	);
+	assert.equal(isSamePosition(checkpoint, null), false);
 });
 
 describe("Browser stores at a Forest table", () => {
 	it("F06 an absent checkpoint differs from a saved position in either order", () => {
 		const table = { game: "flash", tableId: "x", revision: 0 };
-		assert.equal(samePosition(null, null), true);
+		assert.equal(isSamePosition(null, null), true);
 		for (const [first, second] of [
 			[table, null],
 			[null, table],
 		]) {
 			let matched;
 			assert.doesNotThrow(() => {
-				matched = samePosition(first, second);
+				matched = isSamePosition(first, second);
 			});
 			assert.equal(matched, false);
 		}

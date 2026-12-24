@@ -56,17 +56,17 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
 			playing: null,
 			GAME: { ladder: "ladder" },
 			soundOn,
-			registerPageLayerCloser() {},
-			registerPageMainAction() {},
+			bindPageLayerCloser() {},
+			bindPageMainAction() {},
 			pageDocument: new EventTarget(),
-			CRITTER: ".critter",
+			CREATURE_SELECTOR: ".critter",
 			CSSAnimation: DrawingAnimation,
-			$$(selector, root) {
+			selectElements(selector, root) {
 				assert.equal(selector, ".critter");
 				assert.equal(root, table);
 				return creatures.map(({ creature }) => creature);
 			},
-			$(selector, creature) {
+			findElement(selector, creature) {
 				return creatures.find(
 					(row) => row.creature === creature && row.animatedPart === selector,
 				)?.drawing;

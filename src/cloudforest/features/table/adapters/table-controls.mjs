@@ -1,6 +1,6 @@
 import {
 	CHOICE_ITEM,
-	CRITTER,
+	CREATURE_SELECTOR,
 	DRAW_CARD,
 	END_GAME,
 	FLASH_PLACES,
@@ -24,9 +24,9 @@ export const readRulesPress = (event) =>
 
 export const readControlAddress = (control) => control.href;
 
-export const preventPress = (event) => event.preventDefault();
+export const stopPressDefault = (event) => event.preventDefault();
 
-export function capturePress(event) {
+export function stopPressPropagation(event) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
@@ -39,7 +39,11 @@ export function readTableControl(event) {
 	)
 		return;
 	const control = target.closest("button,a,.choice-item");
-	if (!control || control.closest(CRITTER) || control.closest(PAUSE_ART))
+	if (
+		!control ||
+		control.closest(CREATURE_SELECTOR) ||
+		control.closest(PAUSE_ART)
+	)
 		return;
 	if (control.matches("a") && !control.closest(LEAVE_DIALOG)) return;
 	return control;
@@ -66,7 +70,8 @@ export function readPlayControlKind(control) {
 export const isQuestionControl = (control) =>
 	Boolean(control.closest(QUESTION_PANEL));
 
-export const readChoiceButton = (control, $) => $("button", control);
+export const readChoiceButton = (control, findElement) =>
+	findElement("button", control);
 
 export function readPressedCard(button) {
 	if (!button.matches(PICK)) return;

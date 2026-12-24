@@ -1,26 +1,26 @@
 // Opening a link in another tab keeps this sitting available in its own tab.
 import { sittingState } from "./sitting-state.mjs";
-import { closeDialog, openDialog } from "./dialogs.mjs";
-import { $ } from "../../../adapters/core.mjs";
-import { A_HREF } from "../consts/quiz-selectors.mjs";
-import { dispatch } from "./quiz-session.mjs";
+import { hideOpenDialog, showDialog } from "./dialogs.mjs";
+import { findElement } from "../../../adapters/core.mjs";
+import { LINK_WITH_ADDRESS } from "../consts/quiz-selectors.mjs";
+import { applyQuizInput } from "./quiz-session.mjs";
 const isPlaying = () =>
 	sittingState.sitting?.phase === "question" ||
 	sittingState.sitting?.phase === "verdict";
 let leaveLink = null;
-export function openLeave(link) {
+export function showLeaveDialog(link) {
 	leaveLink = link;
-	openDialog("d-leave", link);
+	showDialog("d-leave", link);
 }
 
-export function bindQuizLeave() {
+export function bindQuizLeave(isMastheadLink) {
 	document.addEventListener(
 		"click",
 		(event) => {
-			const link = event.target.closest(A_HREF);
+			const link = event.target.closest(LINK_WITH_ADDRESS);
 			if (!link || !isPlaying() || link.getAttribute("aria-current")) return;
 			if (
-				!link.closest(".masthead-small") ||
+				!isMastheadLink(link) ||
 				link.target === "_blank" ||
 				event.ctrlKey ||
 				event.metaKey ||
@@ -29,13 +29,13 @@ export function bindQuizLeave() {
 			)
 				return;
 			event.preventDefault();
-			openLeave(link);
+			showLeaveDialog(link);
 		},
 		true,
 	);
-	$('[data-do="leave"]').addEventListener("click", () => {
+	findElement('[data-do="leave"]').addEventListener("click", () => {
 		const link = leaveLink;
-		closeDialog(false);
-		if (link) dispatch({ type: "leave", destination: link.href });
+		hideOpenDialog(false);
+		if (link) applyQuizInput({ type: "leave", destination: link.href });
 	});
 }

@@ -1,8 +1,8 @@
 // Credit facts and licence words are prepared for the About sheet.
 import { NEW_TAB_ATTRIBUTES } from "../../shared/markup/link-target.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
-import { L, say, ABOUT } from "./locales.mjs";
-import { ABOUT_RECORD } from "./read-catalogue.mjs";
+import { renderLabelledWord, formatWord, aboutWords } from "./locales.mjs";
+import { aboutRecord } from "./read-catalogue.mjs";
 import { renderMakerLink } from "../../shared/windows/render-maker-link.mjs";
 import {
 	renderAwsDocumentation,
@@ -16,47 +16,54 @@ function renderOutsideLink(address, title) {
 	if (/(^|\.)aws\.amazon\.com$/.test(new URL(address).hostname)) {
 		const [, label] = title.match(/data-label="([^"]+)"/);
 		return renderNamedSourceLink({
-			source: { address, label, name: say(label) },
-			word: say,
+			source: { address, label, name: formatWord(label) },
+			word: formatWord,
 			escape: formatHtmlText,
 		});
 	}
-	return `<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${title} ${L("common.newTab", {}, "span", ' class="visually-hidden"')}</a>`;
+	return `<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${title} ${renderLabelledWord("common.newTab", {}, "span", ' class="visually-hidden"')}</a>`;
 }
 
 const attribution = {
 	product: "cloudballoon",
-	...ABOUT_RECORD,
-	readWord: say,
+	...aboutRecord,
+	readWord: formatWord,
 	licenceWordKey: "attribution.documentationLicence",
 	outLink: renderOutsideLink,
 };
 const renderCreditRow = (term, content) =>
-	`${L(term, {}, "dt")}<dd>${content}</dd>`;
+	`${renderLabelledWord(term, {}, "dt")}<dd>${content}</dd>`;
 function renderCredits() {
 	return (
 		renderAwsLicences(attribution) +
 		renderBundledCredits(attribution) +
-		`<ul class="credits"><li class="credit"><h4>${L("credits.own")}</h4><dl>${[
-			renderCreditRow("credits.what", L("credits.ownWhat")),
-			renderCreditRow("credits.credit", L("common.maker")),
-			renderCreditRow("credits.licence", L("credits.ownLicence")),
+		`<ul class="credits"><li class="credit"><h4>${renderLabelledWord("credits.own")}</h4><dl>${[
+			renderCreditRow("credits.what", renderLabelledWord("credits.ownWhat")),
+			renderCreditRow("credits.credit", renderLabelledWord("common.maker")),
+			renderCreditRow(
+				"credits.licence",
+				renderLabelledWord("credits.ownLicence"),
+			),
 		].join("")}</dl></li></ul>`
 	);
 }
 
-export function prepareAboutBody() {
+export function renderQuizAboutBody() {
 	return renderAboutBody({
 		id: "d-about",
-		about: ABOUT,
+		about: aboutWords,
 		product: "cloudballoon",
-		label: L,
+		label: renderLabelledWord,
 		facts: renderAwsDocumentation(attribution).replace(
 			"<p>",
 			'<p class="source-links">',
 		),
-		privacy: L("about.parts.privacy.cloudballoon", {}, "p"),
+		privacy: renderLabelledWord("about.parts.privacy.cloudballoon", {}, "p"),
 		credits: renderCredits(),
-		maker: renderMakerLink(ABOUT.foot.makerAddress, L, renderOutsideLink),
+		maker: renderMakerLink(
+			aboutWords.foot.makerAddress,
+			renderLabelledWord,
+			renderOutsideLink,
+		),
 	});
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { questionView } from "../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
+import { buildQuestionView } from "../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import forestSourceWords from "../../../../../src/cloudforest/locales/source.mjs";
 import { resolveSourceTopic } from "../../../../../src/cloudforest/shared/source-topic.mjs";
 import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
@@ -76,8 +76,8 @@ it("refuses a game verdict whose only outside link is Search the web", async () 
 	await assert.doesNotReject(() => render(forest));
 	const readModule = useReplacement(
 		"src/cloudforest/features/table/views/board-view.mjs",
-		"return answerSourceRow(c,",
-		"if (webSearch) return renderSourceLinks({webSearch,word,escape:formatHtmlText}); return answerSourceRow(c,",
+		"return answerSourceRow(cardRecord,",
+		"if (webSearch) return renderSourceLinks({webSearch,word:formatWord,escape:formatHtmlText}); return answerSourceRow(cardRecord,",
 	);
 	await assert.rejects(
 		() => render(forest, { readModule }),
@@ -263,7 +263,7 @@ it("ships no Search the web anchor in the unanswered Cloud Balloon page markup",
 		questions: [question],
 		services,
 	} = records.balloon.storage;
-	const view = questionView({
+	const view = buildQuestionView({
 		question,
 		services,
 		order: question.choices.map(({ id }) => id),

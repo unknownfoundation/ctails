@@ -7,10 +7,10 @@ import {
 	calculateHandRow,
 	calculateLeastHandStep as leastHandStep,
 } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import {
-	TABLE_LAYOUT,
-	TABLE_LAYOUT as config,
+	tableLayout,
+	tableLayout as config,
 } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { combinations } from "../../../../../../browser/shared/combinations.mjs";
@@ -29,14 +29,14 @@ it("keeps the minimum card step when the hand outgrows its lane", () => {
 	);
 });
 
-initializePageInputs();
+startPageInputs();
 
 it("OW.16 the three hand games use the same laid tilt under overlap", () => {
 	const hands = [["outer", "interior", "last"], ["waiting"]];
 	const box = { width: 1440, height: 847 };
 	const poses = ["ladder", "collect", "last-card"].map(
 		(game) =>
-			calculateTableLayout(TABLE_LAYOUT, {
+			calculateTableLayout(tableLayout, {
 				game,
 				box,
 				seatCount: 2,

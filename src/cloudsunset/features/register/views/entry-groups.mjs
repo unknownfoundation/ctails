@@ -39,8 +39,8 @@ function renderSchedules(schedules, { renderNamedSource, renderLabelledWord }) {
 	if (!schedules.length) return "";
 	const items = schedules
 		.map(({ id, address, name }) => {
-			const ref = `${PRODUCT_ID}/${REGISTER_FILE}#schedules[id=${id}].name`;
-			return `<li>${renderNamedSource({ address, name, ref })}</li>`;
+			const fieldReference = `${PRODUCT_ID}/${REGISTER_FILE}#schedules[id=${id}].name`;
+			return `<li>${renderNamedSource({ address, name, ref: fieldReference })}</li>`;
 		})
 		.join("");
 	return `<div class="sec-lists">${renderLabelledWord("schedules.intro", { tag: "p" })}<ul>${items}</ul></div>`;
@@ -89,13 +89,13 @@ function renderYears(groups, rows, words) {
 // that says so.
 function renderSince(groups, rows, { renderLabelledWord, renderYearTime }) {
 	const parts = [];
-	for (const { id: sid, year: y, entries, count } of groups) {
+	for (const { id: subgroupId, year: y, entries, count } of groups) {
 		const words = y
 			? `${renderLabelledWord("group.since", { attrs: STRONG })} ${renderYearTime(y)}`
 			: renderLabelledWord("group.sinceUnknown", { attrs: STRONG });
 		parts.push(
-			`<section class="sub" id="${sid}">` +
-				`<h3 class="gplate is-quiet" id="${sid}-t"><span class="sub-n plate-n" data-count="rows">${count}</span> ` +
+			`<section class="sub" id="${subgroupId}">` +
+				`<h3 class="gplate is-quiet" id="${subgroupId}-t"><span class="sub-n plate-n" data-count="rows">${count}</span> ` +
 				`<span class="plate-words">${words}</span></h3>${rows(entries)}</section>`,
 		);
 	}

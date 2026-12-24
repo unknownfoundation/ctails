@@ -10,19 +10,20 @@ import {
 	readHash,
 	scrollToEntry,
 } from "../adapters/addressed-entry.mjs";
-import { readRegister, setDialDay } from "../adapters/register-page.mjs";
+import { readRegister, writeDialDay } from "../adapters/register-page.mjs";
 import { parseDayParameter } from "../engine/calendar-parameter.mjs";
 import {
 	hideEntryContext,
-	revealEntryParents,
+	showEntryParents,
 	showEntryContext,
 } from "./addressed-entry-context.mjs";
-import { setOpen } from "./row-disclosure.mjs";
-import { clearFilter } from "./search-filter.mjs";
+import { applyEntryOpen } from "./row-disclosure.mjs";
+import { clearSearchFilter } from "./search-filter.mjs";
 
-export const dayOf = (value) => parseDayParameter(value, readRegister());
+export const parseAddressDay = (value) =>
+	parseDayParameter(value, readRegister());
 
-export function openFromHash() {
+export function showAddressedEntry() {
 	const { words } = readRegister();
 	const asked = readFragmentId(readHash());
 	const entry = asked && readEntryId(words.anchors[asked] ?? asked);
@@ -30,15 +31,15 @@ export function openFromHash() {
 		hideEntryContext();
 		return;
 	}
-	if (isFilteredEntry(entry)) clearFilter();
-	revealEntryParents(entry);
-	setOpen(entry, true, false);
+	if (isFilteredEntry(entry)) clearSearchFilter();
+	showEntryParents(entry);
+	applyEntryOpen(entry, true, false);
 	showEntryContext(entry);
 	scrollToEntry(entry);
 }
 
 export function bindRegisterAddress() {
 	const { checkedIndex } = readRegister();
-	setDialDay(dayOf(readAddressDay()) ?? checkedIndex);
-	onHashChange(openFromHash);
+	writeDialDay(parseAddressDay(readAddressDay()) ?? checkedIndex);
+	onHashChange(showAddressedEntry);
 }

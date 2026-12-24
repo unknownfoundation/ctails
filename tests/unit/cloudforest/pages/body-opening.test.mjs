@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderBodyOpening } from "../../../../src/cloudforest/pages/body-opening.mjs";
-import { initializePageLocales } from "../../../../src/cloudforest/pages/locales.mjs";
+import { startPageLocales } from "../../../../src/cloudforest/pages/locales.mjs";
 
 it("places the main landmark link before the family bar", () => {
-	initializePageLocales();
+	startPageLocales();
 	const html = renderBodyOpening(
 		"page-deck",
 		"common.skip",

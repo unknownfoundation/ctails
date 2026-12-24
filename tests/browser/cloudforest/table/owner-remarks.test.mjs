@@ -1,5 +1,5 @@
 // The owners’ Forest cases observed in the two published layouts.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,10 +8,10 @@ import { pixelsAt } from "../../../../scripts/shared/testing/pixels.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { openTable, setHandCount } from "./table-page.mjs";
 import { ownerClock } from "./owner-clock.mjs";
-import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
 import { registerResultTime } from "./result-time.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const games = ["last-card", "ladder", "collect", "flash"];
 const ready = ["choose", "choose", "ready", "pick"];
@@ -263,7 +263,7 @@ test.describe("Forest owners’ remarks", () => {
 				);
 				assert.ok(
 					Math.abs(
-						acting[0].face - waiting[0].face * TABLE_LAYOUT.turnCardShare,
+						acting[0].face - waiting[0].face * tableLayout.turnCardShare,
 					) <= 0.5,
 					JSON.stringify(hands),
 				);
@@ -646,7 +646,7 @@ test.describe("Forest owners’ remarks", () => {
 					const style = getComputedStyle(ask),
 						said = panel.querySelector(".said");
 					// the question stands on a ground of its own
-					// the answer keeps the question's size in a heavier weight: the fonts the window used before (OW.11)
+					// The answer keeps the question's size in a heavier weight.
 					const shown = getComputedStyle(answer ?? ask);
 					return (
 						!!answer &&

@@ -3,7 +3,7 @@
 // against the module's result for the same game, count of seats, table box, seat in turn and hands. A plate stands beside its hand at the top and
 // the foot, above it at the sides, mirrored with every seat in turn; each hand has one row; the middle, a game's board and
 // the creatures stand in their own places.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
@@ -16,11 +16,11 @@ import {
 	SEAT_NUMBERS,
 } from "./table-page.mjs";
 
-import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
 
-initializePageInputs();
+startPageInputs();
 
-const { comments, ...tableConfig } = TABLE_LAYOUT;
+const { comments, ...tableConfig } = tableLayout;
 
 const GAMES = [
 	["last-card", "?state=choose"],

@@ -2,7 +2,7 @@ import * as ruleBookFixture from "../../../../../../support/cloudforest/rule-boo
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { requireWrongChoices } from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-supply.mjs";
-import { CONFIG } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { card } from "../../../../../../support/cloudforest/fixtures.mjs";
 
 const singleCard = { id: "single", wrong: ["first", "second"] };
@@ -42,7 +42,7 @@ it("identifies the card and the available and requested counts when the pool is 
 
 	describe("site rule book", () => {
 		it("A reachable short card fails before a game starts", () => {
-			const book = ruleBook({}, { ...CONFIG, wrongChoiceCount: 3 });
+			const book = ruleBook({}, { ...config, wrongChoiceCount: 3 });
 			const deck = [card("short", { wrong: ["a", "b"] }), ...cards];
 			assert.throws(
 				() =>

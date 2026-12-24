@@ -87,7 +87,7 @@
 :is(.source-link, .section-source):active {
 	box-shadow: inset 0 0 0 var(--line) var(--l-edge);
 }
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.source-link {
 		border: var(--ring-gap) solid CanvasText;
 	}
@@ -126,7 +126,7 @@
 }
 
 /* Selection is still native, including the copied text and the keyboard's focus ring. */
-@media (forced-colors: none) {
+@media (--q-no-forced-colors) {
 	.source-link[data-painted-selection] {
 		position: relative;
 	}

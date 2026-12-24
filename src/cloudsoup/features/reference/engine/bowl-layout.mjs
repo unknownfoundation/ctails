@@ -15,7 +15,7 @@ const listExpansionLetters = (card) =>
 		letter === null ? [] : [{ letter, index }],
 	) ?? [];
 
-export function prepareBowlLetters(card) {
+export function buildBowlLetters(card) {
 	const letters = listExpansionLetters(card);
 	const inBowl = letters.length > 1 ? letters.slice(0, -1) : letters;
 	const escaped = letters.length > 1 ? letters[letters.length - 1] : null;

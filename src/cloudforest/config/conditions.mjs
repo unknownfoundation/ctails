@@ -1,3 +1,4 @@
+// The setup and page styles use these named viewport conditions.
 export default [
 	{
 		name: "q-setup-shallow",

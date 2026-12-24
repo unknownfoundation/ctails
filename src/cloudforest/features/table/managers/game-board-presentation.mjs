@@ -1,33 +1,33 @@
 import { JOKER_KIND_ID } from "../../../engine/deck/deck-vocabulary.mjs";
 import {
-	LAST_CARD_NUMBER,
-	questionCardEffect,
+	lastCardNumber,
+	resolveQuestionCardEffect,
 } from "../engine/games/last-card-effect.mjs";
 import { renderCollectBoard } from "../views/collect-board.mjs";
-import { flashBoard } from "../views/flash-board.mjs";
+import { renderFlashBoard } from "../views/flash-board.mjs";
 import { renderLadderBoard } from "../views/ladder-board.mjs";
-import { lastCardBoard } from "../views/last-card-board.mjs";
+import { renderLastCardBoard } from "../views/last-card-board.mjs";
 
-export function drawCollectBoard({
-	t,
+export function buildCollectBoardPresentation({
+	t: tablePosition,
 	activeQuestion,
 	result,
-	word,
+	formatWord,
 	words,
 	question,
 	serviceName,
 }) {
-	if (!activeQuestion) return { state: t.phase, html: "" };
-	const place = t.cardPlaces[activeQuestion.placeId];
+	if (!activeQuestion) return { state: tablePosition.phase, html: "" };
+	const place = tablePosition.cardPlaces[activeQuestion.placeId];
 	if (!place)
 		throw new Error("Collect question has no card: " + activeQuestion.id);
 	const difficulty = words("collect.difficulty." + place.type);
 	const service =
 		place.kind === JOKER_KIND_ID
-			? word("card.joker")
+			? formatWord("card.joker")
 			: place.service
 				? serviceName(place.service)
-				: word("collect.unmarked");
+				: formatWord("collect.unmarked");
 	if (!service)
 		throw new Error(
 			"Collect question card " +
@@ -36,7 +36,7 @@ export function drawCollectBoard({
 				place.service,
 		);
 	return renderCollectBoard({
-		state: result?.outcome ?? t.phase,
+		state: result?.outcome ?? tablePosition.phase,
 		difficulty,
 		service,
 		words,
@@ -44,8 +44,8 @@ export function drawCollectBoard({
 	});
 }
 
-export function drawFlashBoard({
-	t,
+export function buildFlashBoardPresentation({
+	t: tablePosition,
 	activeQuestion,
 	result,
 	actions,
@@ -55,11 +55,11 @@ export function drawFlashBoard({
 	captions = true,
 	...drawing
 }) {
-	const answered = new Set(t.asked);
+	const answered = new Set(tablePosition.asked);
 	if (activeQuestion && !activeQuestion.judged)
 		answered.delete(activeQuestion.slotId);
-	const slots = t.zones.laid.map((id, index) => {
-		const record = card(t.flash.questions[index]);
+	const slots = tablePosition.zones.laid.map((id, index) => {
+		const record = card(tablePosition.flash.questions[index]);
 		if (!record) throw new Error("Flash: no reserved face for " + id);
 		const area = areaNames[record.area];
 		if (!area) throw new Error("Flash: missing area for " + id);
@@ -79,7 +79,7 @@ export function drawFlashBoard({
 			? "late"
 			: "marked"
 		: activeQuestion
-			? t.phase
+			? tablePosition.phase
 			: "pick";
 	const effect = result
 		? {
@@ -87,7 +87,7 @@ export function drawFlashBoard({
 				magnitude: Math.abs(result.delta),
 			}
 		: null;
-	return flashBoard({
+	return renderFlashBoard({
 		...drawing,
 		slots,
 		state,
@@ -97,7 +97,12 @@ export function drawFlashBoard({
 	});
 }
 
-export function drawLadderBoard({ t, activeQuestion, result, question }) {
+export function buildLadderBoardPresentation({
+	t: tablePosition,
+	activeQuestion,
+	result,
+	question,
+}) {
 	const state = result
 		? result.outcome === "late"
 			? "late"
@@ -106,7 +111,7 @@ export function drawLadderBoard({ t, activeQuestion, result, question }) {
 				: result.delta < 0
 					? "down"
 					: "stay"
-		: t.phase;
+		: tablePosition.phase;
 	return renderLadderBoard({
 		state,
 		showQuestion: Boolean(activeQuestion),
@@ -114,22 +119,22 @@ export function drawLadderBoard({ t, activeQuestion, result, question }) {
 	});
 }
 
-export function drawLastCardBoard({
-	t,
+export function buildLastCardBoardPresentation({
+	t: tablePosition,
 	activeQuestion,
 	result,
 	words,
 	question,
 }) {
-	if (!activeQuestion) return { state: t.phase, html: "" };
+	if (!activeQuestion) return { state: tablePosition.phase, html: "" };
 	const effects = [];
 	if (result) {
-		const pending = questionCardEffect(t, result.outcome);
+		const pending = resolveQuestionCardEffect(tablePosition, result.outcome);
 		if (result.outcome === "late")
 			effects.push({ key: "verdict.lateRule", className: "late-rule" });
 		if (
 			pending?.kind === "penalty" &&
-			t.cardPlaces[activeQuestion.placeId].kind !== LAST_CARD_NUMBER
+			tablePosition.cardPlaces[activeQuestion.placeId].kind !== lastCardNumber
 		)
 			effects.push({
 				key: "verdict.specialMiss",
@@ -150,5 +155,5 @@ export function drawLastCardBoard({
 			: activeQuestion.picks.length
 				? "picked"
 				: "played");
-	return lastCardBoard({ state, effects, words, question });
+	return renderLastCardBoard({ state, effects, words, question });
 }

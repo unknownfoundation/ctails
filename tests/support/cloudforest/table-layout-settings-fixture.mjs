@@ -1,8 +1,8 @@
 import { readTableLayoutSettings } from "../../../src/cloudforest/pages/read-table-layout-settings.mjs";
 import {
-	initializePageSettings,
-	SCREEN_CLASSES,
-	CONFIG,
+	startPageSettings,
+	screenClasses,
+	config,
 } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { readFileSync } from "node:fs";
@@ -20,10 +20,10 @@ export function readLayoutFixture({
 	extraFiles = [],
 	games,
 } = {}) {
-	initializePageSettings();
+	startPageSettings();
 	const list = [
 		"table.mjs",
-		...CONFIG.games.map((game) => game + ".mjs"),
+		...config.games.map((game) => game + ".mjs"),
 		...extraFiles,
 	];
 	const sources = {
@@ -39,7 +39,7 @@ export function readLayoutFixture({
 	return readTableLayoutSettings(
 		sources,
 		new URL(root).pathname,
-		games ?? CONFIG.games,
-		SCREEN_CLASSES,
+		games ?? config.games,
+		screenClasses,
 	);
 }

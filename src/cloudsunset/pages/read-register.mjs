@@ -5,18 +5,18 @@ import { requireValidRecord } from "../../shared/build/schema.mjs";
 import { DATA_FOLDER, SOURCE_ROOT } from "./paths.mjs";
 
 const {
-	checkedOn: CHECKED_DAY,
-	checkedField: CHECKED_DAY_FIELD,
+	checkedOn: checkedDay,
+	checkedField: checkedDayField,
 	anchors,
 } = readCheckedRecord("register/index.json");
-const ENTRY_IDS_BY_ANCHOR = Object.fromEntries(
+const entryIdsByAnchor = Object.fromEntries(
 	anchors.map(({ anchor, id }) => [anchor, id]),
 );
-const ENTRIES = readCheckedRecord("register/entries.json");
-const VERSIONS = readCheckedRecord("register/versions.json");
-const RENAMES = readCheckedRecord("register/renames.json");
-const SCHEDULES = readCheckedRecord("register/schedules.json");
-const ABOUT_RECORD = readCheckedRecord("about/site.json");
+const entries = readCheckedRecord("register/entries.json");
+const versions = readCheckedRecord("register/versions.json");
+const renames = readCheckedRecord("register/renames.json");
+const schedules = readCheckedRecord("register/schedules.json");
+const aboutRecord = readCheckedRecord("about/site.json");
 
 function readCheckedRecord(file) {
 	return requireDataAgainstSchema(
@@ -42,12 +42,12 @@ function requireDataAgainstSchema(file, value, schema) {
 }
 
 export {
-	ENTRY_IDS_BY_ANCHOR,
-	CHECKED_DAY,
-	CHECKED_DAY_FIELD,
-	ENTRIES,
-	RENAMES,
-	SCHEDULES,
-	ABOUT_RECORD,
-	VERSIONS,
+	entryIdsByAnchor,
+	checkedDay,
+	checkedDayField,
+	entries,
+	renames,
+	schedules,
+	aboutRecord,
+	versions,
 };

@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	bindEntryDisclosure,
-	setOpen,
+	applyEntryOpen,
 } from "../../../../../../src/cloudsunset/features/register/managers/row-disclosure.mjs";
-import { initializeRegister } from "../../../../../../src/cloudsunset/features/register/register.mjs";
+import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
 test("opening one entry changes only its own disclosure", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
-	setOpen(page.select("old-service"), true, false);
+	startRegisterPage(page.settings, undefined, page.browser);
+	applyEntryOpen(page.select("old-service"), true, false);
 	assert.equal(
 		page.find("#old-service .row-knob").getAttribute("aria-expanded"),
 		"true",
@@ -23,7 +23,7 @@ test("opening one entry changes only its own disclosure", (t) => {
 
 test("a click on the native knob toggles the row", async (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	bindEntryDisclosure();
 	await page.find("#old-service .row-knob").click();
 	assert.equal(page.select("old-service").classList.contains("is-open"), true);
@@ -31,12 +31,12 @@ test("a click on the native knob toggles the row", async (t) => {
 
 test("an animated disclosure kicks the neighbouring row’s displacement", (t) => {
 	const page = registerFixture(t);
-	initializeRegister(page.settings, undefined, page.browser);
+	startRegisterPage(page.settings, undefined, page.browser);
 	let top = 3;
 	const next = page.select("new-service").parentElement;
 	next.getBoundingClientRect = () => ({ top: top++ });
 	const styles = new Map();
 	next.style.setProperty = (name, value) => styles.set(name, value);
-	setOpen(page.select("old-service"), true, true);
+	applyEntryOpen(page.select("old-service"), true, true);
 	assert.deepEqual([...styles], [["--flip", "-1px"]]);
 });

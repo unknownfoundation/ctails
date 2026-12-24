@@ -1,111 +1,141 @@
 // Figures share a stump and have their own head and star positions.
-const FIG_RACCOON = {
-	at: [34, 52],
+// The head's anchor and star clearance match this animal's drawing.
+const raccoonFigure = {
+	atSvgUnits: [34, 52],
 	body: "w-raccoon-body",
 	arms: "w-arms",
 	up: "w-arms-up",
-	top: 60,
+	topSvgUnits: 60,
 };
-const FIG_BADGER = {
-	at: [34, 52],
+// The head's anchor and star clearance match this animal's drawing.
+const badgerFigure = {
+	atSvgUnits: [34, 52],
 	body: "w-badger-body",
 	arms: "w-arms",
 	up: "w-arms-up",
-	top: 70,
+	topSvgUnits: 70,
 };
-const FIG_BEAR = {
-	at: [34, 52],
+// The head's anchor and star clearance match this animal's drawing.
+const bearFigure = {
+	atSvgUnits: [34, 52],
 	body: "w-bear-body",
 	arms: "w-bear-arms",
 	up: "w-bear-arms-up",
-	top: 62,
+	topSvgUnits: 62,
 };
-const FIG_FOX = {
-	at: [34, 52],
+// The head's anchor and star clearance match this animal's drawing.
+const foxFigure = {
+	atSvgUnits: [34, 52],
 	body: "w-fox-body",
 	arms: "w-arms",
 	up: "w-arms-up",
-	top: 55,
+	topSvgUnits: 55,
 };
-const FIG_FROG = {
-	at: [34, 52],
+// The head's anchor and star clearance match this animal's drawing.
+const frogFigure = {
+	atSvgUnits: [34, 52],
 	body: "w-frog-body",
 	arms: "w-frog-arms",
 	up: "w-frog-arms-up",
-	top: 72,
+	topSvgUnits: 72,
 };
-const FIG_HARE = {
-	at: [34, 52],
+// The head's anchor and star clearance match this animal's drawing.
+const hareFigure = {
+	atSvgUnits: [34, 52],
 	body: "w-hare-body",
 	arms: "w-arms",
 	up: "w-arms-up",
-	top: 54,
+	topSvgUnits: 54,
 };
-const FIG_OWL = {
-	at: [34, 52],
+// The head's anchor and star clearance match this animal's drawing.
+const owlFigure = {
+	atSvgUnits: [34, 52],
 	body: "w-owl-body",
 	arms: "w-owl-arms",
 	up: "w-owl-arms-up",
-	top: 58,
+	topSvgUnits: 58,
 };
-const FIG_HEDGEHOG = {
-	at: [32, 108],
+// The head's anchor and star clearance match this animal's drawing.
+const hedgehogFigure = {
+	atSvgUnits: [32, 108],
 	body: "",
 	arms: "w-hedgehog-arms",
 	up: "w-hedgehog-arms-up",
-	top: 113,
+	topSvgUnits: 113,
 };
-const FIG_HERON = {
-	at: [26, 52],
+// The head's anchor and star clearance match this animal's drawing.
+const heronFigure = {
+	atSvgUnits: [26, 52],
 	body: "",
 	arms: "w-heron-arms",
 	up: "w-heron-arms-up",
-	top: 72,
+	topSvgUnits: 72,
 };
-const FIG_SNAIL = {
-	at: [34, 122],
+// The head's anchor and star clearance match this animal's drawing.
+const snailFigure = {
+	atSvgUnits: [34, 122],
 	body: "",
 	arms: "w-snail-arms",
 	up: "w-snail-arms-up",
-	top: 138,
+	topSvgUnits: 138,
 };
-const PODIUM_FIGURES = {
-	raccoon: FIG_RACCOON,
-	badger: FIG_BADGER,
-	bear: FIG_BEAR,
-	fox: FIG_FOX,
-	frog: FIG_FROG,
-	hare: FIG_HARE,
-	owl: FIG_OWL,
-	hedgehog: FIG_HEDGEHOG,
-	heron: FIG_HERON,
-	snail: FIG_SNAIL,
+// Each animal resolves to its own head, body and arm placements.
+const podiumFigures = {
+	raccoon: raccoonFigure,
+	badger: badgerFigure,
+	bear: bearFigure,
+	fox: foxFigure,
+	frog: frogFigure,
+	hare: hareFigure,
+	owl: owlFigure,
+	hedgehog: hedgehogFigure,
+	heron: heronFigure,
+	snail: snailFigure,
 };
-const STUMP_HEIGHTS = [120, 84, 60, 40];
-const STUMP_TOP = 188;
-const STUMP_WIDTH = 140;
-const STUMP_SHADOW = 6;
-const STUMP_X = 14;
-const STUMP_FACE = 112;
-const STUMP_CENTRE = 70;
-const STUMP_RADIUS = 56;
-const RING_OUT = 40;
-const RING_IN = 22;
-const STAR_OFFSET = 16;
-const FIREFLIES = { y1: 130, x2: 122, y2: 116, y3: 88, x4: 128, y4: 76 };
+// The podium's place determines the height of its stump.
+const stumpHeightsSvgUnits = [120, 84, 60, 40];
+// The base drawing positions the top of the stump at this coordinate.
+const STUMP_TOP_SVG_UNITS = 188;
+// The figure's view box uses this width.
+const STUMP_WIDTH_SVG_UNITS = 140;
+// The shadow extends the figure's view box by this amount.
+const STUMP_SHADOW_SVG_UNITS = 6;
+// The stump is inset from the figure's left edge.
+const STUMP_X_SVG_UNITS = 14;
+// The stump face spans this width.
+const STUMP_FACE_SVG_UNITS = 112;
+// The stump and the winner's star share this centre coordinate.
+const STUMP_CENTRE_SVG_UNITS = 70;
+// The ellipse uses this horizontal radius.
+const STUMP_RADIUS_SVG_UNITS = 56;
+// The outer growth ring uses this radius.
+const RING_OUT_SVG_UNITS = 40;
+// The inner growth ring uses this radius.
+const RING_IN_SVG_UNITS = 22;
+// The star is placed above the animal's top.
+const STAR_OFFSET_SVG_UNITS = 16;
+// The winner's fireflies occupy these slots around the figure.
+const firefliesSvgUnits = {
+	y1: 130,
+	x2: 122,
+	y2: 116,
+	y3: 88,
+	x4: 128,
+	y4: 76,
+};
 
 export {
-	PODIUM_FIGURES,
-	STUMP_HEIGHTS,
-	STUMP_TOP,
-	STUMP_WIDTH,
-	STUMP_SHADOW,
-	STUMP_X,
-	STUMP_FACE,
-	STUMP_CENTRE,
-	STUMP_RADIUS,
-	RING_OUT,
-	RING_IN,
-	STAR_OFFSET,
-	FIREFLIES,
+	podiumFigures,
+	stumpHeightsSvgUnits,
+	STUMP_TOP_SVG_UNITS,
+	STUMP_WIDTH_SVG_UNITS,
+	STUMP_SHADOW_SVG_UNITS,
+	STUMP_X_SVG_UNITS,
+	STUMP_FACE_SVG_UNITS,
+	STUMP_CENTRE_SVG_UNITS,
+	STUMP_RADIUS_SVG_UNITS,
+	RING_OUT_SVG_UNITS,
+	RING_IN_SVG_UNITS,
+	STAR_OFFSET_SVG_UNITS,
+	firefliesSvgUnits,
 };

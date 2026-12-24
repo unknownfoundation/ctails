@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createMastheadView } from "../../../../../src/cloudsoup/features/masthead/masthead-view.mjs";
+import { buildMastheadView } from "../../../../../src/cloudsoup/features/masthead/masthead-view.mjs";
 
 it("renders an animated home bowl and a linked card masthead", () => {
-	const view = createMastheadView({
+	const view = buildMastheadView({
 		renderLabelledWord: (name) => name,
-		LOGO_PATH: "logo.svg",
+		logoPath: "logo.svg",
 		buildRelativeAddress: (_from, to) => to,
 		buildAreaPagePath: (id) => id + "/index.html",
 	});

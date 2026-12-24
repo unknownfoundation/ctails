@@ -7,8 +7,8 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import {
-	resolvePeriodSoon as periodSoonOn,
-	resolveSoonStep as soonOn,
+	resolvePeriodSoon as resolvePeriodUrgency,
+	resolveSoonStep as resolveDayUrgency,
 } from "../../../../src/cloudsunset/pages/register-model.mjs";
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 
@@ -54,7 +54,7 @@ describe("The steps of the urgency scale in the build", () => {
 		];
 		for (const [daysLeft, step] of cases)
 			assert.equal(
-				soonOn(CHECKED, dayPlus(CHECKED, daysLeft)),
+				resolveDayUrgency(CHECKED, dayPlus(CHECKED, daysLeft)),
 				step,
 				`${daysLeft} days left`,
 			);
@@ -63,7 +63,7 @@ describe("The steps of the urgency scale in the build", () => {
 	it("gives no step but the ones its key tells, to an end that has not come", () => {
 		const steps = new Set();
 		for (let daysLeft = 1; daysLeft <= MID_DAYS + NEAR_DAYS; daysLeft++)
-			steps.add(soonOn(CHECKED, dayPlus(CHECKED, daysLeft)));
+			steps.add(resolveDayUrgency(CHECKED, dayPlus(CHECKED, daysLeft)));
 		assert.deepEqual([...steps].sort(), ["far", "mid", "near"]);
 	});
 
@@ -83,7 +83,7 @@ describe("The steps of the urgency scale in the build", () => {
 			[dayPlus(last, 1), "set"],
 		];
 		for (const [day, step] of cases)
-			assert.equal(periodSoonOn(LATER_PERIOD, day), step, `on ${day}`);
+			assert.equal(resolvePeriodUrgency(LATER_PERIOD, day), step, `on ${day}`);
 	});
 
 	it("gives the first period, which reaches back to the day shown, near on every day before its last and set from its last day on", () => {
@@ -97,6 +97,6 @@ describe("The steps of the urgency scale in the build", () => {
 			[dayPlus(last, 1), "set"],
 		];
 		for (const [day, step] of cases)
-			assert.equal(periodSoonOn(FIRST_PERIOD, day), step, `on ${day}`);
+			assert.equal(resolvePeriodUrgency(FIRST_PERIOD, day), step, `on ${day}`);
 	});
 });

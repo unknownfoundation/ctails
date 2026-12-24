@@ -1,7 +1,7 @@
 import { runForestModules } from "./module-probe.mjs";
-import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
-import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
-import { answers } from "../../../src/cloudforest/adapters/answer-history.mjs";
+import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildTableSettings } from "../../../src/cloudforest/adapters/table-settings.mjs";
+import { buildAnswerHistory } from "../../../src/cloudforest/adapters/answer-history.mjs";
 
 export const buildSetupFixture =
 	({ params, noop, gameData, chunks }) =>
@@ -17,23 +17,23 @@ export const buildSetupFixture =
 		};
 		const state = {
 			setupDialogElement: box,
-			$: () => ({}),
-			$$: () => [],
-			PARAM: params,
-			SEATS_PARAMETER: "seats",
+			findElement: () => ({}),
+			selectElements: () => [],
+			parameterNames: params,
+			seatsParameter: "seats",
 			STORE_NOTICE: "notice",
-			registerKeyAction: noop,
+			bindKeyAction: noop,
 			address: new URLSearchParams(query),
-			settings,
-			savedGame,
-			answers,
+			buildTableSettings,
+			buildCheckpointStore,
+			buildAnswerHistory,
 			gameData: gameData,
 			isHiddenGameAddress: () => false,
 			atob,
 			Blob,
 			DecompressionStream,
 			Response,
-			part: async (name) => chunks[name],
+			loadPart: async (name) => chunks[name],
 			window: {
 				navigator: {},
 				localStorage: {

@@ -1,7 +1,7 @@
 // A decoded answer index is shared across the setup and restored tables.
 import { readPackedJson } from "../adapters/packed-json.mjs";
-import { answers } from "../../../adapters/answer-history.mjs";
-import { part, ForestPartError } from "../../../adapters/parts.mjs";
+import { buildAnswerHistory } from "../../../adapters/answer-history.mjs";
+import { loadPart, ForestPartError } from "../../../adapters/parts.mjs";
 export let history;
 
 let answerIndexLoad;
@@ -14,7 +14,7 @@ export function startAnswerIndex(source, notice) {
 }
 
 export function loadAnswerIndex() {
-	answerIndexLoad ??= part("answer-index")
+	answerIndexLoad ??= loadPart("answer-index")
 		.then(async (packed) => {
 			try {
 				return await readPackedJson(packed);
@@ -25,7 +25,7 @@ export function loadAnswerIndex() {
 			}
 		})
 		.then((areas) => {
-			history = answers({
+			history = buildAnswerHistory({
 				areas,
 				...storageSource,
 				notice: showAnswerStorageNotice,

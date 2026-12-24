@@ -18,7 +18,7 @@ it("plays the choice and soft cues only for active quiz controls", (test) => {
 				balloonSound: {
 					play: (cue) => played.push(cue),
 					isOn: () => isOn,
-					set: (value) => {
+					applySoundPreference: (value) => {
 						isOn = value;
 					},
 				},

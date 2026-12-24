@@ -6,10 +6,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { tableSceneFor } from "../../support/cloudforest/scene-fixture.mjs";
 import {
-	LAST_CARD_JOKER,
-	questionCardEffect,
+	lastCardJoker,
+	resolveQuestionCardEffect,
 } from "../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
-import { drawLastCardBoard as lastCardBoard } from "../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
+import { buildLastCardBoardPresentation as renderLastCardBoard } from "../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
 import { hand, lastCardTable } from "../../support/cloudforest/sheet-table.mjs";
 
 const cone = ["number", "cone"];
@@ -28,8 +28,8 @@ function owlOf(t) {
 			position: t,
 			table,
 			questionWindow,
-			questionCardEffect,
-			LAST_CARD_JOKER,
+			resolveQuestionCardEffect,
+			lastCardJoker,
 			GAME_LAST_CARD: "last-card",
 			reviewing: false,
 			gameData: {
@@ -41,14 +41,14 @@ function owlOf(t) {
 					},
 				},
 			},
-			boardNames: () => ({}),
+			buildBoardNames: () => ({}),
 			findActor: () => null,
 			playingCards: new Map(),
 			GAME: {},
-			suitWord: (suit) => suit,
-			word: (key, { count } = {}) =>
+			formatSuitWord: (suit) => suit,
+			formatWord: (key, { count } = {}) =>
 				count === undefined ? key : key + " " + count,
-			$: (_, element) => element,
+			findElement: (_, element) => element,
 		},
 	);
 	assert.equal(questionWindow.textContent, undefined);
@@ -77,7 +77,7 @@ describe("Last card instructions", () => {
 					game.judge("right");
 					const t = game.table;
 					const before = structuredClone(t);
-					const { question: effect } = lastCardBoard({
+					const { question: effect } = renderLastCardBoard({
 						t,
 						activeQuestion: t.question,
 						result: t.results.at(-1),

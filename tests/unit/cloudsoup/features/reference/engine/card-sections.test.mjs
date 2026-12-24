@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	groupPanelSections,
+	buildPanelSectionGroups,
 	listUseRecords,
-	preparePartsSection,
-	prepareSectionHeading,
-	prepareServicePanels,
-	prepareStatementSection,
+	buildPartsSection,
+	buildSectionHeading,
+	buildServicePanels,
+	buildStatementSection,
 	resolveOwningComponent,
 	selectLeadingUses,
 } from "../../../../../../src/cloudsoup/features/reference/engine/card-sections.mjs";
-import { CONFIG } from "../../../../../../src/cloudsoup/pages/page-settings.mjs";
+import { config } from "../../../../../../src/cloudsoup/pages/page-settings.mjs";
 import {
 	cardById,
 	groupById,
@@ -18,10 +18,10 @@ import {
 
 it("keeps the service's Rules, Components, Choose and Cost tabs in reading order", () => {
 	const service = cardById.get("amazon-s3");
-	const panels = prepareServicePanels(
+	const panels = buildServicePanels(
 		service,
 		groupById.get(service.group),
-		CONFIG,
+		config,
 	);
 	assert.deepEqual(
 		panels.map(({ id }) => id),
@@ -64,7 +64,7 @@ it("keeps uses and alternatives out of the Choosing panel while moving Types int
 		pricingPage: pricing,
 	};
 	const matching = { table: { rows: [{ type: service.id }] } };
-	assert.deepEqual(prepareServicePanels(service, matching, CONFIG), [
+	assert.deepEqual(buildServicePanels(service, matching, config), [
 		{
 			kind: "parts",
 			id: "service--parts",
@@ -98,16 +98,16 @@ it("drops a comparison without the current service but keeps one that supplies t
 		panels: { choose: [], parts: [], rules: [], cost: [] },
 	};
 	assert.deepEqual(
-		prepareServicePanels(
+		buildServicePanels(
 			service,
 			{ table: { rows: [{ type: "other" }] } },
-			CONFIG,
+			config,
 		),
 		[],
 	);
 	const matching = { table: { rows: [{ type: service.id }] } };
 	assert.deepEqual(
-		prepareServicePanels(service, matching, CONFIG).map(
+		buildServicePanels(service, matching, config).map(
 			({ comparison }) => comparison,
 		),
 		[matching],
@@ -135,11 +135,11 @@ it("associates a Types section with its named Component and keeps independent se
 	assert.equal(resolveOwningComponent(types, card), member);
 	assert.equal(resolveOwningComponent(settings, card), null);
 	assert.equal(resolveOwningComponent({ form: "types" }, card), null);
-	assert.deepEqual(groupPanelSections("parts", [parts, types]), {
+	assert.deepEqual(buildPanelSectionGroups("parts", [parts, types]), {
 		owned: [types],
 		independent: [parts],
 	});
-	assert.deepEqual(groupPanelSections("choose", [types]), {
+	assert.deepEqual(buildPanelSectionGroups("choose", [types]), {
 		owned: [],
 		independent: [types],
 	});
@@ -152,17 +152,18 @@ it("selects only the requested default type and rejects an unknown one", () => {
 		defaultType: member.id,
 		table: null,
 	};
-	assert.deepEqual(preparePartsSection(record, true), {
+	assert.deepEqual(buildPartsSection(record, true), {
 		selected: member,
 		table: null,
 		tracks: 1,
 	});
-	assert.deepEqual(
-		preparePartsSection({ ...record, defaultType: null }, false),
-		{ selected: null, table: null, tracks: 2 },
-	);
+	assert.deepEqual(buildPartsSection({ ...record, defaultType: null }, false), {
+		selected: null,
+		table: null,
+		tracks: 2,
+	});
 	assert.throws(
-		() => preparePartsSection({ ...record, defaultType: "missing" }, false),
+		() => buildPartsSection({ ...record, defaultType: "missing" }, false),
 		/names unknown default type missing/,
 	);
 });
@@ -170,20 +171,14 @@ it("selects only the requested default type and rejects an unknown one", () => {
 it("gives Limits a second column only when a named table adds its link below a line", () => {
 	const withTable = { ...types, name: { text: "Types" }, table: {} };
 	const card = { panels: { parts: [parts, types, withTable] } };
-	assert.deepEqual(
-		prepareStatementSection({ id: "limits", lines: [{}] }, card),
-		{
-			names: [withTable.name],
-			tracks: 2,
-		},
-	);
-	assert.deepEqual(
-		prepareStatementSection({ id: "access", lines: [{}] }, card),
-		{
-			names: [],
-			tracks: 1,
-		},
-	);
+	assert.deepEqual(buildStatementSection({ id: "limits", lines: [{}] }, card), {
+		names: [withTable.name],
+		tracks: 2,
+	});
+	assert.deepEqual(buildStatementSection({ id: "access", lines: [{}] }, card), {
+		names: [],
+		tracks: 1,
+	});
 });
 
 it("omits unlinked type names when a Limits heading has no named table", () => {
@@ -196,10 +191,10 @@ it("omits unlinked type names when a Limits heading has no named table", () => {
 			],
 		},
 	};
-	assert.deepEqual(
-		prepareStatementSection({ id: "limits", lines: [{}] }, card),
-		{ names: [], tracks: 1 },
-	);
+	assert.deepEqual(buildStatementSection({ id: "limits", lines: [{}] }, card), {
+		names: [],
+		tracks: 1,
+	});
 });
 
 it("keeps a rules section's own search topic, targets and named cost comparison in order", () => {
@@ -214,7 +209,7 @@ it("keeps a rules section's own search topic, targets and named cost comparison 
 	};
 	const sibling = { ...types, id: "other-types" };
 	assert.deepEqual(
-		prepareSectionHeading(record, { id: "service" }, true, [types, sibling]),
+		buildSectionHeading(record, { id: "service" }, true, [types, sibling]),
 		{
 			id: "service--limits",
 			isUse: false,
@@ -229,7 +224,7 @@ it("keeps a rules section's own search topic, targets and named cost comparison 
 
 it("gives a lead use the high heading and no related search subjects when none were supplied", () => {
 	assert.deepEqual(
-		prepareSectionHeading({ ...use, lines: [] }, { id: "service" }, false, []),
+		buildSectionHeading({ ...use, lines: [] }, { id: "service" }, false, []),
 		{
 			id: "service--use",
 			isUse: true,

@@ -1,8 +1,12 @@
 import { CLOCK_FIGURE } from "../consts/table-markup.mjs";
 
-export function paintElapsedClocks(table, $, reading, duration) {
-	paintElapsed($(".title .game-elapsed", table), reading, duration);
-	paintElapsed($(".pause-clock .game-elapsed", table), reading, duration);
+export function paintElapsedClocks(table, findElement, reading, duration) {
+	paintElapsed(findElement(".title .game-elapsed", table), reading, duration);
+	paintElapsed(
+		findElement(".pause-clock .game-elapsed", table),
+		reading,
+		duration,
+	);
 }
 
 function paintElapsed(time, reading, duration) {
@@ -16,27 +20,27 @@ export const paintTableSignal = (table, signal) => {
 };
 
 export function paintQuestionSignal(
-	{ table, questionWindow, lantern, $$ },
+	{ table, questionWindow, lantern, selectElements },
 	{ signal, look, reading },
 ) {
 	paintTableSignal(table, signal);
 	if (questionWindow) questionWindow.dataset.signal = signal;
 	if (lantern) lantern.dataset.look = look;
 	if (questionWindow)
-		$$(CLOCK_FIGURE, questionWindow).forEach((el) => {
-			el.textContent = reading;
+		selectElements(CLOCK_FIGURE, questionWindow).forEach((element) => {
+			element.textContent = reading;
 		});
 }
 
 export function paintQuestionClockWords(
 	questionWindow,
-	$$,
+	selectElements,
 	message,
 	isWarning,
 ) {
-	$$(".t-word", questionWindow).forEach((el) => {
-		el.removeAttribute("aria-live");
-		if (el.textContent !== message) el.textContent = message;
-		el.classList.toggle("signal-word", isWarning);
+	selectElements(".t-word", questionWindow).forEach((element) => {
+		element.removeAttribute("aria-live");
+		if (element.textContent !== message) element.textContent = message;
+		element.classList.toggle("signal-word", isWarning);
 	});
 }

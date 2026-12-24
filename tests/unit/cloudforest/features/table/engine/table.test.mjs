@@ -37,10 +37,13 @@ describe("Shared table transitions", () => {
 			{ seat: "unknown" },
 			{ id: "unknown" },
 		]) {
-			assert.deepEqual(position.engine.step(table, { ...action, ...changed }), {
-				table,
-				events: [],
-			});
+			assert.deepEqual(
+				position.engine.applyTableAction(table, { ...action, ...changed }),
+				{
+					table,
+					events: [],
+				},
+			);
 		}
 		assert.equal(table.activeMs, 0);
 		assert.deepEqual(table.ledger.attempts, []);
@@ -100,7 +103,7 @@ describe("Shared table transitions", () => {
 		const time = position.table.answerLeftMs;
 		assert.equal(time, 118500);
 		assert.deepEqual(position.actions("show"), []);
-		const restored = await position.restore();
+		const restored = await position.loadPlayCheckpoint();
 		assert.deepEqual(restored.table.question, question);
 		assert.equal(restored.table.answerLeftMs, time);
 		position.act("resume", {}, 50000);
@@ -169,7 +172,7 @@ describe("The table’s pick actions", () => {
 		const extra = full.question.choices.find(
 			(choice) => !full.question.picks.includes(choice),
 		);
-		const rejected = position.engine.step(full, {
+		const rejected = position.engine.applyTableAction(full, {
 			type: "pick",
 			choice: extra,
 			id: full.question.id,
@@ -198,7 +201,7 @@ describe("The table’s pick actions", () => {
 			1,
 		);
 		assert.deepEqual(
-			position.engine.step(position.table, {
+			position.engine.applyTableAction(position.table, {
 				...confirm,
 				tableId: full.tableId,
 				revision: full.revision,
@@ -304,9 +307,9 @@ it("limits spoken questions to Show and Mark and refuses actions after abandonme
 	position.act("pause");
 	position.act("abandon");
 	assert.deepEqual(position.events, [{ type: "abandoned" }]);
-	assert.deepEqual(position.engine.legalActions(position.table), []);
+	assert.deepEqual(position.engine.listLegalActions(position.table), []);
 	assert.doesNotThrow(() =>
-		assert.deepEqual(position.engine.legalActions(null), []),
+		assert.deepEqual(position.engine.listLegalActions(null), []),
 	);
 });
 
@@ -333,19 +336,25 @@ it("rejects independent identity, revision, time and seat failures before touchi
 		assert.doesNotThrow(
 			() =>
 				assert.deepEqual(
-					position.engine.step(previous, { ...pick, [field]: value }),
+					position.engine.applyTableAction(previous, {
+						...pick,
+						[field]: value,
+					}),
 					{ table: previous, events: [] },
 				),
 			field,
 		);
 	}
 	assert.doesNotThrow(() =>
-		assert.deepEqual(position.engine.step(previous, { ...pick, now: 99 }), {
-			table: previous,
-			events: [],
-		}),
+		assert.deepEqual(
+			position.engine.applyTableAction(previous, { ...pick, now: 99 }),
+			{
+				table: previous,
+				events: [],
+			},
+		),
 	);
-	const { table } = position.engine.step(previous, pick);
+	const { table } = position.engine.applyTableAction(previous, pick);
 	assert.deepEqual(table.question.picks, ["answer"]);
 	assert.equal(table.revision, previous.revision + 1);
 	assert.deepEqual(previous, unchanged);
@@ -439,26 +448,32 @@ for (const [label, moves, allowed] of [
 				allowed ? [{ type: "abandon" }] : [],
 			);
 			if (!allowed) {
-				assert.deepEqual(position.engine.step(previous, action), {
+				assert.deepEqual(position.engine.applyTableAction(previous, action), {
 					table: previous,
 					events: [],
 				});
 				return;
 			}
 			assert.deepEqual(
-				position.engine.step(previous, {
+				position.engine.applyTableAction(previous, {
 					...action,
 					revision: action.revision - 1,
 				}),
 				{ table: previous, events: [] },
 			);
-			const { table, events } = position.engine.step(previous, action);
+			const { table, events } = position.engine.applyTableAction(
+				previous,
+				action,
+			);
 			assert.deepEqual(events, [{ type: "abandoned" }]);
 			assert.equal(table.report, null);
 			assert.equal(table.revision, previous.revision + 1);
-			assert.deepEqual(position.engine.legalActions(table), []);
+			assert.deepEqual(position.engine.listLegalActions(table), []);
 			assert.deepEqual(
-				position.engine.step(table, { ...action, revision: table.revision }),
+				position.engine.applyTableAction(table, {
+					...action,
+					revision: table.revision,
+				}),
 				{ table, events: [] },
 			);
 		},
@@ -510,15 +525,15 @@ it("refuses retired actions and legacy checkpoints at the engine boundary", () =
 			revision: previous.revision,
 			now: 0,
 		};
-		assert.deepEqual(position.engine.step(previous, move), {
+		assert.deepEqual(position.engine.applyTableAction(previous, move), {
 			table: previous,
 			events: [],
 		});
 	}
 	position.act("pause");
-	assert.equal(position.engine.validate(position.table), true);
+	assert.equal(position.engine.isCheckpointValid(position.table), true);
 	assert.equal(
-		position.engine.validate({ ...position.table, covers: ["leave"] }),
+		position.engine.isCheckpointValid({ ...position.table, covers: ["leave"] }),
 		false,
 	);
 });
@@ -529,8 +544,8 @@ it("admits an open from its game only with a valid owner, slot, mode and assigne
 	let pending;
 	const game = {
 		...flash,
-		legalActions: () => [{ type: "choose", id: slot, seat }],
-		step: (table, _, play) => pending(table, play),
+		listLegalActions: () => [{ type: "choose", id: slot, seat }],
+		applyTableAction: (table, _, play) => pending(table, play),
 	};
 	const position = flashPosition({ way: "aloud", game });
 	const previous = position.table;
@@ -543,7 +558,7 @@ it("admits an open from its game only with a valid owner, slot, mode and assigne
 		now: 0,
 	};
 	const open = (play, fields = {}) =>
-		play.open(fields.id ?? slot, fields.seats ?? [seat], {
+		play.applyQuestionOpening(fields.id ?? slot, fields.seats ?? [seat], {
 			zone: "laid",
 			questionId: "03",
 			...fields.options,
@@ -556,7 +571,7 @@ it("admits an open from its game only with a valid owner, slot, mode and assigne
 	]) {
 		pending = (_, play) => open(play, fields);
 		assert.throws(
-			() => position.engine.step(previous, request),
+			() => position.engine.applyTableAction(previous, request),
 			/Invalid question mode or seats/,
 		);
 	}
@@ -582,25 +597,28 @@ it("admits an open from its game only with a valid owner, slot, mode and assigne
 			open(play, fields);
 		};
 		assert.throws(
-			() => position.engine.step(previous, request),
+			() => position.engine.applyTableAction(previous, request),
 			/Cannot open/,
 			description,
 		);
 	}
 	pending = (_, play) => open(play);
-	assert.equal(position.engine.step(previous, request).table.question.id, "03");
+	assert.equal(
+		position.engine.applyTableAction(previous, request).table.question.id,
+		"03",
+	);
 });
 
 it("plays a Last card place with one compatible question and records that exact attempt", () => {
 	const { engine, table } = openSeededTable(lastCardGame, 14);
 	const play = engine
-		.legalActions(table)
+		.listLegalActions(table)
 		.find((action) => action.type === "play");
 	assert.ok(play);
 	const source = table.ledger.questions[table.cardQuestions[play.id]];
 	assert.ok(source);
 	assert.doesNotThrow(() => {
-		const opened = engine.step(table, {
+		const opened = engine.applyTableAction(table, {
 			...play,
 			tableId: table.tableId,
 			revision: table.revision,
@@ -651,7 +669,9 @@ it("advances only a candidate table owned by its engine", () => {
 	const candidate = engine.startCandidate(draft, inputs).table;
 	const other = engine.start(draft, inputs).table;
 	const action = {
-		...engine.legalActions(candidate).find((move) => move.type === "choose"),
+		...engine
+			.listLegalActions(candidate)
+			.find((move) => move.type === "choose"),
 		tableId: "candidate",
 		revision: 0,
 		now: 0,
@@ -668,17 +688,17 @@ it("advances only a candidate table owned by its engine", () => {
 it("restores a played Ladder position and a non-Ladder position through their own checkpoint rules", () => {
 	const climbing = openSeededTable(ladder, 42);
 	const choose = climbing.engine
-		.legalActions(climbing.table)
+		.listLegalActions(climbing.table)
 		.find((action) => action.type === "play");
-	const { table } = climbing.engine.step(climbing.table, {
+	const { table } = climbing.engine.applyTableAction(climbing.table, {
 		...choose,
 		tableId: climbing.table.tableId,
 		revision: 0,
 		now: 0,
 	});
 	assert.doesNotThrow(() =>
-		assert.equal(climbing.engine.validate(table), true),
+		assert.equal(climbing.engine.isCheckpointValid(table), true),
 	);
 	const openingFlash = flashPosition({ way: "aloud" });
-	assert.equal(openingFlash.engine.validate(openingFlash.table), true);
+	assert.equal(openingFlash.engine.isCheckpointValid(openingFlash.table), true);
 });

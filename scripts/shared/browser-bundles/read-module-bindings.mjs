@@ -58,7 +58,10 @@ const writeDeclarationBindings = (node, scope) => {
 };
 
 const writeScopeBindings = (node, scope, parent) => {
-	if (node.type === "FunctionDeclaration" || node.type === "ClassDeclaration")
+	if (
+		node.id &&
+		(node.type === "FunctionDeclaration" || node.type === "ClassDeclaration")
+	)
 		parent.names.set(node.id.name, null);
 	if (node.type.includes("Function")) {
 		if (node.id) scope.names.set(node.id.name, null);

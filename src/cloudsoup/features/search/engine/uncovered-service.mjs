@@ -18,10 +18,10 @@ const PAGE_ROLE_WORDS = Object.freeze({
 	documentation: "source.awsPage",
 	"lifecycle-list": "source.lifecycleList",
 });
-const LIFECYCLE_LIST_WORD = PAGE_ROLE_WORDS["lifecycle-list"];
+const lifecycleListWord = PAGE_ROLE_WORDS["lifecycle-list"];
 const ANNOUNCEMENT_WORD = "source.awsAnnouncement";
 
-function prepareReplacement(entry, buildEntryField) {
+function buildReplacement(entry, buildEntryField) {
 	switch (entry.replacement_status) {
 		case REPLACEMENT_NAMED:
 			if (entry.replacement === null)
@@ -41,7 +41,7 @@ function prepareReplacement(entry, buildEntryField) {
 }
 
 // the one AWS page an entry stands on, named by its role: its page, else the list that names it, else its announcement
-function prepareEntrySource(entry) {
+function buildEntrySource(entry) {
 	if (entry.page) {
 		if (!Object.hasOwn(PAGE_ROLE_WORDS, entry.page_role))
 			throw new Error(
@@ -50,23 +50,23 @@ function prepareEntrySource(entry) {
 		return { address: entry.page, label: PAGE_ROLE_WORDS[entry.page_role] };
 	}
 	if (entry.listed_on)
-		return { address: entry.listed_on, label: LIFECYCLE_LIST_WORD };
+		return { address: entry.listed_on, label: lifecycleListWord };
 	return entry.announcement
 		? { address: entry.announcement, label: ANNOUNCEMENT_WORD }
 		: null;
 }
 
-export function prepareUncoveredService(entry) {
+export function buildUncoveredService(entry) {
 	const buildEntryField = (key) => ({ text: entry[key], ref: entry.refs[key] });
 	return {
 		name: buildEntryField("name"),
 		summary: buildEntryField("summary"),
-		replacement: prepareReplacement(entry, buildEntryField),
+		replacement: buildReplacement(entry, buildEntryField),
 		status: {
 			word: STATUS_WORD[entry.status],
 			value: entry.status,
 			set: "cloudsunset/register#retirements[].status",
 		},
-		source: prepareEntrySource(entry),
+		source: buildEntrySource(entry),
 	};
 }

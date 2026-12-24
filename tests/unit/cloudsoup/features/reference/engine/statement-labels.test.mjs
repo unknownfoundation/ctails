@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	classifyPartLine,
+	resolvePartLineClass,
 	selectLineLabels,
 } from "../../../../../../src/cloudsoup/features/reference/engine/statement-labels.mjs";
 
@@ -28,12 +28,12 @@ it("omits a heading that the section already names", () => {
 });
 
 it("gives a definition its dedicated part line", () => {
-	assert.equal(classifyPartLine({ kind: "definition" }), "def");
+	assert.equal(resolvePartLineClass({ kind: "definition" }), "def");
 });
 
 it("gives a purpose its own part line and puts other statements on further lines", () => {
-	assert.equal(classifyPartLine({ kind: "purpose" }), "purpose");
-	assert.equal(classifyPartLine({ kind: "use" }), "more-ln");
+	assert.equal(resolvePartLineClass({ kind: "purpose" }), "purpose");
+	assert.equal(resolvePartLineClass({ kind: "use" }), "more-ln");
 });
 
 it("omits a kind label when a cost section already supplies it", () => {

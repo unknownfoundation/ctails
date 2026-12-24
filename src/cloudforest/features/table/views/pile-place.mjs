@@ -1,14 +1,14 @@
 import { CARD, PILE, SUITS_BUTTON, TOP_CARD } from "../consts/table-markup.mjs";
 
 export function paintPileFaces(
-	{ table, $, $$, playElement },
+	{ table, findElement, selectElements, playElement },
 	ids,
 	topId,
 	paintFace,
 ) {
-	const pile = $(PILE, table);
-	const top = $(TOP_CARD, pile);
-	for (const layer of $$(".pile-layer", pile)) layer.remove();
+	const pile = findElement(PILE, table);
+	const top = findElement(TOP_CARD, pile);
+	for (const layer of selectElements(".pile-layer", pile)) layer.remove();
 	for (const id of ids) {
 		const layer = id === topId ? top : playElement("span", "pile-layer");
 		if (layer !== top) {
@@ -32,12 +32,12 @@ export function paintPileFaces(
 	}
 }
 
-export function paintSuitHeading(table, $, heading) {
-	$("#ns-h", table).textContent = heading;
+export function paintSuitHeading(table, findElement, heading) {
+	findElement("#ns-h", table).textContent = heading;
 }
 
-export function paintSuitControls(table, $$, suits) {
-	$$(SUITS_BUTTON, table).forEach((button) => {
+export function paintSuitControls(table, selectElements, suits) {
+	selectElements(SUITS_BUTTON, table).forEach((button) => {
 		button.disabled = !suits.includes(button.dataset.suit);
 	});
 }

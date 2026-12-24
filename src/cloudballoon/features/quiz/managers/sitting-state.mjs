@@ -1,9 +1,9 @@
 // The session owns the active sitting, its draw and current card.
 import { start } from "../engine/sitting.mjs";
-import { $, questionCards } from "../../../adapters/core.mjs";
+import { findElement, questionCards } from "../../../adapters/core.mjs";
 import { bindWrappedSelection } from "../../../../shared/sources/bind-wrapped-selection.mjs";
 import {
-	copyQuestionCard,
+	buildQuestionCardCopy,
 	paintQuestionList,
 } from "../views/live-question.mjs";
 export const sittingState = {
@@ -23,15 +23,15 @@ export const readActiveQuizParts = () =>
 	arePartsReady ? lastAcceptedParts : [];
 export const readServicesInPlay = () =>
 	Object.assign({}, ...lastAcceptedParts.map((part) => part.services));
-export const inputTag = () => ({
+export const buildInputTag = () => ({
 	sittingId: sittingState.sitting.sittingId,
 	round: sittingState.sitting.round,
 	id: sittingState.sitting.order[sittingState.sitting.index],
 });
-export function initializeQuestionList() {
-	list = $(".questions");
+export function bindQuestionList() {
+	list = findElement(".questions");
 	bindWrappedSelection(document, window, list);
-	shell = copyQuestionCard(questionCards[0]);
+	shell = buildQuestionCardCopy(questionCards[0]);
 	paintQuestionList(list);
 }
 
@@ -52,14 +52,14 @@ export function applyQuizParts(parts) {
 	arePartsReady = true;
 }
 
-export function withdrawQuizParts() {
+export function clearQuizParts() {
 	arePartsReady = false;
 }
 
 export function stopSitting() {
 	sittingState.sitting = null;
 	sittingState.liveCard = null;
-	withdrawQuizParts();
+	clearQuizParts();
 }
 
 export function applyNextSittingId() {

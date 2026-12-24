@@ -27,7 +27,7 @@ const buildLayerSynthesis = (
 	readMasterGain,
 	drawNoise,
 ) => {
-	const { silence } = settings;
+	const { silenceShare: silence } = settings;
 	const buildGainEnvelope = (context, time, { peak, decay, attack }) => {
 		const gainNode = context.createGain();
 
@@ -54,7 +54,7 @@ const buildLayerSynthesis = (
 		if (endFrequency !== startFrequency)
 			oscillator.frequency.exponentialRampToValueAtTime(
 				endFrequency,
-				time + decay * settings.glide,
+				time + decay * settings.glideShare,
 			);
 		oscillator.connect(gainNode);
 		oscillator.start(time);
@@ -112,7 +112,7 @@ const buildLayerSynthesis = (
 		bandpass.frequency.value = frequency;
 		bandpass.Q.value = quality;
 		lowpass.type = "lowpass";
-		lowpass.frequency.value = settings.lowpass;
+		lowpass.frequency.value = settings.lowpassHz;
 		source.connect(bandpass);
 		bandpass.connect(lowpass);
 		lowpass.connect(gainNode);
@@ -132,7 +132,7 @@ const buildCompositeSynthesis = (
 		layers: { startTone, startNoise, startSoftBurst },
 	},
 ) => {
-	const { volume, silence } = settings;
+	const { volumeShare: volume, silenceShare: silence } = settings;
 	let dealIndex = 0,
 		lastDealTime = 0;
 	// within one deal each next card is a little quieter and a little lower, so a long deal does not hammer: the calls of
@@ -152,11 +152,13 @@ const buildCompositeSynthesis = (
 			dealStep = calculateDealStep(readClock());
 
 		startSoftBurst(context, time, {
-			duration: calculateDurationSeconds(SOUND_SWISH) * deal.length,
-			frequency: deal.band * deal.lower ** dealStep,
-			quality: deal.quality,
+			duration: calculateDurationSeconds(SOUND_SWISH) * deal.lengthShare,
+			frequency: deal.bandHz * deal.lowerShare ** dealStep,
+			quality: deal.qualityRatio,
 			peak:
-				volume * deal.level * Math.max(deal.quieter ** dealStep, deal.quietest),
+				volume *
+				deal.levelShare *
+				Math.max(deal.quieterShare ** dealStep, deal.quietestShare),
 		});
 	};
 	const startKnock = (context, time) => {
@@ -164,17 +166,17 @@ const buildCompositeSynthesis = (
 
 		for (const tone of body)
 			startTone(context, time, {
-				from: tone.from,
-				to: tone.to,
-				peak: volume * tone.level,
+				from: tone.fromHz,
+				to: tone.toHz,
+				peak: volume * tone.levelShare,
 				decay: calculateDurationSeconds(SOUND_KNOCK),
 				attack: calculateDurationSeconds(SOUND_STRIKE),
 			});
 		startNoise(context, time, {
 			duration: calculateDurationSeconds(SOUND_CLICK),
-			frequency: click.band,
-			quality: click.quality,
-			peak: volume * click.level,
+			frequency: click.bandHz,
+			quality: click.qualityRatio,
+			peak: volume * click.levelShare,
 		});
 	};
 	const startPartials = (
@@ -184,10 +186,10 @@ const buildCompositeSynthesis = (
 	) => {
 		for (const partial of partials)
 			startTone(context, time, {
-				from: frequency * partial.partial,
-				to: frequency * partial.partial,
-				peak: peak * partial.level,
-				decay: duration * partial.length,
+				from: frequency * partial.partialRatio,
+				to: frequency * partial.partialRatio,
+				peak: peak * partial.levelShare,
+				decay: duration * partial.lengthShare,
 				attack: calculateDurationSeconds(SOUND_STRIKE),
 			});
 	};
@@ -237,16 +239,24 @@ const buildCompositeSynthesis = (
 				time + index * step + (kind % 2) * step * rain.lag,
 				{
 					duration: calculateDurationSeconds(SOUND_CLICK) * rain.clicks,
-					frequency: rain.band + kind * rain.bandStep,
-					quality: rain.quality,
+					frequency: rain.bandHz + kind * rain.bandStep,
+					quality: rain.qualityRatio,
 					peak:
-						volume * rain.level * (rain.base + kind * rain.levelStep) * edge,
+						volume *
+						rain.levelShare *
+						(rain.base + kind * rain.levelStep) *
+						edge,
 				},
 			);
 		}
 	};
 	const startHorn = (context, time) => {
-		const { level, hold, reeds, wave } = settings.horn;
+		const {
+			levelShare: level,
+			holdShare: hold,
+			reedsHz: reeds,
+			wave,
+		} = settings.horn;
 		const duration = calculateDurationSeconds(SOUND_HORN),
 			peak = volume * level,
 			gainNode = context.createGain();

@@ -1,10 +1,10 @@
 // Retain the shortest context that distinguishes otherwise identical file names.
 import { resolveSourcePageAddress } from "./source-addresses.mjs";
 
-const parseWebSourceAddress = (href) => {
-	if (!URL.canParse(href)) return null;
+const parseWebSourceAddress = (linkAddress) => {
+	if (!URL.canParse(linkAddress)) return null;
 
-	const url = new URL(resolveSourcePageAddress(href));
+	const url = new URL(resolveSourcePageAddress(linkAddress));
 
 	return url.protocol === "http:" || url.protocol === "https:" ? url : null;
 };
@@ -14,13 +14,13 @@ const listPathSegments = (pathname) => {
 };
 
 export const buildSourceAddressLabel = (
-	href,
+	linkAddress,
 	peerAddresses = [],
 	isFullAddress = false,
 ) => {
-	if (isFullAddress) return resolveSourcePageAddress(href);
+	if (isFullAddress) return resolveSourcePageAddress(linkAddress);
 
-	const url = parseWebSourceAddress(href);
+	const url = parseWebSourceAddress(linkAddress);
 
 	if (!url) return null;
 

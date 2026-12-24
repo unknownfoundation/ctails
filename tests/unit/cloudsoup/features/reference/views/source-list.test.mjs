@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { findAddressPathProblem } from "../../../../../../scripts/check/texts/resolve-address-path.mjs";
-import { createSourceList } from "../../../../../../src/cloudsoup/features/reference/views/source-list.mjs";
+import { buildSourceListView } from "../../../../../../src/cloudsoup/features/reference/views/source-list.mjs";
 import {
 	listMarkupNodes,
 	parse,
@@ -12,7 +12,7 @@ import {
 import { markupInputs } from "../../../../../support/cloudsoup/reference-presentation.mjs";
 
 const GUIDE = "https://docs.aws.amazon.com/example/latest/guide/guide.html";
-const { renderSourceList: sourceList } = createSourceList(markupInputs);
+const { renderSourceList: sourceList } = buildSourceListView(markupInputs);
 const LIMITS = "https://docs.aws.amazon.com/example/latest/guide/limits.html";
 const PRICING = "https://docs.aws.amazon.com/example/latest/guide/pricing.html";
 const OWNER = "made-up-service";

@@ -3,14 +3,14 @@ import { renderFlashFace } from "../../../shared/flash-face.mjs";
 // Every laid card keeps its place through the question and its verdict. A place is the card of every other game, with what the card
 // is worth, as the engine reckons it, in its corner where the other games print the card's height; a card already asked lies
 // turned in the place it had, so the board keeps its shape.
-export function flashBoard({
+export function renderFlashBoard({
 	slots,
 	state,
 	showQuestion,
 	effect,
 	escape: formatHtmlText,
 	words,
-	word,
+	formatWord,
 	button,
 	question,
 	captions,
@@ -18,9 +18,9 @@ export function flashBoard({
 	const cards = slots.map(({ id, record, area, spent, worth, intent }) => {
 		const shown = renderFlashFace(record.face, formatHtmlText(worth), "", id);
 		const face = spent ? '<span class="cb" aria-hidden="true"></span>' : shown;
-		const points = word("score.points", { count: worth }, worth);
+		const points = formatWord("score.points", { count: worth }, worth);
 		const name = captions
-			? word("announce.cardCaption", { card: points, caption: area })
+			? formatWord("announce.cardCaption", { card: points, caption: area })
 			: points;
 		return (
 			'<li data-card="' +

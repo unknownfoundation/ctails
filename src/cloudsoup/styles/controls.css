@@ -35,8 +35,6 @@
 	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 	.action-button
 	svg {
-	inline-size: var(--icon-s);
-	block-size: var(--icon-s);
 	fill: none;
 	stroke: currentColor;
 	stroke-width: var(--line-2);
@@ -62,7 +60,7 @@
 	opacity: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (--q-precise-hover) {
 	[data-product="cloudsoup"]
 		:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 		:is(.action-button, .press-control):hover:not(:disabled)
@@ -72,7 +70,7 @@
 		text-underline-offset: var(--ul-off);
 	}
 }
-@media (hover: none), (pointer: coarse) {
+@media (--q-imprecise-input) {
 	[data-product="cloudsoup"]
 		:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 		:is(.action-button, .press-control):hover:not(:active)

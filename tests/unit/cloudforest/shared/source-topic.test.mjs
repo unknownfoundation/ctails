@@ -1,13 +1,13 @@
 // Identify every card in a source row for a comparison question.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { answerSourceRow } from "../../../../src/cloudforest/shared/source-topic.mjs";
 import { renderSourceLinks } from "../../../../src/shared/sources/source-links.mjs";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
-import { siteWord } from "../../../../src/cloudforest/pages/locales.mjs";
+import { readSiteWord } from "../../../../src/cloudforest/pages/locales.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 it("names each distinct service in a comparison and links the deciding AWS page", () => {
 	const card = {
@@ -23,8 +23,8 @@ it("names each distinct service in a comparison and links the deciding AWS page"
 		},
 	};
 	const markup = answerSourceRow(card, {
-		word: siteWord,
-		knowsWord: (key) => !key.startsWith("source.pages."),
+		formatWord: readSiteWord,
+		hasWord: (key) => !key.startsWith("source.pages."),
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	});

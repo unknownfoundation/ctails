@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { prepareNameExpansion } from "../../../../../../src/cloudsoup/features/reference/engine/name-expansion.mjs";
+import { buildNameExpansion } from "../../../../../../src/cloudsoup/features/reference/engine/name-expansion.mjs";
 
 it("preserves the matched initials, intervening text and surrounding words", () => {
 	const unfold = {
@@ -11,7 +11,7 @@ it("preserves the matched initials, intervening text and surrounding words", () 
 		],
 		tail: " Service",
 	};
-	assert.deepEqual(prepareNameExpansion({ unfold }), {
+	assert.deepEqual(buildNameExpansion({ unfold }), {
 		lead: "Amazon ",
 		words: [
 			[
@@ -28,7 +28,7 @@ it("preserves the matched initials, intervening text and surrounding words", () 
 
 it("sets aside an expansion whose letters do not occur in the supplied order", () => {
 	assert.equal(
-		prepareNameExpansion({
+		buildNameExpansion({
 			unfold: { words: [{ word: "Simple", letter: "PS" }] },
 		}),
 		null,

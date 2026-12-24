@@ -4,8 +4,8 @@ import * as ruleBookFixture from "../../../../../../support/cloudforest/rule-boo
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { game } from "../../../../../../support/cloudforest/sheet-table.mjs";
-import { selectedOffer } from "../../../../../../../src/cloudforest/engine/offer.mjs";
-import { CONFIG } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { resolveSelectedOffer } from "../../../../../../../src/cloudforest/engine/offer.mjs";
+import { config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 
 describe("The physical deck", () => {
 	for (const limit of [1, 2, 3])
@@ -57,11 +57,11 @@ describe("The physical deck", () => {
 
 	describe("site rule book", () => {
 		it("A configured hand size is dealt even when there are fewer questions", () => {
-			const book = ruleBook({}, { ...CONFIG, handSize: 5 });
+			const book = ruleBook({}, { ...config, handSize: 5 });
 			const rule = book.games["last-card"];
 			// no hand limit: a seat draws until a card fits
 			assert.equal(Object.hasOwn(rule, "handLimit"), false);
-			const tooSmall = selectedOffer({
+			const tooSmall = resolveSelectedOffer({
 				rule,
 				cards: cards.filter((record) => record.band === "ace").slice(0, 9),
 				areas: ["one"],

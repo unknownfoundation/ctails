@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { openFromAddress } from "../../../../../../src/cloudsoup/features/reference/managers/start-from-address.mjs";
+import { showFromAddress } from "../../../../../../src/cloudsoup/features/reference/managers/start-from-address.mjs";
 
 function scenario({
 	hasLayer = false,
@@ -24,7 +24,7 @@ function scenario({
 		scrollTo: (element, options) => calls.push(["scroll", element, options]),
 	};
 	const start = () =>
-		openFromAddress(
+		showFromAddress(
 			layout,
 			{
 				showControls: () => calls.push("controls"),
@@ -32,15 +32,15 @@ function scenario({
 			{
 				showAddressedView: (element) => calls.push(["view", element]),
 				headers: {
-					observeHeaderSizes: () => calls.push("observe sizes"),
+					bindHeaderSizes: () => calls.push("observe sizes"),
 					measureTabs: () => calls.push("measure tabs"),
 				},
 				opening: {
-					trackOpeningLayout: () => calls.push("track layout"),
+					bindOpeningLayout: () => calls.push("track layout"),
 					isOpeningPage: () => isOpening,
-					revealArea: (fresh) => calls.push(["list", fresh]),
+					showCurrentArea: (fresh) => calls.push(["list", fresh]),
 				},
-				updateCurrentPanel: () => calls.push("panel"),
+				applyCurrentPanel: () => calls.push("panel"),
 			},
 			{
 				isLayerOpen: () => hasLayer,

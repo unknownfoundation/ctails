@@ -38,7 +38,7 @@
 .entering .parting-desktop {
 	display: none;
 } /* the second pair is a desktop's (below) */
-@media (--q-balloon-wide) {
+@media (--q-desktop) {
 	/* a desktop's entrance: two clouds in the sky beside the panel and behind it, both standing from the panel's right
      edge, their feet under the window's foot; the taller goes to the right, the lower sinks, from the first moment, and
      the aerostat rises with them. The panel is never covered. The band's pair above is a phone's */

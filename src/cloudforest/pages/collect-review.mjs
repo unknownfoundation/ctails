@@ -6,13 +6,13 @@ import {
 	VERDICT_WRONG,
 } from "../consts/game-vocabulary.mjs";
 import { collectGame } from "../features/table/table.mjs";
-import { COVER_STATES, buildReviewPosition } from "./review-position.mjs";
+import { coverStates, buildReviewPosition } from "./review-position.mjs";
 
 const COLLECT_REVIEW_SEED = 11;
 const MUST_TAKE = "must-take";
 
 // A review plays a card the mover can spare: one that is neither a service of its list nor a joker, else the first.
-export function spareCard(table, plays) {
+export function findSpareCard(table, plays) {
 	const list = table.collect.aims[table.turnSeat];
 	return (
 		plays.find(
@@ -23,20 +23,21 @@ export function spareCard(table, plays) {
 	);
 }
 
-export function buildCollectReviewPosition(params) {
-	const state = params.get("state") ?? "ready";
-	const screen = params.get("screen");
-	const position = buildReviewPosition(collectGame, params, {
+export function buildCollectReviewPosition(parameters) {
+	const state = parameters.get("state") ?? "ready";
+	const screen = parameters.get("screen");
+	const position = buildReviewPosition(collectGame, parameters, {
 		seed: COLLECT_REVIEW_SEED,
 	});
 	if (screen !== "end" && state === "ready") return position.table;
 	while (!position.table.endReason) {
-		const play = spareCard(position.table, position.actions("play"));
-		if (!play) throw new Error("No Collect card to play in review " + params);
+		const play = findSpareCard(position.table, position.actions("play"));
+		if (!play)
+			throw new Error("No Collect card to play in review " + parameters);
 		const { type, ...fields } = play;
 		position.move(type, fields);
 		if (state === "signal30") return position.firstWarning();
-		if (COVER_STATES.includes(state)) return position.cover(state);
+		if (coverStates.includes(state)) return position.cover(state);
 		if (state === STATE_QUESTION) return position.table;
 		if (state === "shown") {
 			position.move("show");
@@ -56,6 +57,6 @@ export function buildCollectReviewPosition(params) {
 		if (!position.table.endReason) position.move("draw");
 	}
 	if (screen !== "end")
-		throw new Error("Collect review did not reach " + params);
+		throw new Error("Collect review did not reach " + parameters);
 	return position.table;
 }

@@ -2,7 +2,7 @@
 import { buildOpeningSettings } from "../../../../src/cloudforest/engine/offer.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { settings } from "../../../../src/cloudforest/adapters/table-settings.mjs";
+import { buildTableSettings } from "../../../../src/cloudforest/adapters/table-settings.mjs";
 import { storeFixture } from "../../../support/cloudforest/fixtures.mjs";
 const options = {
 	areas: ["storage", "networking"],
@@ -38,7 +38,7 @@ describe("settings", () => {
 				},
 			}),
 		);
-		const preferences = settings({
+		const preferences = buildTableSettings({
 			store,
 			maximumSeats: 4,
 			maximumCharacters: 20,
@@ -58,16 +58,18 @@ describe("settings", () => {
 		preferences.save(draft, "new-table");
 		assert.equal(JSON.parse(store.getItem("cloudforest.settings.v7"))?.v, 7);
 		assert.deepEqual(
-			settings({ store, maximumSeats: 4, maximumCharacters: 20 }).forTable(
-				"new-table",
-			),
+			buildTableSettings({
+				store,
+				maximumSeats: 4,
+				maximumCharacters: 20,
+			}).readSettingsForTable("new-table"),
 			draft,
 		);
 	});
 
 	it("checks each stored setting before the setup reads it", () => {
 		const raw = storeFixture(),
-			s = settings({ store: raw });
+			s = buildTableSettings({ store: raw });
 		for (const areas of [{}, "storage", [false], null]) {
 			raw.setItem(
 				"cloudforest.settings.v7",
@@ -86,36 +88,42 @@ describe("settings", () => {
 			);
 			assert.deepEqual(s.read(), { names: [], table: null });
 			assert.deepEqual(
-				s.newTable(buildOpeningSettings(options)).areas,
+				s.buildNewTableSettings(buildOpeningSettings(options)).areas,
 				options.areas,
 			);
-			assert.equal(s.newTable(buildOpeningSettings(options)).way, "pick");
+			assert.equal(
+				s.buildNewTableSettings(buildOpeningSettings(options)).way,
+				"pick",
+			);
 		}
 	});
 	it("a game with decks starts from its config\u2019s decks and keeps the number a table chose; a game without has none", () => {
 		const raw = storeFixture();
-		const preferences = settings({ store: raw });
+		const preferences = buildTableSettings({ store: raw });
 		const decked = {
 			...options,
 			rule: { ...options.rule, deckRebuildLimit: 3, deckChoices: [1, 2, 3] },
 		};
-		assert.equal(preferences.newTable(buildOpeningSettings(decked)).decks, 3);
+		assert.equal(
+			preferences.buildNewTableSettings(buildOpeningSettings(decked)).decks,
+			3,
+		);
 		assert.equal(
 			Object.hasOwn(
-				preferences.newTable(buildOpeningSettings(options)),
+				preferences.buildNewTableSettings(buildOpeningSettings(options)),
 				"decks",
 			),
 			false,
 		);
 		preferences.save(
 			{
-				...preferences.newTable(buildOpeningSettings(decked)),
+				...preferences.buildNewTableSettings(buildOpeningSettings(decked)),
 				decks: 2,
 				seats: [],
 			},
 			"ladder-table",
 		);
-		assert.equal(settings({ store: raw }).read().table.decks, 2);
+		assert.equal(buildTableSettings({ store: raw }).read().table.decks, 2);
 		raw.setItem(
 			"cloudforest.settings.v7",
 			JSON.stringify({
@@ -133,24 +141,26 @@ describe("settings", () => {
 				},
 			}),
 		);
-		assert.equal(settings({ store: raw }).read().table, null);
+		assert.equal(buildTableSettings({ store: raw }).read().table, null);
 	});
 
 	it("a fresh visitor with an empty store gets the answer picked on screen and two minutes", () => {
-		const s = settings({ store: storeFixture() });
-		const draft = s.newTable(buildOpeningSettings(options));
+		const s = buildTableSettings({ store: storeFixture() });
+		const draft = s.buildNewTableSettings(buildOpeningSettings(options));
 		assert.equal(draft.way, "pick");
 		assert.equal(draft.answerSeconds, FRESH_ANSWER_SECONDS);
 	});
 	it("D.A1 a fresh setup selects the middle height when the table can start", () => {
-		const s = settings({ store: storeFixture() });
+		const s = buildTableSettings({ store: storeFixture() });
 		const draftFor = (counts) =>
-			s.newTable(buildOpeningSettings({ ...options, offer: { counts } }));
+			s.buildNewTableSettings(
+				buildOpeningSettings({ ...options, offer: { counts } }),
+			);
 		assert.equal(draftFor([5, 10, 15]).height, 10);
 		assert.equal(draftFor([]).height, null);
 	});
 	it("a fresh Collect setup keeps its configured list size regardless of service supply", () => {
-		const preferences = settings({ store: storeFixture() });
+		const preferences = buildTableSettings({ store: storeFixture() });
 		const rule = {
 			id: "collect",
 			unit: "services",
@@ -160,7 +170,7 @@ describe("settings", () => {
 		};
 		for (const counts of [[], [3], [3, 4], [3, 4, 5]]) {
 			assert.equal(
-				preferences.newTable(
+				preferences.buildNewTableSettings(
 					buildOpeningSettings({
 						...options,
 						game: "collect",
@@ -174,17 +184,17 @@ describe("settings", () => {
 	});
 	it("1.15 remembers typed names and chooses the configured answer defaults for a new table", () => {
 		const raw = storeFixture();
-		const preferences = settings({ store: raw });
+		const preferences = buildTableSettings({ store: raw });
 		preferences.save({
-			...preferences.newTable(buildOpeningSettings(options)),
+			...preferences.buildNewTableSettings(buildOpeningSettings(options)),
 			names: ["  Ada  ", ""],
 			answerSeconds: 60,
 			way: "aloud",
 			areas: [],
 		});
-		const reopened = settings({ store: raw });
+		const reopened = buildTableSettings({ store: raw });
 		assert.deepEqual(reopened.read().names, ["Ada", ""]);
-		const draft = reopened.newTable(buildOpeningSettings(options));
+		const draft = reopened.buildNewTableSettings(buildOpeningSettings(options));
 		assert.deepEqual(draft.names, ["Ada", ""]);
 		assert.deepEqual(draft.areas, options.areas);
 		assert.equal(draft.answerSeconds, 120);
@@ -201,7 +211,7 @@ describe("settings", () => {
 				backing.setItem(key, value);
 			},
 		};
-		const preferences = settings({
+		const preferences = buildTableSettings({
 			store,
 			maximumSeats: 4,
 			maximumCharacters: 20,
@@ -216,11 +226,11 @@ describe("settings", () => {
 			captionShown: false,
 		};
 		preferences.save(draft, "flash-table");
-		preferences.remember(["Ada"]);
+		preferences.saveSeatNames(["Ada"]);
 		assert.equal(writes.length, 1);
-		preferences.remember(["Bea"]);
+		preferences.saveSeatNames(["Bea"]);
 		assert.equal(writes.length, 2);
-		assert.deepEqual(preferences.forTable("flash-table"), {
+		assert.deepEqual(preferences.readSettingsForTable("flash-table"), {
 			...draft,
 			names: ["Bea"],
 		});
@@ -237,7 +247,7 @@ describe("settings", () => {
 				throw new Error("Storage is full");
 			},
 		};
-		const preferences = settings({
+		const preferences = buildTableSettings({
 			store,
 			maximumSeats: 4,
 			maximumCharacters: 20,
@@ -253,9 +263,9 @@ describe("settings", () => {
 			captionShown: false,
 		};
 		preferences.save(draft, "flash-table");
-		assert.deepEqual(preferences.forTable("flash-table"), draft);
-		preferences.remember(["Bea"]);
-		assert.deepEqual(preferences.forTable("flash-table"), {
+		assert.deepEqual(preferences.readSettingsForTable("flash-table"), draft);
+		preferences.saveSeatNames(["Bea"]);
+		assert.deepEqual(preferences.readSettingsForTable("flash-table"), {
 			...draft,
 			names: ["Bea"],
 		});
@@ -266,7 +276,7 @@ describe("settings", () => {
 	it("F06 opens empty settings without raising a storage warning or keeping an orphaned table ID", () => {
 		const store = storeFixture();
 		let notices = 0;
-		const preferences = settings({
+		const preferences = buildTableSettings({
 			store,
 			maximumSeats: 4,
 			maximumCharacters: 20,
@@ -277,7 +287,7 @@ describe("settings", () => {
 			"cloudforest.settings.v7",
 			JSON.stringify({ v: 7, names: [], table: null, tableId: "orphan" }),
 		);
-		preferences.remember(["Ada"]);
+		preferences.saveSeatNames(["Ada"]);
 		assert.deepEqual(JSON.parse(store.getItem("cloudforest.settings.v7")), {
 			v: 7,
 			names: ["Ada"],
@@ -292,13 +302,13 @@ describe("settings", () => {
 			"cloudforest.settings",
 			JSON.stringify({ v: 1, shared: { names: ["Old player"] } }),
 		);
-		const preferences = settings({
+		const preferences = buildTableSettings({
 			store,
 			maximumSeats: 4,
 			maximumCharacters: 20,
 		});
 		assert.deepEqual(preferences.read(), { names: [], table: null });
-		preferences.reset();
+		preferences.clearTableSettings();
 		assert.equal(store.getItem("cloudforest.settings.v7"), null);
 	});
 
@@ -315,10 +325,17 @@ describe("settings", () => {
 			captionShown: true,
 			names,
 		};
-		const first = settings({ store, maximumSeats: 4, maximumCharacters: 20 });
-		first.remember([" Ada ", "", "Lin"]);
-		first.reset();
-		assert.deepEqual(first.newTable(buildOpeningSettings(options)), defaults);
+		const first = buildTableSettings({
+			store,
+			maximumSeats: 4,
+			maximumCharacters: 20,
+		});
+		first.saveSeatNames([" Ada ", "", "Lin"]);
+		first.clearTableSettings();
+		assert.deepEqual(
+			first.buildNewTableSettings(buildOpeningSettings(options)),
+			defaults,
+		);
 		first.save(
 			{
 				...defaults,
@@ -333,9 +350,16 @@ describe("settings", () => {
 		);
 		assert.equal(first.read().table.way, "aloud");
 
-		const second = settings({ store, maximumSeats: 4, maximumCharacters: 20 });
-		second.reset();
-		assert.deepEqual(second.newTable(buildOpeningSettings(options)), defaults);
+		const second = buildTableSettings({
+			store,
+			maximumSeats: 4,
+			maximumCharacters: 20,
+		});
+		second.clearTableSettings();
+		assert.deepEqual(
+			second.buildNewTableSettings(buildOpeningSettings(options)),
+			defaults,
+		);
 		assert.deepEqual(JSON.parse(store.getItem(key)), {
 			v: 7,
 			names,

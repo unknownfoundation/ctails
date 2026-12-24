@@ -8,7 +8,7 @@ const CONTROL =
 	'button, summary, [role="button"], [role="tab"], [role="switch"], input[type="checkbox"], input[type="radio"], select, a[href^="#"], [data-press]';
 
 export const bindPress = (sound) => {
-	const { play, set, isOn } = sound;
+	const { play, applySoundPreference, isOn } = sound;
 	const startPressSound = () => play(PRESS);
 
 	document.addEventListener(
@@ -18,7 +18,7 @@ export const bindPress = (sound) => {
 
 			if (!target) return;
 			if (target.closest(SOUND_SWITCH)) {
-				set(!isOn());
+				applySoundPreference(!isOn());
 				startPressSound();
 
 				return;

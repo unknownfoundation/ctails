@@ -1,130 +1,166 @@
 export default {
-	volume: 0.32,
-	limiter: { threshold: -10, knee: 6, ratio: 12 },
-	silence: 0.0001,
-	glide: 0.6,
+	// The master setting multiplies each cue's own gain before it reaches the limiter.
+	volumeShare: 0.32,
+	// The compressor handles overlapping cues before their output clips.
+	limiter: { thresholdDb: -10, kneeDb: 6, compressionRatio: 12 },
+	// Exponential gain ramps require a positive floor.
+	silenceShare: 0.0001,
+	// A changing pitch reaches its final frequency at this share of its decay.
+	glideShare: 0.6,
+	// The harmonics above the first pitch use progressively less gain and shorter decays.
 	bar: [
-		{ partial: 1, level: 0.8, length: 1 },
-		{ partial: 2, level: 0.3, length: 0.45 },
-		{ partial: 3, level: 0.14, length: 0.25 },
+		{ partialRatio: 1, levelShare: 0.8, lengthShare: 1 },
+		{ partialRatio: 2, levelShare: 0.3, lengthShare: 0.45 },
+		{ partialRatio: 3, levelShare: 0.14, lengthShare: 0.25 },
 	],
+	// The second harmonic is quieter and shorter than the first, shaping the choice tick.
 	tick: [
-		{ partial: 1, level: 0.45, length: 1 },
-		{ partial: 2, level: 0.15, length: 0.5 },
+		{ partialRatio: 1, levelShare: 0.45, lengthShare: 1 },
+		{ partialRatio: 2, levelShare: 0.15, lengthShare: 0.5 },
 	],
+	// The two falling body tones and filtered click play together as the knock on wood.
 	knock: {
 		body: [
-			{ from: 520, to: 260, level: 1 },
-			{ from: 260, to: 180, level: 0.6 },
+			{ fromHz: 520, toHz: 260, levelShare: 1 },
+			{ fromHz: 260, toHz: 180, levelShare: 0.6 },
 		],
-		click: { band: 3200, quality: 2, level: 0.5 },
+		click: { bandHz: 3200, qualityRatio: 2, levelShare: 0.5 },
 	},
-	lowpass: 1200,
+	// The soft burst loses its high frequencies at this cutoff to avoid a hiss.
+	lowpassHz: 1200,
+	// Successive cards in one deal become lower and quieter down to a floor so a long deal does not hammer.
 	deal: {
-		length: 0.5,
-		band: 560,
-		quality: 0.9,
-		level: 0.72,
-		lower: 0.97,
-		quieter: 0.95,
-		quietest: 0.5,
+		lengthShare: 0.5,
+		bandHz: 560,
+		qualityRatio: 0.9,
+		levelShare: 0.72,
+		lowerShare: 0.97,
+		quieterShare: 0.95,
+		quietestShare: 0.5,
 	},
+	// The two reeds sound together under one envelope, holding this share of the duration before decay.
 	horn: {
-		level: 0.45,
-		hold: 0.8,
-		reeds: [220, 277.18],
+		levelShare: 0.45,
+		holdShare: 0.8,
+		reedsHz: [220, 277.18],
 		wave: "triangle",
 	},
 	sounds: {
+		// The wood cue uses the configured knock layers.
 		knock: [{ kind: "knock" }],
+		// The turn noise stays in a low frequency band and uses the soft burst envelope.
 		turn: [
 			{
 				kind: "soft",
 				length: "--snd-tick",
-				band: 650,
-				quality: 0.9,
-				level: 0.62,
+				bandHz: 650,
+				qualityRatio: 0.9,
+				levelRatio: 0.62,
 			},
 		],
-		right: [{ kind: "notes", pitches: [523.25, 783.99] }],
-		wrong: [{ kind: "notes", pitches: [293.66, 220] }],
+		// The rising pair of notes marks a right verdict.
+		right: [{ kind: "notes", pitchesHz: [523.25, 783.99] }],
+		// The descending pair of notes marks a wrong verdict.
+		wrong: [{ kind: "notes", pitchesHz: [293.66, 220] }],
+		// The minute warning rises across the three pitches with the gap token between notes.
 		sig60: [
-			{ kind: "notes", pitches: [440, 554.37, 659.25], step: "--snd-gap" },
+			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--snd-gap" },
 		],
+		// The half-minute warning shares the minute warning's pitches and spacing.
 		sig30: [
-			{ kind: "notes", pitches: [440, 554.37, 659.25], step: "--snd-gap" },
+			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--snd-gap" },
 		],
+		// The ten-second warning shares the other warning pitches and spacing.
 		sig10: [
-			{ kind: "notes", pitches: [440, 554.37, 659.25], step: "--snd-gap" },
+			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--snd-gap" },
 		],
+		// The dealt card uses the deal's configured taper.
 		deal: [{ kind: "deal" }],
-		pick: [{ kind: "tick", pitch: 660 }],
-		choose: [{ kind: "tick", pitch: 1180 }],
+		// The card pick tick has a lower pitch than the choice tick.
+		pick: [{ kind: "tick", pitchHz: 660 }],
+		// The selection tick has this pitch.
+		choose: [{ kind: "tick", pitchHz: 1180 }],
+		// The second tick follows one tick duration later at a lower pitch.
 		change: [
-			{ kind: "tick", pitch: 1180 },
-			{ kind: "tick", pitch: 880, after: "--snd-tick" },
+			{ kind: "tick", pitchHz: 1180 },
+			{ kind: "tick", pitchHz: 880, after: "--snd-tick" },
 		],
-		confirm: [{ kind: "notes", pitches: [659.25, 880], level: 0.8 }],
+		// The two rising notes mark confirmation at their given gain.
+		confirm: [{ kind: "notes", pitchesHz: [659.25, 880], levelRatio: 0.8 }],
+		// The wood knock is followed by a low bar tone after the note interval.
 		pass: [
 			{ kind: "knock" },
-			{ kind: "bar", pitch: 392, level: 0.7, after: "--snd-note" },
+			{ kind: "bar", pitchHz: 392, levelRatio: 0.7, after: "--snd-note" },
 		],
-		pause: [{ kind: "notes", pitches: [523.25, 392], level: 0.7 }],
-		resume: [{ kind: "notes", pitches: [392, 523.25], level: 0.7 }],
+		// The pause cue falls from the first pitch to the second.
+		pause: [{ kind: "notes", pitchesHz: [523.25, 392], levelRatio: 0.7 }],
+		// The resume cue reverses the pause pitches.
+		resume: [{ kind: "notes", pitchesHz: [392, 523.25], levelRatio: 0.7 }],
+		// The sheet opens with a brief filtered noise burst.
 		sheet: [
 			{
 				kind: "noise",
 				length: "--snd-tick",
-				band: 2000,
-				quality: 1,
-				level: 0.34,
+				bandHz: 2000,
+				qualityRatio: 1,
+				levelRatio: 0.34,
 			},
 		],
-		suit: [{ kind: "bar", pitch: 783.99 }],
-		dealwon: [{ kind: "notes", pitches: [523.25, 659.25, 783.99] }],
-		climb: [{ kind: "notes", pitches: [523.25, 659.25], level: 0.9 }],
+		// The suit choice sounds a bar tone at this pitch.
+		suit: [{ kind: "bar", pitchHz: 783.99 }],
+		// The won deal rises through these three pitches.
+		dealwon: [{ kind: "notes", pitchesHz: [523.25, 659.25, 783.99] }],
+		// The climb cue rises across these notes.
+		climb: [{ kind: "notes", pitchesHz: [523.25, 659.25], levelRatio: 0.9 }],
+		// Two noise sweeps run along the card motion, with the second delayed by the tap token.
 		riffle: [
 			{
 				kind: "noise",
 				length: "--snd-swish",
-				band: 2400,
-				sweepTo: 4200,
-				quality: 0.8,
-				level: 0.4,
+				bandHz: 2400,
+				sweepToHz: 4200,
+				qualityRatio: 0.8,
+				levelRatio: 0.4,
 			},
 			{
 				kind: "noise",
 				length: "--snd-swish",
 				after: "--snd-tap",
-				band: 1800,
-				sweepTo: 3600,
-				quality: 0.8,
-				level: 0.3,
+				bandHz: 1800,
+				sweepToHz: 3600,
+				qualityRatio: 0.8,
+				levelRatio: 0.3,
 			},
 		],
+		// The rising noise sweep and delayed bar tone follow the flip.
 		flip: [
 			{
 				kind: "noise",
 				length: "--snd-swish",
-				band: 900,
-				quality: 1,
-				level: 0.6,
-				sweepTo: 3200,
+				bandHz: 900,
+				qualityRatio: 1,
+				levelRatio: 0.6,
+				sweepToHz: 3200,
 			},
-			{ kind: "bar", pitch: 698.46, level: 0.6, after: "--snd-note" },
+			{ kind: "bar", pitchHz: 698.46, levelRatio: 0.6, after: "--snd-note" },
 		],
-		count: [{ kind: "tick", pitch: 880 }],
+		// The count sounds a tick at this pitch.
+		count: [{ kind: "tick", pitchHz: 880 }],
+		// Expiry uses the horn cue.
 		late: [{ kind: "horn" }],
+		// The creature's tone rises across this frequency interval.
 		critter: [
 			{
 				kind: "tone",
-				from: 880,
-				to: 1320,
-				level: 0.5,
+				fromHz: 880,
+				toHz: 1320,
+				levelRatio: 0.5,
 				length: "--snd-ping",
 			},
 		],
-		win: [{ kind: "notes", pitches: [523.25, 659.25, 783.99, 1046.5] }],
+		// The winning notes rise through these pitches.
+		win: [{ kind: "notes", pitchesHz: [523.25, 659.25, 783.99, 1046.5] }],
+		// The lantern has a registered cue with no layers.
 		lantern: [],
 	},
 };

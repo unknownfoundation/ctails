@@ -1,6 +1,6 @@
 // Group the engine’s placed rows without ranking seats again.
 
-import { AWARD_SLOTS } from "../../../config/ending-awards.mjs";
+import { awardSlotsIndex } from "../../../config/ending-awards.mjs";
 const ENDING_UNITS = Object.freeze({
 	"last-card": "rightAnswers",
 	collect: "collect",
@@ -8,7 +8,7 @@ const ENDING_UNITS = Object.freeze({
 	flash: "points",
 });
 
-const HEADINGS = [
+const headings = [
 	"end.solo",
 	"end.winner",
 	"end.twoWinners",
@@ -57,7 +57,7 @@ export function readEnding(table, names) {
 	const headingNames = winners.map((name) => name.replaceAll(" ", "\u00a0"));
 	const [first, second] = headingNames;
 	const heading = {
-		key: HEADINGS[winners.length],
+		key: headings[winners.length],
 		fields:
 			winners.length === 1
 				? { name: first }
@@ -71,7 +71,7 @@ export function readEnding(table, names) {
 		// a lone first place, a solo game's included, stands in the middle slot with the others around it
 		group.slots =
 			groups[0].seats.length === 1
-				? AWARD_SLOTS.slice(
+				? awardSlotsIndex.slice(
 						group.place - 1,
 						group.place - 1 + group.seats.length,
 					)
@@ -88,7 +88,9 @@ export function readEnding(table, names) {
 	// around the third of five; an even count fills from the third leftwards, so its grid is four wide and the podium still
 	// stands centred on the page.
 	const awardColumns =
-		table.seats.length % 2 === 0 ? AWARD_SLOTS.length : AWARD_SLOTS.length + 1;
+		table.seats.length % 2 === 0
+			? awardSlotsIndex.length
+			: awardSlotsIndex.length + 1;
 	return {
 		unit,
 		groups,

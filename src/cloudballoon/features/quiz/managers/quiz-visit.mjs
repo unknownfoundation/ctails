@@ -1,13 +1,19 @@
 // The catalogue and answer histories stay available while area parts are unloaded.
-import { $, $$, PARAM, RULES, params } from "../../../adapters/core.mjs";
+import {
+	findElement,
+	selectElements,
+	reviewParameters,
+	rules,
+	parameters,
+} from "../../../adapters/core.mjs";
 import { SETUP_DIALOG } from "../consts/quiz-selectors.mjs";
 import { paintQuizButtonsEnabled } from "../views/screen.mjs";
-import { selectQuizTime, setup } from "../engine/answer-clock.mjs";
+import { selectQuizTime, buildClockSetup } from "../engine/answer-clock.mjs";
 import {
-	initializeQuizPreference,
+	buildQuizPreference,
 	selectQuizLength,
 } from "../engine/quiz-setup.mjs";
-import { browserAnswers } from "../../../adapters/answer-history.mjs";
+import { buildBrowserAnswerHistory } from "../../../adapters/answer-history.mjs";
 import {
 	showNotice,
 	showStorageUnavailable,
@@ -27,40 +33,42 @@ export function selectQuizRow(row) {
 }
 
 export const readQuizOffer = (total) =>
-	setup({
+	buildClockSetup({
 		total,
-		rules: RULES,
+		rules: rules,
 		preference: preference.length,
 		seconds: preference.seconds,
 	});
 
-export function chooseQuizLength(total, length) {
-	preference = selectQuizLength(preference, total, length, RULES);
+export function applyQuizLength(total, length) {
+	preference = selectQuizLength(preference, total, length, rules);
 }
 
-export function chooseQuizTime(seconds) {
-	preference = selectQuizTime(preference, seconds, RULES);
+export function applyQuizTime(seconds) {
+	preference = selectQuizTime(preference, seconds, rules);
 }
 
-export function initializeQuizVisit(loaded, requestedLength) {
+export function startQuizVisit(loaded, requestedLength) {
 	catalogue = loaded;
-	preference = initializeQuizPreference(RULES, requestedLength);
-	historyManager = browserAnswers({
+	preference = buildQuizPreference(rules, requestedLength);
+	historyManager = buildBrowserAnswerHistory({
 		catalogue,
 		origin: window,
 		notice: showNotice,
 		unavailable: showStorageUnavailable,
 	});
-	paintQuizButtonsEnabled($$("button[disabled]"));
+	paintQuizButtonsEnabled(selectElements("button[disabled]"));
 }
 // A storage event can name a retired group whose answers belong to a different area.
-function refreshHistory() {
-	historyManager?.refresh();
+function loadAnswerHistory() {
+	historyManager?.loadPreviousProgress();
 }
 
 export function bindQuizVisit() {
-	rows = $$(".qz");
-	defaultRow = findQuizRow($(SETUP_DIALOG).dataset.area) || rows[0];
-	selectQuizRow(findQuizRow(params.get(PARAM.area)) || defaultRow);
-	window.addEventListener(STORAGE_EVENT, refreshHistory);
+	rows = selectElements(".qz");
+	defaultRow = findQuizRow(findElement(SETUP_DIALOG).dataset.area) || rows[0];
+	selectQuizRow(
+		findQuizRow(parameters.get(reviewParameters.area)) || defaultRow,
+	);
+	window.addEventListener(STORAGE_EVENT, loadAnswerHistory);
 }

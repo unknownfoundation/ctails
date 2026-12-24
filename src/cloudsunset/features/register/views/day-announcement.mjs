@@ -1,5 +1,5 @@
 // Putting the spoken line first keeps its hidden box out of the register's height.
-export function placeDayAnnouncement(pageDocument) {
+export function buildDayAnnouncement(pageDocument) {
 	const line = pageDocument.createElement("p");
 	line.className = "visually-hidden";
 	line.setAttribute("aria-live", "polite");

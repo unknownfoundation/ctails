@@ -1,13 +1,16 @@
 // Draw the card from prepared citations and the required pick count.
-import { questionSource } from "../engine/evidence.mjs";
-import { fillMarkup, labelAttributes } from "../../../shared/marked-words.mjs";
+import { buildQuestionSource } from "../engine/evidence.mjs";
+import {
+	renderFilledMarkup,
+	renderLabelAttributes,
+} from "../../../shared/marked-words.mjs";
 
 // A choice carries the role of the native control it stands for, so a reader of the screen hears one pick or two.
 const RADIO_ROLE = "radio",
 	CHECK_BOX_ROLE = "checkbox";
 
-export function questionField(question, path, formatHtmlText, field) {
-	const source = questionSource(question, path, field);
+export function renderQuestionField(question, path, formatHtmlText, field) {
+	const source = buildQuestionSource(question, path, field);
 	return source ? ' data-field="' + formatHtmlText(source) + '"' : "";
 }
 
@@ -15,7 +18,7 @@ export function renderQuestionView({
 	question,
 	order,
 	required,
-	say,
+	formatWord,
 	field,
 	escape: formatHtmlText,
 	renderFace,
@@ -25,14 +28,19 @@ export function renderQuestionView({
 	links,
 	reasons,
 }) {
-	const ref = (path) => questionField(question, path, formatHtmlText, field);
-	const text = (path, value) =>
-		"<span" + ref(path) + ">" + formatHtmlText(value) + "</span>";
+	const renderFieldReference = (path) =>
+		renderQuestionField(question, path, formatHtmlText, field);
+	const renderFieldText = (path, value) =>
+		"<span" +
+		renderFieldReference(path) +
+		">" +
+		formatHtmlText(value) +
+		"</span>";
 	const positions = new Map(
 		question.choices.map((choice, index) => [choice.id, index]),
 	);
 	const role = required > 1 ? CHECK_BOX_ROLE : RADIO_ROLE;
-	function choiceRow(id) {
+	function renderChoiceRow(id) {
 		const index = positions.get(id);
 		const choice = question.choices[index];
 		const path = "choices[" + index + "]";
@@ -40,13 +48,19 @@ export function renderQuestionView({
 		const statement = choice.statement?.text;
 		const explanation = staticLinks?.has(index)
 			? '<div class="choice-explanation"' +
-				explanationMark(index, "statement", formatHtmlText) +
+				renderExplanationMark(index, "statement", formatHtmlText) +
 				">" +
-				factLines({ question, index, say, escape: formatHtmlText, field }) +
+				renderFactLines({
+					question,
+					index,
+					formatWord,
+					escape: formatHtmlText,
+					field,
+				}) +
 				(!statement || statement === choice.text
 					? ""
 					: '<p class="choice-say"' +
-						ref(path + ".statement.text") +
+						renderFieldReference(path + ".statement.text") +
 						">" +
 						formatHtmlText(statement) +
 						"</p>") +
@@ -54,15 +68,15 @@ export function renderQuestionView({
 					...staticLinks.get(index),
 					webSearch: undefined,
 					compact: false,
-					word: say,
+					word: formatWord,
 					escape: formatHtmlText,
 				}) +
 				"</div>"
 			: reasons
-				? verdictChoiceEvidence({
+				? renderVerdictChoiceEvidence({
 						question,
 						index,
-						say,
+						formatWord,
 						escape: formatHtmlText,
 						links: links.get(index),
 						reason: reasons[index],
@@ -79,7 +93,7 @@ export function renderQuestionView({
 			(staticReading ? " disabled" : "") +
 			">" +
 			renderFace({
-				text: text(path + ".text", choice.text),
+				text: renderFieldText(path + ".text", choice.text),
 			}) +
 			"</button>" +
 			explanation +
@@ -88,23 +102,23 @@ export function renderQuestionView({
 	}
 	return {
 		stem: [
-			question.situation && text("situation", question.situation),
-			question.ask && text("ask", question.ask),
+			question.situation && renderFieldText("situation", question.situation),
+			question.ask && renderFieldText("ask", question.ask),
 		]
 			.filter(Boolean)
 			.join(" "),
-		choices: order.map(choiceRow).join(""),
+		choices: order.map(renderChoiceRow).join(""),
 		groupRole: required > 1 ? "group" : "radiogroup",
 		pickCount:
 			required > 1
 				? "<span" +
-					labelAttributes(
+					renderLabelAttributes(
 						"question.pickCount",
 						{ n: required },
 						formatHtmlText,
 					) +
 					">" +
-					formatHtmlText(say("question.pickCount", { n: required })) +
+					formatHtmlText(formatWord("question.pickCount", { n: required })) +
 					"</span>"
 				: "",
 	};
@@ -112,18 +126,22 @@ export function renderQuestionView({
 
 // Each value of a choice that is a type of one service, with the name of its attribute before it, in the locale's order.
 // It stands in the verdict, as the reason this type was or was not the one; before the answer a choice is its name alone.
-export function factLines({
+export function renderFactLines({
 	question,
 	index,
-	say,
+	formatWord,
 	escape: formatHtmlText,
 	field,
 }) {
 	const path = "choices[" + index + "].facts[";
 	return question.choices[index].facts
 		.map((fact, at) => {
-			const part = (name, value) => {
-				const source = questionSource(question, path + at + "]." + name, field);
+			const buildFactPart = (name, value) => {
+				const source = buildQuestionSource(
+					question,
+					path + at + "]." + name,
+					field,
+				);
 				return {
 					source,
 					html:
@@ -134,17 +152,17 @@ export function factLines({
 						"</span>",
 				};
 			};
-			const label = part("label", fact.label),
-				value = part("text", fact.text);
+			const label = buildFactPart("label", fact.label),
+				value = buildFactPart("text", fact.text);
 			const fill = label.source && {
 				label: { field: label.source },
 				value: { field: value.source },
 			};
 			return (
 				'<p class="choice-fact"' +
-				labelAttributes("question.factLine", fill, formatHtmlText) +
+				renderLabelAttributes("question.factLine", fill, formatHtmlText) +
 				">" +
-				fillMarkup(formatHtmlText(say("question.factLine")), {
+				renderFilledMarkup(formatHtmlText(formatWord("question.factLine")), {
 					label: label.html,
 					value: value.html,
 				}) +
@@ -154,24 +172,29 @@ export function factLines({
 		.join("");
 }
 
-export function explanationMark(index, explanation, formatHtmlText) {
+export function renderExplanationMark(index, explanation, formatHtmlText) {
 	const path = "choices[" + index + "]." + explanation;
 	return ' data-explanation="' + formatHtmlText(path) + '"';
 }
 
-function verdictChoiceEvidence({
+function renderVerdictChoiceEvidence({
 	question,
 	index,
-	say,
+	formatWord,
 	escape: formatHtmlText,
 	links,
 	reason: { explanation, statement, isPresent },
 }) {
-	const facts = factLines({ question, index, say, escape: formatHtmlText });
+	const facts = renderFactLines({
+		question,
+		index,
+		formatWord,
+		escape: formatHtmlText,
+	});
 	if (!isPresent) return "";
 	const reason = statement
 		? '<p class="choice-say"' +
-			questionField(
+			renderQuestionField(
 				question,
 				"choices[" + index + "]." + explanation + ".text",
 				formatHtmlText,
@@ -182,7 +205,7 @@ function verdictChoiceEvidence({
 		: "";
 	return (
 		'<div class="choice-explanation"' +
-		explanationMark(index, explanation, formatHtmlText) +
+		renderExplanationMark(index, explanation, formatHtmlText) +
 		">" +
 		facts +
 		reason +

@@ -10,7 +10,7 @@ import {
 	renderRulesReading,
 	renderRulesSheet,
 	resolveRulesFileName,
-	validateRulesSheetWords,
+	requireValidRulesSheetWords,
 } from "./views/rules.mjs";
 
 export {
@@ -23,5 +23,5 @@ export {
 	renderRulesReading,
 	renderRulesSheet,
 	resolveRulesFileName,
-	validateRulesSheetWords,
+	requireValidRulesSheetWords,
 };

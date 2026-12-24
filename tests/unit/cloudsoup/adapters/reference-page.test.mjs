@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { focusWithoutRing } from "../../../../src/cloudsoup/adapters/reference-page.mjs";
-import { connectReadingLayout } from "../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
+import { buildReadingLayout } from "../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
 import { mountReference } from "../../../support/cloudsoup/mount-reference.mjs";
 
 it("returns the bound controls by role", (context) => {
@@ -45,7 +45,7 @@ it("applies the reading heading's quiet focus until the heading blurs", (context
 		focus = options;
 		focusHeading();
 	};
-	connectReadingLayout(page, {}).focusTargetHeading(section);
+	buildReadingLayout(page, {}).focusTargetHeading(section);
 	assert.equal(document.activeElement, heading);
 	assert.equal(heading.getAttribute("tabindex"), "-1");
 	assert.equal(heading.hasAttribute("data-quiet"), true);
@@ -64,9 +64,9 @@ it("resolves a relative CSS length against the page font and trims the underlyin
 		fontSize: "16px",
 		getPropertyValue: (key) => (key === "--length" ? " 1.5rem " : " 3px "),
 	});
-	assert.equal(page.css("--length"), "1.5rem");
-	assert.equal(page.px("--length"), 24);
-	assert.equal(page.px("--pixel"), 3);
+	assert.equal(page.readStyleToken("--length"), "1.5rem");
+	assert.equal(page.calculateTokenPixels("--length"), 24);
+	assert.equal(page.calculateTokenPixels("--pixel"), 3);
 });
 
 it("reports a nonempty native selection without inventing one", (context) => {

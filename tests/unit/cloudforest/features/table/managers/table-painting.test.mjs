@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { focusAfterTableAction } from "../../../../../../src/cloudforest/features/table/managers/table-focus.mjs";
 import { lastCardGame } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/acting-seat.mjs";
 import "../../../../../../src/cloudforest/features/table/views/acting-seat.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
@@ -18,9 +18,9 @@ import "../../../../../../src/cloudforest/features/table/managers/question-windo
 import "../../../../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
 import { findSeatSignals as seatSignals } from "../../../../../../src/cloudforest/features/table/engine/table-scene.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-import { siteWord } from "../../../../../../src/cloudforest/pages/locales.mjs";
-import { suitWord } from "../../../../../../src/cloudforest/shared/suit-words.mjs";
-import { questionCardEffect } from "../../../../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
+import { readSiteWord } from "../../../../../../src/cloudforest/pages/locales.mjs";
+import { formatSuitWord } from "../../../../../../src/cloudforest/shared/suit-words.mjs";
+import { resolveQuestionCardEffect } from "../../../../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
 import { lastCardTable } from "../../../../../support/cloudforest/sheet-table.mjs";
 
 describe("Focus when the table passes the turn", () => {
@@ -91,17 +91,17 @@ describe("Focus when the table passes the turn", () => {
 			playing: {
 				actions: () => (canDraw ? [{ type: "draw" }] : [{ type: "play" }]),
 			},
-			$: () => ({ dataset: {} }),
-			mover: () => ({ dataset: { p: "two" } }),
-			gameName: (id) => id,
+			findElement: () => ({ dataset: {} }),
+			readMovingSeat: () => ({ dataset: { p: "two" } }),
+			formatGameName: (id) => id,
 			noPaint,
 			playDealReceipts: noPaint,
-			closeQuestionWindow: noPaint,
-			freezeTableMotion: noPaint,
+			hideQuestionWindow: noPaint,
+			applyTableMotionFreeze: noPaint,
 			motionBusy: false,
 			soundOn: false,
 			gameData: { shared: {} },
-			sceneOf: (_, _events, { actions }) => ({
+			buildSceneOf: (_, _events, { actions }) => ({
 				focus: canDraw ? "deck" : "first",
 				moves: [],
 				plates: { two: { gold: true } },
@@ -117,7 +117,7 @@ describe("Focus when the table passes the turn", () => {
 			paintTableOwl: noPaint,
 			paintActingSeat: noPaint,
 			findActor: noPaint,
-			layOutTable: noPaint,
+			applyTableLayout: noPaint,
 			paintTableClock: noPaint,
 			paintDecks: noPaint,
 			paintQuestionClock: noPaint,
@@ -130,7 +130,7 @@ describe("Focus when the table passes the turn", () => {
 				"features/table/managers/table-painting.mjs",
 				"features/table/managers/table-leaving.mjs",
 			],
-			"\npaintPlaySeats=noPaint; playTableEvent=noPaint; paintPlaying",
+			"\npaintPlaySeats=noPaint; onTableEvent=noPaint; paintPlaying",
 			scope,
 		);
 		await paint(
@@ -171,7 +171,7 @@ describe("Focus when the table passes the turn", () => {
 	});
 });
 
-initializePageInputs();
+startPageInputs();
 
 describe("The playing table at the page boundary", () => {
 	it("F108 names the one draw that found a fitting Last card play", () => {
@@ -201,7 +201,7 @@ describe("The playing table at the page boundary", () => {
 						},
 					},
 				},
-				boardNames: () => ({ "seat-0": "Hazel", "seat-1": "Alder" }),
+				buildBoardNames: () => ({ "seat-0": "Hazel", "seat-1": "Alder" }),
 				findActor: () => ({ dataset: { p: "seat-1" } }),
 				playingCards: new Map(),
 				tableScene: {
@@ -212,15 +212,19 @@ describe("The playing table at the page boundary", () => {
 						fields: { seat: "seat-1" },
 					},
 				},
-				LAST_CARD_JOKER: "joker",
-				questionCardEffect,
-				suitWord,
+				lastCardJoker: "joker",
+				resolveQuestionCardEffect,
+				formatSuitWord,
 				GAME: { flash: "flash", ladder: "ladder", collect: "collect" },
-				word: (key, values, count) =>
-					siteWord(key, count).replace(/\{(\w+)\}/g, (_, name) => values[name]),
+				formatWord: (key, values, count) =>
+					readSiteWord(key, count).replace(
+						/\{(\w+)\}/g,
+						(_, name) => values[name],
+					),
 				table: {},
 				questionWindow: {},
-				$: (selector) => (selector === ".owl-prompt" ? prompt : questionPrompt),
+				findElement: (selector) =>
+					selector === ".owl-prompt" ? prompt : questionPrompt,
 			},
 		);
 		const position = table.table;
@@ -260,17 +264,17 @@ describe("The playing table at the page boundary", () => {
 				"features/table/managers/acting-seat.mjs",
 				"features/table/views/acting-seat.mjs",
 			],
-			"\n(t,actions)=>paintActingSeat(t,playSeat(seatSignals(t,actions).inTurn),seatSignals(t,actions).gold)",
+			"\n(t,actions)=>paintActingSeat(t,findPlaySeat(seatSignals(t,actions).inTurn),seatSignals(t,actions).gold)",
 			{
 				table,
 				seats,
 				seatSignals,
 				GAME: { all: "all", flash: "flash" },
-				playSeat: (id) => seats.find((seat) => seat.id === id),
+				findPlaySeat: (id) => seats.find((seat) => seat.id === id),
 				previousView: { turnSeat: "1" },
-				tell: (line) => heard.push(line),
-				nameOf: (seat) => "Fox " + seat.id,
-				word: (_, slots) => slots.name + "'s turn.",
+				writeSpokenWord: (line) => heard.push(line),
+				readNameOf: (seat) => "Fox " + seat.id,
+				formatWord: (_, slots) => slots.name + "'s turn.",
 			},
 		);
 		acts({ game: "last-card", turnSeat: "3", covers: [] }, [
@@ -331,8 +335,8 @@ describe("The playing table at the page boundary", () => {
 			`
       (position,actions)=>{
         const {actor,inTurn,gold}=seatSignals(position,actions);
-        paintActingSeat(position,playSeat(inTurn),gold);
-        paintQuestionAttribution(position,playSeat(actor));
+        paintActingSeat(position,findPlaySeat(inTurn),gold);
+        paintQuestionAttribution(position,findPlaySeat(actor));
       }
     `,
 			{
@@ -340,14 +344,14 @@ describe("The playing table at the page boundary", () => {
 				seats,
 				seatSignals,
 				GAME: { all: "all" },
-				playSeat: (id) => seats.find((seat) => seat.dataset.p === id),
+				findPlaySeat: (id) => seats.find((seat) => seat.dataset.p === id),
 				questionWindow: {},
-				$: (selector) =>
+				findElement: (selector) =>
 					selector === ".question-portraits" ? portraits : turn,
-				$$: (selector, seat) =>
+				selectElements: (selector, seat) =>
 					selector === ".portrait" && seat === seats[0] ? [portrait] : [],
-				word: (_, slots) => slots.name + "'s turn.",
-				nameOf: (seat) => (seat === seats[0] ? "Fox" : "Hare"),
+				formatWord: (_, slots) => slots.name + "'s turn.",
+				readNameOf: (seat) => (seat === seats[0] ? "Fox" : "Hare"),
 			},
 			{ skipInitializers: ["features/table/managers/question-window.mjs"] },
 		);

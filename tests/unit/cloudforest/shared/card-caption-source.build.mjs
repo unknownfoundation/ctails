@@ -1,4 +1,3 @@
-// RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
 // A card's caption is decided in one place, the shared card component: a hand, the pile, the centre, Flash's board, a window and
 // the deck page all take what it returns. This reads the app's own sources, so a second decider fails here and not in a frame.
 import {
@@ -11,7 +10,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const APP = fileURLToPath(
+const siteSourceFolder = fileURLToPath(
 	new URL("../../../../src/cloudforest/", import.meta.url),
 );
 const SOURCE_FOLDERS = [
@@ -38,7 +37,7 @@ const FILES_READING_SERVICE_NAME = [
 ];
 
 const filesUnder = (folder) =>
-	listSourceEntries(join(APP, folder)).flatMap((entry) =>
+	listSourceEntries(join(siteSourceFolder, folder)).flatMap((entry) =>
 		entry.isDirectory()
 			? filesUnder(join(folder, entry.name))
 			: [join(folder, entry.name)],
@@ -48,7 +47,9 @@ const sources = SOURCE_FOLDERS.flatMap(filesUnder).filter((file) =>
 );
 const sourcesMentioning = (pattern) =>
 	sources.filter((file) =>
-		pattern.test(readFileSync(resolveSourcePath(join(APP, file)), "utf8")),
+		pattern.test(
+			readFileSync(resolveSourcePath(join(siteSourceFolder, file)), "utf8"),
+		),
 	);
 
 describe("Where a card's caption is decided", () => {
@@ -93,7 +94,7 @@ describe("Where a card's caption is decided", () => {
 		);
 		assert.doesNotMatch(
 			readFileSync(
-				resolveSourcePath(join(APP, "assets/drawings/sprite.svg")),
+				resolveSourcePath(join(siteSourceFolder, "assets/drawings/sprite.svg")),
 				"utf8",
 			),
 			/id="i-lock"/,

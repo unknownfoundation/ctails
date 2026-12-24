@@ -3,11 +3,11 @@ import { resolveLayoutSettings } from "../../../../engine/layout-settings.mjs";
 import { calculateHandRow, calculateHandRows } from "./hand-rows.mjs";
 import {
 	buildPlainHandConfig,
-	chooseTable,
+	resolveTableLayout,
 	selectHandConfig,
 } from "./table-fit.mjs";
 import { MIDDLE } from "./table-geometry.mjs";
-import { spreadMiddle } from "./table-heap.mjs";
+import { calculateMiddleSpread } from "./table-heap.mjs";
 import { findLayoutProblems } from "./table-judge.mjs";
 import { calculateHandSpotlight } from "./table-lights.mjs";
 
@@ -30,11 +30,11 @@ export function calculateTableLayout(layoutConfig, input) {
 	].join();
 	let current = currentTables.get(config);
 	if (current?.key !== key) {
-		current = { key, table: chooseTable(config, input, reference) };
+		current = { key, table: resolveTableLayout(config, input, reference) };
 		currentTables.set(config, current);
 	}
 	const scene = calculateHandRows(config, current.table, input);
-	const centre = spreadMiddle(config, scene, input.plateHeights ?? []);
+	const centre = calculateMiddleSpread(config, scene, input.plateHeights ?? []);
 	const moved = { ...scene, centre };
 	if (
 		centre !== scene.centre &&
@@ -46,7 +46,7 @@ export function calculateTableLayout(layoutConfig, input) {
 	}
 	// The light follows the seat in turn even with an empty hand: it lies where that hand's first card would lie, so it never
 	// stays behind on the seat that played last.
-	const turn = scene.seats.find((s) => s.isTurn && s.lane);
+	const turn = scene.seats.find((seat) => seat.isTurn && seat.lane);
 	const turnRow =
 		turn &&
 		(turn.count ? turn.row : calculateHandRow(config, scene, turn, 1, true));

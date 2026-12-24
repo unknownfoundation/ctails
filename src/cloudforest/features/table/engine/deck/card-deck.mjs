@@ -1,9 +1,12 @@
 // Physical faces survive a shuffle. A question belongs to one stay in a hand.
-import { orderSeatsFromStarter, handZone } from "../hands.mjs";
+import { listSeatsFromStarter, formatHandZone } from "../hands.mjs";
 import { JOKER_KIND_ID } from "../../../../engine/deck/deck-vocabulary.mjs";
-import { createCardPlace } from "./card-places.mjs";
-import { shuffleCards, handReceipts } from "./random-draws.mjs";
-import { admitQuestions, bindQuestion } from "../questions/question-ledger.mjs";
+import { buildCardPlace } from "./card-places.mjs";
+import { buildShuffledCards, buildHandReceipts } from "./random-draws.mjs";
+import {
+	requireAdmissibleQuestions,
+	bindQuestion,
+} from "../questions/question-ledger.mjs";
 
 export function countDecksLeft(table) {
 	return (
@@ -14,7 +17,7 @@ export function countDecksLeft(table) {
 }
 
 // A skipped face remains in place for the next seat or the first draw.
-export function takeOpeningCard(stock, allows) {
+export function drawOpeningCard(stock, allows) {
 	const index = allows ? stock.findIndex(allows) : 0;
 	if (index < 0 || index >= stock.length)
 		throw new Error("Opening hand lacks eligible cards");
@@ -24,10 +27,10 @@ export function takeOpeningCard(stock, allows) {
 export function dealOpeningHands({ stock, seats, starter, handSize, allows }) {
 	if (!seats.includes(starter) || stock.length < handSize * seats.length)
 		throw new Error("Opening hands lack a starter or stock");
-	const order = orderSeatsFromStarter(seats, starter);
+	const order = listSeatsFromStarter(seats, starter);
 	const deck = [...stock];
-	const receipts = handReceipts(order, handSize, () =>
-		takeOpeningCard(deck, allows),
+	const receipts = buildHandReceipts(order, handSize, () =>
+		drawOpeningCard(deck, allows),
 	).map(({ id, seat }) => ({ placeId: id, seat }));
 	const hands = Object.fromEntries(seats.map((seat) => [seat, []]));
 	for (const { placeId, seat } of receipts) hands[seat].push(placeId);
@@ -46,12 +49,12 @@ export function dealRankedDeck(table, play, { questions }) {
 	for (const artId of deck.jokerPictureIds.slice(0, game.jokerCount ?? 0))
 		faces.push({ rank: deck.rankKinds.joker[0], artId });
 	const places = faces.map((face, index) =>
-		createCardPlace({ id: "place-" + index, ...face }, deck),
+		buildCardPlace({ id: "place-" + index, ...face }, deck),
 	);
 	table.cardPlaces = Object.fromEntries(
 		places.map((place) => [place.id, place]),
 	);
-	table.ledger = admitQuestions(
+	table.ledger = requireAdmissibleQuestions(
 		questions.map(({ id, area, band, rests_on }) => ({
 			id,
 			area,
@@ -61,7 +64,7 @@ export function dealRankedDeck(table, play, { questions }) {
 	);
 	const seats = table.seats.map(({ id }) => id);
 	const opening = dealOpeningHands({
-		stock: shuffleCards(
+		stock: buildShuffledCards(
 			places.map((place) => place.id),
 			play.random,
 		),
@@ -73,13 +76,14 @@ export function dealRankedDeck(table, play, { questions }) {
 		}),
 	});
 	table.zones = { deck: opening.stock, pile: [] };
-	for (const seat of seats) table.zones[handZone(seat)] = opening.hands[seat];
+	for (const seat of seats)
+		table.zones[formatHandZone(seat)] = opening.hands[seat];
 	for (const { placeId: id, seat } of opening.receipts) {
 		bindQuestion(table, id, play.random);
-		play.emit("cardDealt", { id, seat });
+		play.applyEvent("cardDealt", { id, seat });
 	}
 	for (const seat of seats)
-		play.emit("dealt", { seat, ids: [...opening.hands[seat]] });
+		play.applyEvent("dealt", { seat, ids: [...opening.hands[seat]] });
 }
 
 export function isDeckSupplyDue(table, rule) {
@@ -88,22 +92,24 @@ export function isDeckSupplyDue(table, rule) {
 		(Boolean(table.collect) ||
 			table.phase === "owing" ||
 			(table.phase === "choose" &&
-				!table.zones[handZone(table.turnSeat)].some((id) =>
+				!table.zones[formatHandZone(table.turnSeat)].some((id) =>
 					rule.fits(table, id),
 				)))
 	);
 }
 
-export function ensureDeck(table, game, play) {
+export function requireDeckSupply(table, game, play) {
 	if (table.zones.deck.length) return;
 	const kept = new Set(game.keepsOnRebuild(table));
 	const gathered = table.zones.pile.filter((id) => !kept.has(id));
 	if (!countDecksLeft(table) || !gathered.length)
-		return play.end(table.finishingRound ? game.endReasons[0] : "decks-spent");
-	table.zones.deck = shuffleCards(gathered, play.random);
+		return play.applyGameEnd(
+			table.finishingRound ? game.endReasons[0] : "decks-spent",
+		);
+	table.zones.deck = buildShuffledCards(gathered, play.random);
 	table.zones.pile = table.zones.pile.filter((id) => kept.has(id));
 	table.rebuilds++;
-	play.emit("rebuilt", {
+	play.applyEvent("rebuilt", {
 		ids: [...table.zones.deck],
 		decksLeft: countDecksLeft(table),
 	});

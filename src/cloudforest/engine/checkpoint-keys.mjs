@@ -23,13 +23,13 @@ export const RETIRED_GAME_KEYS = Object.freeze([
 	"cloudforest.game.v16.ladder",
 	"cloudforest.game.v15.collect",
 ]);
-export const snapshotKey = (game) =>
+export const findSnapshotKey = (game) =>
 	Object.hasOwn(GAME_KEYS, game) ? GAME_KEYS[game] : null;
 export function listSnapshotKeys() {
 	return Object.values(GAME_KEYS);
 }
 
 export function isSnapshot(table, key) {
-	const expected = snapshotKey(table?.game);
+	const expected = findSnapshotKey(table?.game);
 	return expected !== null && key === expected && isSnapshotRecord(table);
 }

@@ -1,5 +1,5 @@
 // Each game supplies its opening flight with the places that were actually dealt.
-import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { runForestModules } from "../../support/cloudforest/module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
 import "../../../src/cloudforest/adapters/script-words.mjs";
@@ -22,10 +22,10 @@ import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-ran
 import {
 	renderScriptWords as scriptWords,
 	selectTableWords as tableWords,
-} from "../../../src/cloudforest/pages/script-words.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+} from "../../../src/cloudforest/pages/render-script-words.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const OPENING_SEED = 17;
 const GAME = { flash: "flash", ladder: "ladder", collect: "collect" };
@@ -105,7 +105,7 @@ describe("The opening deal", () => {
 						"features/table/managers/table-painting.mjs",
 						"features/table/managers/table-leaving.mjs",
 					],
-					"\nsay=spoken; playTableEvent",
+					"\nsay=spoken; onTableEvent",
 					{
 						GAME,
 						GAME_LAST_CARD,
@@ -118,7 +118,7 @@ describe("The opening deal", () => {
 						ANSWERS_ALOUD: "aloud",
 						spoken,
 						DATA_LABEL: "[data-label]",
-						$$: () => [],
+						selectElements: () => [],
 					},
 				);
 				const verdicts = {
@@ -171,7 +171,7 @@ describe("The opening deal", () => {
 				"features/table/managers/table-painting.mjs",
 				"features/table/managers/table-leaving.mjs",
 			],
-			"\nplayTableEvent",
+			"\nonTableEvent",
 			{
 				GAME,
 				GAME_LAST_CARD,

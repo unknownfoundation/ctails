@@ -6,12 +6,12 @@ import { renderMakerLink } from "../../../shared/windows/render-maker-link.mjs";
 import { renderReadingSheet } from "../../../shared/windows/sheet.mjs";
 
 function renderProductDescription({ record, renderLabelledWord, renderWord }) {
-	const field = (key) =>
+	const renderEntryField = (key) =>
 		`<span data-field="${formatHtmlText(record.ref)}.${key}">${formatHtmlText(record[key])}</span>`;
 	const separator = renderLabelledWord("page.separator", {
 		attrs: ' class="sep"',
 	});
-	return `<p>${renderWord("page.pair", undefined, { first: field("name"), separator, last: field("tagline") })}</p>`;
+	return `<p>${renderWord("page.pair", undefined, { first: renderEntryField("name"), separator, last: renderEntryField("tagline") })}</p>`;
 }
 
 function renderReferenceFacts({

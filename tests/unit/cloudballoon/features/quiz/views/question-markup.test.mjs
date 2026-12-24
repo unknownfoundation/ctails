@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import { renderSourceLinks } from "../../../../../../src/shared/sources/source-links.mjs";
 import {
 	answerLinks,
-	questionView,
-	verdictAnswerLinks,
+	buildQuestionView,
+	buildRenderedVerdictLinks,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
-import { say } from "../../../../../../src/cloudballoon/pages/locales.mjs";
+import { formatWord } from "../../../../../../src/cloudballoon/pages/locales.mjs";
 import { checkBalloonVerdictLinks } from "../../../../../browser/cloudballoon/addresses/balloon-review.mjs";
 import { balloonActionCases } from "../../../../../browser/cloudballoon/addresses/balloon.mjs";
 
@@ -162,7 +162,7 @@ function linksUnder(index, asked = question) {
 		question: asked,
 		index,
 		services,
-		word: say,
+		word: formatWord,
 		render: renderSourceLinks,
 		escape: formatHtmlText,
 	});
@@ -259,7 +259,7 @@ describe("The links in static reading and missed answers", () => {
 			question: moved,
 			index: 1,
 			services,
-			word: say,
+			word: formatWord,
 			render: renderSourceLinks,
 			escape: formatHtmlText,
 		});
@@ -294,12 +294,12 @@ describe("The live verdict evidence", () => {
 		const shared = {
 			question: termQuestion,
 			services: records,
-			word: say,
+			word: formatWord,
 			render: renderSourceLinks,
 			escape: formatHtmlText,
 		};
 		const staticLinks = answerLinks({ ...shared, index: 0 });
-		const liveLinks = verdictAnswerLinks({
+		const liveLinks = buildRenderedVerdictLinks({
 			...shared,
 			order: ["a", "b", "c"],
 			verdict: { outcome: "wrong", pickedIds: ["b"] },
@@ -327,11 +327,11 @@ describe("The live verdict evidence", () => {
 						: choice.statement,
 			})),
 		};
-		const { choices } = questionView({
+		const { choices } = buildQuestionView({
 			question: uncited,
 			order: ["b", "c", "a"],
 			services,
-			say,
+			formatWord,
 			escape: formatHtmlText,
 			renderFace: renderChoiceFace,
 			render: renderSourceLinks,
@@ -358,11 +358,11 @@ describe("The live verdict evidence", () => {
 					: {}),
 			})),
 		};
-		const { choices } = questionView({
+		const { choices } = buildQuestionView({
 			question: repeated,
 			order: ["b", "c", "a"],
 			services,
-			say,
+			formatWord,
 			escape: formatHtmlText,
 			renderFace: renderChoiceFace,
 			render: renderSourceLinks,
@@ -394,12 +394,12 @@ describe("The live verdict evidence", () => {
 				question.thread[2],
 			],
 		};
-		const sources = verdictAnswerLinks({
+		const sources = buildRenderedVerdictLinks({
 			question: paired,
 			order: ["a", "b", "c"],
 			verdict: { outcome: "right", pickedIds: ["a", "b"] },
 			services,
-			word: say,
+			word: formatWord,
 			render: renderSourceLinks,
 			escape: formatHtmlText,
 		});
@@ -425,7 +425,7 @@ describe("The live verdict evidence", () => {
 	});
 
 	it("renders the single-service verdict with the family narrow source-row class", () => {
-		const sources = verdictAnswerLinks({
+		const sources = buildRenderedVerdictLinks({
 			question: {
 				...question,
 				situation: "A situation.",
@@ -434,7 +434,7 @@ describe("The live verdict evidence", () => {
 			order: ["a", "b", "c"],
 			verdict: { outcome: "right", pickedIds: ["a"] },
 			services,
-			word: say,
+			word: formatWord,
 			render: renderSourceLinks,
 			escape: formatHtmlText,
 		});

@@ -28,8 +28,8 @@
 .table:not([data-hand-table]) {
 	row-gap: var(--s-1);
 }
-/* the wide table: every seat, the middle, a game's board and the creatures stand where features/table/managers/table-layout.mjs puts them, by custom
-   properties on them, so the grid holds the head alone; the layers that carry them cover the table and let a press through between them */
+/* Custom properties supplied by the table layout position every seat, the middle, the board and the creatures.
+   The grid holds the head alone; the layers covering the table let a press through between them. */
 @scope (
 	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
 ) {

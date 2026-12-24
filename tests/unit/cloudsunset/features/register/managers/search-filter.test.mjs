@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	applyAddressedSearch,
-	clearFilter,
-	filter,
-	landAddressedSearch,
+	clearSearchFilter,
+	applySearchFilter,
+	scrollToAddressedSearch,
 } from "../../../../../../src/cloudsunset/features/register/managers/search-filter.mjs";
 import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
@@ -18,16 +18,16 @@ test("a query filters the rows and reports the exact match count", (t) => {
 
 test("a cleared query restores the rows and cancels addressed scrolling", (t) => {
 	const page = setupRegister(t);
-	filter("ghost");
-	clearFilter();
-	landAddressedSearch("ghost");
+	applySearchFilter("ghost");
+	clearSearchFilter();
+	scrollToAddressedSearch("ghost");
 	assert.equal(page.select("old-service").parentElement.hidden, false);
 	assert.deepEqual(page.landings, []);
 });
 
 test("the empty result speaks the query with surrounding whitespace removed", (t) => {
 	const page = setupRegister(t);
-	filter(" Ghost ");
+	applySearchFilter(" Ghost ");
 	assert.equal(page.select("find-empty").hidden, false);
 	assert.equal(page.find(".find-status").textContent, "No matches for Ghost");
 });
@@ -39,7 +39,7 @@ test("the addressed finder opens a matching folded group and closes it on Clear"
 	ended.querySelector(".rows").append(page.select("old-service").parentElement);
 	applyAddressedSearch("old");
 	assert.equal(page.select("q").value, "old");
-	landAddressedSearch("old");
+	scrollToAddressedSearch("old");
 	assert.deepEqual(page.landings, [["finder", "start"]]);
 	assert.equal(ended.open, true);
 	assert.equal(page.select("ends-january").hasAttribute("data-nofind"), true);

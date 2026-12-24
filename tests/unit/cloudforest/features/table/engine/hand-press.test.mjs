@@ -7,28 +7,28 @@ import "../../../../../../src/cloudforest/features/table/managers/question-windo
 import "../../../../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { handPress } from "../../../../../../src/cloudforest/features/table/engine/hand-press.mjs";
+import { resolveHandPress } from "../../../../../../src/cloudforest/features/table/engine/hand-press.mjs";
 
 describe("Hand cards on touch screens", () => {
 	it("1.16 touch reveals then plays a legal card and leaves a dimmed card fixed", () => {
 		assert.equal(
-			handPress({ legal: false, touch: true, revealed: false }),
+			resolveHandPress({ legal: false, touch: true, revealed: false }),
 			"ignore",
 		);
 		assert.equal(
-			handPress({ legal: false, touch: true, revealed: true }),
+			resolveHandPress({ legal: false, touch: true, revealed: true }),
 			"ignore",
 		);
 		assert.equal(
-			handPress({ legal: true, touch: true, revealed: false }),
+			resolveHandPress({ legal: true, touch: true, revealed: false }),
 			"reveal",
 		);
 		assert.equal(
-			handPress({ legal: true, touch: true, revealed: true }),
+			resolveHandPress({ legal: true, touch: true, revealed: true }),
 			"play",
 		);
 		assert.equal(
-			handPress({ legal: true, touch: false, revealed: false }),
+			resolveHandPress({ legal: true, touch: false, revealed: false }),
 			"play",
 		);
 	});
@@ -76,7 +76,7 @@ function flashPressScene(isNarrow = true, withheld = null) {
 		],
 		"",
 		{
-			handPress,
+			resolveHandPress,
 			tableScene: {
 				controls: actions
 					.filter((a) => a.id !== withheld)
@@ -90,11 +90,11 @@ function flashPressScene(isNarrow = true, withheld = null) {
 					if (type === "click") clicked.push(listener);
 				},
 			},
-			registerPageLayerCloser: (handler) => keys.set("Escape", handler),
-			registerPageMainAction: noop,
+			bindPageLayerCloser: (handler) => keys.set("Escape", handler),
+			bindPageMainAction: noop,
 			questionWindow: null,
 			narrow: { matches: isNarrow },
-			CRITTER: ".critter",
+			CREATURE_SELECTOR: ".critter",
 			PICK: ".pick",
 			HAND_CARD_ITEM: ".hand > li",
 			FLASH_PLACES: ".flash-board > li",
@@ -111,23 +111,23 @@ function flashPressScene(isNarrow = true, withheld = null) {
 			END_GAME: "over",
 			CHOICE_ITEM: ".choice-item",
 			focusQuiet: noop,
-			tell: noop,
+			writeSpokenWord: noop,
 			play: noop,
-			word: (key) => key,
+			formatWord: (key) => key,
 			CARD: ".card",
 			CARD_RANK: ".rk",
 			CARD_CAPTION: ".caption",
-			$: () => ({
+			findElement: () => ({
 				classList: { contains: () => false },
 				dataset: {},
 				textContent: "Card",
 			}),
-			$$: (selector) =>
+			selectElements: (selector) =>
 				selector.includes(".flash-board")
 					? rows.filter((row) => lifted.has(row.dataset.card))
 					: [],
 			motionBusy: false,
-			sendPlay: (type, { id }) => {
+			applyPlayIntent: (type, { id }) => {
 				assert.equal(type, "choose");
 				opened.push(id);
 			},

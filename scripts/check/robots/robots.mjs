@@ -4,7 +4,7 @@ import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import {
-	findRobotsMetas,
+	findRobotsMetadata,
 	readRobotsAgents,
 } from "../../../src/shared/build/robots.mjs";
 import { hasRobotsTemplate } from "../../shared/delivery/robots-evidence.mjs";
@@ -28,7 +28,7 @@ export const runRobots = (context, loadAgents = readRobotsAgents) => {
 		const agents = loadAgents(root);
 		for (const file of files) {
 			const html = readFileText(file);
-			const metas = findRobotsMetas(parse(html), agents);
+			const metas = findRobotsMetadata(parse(html), agents);
 			metasRead += metas.length;
 			const namedPaths = new Set(
 				metas

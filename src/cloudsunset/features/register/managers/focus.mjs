@@ -5,7 +5,10 @@ import {
 	readSearchControl,
 	scrollToSearchField,
 } from "../adapters/search-field.mjs";
-import { clearQuietFocus, paintQuietFocus } from "../views/search-results.mjs";
+import {
+	paintQuietFocusEnd,
+	paintQuietFocus,
+} from "../views/search-results.mjs";
 
 export function bindRegisterFocus(isKeyboard = isKeyboardInput) {
 	const searchField = readSearchControl();
@@ -14,6 +17,6 @@ export function bindRegisterFocus(isKeyboard = isKeyboardInput) {
 			paintQuietFocus(searchField, !isKeyboard());
 			scrollToSearchField();
 		},
-		() => clearQuietFocus(searchField),
+		() => paintQuietFocusEnd(searchField),
 	);
 }

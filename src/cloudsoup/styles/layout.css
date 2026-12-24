@@ -73,7 +73,7 @@ button:disabled {
 	display: flex;
 	flex-direction: column;
 }
-@media (--q-wide) {
+@media (--q-desktop) {
 	.app {
 		display: grid;
 		grid-template-columns: var(--side-w) minmax(0, 1fr);
@@ -137,11 +137,8 @@ a:hover {
 }
 /* the first stop, under the bar, in sight only while it holds the keyboard's focus */
 .skip {
-	position: absolute;
-	left: var(--s-4);
 	top: var(--s-8);
 	z-index: 70;
-	padding: var(--s-2) var(--s-4);
 	border-radius: var(--r-icon);
 	background: var(--ink);
 	color: var(--paper);
@@ -151,7 +148,7 @@ a:hover {
 .skip:focus-visible {
 	transform: none;
 }
-@media (forced-colors: active) {
+@media (--q-forced-colors) {
 	.out {
 		forced-color-adjust: none;
 		background: LinkText;

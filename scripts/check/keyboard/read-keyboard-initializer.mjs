@@ -4,7 +4,8 @@ import {
 } from "../../shared/browser-bundles/read-module-bindings.mjs";
 import { parseScript } from "../../shared/syntax/read-program.mjs";
 
-const KEYBOARD_INITIALIZER_NAME = /^initialize[A-Z]/;
+const KEYBOARD_INITIALIZER_NAME =
+	/^(?:start[A-Z][A-Za-z]*Page$|initialize[A-Z])/;
 
 const listFunctionDeclarations = (program) =>
 	program.body

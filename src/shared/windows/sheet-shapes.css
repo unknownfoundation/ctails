@@ -131,7 +131,8 @@
 		font-size: var(--action-compact-type);
 	}
 }
-.dialog-sheet-foot {
+.dialog-sheet-foot,
+.question .question-actions:has(> .next:not([hidden])) {
 	padding-block-start: var(--window-row-gap);
 	border-block-start: var(--line) solid var(--l-well);
 }

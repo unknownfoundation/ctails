@@ -1636,7 +1636,7 @@ export const balloonAddressFindings = (address, whole) => {
 		if (width === PHONE_WIDTH && answers.length === 1) {
 			const links = [...row.querySelectorAll("a")];
 			const boxes = links.map((link) => link.getBoundingClientRect());
-			// OX.02 centres each label with its outward mark.
+			// Each label is centred with its outward mark.
 			require(links.length === VERDICT_LINK_COUNT &&
 				boxes.every((box) => close(box.top, boxes[0].top) && box.width > 0) &&
 				links.every(

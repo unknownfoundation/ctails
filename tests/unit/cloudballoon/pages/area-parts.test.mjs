@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { encodeAreaPart } from "../../../../src/cloudballoon/pages/area-parts.mjs";
+import { formatAreaPart } from "../../../../src/cloudballoon/pages/area-parts.mjs";
 import { areaFiles } from "../../../../src/cloudballoon/pages/read-quiz-data.mjs";
 
 it("publishes the known area and its question in a separately decodable part", () => {
-	const script = encodeAreaPart("storage", [
+	const script = formatAreaPart("storage", [
 		areaFiles.find(({ id }) => id === "storage").questions[0],
 	]);
 	const match = script.match(

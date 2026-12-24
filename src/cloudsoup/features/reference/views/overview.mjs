@@ -4,11 +4,11 @@ import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import {
 	selectFirstDefinition,
 	selectGroupDescription,
-	wholeServiceStatus,
+	readWholeServiceStatus,
 } from "../../../engine/area-services.mjs";
-import { ICON_PLATE_PX } from "../consts/icon-sizes.mjs";
+import { ICON_PLATE_PIXELS } from "../consts/icon-sizes.mjs";
 
-export function createOverview({
+export function buildOverview({
 	renderField,
 	buildDomId,
 	renderLabelledWord,
@@ -19,12 +19,12 @@ export function createOverview({
 	renderServiceIcon,
 	renderStatusMark,
 }) {
-	function renderFormerNames(card, { tag, attrs }) {
+	function renderFormerNames(card, { tag, attrs: attributes }) {
 		return card.formerNames
 			.map((former) =>
 				renderLabelledWord("overview.formerly", {
 					tag,
-					attrs,
+					attrs: attributes,
 					fill: { name: renderField(former) },
 					sources: { name: { field: former.ref } },
 				}),
@@ -45,12 +45,12 @@ export function createOverview({
 		const formerNames = renderFormerNames(card, {
 			attrs: ' class="ov-former"',
 		});
-		const status = wholeServiceStatus(card);
+		const status = readWholeServiceStatus(card);
 		const statusMarkup = status ? renderStatusMark(status) : "";
 		const definitionMarkup = definition
 			? renderField(definition, { attrs: ' class="ov-def"' })
 			: "";
-		const content = `${renderServiceIcon(card, ICON_PLATE_PX, pagePath)}<a class="ov-name" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="ov-nm"' })}${statusMarkup ? " " + statusMarkup : ""}</a>${definitionMarkup}${formerNames}`;
+		const content = `${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<a class="ov-name" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="ov-nm"' })}${statusMarkup ? " " + statusMarkup : ""}</a>${definitionMarkup}${formerNames}`;
 		if (!isSearchResult) return `<li class="ov-svc">${content}</li>`;
 		return `<li class="press-control press-row"><div class="ov-svc press-face">${content}</div></li>`;
 	}

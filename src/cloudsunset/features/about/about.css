@@ -1,5 +1,4 @@
 #about {
-	scrollbar-width: thin;
 	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
 #about [data-notice]:has(.source-links) {

@@ -15,7 +15,7 @@ import { drawing } from "./drawings.mjs";
 import { renderNamedSource } from "./entry-sources.mjs";
 import { resolveServiceInitial } from "./icons.mjs";
 import {
-	markWordUsed,
+	applyWordUse,
 	readRawWord,
 	renderLabelledWord,
 	renderWord,
@@ -24,16 +24,16 @@ import { CROSS_PRODUCT_ADDRESS } from "./paths.mjs";
 import {
 	listTimeRulerMarks,
 	resolvePeriodSoon,
-	WINDOW_END,
-	WINDOW_SPAN_DAYS,
-	WINDOW_START,
+	windowEnd,
+	windowSpanDays,
+	windowStart,
 } from "./register-model.mjs";
 
 export const registerWords = {
 	drawing,
 	formatDayMonthYear,
 	iconsAddress: CROSS_PRODUCT_ADDRESS + "icons/",
-	markWordUsed,
+	applyWordUse,
 	readRawWord,
 	renderDay,
 	renderDaysLeft,
@@ -45,23 +45,23 @@ export const registerWords = {
 	resolveServiceInitial,
 };
 
-export const prepareDateDial = (day) => ({
-	index: countDaysBetween(WINDOW_START, day),
-	span: WINDOW_SPAN_DAYS,
+export const buildDateDial = (day) => ({
+	index: countDaysBetween(windowStart, day),
+	span: windowSpanDays,
 	dayText: formatDayMonthYear(day),
 	date: () => renderRewritableDay(day, "dial-date"),
 });
 
-export const prepareTimeRuler = () => ({
-	startMonth: formatIsoMonth(WINDOW_START),
-	endMonth: formatIsoMonth(WINDOW_END),
+export const buildTimeRuler = () => ({
+	startMonth: formatIsoMonth(windowStart),
+	endMonth: formatIsoMonth(windowEnd),
 	ticks: listTimeRulerMarks(),
 });
 
-export const prepareQuarters = (standing, day) =>
+export const buildQuarterGroups = (standing, day) =>
 	standing.groups.map((group) => ({
 		...group,
-		...countGroupRows(standing.entriesIn(group.id)),
+		...countGroupRows(standing.listEntriesInGroup(group.id)),
 		urgency: resolvePeriodSoon(group, day),
 	}));
 
@@ -71,18 +71,18 @@ const countGroupRows = (entries) => ({
 	empty: entries.length === 0,
 });
 
-export const prepareEndedGroups = (groups) =>
+export const buildEndedGroups = (groups) =>
 	groups.map((group) => ({ ...group, ...countGroupRows(group.entries) }));
 
-export const prepareClosedGroups = (groups) =>
-	prepareEndedGroups(groups).filter((group) => !group.empty);
+export const buildClosedGroups = (groups) =>
+	buildEndedGroups(groups).filter((group) => !group.empty);
 
-export const prepareVersionGroups = (standing) => ({
+export const buildVersionPresentation = (standing) => ({
 	ahead: {
 		...standing.versionSummary,
-		entries: standing.versionsIn(GROUP_VERSIONS_AHEAD),
+		entries: standing.listVersionsInGroup(GROUP_VERSIONS_AHEAD),
 		empty: standing.versionSummary.count === 0,
 	},
-	ended: prepareEndedGroups(standing.endedVersionGroups),
-	undated: countGroupRows(standing.versionsIn(GROUP_VERSIONS_UNDATED)),
+	ended: buildEndedGroups(standing.endedVersionGroups),
+	undated: countGroupRows(standing.listVersionsInGroup(GROUP_VERSIONS_UNDATED)),
 });

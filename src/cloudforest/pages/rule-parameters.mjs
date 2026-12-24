@@ -1,48 +1,48 @@
 // Each value in a rules sentence carries the field that supplied it.
-import { T, siteWord, buildRuleQuantity } from "./locales.mjs";
+import { renderWord, readSiteWord, buildRuleQuantity } from "./locales.mjs";
 import { GAME } from "../consts/game-vocabulary.mjs";
 import {
 	buildGameRuleSource,
 	buildRuleSource,
 } from "../features/rules/rules.mjs";
-import { chooseCollectListRule } from "../features/table/table.mjs";
+import { resolveCollectListRule } from "../features/table/table.mjs";
 
-const ACTION_WORDS = {
+const actionWords = {
 	play: "common.play",
 	answer: "choice.answer",
 	pick: "choice.pick",
 };
 
-export function prepareRuleParameters(game, book, renderActionWord, services) {
+export function buildRuleParameters(game, book, renderActionWord, services) {
 	const rules = book.games[game];
-	const selectedRule = chooseCollectListRule(
+	const selectedRule = resolveCollectListRule(
 		rules,
 		services ?? rules.defaultListEntries,
 	);
-	const createSettingValue = (path, value) => ({
+	const buildSettingValue = (path, value) => ({
 		source: buildGameRuleSource(game, path),
 		value,
 	});
 	const ruleParameters = Object.fromEntries(
-		Object.entries(ACTION_WORDS).map(([slot, label]) => [
+		Object.entries(actionWords).map(([slot, label]) => [
 			slot,
 			{ value: renderActionWord(label), source: { label } },
 		]),
 	);
 	if (game === GAME.lastCard || game === GAME.ladder) {
-		ruleParameters.openingHandSize = prepareMarkedQuantity(
+		ruleParameters.openingHandSize = buildMarkedQuantity(
 			book.shared.handSize,
 			"card",
 			buildRuleSource("shared.handSize"),
 		);
 	}
 	if (selectedRule.deckChoices) {
-		ruleParameters.deckRebuildLimit = prepareMarkedQuantity(
+		ruleParameters.deckRebuildLimit = buildMarkedQuantity(
 			selectedRule.deckRebuildLimit,
 			"deck",
 			buildGameRuleSource(game, "deckRebuildLimit"),
 		);
-		ruleParameters.deckSize = prepareMarkedQuantity(
+		ruleParameters.deckSize = buildMarkedQuantity(
 			selectedRule.deckSize,
 			"card",
 			buildGameRuleSource(game, "deckSize"),
@@ -51,24 +51,21 @@ export function prepareRuleParameters(game, book, renderActionWord, services) {
 	if (game === GAME.collect)
 		Object.assign(
 			ruleParameters,
-			prepareCollectParameters(rules, selectedRule, createSettingValue),
+			buildCollectParameters(rules, selectedRule, buildSettingValue),
 		);
 	if (game === GAME.flash)
 		Object.assign(
 			ruleParameters,
-			prepareFlashParameters(selectedRule, createSettingValue, game),
+			buildFlashParameters(selectedRule, buildSettingValue, game),
 		);
 	if (game === GAME.lastCard)
-		Object.assign(
-			ruleParameters,
-			prepareLastCardParameters(selectedRule, game),
-		);
+		Object.assign(ruleParameters, buildLastCardParameters(selectedRule, game));
 	if (game === GAME.ladder)
 		Object.assign(
 			ruleParameters,
-			prepareLadderParameters(
+			buildLadderParameters(
 				selectedRule,
-				createSettingValue,
+				buildSettingValue,
 				game,
 				ruleParameters,
 			),
@@ -76,22 +73,22 @@ export function prepareRuleParameters(game, book, renderActionWord, services) {
 	return ruleParameters;
 }
 
-export function getRuleSlots(key, ruleParameters) {
+export function buildRuleSlots(key, ruleParameters) {
 	const values = {},
 		sources = {};
-	for (const [, slot] of siteWord(key).matchAll(/\{(\w+)\}/g)) {
+	for (const [, slot] of readSiteWord(key).matchAll(/\{(\w+)\}/g)) {
 		values[slot] = ruleParameters[slot].value;
 		sources[slot] = ruleParameters[slot].source;
 	}
 	return { values, sources: Object.keys(sources).length ? sources : undefined };
 }
 
-function prepareMarkedQuantity(value, kind, countSource) {
+function buildMarkedQuantity(value, kind, countSource) {
 	const { source, ...quantity } = buildRuleQuantity(value, kind);
 	return { ...quantity, source: { ...source, fill: { count: countSource } } };
 }
 
-function prepareCollectParameters(rules, selectedRule, createSettingValue) {
+function buildCollectParameters(rules, selectedRule, buildSettingValue) {
 	const ruleParameters = {};
 	const kitIndex = rules.listKits?.findIndex(
 		(kit) => kit.services === selectedRule.fixedListEntries,
@@ -106,11 +103,11 @@ function prepareCollectParameters(rules, selectedRule, createSettingValue) {
 	]) {
 		ruleParameters[path] =
 			path === "fixedListEntries" && rules.listKits
-				? createSettingValue(kitPath + ".services", selectedRule[path])
-				: createSettingValue(path, selectedRule[path]);
+				? buildSettingValue(kitPath + ".services", selectedRule[path])
+				: buildSettingValue(path, selectedRule[path]);
 	}
 	for (const [type, count] of Object.entries(selectedRule.targetKitByType)) {
-		ruleParameters[type] = createSettingValue(
+		ruleParameters[type] = buildSettingValue(
 			rules.listKits ? kitPath + "." + type : "targetKitByType." + type,
 			count,
 		);
@@ -118,33 +115,33 @@ function prepareCollectParameters(rules, selectedRule, createSettingValue) {
 	return ruleParameters;
 }
 
-function prepareFlashParameters(selectedRule, createSettingValue, game) {
+function buildFlashParameters(selectedRule, buildSettingValue, game) {
 	const ruleParameters = {};
 	for (const [index, seats] of selectedRule.seats.entries()) {
 		const seatKey = "forSeats" + seats;
-		ruleParameters["seat" + seats] = createSettingValue(
+		ruleParameters["seat" + seats] = buildSettingValue(
 			"seats[" + index + "]",
 			seats,
 		);
-		ruleParameters[seatKey] = createSettingValue(
+		ruleParameters[seatKey] = buildSettingValue(
 			"boardSizeBySeats." + seatKey,
 			selectedRule.boardSizeBySeats[seatKey],
 		);
-		ruleParameters["boards" + seats] = createSettingValue(
+		ruleParameters["boards" + seats] = buildSettingValue(
 			"boardCountBySeats." + seatKey,
 			selectedRule.boardCountBySeats[seatKey],
 		);
 	}
 	for (const [band, points] of Object.entries(selectedRule.pointsByPrintedBand))
-		ruleParameters[band] = createSettingValue(
+		ruleParameters[band] = buildSettingValue(
 			"pointsByPrintedBand." + band,
 			points,
 		);
-	ruleParameters.initialScore = createSettingValue(
+	ruleParameters.initialScore = buildSettingValue(
 		"initialScore",
 		selectedRule.initialScore,
 	);
-	ruleParameters.hardPlacesPerBoard = prepareMarkedQuantity(
+	ruleParameters.hardPlacesPerBoard = buildMarkedQuantity(
 		selectedRule.hardPlacesPerBoard,
 		"hardCard",
 		buildGameRuleSource(game, "hardPlacesPerBoard"),
@@ -152,7 +149,7 @@ function prepareFlashParameters(selectedRule, createSettingValue, game) {
 	return ruleParameters;
 }
 
-function prepareLastCardParameters(selectedRule, game) {
+function buildLastCardParameters(selectedRule, game) {
 	const ruleParameters = {};
 	for (const [path, kind] of Object.entries({
 		wrongDrawCount: "card",
@@ -162,7 +159,7 @@ function prepareLastCardParameters(selectedRule, game) {
 		aceReplaySeatCount: "seat",
 		jokerCount: "joker",
 	})) {
-		ruleParameters[path] = prepareMarkedQuantity(
+		ruleParameters[path] = buildMarkedQuantity(
 			selectedRule[path],
 			kind,
 			buildGameRuleSource(game, path),
@@ -171,9 +168,9 @@ function prepareLastCardParameters(selectedRule, game) {
 	return ruleParameters;
 }
 
-function prepareLadderParameters(
+function buildLadderParameters(
 	selectedRule,
-	createSettingValue,
+	buildSettingValue,
 	game,
 	sharedParameters,
 ) {
@@ -183,29 +180,29 @@ function prepareLadderParameters(
 		"middleHeight",
 		"highHeight",
 	].entries())
-		ruleParameters[key] = createSettingValue(
+		ruleParameters[key] = buildSettingValue(
 			"heights[" + index + "]",
 			selectedRule.heights[index],
 		);
-	ruleParameters.base = createSettingValue("base", selectedRule.base);
+	ruleParameters.base = buildSettingValue("base", selectedRule.base);
 	for (const [path, kind] of Object.entries({
 		numberWeight: "rung",
 		courtWeight: "rung",
 		aceWeight: "rung",
 	})) {
-		ruleParameters[path] = prepareMarkedQuantity(
+		ruleParameters[path] = buildMarkedQuantity(
 			selectedRule[path],
 			kind,
 			buildGameRuleSource(game, path),
 		);
 	}
 	const label = "rules.ladder.harder";
-	const { values, sources } = getRuleSlots(label, {
+	const { values, sources } = buildRuleSlots(label, {
 		...sharedParameters,
 		...ruleParameters,
 	});
 	ruleParameters.harder = {
-		value: T(label, values),
+		value: renderWord(label, values),
 		source: { label, fill: sources },
 	};
 	return ruleParameters;

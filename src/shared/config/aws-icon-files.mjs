@@ -1,3 +1,4 @@
+// The package and its file digests identify the licensed AWS artwork used by the sites.
 export default {
 	package: "Architecture-Service-Icons_07312026",
 	files: {

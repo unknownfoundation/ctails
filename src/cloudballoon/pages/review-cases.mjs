@@ -1,7 +1,7 @@
 // Review examples come from converted questions that are playable under the current rules.
-import { selectCorrectChoices } from "../features/quiz/quiz-page.mjs";
+import { selectCorrectChoices } from "./quiz/quiz-page.mjs";
 
-const REVIEW_IDS = {
+const reviewIds = {
 	sentence: "aws-verified-access-application-requests",
 	sentencepair: "amazon-ecr/constraint-1#setting",
 	facts:
@@ -33,7 +33,7 @@ export function selectReviewCases(
 			.map((question) => [question.id, question]),
 	);
 	const reviewCases = {};
-	for (const [state, id] of Object.entries(REVIEW_IDS)) {
+	for (const [state, id] of Object.entries(reviewIds)) {
 		const question = convertedQuestions.get(id);
 		if (!question)
 			throw new Error("No review question for " + state + ": " + id);
@@ -65,12 +65,12 @@ export function selectReviewCases(
 	if (reviewPair) {
 		reviewCases.picktwo = { id: reviewPair.id, area: reviewPair.area };
 	}
-	const byKind = [...new Set(homePool.map((q) => q.kind))].map((kind) =>
-		homePool.find((q) => q.kind === kind),
+	const byKind = [...new Set(homePool.map((question) => question.kind))].map(
+		(kind) => homePool.find((question) => question.kind === kind),
 	);
 	const pair = homePool.find((question) => countCorrectChoices(question) === 2);
-	const QUESTIONS = [
+	const questions = [
 		...new Set([...byKind, ...(pair ? [pair] : []), ...homePool]),
 	].slice(0, length);
-	return { reviewCases, QUESTIONS };
+	return { reviewCases, reviewQuestions: questions };
 }

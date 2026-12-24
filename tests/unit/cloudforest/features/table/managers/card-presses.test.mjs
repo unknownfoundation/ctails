@@ -10,17 +10,17 @@ it("routes Escape to Pause while the question is open", () => {
 	const sends = [];
 	const initialize = runForestModules(
 		["features/table/managers/card-presses.mjs"],
-		"initializeCardPresses",
+		"startCardPresses",
 		{
 			questionWindow: {},
 			isQuestionShowing: () => true,
 			pageDocument: {},
-			registerPageLayerCloser: (handler) => {
+			bindPageLayerCloser: (handler) => {
 				close = handler;
 			},
-			registerPageMainAction: () => {},
+			bindPageMainAction: () => {},
 			writeOutsideCardPressListener() {},
-			sendPlay: (type) => sends.push(type),
+			applyPlayIntent: (type) => sends.push(type),
 		},
 		{ skipInitializers: ["features/table/managers/card-presses.mjs"] },
 	);
@@ -38,14 +38,14 @@ it("Escape with nothing open over the table pauses it and from the pause plays o
 		sent.length = 0;
 		const toggle = runForestModules(
 			["features/table/managers/card-presses.mjs"],
-			"toggleTablePause",
+			"applyTablePause",
 			{
 				playing: { table: { covers, endReason, phase } },
 				table: { hidden },
 				tablePauseButton: {},
-				rememberTableFocus() {},
-				sendPlay: (type) => sent.push(type),
-				resumePlaying: () => sent.push("resume"),
+				applyStoredTableFocus() {},
+				applyPlayIntent: (type) => sent.push(type),
+				startPlayingAgain: () => sent.push("resume"),
 			},
 			{ skipInitializers: ["features/table/managers/card-presses.mjs"] },
 		);

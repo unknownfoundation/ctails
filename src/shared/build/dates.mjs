@@ -2,13 +2,15 @@
 import { formatHtmlText } from "../markup/escape.mjs";
 
 const LANGUAGE = "en-US";
-const MONTH = new Intl.DateTimeFormat(LANGUAGE, {
+const monthNameFormatter = new Intl.DateTimeFormat(LANGUAGE, {
 	month: "short",
 	timeZone: "UTC",
 });
 
 export const formatMonthName = (year, month, names) =>
-	names ? names[month - 1] : MONTH.format(Date.UTC(year, month - 1, 1));
+	names
+		? names[month - 1]
+		: monthNameFormatter.format(Date.UTC(year, month - 1, 1));
 const formatDayMonthYear = (date, names) => {
 	const [year, month, day] = date.split("-").map(Number);
 

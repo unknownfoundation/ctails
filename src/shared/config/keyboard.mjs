@@ -1,3 +1,4 @@
+// The family keyboard actions apply to windows and the main action of each interactive page.
 export default {
 	keys: [
 		{

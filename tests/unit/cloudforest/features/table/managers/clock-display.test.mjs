@@ -13,7 +13,7 @@ it("projects one elapsed reading and duration at a minute boundary", () => {
 		"paintTableClock",
 		{
 			table: {},
-			$: () => undefined,
+			findElement: () => undefined,
 			MILLISECONDS_PER_SECOND: 1000,
 			SECONDS_PER_MINUTE: 60,
 			paintElapsedClocks: (_table, _$, reading, duration) =>
@@ -34,7 +34,7 @@ it("OW.10 elapsed game time shows each second in HH:MM:SS", () => {
 	const context = {
 		gameData: { shared: { timer: { signals: [], lastTicks: [] } } },
 		table: {},
-		$: () => ({}),
+		findElement: () => ({}),
 		MILLISECONDS_PER_SECOND: 1000,
 		SECONDS_PER_MINUTE: 60,
 	};

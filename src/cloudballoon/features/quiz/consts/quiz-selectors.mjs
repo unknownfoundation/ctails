@@ -11,4 +11,4 @@ export const NEXT_WORD = ".next > span";
 export const SIGNAL_LOG = ".signal-log";
 export const SETUP_DIALOG = "#d-set";
 export const QUIZ_ICONS = ".qz-icons";
-export const A_HREF = "a[href]";
+export const LINK_WITH_ADDRESS = "a[href]";

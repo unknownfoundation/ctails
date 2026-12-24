@@ -2,14 +2,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { feature } from "../../../../../support/cloudballoon/features/quiz/managers/quiz-session-fixture.mjs";
-import { questionView } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
+import { buildQuestionView } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
 import {
-	controls,
+	buildQuestionControls,
 	start,
-	step,
+	applySittingInput,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
-import { createAnswerHistory as answers } from "../../../../../../src/cloudballoon/adapters/answer-history.mjs";
+import { buildAnswerHistory as answers } from "../../../../../../src/cloudballoon/adapters/answer-history.mjs";
 import {
 	question,
 	rules,
@@ -20,7 +20,8 @@ import {
 describe("question adapter", () => {
 	it("every unknown event fails by name and both start events have explicit handling", () => {
 		const { context } = feature();
-		const fire = (type) => context.consume({ state: null, events: [{ type }] });
+		const fire = (type) =>
+			context.applySittingTransition({ state: null, events: [{ type }] });
 		for (const type of ["started", "retryStarted"])
 			assert.doesNotThrow(() => fire(type));
 		assert.throws(() => fire("newQuizEvent"), /newQuizEvent/);
@@ -52,9 +53,9 @@ describe("question adapter", () => {
 			},
 		}));
 		Object.assign(context, {
-			controls,
-			$: () => confirm,
-			$$: () => choices,
+			controls: buildQuestionControls,
+			findElement: () => confirm,
+			selectElements: () => choices,
 		});
 		context.sittingState.liveCard = {
 			querySelector: () => confirm,
@@ -67,7 +68,7 @@ describe("question adapter", () => {
 			["a", ["false", "true"]],
 			["a", ["true", "true"]],
 		]) {
-			const transition = step(state, {
+			const transition = applySittingInput(state, {
 				type: "pick",
 				choice,
 				id: "pair",
@@ -75,7 +76,7 @@ describe("question adapter", () => {
 				round: 1,
 				at: 0,
 			});
-			context.consume(transition);
+			context.applySittingTransition(transition);
 			assert.deepEqual(
 				choices.map((button) => button["aria-checked"]),
 				expected,
@@ -109,7 +110,7 @@ describe("question adapter", () => {
 			rules,
 			signalAt: resolveCountdownSignal,
 		}).state;
-		const answered = step(initial, {
+		const answered = applySittingInput(initial, {
 			type: "pick",
 			choice: "c",
 			id: "one",
@@ -119,12 +120,12 @@ describe("question adapter", () => {
 		});
 		assert.equal(answered.state.results.one.outcome, "right");
 
-		context.consume(answered, true);
+		context.applySittingTransition(answered, true);
 		assert.equal(store.getItem(storeKey), liveRecord);
-		assert.deepEqual(areaHistory().answered("A"), ["one", "two"]);
+		assert.deepEqual(areaHistory().readAnsweredIds("A"), ["one", "two"]);
 
-		context.consume(answered);
-		assert.deepEqual(areaHistory().answered("A"), ["two", "one"]);
+		context.applySittingTransition(answered);
+		assert.deepEqual(areaHistory().readAnsweredIds("A"), ["two", "one"]);
 	});
 
 	it("the choice click handler ignores selected text and records one verdict on a plain click", () => {
@@ -154,12 +155,12 @@ describe("question adapter", () => {
 		});
 		Object.assign(context, {
 			initial,
-			controls,
-			step,
+			controls: buildQuestionControls,
+			step: applySittingInput,
 			verdicts,
 			performance: { now: () => 0 },
 			getSelection: () => ({ anchorNode: text, toString: () => selectedText }),
-			questionView,
+			buildQuestionView,
 			renderChoiceFace,
 			runClock() {},
 			world: { dataset: {}, classList: { remove() {} } },
@@ -191,16 +192,16 @@ describe("question adapter", () => {
 		const played = [];
 		context.sound = { play: (name) => played.push(name) };
 		context.onVerdict = () => {};
-		context.consume({
+		context.applySittingTransition({
 			state: { phase: "verdict" },
 			events: [{ type: "answered", right: false }, { type: "verdict" }],
 		});
 		assert.deepEqual(played, []);
-		context.consume({
+		context.applySittingTransition({
 			state: { phase: "verdict" },
 			events: [{ type: "timeUp" }, { type: "verdict" }],
 		});
-		context.consume({ state: { phase: "verdict" }, events: [] });
+		context.applySittingTransition({ state: { phase: "verdict" }, events: [] });
 		assert.deepEqual(played, ["late"]);
 	});
 });

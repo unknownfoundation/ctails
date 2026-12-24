@@ -19,27 +19,30 @@ import {
 } from "../../shared/build/problems.mjs";
 import {
 	readRobotsAgents,
-	writeRobotsMeta,
+	writeRobotsMetadata,
 } from "../../shared/build/robots.mjs";
 import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
 import { VIEW_AREA, VIEW_CARD } from "../consts/views.mjs";
 import { AREA_BRIEF, AREA_EMPTY, AREA_FULL } from "../engine/area-services.mjs";
-import { orderViews, resolveSteps } from "../features/reference/reference.mjs";
+import {
+	listOrderedViews,
+	resolveSteps,
+} from "../features/reference/reference.mjs";
 import { readOwnWords, renderWord, usedWordKeys } from "./locales.mjs";
 import { renderPage } from "./page.mjs";
-import { CONFIG } from "./page-settings.mjs";
+import { config } from "./page-settings.mjs";
 import {
 	buildAreaPagePath,
 	buildCardPagePath,
-	HOME_PAGE,
+	homePage,
 	OUTPUT_FOLDER,
 } from "./paths.mjs";
 import { reference } from "./presentation.mjs";
 import {
 	areas,
 	checkReferenceIcons,
-	EMPTY_GROUPS,
+	emptyGroups,
 	groupById,
 	homeArea,
 	siteIdentity,
@@ -48,14 +51,14 @@ import { buildSearchIndex } from "./search-index.mjs";
 
 requireWebSearchRules();
 
-const ROBOTS_AGENTS = readRobotsAgents();
+const robotsAgents = readRobotsAgents();
 
 // what a person may want to copy is not the inside of a button or a summary longer than this
 const BUTTON_WORDS_MAX = 40;
 // The System sheet resolves this locale pointer when it draws its own quote example.
-const SYSTEM_WORDS = ["quote.awsText"];
+const systemWords = ["quote.awsText"];
 // The value’s form determines which label gives it context.
-const SHOWN_WITH_THE_DATA = [
+const shownWithTheData = [
 	"credits.atkinson",
 	"credits.attributionLicence",
 	"credits.besley",
@@ -79,7 +82,7 @@ const SHOWN_WITH_THE_DATA = [
 ];
 // what must not be left on a page: a sample mark in sight, words of settings or credits, a link to a repository (its
 // name alone as a link's words), a marker of a gap the content fills
-const LEFT_BEHIND = [
+const leftBehind = [
 	'class="tag',
 	"Download this product",
 	"Credits<",
@@ -93,8 +96,8 @@ const LEFT_BEHIND = [
 	"the path in the console",
 	"the page’s licence",
 ];
-const SITE_FOLDER = join(OUTPUT_FOLDER, "cloudsoup");
-const PAGE_FILE = /\.html$/;
+const siteFolder = join(OUTPUT_FOLDER, "cloudsoup");
+const pageFile = /\.html$/;
 
 // the main of an area's page in the form its data takes
 function renderAreaMain(area, pagePath) {
@@ -118,8 +121,8 @@ const formatPageTitle = (page) =>
 	});
 
 // every page of the site, each { at, kind, area, card, steps, title, description, main }
-function prepareSitePages() {
-	const views = orderViews(areas);
+function buildSitePages() {
+	const views = listOrderedViews(areas);
 	const pages = views.map((view) => {
 		if (view.kind === VIEW_AREA) {
 			const pagePath = buildAreaPagePath(view.area.id);
@@ -161,17 +164,17 @@ function prepareSitePages() {
 	});
 	// The site root opens the configured area's overview so both addresses show the same cards.
 	const home = {
-		at: HOME_PAGE,
+		at: homePage,
 		kind: VIEW_AREA,
 		area: homeArea,
 		card: null,
 		title: formatPageTitle(formatHtmlText(homeArea.name.text)),
 		description: renderWord("site.description"),
-		main: renderAreaMain(homeArea, HOME_PAGE),
+		main: renderAreaMain(homeArea, homePage),
 	};
 	if (homeArea.form !== AREA_FULL)
 		throw new Error(
-			`config/site.mjs: area ${CONFIG.area} has no overview of groups for the site's address`,
+			`config/site.mjs: area ${config.area} has no overview of groups for the site's address`,
 		);
 	return [home, ...pages];
 }
@@ -181,46 +184,46 @@ function listBuiltPages(folder) {
 	return readdirSync(folder).flatMap((name) => {
 		const path = join(folder, name);
 		if (statSync(path).isDirectory()) return listBuiltPages(path);
-		return PAGE_FILE.test(name)
+		return pageFile.test(name)
 			? [relative(OUTPUT_FOLDER, path).split(sep).join("/")]
 			: [];
 	});
 }
 
 // the words a button or a summary of a page shows, as a reader copies them
-const extractControlText = (html) =>
+const formatControlText = (html) =>
 	html
 		.replace(/<[^>]+>/g, "")
 		.replace(/&[a-z]+;/g, " ")
 		.replace(/\s+/g, " ")
 		.trim();
 
-export function renderPages(_manifest, _args, readStamp, pageAssets) {
+export function renderPages(_manifest, _argumentsList, readStamp, pageAssets) {
 	checkReferenceIcons(pageAssets.awsIcons);
 	const buildStamp = readStamp();
 	checkFiguresInWords(
 		readOwnWords(),
-		CONFIG.namesWithFigures,
+		config.namesWithFigures,
 		writeBuildProblem,
 	);
 	const written = new Set();
 	let bytes = 0;
-	for (const view of prepareSitePages()) {
-		const html = writeRobotsMeta(
+	for (const view of buildSitePages()) {
+		const html = writeRobotsMetadata(
 			renderPage(view, posix.dirname(view.at), buildStamp, pageAssets),
-			ROBOTS_AGENTS,
+			robotsAgents,
 		);
 		checkPage(html, {
 			used: usedWordKeys,
 			warn: writeBuildProblem,
 			name: view.at,
-			leftBehind: LEFT_BEHIND,
+			leftBehind,
 		});
 		// the steps' names stand in the page; a button's or a summary's words longer than a person would copy are a problem
 		for (const [, inner] of html.matchAll(
 			/<(?:button|summary)\b[^>]*>([\s\S]*?)<\/(?:button|summary)>/g,
 		)) {
-			const words = extractControlText(inner);
+			const words = formatControlText(inner);
 			if (words.length > BUTTON_WORDS_MAX)
 				writeBuildProblem(
 					`${view.at}: a button or summary of more than ${BUTTON_WORDS_MAX} characters: ${words.slice(0, 60)}`,
@@ -232,13 +235,13 @@ export function renderPages(_manifest, _args, readStamp, pageAssets) {
 		written.add(view.at);
 		bytes += Buffer.byteLength(html);
 	}
-	const partFolder = join(SITE_FOLDER, "parts");
+	const partFolder = join(siteFolder, "parts");
 	mkdirSync(partFolder, { recursive: true });
 	writeFileSync(
 		join(partFolder, "search-index.js"),
 		`window.CTales.parts.register("search-index",${JSON.stringify(buildSearchIndex())});\n`,
 	);
-	const optionalWords = [...SHOWN_WITH_THE_DATA];
+	const optionalWords = [...shownWithTheData];
 	if (!areas.some((area) => area.form === AREA_EMPTY))
 		optionalWords.push("area.noCards");
 	if (!areas.some((area) => area.form === AREA_BRIEF))
@@ -251,22 +254,22 @@ export function renderPages(_manifest, _args, readStamp, pageAssets) {
 		optionalWords.push("service.ends");
 	checkShownWords(readOwnWords(), usedWordKeys, {
 		warn: writeBuildProblem,
-		apart: [...optionalWords, ...SYSTEM_WORDS],
+		apart: [...optionalWords, ...systemWords],
 	});
 	// Remove output paths absent from the current page set.
 	let removed = 0;
-	for (const old of listBuiltPages(SITE_FOLDER))
+	for (const old of listBuiltPages(siteFolder))
 		if (!written.has(old)) {
 			unlinkSync(join(OUTPUT_FOLDER, old));
 			removed++;
 		}
 
 	const cards = areas.reduce((sum, area) => sum + area.services.length, 0);
-	const emptyGroups = EMPTY_GROUPS.length
-		? `, ${EMPTY_GROUPS.length} groups without a card left out (${EMPTY_GROUPS.join(", ")})`
+	const omittedGroupSummary = emptyGroups.length
+		? `, ${emptyGroups.length} groups without a card left out (${emptyGroups.join(", ")})`
 		: "";
 	console.log(
-		`cloudsoup: ${written.size} pages written (the site's address, ${areas.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${emptyGroups}, ${(bytes / 1024).toFixed(1)} KB, ${readBuildProblemCount()} problems`,
+		`cloudsoup: ${written.size} pages written (the site's address, ${areas.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${omittedGroupSummary}, ${(bytes / 1024).toFixed(1)} KB, ${readBuildProblemCount()} problems`,
 	);
 	return readBuildProblemCount() ? 1 : 0;
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindQuizLeave } from "../../../../../../src/cloudballoon/features/quiz/managers/leave-quiz.mjs";
+import { isMastheadLink } from "../../../../../../src/cloudballoon/features/flight/flight.mjs";
 import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
 import { bindQuizDialogs } from "../../../../../../src/cloudballoon/features/quiz/managers/dialogs.mjs";
 import { applySitting } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
@@ -31,7 +32,7 @@ it("lets modified masthead clicks pass and intercepts the same link during a que
 		() => {},
 		() => {},
 	);
-	bindQuizLeave();
+	bindQuizLeave(isMastheadLink);
 	applySitting({ phase: "question" });
 	let intercepted = 0;
 	const click = (modifiers) =>

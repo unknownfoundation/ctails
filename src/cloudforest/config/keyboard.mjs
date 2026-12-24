@@ -1,3 +1,4 @@
+// The table's keyboard actions extend the family's native navigation.
 export default {
 	keys: [
 		{

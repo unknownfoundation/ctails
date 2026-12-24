@@ -1,7 +1,7 @@
 // Forest browser actions trigger a scheduled score. The audio nodes record calls without a speaker.
 
 import { readTableProofSource as readOwnedSource } from "../../../support/cloudforest/read-table-page-source.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import {
 	ROOT,
@@ -11,10 +11,10 @@ import { runForestModules } from "../../../support/cloudforest/module-probe.mjs"
 import "../../../../src/cloudforest/adapters/sound-cues.mjs";
 import "../../../../src/cloudforest/features/table/managers/table-motion.mjs";
 import {
-	CONFIG as sharedConfig,
-	DECK,
+	config as sharedConfig,
+	deck,
 } from "../../../../src/cloudforest/pages/page-settings.mjs";
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
@@ -30,7 +30,7 @@ import { card, makeSeats } from "../../../support/cloudforest/fixtures.mjs";
 
 // The VM probe exercises these modules with browser and audio doubles.
 
-initializePageInputs();
+startPageInputs();
 
 const config = readSourceRecord(
 	readFileSync(resolveSourceUrl("src/cloudforest/config/sounds.mjs")),
@@ -49,7 +49,7 @@ function playToAnEmptyHand() {
 	};
 	const shared = {
 		...sharedConfig,
-		deck: DECK,
+		deck,
 		handSize: 1,
 		timer: { ...sharedConfig.timer, choices: [180], signals: [60, 30, 10] },
 	};
@@ -71,7 +71,7 @@ function playToAnEmptyHand() {
 		.map((event) => event.id);
 	assert.equal(dealt.length, 2);
 	while (!table.endReason) {
-		const actions = engine.legalActions(table);
+		const actions = engine.listLegalActions(table);
 		const action = [
 			"draw",
 			"play",
@@ -88,7 +88,7 @@ function playToAnEmptyHand() {
 			)
 			.find(Boolean);
 		assert.ok(action, table.phase);
-		({ table, events } = engine.step(table, {
+		({ table, events } = engine.applyTableAction(table, {
 			...action,
 			tableId: table.tableId,
 			revision: table.revision,
@@ -218,7 +218,7 @@ function score({ muted, dealt = [] }) {
 	return {
 		deal() {
 			runInNewContext(
-				'audio(); moveToSlots(dealt,"deal").catch(showPartError)',
+				'startAudio(); startSlotFlights(dealt,"deal").catch(showPartError)',
 				context,
 			);
 			return events.splice(0);
@@ -231,10 +231,14 @@ function score({ muted, dealt = [] }) {
 }
 
 it("reports audio unavailable when the family player is absent", () => {
-	const sandbox = { window: {}, $: () => null, $$: () => [] };
+	const sandbox = {
+		window: {},
+		findElement: () => null,
+		selectElements: () => [],
+	};
 	const status = runForestModules(
 		["adapters/sound-cues.mjs"],
-		"[SND.isAudioReady(), SND.isAudioRunning()]",
+		"[soundPlayer.isAudioReady(), soundPlayer.isAudioRunning()]",
 		sandbox,
 	);
 	assert.deepEqual(Array.from(status), [false, false]);
@@ -274,8 +278,8 @@ it("P233 plays each dealt card and the winner cue and honours mute", () => {
 	it("OW.09 card throw uses a short, soft sound without an upward sweep", () => {
 		const [turn] = readSourceRecord(read("config/sounds.mjs")).sounds.turn;
 		assert.equal(turn.kind, "soft");
-		assert.ok(turn.level < 1.2 && turn.band < 900);
+		assert.ok(turn.levelRatio < 1.2 && turn.bandHz < 900);
 		assert.equal(turn.length, "--snd-tick");
-		assert.equal(turn.sweepTo, undefined);
+		assert.equal(turn.sweepToHz, undefined);
 	});
 }

@@ -4,8 +4,8 @@ import { startLiveTable } from "../../../../../../support/cloudforest/live-table
 import { moveLiveClock } from "../../../../../../support/cloudforest/live-table-fixture.mjs";
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
-import { mergeMisses } from "../../../../../../../src/cloudforest/features/table/engine/questions/answer-counts.mjs";
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { buildMergedMisses } from "../../../../../../../src/cloudforest/features/table/engine/questions/answer-counts.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import {
 	flashGame as flash,
 	ladderGame as ladder,
@@ -23,7 +23,7 @@ it("merges misses within the same seat without borrowing another seat's result",
 		{ seat: "b", id: "card", outcome: "right" },
 		{ seat: "b", id: "card", outcome: "late" },
 	];
-	assert.deepEqual(mergeMisses(earlier, results), [
+	assert.deepEqual(buildMergedMisses(earlier, results), [
 		{ seat: "b", id: "card", count: 3 },
 		{ seat: "a", id: "card", count: 1 },
 	]);
@@ -31,7 +31,7 @@ it("merges misses within the same seat without borrowing another seat's result",
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const read = (table) =>
 		table.seats.map(({ id }) => [id, table.answerCounts?.[id]]);
@@ -88,7 +88,7 @@ it("merges misses within the same seat without borrowing another seat's result",
 				);
 				const falseCount = structuredClone(table);
 				falseCount.answerCounts[seat].rightAnswers++;
-				assert.equal(engine.validate(falseCount), false, table.game);
+				assert.equal(engine.isCheckpointValid(falseCount), false, table.game);
 				assert.equal(
 					clockAction(engine, table, "mark", table.runningSince, {
 						id: table.question.id,

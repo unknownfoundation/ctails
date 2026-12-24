@@ -4,7 +4,7 @@ import { ForestPartError } from "../../../adapters/parts.mjs";
 
 let boardViewsLoad;
 
-export function publishBoardViews(createViews, view = window) {
+export function writeBoardViews(createViews, view = window) {
 	view.CTales ??= {};
 	view.CTales.forestBoards ??= createViews();
 }

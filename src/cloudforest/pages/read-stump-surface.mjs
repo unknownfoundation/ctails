@@ -38,12 +38,12 @@ export function readStumpSurface(readDrawing) {
 
 	// The rounded shares keep the table's coordinates stable across the scale of the drawing.
 	/** @param {number} length @param {number} span */
-	const share = (length, span) =>
+	const calculateSurfaceShare = (length, span) =>
 		Number((length / span).toFixed(SURFACE_SHARE_DECIMALS));
 	return {
-		centreX: share(x - left, width),
-		centreY: share(y - top, height),
-		radiusX: share(across, width),
-		radiusY: share(down, height),
+		centreX: calculateSurfaceShare(x - left, width),
+		centreY: calculateSurfaceShare(y - top, height),
+		radiusX: calculateSurfaceShare(across, width),
+		radiusY: calculateSurfaceShare(down, height),
 	};
 }

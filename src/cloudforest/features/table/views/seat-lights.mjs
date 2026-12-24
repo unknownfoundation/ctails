@@ -1,7 +1,7 @@
 import { TURN_LIGHT } from "../consts/table-markup.mjs";
-import { inPixels } from "./table-layout.mjs";
+import { formatPixels } from "./table-layout.mjs";
 
-function shapeLight(ellipse, { x, y, width, height }) {
+function paintLightShape(ellipse, { x, y, width, height }) {
 	for (const [name, value] of Object.entries({
 		cx: x,
 		cy: y,
@@ -12,31 +12,31 @@ function shapeLight(ellipse, { x, y, width, height }) {
 }
 
 function paintGlow(glow, { x, y, width, height }) {
-	glow.style.setProperty("--lx", inPixels(x));
-	glow.style.setProperty("--ly", inPixels(y));
-	glow.style.setProperty("--turn-light-w", inPixels(width));
-	glow.style.setProperty("--turn-light-h", inPixels(height));
+	glow.style.setProperty("--lx", formatPixels(x));
+	glow.style.setProperty("--ly", formatPixels(y));
+	glow.style.setProperty("--turn-light-w", formatPixels(width));
+	glow.style.setProperty("--turn-light-h", formatPixels(height));
 }
 
-export function paintLanternMask({ table, $ }, bounds) {
-	shapeLight($(".shade-lantern", table), bounds);
+export function paintLanternMask({ table, findElement }, bounds) {
+	paintLightShape(findElement(".shade-lantern", table), bounds);
 }
 
-export function paintTurnLightState({ table, $ }, dim) {
-	const glow = $(TURN_LIGHT, table);
+export function paintTurnLightState({ table, findElement }, dim) {
+	const glow = findElement(TURN_LIGHT, table);
 	glow.toggleAttribute("data-dim", dim);
 	return glow;
 }
 
-export function paintTurnLight({ table, $ }, glow, bounds) {
-	shapeLight($(".shade-hand", table), bounds);
+export function paintTurnLight({ table, findElement }, glow, bounds) {
+	paintLightShape(findElement(".shade-hand", table), bounds);
 	paintGlow(glow, bounds);
 }
 
 // Each action light appears immediately at its supplied position.
-export function paintActionLights({ table, $, pageDocument }, pools) {
-	const layer = $(".action-lights", table);
-	const holes = $(".shade-actions", table);
+export function paintActionLights({ table, findElement, pageDocument }, pools) {
+	const layer = findElement(".action-lights", table);
+	const holes = findElement(".shade-actions", table);
 	if (!layer || !holes) return;
 	const kept = new Set(pools.map((row) => row.key));
 	for (const old of [...layer.children])
@@ -62,7 +62,7 @@ export function paintActionLights({ table, $, pageDocument }, pools) {
 			hole.dataset.key = row.key;
 			holes.append(hole);
 		}
-		shapeLight(hole, row);
+		paintLightShape(hole, row);
 		paintGlow(glow, row);
 	}
 }

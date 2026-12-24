@@ -5,44 +5,39 @@ import {
 	VERDICT_WRONG,
 } from "../../../../consts/game-vocabulary.mjs";
 import {
-	LAST_CARD_JOKER,
+	lastCardJoker,
 	LAST_CARD_QUEEN,
-	LAST_CARD_NUMBER,
-	pendingCardEffect,
+	lastCardNumber,
+	resolvePendingCardEffect,
 } from "./last-card-effect.mjs";
-import { rankSeats } from "../table-rank.mjs";
+import { buildSeatRankings } from "../table-rank.mjs";
 
-const LAST_CARD_STATE_KEYS = [
-	"followSuit",
-	"followCard",
-	"direction",
-	"pending",
-];
+const lastCardStateKeys = ["followSuit", "followCard", "direction", "pending"];
 
-export function createLastCardGame({
-	GAME,
-	clockwiseSeat,
-	handZone,
-	prepareRankedGame,
+export function buildLastCardGame({
+	GAME: game,
+	findClockwiseSeat,
+	formatHandZone,
+	buildRankedSupply,
 }) {
 	function findFollowingSeat(
 		table,
 		seat,
 		steps = table.rules.shared.starterAdvance,
 	) {
-		return clockwiseSeat(
+		return findClockwiseSeat(
 			table,
 			seat,
 			steps * table.lastCard.direction + table.seats.length,
 		);
 	}
 
-	function rightPlayAfterAcknowledgement(table, id, seat) {
+	function buildRightPlayAfterAcknowledgement(table, id, seat) {
 		const { kind } = table.cardPlaces[id];
 		const rules = table.rules.game;
 		const steps = [];
-		const remaining = table.zones[handZone(seat)].length;
-		const effect = pendingCardEffect({
+		const remaining = table.zones[formatHandZone(seat)].length;
+		const effect = resolvePendingCardEffect({
 			kind,
 			remaining,
 			rule: rules,
@@ -71,21 +66,21 @@ export function createLastCardGame({
 			if (table.seats.length === rules.aceReplaySeatCount)
 				steps.push({ kind: "nextSeat", seat });
 		}
-		if (effect?.kind === LAST_CARD_JOKER)
+		if (effect?.kind === lastCardJoker)
 			steps.push({ kind: "choice", of: "suit", count: 1 });
 		return steps;
 	}
 
 	function buildRightPlaySteps(table, id, seat) {
-		const follow = followAfterVerdict(table, id, true);
+		const follow = buildFollowAfterVerdict(table, id, true);
 		return [
 			...(follow ? [follow] : []),
-			...rightPlayAfterAcknowledgement(table, id, seat),
+			...buildRightPlayAfterAcknowledgement(table, id, seat),
 		];
 	}
 
 	return Object.freeze({
-		id: GAME.lastCard,
+		id: game.lastCard,
 		phases: [
 			"choose",
 			STATE_QUESTION,
@@ -96,7 +91,7 @@ export function createLastCardGame({
 			"suit",
 		],
 		endReasons: ["empty-hand", "decks-spent"],
-		prepare: prepareRankedGame,
+		prepare: buildRankedSupply,
 		deal(table, play) {
 			table.lastCard = {
 				followSuit: null,
@@ -106,59 +101,68 @@ export function createLastCardGame({
 			};
 			play.dealRankedDeck();
 		},
-		fits: canFollowLastCard,
+		fits: isLastCardFollowable,
 		hit: buildRightPlaySteps,
 		miss: buildMissedPlaySteps,
 		nextSeat: findFollowingSeat,
 		applyVerdict(table, row) {
-			const follow = followAfterVerdict(
+			const follow = buildFollowAfterVerdict(
 				table,
 				row.placeId,
 				row.outcome === VERDICT_RIGHT,
 			);
-			if (follow) acceptFollow(table, follow);
+			if (follow) applyFollow(table, follow);
 		},
-		acknowledgeVerdict: (table, row) =>
-			applyLastCardAcknowledgement(table, row, rightPlayAfterAcknowledgement),
-		chooseAfterVerdict(table, action, play) {
-			return applyLastCardChoice(table, action, play, handZone, (...args) =>
-				this.resolve(...args),
+		applyVerdictAcknowledgement: (table, row) =>
+			applyLastCardAcknowledgement(
+				table,
+				row,
+				buildRightPlayAfterAcknowledgement,
+			),
+		applyAfterVerdictChoice(table, action, play) {
+			return applyLastCardChoice(
+				table,
+				action,
+				play,
+				formatHandZone,
+				(...argumentsList) => this.resolve(...argumentsList),
 			);
 		},
 		resolve: resolveLastCardChoice,
-		keepsOnRebuild: keepLastCardFaces,
+		keepsOnRebuild: listKeptLastCardFaces,
 		wins: (table) =>
-			table.zones[handZone(table.turnSeat)].length ? [] : [table.turnSeat],
+			table.zones[formatHandZone(table.turnSeat)].length
+				? []
+				: [table.turnSeat],
 		rank: (table) =>
-			rankSeats(table, (seat) => table.answerCounts[seat].rightAnswers),
-		validate: (table) => isLastCardPositionValid(table, handZone),
+			buildSeatRankings(table, (seat) => table.answerCounts[seat].rightAnswers),
+		isGamePositionValid: (table) =>
+			isLastCardPositionValid(table, formatHandZone),
 	});
 }
 
-function canFollowLastCard(table, id) {
+function isLastCardFollowable(table, id) {
 	const face = table.cardPlaces[id];
 	const { followSuit, followCard } = table.lastCard;
 	return (
 		followSuit === null ||
-		face.kind === LAST_CARD_JOKER ||
+		face.kind === lastCardJoker ||
 		face.suit === followSuit ||
 		face.rank === table.cardPlaces[followCard]?.rank
 	);
 }
 
-function followAfterVerdict(table, id, isRight) {
+function buildFollowAfterVerdict(table, id, isRight) {
 	const { kind, suit } = table.cardPlaces[id];
 	const follows =
-		kind !== LAST_CARD_JOKER &&
-		(isRight ||
-			kind === LAST_CARD_NUMBER ||
-			table.lastCard.followSuit === null);
+		kind !== lastCardJoker &&
+		(isRight || kind === lastCardNumber || table.lastCard.followSuit === null);
 	return follows ? { kind: "follow", suit, card: id } : null;
 }
 
-function penaltyAfterMiss(table, id, seat) {
+function buildPenaltyAfterMiss(table, id, seat) {
 	const { kind } = table.cardPlaces[id];
-	const { count } = pendingCardEffect({
+	const { count } = resolvePendingCardEffect({
 		kind,
 		outcome: VERDICT_WRONG,
 		rule: table.rules.game,
@@ -172,23 +176,21 @@ function penaltyAfterMiss(table, id, seat) {
 }
 
 function buildMissedPlaySteps(table, id, seat) {
-	const follow = followAfterVerdict(table, id, false);
-	return [penaltyAfterMiss(table, id, seat), ...(follow ? [follow] : [])];
+	const follow = buildFollowAfterVerdict(table, id, false);
+	return [buildPenaltyAfterMiss(table, id, seat), ...(follow ? [follow] : [])];
 }
 
-function acceptFollow(table, step) {
+function applyFollow(table, step) {
 	table.lastCard.followSuit = step.suit;
 	table.lastCard.followCard = step.card;
 }
 
-function isLastCardPositionValid(table, handZone) {
+function isLastCardPositionValid(table, formatHandZone) {
 	const lastCardPosition = table.lastCard;
 	if (
 		!lastCardPosition ||
-		Object.keys(lastCardPosition).length !== LAST_CARD_STATE_KEYS.length ||
-		!LAST_CARD_STATE_KEYS.every((key) =>
-			Object.hasOwn(lastCardPosition, key),
-		) ||
+		Object.keys(lastCardPosition).length !== lastCardStateKeys.length ||
+		!lastCardStateKeys.every((key) => Object.hasOwn(lastCardPosition, key)) ||
 		![1, -1].includes(lastCardPosition.direction) ||
 		(lastCardPosition.followSuit === null) !==
 			(lastCardPosition.followCard === null)
@@ -203,7 +205,7 @@ function isLastCardPositionValid(table, handZone) {
 	if (
 		table.seats.some(
 			({ id }) =>
-				!table.zones[handZone(id)].length &&
+				!table.zones[formatHandZone(id)].length &&
 				id !== table.turnSeat &&
 				!table.finishingRound?.reached.includes(id),
 		)
@@ -213,7 +215,7 @@ function isLastCardPositionValid(table, handZone) {
 		lastCardPosition.followCard === null &&
 		table.zones.pile.some(
 			(id) =>
-				table.cardPlaces[id].kind !== LAST_CARD_JOKER &&
+				table.cardPlaces[id].kind !== lastCardJoker &&
 				!(
 					table.question &&
 					!table.question.judged &&
@@ -236,9 +238,9 @@ function isLastCardPositionValid(table, handZone) {
 	if (table.phase === "remove" || table.phase === "suit") {
 		if (
 			last.outcome !== VERDICT_RIGHT ||
-			!table.zones[handZone(table.turnSeat)].length ||
+			!table.zones[formatHandZone(table.turnSeat)].length ||
 			table.cardPlaces[pending.id].kind !==
-				(table.phase === "remove" ? LAST_CARD_QUEEN : LAST_CARD_JOKER)
+				(table.phase === "remove" ? LAST_CARD_QUEEN : lastCardJoker)
 		)
 			return false;
 	}
@@ -252,12 +254,12 @@ function isLastCardPositionValid(table, handZone) {
 function applyLastCardAcknowledgement(
 	table,
 	row,
-	rightPlayAfterAcknowledgement,
+	buildRightPlayAfterAcknowledgement,
 ) {
 	const steps =
 		row.outcome === VERDICT_RIGHT
-			? rightPlayAfterAcknowledgement(table, row.placeId, row.seat)
-			: [penaltyAfterMiss(table, row.placeId, row.seat)];
+			? buildRightPlayAfterAcknowledgement(table, row.placeId, row.seat)
+			: [buildPenaltyAfterMiss(table, row.placeId, row.seat)];
 	let next;
 	for (const step of steps) {
 		switch (step.kind) {
@@ -279,20 +281,20 @@ function applyLastCardAcknowledgement(
 	return { next };
 }
 
-function applyLastCardChoice(table, action, play, handZone, resolve) {
+function applyLastCardChoice(table, action, play, formatHandZone, resolve) {
 	const { seat, id } = action;
 	if (action.type === "nameSuit") {
-		acceptFollow(table, resolve(table, "suit", action.suit)[0]);
-		play.emit("suitNamed", { seat, suit: action.suit });
+		applyFollow(table, resolve(table, "suit", action.suit)[0]);
+		play.applyEvent("suitNamed", { seat, suit: action.suit });
 		return true;
 	}
 	const drop = resolve(table, "drop", id)[0];
-	play.move(drop.card, handZone(seat), "pile", {
+	play.applyCardMove(drop.card, formatHandZone(seat), "pile", {
 		index: table.zones.pile.length - 1,
 	});
 	delete table.cardQuestions[id];
-	const count = table.zones[handZone(seat)].length;
-	play.emit("shed", { id, seat, count });
+	const count = table.zones[formatHandZone(seat)].length;
+	play.applyEvent("shed", { id, seat, count });
 	return !(--table.lastCard.pending.dropsLeft && count);
 }
 
@@ -303,7 +305,7 @@ function resolveLastCardChoice(table, choice, value) {
 	throw new Error("Unknown Last card choice " + choice);
 }
 
-function keepLastCardFaces(table) {
+function listKeptLastCardFaces(table) {
 	const { followCard, pending } = table.lastCard;
 	const kept = followCard ? [followCard] : [];
 	if (pending && pending.id !== followCard) kept.push(pending.id);

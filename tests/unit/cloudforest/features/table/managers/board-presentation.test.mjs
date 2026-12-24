@@ -1,7 +1,7 @@
 // The player can take back either selected answer when the choice count is full.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { prepareBoardPresentation } from "../../../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
+import { buildBoardPresentation } from "../../../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
 
 it("keeps the selected choices actionable after the answer count is full", () => {
 	const question = {
@@ -21,7 +21,7 @@ it("keeps the selected choices actionable after the answer count is full", () =>
 		page: { service: "The service" },
 		stripHidden: false,
 	};
-	const board = prepareBoardPresentation({
+	const board = buildBoardPresentation({
 		table: { question },
 		actions,
 		cards: new Map([["q", card]]),

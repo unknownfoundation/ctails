@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { runParams } from "../../../../check/params/params.mjs";
-import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import {
 	buildModuleValues,
 	readFixtureScriptPaths,
 } from "../../../../shared/testing/fixtures/browser-module-tree.mjs";
 import { buildSettingsReader } from "../../../../shared/testing/fixtures/build-settings-reader.mjs";
+import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const inspectParams = (files, { args = [] } = {}) => {
 	const context = buildCheckValues(files, args[0]);
@@ -18,6 +18,7 @@ const inspectParams = (files, { args = [] } = {}) => {
 };
 
 const CORE = "src/soup/features/core.mjs";
+const buildParameter = (values) => ({ values, readers: [CORE], writers: [] });
 const buildTree = (changes = {}) => ({
 	"src/shared/sound/sound-preference.mjs":
 		"// sound\nconst SOUND_PARAMETER = 'sound';\n",
@@ -26,7 +27,10 @@ const buildTree = (changes = {}) => ({
 			"soup/index.html": {
 				name: "Home",
 				is: "the page",
-				params: { sound: "audio", find: "a query" },
+				params: {
+					sound: buildParameter("audio"),
+					find: buildParameter("a query"),
+				},
 			},
 		},
 		states: [],
@@ -243,7 +247,9 @@ it("requires the named sound parameter in each page registry", () => {
 	const result = inspectParams(
 		buildTree({
 			"src/soup/pages.json": {
-				pages: { "soup/index.html": { params: { find: "a query" } } },
+				pages: {
+					"soup/index.html": { params: { find: buildParameter("a query") } },
+				},
 			},
 		}),
 	);
@@ -253,27 +259,72 @@ it("requires the named sound parameter in each page registry", () => {
 	]);
 });
 
-it("reads lower-case parameter keys from a scoped settings projection", () => {
-	const read = (key) =>
+it("diagnoses unregistered build query writes and allows the registered key", () => {
+	const path = "src/soup/pages/review.mjs";
+	const review = (name) =>
 		inspectParams(
 			buildTree({
-				[CORE]: `export function startPage(settings) {
-				const { params, reviewQuery } = settings;
-				reviewQuery.get(params.${key});
-				function other(params) { return params.unregistered; }
-			}`,
+				[path]: `const query = new URLSearchParams(); query.append(${JSON.stringify(name)}, "value");`,
 			}),
 		);
-	assert.equal(read("find").code, 0);
-	const planted = read("other");
+	assert.equal(review("find").code, 0);
+	const planted = review("missing");
 	assert.equal(planted.code, 1);
 	assert.ok(
-		planted.lines.includes(
-			`params: ${CORE}: reads params.other, which src/soup/pages.mjs does not register`,
+		planted.lines.some((line) =>
+			line.includes(`${path}:1: query parameter "missing" is absent`),
 		),
 	);
-	assert.equal(
-		planted.lines.some((line) => line.includes("reads params.unregistered")),
-		false,
+});
+
+it("requires the parameter contract's values, readers and writers", () => {
+	const tree = buildTree();
+	tree["src/soup/pages.json"].pages["soup/index.html"].params.find = "a query";
+	const planted = inspectParams(tree);
+	assert.equal(planted.code, 1);
+	assert.ok(
+		planted.lines.some((line) =>
+			line.includes('parameter "find" needs values, readers and writers'),
+		),
 	);
 });
+
+for (const [title, declaration, binding] of [
+	[
+		"reads lower-case parameter keys from a scoped settings projection",
+		"params",
+		"params",
+	],
+	[
+		"reads the full-word settings alias without taking a shadowing binding for registered parameters",
+		"params: parameters",
+		"parameters",
+	],
+]) {
+	it(title, () => {
+		const read = (key) =>
+			inspectParams(
+				buildTree({
+					[CORE]: `export function startPage(settings) {
+				const { ${declaration}, reviewQuery } = settings;
+				reviewQuery.get(${binding}.${key});
+				function other(${binding}) { return ${binding}.unregistered; }
+			}`,
+				}),
+			);
+		assert.equal(read("find").code, 0);
+		const planted = read("other");
+		assert.equal(planted.code, 1);
+		assert.ok(
+			planted.lines.includes(
+				`params: ${CORE}: reads ${binding}.other, which src/soup/pages.mjs does not register`,
+			),
+		);
+		assert.equal(
+			planted.lines.some((line) =>
+				line.includes(`reads ${binding}.unregistered`),
+			),
+			false,
+		);
+	});
+}

@@ -1,11 +1,11 @@
 // A service's card leads from its definition through the decisions a reader makes.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { ICON_PLATE_PX } from "../consts/icon-sizes.mjs";
+import { ICON_PLATE_PIXELS } from "../consts/icon-sizes.mjs";
 import { LINE_PICTURE } from "../consts/record-kinds.mjs";
-import { prepareCardFacts } from "../engine/card-facts.mjs";
-import { prepareCardHeading } from "../engine/card-heading.mjs";
-import { prepareNameExpansion } from "../engine/name-expansion.mjs";
-import { prepareRetirementNotes } from "../engine/retirement-notes.mjs";
+import { buildCardFacts } from "../engine/card-facts.mjs";
+import { buildCardHeading } from "../engine/card-heading.mjs";
+import { buildNameExpansion } from "../engine/name-expansion.mjs";
+import { buildRetirementNotes } from "../engine/retirement-notes.mjs";
 import { renderKindMark } from "./kind-mark.mjs";
 import { renderDetailSection } from "./section.mjs";
 
@@ -14,7 +14,7 @@ import { renderDetailSection } from "./section.mjs";
 const NAME = "name";
 const CLOSING = "closing";
 
-function createRetirementMarkup({
+function buildRetirementMarkup({
 	buildDomId,
 	renderField,
 	renderFieldDay,
@@ -87,7 +87,7 @@ function createRetirementMarkup({
 	return { renderPartNotes, renderRetirementNote };
 }
 
-function createCardHeadingView({
+function buildCardHeadingView({
 	renderField,
 	renderCheckedDate,
 	buildDomId,
@@ -95,14 +95,14 @@ function createCardHeadingView({
 	renderServiceIcon,
 	renderStatementLine,
 	renderFormerNames,
-	prepareBowl,
+	buildBowl,
 	renderRetirementNote,
 }) {
 	function renderBowl(card) {
-		const { placed, escapedLetter, nameSource } = prepareBowl(card);
-		const ref = formatHtmlText(nameSource);
+		const { placed, escapedLetter, nameSource } = buildBowl(card);
+		const fieldReference = formatHtmlText(nameSource);
 		const renderLetterAttributes = ({ letter, index }, position) =>
-			`data-unfold-field="${ref}" data-letter-index="${position}"${letter.length > 1 ? ` data-field="${ref}.expansion_words[${index}].letters"` : ""}`;
+			`data-unfold-field="${fieldReference}" data-letter-index="${position}"${letter.length > 1 ? ` data-field="${fieldReference}.expansion_words[${index}].letters"` : ""}`;
 		const letterMarkup = placed
 			.map(
 				(placedLetter, i) =>
@@ -118,7 +118,7 @@ function createCardHeadingView({
 	// The name once, in ink on its plate; where it unfolds, the initials of its words set inside it, so the entrance can
 	// unfold the words from them without a row of its own.
 	function renderExpandedName(card) {
-		const expansion = prepareNameExpansion(card);
+		const expansion = buildNameExpansion(card);
 		if (!expansion) return formatHtmlText(card.name.text);
 		const words = expansion.words.map((segments) => {
 			const markup = segments
@@ -140,7 +140,7 @@ function createCardHeadingView({
 			marksShortName,
 			hasExpansion,
 			shortId,
-		} = prepareCardHeading(card, area);
+		} = buildCardHeading(card, area);
 		const definitionsMarkup = definitions
 			.map(({ record, kind }) =>
 				renderStatementLine(record, { at: pagePath, className: kind }),
@@ -165,7 +165,7 @@ function createCardHeadingView({
 			tag: "p",
 			attrs: ' class="former-name"',
 		});
-		return `<header class="head svc-head"><div class="masthead"><div class="title-row"><div class="plate">${renderServiceIcon(card, ICON_PLATE_PX, pagePath)}<h1 id="${buildDomId(card.id, NAME)}" tabindex="-1"${description}>${name}</h1>${alias}</div></div>${renderField(group.name, { tag: "h2", attrs: ' class="soup-tabs"' })}</div>${prepareRetirementNotes(card).map(renderRetirementNote).join("")}<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>
+		return `<header class="head svc-head"><div class="masthead"><div class="title-row"><div class="plate">${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<h1 id="${buildDomId(card.id, NAME)}" tabindex="-1"${description}>${name}</h1>${alias}</div></div>${renderField(group.name, { tag: "h2", attrs: ' class="soup-tabs"' })}</div>${buildRetirementNotes(card).map(renderRetirementNote).join("")}<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>
 <div class="defs">${renderKindMark("what")}${definitionsMarkup}${formerNames}</div>${renderPicture(card, pagePath)}</header>`;
 	}
 
@@ -173,12 +173,12 @@ function createCardHeadingView({
 	// The picture's text reserves a place for its drawing.
 	function renderPicture(card, pagePath) {
 		if (!card.pictures.length) return "";
-		return `<div class="pic"><div class="pic-text">${card.pictures.map((l) => renderStatementLine(l, { at: pagePath, className: LINE_PICTURE })).join("")}</div></div>`;
+		return `<div class="pic"><div class="pic-text">${card.pictures.map((line) => renderStatementLine(line, { at: pagePath, className: LINE_PICTURE })).join("")}</div></div>`;
 	}
 	return renderCardHeading;
 }
 
-export function createServiceCard({
+export function buildServiceCard({
 	renderConditionField,
 	renderField,
 	renderFieldDay,
@@ -197,11 +197,11 @@ export function createServiceCard({
 	renderUseSections,
 	renderSourceList,
 	renderFormerNames,
-	prepareBowl,
+	buildBowl,
 }) {
 	const NUMBERS = "numbers";
 
-	const { renderPartNotes, renderRetirementNote } = createRetirementMarkup({
+	const { renderPartNotes, renderRetirementNote } = buildRetirementMarkup({
 		buildDomId,
 		renderField,
 		renderFieldDay,
@@ -211,7 +211,7 @@ export function createServiceCard({
 		drawing,
 		renderStatusMark,
 	});
-	const renderCardHeading = createCardHeadingView({
+	const renderCardHeading = buildCardHeadingView({
 		renderField,
 		renderCheckedDate,
 		buildDomId,
@@ -219,17 +219,18 @@ export function createServiceCard({
 		renderServiceIcon,
 		renderStatementLine,
 		renderFormerNames,
-		prepareBowl,
+		buildBowl,
 		renderRetirementNote,
 	});
 
 	function renderNumberValue(figure) {
-		const attrs = ' class="fig-val"';
+		const attributes = ' class="fig-val"';
 		const unit = figure.unitLabel;
-		if (!unit) return renderField(figure.value, { tag: "p", attrs });
+		if (!unit)
+			return renderField(figure.value, { tag: "p", attrs: attributes });
 		return renderLabelledWord("format.figureUnit", {
 			tag: "p",
-			attrs,
+			attrs: attributes,
 			fill: { figure: renderField(figure.value), unit: renderField(unit) },
 			sources: {
 				figure: { field: figure.value.ref },
@@ -241,7 +242,7 @@ export function createServiceCard({
 	function renderNumbers(card) {
 		if (!card.numbers.length) return "";
 		const id = buildDomId(card.id, NUMBERS);
-		const { tracks, figures } = prepareCardFacts(card);
+		const { tracks, figures } = buildCardFacts(card);
 		const renderNumberTile = ({ figure, anchors }) =>
 			`<li class="pair fig-tile" data-level="${figure.level}" data-facts="${formatHtmlText(figure.facts.join(" "))}">${anchors.map((anchor) => `<span id="${anchor}"></span>`).join("")}${renderField(figure.label, { tag: "h4", attrs: ' class="pair-nm"' })}${renderNumberValue(figure)}${figure.condition ? renderConditionField(figure.value, figure.condition, { tag: "p", attrs: ' class="cond fig-cond"' }) : ""}${figure.of.length ? `<p class="fig-of">${formatWordList(figure.of.map((name) => renderField(name)))}</p>` : ""}</li>`;
 		return renderDetailSection({
@@ -253,7 +254,7 @@ export function createServiceCard({
 	}
 
 	// A statement has one public target. Its first rendered field owns it, even when the same field labels another element.
-	function attachStatementTargets(markup) {
+	function renderStatementTargets(markup) {
 		const claimed = new Set();
 		return markup.replace(
 			/data-field="cloudsoup\/areas\/[^"]+?\.json#services\[id=([^\]]+)\]\.statements\[id=([^\]]+)\]\.claim"/g,
@@ -286,7 +287,7 @@ export function createServiceCard({
 		const panels = otherPanels.map((entry) =>
 			renderPanel(entry, card, pagePath),
 		);
-		return attachStatementTargets(`<article class="soup-svc${present.length ? "" : " brief"}" id="${buildDomId(card.id)}" data-group="${formatHtmlText(card.group)}" data-cycle="${groupCycleById.get(card.group)}" aria-labelledby="${nameId}">
+		return renderStatementTargets(`<article class="soup-svc${present.length ? "" : " brief"}" id="${buildDomId(card.id)}" data-group="${formatHtmlText(card.group)}" data-cycle="${groupCycleById.get(card.group)}" aria-labelledby="${nameId}">
 ${marks}<div class="card-columns"><div class="col-main">${renderCardHeading(card, { area, at: pagePath, group: serviceGroup })}${renderPartNotes(card)}
 ${renderUseSections(card, pagePath, choosing)}${panels.join("")}${renderNumbers(card)}${costPanel}${renderSourceList(pagesStoodOn, card.id, { pricing: card.pricingPage, costId })}</div></div></article>`);
 	}

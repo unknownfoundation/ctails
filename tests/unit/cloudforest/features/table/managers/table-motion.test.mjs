@@ -73,20 +73,20 @@ describe("Table motion", () => {
 			`
       readScene=()=>({moves:[],cues:[]});
       paintPosition=()=>{};
-      playing={table:{},actions:()=>[{type:'draw'}],send:async action=>accepted.push(action.type)};
-      ({move(){startTableMotion(()=>trackMotion(table,[],{}).finished);return tableMotionDone;},
-        cover(reason){return paintPlaying({covers:reason?['pause']:[]},[],reason?'pause':'resume');},sendPlay})`,
+      playing={table:{},actions:()=>[{type:'draw'}],applyPlayAction:async action=>accepted.push(action.type)};
+      ({move(){startTableMotion(()=>startTrackedMotion(table,[],{}).finished);return tableMotionDone;},
+        cover(reason){return paintPlaying({covers:reason?['pause']:[]},[],reason?'pause':'resume');},applyPlayIntent})`,
 			{
 				table,
 				window,
 				pageDocument: new EventTarget(),
 				narrow: new EventTarget(),
 				accepted,
-				layOutTable() {},
+				applyTableLayout() {},
 				soundOn: false,
 				paintPlayCover() {},
-				COVER_ACTIONS: ["pause", "resume"],
-				ANSWER_PRESSES: new Set(),
+				coverActions: ["pause", "resume"],
+				answerPresses: new Set(),
 				ABANDON: "abandon",
 				questionWindow: { hidden: true },
 				showGameProblem: assert.fail,
@@ -102,11 +102,11 @@ describe("Table motion", () => {
 		const second = manager.move();
 		await Promise.resolve();
 		assert.equal(table.animations[1].playState, "running");
-		await manager.sendPlay("draw");
+		await manager.applyPlayIntent("draw");
 		assert.deepEqual(accepted, []);
 		table.animations[1].finish();
 		await second;
-		await manager.sendPlay("draw");
+		await manager.applyPlayIntent("draw");
 		assert.deepEqual(accepted, ["draw"]);
 	});
 	it("only a starting hand waits for the lantern before its dealt cards fly", async () => {
@@ -121,16 +121,16 @@ describe("Table motion", () => {
 			const move = runForestModules(
 				["features/table/managers/table-motion.mjs"],
 				`
-        moveToSlots=(cards,kind)=>flights.push([Array.from(cards),kind]);
-        moveOpeningDeal`,
+        startSlotFlights=(cards,kind)=>flights.push([Array.from(cards),kind]);
+        startOpeningDealMotion`,
 				{
 					flights,
 					Array,
 					table: motionElement(),
-					receiveHandCard() {},
+					paintHandArrival() {},
 					OPENING_DEAL: "data-opening-deal",
-					layOutTable() {},
-					lightUp: () => {
+					applyTableLayout() {},
+					startOpeningLight: () => {
 						lighting = true;
 						return lantern.promise;
 					},
@@ -155,7 +155,7 @@ describe("Table motion", () => {
 	it("the first hand-card press after the Collect deal lands opens its spoken question", async () => {
 		const opening = startCollect({ way: "aloud" });
 		let position = opening.table;
-		const actions = () => opening.engine.legalActions(position);
+		const actions = () => opening.engine.listLegalActions(position);
 		const table = motionElement(),
 			dark = motionElement(),
 			face = motionElement();
@@ -196,9 +196,9 @@ describe("Table motion", () => {
 				return position;
 			},
 			actions,
-			questionShown() {},
-			async send(action) {
-				const step = opening.engine.step(position, {
+			applyQuestionShown() {},
+			async applyPlayAction(action) {
+				const step = opening.engine.applyTableAction(position, {
 					...action,
 					tableId: position.tableId,
 					revision: position.revision,
@@ -232,16 +232,16 @@ describe("Table motion", () => {
       playing=session;
       questionWindow=sheet;
       readScene=(t,events)=>tableSceneFor(t,playing.actions(),events);
-      moveToSlots=()=>trackMotion(face,[],{duration:900}).finished;
-      playSeat=noop;
+      startSlotFlights=()=>startTrackedMotion(face,[],{duration:900}).finished;
+      findPlaySeat=noop;
       paintPlaySeats=noop;
       paintPile=noop;
       paintDeckArrow=noop;
       paintBoardPanel=t=>t.question && {phase:t.phase};
       paintQuestionContents=noop;
       paintQuestionAttribution=noop;
-      playTableEvent=noop;
-      ({paint:paintPlaying,press:pressBoardControl})`,
+      onTableEvent=noop;
+      ({paint:paintPlaying,press:onBoardControlPress})`,
 			{
 				tableSceneFor,
 				window,
@@ -266,33 +266,33 @@ describe("Table motion", () => {
 				SUITS_BUTTON: ".suits button",
 				QUESTION_HEADING: "question-heading",
 				QUESTION_BODY: ".question-body",
-				COVER_ACTIONS: [],
-				ANSWER_PRESSES: new Set(),
+				coverActions: [],
+				answerPresses: new Set(),
 				ABANDON: "abandon",
 				RESUMED: "resumed",
 				soundOn: false,
 				reviewSetup: false,
-				$$: () => [dark],
-				$: () => ({ dataset: {} }),
-				mover: () => ({ dataset: { p: position.turnSeat } }),
-				gameName: (id) => id,
+				selectElements: () => [dark],
+				findElement: () => ({ dataset: {} }),
+				readMovingSeat: () => ({ dataset: { p: position.turnSeat } }),
+				formatGameName: (id) => id,
 				readMilliseconds: () => 200,
 				focusQuiet: (element) => {
 					pageDocument.activeElement = element;
 				},
 				isVisiblePlayTarget: () => true,
 				focusPlay: noop,
-				closeSet: noop,
+				hideSetup: noop,
 				showTableCentre: noop,
 				paintPlayCover: noop,
 				paintTableOwl: noop,
 				paintActingSeat: noop,
-				layOutTable: noop,
+				applyTableLayout: noop,
 				paintTableClock: noop,
 				paintDecks: noop,
 				paintQuestionClock: noop,
 				paintDealOwl: noop,
-				light: noop,
+				paintSeatLights: noop,
 				showGameProblem: assert.fail,
 				OPENING_DEAL: "data-opening-deal",
 			},
@@ -329,7 +329,7 @@ describe("Table motion", () => {
 	it("Flash board flights reach the face at 600 ms and hand deals at 900 ms", async () => {
 		const flight = runForestModules(
 			["features/table/managers/table-motion.mjs"],
-			"\ncardFlight",
+			"\nstartCardFlight",
 			{
 				readMilliseconds: (key) =>
 					({ "--dur-board-card": 600, "--dur-card-move": 900 })[key],
@@ -354,7 +354,7 @@ describe("Table motion", () => {
 			sounds = [];
 		const shuffle = runForestModules(
 			["features/table/managers/table-motion.mjs"],
-			"\nshufflePile",
+			"\nstartPileShuffle",
 			{
 				table: motionElement(),
 				previousView: null,
@@ -363,7 +363,7 @@ describe("Table motion", () => {
 				soundOn: true,
 				SOUND_KNOCK: "knock",
 				play: (name) => sounds.push(name),
-				$: (selector) =>
+				findElement: (selector) =>
 					({ [FRONT_STACK]: deck, ".count": count, [PILE_STACK]: pile })[
 						selector
 					],
@@ -440,7 +440,7 @@ it("S1.09 every landing face stays transparent through its own delay and flight,
 	});
 	const deal = runForestModules(
 		["features/table/managers/table-motion.mjs"],
-		"\nmoveToSlots",
+		"\nstartSlotFlights",
 		{
 			...seam,
 			window: { matchMedia: () => ({ matches: false }) },

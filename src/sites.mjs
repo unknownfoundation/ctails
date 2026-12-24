@@ -30,10 +30,10 @@ export const SITES = Object.freeze({
 		scripts: Object.freeze({
 			entry: "src/cloudsoup/app.mjs",
 		}),
-		renderPages: async (settings, args, readStamp, pageAssets) =>
+		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
 			(await import("./cloudsoup/pages/render-pages.mjs")).renderPages(
 				settings,
-				args,
+				argumentsList,
 				readStamp,
 				pageAssets,
 			),
@@ -47,10 +47,10 @@ export const SITES = Object.freeze({
 		scripts: Object.freeze({
 			entry: "src/cloudballoon/app.mjs",
 		}),
-		renderPages: async (settings, args, readStamp, pageAssets) =>
+		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
 			(await import("./cloudballoon/pages/render-pages.mjs")).renderPages(
 				settings,
-				args,
+				argumentsList,
 				readStamp,
 				pageAssets,
 			),
@@ -72,10 +72,10 @@ export const SITES = Object.freeze({
 			[TABLE_STYLE_FILE]: "src/cloudforest/styles/table.css",
 			[SCREEN_STYLE_FILE]: "src/cloudforest/styles/screens.css",
 		}),
-		renderPages: async (settings, args, readStamp, pageAssets) =>
+		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
 			(await import("./cloudforest/pages/render-pages.mjs")).renderPages(
 				settings,
-				args,
+				argumentsList,
 				readStamp,
 				pageAssets,
 			),
@@ -89,10 +89,10 @@ export const SITES = Object.freeze({
 		scripts: Object.freeze({
 			entry: "src/cloudsunset/app.mjs",
 		}),
-		renderPages: async (settings, args, readStamp, pageAssets) =>
+		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
 			(await import("./cloudsunset/pages/render-pages.mjs")).renderPages(
 				settings,
-				args,
+				argumentsList,
 				readStamp,
 				pageAssets,
 			),

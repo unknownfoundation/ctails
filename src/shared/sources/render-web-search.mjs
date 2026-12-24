@@ -3,14 +3,14 @@ import { SOURCE_MARK } from "./source-links.mjs";
 import { buildWebSearchLink } from "./web-search.mjs";
 
 const renderPreparedWebSearch = (
-	{ type, href, label, visible },
-	{ escape: formatHtmlText, mark, nameRef },
+	{ type, href: linkAddress, label, visible },
+	{ escape: formatHtmlText, mark, nameRef: nameReference },
 ) => {
-	const nameField = nameRef
-		? ` data-field-aria="${formatHtmlText(nameRef)}"`
+	const nameField = nameReference
+		? ` data-field-aria="${formatHtmlText(nameReference)}"`
 		: "";
 
-	return `<a class="${mark ? "web-search-mark" : "source-link"}" data-web-search="${type}" href="${formatHtmlText(href)}" target="_blank" rel="noopener noreferrer" aria-label="${formatHtmlText(label)}"${nameField}><span data-label="search.webSearch.label">${formatHtmlText(visible)}</span>${SOURCE_MARK}</a>`;
+	return `<a class="${mark ? "web-search-mark" : "source-link"}" data-web-search="${type}" href="${formatHtmlText(linkAddress)}" target="_blank" rel="noopener noreferrer" aria-label="${formatHtmlText(label)}"${nameField}><span data-label="search.webSearch.label">${formatHtmlText(visible)}</span>${SOURCE_MARK}</a>`;
 };
 
 export const renderWebSearch = ({
@@ -18,12 +18,16 @@ export const renderWebSearch = ({
 	word,
 	escape: formatHtmlText,
 	mark = false,
-	nameRef,
+	nameRef: nameReference,
 	nameSubject = subject,
 }) => {
 	const link = buildWebSearchLink(subject, nameSubject, word);
 
 	return link
-		? renderPreparedWebSearch(link, { escape: formatHtmlText, mark, nameRef })
+		? renderPreparedWebSearch(link, {
+				escape: formatHtmlText,
+				mark,
+				nameRef: nameReference,
+			})
 		: "";
 };

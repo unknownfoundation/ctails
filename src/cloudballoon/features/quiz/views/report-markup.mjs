@@ -1,30 +1,36 @@
 // Draw the latest missed answers with their prepared evidence.
-import { questionSource } from "../engine/evidence.mjs";
-import { explanationMark, questionField } from "./question-markup.mjs";
-import { fillMarkup, labelAttributes } from "../../../shared/marked-words.mjs";
+import { buildQuestionSource } from "../engine/evidence.mjs";
+import {
+	renderExplanationMark,
+	renderQuestionField,
+} from "./question-markup.mjs";
+import {
+	renderFilledMarkup,
+	renderLabelAttributes,
+} from "../../../shared/marked-words.mjs";
 
 // the marks that end a sentence a choice is written as
-const SENTENCE_END = /[.!?]$/;
+const sentenceEnd = /[.!?]$/;
 
 export function renderReportView({
 	missed,
-	say,
+	formatWord,
 	word,
 	escape: formatHtmlText,
 	render,
 }) {
 	const markup = missed
-		.map(({ question: q, picks, correct, timed }) => {
-			const text = (path, value) =>
+		.map(({ question, picks, correct, timed }) => {
+			const renderFieldText = (path, value) =>
 				"<span" +
-				questionField(q, path, formatHtmlText) +
+				renderQuestionField(question, path, formatHtmlText) +
 				">" +
 				formatHtmlText(value) +
 				"</span>";
-			const explanation = (index, kind, body, links, tag = "div") =>
+			const renderExplanation = (index, kind, body, links, tag = "div") =>
 				"<" +
 				tag +
-				explanationMark(index, kind, formatHtmlText) +
+				renderExplanationMark(index, kind, formatHtmlText) +
 				">" +
 				body +
 				render({
@@ -45,43 +51,49 @@ export function renderReportView({
 				statementLinks,
 				differenceLinks,
 			}) {
-				const choiceText = text(path + ".text", choice.text);
-				const choiceField = questionSource(q, path + ".text");
+				const choiceText = renderFieldText(path + ".text", choice.text);
+				const choiceField = buildQuestionSource(question, path + ".text");
 				// a pick that already ends its sentence is followed by the statement as a sentence of its own, never by a colon
-				const withStatement = SENTENCE_END.test(choice.text)
+				const withStatement = sentenceEnd.test(choice.text)
 					? "pick.sentenceWithStatement"
 					: "pick.withStatement";
 				const addsStatement = statement && statement !== choice.text;
 				const pick = addsStatement
 					? '<p class="mi-pick"' +
-						labelAttributes(
+						renderLabelAttributes(
 							withStatement,
 							choiceField && {
 								choice: { field: choiceField },
 								statement: {
-									field: questionSource(q, path + ".statement.text"),
+									field: buildQuestionSource(
+										question,
+										path + ".statement.text",
+									),
 								},
 							},
 							formatHtmlText,
 						) +
 						">" +
-						fillMarkup(formatHtmlText(say(withStatement)), {
+						renderFilledMarkup(formatHtmlText(formatWord(withStatement)), {
 							choice: choiceText,
-							statement: text(path + ".statement.text", statement),
+							statement: renderFieldText(path + ".statement.text", statement),
 						}) +
 						"</p>"
 					: '<p class="mi-pick">' + choiceText + "</p>";
 				const shownPick = statement
-					? explanation(index, "statement", pick, statementLinks)
+					? renderExplanation(index, "statement", pick, statementLinks)
 					: pick;
 				if (!differenceLinks) return shownPick;
 				return (
 					shownPick +
-					explanation(
+					renderExplanation(
 						index,
 						"difference",
 						'<p class="mi-pick">' +
-							text(path + ".difference.text", choice.difference.text) +
+							renderFieldText(
+								path + ".difference.text",
+								choice.difference.text,
+							) +
 							"</p>",
 						differenceLinks,
 					)
@@ -90,32 +102,35 @@ export function renderReportView({
 			const renderedPicks = picks.map(renderMissedPick).join("");
 			const renderedCorrect = correct.map(({ choice, index, links }) => {
 				const path = "choices[" + index + "]";
-				const name = text(path + ".text", choice.text);
+				const name = renderFieldText(path + ".text", choice.text);
 				const statement = choice.statement?.text;
 				if (!statement) return "<li>" + name + "</li>";
 				const body =
 					name +
 					(statement === choice.text
 						? ""
-						: "<p>" + text(path + ".statement.text", statement) + "</p>");
-				return explanation(index, "statement", body, links, "li");
+						: "<p>" +
+							renderFieldText(path + ".statement.text", statement) +
+							"</p>");
+				return renderExplanation(index, "statement", body, links, "li");
 			});
 			return (
 				'<li class="is-missed' +
 				(timed ? " is-time" : "") +
 				'" data-question="' +
-				formatHtmlText(q.id) +
+				formatHtmlText(question.id) +
 				'"><details><summary class="mi-stem">' +
 				[
-					q.situation && text("situation", q.situation),
-					q.ask && text("ask", q.ask),
+					question.situation &&
+						renderFieldText("situation", question.situation),
+					question.ask && renderFieldText("ask", question.ask),
 				]
 					.filter(Boolean)
 					.join(" ") +
 				"</summary>" +
 				(timed
 					? '<p class="mi-time" data-label="end.noAnswer">' +
-						formatHtmlText(say("end.noAnswer")) +
+						formatHtmlText(formatWord("end.noAnswer")) +
 						"</p>"
 					: renderedPicks) +
 				'<ul class="mi-correct">' +
@@ -131,10 +146,14 @@ export function paintReportHeading(end, heading) {
 	end.setAttribute("aria-labelledby", heading);
 }
 
-export function paintReport(end, { missed, rightCount, missedCount }, put) {
+export function paintReport(
+	end,
+	{ missed, rightCount, missedCount },
+	writeWord,
+) {
 	end.querySelector(".missed").innerHTML = missed;
 	for (const element of end.querySelectorAll(".e-up")) {
-		put(element, "end.right", { count: rightCount });
+		writeWord(element, "end.right", { count: rightCount });
 	}
-	put(end.querySelector(".e-miss"), "end.review", { count: missedCount });
+	writeWord(end.querySelector(".e-miss"), "end.review", { count: missedCount });
 }

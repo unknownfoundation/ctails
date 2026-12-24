@@ -2,8 +2,8 @@
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 
 // an end of the window: its month, in a <time> that carries the scale's class
-const end = (month, cls, renderMonthYear) => {
-	return `<time class="ruler-end ${cls}" datetime="${formatHtmlText(month)}">${renderMonthYear(month)}</time>`;
+const renderRulerEnd = (month, className, renderMonthYear) => {
+	return `<time class="ruler-end ${className}" datetime="${formatHtmlText(month)}">${renderMonthYear(month)}</time>`;
 };
 
 function renderTimeRuler({ startMonth, endMonth, ticks }, renderMonthYear) {
@@ -18,9 +18,9 @@ function renderTimeRuler({ startMonth, endMonth, ticks }, renderMonthYear) {
 		);
 	}
 	return (
-		`<div class="ruler" aria-hidden="true">${end(startMonth, "is-start", renderMonthYear)}` +
+		`<div class="ruler" aria-hidden="true">${renderRulerEnd(startMonth, "is-start", renderMonthYear)}` +
 		`<ol class="ticks">${marks.join("")}</ol>` +
-		`${end(endMonth, "is-end", renderMonthYear)}</div>`
+		`${renderRulerEnd(endMonth, "is-end", renderMonthYear)}</div>`
 	);
 }
 

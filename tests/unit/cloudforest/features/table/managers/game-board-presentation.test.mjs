@@ -3,16 +3,16 @@
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import {
-	drawLadderBoard,
-	drawCollectBoard,
-	drawFlashBoard as flashBoard,
+	buildLadderBoardPresentation,
+	buildCollectBoardPresentation,
+	buildFlashBoardPresentation as renderFlashBoard,
 } from "../../../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { siteWord } from "../../../../../../src/cloudforest/pages/locales.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { readSiteWord } from "../../../../../../src/cloudforest/pages/locales.mjs";
 import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
 
 it("names a Ladder timeout even when the timed attempt would move the rung down", () => {
-	const board = drawLadderBoard({
+	const board = buildLadderBoardPresentation({
 		t: { phase: "question" },
 		activeQuestion: { id: "q" },
 		result: { outcome: "late", delta: -1 },
@@ -23,10 +23,10 @@ it("names a Ladder timeout even when the timed attempt would move the rung down"
 
 it("uses the physical Collect card to decide who the question names", () => {
 	const places = { slot: { id: "slot", type: "easy", kind: "joker" } };
-	const board = drawCollectBoard({
+	const board = buildCollectBoardPresentation({
 		t: { phase: "answer", cardPlaces: places },
 		activeQuestion: { placeId: "slot" },
-		word: (key) => key,
+		formatWord: (key) => key,
 		words: (key, values) => (values ? key + " " + values.service : key),
 		question: ({ header }) => header,
 	});
@@ -36,12 +36,12 @@ it("uses the physical Collect card to decide who the question names", () => {
 	);
 });
 
-initializePageInputs();
+startPageInputs();
 
 describe("The slots on the playing table", () => {
 	it('Flash keeps separate identical cards in their places, each with its worth in the corner, and no loose word "points" over them', () => {
 		const records = ["first", "second"];
-		const html = flashBoard({
+		const html = renderFlashBoard({
 			t: {
 				zones: { laid: records },
 				flash: { questions: records, slots: {} },
@@ -50,8 +50,11 @@ describe("The slots on the playing table", () => {
 			},
 			actions: [],
 			words: (key, slots, count) =>
-				siteWord(key, count).replace(/\{(\w+)\}/g, (_, slot) => slots[slot]),
-			word: (key) => key,
+				readSiteWord(key, count).replace(
+					/\{(\w+)\}/g,
+					(_, slot) => slots[slot],
+				),
+			formatWord: (key) => key,
 			escape: String,
 			card: () => ({
 				area: "business-applications",

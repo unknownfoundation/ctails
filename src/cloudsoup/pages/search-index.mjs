@@ -1,12 +1,12 @@
 // Search follows the area's menu order and uses the same service rows as the overview.
 
 import { renderSearchIndex } from "../features/search/search.mjs";
-import { HOME_PAGE } from "./paths.mjs";
+import { homePage } from "./paths.mjs";
 import { resolveAreaCycle } from "./plate-cycles.mjs";
 import { reference, search } from "./presentation.mjs";
 import { areas, uncoveredEntries } from "./read-reference.mjs";
 
-export const NAME_COLLATOR = new Intl.Collator("en");
+export const nameCollator = new Intl.Collator("en");
 
 export function buildSearchIndex(
 	searchAreas = areas,
@@ -15,9 +15,9 @@ export function buildSearchIndex(
 	return renderSearchIndex({
 		areas: searchAreas,
 		uncovered,
-		home: HOME_PAGE,
+		home: homePage,
 		resolveAreaCycle,
-		compareNames: NAME_COLLATOR.compare,
+		compareNames: nameCollator.compare,
 		renderServiceRow: reference.renderServiceRow,
 		renderUncoveredService: search.renderUncoveredService,
 	});

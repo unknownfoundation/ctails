@@ -48,10 +48,6 @@
 .end-card .question-actions .action-button {
 	--button-padding: var(--button-compact-padding);
 }
-.end-card .dialog-sheet-foot {
-	border-block-start: var(--line) solid var(--l-well);
-	padding-block-start: var(--window-row-gap);
-}
 .end-summit {
 	display: none;
 }

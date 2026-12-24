@@ -7,7 +7,7 @@ import { runForestModules } from "../../../support/cloudforest/module-probe.mjs"
 it("reads a plural form and preserves braces in the supplied name", () => {
 	const read = runForestModules(
 		["adapters/script-words.mjs"],
-		"initializeScriptWords(); word",
+		"startScriptWords(); formatWord",
 		{
 			pageDocument: {
 				getElementById: () => ({
@@ -15,7 +15,7 @@ it("reads a plural form and preserves braces in the supplied name", () => {
 						'{"score.points":{"one":"{name} earned one point","many":"{name} earned {points} points"}}',
 				}),
 			},
-			$$: () => [],
+			selectElements: () => [],
 			DATA_LABEL: "[data-label]",
 		},
 	);

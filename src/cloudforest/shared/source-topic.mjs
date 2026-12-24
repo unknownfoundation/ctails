@@ -1,25 +1,39 @@
 // The missed-card review names the AWS guide and any section linked by the card.
-export function resolveSourceTopic(href, word, knows = () => true) {
-	const url = new URL(href);
+export function resolveSourceTopic(
+	linkAddress,
+	formatWord,
+	knows = () => true,
+) {
+	const url = new URL(linkAddress);
 	const path = url.pathname
 		.slice(1)
 		.replace("/latest/", "/")
 		.replace(/\.html$/, "");
-	const toWordKeySegment = (part) =>
+	const formatWordKeySegment = (part) =>
 		part
 			.replace(/^[A-Z]/, (letter) => letter.toLowerCase())
-			.replace(/[-/_]([a-zA-Z0-9])/g, (_, letter) => letter.toUpperCase());
-	const page = "source.pages." + toWordKeySegment(path);
+			.replace(/[-/_]([a-zA-Z0-9])/g, (_match, letter) => letter.toUpperCase());
+	const page = "source.pages." + formatWordKeySegment(path);
 	const section =
-		url.hash && "source.sections." + toWordKeySegment(url.hash.slice(1));
+		url.hash && "source.sections." + formatWordKeySegment(url.hash.slice(1));
 	if (!knows(page)) return null;
-	if (!section || !knows(section)) return word(page);
-	return word("link.section", { page: word(page), section: word(section) });
+	if (!section || !knows(section)) return formatWord(page);
+	return formatWord("link.section", {
+		page: formatWord(page),
+		section: formatWord(section),
+	});
 }
 
 export function answerSourceRow(
 	card,
-	{ word, knowsWord, escape: formatHtmlText, render, webSearch, large = false },
+	{
+		formatWord,
+		hasWord,
+		escape: formatHtmlText,
+		render,
+		webSearch,
+		large = false,
+	},
 ) {
 	const {
 		soup,
@@ -31,13 +45,14 @@ export function answerSourceRow(
 		address: soup[soupNames.indexOf(name)],
 	}));
 	const name =
-		resolveSourceTopic(address, word, knowsWord) ?? word("common.awsPage");
+		resolveSourceTopic(address, formatWord, hasWord) ??
+		formatWord("common.awsPage");
 	return render({
 		cards,
 		awsPage: { address, name },
 		webSearch,
 		large,
-		word,
+		word: formatWord,
 		escape: formatHtmlText,
 	});
 }

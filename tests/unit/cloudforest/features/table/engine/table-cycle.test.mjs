@@ -6,8 +6,8 @@ import {
 	ladderGame as ladder,
 	lastCardGame,
 } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { cycleActions } from "../../../../../../src/cloudforest/features/table/engine/table-cycle.mjs";
-import { handZone } from "../../../../../../src/cloudforest/features/table/engine/hands.mjs";
+import { listCycleActions } from "../../../../../../src/cloudforest/features/table/engine/table-cycle.mjs";
+import { formatHandZone } from "../../../../../../src/cloudforest/features/table/engine/hands.mjs";
 import {
 	card,
 	storeFixture,
@@ -19,40 +19,38 @@ import {
 	ladderCards,
 	lastCardTable,
 } from "../../../../../support/cloudforest/sheet-table.mjs";
-import { savedGame } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 
 it("OX.18 offers a deck press when there is no playable card", () => {
 	const seat = "first";
 	const blank = {
 		phase: "choose",
 		turnSeat: seat,
-		zones: { [handZone(seat)]: [] },
+		zones: { [formatHandZone(seat)]: [] },
 	};
 	const blocked = {
 		...blank,
-		zones: { [handZone(seat)]: ["miss"], pile: ["follow"] },
+		zones: { [formatHandZone(seat)]: ["miss"], pile: ["follow"] },
 		cardPlaces: {
 			miss: { kind: "number", suit: "cone", rank: "2" },
 			follow: { kind: "number", suit: "leaf", rank: "3" },
 		},
 		lastCard: { followSuit: "leaf", followCard: "follow" },
 	};
-	assert.deepEqual(cycleActions(blocked, lastCardGame, {}), [
+	assert.deepEqual(listCycleActions(blocked, lastCardGame, {}), [
 		{ type: "draw", seat },
 	]);
-	assert.deepEqual(cycleActions({ ...blank, ladder: {} }, ladder, {}), [
+	assert.deepEqual(listCycleActions({ ...blank, ladder: {} }, ladder, {}), [
 		{ type: "draw", seat },
 	]);
 });
-
-// RULE, SCOPE, ASSERT, DETERMINISM, RUN
 
 const OPENING_HAND_SIZE = 6;
 const HEIGHT = 5;
 const ANSWER_MS = 45_000;
 
 function lastCard(position, outcome) {
-	// OX.18 the deck is pressed between the verdict and the next playable hand.
+	// The deck is pressed between the verdict and the next playable hand.
 	while (position.actions("draw").length) position.act("draw");
 	position.act("play");
 	position.act("show", {}, ANSWER_MS);
@@ -141,7 +139,10 @@ describe("The deck games at the table", () => {
 			assert.equal(match.table.question.owner, "pile");
 			assert.equal(match.table.zones.pile.at(-1), choice.id);
 			for (const type of ["show", "mark", "next"]) {
-				assert.ok(match.engine.validate(match.table), match.table.phase);
+				assert.ok(
+					match.engine.isCheckpointValid(match.table),
+					match.table.phase,
+				);
 				match.press(
 					match
 						.actions(type)
@@ -153,7 +154,7 @@ describe("The deck games at the table", () => {
 
 	it("a Collect miss keeps the played card in the hand and burns the deck's top", () => {
 		const match = game("collect", 2);
-		const mover = match.table.turnSeat;
+		const readMovingSeat = match.table.turnSeat;
 		const played = match.actions("play")[0];
 		const [top, ...deck] = match.table.zones.deck;
 		match.press(played);
@@ -166,13 +167,13 @@ describe("The deck games at the table", () => {
 				(event) => event.type === "discarded" && event.id === top,
 			),
 		);
-		assert.ok(hand(match.table, mover).includes(played.id));
-		assert.notEqual(match.table.turnSeat, mover);
-		assert.ok(match.engine.validate(match.table));
+		assert.ok(hand(match.table, readMovingSeat).includes(played.id));
+		assert.notEqual(match.table.turnSeat, readMovingSeat);
+		assert.ok(match.engine.isCheckpointValid(match.table));
 	});
 	it("Collect sends a card answered right to the pile and takes the deck's top only on draw", () => {
 		const match = game("collect", 2);
-		const mover = match.table.turnSeat;
+		const readMovingSeat = match.table.turnSeat;
 		const played = match.actions("play")[0];
 		const top = match.table.zones.deck[0];
 		match.press(played);
@@ -180,13 +181,13 @@ describe("The deck games at the table", () => {
 		match.choose("next");
 		assert.equal(match.table.phase, "owing");
 		assert.equal(match.table.zones.pile.at(-1), played.id);
-		assert.ok(!hand(match.table, mover).includes(top));
-		assert.ok(match.engine.validate(match.table));
+		assert.ok(!hand(match.table, readMovingSeat).includes(top));
+		assert.ok(match.engine.isCheckpointValid(match.table));
 		match.choose("draw");
 		// the draw is the turn's last step, so the turn passes at once
-		assert.notEqual(match.table.turnSeat, mover);
-		assert.equal(hand(match.table, mover).at(-1), top);
-		assert.ok(match.engine.validate(match.table));
+		assert.notEqual(match.table.turnSeat, readMovingSeat);
+		assert.equal(hand(match.table, readMovingSeat).at(-1), top);
+		assert.ok(match.engine.isCheckpointValid(match.table));
 	});
 	it("Last card ranks all finishers first and equal right-answer totals together", () => {
 		const { table } = game("last-card", 4);
@@ -218,18 +219,21 @@ describe("The deck games at the table", () => {
 				const body = JSON.stringify({ ...match.table, v: oldVersion });
 				store.setItem(retired, body);
 				store.setItem(pointer, retired);
-				const keeper = savedGame({
+				const keeper = buildCheckpointStore({
 					store,
 					exclusive: (run) => run(),
-					validate: match.engine.validate,
+					isCheckpointValid: match.engine.isCheckpointValid,
 				});
-				assert.equal(keeper.restore().table, null);
+				assert.equal(keeper.loadPlayCheckpoint().table, null);
 				assert.equal(store.getItem(retired), null);
 				assert.equal(store.getItem(pointer), null);
-				keeper.commit(null, { table: match.table, events: [] });
+				keeper.saveCheckpointTransition(null, {
+					table: match.table,
+					events: [],
+				});
 				assert.equal(store.getItem(pointer), current);
 				store.setItem(retired, body);
-				assert.deepEqual(keeper.restore().table?.covers, ["pause"]);
+				assert.deepEqual(keeper.loadPlayCheckpoint().table?.covers, ["pause"]);
 				assert.equal(store.getItem(retired), null);
 				assert.equal(JSON.parse(store.getItem(current)).v, 18);
 			},
@@ -247,12 +251,12 @@ it("a Collect miss burns the last top before rebuilding the whole pile", () => {
 	const { zones } = match.table;
 	const [last, ...earlier] = zones.deck;
 	zones.pile.push(...zones.deck.splice(1));
-	const mover = match.table.turnSeat;
-	const held = [...hand(match.table, mover)];
+	const readMovingSeat = match.table.turnSeat;
+	const held = [...hand(match.table, readMovingSeat)];
 	match.press(match.actions("play")[0]);
 	match.answer("wrong");
 	match.choose("next");
-	assert.deepEqual(hand(match.table, mover), held);
+	assert.deepEqual(hand(match.table, readMovingSeat), held);
 	assert.deepEqual(match.table.zones.pile, []);
 	assert.deepEqual(
 		match.table.zones.deck.toSorted(),
@@ -263,15 +267,15 @@ it("a Collect miss burns the last top before rebuilding the whole pile", () => {
 		["discarded", "deckEmptied", "rebuilt", "turnOpened"],
 	);
 	assert.equal(match.events[0].id, last);
-	assert.ok(match.engine.validate(match.table));
+	assert.ok(match.engine.isCheckpointValid(match.table));
 });
 
 it("a list filled by the last draw wins before deck exhaustion", () => {
 	const match = game("collect", 4),
 		table = match.table;
-	const mover = table.turnSeat,
-		list = table.collect.aims[mover];
-	const held = hand(table, mover),
+	const readMovingSeat = table.turnSeat,
+		list = table.collect.aims[readMovingSeat];
+	const held = hand(table, readMovingSeat),
 		deck = table.zones.deck;
 	const listed = (id) =>
 		list.includes(table.cardPlaces[id].service) ||
@@ -298,7 +302,7 @@ it("a list filled by the last draw wins before deck exhaustion", () => {
 	[deck[0], deck[last]] = [deck[last], deck[0]];
 	table.zones.pile.push(...deck.splice(1));
 	table.rebuilds = table.rules.game.deckRebuildLimit - 1;
-	assert.ok(match.engine.validate(table));
+	assert.ok(match.engine.isCheckpointValid(table));
 	match.press(match.actions("play").find((a) => !listed(a.id)));
 	match.answer("right");
 	match.choose("next");
@@ -306,8 +310,8 @@ it("a list filled by the last draw wins before deck exhaustion", () => {
 	match.choose("draw");
 	assert.equal(match.table.endReason, "list-met");
 	assert.equal(match.table.zones.deck.length, 0);
-	assert.deepEqual(match.table.finishingRound.reached, [mover]);
-	assert.equal(match.table.report.places[0].seat, mover);
+	assert.deepEqual(match.table.finishingRound.reached, [readMovingSeat]);
+	assert.equal(match.table.report.places[0].seat, readMovingSeat);
 	assert.deepEqual(
 		match.events.map((e) => e.type),
 		["drew", "deckEmptied", "roundFinishing", "ended"],
@@ -356,7 +360,7 @@ describe("The finishing round", () => {
 					else {
 						assert.equal(match.table.turnSeat, seats[index + 1]);
 						assert.equal(match.table.endReason, null);
-						assert.ok(match.engine.validate(match.table));
+						assert.ok(match.engine.isCheckpointValid(match.table));
 					}
 				},
 			);
@@ -450,7 +454,7 @@ describe("The king’s turn", () => {
 					]);
 					assert.equal(match.table.question, null);
 					assert.equal(match.table.answerLeftMs, null);
-					assert.ok(match.engine.validate(match.table));
+					assert.ok(match.engine.isCheckpointValid(match.table));
 					match.choose("draw");
 					assert.equal(hand(match.table, receiver).length, before + 3 - count);
 				}

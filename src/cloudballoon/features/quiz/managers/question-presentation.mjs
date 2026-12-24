@@ -1,24 +1,24 @@
 // Static reading and the live quiz prepare the same question markup.
 import { selectCorrectChoices } from "../engine/answer-choices.mjs";
 import {
-	prepareVerdictReason,
-	prepareAnswerLinks,
-	prepareVerdictAnswerLinks,
+	buildVerdictReason,
+	buildAnswerLinks,
+	buildVerdictAnswerLinks,
 } from "../engine/evidence.mjs";
 import { renderWebSearch } from "../../../../shared/sources/render-web-search.mjs";
 import {
-	explanationMark,
-	factLines,
+	renderExplanationMark,
+	renderFactLines,
 	renderQuestionView,
 } from "../views/question-markup.mjs";
 
-export { explanationMark, factLines };
+export { renderExplanationMark, renderFactLines };
 
-export function questionView({
+export function buildQuestionView({
 	question,
 	order,
 	services,
-	say,
+	formatWord,
 	escape: formatHtmlText,
 	render,
 	staticReading = false,
@@ -29,19 +29,22 @@ export function questionView({
 	const common = {
 		question,
 		services,
-		word: say,
+		word: formatWord,
 		render,
 		escape: formatHtmlText,
 	};
-	const links = verdict && verdictAnswerLinks({ ...common, order, verdict });
+	const links =
+		verdict && buildRenderedVerdictLinks({ ...common, order, verdict });
 	const reasons = verdict
-		? question.choices.map((_, index) => prepareVerdictReason(question, index))
+		? question.choices.map((_choice, index) =>
+				buildVerdictReason(question, index),
+			)
 		: null;
 	const staticLinks = staticReading
 		? new Map(
 				question.choices.flatMap((choice, index) =>
 					choice.statement?.text || choice.facts.length
-						? [[index, prepareAnswerLinks({ question, index, services })]]
+						? [[index, buildAnswerLinks({ question, index, services })]]
 						: [],
 				),
 			)
@@ -51,7 +54,7 @@ export function questionView({
 		question,
 		order,
 		required,
-		say,
+		formatWord,
 		escape: formatHtmlText,
 		render,
 		staticReading,
@@ -70,7 +73,7 @@ export function answerLinks({
 	...input
 }) {
 	return render({
-		...prepareAnswerLinks(input),
+		...buildAnswerLinks(input),
 		webSearch,
 		compact: Boolean(webSearch),
 		word,
@@ -78,14 +81,14 @@ export function answerLinks({
 	});
 }
 
-export function verdictAnswerLinks({
+export function buildRenderedVerdictLinks({
 	word,
 	render,
 	escape: formatHtmlText,
 	...input
 }) {
 	return new Map(
-		prepareVerdictAnswerLinks(input).map(([index, { subject, ...sources }]) => {
+		buildVerdictAnswerLinks(input).map(([index, { subject, ...sources }]) => {
 			const webSearch = subject
 				? renderWebSearch({ subject, word, escape: formatHtmlText })
 				: undefined;

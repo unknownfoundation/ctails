@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import {
 	CURRENT_GAME_KEY,
 	isSnapshot,
-	snapshotKey,
+	findSnapshotKey,
 } from "../../../src/cloudforest/engine/checkpoint-keys.mjs";
-import { samePosition } from "../../../src/cloudforest/engine/checkpoint-version.mjs";
+import { isSamePosition } from "../../../src/cloudforest/engine/checkpoint-version.mjs";
 import { storeFixture } from "../../support/cloudforest/fixtures.mjs";
 import {
 	makeDeck,
@@ -61,7 +61,7 @@ function describeExpiry(engine, restored) {
 	const deadline = START_MS + ANSWER_MS;
 	const expire = step(engine, resumed, "clock", { now: deadline });
 	const show = engine
-		.legalActions(expire.table)
+		.listLegalActions(expire.table)
 		.some((action) => action.type === "show");
 	const outcome = show
 		? markAfterDeadline(engine, expire.table, deadline)
@@ -81,14 +81,18 @@ describe("Flash checkpoint", () => {
 		const entries = new Map();
 		const { keeper } = makeKeeper(entries);
 		const { table } = await keeper.start(engine, draft, inputs);
-		const question = await keeper.commit(table, () =>
+		const question = await keeper.saveCheckpointTransition(table, () =>
 			step(engine, table, "choose"),
 		);
-		const key = snapshotKey("flash");
+		const key = findSnapshotKey("flash");
 		assert.equal(entries.get(CURRENT_GAME_KEY), key);
 		assert.equal(question.table.answerLeftMs, ANSWER_MS);
 		assert.ok(
-			(await makeKeeper(entries).keeper.restore(engine.validate)).table,
+			(
+				await makeKeeper(entries).keeper.loadPlayCheckpoint(
+					engine.isCheckpointValid,
+				)
+			).table,
 			"The unedited save is resumable",
 		);
 
@@ -96,9 +100,9 @@ describe("Flash checkpoint", () => {
 		saved.signalsSent.push(0);
 		entries.set(key, JSON.stringify(saved));
 
-		const { table: restored } = await makeKeeper(entries).keeper.restore(
-			engine.validate,
-		);
+		const { table: restored } = await makeKeeper(
+			entries,
+		).keeper.loadPlayCheckpoint(engine.isCheckpointValid);
 		const observed = describeExpiry(engine, restored);
 		assert.deepEqual(
 			observed,
@@ -148,21 +152,21 @@ describe("Flash checkpoint", () => {
 			tableId: "alpha",
 			revision: STORED_REVISION,
 		};
-		assert.doesNotThrow(() => assert.equal(samePosition(null, null), true));
+		assert.doesNotThrow(() => assert.equal(isSamePosition(null, null), true));
 		assert.doesNotThrow(() =>
-			assert.equal(samePosition(position, null), false),
+			assert.equal(isSamePosition(position, null), false),
 		);
 		assert.doesNotThrow(() =>
-			assert.equal(samePosition(null, position), false),
+			assert.equal(isSamePosition(null, position), false),
 		);
-		assert.equal(samePosition(position, { ...position }), true);
+		assert.equal(isSamePosition(position, { ...position }), true);
 		for (const [field, value] of Object.entries({
 			game: "ladder",
 			tableId: "beta",
 			revision: NEXT_REVISION,
 		})) {
 			assert.equal(
-				samePosition(position, { ...position, [field]: value }),
+				isSamePosition(position, { ...position, [field]: value }),
 				false,
 				field,
 			);
@@ -183,9 +187,9 @@ describe("Flash checkpoint", () => {
 				}));
 				const position = startBoardGame(game, { count, cards });
 				assert.ok(position.table);
-				assert.ok((await position.restore()).table);
+				assert.ok((await position.loadPlayCheckpoint()).table);
 				assert.deepEqual(
-					await position.restore({
+					await position.loadPlayCheckpoint({
 						...position.table,
 						ruleFingerprint: NUMERIC_FINGERPRINT,
 					}),
@@ -200,12 +204,15 @@ describe("Flash checkpoint", () => {
 			cards: makeDeck(BOARD_SIZE),
 		});
 		const store = storeFixture();
-		const keep = savedGame({
+		const keep = buildCheckpointStore({
 			store,
 			exclusive: (operation) => operation(),
-			validate: engine.validate,
+			isCheckpointValid: engine.isCheckpointValid,
 		});
-		assert.equal(keep.commit(null, { table, events: [] }).table, table);
+		assert.equal(
+			keep.saveCheckpointTransition(null, { table, events: [] }).table,
+			table,
+		);
 		assert.equal(
 			store.getItem("cloudforest.current-table-key"),
 			"cloudforest.table-checkpoint.v18.flash",
@@ -214,7 +221,7 @@ describe("Flash checkpoint", () => {
 			JSON.parse(store.getItem("cloudforest.table-checkpoint.v18.flash")).v,
 			ACTIVE_CHECKPOINT_VERSION,
 		);
-		assert.equal(keep.restore().table?.v, ACTIVE_CHECKPOINT_VERSION);
+		assert.equal(keep.loadPlayCheckpoint().table?.v, ACTIVE_CHECKPOINT_VERSION);
 	});
 
 	for (const [field, value] of Object.entries({
@@ -229,9 +236,12 @@ describe("Flash checkpoint", () => {
 				seats: 2,
 				cards: makeDeck(FLASH_BOARD_SIZE),
 			});
-			assert.ok((await position.restore()).table);
+			assert.ok((await position.loadPlayCheckpoint()).table);
 			assert.deepEqual(
-				await position.restore({ ...position.table, [field]: value }),
+				await position.loadPlayCheckpoint({
+					...position.table,
+					[field]: value,
+				}),
 				INCOMPATIBLE,
 			);
 		});
@@ -250,12 +260,12 @@ describe("Flash checkpoint", () => {
 		position.act("choose");
 		const question = position.table;
 		assert.deepEqual(
-			await position.restore({ ...question, answerLeftMs: 0 }),
+			await position.loadPlayCheckpoint({ ...question, answerLeftMs: 0 }),
 			INCOMPATIBLE,
 		);
 		position.act("show");
 		assert.deepEqual(
-			await position.restore({
+			await position.loadPlayCheckpoint({
 				...position.table,
 				answerLeftMs: FORGED_TIME_REMAINING_MS,
 			}),
@@ -263,7 +273,7 @@ describe("Flash checkpoint", () => {
 		);
 		position.act("mark", { outcome: "right" });
 		const { table } = position;
-		assert.deepEqual((await position.restore()).table, {
+		assert.deepEqual((await position.loadPlayCheckpoint()).table, {
 			...table,
 			covers: ["pause"],
 			runningSince: null,

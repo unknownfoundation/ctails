@@ -4,16 +4,23 @@ import {
 	renderFoot as siteFoot,
 	renderFootScene,
 } from "../../shared/build/foot.mjs";
-import { ABOUT, L, T, counted, say, used } from "./locales.mjs";
+import {
+	aboutWords,
+	renderLabelledWord,
+	renderWord,
+	renderCountedWord,
+	formatWord,
+	used,
+} from "./locales.mjs";
 import { drawing } from "./drawings.mjs";
 import { ICON_ADDRESS, LOGO_ADDRESS } from "./paths.mjs";
-import { prepareAboutBody } from "./about-credits.mjs";
+import { renderQuizAboutBody } from "./about-credits.mjs";
 import {
-	DEFAULT_QUIZ_ROW,
-	QUIZZES,
-	READING_REPORT,
-	REVIEW_QUESTIONS,
-	SERVICES_BY_CARD_KEY,
+	defaultQuizRow,
+	quizzes,
+	readingReport,
+	reviewQuestions,
+	servicesByCardKey,
 	unlistedFields,
 } from "./read-catalogue.mjs";
 import {
@@ -21,14 +28,14 @@ import {
 	renderPartingClouds,
 	renderSky,
 	renderSmallMasthead,
-} from "../features/flight/flight-page.mjs";
+} from "./flight/flight-page.mjs";
 import {
 	renderDialogs,
 	renderQuizHome,
 	renderQuizQuestion,
 	renderQuizReport,
-} from "../features/quiz/quiz-page.mjs";
-import { renderFoot } from "../features/foot/foot-view.mjs";
+} from "./quiz/quiz-page.mjs";
+import { renderFoot } from "./foot-view.mjs";
 
 // The large logo animates only the group that holds its aerostat.
 const AEROSTAT_GROUP = '<g transform="translate(44 3)';
@@ -47,48 +54,52 @@ function readMastheadLogo(logosFolder) {
 const renderMasthead = () =>
 	renderSmallMasthead({
 		logoAddress: LOGO_ADDRESS,
-		T,
+		renderWord,
 	});
 
 export const renderHome = (logosFolder) =>
 	renderQuizHome({
-		quizzes: QUIZZES,
-		services: SERVICES_BY_CARD_KEY,
+		quizzes,
+		services: servicesByCardKey,
 		iconAddress: ICON_ADDRESS,
 		unlisted: unlistedFields,
 		renderMasthead: () =>
-			renderLargeMasthead({ logo: readMastheadLogo(logosFolder), T }),
+			renderLargeMasthead({ logo: readMastheadLogo(logosFolder), renderWord }),
 		drawing,
-		L,
-		T,
-		say,
+		renderLabelledWord,
+		renderWord,
+		formatWord,
 	});
 
 export const renderReadingQuestion = (question, index) =>
 	renderQuizQuestion({
 		question,
 		index,
-		total: REVIEW_QUESTIONS.length,
-		services: SERVICES_BY_CARD_KEY,
+		total: reviewQuestions.length,
+		services: servicesByCardKey,
 		renderMasthead,
-		L,
-		T,
-		say,
+		renderLabelledWord,
+		renderWord,
+		formatWord,
 	});
 
 export const renderReadingReport = () =>
 	renderQuizReport({
-		result: READING_REPORT,
-		questions: REVIEW_QUESTIONS,
-		services: SERVICES_BY_CARD_KEY,
+		result: readingReport,
+		questions: reviewQuestions,
+		services: servicesByCardKey,
 		renderMasthead,
-		L,
-		say,
-		counted,
+		renderLabelledWord,
+		formatWord,
+		renderCountedWord,
 	});
 
 export const renderQuizDialogs = () =>
-	renderDialogs({ defaultRow: DEFAULT_QUIZ_ROW, L, prepareAboutBody });
+	renderDialogs({
+		defaultRow: defaultQuizRow,
+		renderLabelledWord,
+		renderQuizAboutBody,
+	});
 
 export const renderPageFoot = (buildStamp, templatePath) =>
 	renderFoot({
@@ -96,9 +107,9 @@ export const renderPageFoot = (buildStamp, templatePath) =>
 		templatePath,
 		siteFoot,
 		scene: renderFootScene(drawing("foot-scene")),
-		ABOUT,
-		L,
-		say,
+		aboutWords,
+		renderLabelledWord,
+		formatWord,
 		used,
 	});
 

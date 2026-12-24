@@ -26,12 +26,12 @@ const openKeyboard = async (test) => {
 	entry.searchParams.set("case", test.name);
 	const keyboard = await import(entry.href);
 	for (const action of ["first", "second", "collision"])
-		keyboard.registerKeyAction(action, () => calls.push(action));
-	keyboard.registerPageLayerCloser(() => {
+		keyboard.bindKeyAction(action, () => calls.push(action));
+	keyboard.bindPageLayerCloser(() => {
 		calls.push("close layer");
 		return true;
 	});
-	keyboard.registerPageMainAction(() => () => calls.push("main action"));
+	keyboard.bindPageMainAction(() => () => calls.push("main action"));
 
 	const press = (key, properties = {}) => {
 		const event = new Event("keydown", { cancelable: true });
@@ -125,9 +125,7 @@ describe("Family keyboard dispatcher", () => {
 						? [hidden, next]
 						: [back, hidden, next],
 			};
-			keyboard.registerPageMainAction(() =>
-				keyboard.findVisibleMainAction(scope),
-			);
+			keyboard.bindPageMainAction(() => keyboard.findVisibleMainAction(scope));
 			const target = {
 				closest: (selector) =>
 					native && selector.split(",").includes("button") ? back : null,
@@ -171,8 +169,8 @@ it("uses the last open modal when the focused control is outside it", async (tes
 
 it("reports every input and lets a Tab focus observer consume Tab", async (test) => {
 	const { calls, keyboard, press } = await bindTestKeyboard(test);
-	keyboard.observeKeyboardInput((event) => calls.push(`input ${event.key}`));
-	keyboard.observeKeyboardFocus((event) => {
+	keyboard.bindKeyboardInput((event) => calls.push(`input ${event.key}`));
+	keyboard.bindKeyboardFocus((event) => {
 		calls.push("focus Tab");
 		event.preventDefault();
 	});
@@ -207,7 +205,7 @@ it("refuses an unknown family action or an unregistered product action at bindin
 it("uses the supplied registration step before validating and running product bindings", async (test) => {
 	const { calls, keyboard, press } = await openKeyboard(test);
 	keyboard.bindKeyboard(pageKeys, [{ keys: ["g"], action: "guide" }], () => {
-		keyboard.registerKeyAction("guide", () => calls.push("guide"));
+		keyboard.bindKeyAction("guide", () => calls.push("guide"));
 	});
 
 	assert.equal(press("g"), true);

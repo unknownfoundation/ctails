@@ -21,7 +21,7 @@ const GROUP_OF = Object.freeze({
 	announced: GROUP_UNDATED,
 });
 
-const DATE_KEYS = {
+const dateKeys = {
 	[DAY_RENAMED]: "row.renamed",
 	[DAY_CLOSED]: "row.since",
 	[DAY_ANNOUNCED]: "row.announced",
@@ -65,7 +65,7 @@ export function resolveKeyDay(item) {
 export function resolveDateWordKey(kind, state) {
 	if (kind === DAY_END)
 		return state === GROUP_GONE ? "status.ended" : "row.ends";
-	const key = DATE_KEYS[kind];
+	const key = dateKeys[kind];
 	if (key === undefined)
 		throw new Error(`a row's day is of the kind ${kind}, which has no word`);
 	return key;

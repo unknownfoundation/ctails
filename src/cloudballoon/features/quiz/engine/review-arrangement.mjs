@@ -40,7 +40,7 @@ export function findLongestWrongChoice(question) {
 	);
 }
 
-export function arrangeReviewQuestions({
+export function buildReviewQuestionOrder({
 	candidates,
 	special,
 	length,

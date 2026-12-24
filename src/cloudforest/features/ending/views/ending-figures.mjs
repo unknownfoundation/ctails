@@ -1,7 +1,7 @@
 // Select the family’s animal drawings and shared parts used by the ending.
 const OPEN = "<defs>";
 const CLOSE = "</defs>";
-const CROSS_PRODUCT_PARTS = new Set([
+const crossProductParts = new Set([
 	"w-in",
 	"w-bite",
 	"w-trunk",
@@ -9,7 +9,7 @@ const CROSS_PRODUCT_PARTS = new Set([
 	"w-arms-up",
 	"w-star",
 ]);
-const FIGURE_PART = /^ {4}<\w+ id="([^"]+)"/;
+const figurePart = /^ {4}<\w+ id="([^"]+)"/;
 
 export function readEndingFigures(drawing, animals) {
 	const svg = drawing.replace(/<!--[\s\S]*?-->/g, "");
@@ -19,10 +19,10 @@ export function readEndingFigures(drawing, animals) {
 	let isIncluded = false;
 	return lines
 		.filter((line) => {
-			const part = FIGURE_PART.exec(line)?.[1];
+			const part = figurePart.exec(line)?.[1];
 			if (part)
 				isIncluded =
-					CROSS_PRODUCT_PARTS.has(part) ||
+					crossProductParts.has(part) ||
 					animals.some((animal) => part.startsWith("w-" + animal + "-"));
 			return isIncluded && line.trim();
 		})

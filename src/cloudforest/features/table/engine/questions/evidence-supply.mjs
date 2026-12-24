@@ -1,5 +1,10 @@
 // A question supply keeps questions with overlapping evidence apart.
-export function independentQuestions(questions, random, answered, preferred) {
+export function selectIndependentQuestions(
+	questions,
+	random,
+	answered,
+	preferred,
+) {
 	return selectIndependentStock(
 		questions.toSorted((first, second) => first.id.localeCompare(second.id)),
 		random,
@@ -52,15 +57,15 @@ function selectIndependentStock(
 	{ answered = new Set(), preferred } = {},
 ) {
 	const conflicts = findEvidenceConflicts(cards);
-	function solve(ids, memo) {
+	function calculateIndependentSelection(ids, memo) {
 		if (!ids.length)
 			return { size: 0, unanswered: 0, preferredCount: 0, count: 1 };
 		const key = ids.join(",");
 		if (memo.has(key)) return memo.get(key);
 		const [first, ...rest] = ids;
 		const compatible = rest.filter((index) => !conflicts[first].has(index));
-		const included = solve(compatible, memo);
-		const skipped = solve(rest, memo);
+		const included = calculateIndependentSelection(compatible, memo);
+		const skipped = calculateIndependentSelection(rest, memo);
 		const taken = {
 			size: included.size + 1,
 			unanswered: included.unanswered + Number(!answered.has(cards[first].id)),
@@ -82,7 +87,10 @@ function selectIndependentStock(
 	for (let ids of findConflictComponents(conflicts)) {
 		const memo = new Map();
 		while (ids.length) {
-			const { take, skip, count, compatible } = solve(ids, memo);
+			const { take, skip, count, compatible } = calculateIndependentSelection(
+				ids,
+				memo,
+			);
 			if (take && (!skip || !random || random() * count < take)) {
 				stock.push(cards[ids[0]]);
 				ids = compatible;

@@ -6,12 +6,12 @@ import assert from "node:assert/strict";
 import { buildSeededRandom } from "../../../../../../../src/shared/adapters/build-seeded-random.mjs";
 import { card } from "../../../../../../support/cloudforest/fixtures.mjs";
 import {
-	answeredIds,
-	doPicksMatchVerdict,
-	sampleChoices,
-	exactPicks,
+	listAnsweredIds,
+	isVerdictConsistentWithPicks,
+	selectSampledChoices,
+	hasExactPicks,
 } from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-sampling.mjs";
-import { CONFIG } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
 
 it("only accepts empty picks for a spoken or timed-out verdict", () => {
 	const readCard = () => ({ right: ["a"] });
@@ -20,7 +20,7 @@ it("only accepts empty picks for a spoken or timed-out verdict", () => {
 		["pick", "late"],
 	]) {
 		assert.equal(
-			doPicksMatchVerdict(
+			isVerdictConsistentWithPicks(
 				mode,
 				{ id: "card", outcome, picks: [] },
 				readCard,
@@ -29,7 +29,7 @@ it("only accepts empty picks for a spoken or timed-out verdict", () => {
 			true,
 		);
 		assert.equal(
-			doPicksMatchVerdict(
+			isVerdictConsistentWithPicks(
 				mode,
 				{ id: "card", outcome, picks: ["a"] },
 				readCard,
@@ -50,7 +50,7 @@ it("checks both directions of a picked verdict against the card's right set", ()
 		["wrong", ["a"], false],
 	]) {
 		assert.equal(
-			doPicksMatchVerdict(
+			isVerdictConsistentWithPicks(
 				"pick",
 				{ id: "card", outcome, picks },
 				readCard,
@@ -64,7 +64,11 @@ describe("draws", () => {
 	it("6 samples every distractor without replacement and judges exact future right sets", () => {
 		const seen = new Set();
 		for (let seed = 0; seed < 64; seed++) {
-			const choices = sampleChoices(card("q"), buildSeededRandom(seed), 2);
+			const choices = selectSampledChoices(
+				card("q"),
+				buildSeededRandom(seed),
+				2,
+			);
 			assert.equal(choices.length, 3);
 			assert.equal(new Set(choices).size, 3);
 			assert.ok(choices.includes("answer"));
@@ -79,20 +83,24 @@ describe("draws", () => {
 			[["a", "a"], false],
 			[["a", "b", "c"], false],
 		])
-			assert.equal(exactPicks(picks, ["a", "b"]), right);
+			assert.equal(hasExactPicks(picks, ["a", "b"]), right);
 	});
 	it("6 requires a version and explicit distinct right IDs to open a multi-answer question", () => {
 		const row = card("two", { right: ["right:a", "right:b"] });
 		assert.throws(
-			() => sampleChoices(row, buildSeededRandom(3), 2),
+			() => selectSampledChoices(row, buildSeededRandom(3), 2),
 			/choice version/,
 		);
 		assert.throws(
 			() =>
-				sampleChoices({ ...row, choiceVersion: 99 }, buildSeededRandom(3), 2),
+				selectSampledChoices(
+					{ ...row, choiceVersion: 99 },
+					buildSeededRandom(3),
+					2,
+				),
 			/choice version/,
 		);
-		const selected = sampleChoices(
+		const selected = selectSampledChoices(
 			{ ...row, choiceVersion: 2 },
 			buildSeededRandom(3),
 			2,
@@ -101,7 +109,7 @@ describe("draws", () => {
 		assert.ok(selected.includes("right:a") && selected.includes("right:b"));
 		assert.throws(
 			() =>
-				sampleChoices(
+				selectSampledChoices(
 					{ ...row, choiceVersion: 2, right: ["dup", "dup"] },
 					buildSeededRandom(3),
 					2,
@@ -111,11 +119,10 @@ describe("draws", () => {
 	});
 	it("6 accepts exactly two wrong choices and rejects incomplete or ambiguous choice IDs", () => {
 		const question = card("minimum", { wrong: ["first", "second"] });
-		assert.deepEqual(sampleChoices(question, buildSeededRandom(3), 2).sort(), [
-			"answer",
-			"first",
-			"second",
-		]);
+		assert.deepEqual(
+			selectSampledChoices(question, buildSeededRandom(3), 2).sort(),
+			["answer", "first", "second"],
+		);
 		for (const fields of [
 			{ choiceVersion: 2, right: [] },
 			{ wrong: ["first"] },
@@ -125,7 +132,11 @@ describe("draws", () => {
 		]) {
 			assert.throws(
 				() =>
-					sampleChoices({ ...question, ...fields }, buildSeededRandom(3), 2),
+					selectSampledChoices(
+						{ ...question, ...fields },
+						buildSeededRandom(3),
+						2,
+					),
 				/Invalid choice IDs|has 1 wrong choices; requires 2/,
 			);
 		}
@@ -133,17 +144,22 @@ describe("draws", () => {
 	it("a history entry counts as answered only for a card of the area whose history holds it, and only for a selected area", () => {
 		const cards = [card("a", { area: "one" }), card("b", { area: "two" })];
 		assert.deepEqual(
-			[...answeredIds(cards, ["one", "two"], { one: ["a", "b"], two: ["a"] })],
+			[
+				...listAnsweredIds(cards, ["one", "two"], {
+					one: ["a", "b"],
+					two: ["a"],
+				}),
+			],
 			["a"],
 		);
 		assert.deepEqual(
 			[
-				...answeredIds(cards, ["one", "two"], { one: ["a"], two: ["b"] }),
+				...listAnsweredIds(cards, ["one", "two"], { one: ["a"], two: ["b"] }),
 			].sort(),
 			["a", "b"],
 		);
 		assert.deepEqual(
-			[...answeredIds(cards, ["one"], { one: [], two: ["b"] })],
+			[...listAnsweredIds(cards, ["one"], { one: [], two: ["b"] })],
 			[],
 		);
 	});
@@ -154,17 +170,17 @@ describe("draws", () => {
 
 	describe("site rule book", () => {
 		it("The configured wrong-choice count appears in pick questions", () => {
-			const book = ruleBook({}, { ...CONFIG, wrongChoiceCount: 3 });
+			const book = ruleBook({}, { ...config, wrongChoiceCount: 3 });
 			const engine = tableFor(book, "last-card");
 			const start = engine.start(draft(book, "last-card", 2), inputs).table;
 			const action = engine
-				.legalActions(start)
+				.listLegalActions(start)
 				.find((row) => row.type === "play");
 			const { table } = doAction(engine, start, "play", { id: action.id });
 			assert.equal(table.question.choices.length, 4);
 			assert.ok(table.question.choices.includes("answer"));
 			assert.equal(
-				engine.validate({
+				engine.isCheckpointValid({
 					...table,
 					question: {
 						...table.question,

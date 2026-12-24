@@ -79,7 +79,7 @@ function playCycle({ id, decks, size, policy, seed }) {
 		const owned = Object.values(t.zones).flat();
 		assert.equal(owned.length, total, label);
 		assert.equal(new Set(owned).size, total, label);
-		assert.ok(match.engine.validate(t), label);
+		assert.ok(match.engine.isCheckpointValid(t), label);
 		if (t.phase === "question" && policy === "late") {
 			const clock = match.actions("clock")[0];
 			match.press(clock, t.runningSince + t.answerLeftMs);

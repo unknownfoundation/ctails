@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	closeEntryContext,
-	openEntryParents,
+	paintEntryContextHidden,
+	paintEntryParentsOpen,
 	paintEntryContext,
-	placeEntryContext,
+	paintEntryContextPlacement,
 	readSectionContext,
 } from "../../../../../../src/cloudsunset/features/register/views/addressed-context.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
@@ -16,7 +16,7 @@ test("moves the prepared group content into the addressed card", (t) => {
 	const context = page.select("entry-context");
 	const model = readSectionContext(group, group.id);
 	paintEntryContext(context, model);
-	placeEntryContext(context, page.select("old-service"));
+	paintEntryContextPlacement(context, page.select("old-service"));
 	assert.deepEqual(
 		[context.dataset.group, context.hidden, context.parentElement.className],
 		["end-date-set", false, "card"],
@@ -26,7 +26,7 @@ test("moves the prepared group content into the addressed card", (t) => {
 		"Dated retirements",
 	);
 	assert.equal(page.find(".entry-context-title").textContent, "End date set");
-	closeEntryContext(context);
+	paintEntryContextHidden(context);
 	assert.equal(context.hidden, true);
 });
 
@@ -34,7 +34,7 @@ test("reveals nested disclosure parents", () => {
 	const doc = builtDocument(
 		'<html><body><details id="outer"><details id="inner"><div id="entry"></div></details></details></body></html>',
 	);
-	openEntryParents(doc.getElementById("entry"));
+	paintEntryParentsOpen(doc.getElementById("entry"));
 	assert.deepEqual(
 		doc.querySelectorAll("details").map(({ open }) => open),
 		[true, true],

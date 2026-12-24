@@ -17,18 +17,18 @@ import {
 	DIST,
 } from "../../support/cloudsoup/page-records.mjs";
 
-const css = readFileSync(DIST + "cloudsoup/cloudsoup.css", "utf8");
+const readStyleToken = readFileSync(DIST + "cloudsoup/cloudsoup.css", "utf8");
 const hasClass = (node, name) =>
 	node?.attributes?.class?.split(" ").includes(name);
 const storage = AREAS.find((area) => area.id === "storage");
 const ebs = storage.services.find((card) => card.id === "amazon-ebs");
-const MEASURED = ["number", "range"];
+const measured = ["number", "range"];
 const CURRENT_PAGE = "page";
 // the page's own ground, the one a row may take where a column that stays must hide what scrolls under it
 const PAGE_GROUND = "var(--paper)";
 // the rules of the stylesheet whose selectors name a row or a cell of a comparison, with their declarations
 const tableRules = () =>
-	css
+	readStyleToken
 		.split("}")
 		.map((rule) => rule.split("{"))
 		.filter(
@@ -56,18 +56,20 @@ describe("comparison tables", () => {
 			assert.ok(attributes["aria-labelledby"]);
 			assert.equal(attributes["data-scroll-cue"], undefined);
 		}
-		assert.doesNotMatch(css, /\.tframe\.scrolls|data-scroll-cue/);
+		assert.doesNotMatch(readStyleToken, /\.tframe\.scrolls|data-scroll-cue/);
 		assert.doesNotMatch(source, /classList\.(?:add|remove)\(['"]scrolls/);
 	});
 
 	it("reserve a thin native scrollbar rail for an overflowing comparison", () => {
 		assert.ok(
-			/\.tframe\[data-overflows\]\s*\{[^}]*overflow-x:\s*scroll/.test(css),
+			/\.tframe\[data-overflows\]\s*\{[^}]*overflow-x:\s*scroll/.test(
+				readStyleToken,
+			),
 			"overflowing frames force a scrollbar",
 		);
 		assert.ok(
 			/\.tframe::-webkit-scrollbar\s*\{[^}]*height:\s*var\(--comparison-scrollbar\)/.test(
-				css,
+				readStyleToken,
 			),
 			"the scrollbar box has a token height",
 		);
@@ -97,7 +99,10 @@ describe("comparison tables", () => {
 				);
 			}
 		assert.ok(tables > 0);
-		assert.doesNotMatch(css, /\.track\b|\.fill\b|--soup-track|--fill-min/);
+		assert.doesNotMatch(
+			readStyleToken,
+			/\.track\b|\.fill\b|--soup-track|--fill-min/,
+		);
 	});
 
 	it("keep every figure of a column of figures as the data writes it, aligned as a figure", () => {
@@ -114,7 +119,7 @@ describe("comparison tables", () => {
 				if (
 					!value ||
 					!column.unit ||
-					!MEASURED.includes(column.kind) ||
+					!measured.includes(column.kind) ||
 					!Number.isFinite(value.maximum)
 				)
 					continue;
@@ -138,8 +143,11 @@ describe("comparison tables", () => {
 				figures++;
 			}
 		assert.ok(figures > 0);
-		assert.match(css, /\.cmp td\.num\s*\{[^}]*white-space:\s*nowrap/);
-		assert.match(css, /\.cmp \.n\s*\{[^}]*tabular-nums/);
+		assert.match(
+			readStyleToken,
+			/\.cmp td\.num\s*\{[^}]*white-space:\s*nowrap/,
+		);
+		assert.match(readStyleToken, /\.cmp \.n\s*\{[^}]*tabular-nums/);
 	});
 
 	it("L6 shows every comparison row name as text and marks the current row", () => {

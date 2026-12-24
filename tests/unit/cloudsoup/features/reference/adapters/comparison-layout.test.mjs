@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { connectComparisonLayout } from "../../../../../../src/cloudsoup/features/reference/adapters/comparison-layout.mjs";
+import { buildComparisonLayout } from "../../../../../../src/cloudsoup/features/reference/adapters/comparison-layout.mjs";
 
 it("reads each comparison column from its own heading and cells", () => {
 	const table = { tHead: { rows: [{ cells: ["Measure", "Rate"] }] } };
 	const parts = {
-		$$: (_selector, element) => {
+		selectElements: (_selector, element) => {
 			assert.equal(element, table);
 			return [{ cells: ["A", "1"] }, { cells: ["B", "2"] }];
 		},
 	};
-	assert.deepEqual(connectComparisonLayout(parts).readColumns(table), [
+	assert.deepEqual(buildComparisonLayout(parts).readColumns(table), [
 		{ head: "Measure", cells: ["A", "B"] },
 		{ head: "Rate", cells: ["1", "2"] },
 	]);
@@ -22,9 +22,9 @@ it("reads the attached probe's geometry and its computed line height", () => {
 	const probe = {
 		node: { getBoundingClientRect: () => ({ width: 51 }), scrollHeight: 34 },
 	};
-	const layout = connectComparisonLayout(
+	const layout = buildComparisonLayout(
 		{
-			computedStyle: () => ({ lineHeight: "17px" }),
+			readComputedStyle: () => ({ lineHeight: "17px" }),
 			pageDocument: document,
 		},
 		(pageDocument, element) => {
@@ -33,7 +33,7 @@ it("reads the attached probe's geometry and its computed line height", () => {
 			return probe;
 		},
 	);
-	const measurements = layout.probeText(cell);
+	const measurements = layout.buildTextProbe(cell);
 	assert.deepEqual(
 		[
 			measurements.readWidth(),

@@ -11,16 +11,20 @@ export function listCollectIcons(questions) {
 // Shuffling changes the names on the lists and spares, while every seat keeps the same eligibility counts.
 export function buildCollectOpeningSupply({ icons, seats, entries, rule }) {
 	if (icons.length < entries) return null;
-	const lists = Array.from({ length: seats }, (_, seat) =>
+	const lists = Array.from({ length: seats }, (_value, seat) =>
 		Array.from(
 			{ length: entries },
-			(_, entry) => icons[(seat * entries + entry) % icons.length],
+			(_value, entry) => icons[(seat * entries + entry) % icons.length],
 		),
 	);
 	const spares = icons.filter(
 		(service) => !lists.some((list) => list.includes(service)),
 	);
-	return { lists, spares, needsMoreSpares: areMoreSparesNeeded(rule, lists) };
+	return {
+		lists,
+		spares,
+		needsMoreSpares: isMoreSpareSupplyNeeded(rule, lists),
+	};
 }
 
 export function calculateCollectDeckCounts(rule, lists) {
@@ -31,10 +35,12 @@ export function calculateCollectDeckCounts(rule, lists) {
 	if (!rule.restrictOpeningHand || new Set(entries).size === entries.length)
 		return [count];
 	const savedCount = listed + calculateSavedSpareCount(rule, lists.length);
-	return areMoreSparesNeeded(rule, lists) ? [savedCount] : [count, savedCount];
+	return isMoreSpareSupplyNeeded(rule, lists)
+		? [savedCount]
+		: [count, savedCount];
 }
 
-function areMoreSparesNeeded(rule, lists) {
+function isMoreSpareSupplyNeeded(rule, lists) {
 	const entries = lists.flat();
 	const spares = lists.length * rule.spareCardsPerSeat;
 	// Every earlier hand can take from this seat's eligible cards. The deal must work in any shuffled order.

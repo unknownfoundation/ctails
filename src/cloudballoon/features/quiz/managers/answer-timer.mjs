@@ -1,44 +1,53 @@
 // The engine settles a monotonic instant on each input. Only the display ticks.
 import {
-	clockFigure,
+	formatTimerClock,
 	paintTimerBar,
 	paintTimerReading,
 	paintClockSignal,
 } from "../views/timer-bar.mjs";
-import { controls, readSittingDuration } from "../engine/sitting.mjs";
+import {
+	buildQuestionControls,
+	readSittingDuration,
+} from "../engine/sitting.mjs";
 import {
 	isTabHidden,
 	startInterval,
 	stopInterval,
 } from "../../../adapters/browser-time.mjs";
-import { makeQuizElement } from "../adapters/quiz-input.mjs";
+import { buildQuizElement } from "../adapters/quiz-input.mjs";
 import { dialogState } from "./dialog-state.mjs";
-import { inputTag, sittingState } from "./sitting-state.mjs";
-import { $, RULES, readDurationMs, put, say } from "../../../adapters/core.mjs";
+import { buildInputTag, sittingState } from "./sitting-state.mjs";
+import {
+	findElement,
+	rules,
+	readDurationMilliseconds,
+	writeWord,
+	formatWord,
+} from "../../../adapters/core.mjs";
 import { STEM, TIMER, SIGNAL_LOG } from "../consts/quiz-selectors.mjs";
 let isAway = false;
 let clockInterval = null;
 const pendingSignals = [];
-export function withdrawSignals() {
+export function clearPendingSignals() {
 	pendingSignals.length = 0;
 }
-export function clockAvailable() {
+export function isClockAvailable() {
 	return !isTabHidden() && !isAway && !dialogState.dialog;
 }
 export function isClockAway() {
 	return isAway;
 }
-export function acknowledgeClockReturn() {
+export function applyClockReturn() {
 	isAway = false;
 }
-export function pauseClockForAway() {
+export function stopClockForAbsence() {
 	isAway = true;
-	syncClock();
+	applyClockState();
 }
-export function syncClockForVisibility() {
+export function applyClockVisibility() {
 	if (sittingState.sitting?.phase !== "question") return;
 	if (isTabHidden()) isAway = true;
-	syncClock();
+	applyClockState();
 	if (sittingState.sitting.phase !== "question") isAway = false;
 }
 export function stopClock() {
@@ -49,35 +58,35 @@ export function runClock() {
 	stopClock();
 	if (
 		sittingState.sitting?.phase !== "question" ||
-		!clockAvailable() ||
+		!isClockAvailable() ||
 		sittingState.isReviewClockHeld
 	)
 		return;
-	const tag = inputTag();
+	const tag = buildInputTag();
 	clockInterval = startInterval(
-		() => dispatch({ ...tag, type: "tick" }),
-		readDurationMs("--clock-tick"),
+		() => applyQuizInput({ ...tag, type: "tick" }),
+		readDurationMilliseconds("--clock-tick"),
 	);
 }
-export function announceSignal(event) {
+export function showClockSignal(event) {
 	pendingSignals.push(event);
-	flushSignals();
+	showPendingSignals();
 }
-function flushSignals() {
-	if (!clockAvailable()) return;
+function showPendingSignals() {
+	if (!isClockAvailable()) return;
 	for (const event of pendingSignals.splice(0)) {
-		const word = RULES.signals.find(
+		const word = rules.signals.find(
 			({ signal }) => signal === event.signalId,
 		)?.word;
 		paintClockSignal(
-			$(SIGNAL_LOG),
+			findElement(SIGNAL_LOG),
 			{ word, figure: event.figure },
-			put,
-			makeQuizElement,
+			writeWord,
+			buildQuizElement,
 		);
 	}
 }
-export function syncClock() {
+export function applyClockState() {
 	if (!sittingState.sitting) return;
 	if (
 		isAway &&
@@ -85,34 +94,35 @@ export function syncClock() {
 		!dialogState.dialog &&
 		sittingState.sitting.phase === "question"
 	) {
-		openDialog("d-away", $(STEM, sittingState.liveCard));
+		showDialog("d-away", findElement(STEM, sittingState.liveCard));
 		return;
 	}
-	dispatch({ type: "visibility", visible: clockAvailable() });
+	applyQuizInput({ type: "visibility", visible: isClockAvailable() });
 	runClock();
-	flushSignals();
+	showPendingSignals();
 }
 
-let dispatch, openDialog;
+let applyQuizInput, showDialog;
 
-export function connectQuizClock(dispatchCallback, openDialogCallback) {
-	dispatch = dispatchCallback;
-	openDialog = openDialogCallback;
+export function bindQuizClock(dispatchCallback, openDialogCallback) {
+	applyQuizInput = dispatchCallback;
+	showDialog = openDialogCallback;
 }
 
 export function runBar(timer, sitting) {
-	const { remainingMs, isRunning, phase } = sitting;
+	const { remainingMs: remainingMilliseconds, isRunning, phase } = sitting;
 	paintTimerBar(timer, {
-		left: remainingMs / readSittingDuration(sitting),
-		duration: remainingMs,
-		isRunning: isRunning && phase === "question" && Boolean(remainingMs),
+		left: remainingMilliseconds / readSittingDuration(sitting),
+		duration: remainingMilliseconds,
+		isRunning:
+			isRunning && phase === "question" && Boolean(remainingMilliseconds),
 	});
 }
 
 export function drawTimer() {
-	const timer = $(TIMER, sittingState.liveCard);
-	const { secondsLeft, signal } = controls(sittingState.sitting);
+	const timer = findElement(TIMER, sittingState.liveCard);
+	const { secondsLeft, signal } = buildQuestionControls(sittingState.sitting);
 	timer.dataset.signal = signal;
 	runBar(timer, sittingState.sitting);
-	paintTimerReading(timer, clockFigure(secondsLeft, say));
+	paintTimerReading(timer, formatTimerClock(secondsLeft, formatWord));
 }

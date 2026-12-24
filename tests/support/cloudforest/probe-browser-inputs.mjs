@@ -1,15 +1,15 @@
 import {
-	observeViewportResize,
-	prefersReducedMotion,
+	bindViewportResize,
+	hasReducedMotionPreference,
 	readViewportHeight,
 } from "../../../src/shared/adapters/screen.mjs";
 import { readBoardViews } from "../../../src/cloudforest/features/table/adapters/board-script.mjs";
 import { readPreferenceOrigin } from "../../../src/cloudforest/features/setup/adapters/preference-origin.mjs";
 import {
-	cancelPageTask,
+	stopPageTask,
 	clearPageInterval,
 	isPageHidden,
-	reloadPage,
+	startPageReload,
 	schedulePageInterval,
 	schedulePageFrame,
 	schedulePageTask,
@@ -17,41 +17,41 @@ import {
 	readPageSelection,
 } from "../../../src/cloudforest/adapters/page-lifecycle.mjs";
 import {
-	backOneVisit,
+	applyPreviousVisit,
 	buildCurrentAddress,
-	goToVisit,
-	navigatePage,
-	observeHistory,
-	pushVisit,
+	applyVisitOffset,
+	writePageAddress,
+	bindHistoryReturn,
+	writeNewVisit,
 	readAddressFragment,
 	readVisitCount,
 	readVisitState,
-	replaceVisit,
-	replaceVisitAddress,
+	writeCurrentVisit,
+	writeCurrentVisitAddress,
 } from "../../../src/cloudforest/adapters/page-history.mjs";
 import {
-	observeReleasedWakeLock,
-	requestScreenWakeLock,
+	bindReleasedWakeLock,
+	loadScreenWakeLock,
 } from "../../../src/cloudforest/features/table/adapters/play-page.mjs";
 import {
-	observePlayPage,
+	bindPlayPage,
 	readWakeLock,
 } from "../../../src/cloudforest/features/table/adapters/play-page.mjs";
 import {
-	newTableId,
-	randomTableSeed,
+	buildTableId,
+	buildRandomTableSeed,
 	readPlayClock,
 } from "../../../src/cloudforest/features/table/adapters/table-source.mjs";
-import { observeGroupEntrance } from "../../../src/cloudforest/features/setup/adapters/entrance-observer.mjs";
+import { bindGroupEntrance } from "../../../src/cloudforest/features/setup/adapters/entrance-observer.mjs";
 import { readSetupSeed } from "../../../src/cloudforest/features/setup/adapters/setup-seed.mjs";
 
 export const readBrowserInputs = (sandbox) => ({
 	readPreferenceOrigin: (reviewSetup) =>
 		readPreferenceOrigin(reviewSetup, sandbox.window),
-	observeViewportResize: (listener) =>
-		observeViewportResize(listener, sandbox.window),
+	bindViewportResize: (listener) =>
+		bindViewportResize(listener, sandbox.window),
 	readReducedMotion: () =>
-		prefersReducedMotion(
+		hasReducedMotionPreference(
 			sandbox.readToken("--q-reduced-motion"),
 			sandbox.window,
 		),
@@ -67,32 +67,32 @@ export const readBrowserInputs = (sandbox) => ({
 		sandbox.requestAnimationFrame
 			? sandbox.requestAnimationFrame(draw)
 			: schedulePageFrame(draw, sandbox.window),
-	cancelPageTask: (task) => cancelPageTask(task, sandbox.window),
-	reloadPage: () => reloadPage(sandbox.location),
-	backOneVisit: () => backOneVisit(sandbox.window),
+	stopPageTask: (task) => stopPageTask(task, sandbox.window),
+	startPageReload: () => startPageReload(sandbox.location),
+	applyPreviousVisit: () => applyPreviousVisit(sandbox.window),
 	buildCurrentAddress: (query) => buildCurrentAddress(query, sandbox.location),
-	goToVisit: (offset) => goToVisit(offset, sandbox.window),
-	navigatePage: (address) => navigatePage(address, sandbox.location),
-	observeHistory: (onReturn) => observeHistory(onReturn, sandbox.window),
-	pushVisit: (state) => pushVisit(state, sandbox.window),
+	applyVisitOffset: (offset) => applyVisitOffset(offset, sandbox.window),
+	writePageAddress: (address) => writePageAddress(address, sandbox.location),
+	bindHistoryReturn: (onReturn) => bindHistoryReturn(onReturn, sandbox.window),
+	writeNewVisit: (state) => writeNewVisit(state, sandbox.window),
 	readAddressFragment: () => readAddressFragment(sandbox.window),
 	readVisitCount: () => readVisitCount(sandbox.window),
 	readVisitState: () => readVisitState(sandbox.window),
-	replaceVisit: (state) => replaceVisit(state, sandbox.window),
-	replaceVisitAddress: (state, address) =>
-		replaceVisitAddress(state, address, sandbox.window),
+	writeCurrentVisit: (state) => writeCurrentVisit(state, sandbox.window),
+	writeCurrentVisitAddress: (state, address) =>
+		writeCurrentVisitAddress(state, address, sandbox.window),
 	readPageSelection: () => readPageSelection(sandbox.window),
-	newTableId: () => newTableId(sandbox.crypto),
-	randomTableSeed: () => randomTableSeed(sandbox.crypto),
+	buildTableId: () => buildTableId(sandbox.crypto),
+	buildRandomTableSeed: () => buildRandomTableSeed(sandbox.crypto),
 	readSetupSeed: () => readSetupSeed(sandbox.crypto),
 	readPlayClock: () => readPlayClock(sandbox.performance),
-	observeReleasedWakeLock,
-	requestScreenWakeLock,
-	observePlayPage: (page, handlers) =>
-		observePlayPage(page, handlers, sandbox.window),
+	bindReleasedWakeLock,
+	loadScreenWakeLock,
+	bindPlayPage: (page, handlers) =>
+		bindPlayPage(page, handlers, sandbox.window),
 	readWakeLock: () => readWakeLock(sandbox.navigator),
 	scrollToPageTop: () => scrollToPageTop(sandbox.window),
 	isPageHidden,
-	observeGroupEntrance: (groups, onEntrance) =>
-		observeGroupEntrance(groups, onEntrance, sandbox.window),
+	bindGroupEntrance: (groups, onEntrance) =>
+		bindGroupEntrance(groups, onEntrance, sandbox.window),
 });

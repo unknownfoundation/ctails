@@ -310,7 +310,7 @@ export const balloonReviewCases = [
 		"BM.01 D01 Space starts a fresh sitting from either report",
 		async ({ open, page }) => {
 			for (const [state, labels, length] of [
-				// OW.07 and the first beta mend (302b1e88) make Start new the ordinary report's main action.
+				// Start new is the ordinary report's main action.
 				["summit", ["Other quizzes", "Start new"], REVIEW_ROUND],
 				["end", ["Retry missed", "Start new"], REVIEW_ROUND],
 			]) {

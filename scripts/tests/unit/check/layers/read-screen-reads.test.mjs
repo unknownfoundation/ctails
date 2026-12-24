@@ -52,13 +52,17 @@ it("reports an aliased screen read through destructuring", () => {
 	]);
 });
 
-it("leaves sites outside the screen standard's enrollment alone", () => {
+it("reports a direct Soup screen read", () => {
+	const soupAdapter = "src/cloudsoup/adapters/layout.mjs";
 	const report = scan(
 		{
-			"src/cloudsoup/adapters/layout.mjs":
-				"export const read = () => innerWidth;",
+			[soupAdapter]: "export const read = () => innerWidth;",
 		},
 		"cloudsoup",
 	);
-	assert.equal(report.code, 0);
+	assert.equal(report.code, 1);
+	assert.deepEqual(report.lines, [
+		`layers: ${soupAdapter}:1: read innerWidth through the family screen adapter`,
+		"layers: 1 source files read, 1 finding in cloudsoup",
+	]);
 });

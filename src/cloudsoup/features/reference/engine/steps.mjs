@@ -2,7 +2,7 @@
 import { VIEW_AREA, VIEW_CARD } from "../../../consts/views.mjs";
 
 // areas: the adapted areas, in the index's order, each with its services in the page's order
-function orderViews(areas) {
+function listOrderedViews(areas) {
 	const views = [];
 	for (const area of areas) {
 		views.push(Object.freeze({ kind: VIEW_AREA, area }));
@@ -32,4 +32,4 @@ function resolveSteps(views, key) {
 	});
 }
 
-export { orderViews, resolveSteps };
+export { listOrderedViews, resolveSteps };

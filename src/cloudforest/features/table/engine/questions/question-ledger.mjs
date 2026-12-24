@@ -9,7 +9,7 @@ import { BANDS } from "../../../../engine/deck/deck-vocabulary.mjs";
 const RETAINED_QUESTION_PASSES = 2;
 const VERDICTS = Object.freeze([VERDICT_RIGHT, VERDICT_WRONG, VERDICT_LATE]);
 
-export function admitQuestions(questions, attempts = []) {
+export function requireAdmissibleQuestions(questions, attempts = []) {
 	const ids = new Set();
 	const evidence = new Set();
 	for (const { id, rests_on: pointers } of questions) {
@@ -69,7 +69,7 @@ export function bindQuestion(table, id, random) {
 	cardQuestions[id] = pool[Math.floor(random() * pool.length)].id;
 }
 
-export function openQuestionAttempt(ledger, place, options) {
+export function buildQuestionAttempt(ledger, place, options) {
 	const { seat, random, choices, answered = new Set() } = options;
 	const candidates =
 		options.candidates ?? findQuestionCandidates(ledger, place, options);
@@ -113,7 +113,7 @@ export function openQuestionAttempt(ledger, place, options) {
 	};
 }
 
-export function recordQuestionVerdict(ledger, outcome) {
+export function applyQuestionVerdict(ledger, outcome) {
 	const attempt = ledger.attempts.at(-1);
 	if (!attempt || attempt.outcome !== null || !VERDICTS.includes(outcome))
 		throw new Error("No open attempt for verdict " + outcome);
@@ -123,13 +123,13 @@ export function recordQuestionVerdict(ledger, outcome) {
 	};
 }
 
-export function verifyQuestionLedger(
+export function requireValidQuestionLedger(
 	ledger,
 	fail,
 	{ boundAtDraw: isBoundAtDraw = false } = {},
 ) {
 	try {
-		admitQuestions(Object.values(ledger.questions));
+		requireAdmissibleQuestions(Object.values(ledger.questions));
 	} catch (error) {
 		fail("question evidence", "independent questions", error.message);
 	}
@@ -167,7 +167,7 @@ export function verifyQuestionLedger(
 	}
 }
 
-function groupAttemptsByQuestion(attempts) {
+function buildAttemptsByQuestion(attempts) {
 	const byQuestion = new Map();
 	for (const attempt of attempts) {
 		const prior = byQuestion.get(attempt.questionId) ?? [];
@@ -179,7 +179,7 @@ function groupAttemptsByQuestion(attempts) {
 
 // Each pass spends every question once before any question can return.
 function findNextQuestions(ledger) {
-	const asked = groupAttemptsByQuestion(ledger.attempts);
+	const asked = buildAttemptsByQuestion(ledger.attempts);
 	const questions = Object.values(ledger.questions);
 	const count = (question) => asked.get(question.id)?.length ?? 0;
 	const minimum = Math.min(...questions.map(count));

@@ -2,10 +2,10 @@
 import { buildSourceFileReader } from "./source-files.mjs";
 import { join } from "node:path";
 
-export const SERVICE_ICON_FILE = /^Arch_[A-Za-z0-9._&-]+_64\.svg$/;
+export const serviceIconFile = /^Arch_[A-Za-z0-9._&-]+_64\.svg$/;
 
 export const requireServiceIconAsset = (root, { file, id }, iconFolder) => {
-	if (!SERVICE_ICON_FILE.test(file))
+	if (!serviceIconFile.test(file))
 		throw new Error(`${id}: invalid service icon filename ${file}`);
 
 	const path = join(iconFolder, file);

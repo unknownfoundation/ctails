@@ -3,14 +3,14 @@
 // with markup given; every element that shows a word carries data-label="<key>", and where the word has slots,
 // data-label-fill naming the source of each (docs/family/composition.md, Page Marks).
 import { buildWordReader, resolveWordForm } from "../../shared/build/words.mjs";
-import { SOURCE_ROOT, LOCALES_FOLDER } from "./paths.mjs";
+import { SOURCE_ROOT, localesFolder } from "./paths.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
 
-const SLOT = /\{(\w+)\}/g;
+const slot = /\{(\w+)\}/g;
 // the slot a count fills
 const COUNT = "count";
 // the namespace of the months' short names, in the year's order
-const MONTH_KEYS = [
+const monthKeys = [
 	"jan",
 	"feb",
 	"mar",
@@ -26,14 +26,14 @@ const MONTH_KEYS = [
 ];
 
 const {
-	ABOUT: ABOUT_WORDS,
+	aboutWords,
 	used: usedWordKeys,
 	findWord,
 	renderSlotSourceAttribute,
 	ownWords: readOwnWords,
-} = buildWordReader(LOCALES_FOLDER, SOURCE_ROOT);
+} = buildWordReader(localesFolder, SOURCE_ROOT);
 
-function markWordUsed(key) {
+function applyWordUse(key) {
 	usedWordKeys.add(key);
 }
 
@@ -41,7 +41,7 @@ function markWordUsed(key) {
 function readRawWord(key, which = "one") {
 	const found = findWord(key);
 	if (found === undefined) throw new Error("no word " + key);
-	markWordUsed(key);
+	applyWordUse(key);
 	return resolveWordForm(found, undefined, which);
 }
 
@@ -50,14 +50,14 @@ function readRawWord(key, which = "one") {
 function renderWord(key, count, fill = {}) {
 	const found = findWord(key);
 	if (found === undefined) throw new Error("no word " + key);
-	markWordUsed(key);
+	applyWordUse(key);
 	const slots =
 		count !== undefined && !(COUNT in fill)
 			? { ...fill, [COUNT]: String(count) }
 			: fill;
 	return formatHtmlText(resolveWordForm(found, count)).replace(
-		SLOT,
-		(_, name) => {
+		slot,
+		(_match, name) => {
 			if (!Object.hasOwn(slots, name))
 				throw new Error(`the word ${key} has no value for {${name}}`);
 			return String(slots[name]);
@@ -67,21 +67,21 @@ function renderWord(key, count, fill = {}) {
 // an element that shows one word, naming its key and the sources of its slots
 function renderLabelledWord(
 	key,
-	{ tag = "span", attrs = "", count, fill = {}, sources = {} } = {},
+	{ tag = "span", attrs: attributes = "", count, fill = {}, sources = {} } = {},
 ) {
 	const all = count === undefined ? sources : { ...sources, [COUNT]: count };
 
-	return `<${tag} data-label="${key}"${renderSlotSourceAttribute(all)}${attrs}>${renderWord(key, count, fill)}</${tag}>`;
+	return `<${tag} data-label="${key}"${renderSlotSourceAttribute(all)}${attributes}>${renderWord(key, count, fill)}</${tag}>`;
 }
 
 // the months' short names, in the year's order
 function readMonthNames() {
-	return MONTH_KEYS.map((key) => readRawWord(`month.${key}`));
+	return monthKeys.map((key) => readRawWord(`month.${key}`));
 }
 
 export {
-	ABOUT_WORDS,
-	markWordUsed,
+	aboutWords,
+	applyWordUse,
 	renderLabelledWord,
 	readMonthNames,
 	readOwnWords,

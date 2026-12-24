@@ -2,7 +2,7 @@
 // Flash's board is a board of cards: each place is the card every game plays with, laid by hand at its own steady tilt, with what the card is
 // worth, as the engine reckons it, in its corner. The whole board stands in the window at 1440 and scrolls as the page at 360; a place keeps
 // its box as cards are asked.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { sleep } from "../../shared/browser-session.mjs";
@@ -12,7 +12,7 @@ import { calculateTableLayout } from "../../../support/cloudforest/desktop-layou
 import { openTable } from "./table-page.mjs";
 import { pressNext, startGame } from "./live-table.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const BOARD = "?game=flash&state=pick";
 const PHONE = 360;
@@ -124,7 +124,7 @@ test.describe("Flash's board of cards", () => {
           seconds:time.dateTime,animations:time.getAnimations({subtree:true}).length};
       })()`);
 				const running = await readClock(".title .game-elapsed");
-				// FW.09 includes seconds in the heading clock.
+				// The heading clock includes seconds.
 				assert.match(running.reading, /^\d{2,}:\d{2}:\d{2}$/);
 				assert.ok(running.visible, JSON.stringify(running));
 				assert.equal(running.animations, 0);
@@ -143,7 +143,7 @@ test.describe("Flash's board of cards", () => {
 					await page.js('document.querySelector("#table").dataset.cover'),
 					"paused",
 				);
-				// OX.21 puts the reading in the one window, where OX.22 keeps it steady.
+				// The reading stays steady in one window.
 				const paused = await readClock(".pause-clock .game-elapsed");
 				assert.ok(paused.visible);
 				assert.equal(paused.animations, 0);

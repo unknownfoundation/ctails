@@ -165,6 +165,21 @@ const checkPartialAttributeExemption = () => {
 	}
 };
 
+const copied = `leftovers: src/soup/x.mjs: "Hello world" is held in the app's data`;
+const namedTableCases = [
+	[
+		"exempts a named lowercase literal table",
+		"const greetings = [{ text: 'Hello world' }];",
+		[],
+	],
+	[
+		"refuses a computed value inside a named lowercase table",
+		"const greetings = [{ text: read('Hello world') }];",
+		[copied],
+	],
+	["refuses an unnamed table", "show([{ text: 'Hello world' }]);", [copied]],
+];
+
 describe("leftovers check", () => {
 	it("ends green where the code writes no string of the data, naming the files and apps read", () => {
 		const result = inspectLeftovers(buildTree());
@@ -201,7 +216,6 @@ describe("leftovers check", () => {
 	});
 
 	const comment = "// The content spells this 'Hello world'.\n";
-	const copied = `leftovers: src/soup/x.mjs: "Hello world" is held in the app's data`;
 
 	for (const [entry, check, args, scope] of [
 		["default dispatcher", "all", ["--check=leftovers"], ""],
@@ -233,6 +247,7 @@ describe("leftovers check", () => {
 				`const greeting =\n  \`<p>\${'Hello world'}</p>\`;\n`,
 				[copied],
 			],
+			...namedTableCases,
 			[
 				"refuses a phrase after a semicolon-free constant",
 				"const CONTRACT = 'Hello world'\nshow('Hello world')\n",

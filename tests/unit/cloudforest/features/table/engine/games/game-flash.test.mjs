@@ -1,5 +1,5 @@
 // Fixed-board play uses the normal engine, offer and saved-game entry points.
-import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { flashGame as flash } from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
@@ -21,7 +21,7 @@ import {
 	makeTable,
 } from "../../../../../../support/cloudforest/flash-table-fixture.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const BOARD_COUNTS = [
 	[1, 20],
@@ -91,7 +91,7 @@ function actionFor(position, type, fields = {}) {
 
 function rejected(position, action) {
 	const before = structuredClone(position.table);
-	assert.deepEqual(position.engine.step(position.table, action), {
+	assert.deepEqual(position.engine.applyTableAction(position.table, action), {
 		table: before,
 		events: [],
 	});
@@ -133,30 +133,30 @@ describe("Flash cards", () => {
 			});
 			const open = position.table;
 			assert.equal(
-				(await position.restore()).table?.question.id,
+				(await position.loadPlayCheckpoint()).table?.question.id,
 				open.question.id,
 			);
 			assert.deepEqual(
-				(await position.restore()).table?.question.picks,
+				(await position.loadPlayCheckpoint()).table?.question.picks,
 				open.question.picks,
 			);
 			const forged = structuredClone(open);
 			forged.question.choices.reverse();
-			assert.equal(position.engine.validate(forged), false);
+			assert.equal(position.engine.isCheckpointValid(forged), false);
 			if (outcome === "late") position.act("clock", {}, ANSWER_MS);
 			else position.act("confirm");
 			assert.equal(position.table.results.at(-1).outcome, outcome);
 			assert.equal(position.table.results.at(-1).delta, delta);
-			assert.equal(position.engine.validate(position.table), true);
+			assert.equal(position.engine.isCheckpointValid(position.table), true);
 			assert.equal(
-				(await position.restore()).table?.results.at(-1).delta,
+				(await position.loadPlayCheckpoint()).table?.results.at(-1).delta,
 				delta,
 			);
 			const damaged = structuredClone(position.table);
 			damaged.results.at(-1).picks = ["not-offered"];
-			assert.equal(position.engine.validate(damaged), false);
+			assert.equal(position.engine.isCheckpointValid(damaged), false);
 			position.act("next");
-			assert.equal(position.engine.validate(position.table), true);
+			assert.equal(position.engine.isCheckpointValid(position.table), true);
 		}
 		assert.deepEqual(flash.standings(position.table), [
 			{ seat: "seat-0", keys: [300, 1] },
@@ -168,12 +168,12 @@ describe("Flash cards", () => {
 		next(old, "right", ACE);
 		old.act("choose", { id: LOW });
 		const current = start({ seats: 1 });
-		const restored = await current.restore(old.table);
+		const restored = await current.loadPlayCheckpoint(old.table);
 		assert.equal(restored.table?.way, "aloud");
 		assert.deepEqual(restored.table?.question, old.table.question);
 		const damaged = structuredClone(old.table);
 		damaged.way = "pick";
-		assert.equal(current.engine.validate(damaged), false);
+		assert.equal(current.engine.isCheckpointValid(damaged), false);
 		let table = restored.table;
 		for (const [type, fields] of [
 			["resume", {}],
@@ -183,7 +183,7 @@ describe("Flash cards", () => {
 			["choose", {}],
 		]) {
 			table = step(current.engine, table, type, { fields }).table;
-			assert.equal(current.engine.validate(table), true);
+			assert.equal(current.engine.isCheckpointValid(table), true);
 		}
 		assert.equal(table.question.mode, "aloud");
 		assert.equal(table.results.at(-1).delta, 0);
@@ -198,14 +198,14 @@ describe("Flash cards", () => {
 		position.act("choose", { id: slot });
 		assert.equal(position.table.question.id, "08");
 		assert.equal(position.table.flash.questions[11], "12");
-		const open = await position.restore();
+		const open = await position.loadPlayCheckpoint();
 		assert.equal(open.table?.question.id, "08");
 		assert.deepEqual(open.table?.flash.slots, { [slot]: "08" });
 		position.act("show");
 		position.act("mark", { outcome: "right" });
 		assert.equal(position.table.results[0].delta, LOW_POINTS);
 		assert.equal(
-			(await position.restore()).table?.results[0].delta,
+			(await position.loadPlayCheckpoint()).table?.results[0].delta,
 			LOW_POINTS,
 		);
 		position.act("next");
@@ -223,7 +223,9 @@ describe("Flash cards", () => {
 			asked: ["flash-0-3"],
 		};
 		const byId = new Map(cards.map((card) => [card.id, card]));
-		const choices = flash.legalActions(table, { card: (id) => byId.get(id) });
+		const choices = flash.listLegalActions(table, {
+			card: (id) => byId.get(id),
+		});
 		assert.equal(
 			choices.some((action) => action.id === "flash-0-7"),
 			false,
@@ -274,13 +276,13 @@ describe("Flash cards", () => {
 			[reserved.area, reserved.band],
 		);
 		assert.deepEqual(position.table.flash.slots, { [picked.id]: question.id });
-		assert.equal(position.engine.validate(position.table), true);
+		assert.equal(position.engine.isCheckpointValid(position.table), true);
 		position.act("show");
 		position.act("mark", { outcome: "wrong" });
 		position.act("next");
 		position.act("choose");
 		assert.notEqual(position.table.question.id, question.id);
-		assert.equal(position.engine.validate(position.table), true);
+		assert.equal(position.engine.isCheckpointValid(position.table), true);
 	});
 
 	it("5.07 rejects another seat’s pick and preserves the current seat’s revision", () => {
@@ -370,7 +372,7 @@ describe("Flash cards", () => {
 		for (let turn = 1; turn < 29; turn++) next(position, "wrong");
 		position.answer("wrong");
 		assert.equal(position.table.endReason, null);
-		const restore = await position.restore();
+		const restore = await position.loadPlayCheckpoint();
 		assert.deepEqual(restore.table?.covers, ["pause"]);
 		const following = actionFor(position, "next");
 		position.act("next");
@@ -460,7 +462,7 @@ describe("Flash cards", () => {
 		assert.match(rules, /30/);
 		assert.match(rules, /right answers/i);
 		assert.equal(position.table.v, 18);
-		const restore = await position.restore({
+		const restore = await position.loadPlayCheckpoint({
 			...position.table,
 			ruleFingerprint: Number.parseInt(position.table.ruleFingerprint, 16),
 		});
@@ -509,7 +511,7 @@ describe("Flash cards", () => {
 		assert.equal(saved.question.revealed, false);
 		assert.equal(saved.question.judged, false);
 		assert.equal(saved.answerLeftMs, ANSWER_MS);
-		assert.deepEqual((await position.restore()).table, {
+		assert.deepEqual((await position.loadPlayCheckpoint()).table, {
 			...saved,
 			covers: ["pause"],
 			runningSince: null,
@@ -521,14 +523,14 @@ describe("Flash cards", () => {
 		position.answer("right", { id: ACE });
 		const saved = position.table;
 		assert.equal(saved.length, undefined);
-		assert.deepEqual((await position.restore()).table, {
+		assert.deepEqual((await position.loadPlayCheckpoint()).table, {
 			...saved,
 			covers: ["pause"],
 			runningSince: null,
 		});
 		const corrupt = structuredClone(saved);
 		corrupt.results[0].delta = 0;
-		assert.deepEqual((await position.restore(corrupt)).events, []);
+		assert.deepEqual((await position.loadPlayCheckpoint(corrupt)).events, []);
 	});
 
 	const malformedBoards = {
@@ -576,10 +578,10 @@ describe("Flash cards", () => {
 		it("F06 rejects " + description, () => {
 			const cards = makeDeck(20);
 			const { table, engine } = start({ cards });
-			assert.equal(engine.validate(table), true);
+			assert.equal(engine.isCheckpointValid(table), true);
 			const broken = structuredClone(table);
 			damage(broken);
-			assert.equal(engine.validate(broken), false);
+			assert.equal(engine.isCheckpointValid(broken), false);
 		});
 	}
 
@@ -612,7 +614,7 @@ describe("Flash cards", () => {
 		);
 		position.answer("right");
 		assert.equal(position.table.results.at(-1).id, "03");
-		assert.equal(position.engine.validate(position.table), true);
+		assert.equal(position.engine.isCheckpointValid(position.table), true);
 	});
 
 	it("refuses each invalid Flash board layout and verifies the opening used for restoration", () => {
@@ -623,7 +625,7 @@ describe("Flash cards", () => {
 			opening: () => table,
 		};
 		const swap = (list) => [list[1], list[0], ...list.slice(2)];
-		assert.equal(flash.validate(table, context), true);
+		assert.equal(flash.isGamePositionValid(table, context), true);
 		for (const [name, change] of [
 			["missing board", (t) => Object.assign(t, { flash: null })],
 			["wrong board index", (t) => Object.assign(t.flash, { index: 1 })],
@@ -723,7 +725,8 @@ describe("Flash cards", () => {
 			const broken = structuredClone(table);
 			change(broken);
 			assert.doesNotThrow(
-				() => assert.equal(flash.validate(broken, context), false, name),
+				() =>
+					assert.equal(flash.isGamePositionValid(broken, context), false, name),
 				name,
 			);
 		}
@@ -736,7 +739,10 @@ describe("Flash cards", () => {
 			assert.doesNotThrow(
 				() =>
 					assert.equal(
-						flash.validate(table, { ...context, opening: () => opened }),
+						flash.isGamePositionValid(table, {
+							...context,
+							opening: () => opened,
+						}),
 						false,
 						name,
 					),
@@ -755,7 +761,7 @@ describe("Flash cards", () => {
 		position.act("choose");
 		const open = position.table;
 		const slot = "flash-0-0";
-		assert.equal(flash.validate(open, context), true);
+		assert.equal(flash.isGamePositionValid(open, context), true);
 		for (const [name, change] of [
 			[
 				"missing asked slot",
@@ -803,14 +809,14 @@ describe("Flash cards", () => {
 		]) {
 			const broken = structuredClone(open);
 			change(broken);
-			assert.equal(flash.validate(broken, context), false, name);
+			assert.equal(flash.isGamePositionValid(broken, context), false, name);
 		}
 
 		position.act("show");
 		position.act("mark", { outcome: "right" });
 		const noVerdict = { ...position.table, results: [] };
 		assert.equal(
-			flash.validate(noVerdict, context),
+			flash.isGamePositionValid(noVerdict, context),
 			false,
 			"a judged question needs its verdict",
 		);
@@ -820,7 +826,7 @@ describe("Flash cards", () => {
 		wrongQuestion.question.slotId = slot;
 		wrongQuestion.question.id = "03";
 		assert.equal(
-			flash.validate(wrongQuestion, context),
+			flash.isGamePositionValid(wrongQuestion, context),
 			false,
 			"a verdict must keep the latest slot open",
 		);
@@ -837,7 +843,7 @@ describe("Flash cards", () => {
 		for (let turn = 0; turn < 24; turn++) next(position, "right");
 		const played = position.table;
 		assert.doesNotThrow(() =>
-			assert.equal(flash.validate(played, context), true),
+			assert.equal(flash.isGamePositionValid(played, context), true),
 		);
 		for (const [name, alter] of [
 			[
@@ -922,7 +928,12 @@ describe("Flash cards", () => {
 			const changed = structuredClone(played);
 			alter(changed);
 			assert.doesNotThrow(
-				() => assert.equal(flash.validate(changed, context), false, name),
+				() =>
+					assert.equal(
+						flash.isGamePositionValid(changed, context),
+						false,
+						name,
+					),
 				name,
 			);
 		}
@@ -935,7 +946,7 @@ describe("Flash cards", () => {
 		const table = structuredClone(position.table);
 		table.question.id = table.asked[0] = "unlaid";
 		assert.equal(
-			flash.validate(table, {
+			flash.isGamePositionValid(table, {
 				card: (id) => cards.find((card) => card.id === id),
 			}),
 			false,
@@ -947,7 +958,7 @@ describe("Flash cards", () => {
 		const ended = finish(start({ cards, seats: 1 }));
 		const live = { ...ended, report: null, endReason: null, phase: "choose" };
 		assert.equal(
-			flash.validate(live, {
+			flash.isGamePositionValid(live, {
 				card: (id) => cards.find((card) => card.id === id),
 			}),
 			false,
@@ -1015,17 +1026,20 @@ describe("Flash cards", () => {
 		const { keeper: firstTab } = makeKeeper(entries);
 		const { keeper: secondTab } = makeKeeper(entries);
 		const { table: initial } = await firstTab.start(engine, draft, inputs);
-		const { table: open } = await firstTab.commit(initial, () =>
-			step(engine, initial, "choose"),
+		const { table: open } = await firstTab.saveCheckpointTransition(
+			initial,
+			() => step(engine, initial, "choose"),
 		);
-		const { table: ticking } = await firstTab.commit(open, () =>
-			step(engine, open, "clock", { now: 110_000 }),
+		const { table: ticking } = await firstTab.saveCheckpointTransition(
+			open,
+			() => step(engine, open, "clock", { now: 110_000 }),
 		);
-		await secondTab.commit(ticking, () =>
+		await secondTab.saveCheckpointTransition(ticking, () =>
 			step(engine, ticking, "pause", { now: 110_000 }),
 		);
-		const { table: conflict, events } = await firstTab.commit(ticking, () =>
-			step(engine, ticking, "pause"),
+		const { table: conflict, events } = await firstTab.saveCheckpointTransition(
+			ticking,
+			() => step(engine, ticking, "pause"),
 		);
 		const { table: resumed } = step(engine, conflict, "resume", {
 			now: 210_000,
@@ -1062,12 +1076,14 @@ describe("Flash cards", () => {
 			}),
 		);
 
-		const { table: restored } = await makeKeeper(entries).keeper.restore(
-			engine.validate,
-		);
+		const { table: restored } = await makeKeeper(
+			entries,
+		).keeper.loadPlayCheckpoint(engine.isCheckpointValid);
 		assert.deepEqual(restored.zones.laid, table.zones.laid);
 		assert.ok(
-			engine.legalActions(restored).some((action) => action.type === "resume"),
+			engine
+				.listLegalActions(restored)
+				.some((action) => action.type === "resume"),
 			"Play on is unavailable directly after reopening from a legacy checkpoint",
 		);
 		const { table: resumed } = step(engine, restored, "resume", {

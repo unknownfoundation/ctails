@@ -1,10 +1,10 @@
 // The view prints the supplied effect count through the locale.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { lastCardBoard } from "../../../../../../src/cloudforest/features/table/views/last-card-board.mjs";
+import { renderLastCardBoard } from "../../../../../../src/cloudforest/features/table/views/last-card-board.mjs";
 
 it("prints a counted effect with the supplied count", () => {
-	const result = lastCardBoard({
+	const result = renderLastCardBoard({
 		state: "right",
 		effects: [
 			{ className: "effect", key: "card.effect.queen", values: { count: 2 } },

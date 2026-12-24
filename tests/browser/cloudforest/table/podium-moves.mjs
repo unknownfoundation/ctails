@@ -1,5 +1,5 @@
 // Plan a winning review deal so the keyboard sweep spends each press on a legal move.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import {
 	forest,
@@ -9,10 +9,10 @@ import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/pag
 import { buildCollectReviewPosition } from "../../../../src/cloudforest/pages/collect-review.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const LAST_CARD_ORDER = ["queen", "number", "ace", "jack", "joker", "king"];
 const MOVE_LIMIT = 1000;
@@ -20,7 +20,7 @@ const GAMES = new Map([
 	["last-card", [lastCardGame, (params) => frozenTable("last-card", params)]],
 	["collect", [collect, buildCollectReviewPosition]],
 ]);
-const QUESTIONS = new Map(forest.cards.map((card) => [card.id, card]));
+const questions = new Map(forest.cards.map((card) => [card.id, card]));
 
 const plannedMove = (table, legal) => {
 	const moves = (type) => legal.filter((action) => action.type === type);
@@ -31,7 +31,7 @@ const plannedMove = (table, legal) => {
 	const spare = (move) =>
 		!list.includes(piece(move.id).service) && piece(move.id).kind !== "joker";
 	const bandOrder = (action) => LAST_CARD_ORDER.indexOf(piece(action.id).kind);
-	const right = QUESTIONS.get(table.question?.id)?.right;
+	const right = questions.get(table.question?.id)?.right;
 	return (
 		moves("next")[0] ??
 		moves("confirm")[0] ??
@@ -69,9 +69,9 @@ export const podiumMoves = (gameId, query) => {
 	});
 	const sequence = [];
 	for (let now = 1; now <= MOVE_LIMIT && !table.report; now++) {
-		const action = plannedMove(table, engine.legalActions(table));
+		const action = plannedMove(table, engine.listLegalActions(table));
 		assert.ok(action, gameId + " has a planned move in " + table.phase);
-		const next = engine.step(table, {
+		const next = engine.applyTableAction(table, {
 			...action,
 			tableId: table.tableId,
 			revision: table.revision,

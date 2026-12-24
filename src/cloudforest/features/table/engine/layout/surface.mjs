@@ -1,7 +1,7 @@
 // Only the surface knows how the stump's outline determines its edges.
 import {
 	HALF_TURN,
-	convertDegreesToRadians,
+	calculateRadians,
 	calculateEllipseHalfChord,
 } from "./table-geometry.mjs";
 
@@ -46,8 +46,8 @@ export function calculateSurfaceDistanceSquared(bark, point) {
 }
 
 export function calculateSurfaceAnchor(ring, share, place) {
-	const angle = convertDegreesToRadians(place.angle),
-		turn = convertDegreesToRadians(place.rotate ?? 0);
+	const angle = calculateRadians(place.angle),
+		turn = calculateRadians(place.rotate ?? 0);
 	const x = Math.sin(angle) + ((place.dx ?? 0) * share) / ring.radiusX;
 	const y = -Math.cos(angle) + ((place.dy ?? 0) * share) / ring.radiusY;
 	const radius = Math.hypot(x, y);

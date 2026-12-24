@@ -1,7 +1,12 @@
 // a pool of light rests on a box in the table's own pixels. It neither travels nor fades: where a turn passes, it goes out at
 // the seat that has finished in the same moment it comes on at the next
 import { readBoardViews } from "../adapters/board-script.mjs";
-import { $, table, $$, pageDocument } from "../../../board-page.mjs";
+import {
+	findElement,
+	table,
+	selectElements,
+	pageDocument,
+} from "../../../board-page.mjs";
 import { tableLayout } from "./table-scenery.mjs";
 import {
 	paintActionLights,
@@ -17,23 +22,26 @@ import {
 	readLanternLight,
 } from "../adapters/light-boxes.mjs";
 import { readSeatId } from "../views/acting-seat.mjs";
-import { mover } from "./seats.mjs";
+import { readMovingSeat } from "./seats.mjs";
 import { tableScene } from "./table-painting.mjs";
 import { readPageViewportClass, gameData } from "../../../game-tables.mjs";
-import { playSeat, playing } from "./table-opening.mjs";
+import { findPlaySeat, playing } from "./table-opening.mjs";
 
 let lightSeatOrder;
 // while a played card flies, the light stays as it stood when it was pressed; it moves on when the card has landed
 let holdTurnLight;
-export function freezeTurnLight() {
+export function applyTurnLightHold() {
 	holdTurnLight = true;
 }
-export function light() {
-	const seat = mover(),
+export function paintSeatLights() {
+	const seat = readMovingSeat(),
 		box = readTableBox(table);
 	if (!box.width || !isHandTable(table)) return;
-	const surface = { table, $, pageDocument };
-	paintLanternMask(surface, findLanternMask(box, readLanternLight(table, $)));
+	const surface = { table, findElement, pageDocument };
+	paintLanternMask(
+		surface,
+		findLanternMask(box, readLanternLight(table, findElement)),
+	);
 	if (holdTurnLight) return;
 	const seatId = readSeatId(seat);
 	const scene = tableScene?.lights ?? {
@@ -54,18 +62,21 @@ export function light() {
 	const pool = paintTurnLightState(surface, !wanted.seats.includes(seatId));
 	if (!tableLayout) {
 		// a stacked table has no layout model, so each pool is shaped from the row of cards or the deck as the page lays them
-		const spot = (row) => layout.handSpotlight(settings.turnLight, row);
-		const rowOf = (id) => {
-			const hand = readHandLight(playSeat(id), $, $$);
+		const calculateSpotlight = (row) =>
+			layout.handSpotlight(settings.turnLight, row);
+		const findLightRow = (id) => {
+			const hand = readHandLight(findPlaySeat(id), findElement, selectElements);
 			return hand ? findCardRow(hand, box) : null;
 		};
 		const pools = wanted.seats
 			.filter((id) => id !== seatId)
 			.flatMap((id) => {
-				const row = rowOf(id);
-				return row ? [{ key: "hand:" + id, bright: true, ...spot(row) }] : [];
+				const row = findLightRow(id);
+				return row
+					? [{ key: "hand:" + id, bright: true, ...calculateSpotlight(row) }]
+					: [];
 			});
-		const stack = wanted.deck ? readDeckLight(table, $) : null;
+		const stack = wanted.deck ? readDeckLight(table, findElement) : null;
 		if (stack)
 			pools.push({
 				key: "deck",
@@ -77,17 +88,17 @@ export function light() {
 				}),
 			});
 		paintActionLights(surface, pools);
-		const own = rowOf(seatId);
-		if (own) paintTurnLight(surface, pool, spot(own));
+		const own = findLightRow(seatId);
+		if (own) paintTurnLight(surface, pool, calculateSpotlight(own));
 		return;
 	}
-	const index = (id) => lightSeatOrder.indexOf(id);
+	const findLightSeatIndex = (id) => lightSeatOrder.indexOf(id);
 	const pools = layout.tableLights(settings, tableLayout, {
-		actor: index(seatId),
-		seats: wanted.seats.map(index).filter((at) => at >= 0),
+		actor: findLightSeatIndex(seatId),
+		seats: wanted.seats.map(findLightSeatIndex).filter((at) => at >= 0),
 		deck: wanted.deck,
 	});
-	const own = "hand:" + index(seatId);
+	const own = "hand:" + findLightSeatIndex(seatId);
 	const target = pools.find((row) => row.key === own) ?? tableLayout.turnLight;
 	paintActionLights(
 		surface,
@@ -95,14 +106,14 @@ export function light() {
 	);
 	if (target) paintTurnLight(surface, pool, target);
 }
-export function orderSeatLights(active) {
+export function applySeatLightOrder(active) {
 	lightSeatOrder = active;
 }
-export function releaseTurnLight() {
+export function clearTurnLightHold() {
 	holdTurnLight = false;
 }
 
-export function initializeSeatLights() {
+export function startSeatLights() {
 	lightSeatOrder = [];
 	holdTurnLight = false;
 }

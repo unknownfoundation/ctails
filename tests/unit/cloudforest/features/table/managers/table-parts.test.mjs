@@ -15,36 +15,36 @@ it("draws one question across repeated table-part loads", async () => {
 	};
 	const { connect, load } = runForestModules(
 		["features/table/managers/table-parts.mjs"],
-		"({ connect: connectParts, load: loadTable })",
+		"({ connect: bindParts, load: loadTable })",
 		{
 			table: surface,
 			main: {},
 			pageDocument: page,
-			WORDS: {},
+			words: {},
 			gameData: { offers: { "last-card": { handSize: 4 } } },
 			GAME: { collect: "collect" },
-			part: async (name) => parts[name],
-			styleTable: async () => {},
-			mountTableBoard: (_surface, board) => events.push(board),
-			mountTableArt: (_surface, art) => events.push(art),
-			mountQuestionWindow: (_page, _surface, markup) => ({ markup }),
-			putQuestionBeforeTableTools() {},
-			mountTableSeats: () => [],
+			loadPart: async (name) => parts[name],
+			loadTableStyles: async () => {},
+			paintTableBoard: (_surface, board) => events.push(board),
+			paintTableArt: (_surface, art) => events.push(art),
+			paintQuestionWindow: (_page, _surface, markup) => ({ markup }),
+			paintQuestionBeforeTableTools() {},
+			paintMountedTableSeats: () => [],
 			bindTableHands() {},
 			readTableControls: () => [],
-			setPauseControls() {},
+			bindPauseControls() {},
 			readTableAnnouncer: () => null,
-			applyTableLabels() {},
+			paintTableLabels() {},
 			readWord() {},
 			bindCreatures() {},
-			$: () => null,
-			$$: () => [],
+			findElement: () => null,
+			selectElements: () => [],
 			seats: [],
 		},
 	);
 	connect({
 		readQuestionWindow: () => current,
-		setQuestionWindow: (question, timer) => {
+		bindQuestionWindowElements: (question, timer) => {
 			current = question;
 			events.push([question.markup, timer]);
 		},

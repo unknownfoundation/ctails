@@ -3,15 +3,15 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-	acknowledgeClockReturn,
-	announceSignal,
-	connectQuizClock,
+	applyClockReturn,
+	showClockSignal,
+	bindQuizClock,
 	runBar,
 	runClock,
 	stopClock,
-	syncClock,
-	syncClockForVisibility,
-	withdrawSignals,
+	applyClockState,
+	applyClockVisibility,
+	clearPendingSignals,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/answer-timer.mjs";
 import {
 	applyDialog,
@@ -25,9 +25,9 @@ import {
 import quizRules from "../../../../../../src/cloudballoon/features/quiz/config/quiz-rules.mjs";
 import {
 	start,
-	step,
+	applySittingInput,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
-import { settleClock } from "../../../../../../src/cloudballoon/features/quiz/engine/answer-clock.mjs";
+import { applyClockInstant } from "../../../../../../src/cloudballoon/features/quiz/engine/answer-clock.mjs";
 import {
 	question,
 	rules,
@@ -66,7 +66,7 @@ function running(at) {
 		visible: true,
 		seconds: GIVEN_MS / 1000,
 	});
-	return settleClock(opened.state, at).state;
+	return applyClockInstant(opened.state, at).state;
 }
 
 describe("The bar of the time left", () => {
@@ -114,7 +114,7 @@ describe("The bar of the time left", () => {
 		);
 		assert.equal(stood[0][1], 0);
 		assert.ok(Math.abs(stood[1][1] - (GIVEN_MS - 10250) / GIVEN_MS) < 1e-9);
-		const resumed = step(paused, {
+		const resumed = applySittingInput(paused, {
 			type: "visibility",
 			visible: true,
 			at: 20000,
@@ -176,17 +176,17 @@ function clockVisit(test) {
 	applyLiveCard({
 		querySelector: (selector) => (selector === ".stem" ? stem : null),
 	});
-	connectQuizClock(
+	bindQuizClock(
 		(event) => dispatched.push(event),
 		(...args) => opened.push(args),
 	);
-	acknowledgeClockReturn();
+	applyClockReturn();
 	stopReviewClockHold();
 	test.after(() => {
 		stopClock();
 		stopDialog();
-		acknowledgeClockReturn();
-		withdrawSignals();
+		applyClockReturn();
+		clearPendingSignals();
 		applySitting(null);
 	});
 	return { document, lines, dispatched, opened, intervals, stem };
@@ -194,7 +194,7 @@ function clockVisit(test) {
 
 it("announces all three countdown signals with their own label and figure", (test) => {
 	const { lines } = clockVisit(test);
-	for (const signal of signalEvents) announceSignal(signal);
+	for (const signal of signalEvents) showClockSignal(signal);
 	assert.deepEqual(
 		lines.map((line) => line.tag),
 		["span", "span", "span"],
@@ -212,16 +212,16 @@ it("announces all three countdown signals with their own label and figure", (tes
 it("holds signals behind an open dialog and flushes each once in order when it closes", (test) => {
 	const { lines } = clockVisit(test);
 	applyDialog({ id: "d-set" }, null);
-	for (const signal of signalEvents) announceSignal(signal);
+	for (const signal of signalEvents) showClockSignal(signal);
 	assert.deepEqual(lines, []);
 
 	stopDialog();
-	syncClock();
+	applyClockState();
 	assert.deepEqual(
 		lines.map((line) => line.dataset.label),
 		labels,
 	);
-	syncClock();
+	applyClockState();
 	assert.deepEqual(
 		lines.map((line) => line.dataset.label),
 		labels,
@@ -247,11 +247,11 @@ it("starts no clock interval in a hidden tab and dispatches a tagged tick at the
 it("opens the away dialog with the current question as its return target when the tab becomes visible", (test) => {
 	const { document, opened, stem } = clockVisit(test);
 	document.hidden = true;
-	syncClockForVisibility();
+	applyClockVisibility();
 	assert.deepEqual(opened, []);
 
 	document.hidden = false;
-	syncClockForVisibility();
+	applyClockVisibility();
 
 	assert.deepEqual(opened, [["d-away", stem]]);
 });

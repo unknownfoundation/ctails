@@ -85,7 +85,7 @@ const fixture = (product, styles) => {
 	const footer = renderFoot({
 		templatePath: PAGE_ASSETS.foot,
 		page: "cloudsoup/index.html",
-		ABOUT: words.about,
+		aboutWords: words.about,
 		used: new Set(),
 		scene: renderFootScene(""),
 		newTab: word("common.newTab"),

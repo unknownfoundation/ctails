@@ -44,8 +44,8 @@ const buildSourceValues = (files, population) => {
 			),
 		readContents: (file) => files[relative(root, file)],
 		hasEntry: hasPath,
-		readFileStats: readStats,
-		readEntryStats: readStats,
+		readFileMetadata: readStats,
+		readEntryMetadata: readStats,
 	};
 	return { root, reader: buildSourceFileReader(root, readFiles) };
 };

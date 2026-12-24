@@ -1,14 +1,14 @@
 import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 import * as desktopLayout from "../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
 import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
 import { flashGame as flash } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	TABLE_LAYOUT,
-	TABLE_LAYOUT as config,
+	tableLayout,
+	tableLayout as config,
 } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
 import { findLayoutProblems } from "../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
 import { calculateDeckArrowBox as deckArrowBox } from "../../../../../../src/cloudforest/features/table/engine/layout/table-heap.mjs";
@@ -18,7 +18,7 @@ import {
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 describe("The slots on the playing table", () => {
 	it("lays a new Flash board in slot order and leaves the deal alone between picks", () => {
@@ -36,7 +36,7 @@ describe("The slots on the playing table", () => {
 });
 
 {
-	initializePageInputs();
+	startPageInputs();
 
 	const read = readOwnedSource;
 
@@ -47,7 +47,7 @@ describe("The slots on the playing table", () => {
 		const scenes = games.flatMap((game) =>
 			[2, 3, 4].map((seatCount) => {
 				const counts = Array(seatCount).fill(6);
-				const { hedgehog, mushroom } = calculateTableLayout(TABLE_LAYOUT, {
+				const { hedgehog, mushroom } = calculateTableLayout(tableLayout, {
 					game,
 					seatCount,
 					box,

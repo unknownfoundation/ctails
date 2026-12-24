@@ -5,7 +5,7 @@ export const AREA_FULL = "full";
 export const AREA_BRIEF = "brief";
 export const AREA_EMPTY = "empty";
 
-export function prepareBriefServices(area) {
+export function buildBriefServices(area) {
 	return area.services.map((card, index) => ({ card, isOpen: index === 0 }));
 }
 
@@ -19,6 +19,6 @@ export function selectGroupDescription(group) {
 }
 
 // The overview describes the whole service. Part retirements have their own entries on its card.
-export function wholeServiceStatus(card) {
+export function readWholeServiceStatus(card) {
 	return card.notes[0]?.status ?? null;
 }

@@ -2,7 +2,7 @@
 import { buildCollectReviewPosition } from "./collect-review.mjs";
 import { buildLadderReviewPosition } from "./ladder-review.mjs";
 import { buildFlashReviewPosition } from "./flash-review.mjs";
-import { packReviewPosition } from "./table-reviews.mjs";
+import { buildPackedReviewPosition } from "./table-reviews.mjs";
 
 const projections = {
 	collect: buildCollectReviewPosition,
@@ -25,7 +25,7 @@ export function buildBoardReviewParts(rows) {
 				continue;
 			const table = project(query);
 			query.sort();
-			positions[query.toString()] = packReviewPosition(table, fields);
+			positions[query.toString()] = buildPackedReviewPosition(table, fields);
 		}
 		parts["review-" + game] = { fields, positions };
 	}

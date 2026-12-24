@@ -10,12 +10,12 @@ function renderNextToGo(
 	{ renderDaysLeft, renderDay, renderLabelledWord },
 ) {
 	const items = [];
-	for (const { entry: e, end, daysLeft: left, urgency, visible } of entries) {
+	for (const { entry, end, daysLeft: left, urgency, visible } of entries) {
 		const hidden = visible ? "" : " hidden";
 		items.push(
 			`<li data-end="${end}" data-soon="${urgency}"${hidden}>` +
-				`<a class="next-name" href="#${formatHtmlText(buildDomId(e.id))}" data-field="${formatHtmlText(e.ref)}.name">${formatHtmlText(e.record.name)}</a>` +
-				`<span class="next-when">${renderLabelledWord(dateWord)} ${renderDay(end, `${e.ref}.${FIELD_ENDS}`)} ${renderDaysLeft(left)}</span>` +
+				`<a class="next-name" href="#${formatHtmlText(buildDomId(entry.id))}" data-field="${formatHtmlText(entry.ref)}.name">${formatHtmlText(entry.record.name)}</a>` +
+				`<span class="next-when">${renderLabelledWord(dateWord)} ${renderDay(end, `${entry.ref}.${FIELD_ENDS}`)} ${renderDaysLeft(left)}</span>` +
 				"</li>",
 		);
 	}

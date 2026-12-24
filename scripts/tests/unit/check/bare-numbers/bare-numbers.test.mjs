@@ -310,6 +310,23 @@ describe("bare number formatting", () => {
 
 		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
 	});
+	it("accepts a named literal table independent of its binding's case", () => {
+		const lawful = inspectNumbers(
+			buildTree({
+				[path]: "const ranges = [360, 1440]; const bounds = { width: 900 };",
+			}),
+		);
+		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+		for (const source of [
+			"const ranges = build([7135]);",
+			"show([7135]);",
+			"const bounds = { width: calculate(7135) };",
+		]) {
+			const planted = inspectNumbers(buildTree({ [path]: source }));
+			assert.equal(planted.code, 1, planted.lines.join("\n"));
+			assert.ok(planted.lines.some((line) => /number 7135$/.test(line)));
+		}
+	});
 	it("finds a raw value in a wrapped media body, not the condition", () => {
 		const sheet = "src/soup/components/bar/bar.css";
 		const plant = inspectNumbers(

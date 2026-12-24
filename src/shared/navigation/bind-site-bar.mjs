@@ -1,5 +1,11 @@
 // Native modal dialogs inhibit the bar automatically. The custom windows expose
 // their open state so the same bar controls can be held through their lifetime.
+const FAMILY_BAR = ".fam";
+
+export const readSiteBar = (findElement) => findElement(FAMILY_BAR);
+export const readFirstSiteLink = (findElement) => findElement(".fam-item");
+export const isInSiteBar = (element) => Boolean(element.closest(FAMILY_BAR));
+
 export const bindSiteBar = () => {
 	const windowBarControls = document.querySelector(".fam > ul");
 	const onWindowChange = () => {

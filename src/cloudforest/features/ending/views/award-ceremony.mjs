@@ -5,12 +5,13 @@ export function paintAwardLength(end, at, length) {
 	end.style.setProperty("--award-all-length", length);
 }
 
-export function beginAwardMotion(end) {
+export function paintAwardMotionStart(end) {
 	void end.offsetWidth;
 	end.classList.add("end-animated");
 }
 
-export const clearAwardMotion = (end) => end.classList.remove("end-animated");
+export const paintAwardMotionEnd = (end) =>
+	end.classList.remove("end-animated");
 
 export const isAwardMotionShown = (end) =>
 	end?.classList.contains("end-animated");

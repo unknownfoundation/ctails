@@ -2,16 +2,15 @@
 import { isDeepStrictEqual } from "node:util";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import {
-	clockwiseSeat,
-	handZone,
+	findClockwiseSeat,
+	formatHandZone,
 } from "../../../src/cloudforest/features/table/engine/hands.mjs";
-import { restoreTime } from "../../../src/cloudforest/engine/restore-time.mjs";
+import { applyRestoredTime } from "../../../src/cloudforest/engine/restore-time.mjs";
 import { forestPlayer } from "./forest-run-player.mjs";
 import { forestRunActivity } from "./forest-run-activity.mjs";
 
 const SEED_RANGE = 0x100000000;
 const MINIMUM_STEPS_PER_TURN = 3;
-
 const streams = (seed, index, timeoutEvery) => {
 	const split = buildSeededRandom((seed + index) >>> 0);
 	const next = () => Math.floor(split() * SEED_RANGE);
@@ -36,7 +35,7 @@ const expectedNext = (table, before) => {
 			.find((id) => !table.finishingRound.reached.includes(id));
 	}
 	if (game !== "last-card")
-		return clockwiseSeat(
+		return findClockwiseSeat(
 			table,
 			actor,
 			game === "collect" ? rules.shared.starterAdvance : 1,
@@ -47,7 +46,7 @@ const expectedNext = (table, before) => {
 	const advance =
 		rules.shared.starterAdvance +
 		(kind === "jack" ? rules.game.jackSkipCount : 0);
-	return clockwiseSeat(
+	return findClockwiseSeat(
 		table,
 		actor,
 		(seats.length + advance * direction * (kind === "ace" ? -1 : 1)) %
@@ -58,8 +57,8 @@ const expectedNext = (table, before) => {
 // A pass moves in the table's direction without carrying over the previous answer's effect.
 const passedNext = (table, before) => {
 	const { game, rules, seats } = table;
-	if (game !== "last-card") return clockwiseSeat(table, before.actor, 1);
-	return clockwiseSeat(
+	if (game !== "last-card") return findClockwiseSeat(table, before.actor, 1);
+	return findClockwiseSeat(
 		table,
 		before.actor,
 		(seats.length + rules.shared.starterAdvance * before.direction) %
@@ -140,7 +139,7 @@ const verifyPosition = (table, actions, answers, openingCount, fail) => {
 		table.collect &&
 		seats.some(
 			({ id }) =>
-				zones[handZone(id)].length !==
+				zones[formatHandZone(id)].length !==
 				table.rules.game.handSize -
 					Number(
 						table.phase === "owing" &&
@@ -152,7 +151,7 @@ const verifyPosition = (table, actions, answers, openingCount, fail) => {
 		fail(
 			"Collect hands",
 			"full hands except the mover awaiting the deck after a right answer",
-			seats.map(({ id }) => zones[handZone(id)].length),
+			seats.map(({ id }) => zones[formatHandZone(id)].length),
 		);
 	}
 };
@@ -178,15 +177,16 @@ const interruptedPosition = ({
 	apply,
 	fail,
 }) => {
-	let paused = apply(engine.step, table, { type: "pause" }, now).table;
+	const { applyTableAction: applyAction } = engine;
+	let paused = apply(applyAction, table, { type: "pause" }, now).table;
 	if (mode === "restore") {
 		paused = JSON.parse(JSON.stringify({ ...paused, runningSince: null }));
-		if (!engine.validate(paused))
+		if (!engine.isCheckpointValid(paused))
 			fail("checkpoint restore", "valid saved position", paused.phase);
-		restoreTime(paused);
+		applyRestoredTime(paused);
 	}
 	const resumed = apply(
-		engine.step,
+		applyAction,
 		paused,
 		{ type: "resume" },
 		now + delay,
@@ -208,12 +208,12 @@ export const playForestGame = (
 		seed,
 		gameIndex,
 		turnBound = prepared.rule.deckChoices
-			? settings.stepLimit
-			: Math.floor(settings.stepLimit / MINIMUM_STEPS_PER_TURN),
+			? settings.stepLimitCount
+			: Math.floor(settings.stepLimitCount / MINIMUM_STEPS_PER_TURN),
 	},
 ) => {
 	const { engine, draft, cards, rule, endReasons } = prepared;
-	const random = streams(seed, gameIndex, settings.timeoutEvery);
+	const random = streams(seed, gameIndex, settings.timeoutEveryCount);
 	const { gameSeed } = random;
 	const replay = { game: cell.game, cell: cell.id, seed, gameSeed, gameIndex };
 	let step = 0,
@@ -233,9 +233,8 @@ export const playForestGame = (
 		throw Object.assign(new Error(invariant), { details });
 	};
 	const stress = cell.stress !== "plain";
-	const advance = stress ? engine.step : engine.advanceCandidate;
+	const advance = stress ? engine.applyTableAction : engine.advanceCandidate;
 	const player = forestPlayer(cell, cards, settings, random);
-
 	const apply = (move, position, selected, now) => {
 		const { revision, tableId } = position;
 		const token = { ...selected, tableId, revision, now };
@@ -270,13 +269,13 @@ export const playForestGame = (
 		passedTurns = 0,
 		lastOpeningStep = 0,
 		expectedActiveMs = 0;
-	let legal = engine.legalActions(table);
+	let legal = engine.listLegalActions(table);
 	verifyPosition(table, legal, answers, openingCount, fail);
 	activity.entry(table, legal);
 	const guard =
-		settings.decisionStepAllowancePerQuestion +
-		settings.housekeepingStepsPerSeat * table.seats.length;
-	while (!table.endReason && step < settings.stepLimit) {
+		settings.decisionStepAllowancePerQuestionCount +
+		settings.housekeepingStepsPerSeatCount * table.seats.length;
+	while (!table.endReason && step < settings.stepLimitCount) {
 		step++;
 		action = null;
 		state = table.phase;
@@ -303,12 +302,12 @@ export const playForestGame = (
 			stress &&
 			step %
 				(cell.stress === "cover"
-					? settings.coverFrequency
-					: settings.restoreFrequency) ===
+					? settings.coverFrequencyCount
+					: settings.restoreFrequencyCount) ===
 				0
 		) {
 			comparison = apply(
-				engine.step,
+				engine.applyTableAction,
 				table,
 				action,
 				table.runningSince + selected.elapsed,
@@ -354,7 +353,7 @@ export const playForestGame = (
 			const handedBack = { ...table, turnSeat: before.actor, phase: "choose" };
 			// the table's own tools (pause, rules) belong to no seat and are no play
 			const playable = engine
-				.legalActions(handedBack)
+				.listLegalActions(handedBack)
 				.filter(
 					({ type, seat }) => seat === before.actor && type !== "draw",
 				).length;
@@ -430,7 +429,7 @@ export const playForestGame = (
 				openingCount,
 			);
 		}
-		legal = engine.legalActions(table);
+		legal = engine.listLegalActions(table);
 		verifyPosition(table, legal, answers, openingCount, fail);
 		activity.advance(
 			table,

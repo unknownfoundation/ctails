@@ -1,3 +1,4 @@
+// The browser journeys document how the quiz's native controls receive keyboard focus.
 export default {
 	keys: [],
 	browser: [

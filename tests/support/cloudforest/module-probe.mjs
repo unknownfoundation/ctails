@@ -43,9 +43,9 @@ function moduleDeclarations(tree) {
 	});
 }
 
-function connectorBindings(tree) {
+function connectorBindings(tree, callbacks) {
 	const connect = tree.body.find((node) =>
-		node.declaration?.id?.name?.startsWith("connect"),
+		callbacks.has(node.declaration?.id?.name),
 	)?.declaration;
 	const names = new Set(
 		connect?.body.body.map((node) => node.expression?.left?.name) ?? [],
@@ -77,14 +77,14 @@ function exposeName({ name, kind, initialized }) {
 	);
 }
 
-function probeModule(text, tree) {
-	const { connect, names } = connectorBindings(tree);
+function probeModule(text, tree, callbacks, initializerArguments) {
+	const { connect, names } = connectorBindings(tree, callbacks);
 	const declarations = moduleDeclarations(tree);
 	const properties = declarations
 		.filter(({ name }) => !names.has(name))
 		.map(exposeName);
 	const initializer = declarations.find(({ name }) =>
-		name?.startsWith("initialize"),
+		initializerArguments.has(name),
 	)?.name;
 	return {
 		text:
@@ -104,14 +104,15 @@ function connectCalls(overrides) {
 	const tree = syntax(text);
 	const connections = tree.body.filter(
 		(node) =>
-			node.type === "FunctionDeclaration" && node.id.name.startsWith("connect"),
+			node.type === "FunctionDeclaration" &&
+			["bindOpeningFeatures", "bindPlayFeatures"].includes(node.id.name),
 	);
 	return new Map(
 		connections
 			.flatMap(({ body }) => body.body)
 			.filter(
 				(node) =>
-					node.expression?.callee?.name?.startsWith("connect") &&
+					node.expression?.callee?.name?.startsWith("bind") &&
 					node.expression.arguments[0]?.type === "ObjectExpression",
 			)
 			.map(({ expression }) => {
@@ -139,7 +140,7 @@ function startArguments() {
 	return new Map(
 		start.body.body
 			.map(({ expression }) => expression)
-			.filter((call) => call?.callee?.name?.startsWith("initialize"))
+			.filter((call) => call?.callee?.name?.startsWith("start"))
 			.map(({ callee, arguments: args }) => [
 				callee.name,
 				args
@@ -212,7 +213,7 @@ function probeBundle(root, paths, skipInitializers, overrides) {
 	[...selected].forEach((file, index) => {
 		const text = read(file),
 			tree = syntax(text);
-		const module = probeModule(text, tree);
+		const module = probeModule(text, tree, callbacks, initializerArguments);
 		importDoubles(tree, file, selected, doubles);
 		write(root, file, module.text);
 		const bindings = [probeName + " as probe" + index];

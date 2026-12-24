@@ -53,7 +53,7 @@ const measuredRows = (inputs, plan) => {
 			fingerprint: inputs.fingerprint,
 			seed,
 			settings: cell,
-			stepLimit: inputs.settings.stepLimit,
+			stepLimit: inputs.settings.stepLimitCount,
 		};
 		const prepared = prepareRunCell(inputs, cell);
 		if (prepared.refused)
@@ -103,9 +103,9 @@ const measuredRows = (inputs, plan) => {
 
 // A cell whose games keep reaching the step limit measured nothing: it is a finding, not a clean row. Every game has an
 // end in its rules (the last deck, the board, the list), so a cut game is a game that may never end.
-const unfinishedFindings = (rows, { unfinishedShareMaximum }) => {
+const unfinishedFindings = (rows, { unfinishedMaximumShare }) => {
 	return rows.filter(
-		(row) => row.games && row.unfinished / row.games > unfinishedShareMaximum,
+		(row) => row.games && row.unfinished / row.games > unfinishedMaximumShare,
 	);
 };
 

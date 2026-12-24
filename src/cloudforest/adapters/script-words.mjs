@@ -1,34 +1,38 @@
 // ---------- words: every word this script writes is in the page, a template of #words as locales/ holds it ----------
-import { pageDocument, $$ } from "../board-page.mjs";
+import { pageDocument, selectElements } from "../board-page.mjs";
 import { DATA_LABEL } from "../consts/table-markup.mjs";
 
-let WORDS;
+let words;
 
-export function mergeTableWords(words) {
-	Object.assign(WORDS, words);
+export function applyTableWords(tableWords) {
+	Object.assign(words, tableWords);
 }
-export function readWord(el) {
-	const k = el.dataset.label,
-		f = el.dataset.form || "one",
-		w = WORDS[k] || {};
-	WORDS[k] = w;
-	if (w[f] === undefined) w[f] = el.textContent.trim();
+export function readWord(element) {
+	const key = element.dataset.label,
+		form = element.dataset.form || "one",
+		wordEntry = words[key] || {};
+	words[key] = wordEntry;
+	if (wordEntry[form] === undefined)
+		wordEntry[form] = element.textContent.trim();
 }
-export function knowsWord(key) {
-	return WORDS[key]?.one !== undefined;
+export function hasWord(key) {
+	return words[key]?.one !== undefined;
 }
-export function word(key, vars, count) {
-	const w = WORDS[key];
-	if (w?.one === undefined) throw new Error("Missing Forest locale key " + key);
-	const t =
-		count !== undefined && Number(count) !== 1 ? (w.many ?? w.one) : w.one;
-	return t.replace(/\{(\w+)\}/g, (m, k) =>
-		vars && vars[k] !== undefined ? vars[k] : m,
+export function formatWord(key, values, count) {
+	const wordEntry = words[key];
+	if (wordEntry?.one === undefined)
+		throw new Error("Missing Forest locale key " + key);
+	const text =
+		count !== undefined && Number(count) !== 1
+			? (wordEntry.many ?? wordEntry.one)
+			: wordEntry.one;
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		values && values[key] !== undefined ? values[key] : match,
 	);
 }
 // Keep slot values (including DOM nodes and names containing braces) separate from the translation.
-export function wordParts(key, slots, count) {
-	return word(key, undefined, count)
+export function formatWordParts(key, slots, count) {
+	return formatWord(key, undefined, count)
 		.split(/(\{\w+\})/)
 		.filter(Boolean)
 		.flatMap((part) => {
@@ -39,22 +43,22 @@ export function wordParts(key, slots, count) {
 			return slots[slot];
 		});
 }
-export function gameName(g) {
-	return word("game." + g);
+export function formatGameName(gameId) {
+	return formatWord("game." + gameId);
 }
 let say;
-export function tell(text) {
+export function writeSpokenWord(text) {
 	if (say) {
 		say.textContent = "";
 		say.textContent = text;
 	}
 }
 
-export function setSpokenWordField(element) {
+export function bindSpokenWordField(element) {
 	say = element;
 }
 
-export function initializeScriptWords() {
-	WORDS = JSON.parse(pageDocument.getElementById("words").textContent);
-	$$(DATA_LABEL).forEach(readWord);
+export function startScriptWords() {
+	words = JSON.parse(pageDocument.getElementById("words").textContent);
+	selectElements(DATA_LABEL).forEach(readWord);
 }

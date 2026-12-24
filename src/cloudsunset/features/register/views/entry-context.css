@@ -17,7 +17,7 @@
 .entry-context-meaning {
 	color: var(--ink-soft);
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.rows > li:has(> .row.is-open) .card > .entry-context {
 		column-span: all;
 		justify-content: flex-end;

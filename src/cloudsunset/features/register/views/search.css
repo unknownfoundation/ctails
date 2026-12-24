@@ -60,7 +60,7 @@
 	height: auto;
 	display: block;
 }
-@media (--q-register-wide) {
+@media (--q-desktop) {
 	.finder {
 		grid-template-columns: var(--rail-w) minmax(0, 1fr);
 		column-gap: var(--s-5);

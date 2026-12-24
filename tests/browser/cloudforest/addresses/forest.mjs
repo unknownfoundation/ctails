@@ -1,5 +1,5 @@
 // Drive the built Forest table through the play, focus and saved-game contracts.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
@@ -8,10 +8,10 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { sleep } from "../../shared/browser-session.mjs";
 import { bindQuestion } from "../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
-import { snapshotKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import { findSnapshotKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/pages/table-reviews.mjs";
-import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
 import {
 	forest,
 	ruleBook,
@@ -19,7 +19,7 @@ import {
 import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import {
 	isOfferReady,
-	selectedOffer,
+	resolveSelectedOffer,
 } from "../../../../src/cloudforest/engine/offer.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { ladderGame as ladder } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
@@ -33,7 +33,7 @@ import {
 	SOURCE_EDGE_SAMPLE,
 } from "../../shared/addresses/source-targets.mjs";
 import { forestControl } from "./measure-forest-control.mjs";
-initializePageInputs();
+startPageInputs();
 const GAME_TILE_COUNT = 4;
 const GAME_KEY = "cloudforest.current-table-key";
 const SETTINGS_KEY = "cloudforest.settings.v7";
@@ -124,7 +124,7 @@ const LADDER_CAPTION_SAMPLE_SHARES = Object.freeze([0.1, 0.5, 0.9]);
 const FLASH_BOARD_BY_SEATS = [20, 20, 30, 20];
 const FLASH_SEAT_COUNTS = [1, 2, 3, 4];
 const FLASH_RELOAD_SEED = 42;
-const FLASH_GAME_KEY = snapshotKey("flash");
+const FLASH_GAME_KEY = findSnapshotKey("flash");
 const SHORTEST_FLASH_ANSWER_SECONDS = Math.min(
 	...ruleBook.shared.timer.choices,
 );
@@ -668,7 +668,7 @@ const waitForRestoredQuestion = async (page, saved) => {
 };
 
 const savedTableStorage = (table) => {
-	const key = snapshotKey(table.game);
+	const key = findSnapshotKey(table.game);
 	return { [GAME_KEY]: key, [key]: table };
 };
 
@@ -742,7 +742,7 @@ const forestEngine = (game) => {
 
 export const finalEnginePosition = (before, action) => {
 	const engine = forestEngine(before.game);
-	const { table } = engine.step(before, {
+	const { table } = engine.applyTableAction(before, {
 		...action,
 		tableId: before.tableId,
 		revision: before.revision,
@@ -943,7 +943,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			assert.equal(
 				await page.read(
 					(key) => localStorage.getItem(key),
-					snapshotKey(before.game),
+					findSnapshotKey(before.game),
 				),
 				null,
 			);
@@ -972,7 +972,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		async () => {
 			await page.open();
 			const saved = await startPublicGame(page, "last-card", 2);
-			const key = snapshotKey(saved.game);
+			const key = findSnapshotKey(saved.game);
 			for (const game of ["last-card", "collect", "ladder", "flash"]) {
 				const prefix = game === "last-card" ? "" : "game=" + game + "&";
 				await page.open("?" + prefix + "state=abandon", {
@@ -1014,7 +1014,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			);
 			const picked = await readSaved(page);
 			assert.equal(picked.question.picks.length, 1);
-			const key = snapshotKey(picked.game);
+			const key = findSnapshotKey(picked.game);
 			const checkpoint = {
 				...picked,
 				covers: ["leave"],
@@ -1348,7 +1348,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 								hand.lastElementChild.querySelector(".card").offsetWidth,
 						};
 					});
-					const lastFace = TABLE_LAYOUT.hand.stackedCardWidth;
+					const lastFace = tableLayout.hand.stackedCardWidth;
 					const scroll = lastFace + KING_PHONE_STEPS.length * PHONE_HAND_STEP;
 					assert.deepEqual(
 						rail,
@@ -1825,7 +1825,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						hand.push(id);
 						bindQuestion(table, id, () => 0);
 					}
-					assert.ok(forestEngine("last-card").validate(table));
+					assert.ok(forestEngine("last-card").isCheckpointValid(table));
 					return table;
 				},
 			},
@@ -2089,7 +2089,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		"FR.10 an unreadable save starts a new game before acknowledgment",
 		TABLE_VIEWPORTS,
 		async () => {
-			const key = snapshotKey("ladder");
+			const key = findSnapshotKey("ladder");
 			await page.open("", { storage: { [GAME_KEY]: key, [key]: "{" } });
 			await page.active(".page-notice:popover-open .notice-words");
 			await page.until(
@@ -3019,7 +3019,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		async () => {
 			for (const [game, rule] of Object.entries(ruleBook.games)) {
 				for (const seats of rule.seats) {
-					const offer = selectedOffer({
+					const offer = resolveSelectedOffer({
 						rule,
 						cards: forest.cards,
 						seats,
@@ -3207,7 +3207,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 					}
 					assert.equal(hand.length, CROWDED_HAND_SIZE);
 					assert.ok(
-						forestEngine(game).validate(position),
+						forestEngine(game).isCheckpointValid(position),
 						"the full hand must be a valid checkpoint",
 					);
 					await restore(page, position);
@@ -3218,7 +3218,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				);
 				const saved = await readSaved(page);
 				const playable = forestEngine(game)
-					.legalActions(saved)
+					.listLegalActions(saved)
 					.filter((action) => hand?.includes(action.id));
 				return { playable, hand, position };
 			};
@@ -3948,7 +3948,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						const terminal = isFlash
 							? turn === turns - 1
 							: Boolean(
-									forestEngine(game).step(last, {
+									forestEngine(game).applyTableAction(last, {
 										...lastAction,
 										tableId: last.tableId,
 										revision: last.revision,

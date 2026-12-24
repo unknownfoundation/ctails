@@ -1,30 +1,30 @@
 // Prepare the missed questions and their citations before drawing the report.
-import { prepareAnswerLinks, prepareMissedPicks } from "../engine/evidence.mjs";
+import { buildAnswerLinks, buildMissedPicks } from "../engine/evidence.mjs";
 import { renderReportView } from "../views/report-markup.mjs";
 
-export function reportView({
+export function buildReportView({
 	result,
 	questions,
 	services,
-	say,
-	word = say,
+	formatWord,
+	word = formatWord,
 	escape: formatHtmlText,
 	render,
 }) {
 	const missed = result.missed.map((miss) => {
 		const question = questions.find((candidate) => candidate.id === miss.id);
-		const preparePick = prepareMissedPicks(question, miss);
-		const linksFor = (index, explanation) =>
-			prepareAnswerLinks({ question, index, explanation, services });
+		const preparePick = buildMissedPicks(question, miss);
+		const buildLinksForChoice = (index, explanation) =>
+			buildAnswerLinks({ question, index, explanation, services });
 		const picks = miss.pickedIds.map((id) => {
 			const pick = preparePick(id);
 			return {
 				...pick,
 				statementLinks: pick.statement
-					? linksFor(pick.index, "statement")
+					? buildLinksForChoice(pick.index, "statement")
 					: null,
 				differenceLinks: pick.showsDifference
-					? linksFor(pick.index, "difference")
+					? buildLinksForChoice(pick.index, "difference")
 					: null,
 			};
 		});
@@ -35,7 +35,7 @@ export function reportView({
 							index,
 							choice,
 							links: choice.statement?.text
-								? linksFor(index, "statement")
+								? buildLinksForChoice(index, "statement")
 								: null,
 						},
 					]
@@ -50,7 +50,7 @@ export function reportView({
 	});
 	return renderReportView({
 		missed,
-		say,
+		formatWord,
 		word,
 		escape: formatHtmlText,
 		render,

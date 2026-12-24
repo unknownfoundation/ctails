@@ -7,7 +7,7 @@ it("opens the addressed sheet and focuses its heading", (context) => {
 	const { document, page } = mountReference(context);
 	const about = bindAbout(page, () => {});
 	assert.equal(about.isOpen(), false);
-	about.openFromAddress("#about-heading", false);
+	about.showFromAddress("#about-heading", false);
 	assert.equal(about.isOpen(), true);
 	assert.equal(document.activeElement.id, "about-heading");
 });

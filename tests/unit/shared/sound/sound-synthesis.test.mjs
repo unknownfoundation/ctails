@@ -30,7 +30,7 @@ it("a sliding tone uses the gain envelope and a flat tone leaves the frequency f
 		destination: {},
 	};
 	const { startTone } = buildSoundSynthesis(
-		{ silence: 0.001, glide: 0.5 },
+		{ silenceShare: 0.001, glideShare: 0.5 },
 		(name) => durations.get(name),
 		() => master,
 		{ drawNoise: () => 0.75, readClock: () => 1000 },
@@ -170,41 +170,41 @@ const CUE_DURATIONS = {
 	"--snd-tap": 0.125,
 	"--snd-tick": 0.125,
 };
-const PARTIALS = [{ partial: 1, level: 1, length: 1 }];
+const PARTIALS = [{ partialRatio: 1, levelShare: 1, lengthShare: 1 }];
 
 const SYNTHESIS_SETTINGS = {
-	volume: 0.5,
-	silence: 0.001,
-	lowpass: 400,
+	volumeShare: 0.5,
+	silenceShare: 0.001,
+	lowpassHz: 400,
 	bar: PARTIALS,
 	tick: PARTIALS,
 	knock: {
-		body: [{ from: 55, to: 55, level: 1 }],
-		click: { band: 700, quality: 1, level: 1 },
+		body: [{ fromHz: 55, toHz: 55, levelShare: 1 }],
+		click: { bandHz: 700, qualityRatio: 1, levelShare: 1 },
 	},
 	deal: {
-		band: 400,
-		length: 1,
-		lower: 0.5,
-		quality: 1,
-		level: 1,
-		quieter: 0.5,
-		quietest: 0.25,
+		bandHz: 400,
+		lengthShare: 1,
+		lowerShare: 0.5,
+		qualityRatio: 1,
+		levelShare: 1,
+		quieterShare: 0.5,
+		quietestShare: 0.25,
 	},
 	rain: {
 		kinds: 3,
 		stride: 1,
 		fade: 2,
 		lag: 1,
-		band: 100,
+		bandHz: 100,
 		bandStep: 10,
 		clicks: 1,
-		quality: 1,
-		level: 1,
+		qualityRatio: 1,
+		levelShare: 1,
 		base: 1,
 		levelStep: 0.5,
 	},
-	horn: { level: 1, hold: 0.5, reeds: [55, 110], wave: "triangle" },
+	horn: { levelShare: 1, holdShare: 0.5, reedsHz: [55, 110], wave: "triangle" },
 };
 
 const openSynthesis = (readClock = () => 1000) => {

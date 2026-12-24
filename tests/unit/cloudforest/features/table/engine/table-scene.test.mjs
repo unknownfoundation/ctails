@@ -8,11 +8,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { existsSync } from "node:fs";
 import {
-	changeCover,
-	initialTime,
-	settleTime,
+	applyCoverChange,
+	buildInitialTime,
+	applyElapsedTime,
 } from "../../../../../../src/cloudforest/features/table/engine/table-time.mjs";
-import { buildScene as sceneOf } from "../../../../../../src/cloudforest/features/table/managers/scene-presentation.mjs";
+import { buildScene as buildSceneOf } from "../../../../../../src/cloudforest/features/table/managers/scene-presentation.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
 import { lastCardGame } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import {
@@ -20,12 +20,12 @@ import {
 	lastCardTable,
 	shared,
 } from "../../../../../support/cloudforest/sheet-table.mjs";
-import { savedGame } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { storeFixture } from "../../../../../support/cloudforest/fixtures.mjs";
 
 const scene = (match) =>
-	sceneOf(match.table, match.events, {
-		actions: match.engine.legalActions(match.table),
+	buildSceneOf(match.table, match.events, {
+		actions: match.engine.listLegalActions(match.table),
 		rule: lastCardGame,
 		variants: shared.owlVariants,
 		captionsShown: true,
@@ -108,15 +108,20 @@ describe("The table scene", () => {
 			scene(match).moves.map((move) => move.kind),
 			["take", "gather", "lay"],
 		);
-		const keeper = savedGame({
+		const keeper = buildCheckpointStore({
 			store: storeFixture(),
 			exclusive: (fn) => fn(),
 		});
-		await keeper.commit(null, { table: match.table, events: match.events });
-		const { table } = await keeper.restore(match.engine.validate);
+		await keeper.saveCheckpointTransition(null, {
+			table: match.table,
+			events: match.events,
+		});
+		const { table } = await keeper.loadPlayCheckpoint(
+			match.engine.isCheckpointValid,
+		);
 		assert.deepEqual(table.covers, ["pause"]);
 		assert.deepEqual(table.zones.deck, match.table.zones.deck);
-		match.restore(table);
+		match.loadPlayCheckpoint(table);
 		match.press("resume");
 		assert.equal(scene(match).deckArrow, true);
 		match.press("draw");
@@ -206,8 +211,8 @@ describe("The table scene", () => {
 	});
 	it("a checkpoint with a persisted owl is refused by the engine", () => {
 		const { engine, table } = lastCardTable();
-		assert.ok(engine.validate(table));
-		assert.equal(engine.validate({ ...table, owl: {} }), false);
+		assert.ok(engine.isCheckpointValid(table));
+		assert.equal(engine.isCheckpointValid({ ...table, owl: {} }), false);
 	});
 	it("engine checkpoints contain the format and data fingerprint, and leave the owl to the page", () => {
 		const { table } = lastCardTable();
@@ -308,12 +313,12 @@ it("FM.01 emits warning, count and late cues only while the answer clock runs", 
 	const trace = [];
 	const match = lastCardTable();
 	const context = {
-		actions: match.engine.legalActions(match.table),
+		actions: match.engine.listLegalActions(match.table),
 		rule: lastCardGame,
 		variants: shared.owlVariants,
 	};
 	const position = {
-		...initialTime(0),
+		...buildInitialTime(0),
 		question: { id: "question" },
 		answerLeftMs: 120000,
 		signalSeconds: [30],
@@ -323,9 +328,11 @@ it("FM.01 emits warning, count and late cues only while the answer clock runs", 
 	};
 	const step = (now) =>
 		trace.push(
-			...sceneOf(match.table, settleTime(position, now), context).cues.map(
-				(cue) => cue.name,
-			),
+			...buildSceneOf(
+				match.table,
+				applyElapsedTime(position, now),
+				context,
+			).cues.map((cue) => cue.name),
 		);
 	step(89000);
 	assert.deepEqual(trace, []);
@@ -334,11 +341,11 @@ it("FM.01 emits warning, count and late cues only while the answer clock runs", 
 	assert.deepEqual(trace, ["sig30"]);
 	step(110000);
 	assert.deepEqual(trace, ["sig30", "count"]);
-	changeCover(position, "pause", 110000);
+	applyCoverChange(position, "pause", 110000);
 	step(150000);
 	assert.equal(position.answerLeftMs, 10000);
 	assert.deepEqual(trace, ["sig30", "count"]);
-	changeCover(position, "resume", 150000);
+	applyCoverChange(position, "resume", 150000);
 	for (let now = 151000; now <= 160000; now += 1000) step(now);
 	assert.deepEqual(trace, ["sig30", ...Array(10).fill("count"), "late"]);
 });

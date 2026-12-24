@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { runTableReviewAtWidths } from "./table-preview.mjs";
-import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
 
 const WIDTHS = [360, 1440];
 const PHONE = WIDTHS[0];
@@ -35,7 +35,7 @@ export const registerReviewHandScale = () => {
 				// the hand in turn is a tenth larger than a waiting hand where that larger row fits its lane
 				if (width === DESKTOP)
 					assert.ok(
-						near(sizes[1] * TABLE_LAYOUT.turnCardShare, sizes[0]),
+						near(sizes[1] * tableLayout.turnCardShare, sizes[0]),
 						JSON.stringify(sizes),
 					);
 				else {
@@ -62,7 +62,7 @@ export const registerReviewHandScale = () => {
 				else
 					assert.ok(
 						near(acting, waiting) ||
-							near(acting, waiting * TABLE_LAYOUT.turnCardShare),
+							near(acting, waiting * tableLayout.turnCardShare),
 						acting + " against " + waiting,
 					);
 			}),

@@ -124,6 +124,12 @@ const readDependencies = (file, ast) => {
 			throw new Error(
 				file + ": browser modules import their dependencies directly",
 			);
+		if (
+			node.type === "ExportDefaultDeclaration" &&
+			node.declaration.type === "ObjectExpression" &&
+			isInert(node.declaration)
+		)
+			continue;
 		const declaration =
 			node.type === "ExportNamedDeclaration" ? node.declaration : node;
 		if (!declaration || declaration.type === "FunctionDeclaration") continue;

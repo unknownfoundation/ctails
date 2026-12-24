@@ -36,8 +36,8 @@ export const renderSourceLink = ({
 	key,
 	word,
 	escape: formatHtmlText,
-	nameRef,
-	hrefRef,
+	nameRef: nameReference,
+	hrefRef: addressReference,
 	renderText,
 }) => {
 	const { visible, labelFill, label } = buildSourceLinkName({
@@ -53,8 +53,8 @@ export const renderSourceLink = ({
 	const provenance = source.standsOn
 		? ` data-stands-on="${formatHtmlText(source.standsOn)}"`
 		: "";
-	const nameField = nameRef
-		? ` data-field-aria="${formatHtmlText(nameRef)}"`
+	const nameField = nameReference
+		? ` data-field-aria="${formatHtmlText(nameReference)}"`
 		: "";
 	const markLabel =
 		className === "section-source" && key
@@ -63,8 +63,8 @@ export const renderSourceLink = ({
 	const addressKind = source.isFullAddress ? '="full"' : "";
 	const addressLabel =
 		className === "source-list-link" ? ` data-address-path${addressKind}` : "";
-	const addressField = hrefRef
-		? ` data-href-field="${formatHtmlText(hrefRef)}"`
+	const addressField = addressReference
+		? ` data-href-field="${formatHtmlText(addressReference)}"`
 		: "";
 
 	return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${formatHtmlText(resolveSourcePageAddress(requireSourceAddress(source.address)))}"${NEW_TAB_ATTRIBUTES} aria-label="${formatHtmlText(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;

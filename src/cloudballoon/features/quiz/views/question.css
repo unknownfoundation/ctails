@@ -26,15 +26,17 @@
 .question .card.card-surface {
 	padding-block: var(--section-gap);
 }
-@media (--q-balloon-wide) {
+@media (--q-desktop) {
 	.question .card.card-surface {
 		padding-block: var(--s-5);
 	}
 }
 .question-actions {
 	margin-block-start: var(--section-gap);
-	border-block-start: var(--hair) solid var(--l-edge);
 	background: var(--l-bg);
+}
+.question-actions:where(:not(.dialog-sheet-foot)) {
+	border-block-start: var(--hair) solid var(--l-edge);
 }
 .question .question-actions {
 	max-inline-size: none;
@@ -46,16 +48,11 @@
 	inset-block-end: calc(var(--s-3) + var(--notice-room));
 	z-index: 1;
 }
-.question .question-actions:has(> .next:not([hidden])) {
-	border-block-start: var(--line) solid var(--l-well);
-	padding-block-start: var(--window-row-gap);
-}
 .question .question-actions:not(:has(> .action-button:not([hidden]))) {
 	display: none;
 }
-.question-actions .action-button {
+.question-actions .action-button.quiet-button {
 	--button-min-block: var(--target-large);
-	max-inline-size: 100%;
 }
 .question-actions .action-button:not(.quiet-button) {
 	--button-padding: var(--s-3) var(--s-6);

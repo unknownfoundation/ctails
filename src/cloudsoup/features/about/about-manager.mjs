@@ -14,7 +14,7 @@ export function bindAboutSheet(
 	showOpener();
 	return {
 		isOpen,
-		openFromAddress(hash, shouldOpenAbout) {
+		showFromAddress(hash, shouldOpenAbout) {
 			const id = readFragmentId(hash);
 			const target = id ? readTarget(id) : null;
 			if (shouldOpenAbout || target) {

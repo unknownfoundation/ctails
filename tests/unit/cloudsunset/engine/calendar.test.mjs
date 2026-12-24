@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	calculateRegisterWindow,
-	clampLinePosition,
+	calculateClampedLinePosition,
 	compareOrdered,
 	countDaysBetween,
 	formatIsoMonth,
 	formatUtcDayIndex,
 	resolveMonthRangeShape,
-	toUtcDayIndex,
+	calculateUtcDayIndex,
 } from "../../../../src/cloudsunset/engine/calendar.mjs";
 
 test("clamps the starting day to the last day of the shorter month", () => {
@@ -32,7 +32,7 @@ test("uses the checked year when every deadline is earlier", () => {
 
 test("keeps the line position inside its endpoints", () => {
 	assert.deepEqual(
-		[-1, 0, 3, 10, 11].map((day) => clampLinePosition(day, 10)),
+		[-1, 0, 3, 10, 11].map((day) => calculateClampedLinePosition(day, 10)),
 		[0, 0, 0.3, 1, 1],
 	);
 });
@@ -49,7 +49,10 @@ test("distinguishes a same-month range from a range across years", () => {
 });
 
 test("round trips a leap day as an index", () => {
-	assert.equal(formatUtcDayIndex(toUtcDayIndex("2024-02-29")), "2024-02-29");
+	assert.equal(
+		formatUtcDayIndex(calculateUtcDayIndex("2024-02-29")),
+		"2024-02-29",
+	);
 });
 
 test("produces all three ordered comparison values", () => {

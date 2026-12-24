@@ -1,10 +1,12 @@
 // Answer choices are sampled from the table's replayed random stream.
 import { requireWrongChoices } from "./choice-supply.mjs";
-import { shuffleCards } from "../deck/random-draws.mjs";
+import { buildShuffledCards } from "../deck/random-draws.mjs";
 
 // A history entry counts only for a card of the area whose history holds it.
-export function answeredIds(cards, areas, histories) {
-	const owner = new Map(cards.map((c) => [c.id, c.area]));
+export function listAnsweredIds(cards, areas, histories) {
+	const owner = new Map(
+		cards.map((cardRecord) => [cardRecord.id, cardRecord.area]),
+	);
 	return new Set(
 		areas.flatMap((area) =>
 			(histories[area] ?? []).filter((id) => owner.get(id) === area),
@@ -12,7 +14,7 @@ export function answeredIds(cards, areas, histories) {
 	);
 }
 
-export function sampleChoices(card, random, count) {
+export function selectSampledChoices(card, random, count) {
 	requireWrongChoices(card, count);
 	if (card.right.length !== 1 && card.choiceVersion !== 2)
 		throw new Error("Unsupported choice version for " + card.id);
@@ -28,20 +30,20 @@ export function sampleChoices(card, random, count) {
 	const wrong = [];
 	for (let i = 0; i < count; i++)
 		wrong.push(...remaining.splice(Math.floor(random() * remaining.length), 1));
-	return shuffleCards([...wrong, ...card.right], random);
+	return buildShuffledCards([...wrong, ...card.right], random);
 }
 
-export function exactPicks(picks, right) {
+export function hasExactPicks(picks, right) {
 	return (
 		picks.length === right.length && right.every((id) => picks.includes(id))
 	);
 }
 
-export function doPicksMatchVerdict(way, row, card, rightVerdict) {
+export function isVerdictConsistentWithPicks(way, row, card, rightVerdict) {
 	if (way !== "pick" || row.outcome === "late") return row.picks.length === 0;
 	const { right } = card(row.id);
 	return (
 		row.picks.length === right.length &&
-		exactPicks(row.picks, right) === (row.outcome === rightVerdict)
+		hasExactPicks(row.picks, right) === (row.outcome === rightVerdict)
 	);
 }

@@ -103,7 +103,7 @@
 	--button-padding: var(--button-compact-padding);
 }
 
-@container ft (min-width: 48rem) {
+@container ft (--q-foot-row) {
 	.ft-in {
 		flex-direction: row;
 		flex-wrap: wrap;
@@ -129,7 +129,7 @@
 }
 /* where the row does not fit in one line (48rem to 72rem) it breaks at one fixed place: the two plain lines first,
    then the maker's link with the button beside it; never the button alone on a line */
-@container ft (min-width: 48rem) and (max-width: 71.99rem) {
+@container ft (--q-foot-wrapped-row) {
 	.ft-in::before {
 		content: "";
 		flex-basis: 100%;
@@ -146,7 +146,7 @@
 	}
 }
 
-@container ft (min-width: 17rem) and (max-width: 47.99rem) {
+@container ft (--q-foot-link-grid) {
 	.ft-in:has(> .ft-link-li) {
 		display: grid;
 		grid-template-columns: 1fr max-content max-content 1fr;

@@ -52,20 +52,20 @@ it("removes the painted state when the sheet closes", () => {
 
 it("opens and centers the heading addressed within the sheet", () => {
 	const { effects, sheet, heading } = setup();
-	sheet.openFromAddress("#about-heading", false);
+	sheet.showFromAddress("#about-heading", false);
 	assert.equal(sheet.isOpen(), true);
 	assert.deepEqual(effects.at(-1), ["scroll", heading]);
 });
 
 it("keeps the sheet closed on an unrelated fragment", () => {
 	const { sheet } = setup();
-	sheet.openFromAddress("#section", false);
+	sheet.showFromAddress("#section", false);
 	assert.equal(sheet.isOpen(), false);
 });
 
 it("opens an explicitly requested sheet without scrolling to an unrelated fragment", () => {
 	const { sheet, effects } = setup();
-	sheet.openFromAddress("#section", true);
+	sheet.showFromAddress("#section", true);
 	assert.equal(sheet.isOpen(), true);
 	assert.deepEqual(effects, ["show opener", "opening intent", ["paint", true]]);
 });

@@ -1,7 +1,9 @@
 // The timer presents the engine clock and its chosen countdown signal.
 import { formatClockFigure } from "../../../../shared/controls/clock-figure.mjs";
-export function clockFigure(seconds, say) {
-	return formatClockFigure(seconds, (fields) => say("timer.clock", fields));
+export function formatTimerClock(seconds, formatWord) {
+	return formatClockFigure(seconds, (fields) =>
+		formatWord("timer.clock", fields),
+	);
 }
 // The bar stands where the quiz's own clock says (the time left over the time given), then, while that clock runs,
 // runs down to nothing in one straight transition over the time left. Each draw starts the run again from the clock's
@@ -20,12 +22,17 @@ export function paintTimerReading(timer, figure) {
 	timer.querySelector(".timer-fig").textContent = figure;
 }
 
-export function paintClockSignal(log, { word, figure }, put, makeElement) {
+export function paintClockSignal(
+	log,
+	{ word, figure },
+	writeWord,
+	makeElement,
+) {
 	const line = makeElement("span");
-	put(line, word, { n: figure });
+	writeWord(line, word, { n: figure });
 	log.append(line, " ");
 }
 
-export function clearClockSignals(log) {
+export function paintEmptyClockSignals(log) {
 	log.replaceChildren();
 }

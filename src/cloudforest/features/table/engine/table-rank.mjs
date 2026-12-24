@@ -1,15 +1,15 @@
 // Seats that reached the goal place above the rest, whoever reached it first. Inside each part, a higher score places higher and
 // more right answers break an equal score; seats equal on both share a place, and the next place skips them.
-export function assignPlaces(rows, firstPlace) {
-	const sorted = [...rows].sort(rankKeys);
+export function buildPlaces(rows, firstPlace) {
+	const sorted = [...rows].sort(compareRankKeys);
 	let place = firstPlace;
 	return sorted.map((row, i) => {
-		if (i && rankKeys(sorted[i - 1], row) !== 0) place = i + firstPlace;
+		if (i && compareRankKeys(sorted[i - 1], row) !== 0) place = i + firstPlace;
 		return { ...row, place };
 	});
 }
 
-export function rankSeats(table, score) {
+export function buildSeatRankings(table, score) {
 	const reached = table.finishingRound?.reached ?? [];
 	const remaining = table.seats
 		.map(({ id }) => id)
@@ -20,7 +20,7 @@ export function rankSeats(table, score) {
 		keys: [score(seat), table.answerCounts[seat].rightAnswers],
 	}));
 	const groups = [];
-	for (const { seat, place, keys } of assignPlaces(
+	for (const { seat, place, keys } of buildPlaces(
 		rows,
 		table.rules.shared.firstPlace,
 	)) {
@@ -63,7 +63,7 @@ export function buildRankedReportRows(table, rule) {
 	);
 }
 
-function rankKeys(left, right) {
+function compareRankKeys(left, right) {
 	const priority = (right.priority ?? 0) - (left.priority ?? 0);
 	if (priority) return priority;
 	for (const [i, value] of left.keys.entries())

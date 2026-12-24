@@ -28,6 +28,7 @@ import {
 	readScriptNodes,
 	readString,
 	isNamedConstant,
+	isNamedLiteralTable,
 } from "../../shared/syntax/read-program.mjs";
 
 const LINE_BREAK = /[\r\n]/;
@@ -45,12 +46,26 @@ const TYPE_NAMES = new Set([
 	"symbol",
 	"bigint",
 ]);
+
+const writeLiteralTableValues = (node, excluded) => {
+	if (node?.type === "ArrayExpression")
+		for (const element of node.elements)
+			writeLiteralTableValues(element, excluded);
+	else if (node?.type === "ObjectExpression")
+		for (const property of node.properties) {
+			if (property.type !== "Property" || property.computed) continue;
+			excluded.add(property.key);
+			writeLiteralTableValues(property.value, excluded);
+		}
+	else if (node && readString(node) !== undefined) excluded.add(node);
+};
+
 const readScriptLiterals = (source, path) => {
 	const excludedRanges = new Set();
 	const phrases = [];
 	const program = parseScript(source, path);
 
-	for (const { node } of readScriptNodes(program)) {
+	for (const { node, parent } of readScriptNodes(program)) {
 		if (
 			node.type === "VariableDeclarator" &&
 			isNamedConstant(node.id) &&
@@ -58,7 +73,8 @@ const readScriptLiterals = (source, path) => {
 		) {
 			for (const { node: member } of readScriptNodes(node.init))
 				excludedRanges.add(member);
-		}
+		} else if (isNamedLiteralTable(node, parent))
+			writeLiteralTableValues(node.init, excludedRanges);
 		const phrase = readString(node);
 		if (phrase !== undefined && !excludedRanges.has(node)) {
 			phrases.push(phrase);

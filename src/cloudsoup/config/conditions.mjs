@@ -1,4 +1,10 @@
+// The overview grid selects its named layout conditions at the listed viewport widths.
 export default [
+	{
+		name: "q-overview-compact",
+		predicate: "(width < 30rem)",
+		description: "Width where the reference overview uses its compact grid.",
+	},
 	{
 		name: "q-overview-pair",
 		predicate: "(48rem <= width < 80rem)",
@@ -8,17 +14,5 @@ export default [
 		name: "q-overview-triple",
 		predicate: "(width >= 80rem)",
 		description: "the viewport range where group squares fit three columns",
-	},
-	{
-		name: "q-narrow",
-		predicate: "(max-width: 63.99em)",
-		description:
-			"a phone or a tablet: the side column is a drawer (app.js reads it; a stylesheet writes @media (--q-narrow))",
-	},
-	{
-		name: "q-wide",
-		predicate: "(min-width: 64em)",
-		description:
-			"a desktop: the side column stands beside the cards, 1024px and over (@media (--q-wide))",
 	},
 ];

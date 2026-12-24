@@ -1,10 +1,10 @@
 // A registered position must open in the state its address promises.
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/pages/table-reviews.mjs";
 
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { ladderGame as ladder } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
@@ -14,7 +14,7 @@ import {
 } from "../../../../src/cloudforest/pages/page-data.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 describe("Review addresses for the cycle", () => {
 	for (const [state, predicate] of [
@@ -58,7 +58,7 @@ describe("Review addresses for the cycle", () => {
 					fingerprint: forest.fingerprint,
 				});
 				assert.ok(
-					engine.validate(table),
+					engine.isCheckpointValid(table),
 					"addressed save must pass the page-entry validator",
 				);
 				const handCards = table.seats.flatMap(

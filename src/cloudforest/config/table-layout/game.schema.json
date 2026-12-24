@@ -8,26 +8,28 @@
 		"board": {
 			"type": "object",
 			"properties": {
-				"columns": { "type": "integer" },
-				"rows": { "type": "integer" },
-				"gap": { "type": "integer" },
+				"columns": { "unit": "Count", "type": "integer" },
+				"rows": { "unit": "Count", "type": "integer" },
+				"gap": { "unit": "Px", "type": "integer" },
 				"large": {
 					"type": "object",
 					"properties": {
-						"columns": { "type": "integer" },
+						"columns": { "unit": "Count", "type": "integer" },
 						"wideColumnChoices": {
+							"unit": "Count",
 							"type": "array",
 							"items": { "type": "integer" },
 							"minItems": 1
 						},
-						"cardWidth": { "type": "integer" },
-						"gap": { "type": "integer" }
+						"cardWidth": { "unit": "Px", "type": "integer" },
+						"gap": { "unit": "Px", "type": "integer" }
 					},
 					"required": ["columns", "wideColumnChoices", "cardWidth", "gap"],
 					"additionalProperties": false
 				},
-				"endPlateAir": { "type": "number" },
+				"endPlateAir": { "unit": "Px", "type": "number" },
 				"cardWidth": {
+					"unit": "Px",
 					"type": "object",
 					"properties": {
 						"tall": { "type": "integer" },
@@ -36,9 +38,9 @@
 					"required": ["tall", "low"],
 					"additionalProperties": false
 				},
-				"stackedColumns": { "type": "integer" },
-				"stackedCardWidth": { "type": "integer" },
-				"stackedGap": { "type": "integer" }
+				"stackedColumns": { "unit": "Count", "type": "integer" },
+				"stackedCardWidth": { "unit": "Px", "type": "integer" },
+				"stackedGap": { "unit": "Px", "type": "integer" }
 			},
 			"required": [
 				"columns",

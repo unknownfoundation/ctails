@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { prepareCollect } from "../../../../../../../src/cloudforest/features/table/engine/games/collect-supply.mjs";
+import { buildCollectSupply } from "../../../../../../../src/cloudforest/features/table/engine/games/collect-supply.mjs";
 
 const questions = ["fir", "oak", "pine"].map((service) => ({
 	id: service,
@@ -34,13 +34,13 @@ const inputs = {
 
 it("refuses an opening when the selected questions cannot fill the list", () => {
 	assert.equal(
-		prepareCollect({ ...inputs, questions: questions.slice(0, 1) }),
+		buildCollectSupply({ ...inputs, questions: questions.slice(0, 1) }),
 		null,
 	);
 });
 
 it("prints the configured difficulty for each listed service", () => {
-	const { recipe, lists } = prepareCollect(inputs);
+	const { recipe, lists } = buildCollectSupply(inputs);
 	assert.deepEqual(lists, [["oak", "pine"]]);
 	assert.deepEqual(
 		recipe.hands.map((hand) =>

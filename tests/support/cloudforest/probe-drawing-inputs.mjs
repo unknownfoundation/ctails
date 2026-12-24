@@ -1,6 +1,6 @@
 import {
 	isAboutOpen,
-	outsideSheet,
+	isOutsideSheet,
 } from "../../../src/cloudforest/features/about/about-adapter.mjs";
 import * as areaOffer from "../../../src/cloudforest/features/setup/views/area-offer.mjs";
 import * as setupDialog from "../../../src/cloudforest/features/setup/views/setup-dialog.mjs";
@@ -29,7 +29,7 @@ import {
 	readCollectMainAction,
 	readQuestionMainAction,
 } from "../../../src/cloudforest/features/table/adapters/card-controls.mjs";
-import { clearLiftedCards } from "../../../src/cloudforest/features/table/views/card-presses.mjs";
+import { paintClearedCardLifts } from "../../../src/cloudforest/features/table/views/card-presses.mjs";
 import { readQuestionBody } from "../../../src/cloudforest/features/table/views/question-panel.mjs";
 import {
 	findSteppingBoardFocus,
@@ -43,7 +43,7 @@ import {
 import * as cardFlightDrawing from "../../../src/cloudforest/features/table/views/card-flight.mjs";
 import {
 	paintCloudTransform,
-	showCloud,
+	paintCloudVisibility,
 } from "../../../src/cloudforest/features/table/views/stump-cloud.mjs";
 import {
 	paintPageScreen,
@@ -63,8 +63,8 @@ import {
 	writeOpeningTableRelease,
 } from "../../../src/cloudforest/features/setup/adapters/review-opening.mjs";
 import {
-	beginAwardMotion,
-	clearAwardMotion,
+	paintAwardMotionStart,
+	paintAwardMotionEnd,
 	isEndingScreenShown,
 	paintAwardLength,
 } from "../../../src/cloudforest/features/ending/views/award-ceremony.mjs";
@@ -78,19 +78,19 @@ import {
 	readTableCover,
 } from "../../../src/cloudforest/features/table/views/table-cover.mjs";
 import {
-	animateElement,
-	canAnimate,
+	startElementAnimation,
+	hasAnimationSupport,
 } from "../../../src/cloudforest/features/table/views/element-motion.mjs";
 import {
-	drawSeatName,
-	drawWrappedNames,
+	paintSeatNameWords,
+	paintWrappedNameWords,
 	paintPortraitLabel,
 	paintSeatPosition,
 	paintSeatScore,
 	paintTableCentre,
 	readSeatName,
 	readTurnSeat,
-	toggleHandRail,
+	applyHandRailToggle,
 } from "../../../src/cloudforest/features/table/views/table-seats.mjs";
 import {
 	readDrawControl,
@@ -100,8 +100,8 @@ import {
 import { showFocusedHandCard } from "../../../src/cloudforest/features/table/managers/focus-effects.mjs";
 import {
 	buildPlayElement,
-	clearCardCaption,
-	closeQuestionPanel,
+	paintClearedCardCaption,
+	hideQuestionPanel,
 	isLiftedCard,
 	paintCardMarkup,
 	paintLiftedCard,
@@ -138,9 +138,9 @@ import {
 	readTableCreature,
 } from "../../../src/cloudforest/features/table/views/table-opening.mjs";
 import {
-	capturePress,
+	stopPressPropagation,
 	isQuestionControl,
-	preventPress,
+	stopPressDefault,
 	readBoardMove,
 	readChoiceButton,
 	readControlAddress,
@@ -213,7 +213,7 @@ const drawings = {
 	isCreatureMoving,
 	isOwlCreature,
 	writeOutsideCardPressListener,
-	clearLiftedCards,
+	paintClearedCardLifts,
 	hasLiftedCard,
 	isTableHidden,
 	readCollectMainAction,
@@ -222,16 +222,16 @@ const drawings = {
 	paintPageScreen,
 	readPageScreen,
 	isAboutOpen,
-	outsideSheet,
+	isOutsideSheet,
 	readSeatId,
 	readHandWidths,
 	paintHandScroll,
 	paintOpeningSeats,
 	paintRulesAddress,
 	readTableCreature,
-	capturePress,
+	stopPressPropagation,
 	isQuestionControl,
-	preventPress,
+	stopPressDefault,
 	readBoardMove,
 	readChoiceButton,
 	readControlAddress,
@@ -241,22 +241,22 @@ const drawings = {
 	readPressedCard,
 	readPressedSuit,
 	readRulesPress,
-	drawSeatName,
-	drawWrappedNames,
+	paintSeatNameWords,
+	paintWrappedNameWords,
 	paintPortraitLabel,
 	paintSeatPosition,
 	paintSeatScore,
 	paintTableCentre,
 	readSeatName,
 	readTurnSeat,
-	toggleHandRail,
+	applyHandRailToggle,
 	readDrawControl,
 	readFocusedCard,
 	readTableHeading,
 	showFocusedHandCard,
 	buildPlayElement,
-	clearCardCaption,
-	closeQuestionPanel,
+	paintClearedCardCaption,
+	hideQuestionPanel,
 	isLiftedCard,
 	paintCardMarkup,
 	paintLiftedCard,
@@ -289,16 +289,16 @@ const drawings = {
 	readReviewSetupGame,
 	readSetupHeading,
 	writeOpeningTableRelease,
-	beginAwardMotion,
-	clearAwardMotion,
+	paintAwardMotionStart,
+	paintAwardMotionEnd,
 	isEndingScreenShown,
 	paintAwardLength,
 	isQuestionReady,
 	isQuestionShowing,
 	paintTableCover,
 	readTableCover,
-	canAnimate,
-	animateElement,
+	hasAnimationSupport,
+	startElementAnimation,
 	readRemountedFocus,
 	isPageFocus,
 	writeHandoverListeners,
@@ -319,28 +319,28 @@ const drawings = {
 	readTableFocus,
 	isVisiblePlayTarget,
 	paintCloudTransform,
-	showCloud,
+	paintCloudVisibility,
 };
 
 export const readDrawingInputs = (sandbox) => ({
 	...drawings,
-	settleHandArrival: (table, id) =>
-		playingSeatDrawing.settleHandArrival(table, id, sandbox.CSS?.escape),
-	readPileFace: (table, $, id) =>
-		flightPlaces.readPileFace(table, $, id, sandbox.CSS?.escape),
+	paintSettledHandArrival: (table, id) =>
+		playingSeatDrawing.paintSettledHandArrival(table, id, sandbox.CSS?.escape),
+	readPileFace: (table, findElement, id) =>
+		flightPlaces.readPileFace(table, findElement, id, sandbox.CSS?.escape),
 	readHandFlightWidth: (table) =>
 		flightPlaces.readHandFlightWidth(table, sandbox.getComputedStyle),
 	paintShortOwlLine: (handles, model) =>
 		owlPromptDrawing.paintShortOwlLine(handles, model, sandbox.CSS?.escape),
-	showNextNameFocus: (dialog, $$, event) =>
+	showNextNameFocus: (dialog, selectElements, event) =>
 		setupDialogEffects.showNextNameFocus(
 			dialog,
-			$$,
+			selectElements,
 			event,
 			sandbox.Node?.DOCUMENT_POSITION_FOLLOWING,
 		),
-	startCreatureMove: (creature, $) =>
-		startCreatureMove(creature, $, sandbox.CSSAnimation),
+	startCreatureMove: (creature, findElement) =>
+		startCreatureMove(creature, findElement, sandbox.CSSAnimation),
 	focusPlay: (element) =>
 		showPlayFocus(element, sandbox.pageDocument, sandbox.narrow),
 	focusQuiet: (element) => showQuietFocus(element, sandbox.narrow),
@@ -353,7 +353,9 @@ export const readDrawingInputs = (sandbox) => ({
 	readReplayControl: (page = sandbox.pageDocument) =>
 		page.getElementById("end-again"),
 	readSetupNames: (dialog = sandbox.setupDialogElement) =>
-		sandbox.$$(sandbox.NAME_INPUT, dialog).map((field) => field.placeholder),
+		sandbox
+			.selectElements(sandbox.NAME_INPUT, dialog)
+			.map((field) => field.placeholder),
 	readAreaName: (chips, area) =>
 		chips
 			.find((chip) => chip.dataset.area === area)
@@ -364,7 +366,7 @@ export const readDrawingInputs = (sandbox) => ({
 				.filter((chip) => chip.dataset.area !== sandbox.ALL_AREAS)
 				.map((chip) => [
 					chip.dataset.area,
-					sandbox.$(sandbox.FIELD_MARK, chip).textContent,
+					sandbox.findElement(sandbox.FIELD_MARK, chip).textContent,
 				]),
 		),
 });

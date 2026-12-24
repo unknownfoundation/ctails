@@ -15,9 +15,9 @@ it("announces a new acting seat just once at a settled turn", () => {
 			seats: [seat],
 			previousView: { turnSeat: "a" },
 			paintSeatMarker: () => undefined,
-			nameOf: () => "Rowan",
-			tell: (text) => calls.push(text),
-			word: (key, fields) => [key, fields.name],
+			readNameOf: () => "Rowan",
+			writeSpokenWord: (text) => calls.push(text),
+			formatWord: (key, fields) => [key, fields.name],
 		},
 	);
 	paint({ question: null }, seat, true);

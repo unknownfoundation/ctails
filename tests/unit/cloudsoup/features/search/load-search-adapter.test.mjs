@@ -18,8 +18,8 @@ it("opens the part list once and retries the registered part by name", async () 
 	const drop = { dataset: { part: "search-index", partList: "parts.js" } };
 	const adapter = bindSearchPart({}, () => library, drop);
 	assert.equal(adapter.hasParts(), true);
-	assert.deepEqual(await adapter.retry(), { state: "ready", content: [] });
-	await adapter.retry();
+	assert.deepEqual(await adapter.loadAgain(), { state: "ready", content: [] });
+	await adapter.loadAgain();
 	assert.deepEqual(observations, [
 		{ index: "parts.js" },
 		"search-index",

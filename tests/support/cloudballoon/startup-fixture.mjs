@@ -127,6 +127,7 @@ before(() => {
 		"scripts/shared/config/bundles.mjs",
 		APP + "/pages/config.mjs",
 		APP + "/pages.mjs",
+		APP + "/parameters.mjs",
 		APP + "/config/keyboard.mjs",
 		"src/shared/config/keyboard.mjs",
 		...listBrowserScriptSourcePaths(ROOT, manifest.scripts),
@@ -167,9 +168,9 @@ before(() => {
 					{
 						...request,
 						contents: `
-						import { openSet, withdrawSetupRequests } from "./src/cloudballoon/features/quiz/managers/quiz-setup.mjs";
+						import { loadQuizSet, stopSetupRequests } from "./src/cloudballoon/features/quiz/managers/quiz-setup.mjs";
 						import { readActiveQuizParts } from "./src/cloudballoon/features/quiz/managers/sitting-state.mjs";
-						globalThis.setup = { openSet, withdrawSetupRequests, readActiveQuizParts };
+						globalThis.setup = { loadQuizSet, stopSetupRequests, readActiveQuizParts };
 						${request.contents}
 					`,
 					},

@@ -1,8 +1,9 @@
 import {
 	bindRegisterControls,
 	bindRegisterSearch,
-	initializeRegister,
+	startRegisterPage,
 } from "../../../src/cloudsunset/features/register/register.mjs";
+import { buildLayout } from "../../../src/cloudsunset/features/layout/layout.mjs";
 import { readRawWord } from "../../../src/cloudsunset/pages/locales.mjs";
 import { listWebSearchDatedEntryWords } from "../../../src/shared/build/web-search-words.mjs";
 import { builtDocument } from "../built-document.mjs";
@@ -184,8 +185,8 @@ export function registerFixture(
 		observers,
 		listeners,
 		bindRegister(showScene) {
-			initializeRegister(settings, showScene, browser);
-			bindRegisterControls();
+			startRegisterPage(settings, showScene, browser);
+			bindRegisterControls(buildLayout(browser));
 			bindRegisterSearch();
 		},
 		settleFonts: async () => {

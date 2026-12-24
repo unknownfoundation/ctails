@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import {
 	storeFixture,
 	storeSnapshot,
@@ -18,21 +18,21 @@ it("resumes and plays a Collect save dealt with extra spares", async () => {
 	const store = storeFixture(),
 		engine = savedEngine();
 	storeSnapshot(store, saved);
-	const keeper = savedGame({
+	const keeper = buildCheckpointStore({
 		store,
 		exclusive: (operation) => operation(),
 		fingerprint: saved.fingerprint,
 	});
-	const { table } = await keeper.restore(engine.validate);
+	const { table } = await keeper.loadPlayCheckpoint(engine.isCheckpointValid);
 	assert.ok(table, "the keeper restores the pre-change save");
 	assert.equal(Object.keys(table.cardPlaces).length, SAVED_PACK_SIZE);
 	assert.deepEqual(table.zones, saved.zones);
 	const press = (table, type) => {
 		const action = engine
-			.legalActions(table)
+			.listLegalActions(table)
 			.find((action) => action.type === type);
 		assert.ok(action, type);
-		return engine.step(table, {
+		return engine.applyTableAction(table, {
 			...action,
 			tableId: table.tableId,
 			revision: table.revision,
@@ -43,9 +43,9 @@ it("resumes and plays a Collect save dealt with extra spares", async () => {
 	const played = press(resumed.table, "play");
 	assert.equal(played.table.phase, "question");
 	assert.ok(played.events.some(({ type }) => type === "questionOpened"));
-	const committed = await keeper.commit(table, played);
+	const committed = await keeper.saveCheckpointTransition(table, played);
 	assert.equal(
-		(await keeper.restore(engine.validate)).table.revision,
+		(await keeper.loadPlayCheckpoint(engine.isCheckpointValid)).table.revision,
 		committed.table.revision,
 	);
 });

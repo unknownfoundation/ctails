@@ -5,6 +5,6 @@ export const readPeriodJumps = () =>
 	readRegisterBrowser().document.querySelectorAll(".cell-press");
 export const onPeriodJump = (button, move) =>
 	button.addEventListener("click", () => move(button.dataset.to));
-export const flushRowLayout = () => {
+export const measureRowLayout = () => {
 	void readRegisterBrowser().document.body.offsetWidth;
 };

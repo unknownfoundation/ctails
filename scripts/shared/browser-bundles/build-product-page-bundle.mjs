@@ -34,8 +34,8 @@ const readProjectPageSettings = (
 	if (typeof pagesPath !== "string" || !pagesPath)
 		throw new Error(`${SITE_REGISTRY_PATH}: no page manifest for ${product}`);
 
-	const pageParams = [
-		...readRegisteredQueries(pagesPath, sources.read).pageParams,
+	const pageParameters = [
+		...readRegisteredQueries(pagesPath, sources.read).pageParameters,
 	].sort(calculateTextOrder);
 
 	return {
@@ -43,7 +43,7 @@ const readProjectPageSettings = (
 		productBindings: readKeyboardBindings(
 			join(readSourceFolder(), product, bundle.productKeys),
 		),
-		params: Object.fromEntries(pageParams.map((name) => [name, name])),
+		params: Object.fromEntries(pageParameters.map((name) => [name, name])),
 	};
 };
 

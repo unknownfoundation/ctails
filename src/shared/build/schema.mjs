@@ -13,7 +13,7 @@ const validator = new Ajv2020({
 	ownProperties: true,
 });
 const valueRules = new Map();
-const VALUE_KEYWORDS = [
+const valueKeywords = [
 	"type",
 	"exclusiveMinimum",
 	"enum",
@@ -31,6 +31,27 @@ const TYPES = Object.freeze([
 	"number",
 	"object",
 	"string",
+]);
+// The same units name quantity keys and schema annotations.
+export const SETTING_UNITS = Object.freeze([
+	"Ms",
+	"Px",
+	"Rem",
+	"Em",
+	"Share",
+	"Count",
+	"Deg",
+	"Seconds",
+	"Minutes",
+	"Days",
+	"Months",
+	"Hz",
+	"Db",
+	"Ratio",
+	"SvgUnits",
+	"Tenths",
+	"Points",
+	"Index",
 ]);
 const checkExclusiveMinimum = (setting, { where, keyword, findings }) => {
 	if (!Number.isFinite(setting))
@@ -116,7 +137,7 @@ const checkItems = (setting, { where, keyword, ignored, findings }) => {
 		checkSchemaKeywords(setting, `${where}/${keyword}`, { ignored, findings });
 };
 
-const checkEnum = (setting, { where, keyword, findings }) => {
+const checkEnumeration = (setting, { where, keyword, findings }) => {
 	if (!Array.isArray(setting))
 		findings.push(`schema ${where}: "${keyword}" is a list of values`);
 };
@@ -164,10 +185,18 @@ const checkSchemaList = (setting, { where, keyword, ignored, findings }) => {
 	});
 };
 
+/** @param {unknown} setting @param {{where: string, findings: string[]}} input */
+const checkUnit = (setting, { where, findings }) => {
+	if (typeof setting !== "string" || !SETTING_UNITS.includes(setting))
+		findings.push(
+			`schema ${where}: "unit" must be one of ${SETTING_UNITS.join(", ")}`,
+		);
+};
+
 const FORMS = Object.freeze({
 	$schema: checkDialect,
 	additionalProperties: checkAdditionalProperties,
-	enum: checkEnum,
+	enum: checkEnumeration,
 	exclusiveMinimum: checkExclusiveMinimum,
 	items: checkItems,
 	maxItems: checkBound,
@@ -178,9 +207,10 @@ const FORMS = Object.freeze({
 	properties: checkProperties,
 	required: checkRequired,
 	type: checkTypeForm,
+	unit: checkUnit,
 });
 
-const KEYWORDS = Object.freeze(Object.keys(FORMS));
+const keywords = Object.freeze(Object.keys(FORMS));
 
 export class SchemaError extends Error {
 	constructor(findings) {
@@ -219,12 +249,12 @@ const checkObjectValue = (schema, value, { path, findings, errors }) => {
 	const unnamed = new Set(
 		errors
 			.filter(({ keyword }) => keyword === "additionalProperties")
-			.map(({ params }) => params.additionalProperty),
+			.map(({ params: parameters }) => parameters.additionalProperty),
 	);
 
-	for (const { keyword, params } of errors) {
+	for (const { keyword, params: parameters } of errors) {
 		if (keyword === "required")
-			findings.push(`${path}: lacks "${params.missingProperty}"`);
+			findings.push(`${path}: lacks "${parameters.missingProperty}"`);
 	}
 
 	for (const [key, member] of Object.entries(value)) {
@@ -260,12 +290,15 @@ const formatAllowedMember = (member) =>
 const readValueErrors = (schema, value) => {
 	// This node's checks provide verdicts. The walk below keeps the order of the
 	// reader's diagnostics, including first reasons for oneOf and key order.
-	const hasEmptyEnum = schema.enum?.length === 0;
+	const hasEmptyEnumeration = schema.enum?.length === 0;
 	const rules = Object.fromEntries(
-		VALUE_KEYWORDS.filter(
-			(keyword) =>
-				Object.hasOwn(schema, keyword) && (keyword !== "enum" || !hasEmptyEnum),
-		).map((keyword) => [keyword, schema[keyword]]),
+		valueKeywords
+			.filter(
+				(keyword) =>
+					Object.hasOwn(schema, keyword) &&
+					(keyword !== "enum" || !hasEmptyEnumeration),
+			)
+			.map((keyword) => [keyword, schema[keyword]]),
 	);
 
 	if (rules.additionalProperties === false && schema.properties) {
@@ -273,7 +306,7 @@ const readValueErrors = (schema, value) => {
 			Object.keys(schema.properties).map((property) => [property, {}]),
 		);
 	}
-	if (hasEmptyEnum) {
+	if (hasEmptyEnumeration) {
 		// The accepted schema form includes an empty enumeration, which accepts no value.
 		rules.not = {};
 	}
@@ -325,7 +358,7 @@ const checkValue = (schema, value, { path, findings }) => {
 // Generator annotations carry no validation rule.
 export const checkSchema = (schema, { ignore = [] } = {}) => {
 	const ignoredKeywords = new Set(ignore);
-	const disabledKeywords = KEYWORDS.filter((keyword) =>
+	const disabledKeywords = keywords.filter((keyword) =>
 		ignoredKeywords.has(keyword),
 	);
 

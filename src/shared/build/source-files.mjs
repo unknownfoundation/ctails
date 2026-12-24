@@ -18,9 +18,9 @@ import {
 } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const LEADING_NEGATION = /^!/;
-const LEADING_SLASH = /^\//;
-const SOURCE_LINE_BREAK = /\r?\n/;
+const leadingNegation = /^!/;
+const leadingSlash = /^\//;
+const sourceLineBreak = /\r?\n/;
 export const ROOT = resolve(
 	fileURLToPath(new URL("../../../", import.meta.url)),
 );
@@ -100,9 +100,9 @@ export const listGameRuleNames = (entries) => {
 		);
 };
 
-const readPhysicalFileStats = (file) =>
+const readPhysicalFileMetadata = (file) =>
 	statSync(file, { throwIfNoEntry: false });
-const readPhysicalEntryStats = (file) =>
+const readPhysicalEntryMetadata = (file) =>
 	lstatSync(file, { throwIfNoEntry: false });
 const readPhysicalFileContents = (file, encoding) =>
 	readFileSync(file, encoding);
@@ -115,8 +115,8 @@ const buildSourceReader = (
 		readDirectory = listDirectoryEntries,
 		readContents = readPhysicalFileContents,
 		hasEntry = hasPhysicalEntry,
-		readFileStats = readPhysicalFileStats,
-		readEntryStats = readPhysicalEntryStats,
+		readFileMetadata = readPhysicalFileMetadata,
+		readEntryMetadata = readPhysicalEntryMetadata,
 	} = {},
 ) => {
 	let population;
@@ -139,12 +139,12 @@ const buildSourceReader = (
 		return join(root, resolveRelativeSourcePath(path));
 	};
 	const isSourceFile = (path) => {
-		return Boolean(readFileStats(resolvePhysicalFile(path))?.isFile());
+		return Boolean(readFileMetadata(resolvePhysicalFile(path))?.isFile());
 	};
 	const findSourceLocation = (path) => {
 		const physical = resolvePhysicalFile(path);
 
-		if (!readFileStats(physical)?.isFile())
+		if (!readFileMetadata(physical)?.isFile())
 			throw new Error(`missing source file: ${path}`);
 
 		return physical;
@@ -199,10 +199,10 @@ const buildSourceReader = (
 		return hasEntry(resolvePhysicalFile(path));
 	};
 	const hasFolder = (path) => {
-		return Boolean(readEntryStats(resolvePhysicalFile(path))?.isDirectory());
+		return Boolean(readEntryMetadata(resolvePhysicalFile(path))?.isDirectory());
 	};
 	const isRegularFile = (path) => {
-		return Boolean(readEntryStats(resolvePhysicalFile(path))?.isFile());
+		return Boolean(readEntryMetadata(resolvePhysicalFile(path))?.isFile());
 	};
 	const resolveImportPath = (file, specifier) => {
 		return posix.join(
@@ -298,12 +298,12 @@ const isArchiveFolderIgnored = (path, rules) => {
 	let isIgnored = false;
 
 	for (const rule of rules) {
-		const pattern = rule.replace(LEADING_NEGATION, "").slice(0, -1);
+		const pattern = rule.replace(leadingNegation, "").slice(0, -1);
 		const anchored = pattern.startsWith("/") || pattern.includes("/");
 		if (
 			matchesGlob(
 				anchored ? path : posix.basename(path),
-				pattern.replace(LEADING_SLASH, ""),
+				pattern.replace(leadingSlash, ""),
 			)
 		)
 			isIgnored = !rule.startsWith("!");
@@ -324,7 +324,7 @@ export const readArchivePopulation = (
 	const text = readRules(ignoreFile);
 	if (text === undefined) return null;
 	const rules = text
-		.split(SOURCE_LINE_BREAK)
+		.split(sourceLineBreak)
 		.filter((line) => !line.startsWith("#") && line.endsWith("/"));
 	const files = new Set();
 	const directories = new Set(["."]);

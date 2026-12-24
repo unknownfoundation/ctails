@@ -5,17 +5,17 @@
 
 import { renderBar } from "../../shared/build/render-bar.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
-import { renderNoticeHost } from "../../shared/windows/render-notice-host.mjs";
+import { renderNoticeHost } from "../../shared/build/render-notice-host.mjs";
 import { VIEW_CARD } from "../consts/views.mjs";
 import { drawing } from "./drawings.mjs";
 import { readRawWord, renderWord, usedWordKeys } from "./locales.mjs";
 import {
 	buildRelativeAddress,
 	FONTS_STYLESHEET_PATH,
-	LOGO_PATH,
+	logoPath,
 	PRESS_SOUND_PATH,
-	SCRIPT_PATH,
-	STYLESHEET_PATH,
+	scriptPath,
+	stylesheetPath,
 } from "./paths.mjs";
 import {
 	about,
@@ -49,11 +49,11 @@ function renderPage(view, folder, buildStamp, pageAssets) {
 <style>:root { --leaving-mark: url("data:image/svg+xml,${leavingMark}"); }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-label-fill="${formatHtmlText(JSON.stringify(titleSources))}">${view.title}</title>
-${view.description ? `<meta name="description" content="${view.description}">\n` : ""}<link rel="icon" href="${formatHtmlText(buildRelativeAddress(pagePath, LOGO_PATH))}">
+${view.description ? `<meta name="description" content="${view.description}">\n` : ""}<link rel="icon" href="${formatHtmlText(buildRelativeAddress(pagePath, logoPath))}">
 <link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, FONTS_STYLESHEET_PATH))}">
-<link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, STYLESHEET_PATH))}">
+<link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, stylesheetPath))}">
 <script>${EARLY}</script>
-<script src="${formatHtmlText(buildRelativeAddress(pagePath, SCRIPT_PATH))}" defer></script>
+<script src="${formatHtmlText(buildRelativeAddress(pagePath, scriptPath))}" defer></script>
 <script src="${formatHtmlText(buildRelativeAddress(pagePath, PRESS_SOUND_PATH))}" defer></script>
 </head>
 <body class="ft-page">

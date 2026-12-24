@@ -1,4 +1,6 @@
 // A popover outside a native modal is inert even when it paints above the modal.
+import { bindViewportResize } from "../adapters/screen.mjs";
+
 export const bindNotices = (document) => {
 	const root = document.documentElement;
 	const view = document.defaultView;
@@ -35,7 +37,7 @@ export const bindNotices = (document) => {
 		if (!host.contains(event.target)) returnFocus = event.target;
 	});
 	new view.ResizeObserver(onNoticeResize).observe(plate);
-	view.addEventListener("resize", onNoticeResize);
+	bindViewportResize(onNoticeResize, view);
 
 	const paintNoticeAnnouncement = (message) => {
 		alert.textContent = status.textContent = "";

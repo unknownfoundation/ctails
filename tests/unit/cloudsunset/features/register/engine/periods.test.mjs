@@ -3,7 +3,7 @@ import test from "node:test";
 import {
 	listAheadPeriods,
 	listQuarterTicks,
-	sortNewestFirst,
+	listNewestFirst,
 } from "../../../../../../src/cloudsunset/features/register/engine/periods.mjs";
 
 test("keeps the end of December through the November midpoint", () => {
@@ -43,7 +43,7 @@ test("sorts equal dates by both names' register names", () => {
 		},
 		{ kind: "entry", record: { name: "A", key_day: null } },
 	];
-	assert.deepEqual(sortNewestFirst(records), [
+	assert.deepEqual(listNewestFirst(records), [
 		records[1],
 		records[0],
 		records[2],

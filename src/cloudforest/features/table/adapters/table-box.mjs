@@ -9,7 +9,7 @@ import {
 
 export const readTableBox = (table) => table.getBoundingClientRect();
 
-export function observeTableBox(
+export function bindTableBox(
 	table,
 	stump,
 	onResize,
@@ -22,30 +22,33 @@ export function observeTableBox(
 	return observer;
 }
 
-export const readTableStump = (table, $) => $(".stump", table);
+export const readTableStump = (table, findElement) =>
+	findElement(".stump", table);
 
-export const readTableTitleBottom = (table, $, view = window) =>
-	$(TABLE_TITLE, table).getBoundingClientRect().bottom + view.scrollY;
+export const readTableTitleBottom = (table, findElement, view = window) =>
+	findElement(TABLE_TITLE, table).getBoundingClientRect().bottom + view.scrollY;
 
 export const readHandWidths = (hand) => ({
 	width: hand.clientWidth,
 	scroll: hand.scrollWidth,
 });
 
-export const readVisibleHands = (seats, $) =>
-	seats.filter((seat) => !seat.hidden).map((seat) => $(HAND, seat));
+export const readVisibleHands = (seats, findElement) =>
+	seats.filter((seat) => !seat.hidden).map((seat) => findElement(HAND, seat));
 
-export const readLayoutCards = (seat, $$) =>
-	$$(HAND_CARD_ITEM, seat).filter((li) => !li.matches(RETIRED_HAND_CARDS));
+export const readLayoutCards = (seat, selectElements) =>
+	selectElements(HAND_CARD_ITEM, seat).filter(
+		(listItem) => !listItem.matches(RETIRED_HAND_CARDS),
+	);
 
 export const readLayoutCardId = (element) => element.dataset.card;
 
 export const isOpeningDeal = (table) => table.hasAttribute(OPENING_DEAL);
 
-export function measureCloudClearance({ page, table, $ }) {
+export function measureCloudClearance({ page, table, findElement }) {
 	const words = [];
 	const walk = page.createTreeWalker(
-		$(TABLE_TITLE, table),
+		findElement(TABLE_TITLE, table),
 		NodeFilter.SHOW_TEXT,
 	);
 	while (walk.nextNode()) {
@@ -58,7 +61,7 @@ export function measureCloudClearance({ page, table, $ }) {
 		range.selectNodeContents(walk.currentNode);
 		words.push(range.getBoundingClientRect());
 	}
-	const plate = $(
+	const plate = findElement(
 		'.seat[data-place="top"]:not([hidden]) ' + PLATE,
 		table,
 	)?.getBoundingClientRect();

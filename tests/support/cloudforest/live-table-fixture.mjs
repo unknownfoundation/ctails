@@ -11,7 +11,7 @@ export const startLiveTable = (game = flash) =>
 	});
 
 export const moveLiveClock = (engine, table, type, now, fields = {}) =>
-	engine.step(table, {
+	engine.applyTableAction(table, {
 		type,
 		now,
 		tableId: table.tableId,

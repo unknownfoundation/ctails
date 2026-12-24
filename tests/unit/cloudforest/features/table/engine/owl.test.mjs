@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import {
 	findOwlPromptKey,
-	owlPeekDelay,
+	calculateOwlPeekDelay,
 	findOwlPromptKey as tableOwlKey,
 } from "../../../../../../src/cloudforest/features/table/engine/owl.mjs";
-import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
 
 it("names a missed answer before a lawful Continue action", () => {
 	assert.equal(
@@ -21,12 +21,12 @@ it("names a missed answer before a lawful Continue action", () => {
 
 it("draws the configured midpoint from the supplied random stream", () => {
 	assert.equal(
-		owlPeekDelay(() => 0.5, 600, 1000),
+		calculateOwlPeekDelay(() => 0.5, 600, 1000),
 		800,
 	);
 });
 
-initializePageInputs();
+startPageInputs();
 
 describe("Shared live table", () => {
 	it("F06 gives an unopened Flash board its own owl message", () => {

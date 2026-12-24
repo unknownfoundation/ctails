@@ -56,6 +56,26 @@ const browserSources = (files) => ({
 	},
 });
 
+it("accepts a literal data export and refuses a browser read in that export", () => {
+	const readPaths = (record) =>
+		listBrowserModulePaths(
+			root,
+			entry,
+			browserSources({
+				[entry]: 'import "./feature.mjs";',
+				[dependency]: record,
+			}),
+		);
+	assert.deepEqual(readPaths('export default { name: "desktop" };'), [
+		dependency,
+		entry,
+	]);
+	assert.throws(
+		() => readPaths("export default { name: document.title };"),
+		/feature\.mjs: effect at import/,
+	);
+});
+
 it("the module entry refuses a missing import", () => {
 	const sources = browserSources({
 		[entry]:

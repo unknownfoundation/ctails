@@ -10,9 +10,9 @@ it("leaves a twinkling logo alone and starts a quiet logo", () => {
 	const starts = [];
 	const twinkle = runForestModules(
 		["features/setup/managers/entrance.mjs"],
-		"twinkle",
+		"startLogoPressTwinkle",
 		{
-			$: () => null,
+			findElement: () => null,
 			isTwinkling: (logo) => logo === moving,
 			startLogoTwinkle: (logo) => starts.push(logo),
 		},

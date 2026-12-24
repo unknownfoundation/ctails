@@ -5,12 +5,12 @@ import {
 	PAGE_HEADING,
 	QUESTION_CONTROLS,
 } from "../consts/table-markup.mjs";
-export function isVisiblePlayTarget(el) {
+export function isVisiblePlayTarget(element) {
 	return (
-		el &&
-		!el.closest("[inert]") &&
-		!el.matches(":disabled") &&
-		el.checkVisibility({ visibilityProperty: true })
+		element &&
+		!element.closest("[inert]") &&
+		!element.matches(":disabled") &&
+		element.checkVisibility({ visibilityProperty: true })
 	);
 }
 
@@ -48,8 +48,8 @@ export function readTableFocus(page, opener) {
 	return { control: focused?.closest?.("#table") ? focused : opener };
 }
 
-export function readRemountedFocus(table, $$, { card, move }) {
-	return $$(QUESTION_CONTROLS, table).find(
+export function readRemountedFocus(table, selectElements, { card, move }) {
+	return selectElements(QUESTION_CONTROLS, table).find(
 		(button) =>
 			isVisiblePlayTarget(button) &&
 			(card

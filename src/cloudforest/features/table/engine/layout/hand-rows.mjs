@@ -3,10 +3,10 @@ import { calculateLaidTiltShare } from "./laid-tilt.mjs";
 import { calculateSurfaceDistanceSquared } from "./surface.mjs";
 import {
 	RIGHT_SIDE,
-	bottomEdge,
+	calculateBottomEdge,
 	buildRectangle,
-	convertDegreesToRadians,
-	rightEdge,
+	calculateRadians,
+	calculateRightEdge,
 } from "./table-geometry.mjs";
 
 // The nominal strip grows with the face. The row can need more space for its measured marks.
@@ -23,7 +23,7 @@ export function calculateHandRow(
 	isTurn,
 	markStep = 0,
 ) {
-	return fitRow(
+	return calculateFittedRow(
 		config,
 		seat,
 		count,
@@ -38,11 +38,11 @@ export function isHandOnBark(bark, seat) {
 	const isInsideBark = (x, y) =>
 		calculateSurfaceDistanceSquared(bark, { x, y }) <= 1 + Number.EPSILON;
 	if (row.isScrolling || !row.poses)
-		return [row.x, rightEdge(row)].every((x) =>
-			[row.y, bottomEdge(row)].every((y) => isInsideBark(x, y)),
+		return [row.x, calculateRightEdge(row)].every((x) =>
+			[row.y, calculateBottomEdge(row)].every((y) => isInsideBark(x, y)),
 		);
 	return row.poses.every((pose, index) => {
-		const angle = convertDegreesToRadians(pose.rotate),
+		const angle = calculateRadians(pose.rotate),
 			cos = Math.cos(angle),
 			sin = Math.sin(angle);
 		const x = row.x + index * row.step + row.cardWidth / 2 + pose.dx,
@@ -75,7 +75,7 @@ export function calculateHandRows(
 			seat,
 			count,
 			isTurn,
-			tabs && Math.max(0, ...tabs.slice(0, -1).flat().map(rightEdge)),
+			tabs && Math.max(0, ...tabs.slice(0, -1).flat().map(calculateRightEdge)),
 		);
 		if (shouldReserveTilt && count > 1 && !row.isScrolling) {
 			const { across, down } = table.tilt;
@@ -97,7 +97,7 @@ export function calculateHandRows(
 			row.poses = published;
 			if (tabs) {
 				row.poses = published.slice();
-				const extra = easeCoveringCards(row, row.poses, tabs);
+				const extra = applyCoveringCardEase(row, row.poses, tabs);
 				if (extra > 0) {
 					row = calculateHandRow(
 						config,
@@ -108,7 +108,7 @@ export function calculateHandRows(
 						row.step + extra,
 					);
 					row.poses = published;
-					easeCoveringCards(row, row.poses, tabs);
+					applyCoveringCardEase(row, row.poses, tabs);
 				}
 			}
 			if (count && !row.isScrolling)
@@ -121,7 +121,7 @@ export function calculateHandRows(
 
 // A hand lies at the resting step, closes towards the least step past its lane, and then scrolls at the least step, so a
 // card drawn into a full hand neither resizes nor spreads the others.
-function fitRow(config, seat, count, cardWidth, markStep) {
+function calculateFittedRow(config, seat, count, cardWidth, markStep) {
 	const [start, end] = seat.lane,
 		available = Math.max(0, end - start);
 	const gaps = Math.max(0, count - 1);
@@ -161,18 +161,21 @@ function calculateHandCardPose(tilt, { id, outer }) {
 // Compare the painted mark with the next card's leading edge at the mark's height.
 // The service icon also keeps clear of the full horizontal reach of the next face.
 function measureMarkIntrusion(row, mark, held, covering) {
-	const angle = convertDegreesToRadians(held.rotate),
+	const angle = calculateRadians(held.rotate),
 		cos = Math.cos(angle),
 		sin = Math.sin(angle);
-	const nextAngle = convertDegreesToRadians(covering.rotate),
+	const nextAngle = calculateRadians(covering.rotate),
 		slope = Math.tan(nextAngle);
 	const halfWidth = row.cardWidth / 2,
 		halfHeight = row.height / 2;
 	const left =
 		row.step + covering.dx + halfWidth * (1 - 1 / Math.cos(nextAngle));
 	let intrusion = -Infinity;
-	for (const x of [mark.x - halfWidth, rightEdge(mark) - halfWidth]) {
-		for (const y of [mark.y - halfHeight, bottomEdge(mark) - halfHeight]) {
+	for (const x of [mark.x - halfWidth, calculateRightEdge(mark) - halfWidth]) {
+		for (const y of [
+			mark.y - halfHeight,
+			calculateBottomEdge(mark) - halfHeight,
+		]) {
 			const markX = halfWidth + held.dx + x * cos - y * sin;
 			const markY = held.dy + x * sin + y * cos;
 			const edge = mark.isCaption
@@ -187,35 +190,38 @@ function measureMarkIntrusion(row, mark, held, covering) {
 	return intrusion;
 }
 
-function easeCoveringCards(row, poses, marks) {
+function applyCoveringCardEase(row, poses, marks) {
 	let extraStep = 0;
 	for (let index = 1; index < poses.length; index++) {
 		const covering = poses[index],
 			held = poses[index - 1],
 			tabs = marks[index - 1];
-		const intrusion = (pose) =>
+		const calculateIntrusion = (pose) =>
 			Math.max(
 				...tabs.map((mark) => measureMarkIntrusion(row, mark, held, pose)),
 			);
-		if (intrusion(covering) <= 0) continue;
-		const poseAt = (share) => ({
+		if (calculateIntrusion(covering) <= 0) continue;
+		const calculatePoseAt = (share) => ({
 			rotate: covering.rotate * share,
 			dx: covering.dx * share,
 			dy: covering.dy * share,
 		});
-		const flat = intrusion(poseAt(0));
+		const flat = calculateIntrusion(calculatePoseAt(0));
 		if (flat > 0) {
-			extraStep = Math.max(extraStep, Math.min(flat, intrusion(covering)));
+			extraStep = Math.max(
+				extraStep,
+				Math.min(flat, calculateIntrusion(covering)),
+			);
 			continue;
 		}
 		let clear = 0,
 			covered = 1;
 		while (covered - clear > Math.sqrt(Number.EPSILON)) {
 			const share = (clear + covered) / 2;
-			if (intrusion(poseAt(share)) <= 0) clear = share;
+			if (calculateIntrusion(calculatePoseAt(share)) <= 0) clear = share;
 			else covered = share;
 		}
-		poses[index] = poseAt(clear);
+		poses[index] = calculatePoseAt(clear);
 	}
 	return extraStep;
 }
@@ -226,7 +232,7 @@ function measurePaintedHand(row, poses) {
 		end = -Infinity,
 		foot = -Infinity;
 	for (const [index, pose] of poses.entries()) {
-		const theta = convertDegreesToRadians(pose.rotate);
+		const theta = calculateRadians(pose.rotate);
 		const across =
 			(Math.abs(Math.cos(theta)) * row.cardWidth +
 				Math.abs(Math.sin(theta)) * row.height) /

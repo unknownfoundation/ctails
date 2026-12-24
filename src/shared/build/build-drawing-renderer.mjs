@@ -3,8 +3,8 @@ import { buildSourceFileReader } from "./source-files.mjs";
 import { join } from "node:path";
 import { writeBuildProblem } from "./problems.mjs";
 
-const TRAILING_LINE_BREAK = /\n$/;
-const SLOT = /\{\{(\w+)\}\}/g;
+const trailingLineBreak = /\n$/;
+const slot = /\{\{(\w+)\}\}/g;
 const SVG = ".svg";
 
 const buildDrawingRenderer = (folder, root) => {
@@ -15,13 +15,13 @@ const buildDrawingRenderer = (folder, root) => {
 				name,
 				buildSourceFileReader(root)
 					.read(join(folder, name + SVG), "utf8")
-					.replace(TRAILING_LINE_BREAK, ""),
+					.replace(trailingLineBreak, ""),
 			);
 
 		return cachedDrawings.get(name);
 	};
 	const renderDrawing = (name, slots = {}) =>
-		readDrawingFile(name).replace(SLOT, (match, slot) => {
+		readDrawingFile(name).replace(slot, (match, slot) => {
 			if (slot in slots) return String(slots[slot]);
 			writeBuildProblem(`the drawing ${name} has no value for {{${slot}}}`);
 

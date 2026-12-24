@@ -191,7 +191,10 @@ describe("Cloud Soup service details", () => {
 	});
 
 	it("T2 draws facts as a regular section with body-size values and item headings", () => {
-		const css = readFileSync(DIST + "cloudsoup/cloudsoup.css", "utf8");
+		const readStyleToken = readFileSync(
+			DIST + "cloudsoup/cloudsoup.css",
+			"utf8",
+		);
 		const elements = nodes(built(cardPage(storage.id, "amazon-fsx")));
 		const facts = byClass(elements, "facts");
 		assert.ok(hasClass(facts, "sec"));
@@ -203,7 +206,7 @@ describe("Cloud Soup service details", () => {
 		]) {
 			for (const selector of selectors) {
 				assert.match(
-					css,
+					readStyleToken,
 					new RegExp(
 						String.raw`(?:^|[{},])\s*\.${selector}\s*(?:,[^{}]*)?\{(?:[^}]*;)?\s*font:\s*var\(${weight}\)\s+var\(${size}\)`,
 					),

@@ -37,11 +37,11 @@ test("the rewritten day and its spoken source refer to the same calendar day", (
 
 test("the dated row draws the supplied date word, label and urgency", (t) => {
 	const page = registerFixture(t);
-	const el = page.select("old-service");
-	const label = el.querySelector(".date-label");
+	const element = page.select("old-service");
+	const label = element.querySelector(".date-label");
 	paintDateAnnotations([
 		{
-			binding: { el, label, days: el.querySelector(".days-left") },
+			binding: { element, label, days: element.querySelector(".days-left") },
 			daysText: "",
 			urgency: "set",
 			labelText: "ended",
@@ -49,7 +49,7 @@ test("the dated row draws the supplied date word, label and urgency", (t) => {
 		},
 	]);
 	assert.deepEqual(
-		[el.dataset.soon, label.textContent, label.dataset.label],
+		[element.dataset.soon, label.textContent, label.dataset.label],
 		["set", "ended", "status.ended"],
 	);
 });
@@ -64,10 +64,10 @@ test("the empty Next to go line follows the supplied visibility", (t) => {
 
 test("a passed period tile draws the supplied word and urgency", (t) => {
 	const page = registerFixture(t);
-	const el = page.find(".cell");
-	const verb = el.querySelector(".cell-in");
+	const element = page.find(".cell");
+	const verb = element.querySelector(".cell-in");
 	paintPeriodTile(
-		{ el, verb },
+		{ element, verb },
 		{
 			passed: true,
 			urgency: "set",
@@ -77,8 +77,8 @@ test("a passed period tile draws the supplied word and urgency", (t) => {
 	);
 	assert.deepEqual(
 		[
-			el.hasAttribute("data-passed"),
-			el.dataset.soon,
+			element.hasAttribute("data-passed"),
+			element.dataset.soon,
 			verb.textContent,
 			verb.dataset.label,
 		],
@@ -88,9 +88,9 @@ test("a passed period tile draws the supplied word and urgency", (t) => {
 
 test("a quarter’s plate carries the supplied urgency", (t) => {
 	const page = registerFixture(t);
-	const el = page.select("ends-january");
-	paintPlateUrgency({ el }, "near");
-	assert.equal(el.dataset.soon, "near");
+	const element = page.select("ends-january");
+	paintPlateUrgency({ element }, "near");
+	assert.equal(element.dataset.soon, "near");
 });
 
 test("a passed first period restores the authored label markup", (t) => {

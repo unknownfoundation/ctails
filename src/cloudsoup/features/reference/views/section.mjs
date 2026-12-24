@@ -4,7 +4,7 @@ function renderDetailSection({
 	title,
 	body,
 	heading = "h3",
-	attrs = ' class="sec"',
+	attrs: attributes = ' class="sec"',
 	aliases = [],
 	afterBody = "",
 }) {
@@ -12,7 +12,7 @@ function renderDetailSection({
 	const targets = aliases
 		.map((alias) => `<span id="${alias}" class="section-alias"></span>`)
 		.join("");
-	return `<section${attrs} id="${id}" aria-labelledby="${headId}">${targets}<div class="sec-head"><${heading} id="${headId}" tabindex="-1">${title}</${heading}></div>${body}${afterBody}</section>`;
+	return `<section${attributes} id="${id}" aria-labelledby="${headId}">${targets}<div class="sec-head"><${heading} id="${headId}" tabindex="-1">${title}</${heading}></div>${body}${afterBody}</section>`;
 }
 
 export { renderDetailSection };

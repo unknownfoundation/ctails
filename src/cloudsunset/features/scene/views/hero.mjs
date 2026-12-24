@@ -15,7 +15,7 @@ function renderHero({
 	slots,
 }) {
 	// the maker stands in the bar and the foot; the head says only what the page is not
-	const meta = renderLabelledWord("about.foot.lines.0");
+	const unofficialWords = renderLabelledWord("about.foot.lines.0");
 	const checked = renderLabelledWord("page.checked", {
 		attrs: ' class="checked-day"',
 		fill: { date: renderDay(recordedDay, recordedDayField) },
@@ -26,7 +26,7 @@ function renderHero({
   <div class="hero-title">
     ${renderMasthead({ readLogo, drawing, renderWord, writeBuildProblem })}
     <div class="head-lines">
-      <p class="page-meta">${meta}</p>
+      <p class="page-meta">${unofficialWords}</p>
       <p class="checked">${checked}</p>
     </div>
     ${renderLabelledWord("page.lede", { tag: "p", attrs: ' class="lede"' })}

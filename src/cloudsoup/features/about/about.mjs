@@ -1,14 +1,15 @@
-import { connectAboutSheet } from "./about-adapter.mjs";
+import { readFootAboutTrigger } from "../../../shared/navigation/foot-controls.mjs";
+import { buildAboutSheetControls } from "./about-adapter.mjs";
 import { bindAboutSheet } from "./about-manager.mjs";
-import { bindAboutControls, createAboutView } from "./about-view.mjs";
+import { bindAboutControls, buildAboutView } from "./about-view.mjs";
 
-export { createAboutView };
+export { buildAboutView };
 
 export function bindAbout(page, onOpen) {
-	const trigger = page.$(".about-open");
+	const trigger = readFootAboutTrigger(page.findElement);
 	return bindAboutSheet(
 		{
-			...connectAboutSheet(page, trigger),
+			...buildAboutSheetControls(page, trigger),
 			...bindAboutControls(page.root, trigger),
 		},
 		onOpen,

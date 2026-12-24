@@ -28,16 +28,16 @@ function renderTiles(
 		`<li class="cell is-gone"><div class="cell-facts"><span class="cell-n" data-count="gone">${gone}</span>` +
 			` ${goneWord}</div></li>`,
 	];
-	for (const g of periods) {
-		const inner = `<span class="cell-n" data-count="ending">${g.count}</span> <span class="cell-word">${renderLabelledWord("group.ends", { attrs: ' class="cell-in"' })} <span class="cell-when">${g.label}</span></span>`;
+	for (const group of periods) {
+		const inner = `<span class="cell-n" data-count="ending">${group.count}</span> <span class="cell-word">${renderLabelledWord("group.ends", { attrs: ' class="cell-in"' })} <span class="cell-when">${group.label}</span></span>`;
 		const action = renderLabelledWord("tile.moveTo", {
 			attrs: ' class="visually-hidden"',
-			fill: { date: formatDayMonthYear(g.last) },
-			sources: { date: { day: g.last } },
+			fill: { date: formatDayMonthYear(group.last) },
+			sources: { date: { day: group.last } },
 		});
 		cells.push(
-			`<li class="cell" data-group="${g.id}" data-soon="${g.urgency}">` +
-				`<div class="cell-facts">${inner}</div><button type="button" class="action-button cell-press" data-to="${g.last}" hidden><span><span class="cell-facts">${action}</span></span></button></li>`,
+			`<li class="cell" data-group="${group.id}" data-soon="${group.urgency}">` +
+				`<div class="cell-facts">${inner}</div><button type="button" class="action-button cell-press" data-to="${group.last}" hidden><span><span class="cell-facts">${action}</span></span></button></li>`,
 		);
 	}
 	return '<ol class="ends-bar">' + cells.join("") + "</ol>";

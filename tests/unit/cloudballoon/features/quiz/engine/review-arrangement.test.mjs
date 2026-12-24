@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	arrangeReviewQuestions,
+	buildReviewQuestionOrder,
 	findLongestWrongChoice,
 	findReviewQuestion,
 	resolveReviewLength,
@@ -35,7 +35,7 @@ it("places singles first, preserves each group’s order and reserves the reques
 	const special = pair("example");
 	const otherPair = pair("other");
 	const candidates = [otherPair, first, special, second, third];
-	const result = arrangeReviewQuestions({
+	const result = buildReviewQuestionOrder({
 		candidates,
 		special,
 		length: 4,
@@ -53,7 +53,7 @@ it("clamps the review length and the example’s position to the available quest
 	const first = question("first");
 	const special = pair("example");
 	assert.deepEqual(
-		arrangeReviewQuestions({
+		buildReviewQuestionOrder({
 			candidates: [special, first],
 			special,
 			length: 30,
@@ -67,7 +67,7 @@ it("uses the first position when the requested position is below the first quest
 	const first = question("first");
 	const special = pair("example");
 	assert.deepEqual(
-		arrangeReviewQuestions({
+		buildReviewQuestionOrder({
 			candidates: [first, special],
 			special,
 			length: 2,

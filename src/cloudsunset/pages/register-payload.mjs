@@ -2,21 +2,21 @@
 import { listWebSearchDatedEntryWords } from "../../shared/build/web-search-words.mjs";
 import { WEB_SEARCH_ENABLED } from "../../shared/sources/web-search-config.mjs";
 import { compareOrdered } from "../engine/calendar.mjs";
-import { MONTH_NAMES } from "./date-text.mjs";
+import { monthNames } from "./date-text.mjs";
 import { readRawWord } from "./locales.mjs";
-import { SITE_CONFIG } from "./page-settings.mjs";
-import { ENTRY_IDS_BY_ANCHOR } from "./read-register.mjs";
-import { WINDOW_SPAN_DAYS, WINDOW_START } from "./register-model.mjs";
+import { siteConfig } from "./page-settings.mjs";
+import { entryIdsByAnchor } from "./read-register.mjs";
+import { windowSpanDays, windowStart } from "./register-model.mjs";
 
 // the words the script writes, keyed as it reads them: its name, the key, the form
-const DATE_WORD_KEYS = {
+const dateWordKeys = {
 	ends: "row.ends",
 	ended: "status.ended",
 	periodEnds: "group.ends",
 	periodEnded: "group.ended",
 };
-const SCRIPT_WORDS = [
-	...Object.entries(DATE_WORD_KEYS).map(([name, key]) => [name, key, "one"]),
+const scriptWords = [
+	...Object.entries(dateWordKeys).map(([name, key]) => [name, key, "one"]),
 	["inOneDay", "days.left", "one"],
 	["inDays", "days.left", "many"],
 	["goneBy", "group.goneBy", "one"],
@@ -31,7 +31,7 @@ const SCRIPT_WORDS = [
 // the script's words are written as JSON in ASCII alone: a quote, a backslash and the five controls with a letter by
 // their letter, every other control and every character past ASCII as \uXXXX (lowercase, four digits, a code unit
 // each)
-const ESCAPES = {
+const escapes = {
 	'"': '\\"',
 	"\\": "\\\\",
 	"\n": "\\n",
@@ -40,32 +40,40 @@ const ESCAPES = {
 	"\b": "\\b",
 	"\f": "\\f",
 };
-const ESCAPED = /["\\\u0000-\u001f<\u0080-￿]/g;
-const HEX = 16,
-	HEX_DIGITS = 4;
+const escaped = /["\\\u0000-\u001f<\u0080-￿]/g;
+const HEXADECIMAL = 16,
+	HEXADECIMAL_DIGITS = 4;
 
 // a string as the script's JSON writes it
-const jsonString = (s) =>
+const formatJsonString = (value) =>
 	'"' +
-	s.replace(
-		ESCAPED,
-		(ch) =>
-			ESCAPES[ch] ??
-			"\\u" + ch.charCodeAt(0).toString(HEX).padStart(HEX_DIGITS, "0"),
+	value.replace(
+		escaped,
+		(character) =>
+			escapes[character] ??
+			"\\u" +
+				character
+					.charCodeAt(0)
+					.toString(HEXADECIMAL)
+					.padStart(HEXADECIMAL_DIGITS, "0"),
 	) +
 	'"';
 
 // the script's JSON: a space after each comma and colon, every character past ASCII escaped
-function scriptJson(value) {
+function formatScriptJson(value) {
 	if (value === null) return "null";
-	if (typeof value === "string") return jsonString(value);
+	if (typeof value === "string") return formatJsonString(value);
 	if (typeof value === "number" || typeof value === "boolean")
 		return String(value);
-	if (Array.isArray(value)) return "[" + value.map(scriptJson).join(", ") + "]";
+	if (Array.isArray(value))
+		return "[" + value.map(formatScriptJson).join(", ") + "]";
 	return (
 		"{" +
 		Object.entries(value)
-			.map(([k, v]) => `${jsonString(k)}: ${scriptJson(v)}`)
+			.map(
+				([key, value]) =>
+					`${formatJsonString(key)}: ${formatScriptJson(value)}`,
+			)
 			.join(", ") +
 		"}"
 	);
@@ -73,31 +81,31 @@ function scriptJson(value) {
 
 // What the script reads: the window, the day of the check (the page opens at it), the settings it shares with the
 // build, every end date, the quarters, and its words.
-export function serializeRegisterPayload(checkedOn, standing) {
+export function formatRegisterPayload(checkedOn, standing) {
 	const words = {
-		start: WINDOW_START,
-		span: WINDOW_SPAN_DAYS,
+		start: windowStart,
+		span: windowSpanDays,
 		checkedOn,
-		months: [...MONTH_NAMES],
-		near: SITE_CONFIG.nearDays,
-		mid: SITE_CONFIG.midDays,
-		next: SITE_CONFIG.nextToGoCount,
-		nightShare: SITE_CONFIG.nightShare,
+		months: [...monthNames],
+		near: siteConfig.nearDays,
+		mid: siteConfig.midDays,
+		next: siteConfig.nextToGoCount,
+		nightShare: siteConfig.nightShare,
 		ends_all: [...standing.datedEnds].sort(compareOrdered),
-		groups: standing.groups.map((g) => ({
-			id: g.id,
-			first: g.first,
-			last: g.last,
+		groups: standing.groups.map((group) => ({
+			id: group.id,
+			first: group.first,
+			last: group.last,
 		})),
-		keys: DATE_WORD_KEYS,
-		anchors: { ...ENTRY_IDS_BY_ANCHOR },
+		keys: dateWordKeys,
+		anchors: { ...entryIdsByAnchor },
 	};
-	for (const [name, key, form] of SCRIPT_WORDS)
+	for (const [name, key, form] of scriptWords)
 		words[name] = readRawWord(key, form);
 	if (WEB_SEARCH_ENABLED) {
 		words.webSearch = Object.fromEntries(
 			listWebSearchDatedEntryWords().map((key) => [key, readRawWord(key)]),
 		);
 	}
-	return scriptJson(words);
+	return formatScriptJson(words);
 }

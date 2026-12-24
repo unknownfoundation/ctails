@@ -1,7 +1,7 @@
 // Keep the answer clock in the same form as its screen-reader label.
 import { formatClockFigure } from "../../shared/controls/clock-figure.mjs";
 
-import { T, fillMark } from "./locales.mjs";
+import { renderWord, renderFillMark } from "./locales.mjs";
 
 export function renderClockReading(
 	seconds,
@@ -9,5 +9,5 @@ export function renderClockReading(
 ) {
 	const key = "timer.reading";
 	const source = setting ? { setting } : field ? { field } : seconds;
-	return `<span${className ? ` class="${className}"` : ""} data-label="${key}" ${fillMark({ clock: { clock: source } })}>${T(key, { clock: formatClockFigure(seconds) })}</span>`;
+	return `<span${className ? ` class="${className}"` : ""} data-label="${key}" ${renderFillMark({ clock: { clock: source } })}>${renderWord(key, { clock: formatClockFigure(seconds) })}</span>`;
 }

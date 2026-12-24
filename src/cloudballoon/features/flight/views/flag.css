@@ -41,7 +41,7 @@
 	line-height: var(--s-6);
 	white-space: nowrap;
 }
-@media (--q-balloon-wide) {
+@media (--q-desktop) {
 	.flag {
 		left: auto;
 		right: calc(var(--page-edge) + var(--rail-gap));

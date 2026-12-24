@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { serializeQuizCatalogue } from "../../../../src/cloudballoon/pages/catalogue.mjs";
+import { formatQuizCatalogue } from "../../../../src/cloudballoon/pages/catalogue.mjs";
 
 it("serializes the rows, known review and fingerprint consistently", () => {
-	const text = serializeQuizCatalogue();
+	const text = formatQuizCatalogue();
 	const catalogue = JSON.parse(text);
-	assert.equal(serializeQuizCatalogue(), text);
+	assert.equal(formatQuizCatalogue(), text);
 	assert.match(catalogue.fingerprint, /^[0-9a-f]{64}$/);
 	assert.equal(catalogue.rows[0], "all");
 	assert.ok(catalogue.rows.includes("storage"));

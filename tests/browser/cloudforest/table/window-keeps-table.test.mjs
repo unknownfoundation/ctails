@@ -6,7 +6,7 @@ import { pressNext, startGame, waitForReadyTable } from "./live-table.mjs";
 
 const ROUNDING = 1;
 const SEED = 11;
-const SEATS = 3;
+const seats = 3;
 const VIEWS = [
 	[1024, 768],
 	[1440, 900],
@@ -101,7 +101,7 @@ test.describe("A question leaves the table in place", () => {
 			test(game + " at " + width + " with a classic scrollbar", async () => {
 				await startGame(page, {
 					game,
-					seats: SEATS,
+					seats,
 					width,
 					height,
 					seed: SEED,
@@ -154,7 +154,7 @@ test.describe("A question leaves the table in place", () => {
 				assert.ok(
 					game === "flash"
 						? first.slots.length > 0 && first.pieces[".flash-board"]
-						: first.hands.length === SEATS &&
+						: first.hands.length === seats &&
 								first.hands.every((hand) => hand.cards.length) &&
 								first.pieces[".deck .stack"] &&
 								first.pieces[".pile-stack"],

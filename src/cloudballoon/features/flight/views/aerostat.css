@@ -68,7 +68,7 @@
 	transform-origin: 50% 0;
 	transform: scale(var(--sack-scale));
 }
-@media (--q-balloon-wide) {
+@media (--q-desktop) {
 	.gauge {
 		inset: auto;
 		right: calc(var(--page-edge) + var(--rail-gap));

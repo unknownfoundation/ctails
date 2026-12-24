@@ -2,19 +2,19 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	pausedIs,
-	setPauseControls,
+	paintLanternPressed,
+	bindPauseControls,
 } from "../../../src/cloudforest/board-page.mjs";
 
 it("keeps the lamp's pressed state in sync with pause and resume", () => {
 	const attributes = [];
-	setPauseControls(
+	bindPauseControls(
 		{},
 		{},
 		{ setAttribute: (...pair) => attributes.push(pair) },
 	);
-	pausedIs(true);
-	pausedIs(false);
+	paintLanternPressed(true);
+	paintLanternPressed(false);
 	assert.deepEqual(attributes, [
 		["aria-pressed", "true"],
 		["aria-pressed", "false"],

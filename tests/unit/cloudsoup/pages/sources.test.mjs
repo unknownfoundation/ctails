@@ -7,7 +7,7 @@ import {
 	listComparisonAddresses,
 	listEvidenceAddresses,
 	listSourcePagesInOrder as pagesInOrder,
-	prepareSourceList,
+	buildSourceList,
 	renderNamedSource,
 	renderSourceNamedByField,
 	renderSunsetSource,
@@ -64,7 +64,7 @@ it("keeps nested quote evidence in source order without turning empty cells into
 
 it("keeps pricing at its first address and supplies the Cost target only on that row", () => {
 	assert.deepEqual(
-		prepareSourceList(
+		buildSourceList(
 			[GUIDE, PRICING + "#details"],
 			{ text: PRICING, ref: "service.pricing_page" },
 			"cost",

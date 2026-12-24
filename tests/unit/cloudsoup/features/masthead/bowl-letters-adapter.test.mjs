@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { connectBowlLetters } from "../../../../../src/cloudsoup/features/masthead/bowl-letters-adapter.mjs";
+import { buildBowlLettersControls } from "../../../../../src/cloudsoup/features/masthead/bowl-letters-adapter.mjs";
 
 it("reports the logo's offset box in the masthead", () => {
 	const logo = {
@@ -13,7 +13,7 @@ it("reports the logo's offset box in the masthead", () => {
 		querySelector: () => logo,
 		dataset: { bowlNames: "S3 EBS" },
 	};
-	const layout = connectBowlLetters(masthead, {});
+	const layout = buildBowlLettersControls(masthead, {});
 	assert.equal(layout.logo, logo);
 	assert.equal(layout.readNames(), "S3 EBS");
 	assert.deepEqual(layout.readBounds(), {

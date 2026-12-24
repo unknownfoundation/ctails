@@ -3,12 +3,12 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { question } from "../../../../../support/cloudballoon/fixtures.mjs";
 import {
-	cardKey,
-	evidence,
-	prepareAnswerLinks,
-	prepareMissedPicks,
-	prepareVerdictAnswerLinks,
-	prepareVerdictReason,
+	buildCardKey,
+	buildQuestionEvidence,
+	buildAnswerLinks,
+	buildMissedPicks,
+	buildVerdictAnswerLinks,
+	buildVerdictReason,
 	resolveLinkSources as linkSources,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/evidence.mjs";
 
@@ -28,13 +28,13 @@ it("Every choice shows its evidence and only picked wrong choices show their dif
 			checked_on: null,
 		});
 	});
-	const before = evidence(record);
+	const before = buildQuestionEvidence(record);
 	assert.deepEqual(before.choices[0], {
 		id: "a",
 		text: record.choices[0].text,
 		facts: record.choices[0].facts,
 	});
-	const after = evidence(record, ["a", "b"]);
+	const after = buildQuestionEvidence(record, ["a", "b"]);
 	assert.deepEqual(
 		after.choices.map((choice) => choice.mark),
 		["picked-wrong", "picked-right", "omitted-right"],
@@ -43,15 +43,18 @@ it("Every choice shows its evidence and only picked wrong choices show their dif
 	assert.deepEqual(after.choices[2].statement, { pointer: "c", text: null });
 	record.choices[0].difference = { pointer: "b", text: "Difference" };
 	assert.deepEqual(
-		evidence(record, ["a"]).choices[0].difference,
+		buildQuestionEvidence(record, ["a"]).choices[0].difference,
 		record.choices[0].difference,
 	);
-	assert.deepEqual(evidence(record, []).choices[0].difference, null);
+	assert.deepEqual(
+		buildQuestionEvidence(record, []).choices[0].difference,
+		null,
+	);
 });
 
 it("uses the term namespace and the service namespace for their respective cards", () => {
-	assert.equal(cardKey({ area: "A", term: "t" }), "terms/A/t");
-	assert.equal(cardKey({ area: "A", service: "s" }), "A/s");
+	assert.equal(buildCardKey({ area: "A", term: "t" }), "terms/A/t");
+	assert.equal(buildCardKey({ area: "A", service: "s" }), "A/s");
 });
 
 const citedLine = (pointer, service, pages = []) => ({
@@ -123,7 +126,7 @@ it("shows a repeated difference only on the first cited pick", () => {
 		pointer: "second",
 		text: "Shared difference",
 	};
-	const preparePick = prepareMissedPicks(record, { pickedIds: ["a", "b"] });
+	const preparePick = buildMissedPicks(record, { pickedIds: ["a", "b"] });
 
 	assert.equal(preparePick("a").showsDifference, true);
 	assert.equal(preparePick("b").showsDifference, false);
@@ -134,7 +137,7 @@ it("omits a difference already expressed by the right choice", () => {
 	record.choices[0].difference = { pointer: "first", text: "Shared line" };
 	record.choices[2].statement = { pointer: "right", text: "Shared line" };
 
-	const preparePick = prepareMissedPicks(record, { pickedIds: ["a"] });
+	const preparePick = buildMissedPicks(record, { pickedIds: ["a"] });
 
 	assert.equal(preparePick("a").showsDifference, false);
 });
@@ -150,12 +153,12 @@ it("omits the shared card from a wrong choice and keeps that choice's distinct A
 	record.choices[1].is_right = true;
 	record.choices[1].statement = { pointer: "other-right" };
 	record.choices[2].statement = { pointer: "right" };
-	const wrong = prepareAnswerLinks({
+	const wrong = buildAnswerLinks({
 		question: record,
 		index: 0,
 		services: sourceCards,
 	});
-	const right = prepareAnswerLinks({
+	const right = buildAnswerLinks({
 		question: record,
 		index: 2,
 		services: sourceCards,
@@ -180,7 +183,7 @@ it("names the two right-answer cards and supplies the search subject only on the
 		citedLine("second", "second"),
 		citedLine("wrong", "first"),
 	];
-	const links = prepareVerdictAnswerLinks({
+	const links = buildVerdictAnswerLinks({
 		question: record,
 		order: ["c", "a", "b"],
 		verdict: { outcome: "wrong", pickedIds: ["b", "c"] },
@@ -218,7 +221,7 @@ it("uses the difference as the reason when the statement repeats the choice", ()
 	record.choices[0].statement = { text: "a" };
 	record.choices[0].difference = { text: "A distinct difference" };
 
-	assert.deepEqual(prepareVerdictReason(record, 0), {
+	assert.deepEqual(buildVerdictReason(record, 0), {
 		explanation: "difference",
 		statement: "A distinct difference",
 		isPresent: true,

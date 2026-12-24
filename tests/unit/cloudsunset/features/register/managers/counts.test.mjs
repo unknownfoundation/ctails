@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	holdOpeningCounts,
-	markCountsLive,
-	recount,
-	setCount,
+	stopLiveCounts,
+	startLiveCounts,
+	paintRegisterCounts,
+	paintCountValue,
 } from "../../../../../../src/cloudsunset/features/register/managers/counts.mjs";
 import {
 	registerFixture,
@@ -14,10 +14,10 @@ import {
 test("animates changed counts only after the opening count is marked live", (t) => {
 	const page = registerFixture(t);
 	const count = page.find(".sub-n");
-	setCount(count, 7, true);
+	paintCountValue(count, 7, true);
 	assert.equal(count.classList.contains("is-recount"), false);
-	markCountsLive();
-	setCount(count, 8, true);
+	startLiveCounts();
+	paintCountValue(count, 8, true);
 	assert.deepEqual(
 		[count.textContent, count.classList.contains("is-recount")],
 		["8", true],
@@ -27,19 +27,19 @@ test("animates changed counts only after the opening count is marked live", (t) 
 test("counts only shown rows in a subgroup", (t) => {
 	const page = setupRegister(t);
 	page.select("old-service").parentElement.hidden = true;
-	recount();
+	paintRegisterCounts();
 	assert.equal(page.find("#ends-january .sub-n").textContent, "1");
 });
 
 test("opening a new register makes its first counts quiet again", (t) => {
 	const previous = setupRegister(t);
-	markCountsLive();
-	setCount(previous.find(".sub-n"), 8, true);
+	startLiveCounts();
+	paintCountValue(previous.find(".sub-n"), 8, true);
 	assert.equal(previous.find(".sub-n").classList.contains("is-recount"), true);
 
 	const next = registerFixture(t);
-	holdOpeningCounts();
-	setCount(next.find(".sub-n"), 7, true);
+	stopLiveCounts();
+	paintCountValue(next.find(".sub-n"), 7, true);
 	assert.deepEqual(
 		[
 			next.find(".sub-n").textContent,

@@ -11,7 +11,7 @@ import {
 	SEAT_NAME,
 } from "../consts/table-markup.mjs";
 
-export function settleHandArrival(
+export function paintSettledHandArrival(
 	table,
 	id,
 	escapeSelector = globalThis.CSS?.escape,
@@ -29,7 +29,7 @@ export function settleHandArrival(
 	}
 }
 
-export function prepareHandCard(page, existing, id, tilt) {
+export function buildHandCard(page, existing, id, tilt) {
 	const row = existing ?? page.createElement("li");
 	row.removeAttribute("class");
 	row.dataset.card = row.dataset.recordId = id;
@@ -37,14 +37,20 @@ export function prepareHandCard(page, existing, id, tilt) {
 	return row;
 }
 
-export function paintHandCardAction(page, row, $, action, cardName) {
+export function paintHandCardAction(
+	page,
+	row,
+	findElement,
+	action,
+	formatCardName,
+) {
 	const button = page.createElement("button");
 	button.type = "button";
 	button.className = "pick";
 	button.disabled = !action;
 	if (action) button.dataset.move = JSON.stringify(action);
-	const card = $(CARD, row);
-	const label = cardName(card);
+	const card = findElement(CARD, row);
+	const label = formatCardName(card);
 	const effect = card.getAttribute("aria-description");
 	if (effect) button.setAttribute("aria-description", effect);
 	button.setAttribute("aria-label", label);
@@ -52,15 +58,22 @@ export function paintHandCardAction(page, row, $, action, cardName) {
 	row.append(button);
 }
 
-export function markPlayableCard(row, $) {
-	$(CARD, row).dataset.playable = "";
+export function paintPlayableCard(row, findElement) {
+	findElement(CARD, row).dataset.playable = "";
 }
 
-export function paintSeatIdentity(seat, $$, names, animals, nameSeat, signals) {
-	$$(SEAT_NAME, seat).forEach((label, index) => {
+export function paintSeatIdentity(
+	seat,
+	selectElements,
+	names,
+	animals,
+	nameSeat,
+	signals,
+) {
+	selectElements(SEAT_NAME, seat).forEach((label, index) => {
 		if (names[index]) nameSeat(label, names[index]);
 	});
-	$$(PORTRAIT_IMAGE, seat).forEach((image, index) => {
+	selectElements(PORTRAIT_IMAGE, seat).forEach((image, index) => {
 		if (animals[index])
 			image.src = "../shared/animals/" + animals[index] + ".svg";
 	});
@@ -68,26 +81,35 @@ export function paintSeatIdentity(seat, $$, names, animals, nameSeat, signals) {
 	seat.classList.toggle("is-asked", signals.asked);
 }
 
-export function paintSeatPlace(seat, $, { hidden, label, place: rank, first }) {
-	const place = $(PLACE_WORD, seat);
-	const medal = $(PLACE_MEDAL, seat);
+export function paintSeatPlace(
+	seat,
+	findElement,
+	{ hidden, label, place: rank, first },
+) {
+	const place = findElement(PLACE_WORD, seat);
+	const medal = findElement(PLACE_MEDAL, seat);
 	place.hidden = medal.hidden = hidden;
 	place.textContent = label;
 	medal.textContent = rank;
 	medal.classList.toggle("first", first);
 }
 
-export const readSeatScore = (seat, $) => $(SCORE_LINE, seat);
+export const readSeatScore = (seat, findElement) =>
+	findElement(SCORE_LINE, seat);
 
-export function paintAnswerCounts(seat, $, { shown, spoken, right, missed }) {
-	const counts = $(".answer-counts", seat);
+export function paintAnswerCounts(
+	seat,
+	findElement,
+	{ shown, spoken, right, missed },
+) {
+	const counts = findElement(".answer-counts", seat);
 	counts.textContent = shown;
 	counts.setAttribute("aria-label", spoken);
 	counts.dataset.right = right;
 	counts.dataset.missed = missed;
 }
 
-export function drawRungBar(bar, shown, value, target) {
+export function paintRungProgress(bar, shown, value, target) {
 	bar.hidden = !shown;
 	if (shown) {
 		const progress = bar.querySelector("progress");
@@ -96,17 +118,23 @@ export function drawRungBar(bar, shown, value, target) {
 	}
 }
 
-export const readRungBar = (seat, $) => $(".rung-bar", seat);
+export const readRungBar = (seat, findElement) =>
+	findElement(".rung-bar", seat);
 
-export function paintHandCount(seat, $, label) {
-	$(".hand-count", seat).textContent = label;
+export function paintHandCount(seat, findElement, label) {
+	findElement(".hand-count", seat).textContent = label;
 }
 
-export function paintSeatHand(seat, $, $$, { ids, hidden, renderCard }) {
-	const hand = $(HAND, seat);
+export function paintSeatHand(
+	seat,
+	findElement,
+	selectElements,
+	{ ids, hidden, renderCard },
+) {
+	const hand = findElement(HAND, seat);
 	const scroll = hand.scrollLeft;
 	const standing = new Map(
-		$$(HAND_CARD_ITEM, hand).map((row) => [row.dataset.card, row]),
+		selectElements(HAND_CARD_ITEM, hand).map((row) => [row.dataset.card, row]),
 	);
 	const cards = ids.map((id, index) => {
 		const { row, arriving } = renderCard(id, standing.get(id));
@@ -126,17 +154,22 @@ export function paintSeatHand(seat, $, $$, { ids, hidden, renderCard }) {
 	return hand;
 }
 
-export function paintHandAccess(seat, hand, $, { reset, inert, label }) {
+export function paintHandAccess(
+	seat,
+	hand,
+	findElement,
+	{ reset, inert, label },
+) {
 	if (reset) {
 		seat.removeAttribute("data-hand-open");
-		$(HAND_TOGGLE, seat).setAttribute("aria-expanded", "false");
+		findElement(HAND_TOGGLE, seat).setAttribute("aria-expanded", "false");
 	}
 	hand.inert = inert;
 	hand.setAttribute("aria-label", label);
 }
 
-export function paintCollectAim(seat, $, aim) {
-	const element = $(".collect-aim", seat);
+export function paintCollectAim(seat, findElement, aim) {
+	const element = findElement(".collect-aim", seat);
 	if (aim) element.innerHTML = aim();
 	element.hidden = !aim;
 }

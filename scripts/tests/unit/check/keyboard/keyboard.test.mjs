@@ -37,11 +37,11 @@ const BUILD = { scripts: { entry: ENTRY } };
 const begin =
 	"import { initializeQuizPage } from './adapters/core.mjs'; import { bindKeyboard } from '../shared/keyboard/keyboard.mjs'; export function startPage() { if (!initializeQuizPage()) return; bindKeyboard(); }";
 const buildCorePage = (body) =>
-	"import { registerKeyAction } from '../../shared/keyboard/keyboard.mjs'; export function initializeQuizPage() { if (!main) return false; " +
+	"import { bindKeyAction } from '../../shared/keyboard/keyboard.mjs'; export function initializeQuizPage() { if (!main) return false; " +
 	body +
 	" return true; }";
 const dispatcher =
-	"export function bindKeyboard() {} export function registerKeyAction() {}";
+	"export function bindKeyboard() {} export function bindKeyAction() {}";
 const buildTree = (changes = {}) => ({
 	"src/cloudballoon/pages/config.mjs": BUILD,
 	"src/shared/config/keyboard.json": {
@@ -118,7 +118,7 @@ describe("keyboard check", () => {
 		);
 	});
 
-	const handler = "registerKeyAction('find', () => 1);\n";
+	const handler = "bindKeyAction('find', () => 1);\n";
 	const check = async (body) =>
 		await inspectAggregateKeyboard(
 			buildTree({
@@ -137,7 +137,7 @@ describe("keyboard check", () => {
 		assert.deepEqual(
 			planted.lines.filter((line) => line.startsWith("keyboard: src/")),
 			[
-				'keyboard: src/cloudballoon: the map\'s action "find" is said by no part (registerKeyAction)',
+				'keyboard: src/cloudballoon: the map\'s action "find" is said by no part (bindKeyAction)',
 			],
 		);
 		assert.ok(
@@ -263,12 +263,12 @@ it("refuses an unmapped key action behind a forwarded initializer", async () => 
 				export function startPage() { initializeRegister(); bindKeyboard(); }`,
 			[feature]: `import { initializeRegister } from "./managers/register-start.mjs";
 				export { initializeRegister };`,
-			[owner]: `import { registerKeyAction } from "../../../../shared/keyboard/keyboard.mjs";
+			[owner]: `import { bindKeyAction } from "../../../../shared/keyboard/keyboard.mjs";
 				export function initializeRegister() { document.getElementById("when"); ${action} }`,
 		});
 	const lawful = await check("");
 	assert.equal(lawful.code, 0, lawful.lines.join("\n"));
-	const planted = await check('registerKeyAction("other", () => {});');
+	const planted = await check('bindKeyAction("other", () => {});');
 	assert.equal(planted.code, 1);
 	assert.deepEqual(planted.lines, [
 		`keyboard: ${owner}: says the action "other", which src/cloudsunset's map does not hold`,
@@ -349,7 +349,7 @@ it("refuses an entry that imports the dispatcher but not the core", async () => 
 			buildTree({
 				"src/cloudballoon/config/keyboard.json": map,
 				[ENTRY]:
-					"import { bindKeyboard, registerKeyAction } from '../shared/keyboard/keyboard.mjs'; export function startPage() { bindKeyboard(); registerKeyAction('find', () => 1); }",
+					"import { bindKeyboard, bindKeyAction } from '../shared/keyboard/keyboard.mjs'; export function startPage() { bindKeyboard(); bindKeyAction('find', () => 1); }",
 			}),
 		);
 		assert.equal(result.code, 1, result.lines.join("\n"));
@@ -464,10 +464,10 @@ it("accepts a refusing Forest initializer guard but not a void Soup initializer 
 it("counts a namespace registration and reports an action bound in two bundle parts", async () => {
 	const map = { keys: [{ keys: ["f"], action: "find" }] };
 	const core =
-		'import * as keys from "../../shared/keyboard/keyboard.mjs"; export const available = true; export function initializeQuizPage() { if (!main) return false; keys.registerKeyAction("find", () => 1); keys.announce("Ready"); return true; }';
+		'import * as keys from "../../shared/keyboard/keyboard.mjs"; export const available = true; export function initializeQuizPage() { if (!main) return false; keys.bindKeyAction("find", () => 1); keys.announce("Ready"); return true; }';
 	const entry = begin.replace(
 		"bindKeyboard }",
-		"bindKeyboard, registerKeyAction }",
+		"bindKeyboard, bindKeyAction }",
 	);
 	const read = async (withDuplicate) =>
 		await inspectKeyboard(
@@ -478,7 +478,7 @@ it("counts a namespace registration and reports an action bound in two bundle pa
 				[ENTRY]: withDuplicate
 					? entry.replace(
 							"bindKeyboard();",
-							'bindKeyboard(); registerKeyAction("find", () => 2);',
+							'bindKeyboard(); bindKeyAction("find", () => 2);',
 						)
 					: entry,
 			}),
@@ -638,7 +638,7 @@ it("accepts a declared action registered before namespace binding", async () => 
 			[ENTRY]:
 				'import { refresh } from "./adapters/core.mjs"; ' +
 				startWithNamespaces(
-					'keys.registerKeyAction("find", () => 1); keys.bindKeyboard(); refresh();',
+					'keys.bindKeyAction("find", () => 1); keys.bindKeyboard(); refresh();',
 				),
 		}),
 	);
@@ -797,11 +797,11 @@ const checkStart = async ({
 		"src/shared/config/keyboard.json": {
 			keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 		},
-		[entry]: `import { ${initialize} } from './${core}'; import { bindKeyboard, registerKeyAction as registerKey } from '../shared/keyboard/keyboard.mjs'; import * as keyboard from '../shared/keyboard/keyboard.mjs'; function other() { return true; } export function startPage(settings) { ${start} }`,
+		[entry]: `import { ${initialize} } from './${core}'; import { bindKeyboard, bindKeyAction as registerKey } from '../shared/keyboard/keyboard.mjs'; import * as keyboard from '../shared/keyboard/keyboard.mjs'; function other() { return true; } export function startPage(settings) { ${start} }`,
 		[folder + core]:
 			`${coreImports} export function ${initialize}(settings) { ${body} }`,
 		[manager]:
-			"export function bindKeyboard() {} export function registerKeyAction() {}",
+			"export function bindKeyboard() {} export function bindKeyAction() {}",
 	};
 
 	return { entry, result: await inspectKeyboard(root) };
@@ -888,14 +888,14 @@ for (const [product, core, initialize] of [
 		[
 			"namespace handler",
 			"return true;",
-			'keyboard.registerKeyAction("stray", () => {});',
+			'keyboard.bindKeyAction("stray", () => {});',
 			1,
 			'says the action "stray"',
 		],
 		[
 			"computed namespace handler",
 			"return true;",
-			'keyboard["registerKeyAction"]("stray", () => {});',
+			'keyboard["bindKeyAction"]("stray", () => {});',
 			1,
 			'says the action "stray"',
 		],
@@ -1002,13 +1002,13 @@ for (const [product, core, initialize, refusal] of [
 				(hasReturnGuard
 					? `if (!${initialize}(settings)) return;`
 					: `${initialize}(settings);`) + "bindKeyboard();";
-			const coreImports = `import { registerKeyAction } from '${"../".repeat(core.split("/").length)}shared/keyboard/keyboard.mjs';`;
+			const coreImports = `import { bindKeyAction } from '${"../".repeat(core.split("/").length)}shared/keyboard/keyboard.mjs';`;
 			const keys = [{ keys: ["f"], action: "find" }];
 			const { result } = await checkStart({
 				site: product,
 				core,
 				initialize,
-				body: `if (settings.familyBindings.length) registerKeyAction('find', () => {}); ${refusal}`,
+				body: `if (settings.familyBindings.length) bindKeyAction('find', () => {}); ${refusal}`,
 				start,
 				keys,
 				coreImports,
@@ -1021,14 +1021,11 @@ for (const [product, core, initialize, refusal] of [
 
 for (const [statement, expected] of [
 	[
-		"{ const keyboard = { registerKeyAction() {} }; keyboard.registerKeyAction('stray'); }",
+		"{ const keyboard = { bindKeyAction() {} }; keyboard.bindKeyAction('stray'); }",
 		0,
 	],
 	["const EVENT = 'keydown'; document.addEventListener(EVENT, () => {});", 1],
-	[
-		"const register = keyboard.registerKeyAction; register('stray', () => {});",
-		0,
-	],
+	["const register = keyboard.bindKeyAction; register('stray', () => {});", 0],
 ])
 	it("keyboard static registration forms: " + statement, async () => {
 		const { result } = await checkStart({

@@ -1,7 +1,7 @@
 // An addressed sheet uses the family bar as its return point.
-import { connectAboutSheet } from "./about-sheet-adapter.mjs";
+import { buildAboutSheetControls } from "./about-sheet-adapter.mjs";
 
-export function bindAboutDialog(addressed, connect = connectAboutSheet) {
+export function bindAboutDialog(addressed, connect = buildAboutSheetControls) {
 	const openFromBar = connect();
 	if (addressed) openFromBar();
 }

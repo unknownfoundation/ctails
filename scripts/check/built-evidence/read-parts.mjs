@@ -5,8 +5,8 @@ import { resolveWordForm } from "../../../src/shared/build/words.mjs";
 import { requireQuizArea } from "../../../src/cloudballoon/features/quiz/adapters/question-parts.mjs";
 import { renderSourceLinks } from "../../../src/shared/sources/source-links.mjs";
 import { renderChoiceFace } from "../../../src/shared/controls/render-choice-face.mjs";
-import { questionView } from "../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
-import { reportView } from "../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
+import { buildQuestionView } from "../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
+import { buildReportView } from "../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
 import { renderField } from "../../../src/cloudsoup/pages/render-field.mjs";
 
 const MARKUP_FIELD_SUFFIX = /(?:^|\.)html$/i;
@@ -69,7 +69,7 @@ const resolveQuestionMarkup = (content, name, context) => {
 		);
 	const options = {
 		services,
-		say: resolveWord,
+		formatWord: resolveWord,
 		word: resolveWord,
 		renderFace: renderChoiceFace,
 		render: renderSourceLinks,
@@ -78,7 +78,7 @@ const resolveQuestionMarkup = (content, name, context) => {
 	};
 	const fragments = questions.map((question) => {
 		const choiceIds = question.choices.map((choice) => choice.id);
-		const view = questionView({
+		const view = buildQuestionView({
 			...options,
 			question,
 			order: choiceIds,
@@ -87,12 +87,12 @@ const resolveQuestionMarkup = (content, name, context) => {
 		const missedChoices = question.choices
 			.filter((choice) => !choice.is_right)
 			.map((choice) => ({ id: question.id, pickedIds: [choice.id] }));
-		const report = reportView({
+		const report = buildReportView({
 			...options,
 			questions: [question],
 			result: { missed: missedChoices, timed: [] },
 		});
-		const verdict = questionView({
+		const verdict = buildQuestionView({
 			...options,
 			question,
 			order: choiceIds,

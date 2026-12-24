@@ -225,7 +225,7 @@ describe("forest-runs command", () => {
 			(node, source) =>
 				"settings = { ..." +
 				source.slice(node.init.start, node.init.end) +
-				", stepLimit: 1 }",
+				", stepLimitCount: 1 }",
 		);
 		const failure = run([...SETUP, "--accuracy=right"], shortLimit);
 		assert.equal(failure.status, 1, failure.stderr);
@@ -255,7 +255,7 @@ describe("forest-runs command", () => {
 				node.consequent.expression?.callee?.object?.name === "owed" &&
 				node.consequent.expression.callee.property?.name === "shift",
 			(node, source) =>
-				"if(!debt && rule.fits(table,id)) play.emit('turnPassed',{seat}); " +
+				"if(!debt && rule.fits(table,id)) play.applyEvent('turnPassed',{seat}); " +
 				source.slice(node.start, node.end),
 		);
 		const failure = run(

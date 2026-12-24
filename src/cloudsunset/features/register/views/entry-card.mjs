@@ -15,7 +15,7 @@ function renderLinks(
 	item,
 	state,
 	{
-		citations: { name, ref, isBasedOnAnnouncement, citations },
+		citations: { name, ref: fieldReference, isBasedOnAnnouncement, citations },
 		date,
 		replacement,
 	},
@@ -34,7 +34,7 @@ function renderLinks(
 			address,
 			label,
 			name,
-			ref,
+			ref: fieldReference,
 			standsOn: basis,
 		});
 		// a block of its own: words in a phrasing element beside the chip would make the law of targets read it as a link in running text
@@ -70,7 +70,7 @@ function renderLinks(
 		},
 		word: readRawWord,
 		escape: formatHtmlText,
-		nameRef: ref,
+		nameRef: fieldReference,
 	});
 	if (webSearch) chips.push(`<li>${webSearch}</li>`);
 	return chips.length

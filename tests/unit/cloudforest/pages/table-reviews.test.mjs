@@ -1,6 +1,6 @@
 // Addressed reviews carry the same playable position and verdict the page restores.
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -16,7 +16,7 @@ import {
 	ruleBook,
 } from "../../../../src/cloudforest/pages/page-data.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 describe("Table reviews on the generated deck", () => {
 	const registry = resolveSourceUrl("src/cloudforest/pages.mjs");

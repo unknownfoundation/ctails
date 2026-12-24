@@ -18,7 +18,7 @@ it("draws an expired miss with the supplied correct choice and no invented playe
 				timed: true,
 			},
 		],
-		say: () => "No answer in time",
+		formatWord: () => "No answer in time",
 		word: () => "",
 		escape: (value) => value,
 		render: () => "",

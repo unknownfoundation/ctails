@@ -4,12 +4,12 @@
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
 import { join } from "node:path";
 import { buildDrawingRenderer } from "../../shared/build/build-drawing-renderer.mjs";
-import { SOURCE_ROOT, APP } from "./paths.mjs";
+import { SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
 
-const DIR = join(APP, "assets", "drawings");
+const DIR = join(siteSourceFolder, "assets", "drawings");
 const HIDDEN = ' aria-hidden="true"';
 const UNFOCUSED = ' focusable="false"';
-const END_DRAWINGS = [
+const endDrawings = [
 	"place-animal.svg",
 	"place-fireflies.svg",
 	"place-head.svg",
@@ -21,7 +21,7 @@ const END_DRAWINGS = [
 const { drawing, file } = buildDrawingRenderer(DIR, SOURCE_ROOT);
 
 // A decorative sprite must stay outside the keyboard focus order.
-function use(symbolReference, className, more = "") {
+function renderDrawingUse(symbolReference, className, more = "") {
 	const tail = more === "focusable" ? UNFOCUSED : more;
 	return drawing("use", {
 		ref: symbolReference,
@@ -32,13 +32,13 @@ function use(symbolReference, className, more = "") {
 // the drawings the script completes, as their files stand, their places left for it: the end's figures (place-*.svg)
 function readScriptDrawings() {
 	return Object.fromEntries(
-		END_DRAWINGS.map((filename) => filename.replace(/\.svg$/, "")).map(
-			(name) => [name, file(name)],
-		),
+		endDrawings
+			.map((filename) => filename.replace(/\.svg$/, ""))
+			.map((name) => [name, file(name)]),
 	);
 }
 
-export { drawing, use, readScriptDrawings };
+export { drawing, renderDrawingUse, readScriptDrawings };
 
 export function renderServiceLetterTile(iconLetter) {
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text x="32" y="47" text-anchor="middle" font-size="42" fill="#263328">${formatHtmlText(iconLetter)}</text></svg>\n`;

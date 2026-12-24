@@ -3,14 +3,14 @@ import { closeSync, openSync, writeSync } from "node:fs";
 import { it } from "node:test";
 import { calculateTableLayout } from "../../../../src/cloudforest/features/table/engine/layout/table-layout.mjs";
 import { calculateTableLights } from "../../../../src/cloudforest/features/table/engine/layout/table-lights.mjs";
-import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
-import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
 import snapshot from "../../../support/cloudforest/table-layout-snapshot.json" with {
 	type: "json",
 };
 import { buildTableLayoutSnapshot } from "../../../support/cloudforest/table-layout-snapshot.mjs";
 
-initializePageInputs();
+startPageInputs();
 
 const digests = Object.fromEntries(
 	Object.entries(snapshot.groups).flatMap(([group, hashes]) =>
@@ -25,7 +25,7 @@ it("preserves the table coordinates and ordered layout records for every snapsho
 	const dump = dumpPath ? openSync(dumpPath, "w") : undefined;
 	try {
 		const observed = buildTableLayoutSnapshot(
-			TABLE_LAYOUT,
+			tableLayout,
 			calculateTableLayout,
 			calculateTableLights,
 			{

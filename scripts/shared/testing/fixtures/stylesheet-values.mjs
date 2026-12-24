@@ -7,7 +7,7 @@ const IMPORT_PATH = /@import "(.*?)";/g;
 export const buildStylesheetValues = (files, { respond } = {}) => {
 	const { root, readFileText } = buildCheckValues(files);
 	const sources = buildSourceFileReader(root, {
-		readFileStats: (path) => ({
+		readFileMetadata: (path) => ({
 			isFile: () => Object.hasOwn(files, relative(root, path)),
 		}),
 		readContents: readFileText,

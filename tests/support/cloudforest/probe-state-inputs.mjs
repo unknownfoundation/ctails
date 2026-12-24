@@ -15,8 +15,8 @@ import * as endingAwards from "../../../src/cloudforest/config/ending-awards.mjs
 import * as podium from "../../../src/cloudforest/config/podium.mjs";
 import { SETUP_PAGE_COUNT } from "../../../src/cloudforest/config/setup.mjs";
 import {
-	SHUFFLE_FALLS,
-	SHUFFLE_LAYERS,
+	shuffleFallsIndex,
+	SHUFFLE_LAYER_COUNT,
 } from "../../../src/cloudforest/config/table-motion.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../src/shared/consts/time.mjs";
 import { buildElapsedClock } from "../../../src/shared/controls/clock-figure.mjs";
@@ -30,7 +30,7 @@ import {
 	DEFERRED_BOARD_FILE,
 } from "../../../src/cloudforest/consts/resource-addresses.mjs";
 import {
-	engineDraft,
+	buildEngineDraft,
 	hasValidSeatPortraits,
 } from "../../../src/cloudforest/engine/table-seats.mjs";
 
@@ -42,31 +42,31 @@ export function readStateInputs(sandbox) {
 		sandbox[field] = null;
 	};
 	return {
-		rememberBoardDetail: assign("boardDetail"),
-		rememberBackCover: assign("backCover"),
-		resetPreviousView: clear("previousView"),
-		markTableLost: () => {
+		applyBoardDetail: assign("boardDetail"),
+		applyBackCover: assign("backCover"),
+		clearPreviousView: clear("previousView"),
+		applyLostTable: () => {
 			sandbox.lostTable = true;
 		},
-		releaseTurnLight: () => {
+		clearTurnLightHold: () => {
 			sandbox.holdTurnLight = false;
 		},
 		clearQuestionPhase: clear("questionPhase"),
 		clearTablePauseFocus: clear("tablePauseFocus"),
-		rememberTableScene: assign("tableScene"),
-		rememberEndingFocus: (control) => {
+		applyStoredTableScene: assign("tableScene"),
+		applyStoredEndingFocus: (control) => {
 			sandbox.tablePauseFocus = { control };
 		},
-		quietNextRulesReturn: () => {
+		applyQuietRulesReturn: () => {
 			sandbox.quietRulesReturn = true;
 		},
-		orderSeatLights: assign("lightSeatOrder"),
+		applySeatLightOrder: assign("lightSeatOrder"),
 		takeLostGame: () => {
 			const game = sandbox.lostGame;
 			sandbox.lostGame = null;
 			return game;
 		},
-		setQuestionWindow: (element, timer) => {
+		bindQuestionWindowElements: (element, timer) => {
 			sandbox.questionWindow = element;
 			sandbox.questionTimer = timer;
 		},
@@ -82,8 +82,8 @@ export function readStateInputs(sandbox) {
 		...endingAwards,
 		...podium,
 		SETUP_PAGE_COUNT,
-		SHUFFLE_FALLS,
-		SHUFFLE_LAYERS,
+		shuffleFallsIndex,
+		SHUFFLE_LAYER_COUNT,
 		MILLISECONDS_PER_SECOND,
 		buildElapsedClock,
 		buildOpeningSettings,
@@ -93,18 +93,23 @@ export function readStateInputs(sandbox) {
 		PARTS_DIRECTORY,
 		TABLE_STYLE_FILE,
 		DEFERRED_BOARD_FILE,
-		normalizeReviewAddress: ({ invalidGame, state }) => {
-			if (invalidGame) sandbox.address.delete(sandbox.PARAM.game);
-			if (state !== undefined) sandbox.address.set(sandbox.PARAM.state, state);
+		applyReviewAddressNormalization: ({ invalidGame, state }) => {
+			if (invalidGame) sandbox.address.delete(sandbox.parameterNames.game);
+			if (state !== undefined)
+				sandbox.address.set(sandbox.parameterNames.state, state);
 		},
-		mergeTableWords: (words) => Object.assign(sandbox.WORDS, words),
-		setTableSeats: assign("seats"),
-		setEndingDrawings: assign("endDrawings"),
-		setEndingScreen: assign("end"),
-		setSpokenWordField: assign("say"),
-		setPauseControls: (lantern, tablePauseButton, lampB) =>
-			Object.assign(sandbox, { lantern, tablePauseButton, lampB }),
-		engineDraft,
+		applyTableWords: (words) => Object.assign(sandbox.words, words),
+		bindTableSeats: assign("seats"),
+		bindEndingDrawings: assign("endDrawings"),
+		bindEndingScreen: assign("end"),
+		bindSpokenWordField: assign("say"),
+		bindPauseControls: (lantern, tablePauseButton, lampB) =>
+			Object.assign(sandbox, {
+				lantern,
+				tablePauseButton,
+				lanternButton: lampB,
+			}),
+		buildEngineDraft,
 		hasValidSeatPortraits,
 	};
 }

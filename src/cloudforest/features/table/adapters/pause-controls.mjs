@@ -9,7 +9,8 @@ export const readEndControl = (page) => page.getElementById(END_GAME);
 
 export const readPauseHeading = (page) => page.getElementById("cover-h");
 
-export const readPauseOwl = (cover, $) => $(PAUSE_OWL, cover);
+export const readPauseOwl = (cover, findElement) =>
+	findElement(PAUSE_OWL, cover);
 
 export const readInteractiveTarget = (event) =>
 	event.target.closest?.(
@@ -18,10 +19,14 @@ export const readInteractiveTarget = (event) =>
 
 export const isLeaveShowing = (leave) => leave.open;
 
-export const readPauseArt = (cover, $) => $(PAUSE_ART, cover);
+export const readPauseArt = (cover, findElement) =>
+	findElement(PAUSE_ART, cover);
 
-export function readPauseCoverControls({ page, table, $ }) {
-	return { cover: $(PLAY_COVER, table), leave: page.getElementById("leave") };
+export function readPauseCoverControls({ page, table, findElement }) {
+	return {
+		cover: findElement(PLAY_COVER, table),
+		leave: page.getElementById("leave"),
+	};
 }
 
 export function writePauseCoverListeners(cover, leave, { resume, wake }) {
