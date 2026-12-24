@@ -1,0 +1,35 @@
+.action-button {
+	--action: var(--gold);
+	--action-ink: var(--gold-ink);
+	--local-action-edge: var(--gold-dark);
+}
+a.action-button {
+	text-decoration: none;
+}
+.action-button.wood {
+	--action: var(--tool);
+	--action-ink: var(--ink);
+	--local-action-edge: var(--tool-edge);
+}
+.quiet-button {
+	--local-well: var(--paper-dark);
+	--local-ink: var(--paper-ink);
+	--local-edge: var(--paper-edge);
+}
+.action-mark {
+	--button-mark-width: var(--icon-large);
+}
+.action-button svg {
+	inline-size: var(--icon-large);
+	block-size: var(--icon-large);
+	fill: currentColor;
+	flex: none;
+}
+@media (--condition-forced-colors) {
+	:root :is(button, a.action-button) {
+		border: var(--surface-hair) solid ButtonText;
+	}
+	:root button[aria-pressed="true"] {
+		border: var(--line) solid Highlight;
+	}
+}

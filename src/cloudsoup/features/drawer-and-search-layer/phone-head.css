@@ -1,0 +1,55 @@
+.top-bar {
+	display: none;
+	background: var(--paper);
+	padding: var(--space-3) var(--gutter) var(--space-3);
+	gap: var(--space-3);
+	align-items: center;
+}
+
+/* on a phone the head scrolls away with the page; the tabs stay */
+.script-ready .top-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+	z-index: 25;
+}
+@media (--condition-desktop) {
+	.script-ready .top-bar {
+		display: none;
+	}
+}
+/* a phone's head: the menu's button at the left, the name in the middle, the search at the right;
+   the page's order is the same, so the keyboard walks it as it is seen */
+.top-bar > .icon-button {
+	flex: none;
+}
+.icon-button.press-control {
+	--press-padding: 0;
+	--button-radius: var(--radius-pill);
+}
+.icon-button > .press-face {
+	inline-size: var(--icon-button);
+}
+.icon-button svg {
+	width: var(--icon-small);
+	height: var(--icon-small);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--line-2);
+	stroke-linecap: round;
+}
+
+[data-product="cloudsoup"]
+	:is(.icon-button, .areas-button)[aria-expanded="true"]
+	> .press-face {
+	background: var(--yellow);
+}
+@media (--condition-forced-colors) {
+	:is(.icon-button, .areas-button) > .press-face {
+		border: var(--line) solid ButtonText;
+	}
+	:is(.icon-button, .areas-button)[aria-expanded="true"] > .press-face {
+		border: var(--line-3) double Highlight;
+	}
+}

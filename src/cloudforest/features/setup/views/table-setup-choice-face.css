@@ -1,0 +1,49 @@
+/* The label supplies the family press face while the radio keeps native focus and selection. */
+.set-choice {
+	--press-face: var(--paper-dark);
+	--press-ink: var(--paper-ink);
+	--press-edge: var(--paper-edge);
+	--press-padding: var(--button-compact-padding);
+}
+.set-choice input {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	opacity: 0;
+	margin: 0;
+	cursor: pointer;
+}
+.set-choice > span {
+	flex-wrap: wrap;
+	justify-content: space-between;
+	inline-size: 100%;
+}
+.seats-row .set-choice > span {
+	justify-content: center;
+	block-size: 100%;
+	text-align: center;
+}
+.set-choice:has(input:checked) {
+	--press-face: var(--chosen);
+	--press-ink: var(--chosen-ink);
+	--press-edge: var(--chosen);
+}
+.set-choice:has(input:disabled) {
+	--press-face: var(--paper);
+	--press-ink: var(--ink-muted);
+	box-shadow: none;
+}
+.set-choice input:disabled {
+	cursor: default;
+}
+.set-choice input:checked + span {
+	transform: translateY(var(--control-press-depth));
+}
+.set-choice input:focus-visible + span {
+	outline: var(--focus-width) solid var(--paper-ink);
+	outline-offset: var(--focus-off);
+}
+.set-choices.row .set-choice > span {
+	justify-content: center;
+	white-space: normal;
+}

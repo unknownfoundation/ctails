@@ -1,0 +1,5 @@
+[data-product="cloudforest"] .foot {
+	--foot-button: var(--tool);
+	--foot-button-ink: var(--ink);
+	--foot-button-edge: var(--tool-edge);
+}

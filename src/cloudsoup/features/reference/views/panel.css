@@ -1,0 +1,321 @@
+.panel,
+.section,
+.uses,
+.pairs,
+.pair,
+.settings,
+.setting,
+.item-lines,
+.lines {
+	grid-template-columns: minmax(0, 1fr);
+}
+.uses,
+.settings,
+.pairs {
+	display: grid;
+	gap: var(--item-row-gap);
+}
+.pair,
+.setting,
+.item-lines {
+	display: grid;
+	min-width: 0;
+	gap: var(--card-heading-gap);
+}
+.pair-name,
+.set-name {
+	font:
+		var(--weight-heavy) var(--type-2) / var(--heading-leading)
+		var(--face-display);
+}
+.options {
+	padding-inline-start: var(--space-4);
+}
+.options .pair-name {
+	font-size: var(--card-body-size);
+}
+
+/* The four kinds share their colours and glyphs between the pinned row and the section plates. */
+.mark {
+	position: relative;
+	flex: none;
+}
+.mark:not([data-kind="what"]) {
+	display: grid;
+	place-items: center;
+	inline-size: var(--icon-small);
+	block-size: var(--icon-small);
+	border-radius: var(--radius-1);
+	background: var(--paper);
+}
+.mark:not([data-kind="what"])::before {
+	content: "";
+	inline-size: var(--mark-glyph);
+	block-size: var(--mark-glyph);
+	background: var(--section-glyph);
+	border-radius: var(--sign-radius);
+}
+.mark[data-kind="rules"]::before {
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.mark[data-kind="choose"]::before {
+	border-radius: var(--radius-round);
+}
+.mark[data-kind="cost"]::before {
+	transform: rotate(var(--diamond-turn)) scale(var(--kind-diamond-scale));
+}
+/* The definition keeps the two inks printed out of register. */
+.mark[data-kind="what"] {
+	background: var(--yellow);
+	border-radius: var(--sign-radius);
+	transform: rotate(var(--diamond-turn)) scale(var(--diamond-scale));
+}
+.mark[data-kind="what"]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--blue);
+	mix-blend-mode: multiply;
+	transform: translate(var(--sign-off), var(--sign-off));
+}
+/* The mark spans the definition as a whole, so its height cannot stretch the first line's grid track. */
+.definitions > .mark {
+	position: absolute;
+	width: var(--sign-head);
+	height: var(--sign-head);
+	margin: var(--space-1) var(--space-1) 0;
+}
+
+/* The ground extends through both gutters so content is never visible through the pinned row. */
+.soup-service {
+	container: card / inline-size;
+}
+.marks {
+	--marks-gutter: var(--gutter);
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 15;
+	isolation: isolate;
+	background: var(--paper);
+	margin-inline: calc(-1 * var(--marks-gutter));
+	margin-block-end: var(--space-3);
+	padding: var(--space-2) var(--marks-gutter);
+	border-block-end: var(--line-2) solid var(--ink);
+}
+.marks ul {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: var(--space-2);
+}
+.marks li {
+	display: flex;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+.marks a {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-1);
+	min-block-size: calc(var(--target) + var(--space-3));
+	padding: var(--space-1) var(--space-2);
+	font:
+		var(--weight-strong) var(--type-1) / var(--line-height-text) var(--face);
+	text-align: center;
+	text-decoration: none;
+	border-radius: var(--radius-2);
+	overflow-wrap: anywhere;
+}
+.marks a > [data-label] {
+	max-inline-size: 100%;
+}
+.marks a[aria-current] {
+	outline: var(--line-3) solid var(--ink);
+	outline-offset: calc(-1 * var(--line-3));
+	box-shadow: inset 0 0 0 calc(var(--line-3) + var(--focus-off)) var(--paper);
+}
+@media (--condition-precise-hover) {
+	.marks a:hover {
+		text-decoration: underline;
+	}
+}
+@container card (--condition-card-head-room) {
+	.marks a {
+		flex-direction: row;
+		gap: var(--space-2);
+		min-block-size: var(--target);
+		padding-inline: var(--space-4);
+	}
+}
+@media (--condition-desktop) {
+	.marks {
+		--marks-gutter: var(--gutter-wide);
+		margin-block-end: var(--space-4);
+	}
+}
+
+.panel {
+	display: grid;
+	gap: var(--gap-subheading-subheading) var(--item-column-gap);
+	align-items: start;
+}
+.kind-head {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	margin-block-end: calc(
+		var(--gap-kind-subheading) -
+		var(--gap-subheading-subheading)
+	);
+}
+.kind-head h2 {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+	border-radius: var(--radius-3);
+	font:
+		var(--weight-heavy) var(--type-4) / var(--heading-leading)
+		var(--face-display);
+	letter-spacing: var(--track-tight);
+}
+.use-section h2 {
+	font:
+		var(--weight-heavy) var(--type-4) / var(--heading-leading)
+		var(--face-display);
+}
+.kind-head h2:only-child {
+	flex: 1;
+}
+.kind-head:only-child {
+	margin-block-end: 0;
+}
+:is(.marks a, .kind-head h2) {
+	background: var(--section-plate);
+	color: var(--section-words);
+}
+
+.section {
+	display: grid;
+	gap: var(--gap-subheading-item);
+	min-width: 0;
+}
+.use-section {
+	position: relative;
+}
+.panel[data-kind="cost"] .kind-head h2 {
+	flex: none;
+}
+.section-head :is(h3, h5) {
+	width: fit-content;
+	padding: var(--space-1) var(--space-3);
+	border-radius: var(--radius-2);
+	background: var(--section-light, var(--tint));
+	color: var(--ink);
+	font:
+		var(--weight-heavy) var(--type-3) / var(--heading-leading)
+		var(--face-display);
+}
+.facts .section-head h3 {
+	width: 100%;
+	background: var(--cycle-light);
+}
+.lines {
+	display: grid;
+	gap: var(--gap-line-line);
+}
+.see {
+	font-weight: var(--weight-strong);
+}
+/* Inline focus and selection need room on every fragment of the link. */
+.ours:has(a.to),
+.see:has(a) {
+	line-height: var(--line-height-inline-link);
+}
+.column-main
+	a:where(
+		:not(.press-control, .action-button, .source-link, .web-search-mark)
+	) {
+	line-height: var(--line-height-inline-link);
+	@supports (box-decoration-break: clone) {
+		box-decoration-break: clone;
+	}
+}
+.see a {
+	font-family: var(--face-display);
+	font-weight: var(--weight-head);
+	line-height: var(--line-height-inline-link);
+}
+.marks a:focus-visible {
+	outline: var(--focus-width) solid var(--button-ring);
+	outline-offset: var(--focus-off);
+	box-shadow: 0 0 0 var(--focus-off) var(--paper);
+}
+.default {
+	font-weight: var(--weight-text);
+}
+
+.section-alias {
+	position: absolute;
+	inset-block-start: 0;
+}
+.component-sections {
+	margin-block-start: var(--gap-subheading-subheading);
+}
+/* At 48rem the card can carry two reading columns. Whole items stay in their cells, including their options. */
+@container (--condition-card-paired) {
+	.panel,
+	.column-main [data-wide-columns="2"]:not(.figures) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.panel > .section {
+		align-self: stretch;
+		align-content: start;
+	}
+	.panel > .kind-head,
+	.panel
+		> .section:has(
+			> [data-wide-columns="2"],
+			> .table-frame[data-wide-columns="1"]
+		) {
+		grid-column: 1 / -1;
+	}
+	.column-main [data-wide-columns] {
+		column-gap: var(--item-column-gap);
+		align-items: start;
+	}
+	.column-main
+		[data-wide-columns="2"]
+		> :is(.setting, .pair:not(.figure-tile)) {
+		grid-row: span 2;
+		grid-template-rows: subgrid;
+		row-gap: var(--card-heading-gap);
+		align-self: stretch;
+		align-content: start;
+	}
+	.column-main :is(.use-section, .facts) > [data-wide-columns="1"],
+	.figures[data-wide-columns="2"] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* These links keep Soup’s ink on the family quiet face. */
+.web-search-mark {
+	--local-background: var(--paper);
+	--local-edge: var(--ink);
+	--local-ink: var(--ink);
+	--local-link: var(--ink);
+	--local-focus: var(--button-ring);
+	justify-self: start;
+}
+@media (--condition-forced-colors) {
+	.marks a {
+		border: var(--line) solid ButtonText;
+	}
+	.marks a[aria-current] {
+		border: var(--line-3) double Highlight;
+	}
+}

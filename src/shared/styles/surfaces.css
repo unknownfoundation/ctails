@@ -1,0 +1,62 @@
+[data-product] {
+	--local-background: var(--ground);
+	--local-ink: var(--ink);
+	--local-soft: var(--ink-soft);
+	--local-edge: var(--edge);
+	--local-focus: var(--focus);
+	--local-link: var(--link);
+	--local-well: var(--surface);
+	--local-backing: var(--backing);
+	--local-action-edge: var(--action-edge);
+	color: var(--ink);
+	font-family: var(--face-text);
+	font-size: var(--type-1);
+	line-height: var(--line-height-text);
+	/* a tap on a phone draws no box of the browser's over what it pressed; the ring is the keyboard's (:focus-visible) */
+	-webkit-tap-highlight-color: transparent;
+}
+.card-surface,
+.panel-surface {
+	--local-background: var(--raised);
+	--local-ink: var(--card-ink);
+	--local-soft: var(--card-soft);
+	--local-edge: var(--card-edge);
+	--local-focus: var(--card-focus);
+	--local-link: var(--card-link);
+	--local-well: var(--well);
+	--local-backing: var(--card-backing);
+	--local-action-edge: var(--card-action-edge);
+	background: var(--local-background);
+	color: var(--local-ink);
+}
+.dialog-sheet {
+	--local-background: var(--sheet);
+	--local-ink: var(--card-ink);
+	--local-soft: var(--card-soft);
+	--local-edge: var(--card-edge);
+	--local-focus: var(--card-focus);
+	--local-link: var(--card-link);
+	--local-well: var(--sheet-well);
+	--local-backing: var(--card-backing);
+	--local-action-edge: var(--card-action-edge);
+	background: var(--local-background);
+	color: var(--local-ink);
+}
+
+.visually-hidden,
+.fam-says,
+.foot-says {
+	position: absolute;
+	inline-size: var(--surface-hair);
+	block-size: var(--surface-hair);
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.fam-says,
+.foot-says {
+	white-space: pre;
+}
+.soft {
+	color: var(--local-soft);
+}

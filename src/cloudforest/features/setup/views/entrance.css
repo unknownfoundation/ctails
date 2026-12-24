@@ -1,0 +1,172 @@
+:is(.forest-row, .forest-side, .forest-band) use[href="#fir"] {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+	--far: 3;
+}
+:is(.forest-row, .forest-side, .forest-band) :is(.forest-row-back, .pine-back) {
+	--far: 0;
+}
+:is(.forest-row, .forest-side) use {
+	stroke-width: 8;
+	stroke-linejoin: round;
+}
+:is(.forest-row, .forest-side, .forest-band) use:nth-child(3n + 1) {
+	--step-index: 0;
+}
+:is(.forest-row, .forest-side, .forest-band) use:nth-child(3n + 2) {
+	--step-index: 1;
+}
+:is(.forest-row, .forest-side, .forest-band) use:nth-child(3n) {
+	--step-index: 2;
+}
+/* a phone: the band of the forest at the page's top (140, as Cloud Balloon's sky band) */
+.forest-band {
+	display: none;
+}
+@scope (:root[data-screen-class="phone"]) {
+	.forest-band {
+		display: block;
+		block-size: var(--band-height);
+		margin-inline: calc(var(--gutter) * -1);
+		overflow: hidden;
+	}
+	.forest-band svg {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+	}
+}
+.pine-gold {
+	fill: var(--gold);
+	stroke: var(--gold);
+}
+.pine-green {
+	fill: var(--green);
+	stroke: var(--green);
+}
+.pine-back {
+	fill: var(--green-dark);
+	stroke: var(--green-dark);
+}
+.lantern-metal {
+	fill: var(--lamp);
+}
+.lantern-glass {
+	fill: var(--glass);
+}
+.lantern-shade {
+	fill: var(--shade-fill, var(--shade-wood));
+}
+.firefly-one {
+	fill: var(--firefly-one);
+}
+.firefly-two {
+	fill: var(--firefly-two);
+}
+.firefly-three {
+	fill: var(--firefly-three);
+}
+.firefly-four {
+	fill: var(--firefly-four);
+}
+.firefly-five {
+	fill: var(--firefly-five);
+}
+.firefly-six {
+	fill: var(--firefly-six);
+}
+.firefly {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: var(--firefly-motion, none)
+		calc(var(--dur-fly-unlit) * var(--motion-share)) var(--easing-in-out)
+		var(--motion-loop-count) alternate;
+}
+
+.firefly-two,
+.firefly-five {
+	animation-duration: calc(var(--dur-fly-lit) * var(--motion-share));
+	animation-direction: alternate-reverse;
+}
+.firefly-three,
+.firefly-six {
+	animation-duration: calc(var(--dur-fly-lit) * var(--motion-share));
+}
+.forest-band-sky {
+	fill: var(--night-deep);
+}
+.forest-band-ground {
+	fill: var(--cloud);
+}
+.forest-band-star {
+	fill: var(--gold);
+}
+.forest-band use:not(.forest-band-star, .forest-band-lantern) {
+	stroke-width: 8;
+	stroke-linejoin: round;
+}
+/* the lantern unlit: its fireflies and glass out */
+.forest-band-lantern {
+	--firefly-one: var(--firefly-off);
+	--firefly-two: var(--firefly-off);
+	--firefly-three: var(--firefly-off);
+	--firefly-four: var(--firefly-off);
+	--firefly-five: var(--firefly-off);
+	--firefly-six: var(--firefly-off);
+	--glass: var(--glass-out);
+	--shade-fill: var(--shade-night);
+}
+/* The closing firs stand behind the cards on tablet and wider screens; desktop has room for taller groves in the margins. */
+.forest-row,
+.forest-side {
+	display: none;
+	position: absolute;
+	z-index: -1;
+	inset-block-end: 0;
+	pointer-events: none;
+}
+.forest-row-back {
+	fill: var(--glass-out);
+	stroke: var(--glass-out);
+}
+.forest-row-front {
+	fill: var(--cloud);
+	stroke: var(--cloud);
+}
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.forest-row {
+		display: block;
+		inset-inline: 0;
+		inline-size: 100%;
+		block-size: var(--forest-row-height);
+	}
+}
+@scope (:root[data-screen-class="desktop"]) {
+	.forest-side {
+		display: block;
+		inline-size: calc((100% - var(--sheet-max)) / 2 - var(--space-5));
+		block-size: auto;
+		aspect-ratio: 160 / 400;
+	}
+	.forest-side-left {
+		inset-inline-start: 0;
+	}
+	.forest-side-right {
+		inset-inline-end: 0;
+	}
+}
+:is(.forest-row, .forest-side, .forest-band).motion-grow use[href="#fir"] {
+	animation: fir-grow calc(var(--grow-one) * var(--motion-share))
+		var(--easing-out)
+		calc(
+			(var(--grow-step) * (var(--step-index) + var(--far))) *
+			var(--motion-share)
+		)
+		both;
+}

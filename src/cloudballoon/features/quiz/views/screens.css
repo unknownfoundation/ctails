@@ -1,0 +1,63 @@
+/* The panel stays pressable above the entrance clouds. Without scripts, About shares its stacking level above the fixed sky. */
+main,
+.script-not-ready #dialog-about {
+	position: relative;
+	z-index: 41;
+}
+main {
+	--main-gutter: var(--gutter);
+	--card-inset: var(--panel-padding);
+	flex: 1 0 auto;
+	padding: var(--heading-gap) var(--main-gutter) var(--section-gap);
+}
+.card.card-surface {
+	display: block;
+	position: relative;
+	max-width: var(--card-width);
+	margin-inline: auto;
+	padding: var(--section-gap) var(--card-inset);
+}
+.questions {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.script-not-ready .screen,
+.script-not-ready .question {
+	margin-bottom: var(--space-6);
+}
+.script-ready .screen,
+.script-ready .question,
+.script-not-ready .confirm-two,
+.script-not-ready .home-tools,
+.script-not-ready .foot-about-list-item,
+.script-not-ready .timer,
+.script-not-ready .retry,
+.script-not-ready .again,
+.script-not-ready #page-heading,
+.script-ready [data-state="home"] #page-heading {
+	display: none;
+}
+html:not(.controls-ready) .fam-sound {
+	visibility: hidden;
+}
+.script-ready [data-state="home"] #home,
+.script-ready [data-state="end"] #end,
+.script-ready [data-state="summit"] #end,
+.script-ready [data-state="question"] .question.is-current,
+.script-ready [data-state="right"] .question.is-current,
+.script-ready [data-state="wrong"] .question.is-current {
+	display: block;
+}
+
+@media (--condition-desktop) {
+	main {
+		--main-gutter: var(--page-edge);
+		--card-inset: var(--space-6);
+		padding-block-start: var(--space-4);
+	}
+	.card.card-surface {
+		margin-inline: 0;
+		padding-block: var(--space-5) var(--space-6);
+	}
+}

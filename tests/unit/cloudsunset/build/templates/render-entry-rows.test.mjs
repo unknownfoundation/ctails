@@ -1,0 +1,7 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { renderRows } from "../../../../../src/cloudsunset/build/templates/render-entry-rows.mjs";
+
+test("draws the list container even when there are no rows", () => {
+	assert.equal(renderRows([]), '<ol class="rows"></ol>');
+});

@@ -1,0 +1,7 @@
+/* The leaving mark follows the link's visible words. */
+.leaving-mark {
+	display: inline-block;
+	width: var(--out-mark);
+	height: var(--out-mark);
+	vertical-align: var(--out-drop);
+}

@@ -1,0 +1,16 @@
+[
+	{
+		"name": "the home plays on arrival",
+		"page": "cloudsoup/index.html",
+		"state": "",
+		"steps": [],
+		"at": [0, 900, 2000]
+	},
+	{
+		"name": "an area plays on arrival",
+		"page": "cloudsoup/compute/index.html",
+		"state": "",
+		"steps": [],
+		"at": [0, 900, 2000]
+	}
+]

@@ -1,0 +1,138 @@
+.rows {
+	align-items: start;
+}
+/* a row: one entry to scan; it opens to its card, one at a time. Its head is a plain block (its words can be
+   selected and copied); the knob is the button. Without a script every card stands open and the knob is not drawn */
+.row {
+	--local-well: var(--row-background, var(--row));
+	scroll-margin-top: var(--panel-padding);
+}
+.row-head {
+	display: flex;
+	column-gap: var(--control-gap);
+	align-items: center;
+	min-height: var(--target);
+	padding: var(--row-padding) var(--space-2) var(--row-padding) var(--space-3);
+	border-radius: inherit;
+}
+.script-ready .row-head {
+	cursor: pointer;
+}
+.script-ready .row:not(.is-open) > .card {
+	display: none;
+}
+.row-icon {
+	align-self: start;
+	--local-backing: var(--icon-backing);
+	--service-mark-size: var(--icon-small);
+}
+/* every row keeps the slot: an AWS icon on its backing, or the letter tile, grey, of the same size with
+   the first letter of the entry's name, on the same backing */
+.service-icon.letter-tile {
+	--letter-tile-face: var(--face-text);
+}
+.row-main {
+	flex: 1 1 auto;
+	display: grid;
+	gap: var(--space-1);
+	min-width: 0;
+	line-height: var(--line-height-wrap);
+}
+/* name; then the date with its days; then where to move, in full on as many lines as it needs (never cut) */
+.row-metadata {
+	display: flex;
+	flex-wrap: wrap;
+	row-gap: var(--space-1);
+	min-width: 0;
+	color: var(--ink-soft);
+}
+/* the word of the date may wrap; a day and the days left never split, so a long word stands over its day */
+.row-when {
+	flex: 0 1 auto;
+}
+.row-when :is(time, .days-left) {
+	white-space: nowrap;
+}
+.row-move {
+	flex: 1 1 100%;
+	min-width: 0;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	color: var(--ink);
+}
+/* a row whose register names no replacement keeps no line for it on a phone; wide, its place stays so the columns line up */
+.row-move:empty {
+	display: none;
+}
+.row-arrow {
+	color: var(--ink-soft);
+	font-weight: var(--label-weight);
+	margin-inline-end: var(--space-1);
+}
+.row-knob {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: var(--row-knob);
+	block-size: var(--row-knob);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-round);
+	background: transparent;
+	cursor: pointer;
+	--local-background: var(--inset);
+}
+html:not(.script-ready) .row .row-knob {
+	display: none;
+}
+@media (--condition-under-desktop) {
+	/* The round face has its own size inside the touch target. */
+	.row .row-knob {
+		inline-size: var(--target);
+		block-size: var(--target);
+		margin-inline: calc((var(--row-knob) - var(--target)) / 2);
+	}
+}
+.row.is-open {
+	box-shadow: var(--sheet-shadow);
+	border-radius: var(--radius-2) var(--radius-2) 0 var(--radius-2);
+}
+/* wide: one list, one column, rows of one height: the icon, the name, the day with its days, where to move in
+     full, the plus; the columns line up from row to row, nothing is cut with "…" */
+@media (--condition-desktop) {
+	/* the name and "Move to" take equal columns, the date's column between them one fixed width, so the three
+     starts stand on the same three lines in every row of every group (--space-5 between the columns) */
+	.row-head {
+		display: grid;
+		grid-template-columns: var(--icon-box) minmax(0, 1fr) var(--when-width) minmax(
+				0,
+				1fr
+			) var(--row-knob);
+		column-gap: var(--space-5);
+		min-height: var(--row-line-height);
+		padding-block: var(--space-3);
+	}
+	.row-main,
+	.row-metadata {
+		@supports (display: contents) {
+			display: contents;
+		}
+	}
+	.row-move:empty {
+		display: block;
+	}
+	.row-icon {
+		align-self: center;
+	}
+}
+
+/* the rows after an entry that opens or closes slide from where they stood to their new place (the script
+   measures the distance into --flip) */
+.rows > li {
+	transition: transform calc(var(--duration-3) * var(--motion-share))
+		var(--easing-out);
+}
+.rows > li.is-flip {
+	transform: translateY(var(--flip));
+	transition: none;
+}

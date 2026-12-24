@@ -1,0 +1,378 @@
+.seat {
+	position: relative;
+	z-index: 2;
+	display: grid;
+	align-content: start;
+	gap: var(--space-1);
+	min-inline-size: 0;
+}
+.seat[data-at="left"] {
+	grid-area: o1;
+}
+.seat[data-at="top"] {
+	grid-area: o2;
+}
+.seat[data-at="right"] {
+	grid-area: o3;
+}
+.seat[data-at="bottom"] {
+	grid-area: me;
+}
+/* the portrait keeps its own width and the words start beside it, however short they are (Ladder's are shorter than a plate) */
+.plate {
+	position: relative;
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	grid-auto-rows: max-content;
+	align-content: center;
+	align-items: start;
+	justify-self: start;
+	max-inline-size: 100%;
+	gap: var(--space-1) var(--space-2);
+	min-block-size: var(--target);
+	padding: var(--space-1) var(--space-2);
+	--plate-ground: var(--night);
+	border-radius: var(--radius-3);
+	background: var(--plate-ground);
+	box-shadow: var(--shadow-lying);
+}
+.portraits {
+	display: flex;
+}
+.plate .portraits {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+	align-self: center;
+	position: relative;
+	--portrait-diameter: var(--game-portrait);
+}
+.who {
+	min-inline-size: 0;
+	grid-column: 2;
+	grid-row: 1;
+}
+.stand {
+	grid-column: 2;
+	grid-row: 2;
+	min-inline-size: 0;
+}
+.answer-counts {
+	white-space: nowrap;
+	font-size: var(--type-1);
+	line-height: var(--line-height-tight);
+}
+.plate .points {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--space-2);
+	min-inline-size: 0;
+}
+.plate .portraits:has(.place-mark:not([hidden])) {
+	margin-inline-end: calc(
+		var(--place-diameter) *
+		0.618 -
+		var(--portrait-diameter) *
+		0.146
+	);
+}
+.portrait {
+	position: relative;
+	flex: none;
+	inline-size: var(--game-portrait);
+	block-size: var(--game-portrait);
+}
+.portrait img {
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+}
+/* Drawing the playable edge inside the face and the acting plate preserves their size. */
+.pick:enabled > .card,
+.seat[aria-current="true"] .plate {
+	outline: var(--edge-play) solid var(--gold);
+	outline-offset: calc(var(--edge-play) * -1);
+}
+/* An action card's striped rim lies over the card's own edge, so it steps inside the playable edge, or it would hide it. */
+.pick:enabled > .last-card-face:has(.effect-corner)::before {
+	inset: var(--edge-play);
+}
+/* one dim for every card that waits, the same everywhere: a hand whose seat is not in turn, every hand while the deal is
+   laid, and a card of the hand in turn that cannot be played now. A card is dimmed once, however many of these it meets */
+.pick:disabled .card,
+.table[data-opening-deal] .dealing-card .card,
+:is(
+		.table[data-current-seat] .seat:not([aria-current]),
+		.table[data-opening-deal] .seat
+	)
+	.hand
+	.card,
+.table:is([data-state="choose"], [data-state="remove"])
+	.seat.is-turn
+	.pick:not(:has([data-playable]))
+	.card {
+	filter: brightness(var(--waiting-brightness));
+}
+@media (--condition-forced-colors) {
+	.pick:enabled > .card,
+	.seat[aria-current="true"] .plate {
+		outline-color: Highlight;
+	}
+	.hand > .picked .card[data-playable] {
+		outline-style: double;
+	}
+}
+/* Keep the full name available to assistive technology on narrow plates. */
+.who b {
+	display: block;
+	max-inline-size: var(--name-width);
+	min-inline-size: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font: 700 var(--type-1) / var(--line-height-tight) var(--display);
+}
+.place {
+	display: inline-grid;
+	place-items: center;
+	min-inline-size: var(--space-7);
+	min-block-size: var(--space-5);
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-round);
+	background: var(--paper);
+	color: var(--paper-ink);
+	font-weight: 700;
+	line-height: 1;
+}
+.plate .place {
+	position: absolute;
+	inline-size: var(--surface-hair);
+	block-size: var(--surface-hair);
+	min-inline-size: 0;
+	min-block-size: 0;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.place.first {
+	background: var(--gold);
+	color: var(--gold-ink);
+}
+.score {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	color: var(--ink);
+	font-weight: 700;
+	line-height: var(--line-height-tight);
+}
+.score .score-pair {
+	white-space: nowrap;
+}
+.score .figure {
+	font: 700 var(--type-3) / 1 var(--display);
+	color: var(--ink);
+}
+.place-mark {
+	position: absolute;
+	z-index: 1;
+	inset-inline-end: calc(
+		var(--portrait-diameter) *
+		0.146 -
+		var(--place-diameter) *
+		0.618
+	);
+	inset-block-end: calc(
+		var(--portrait-diameter) *
+		0.146 -
+		var(--place-diameter) *
+		0.618
+	);
+	display: grid;
+	place-items: center;
+	inline-size: var(--place-diameter);
+	block-size: var(--place-diameter);
+	border-radius: var(--radius-round);
+	background: var(--paper);
+	color: var(--paper-ink);
+	box-shadow: 0 0 0 var(--line) var(--plate-ground);
+	font: 800 var(--type-1) / 1 var(--display);
+}
+.place-mark.first {
+	background: var(--gold);
+	color: var(--gold-ink);
+}
+
+/* The padding below holds each card's shadow inside the scroll box. */
+.hand {
+	--card-width: var(--table-hand-width);
+	display: flex;
+	gap: var(--hand-gap);
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0 var(--space-1) var(--space-2);
+	list-style: none;
+	overflow: auto hidden;
+	@supports (overscroll-behavior-x: contain) {
+		overscroll-behavior-x: contain;
+	}
+	scroll-padding-inline: var(--space-1);
+	scroll-snap-type: inline proximity;
+	scrollbar-width: thin;
+	scrollbar-color: var(--green) var(--night-deep);
+}
+.hand[data-hand-scroll] {
+	cursor: grab;
+}
+.hand[data-hand-drag] {
+	cursor: grabbing;
+	scroll-snap-type: none;
+	@supports (user-select: none) {
+		user-select: none;
+	}
+}
+.hand[hidden] {
+	display: none;
+}
+.hand > li {
+	flex: none;
+	scroll-snap-align: start;
+}
+.hand > li:is(.gone, .drawn) {
+	display: none;
+}
+.pick {
+	display: block;
+	min-inline-size: var(--target);
+	min-block-size: var(--target);
+	padding: 0;
+	border: 0;
+	background: none;
+	border-radius: var(--radius-2);
+}
+.pick:focus-visible {
+	outline-offset: calc(var(--focus-width) * -1);
+}
+.hand-toggle,
+.hand-count {
+	display: none;
+}
+@media (--condition-precise-hover) {
+	.seat.is-turn
+		.hand
+		> li:hover:not(:has([data-quiet-focus]))
+		.card[data-playable] {
+		--card-shadow: var(--shadow-risen);
+	}
+}
+/* a risen card keeps the playable edge it had at rest: only its shadow rises */
+.hand > .picked .card[data-playable] {
+	--card-shadow: var(--shadow-risen);
+}
+.hand
+	> li:has(.pick:focus-visible:not([data-quiet-focus]))
+	.card[data-playable] {
+	--card-shadow: var(--shadow-risen);
+}
+.hand > .picked {
+	z-index: 1;
+}
+@scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
+	.hand {
+		container-type: inline-size;
+		margin-inline: calc(var(--gutter) * -1);
+	}
+	/* Make room inside the scroll rail without moving the resting row. */
+	.seat .hand:has(> .picked) {
+		padding-block-start: var(--space-2);
+		margin-block-start: calc(-1 * var(--space-2));
+	}
+	.seat .hand > .picked {
+		translate: 0 calc(-1 * var(--space-2));
+	}
+	.seat .hand:not([data-hand-scroll]) {
+		scrollbar-width: none;
+	}
+	.seat {
+		--game-portrait: var(--space-6);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* on a phone every plate takes the table's width, so no name meets the edge of a plate that hugs it */
+	.plate {
+		justify-self: stretch;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+	.plate .rung-bar.plate-bar {
+		grid-column: 1 / -1;
+		grid-row: 3;
+		translate: 0 calc(var(--rung-bar-offset) - var(--plate-bar-offset));
+		margin-inline: calc(-1 * var(--space-2));
+	}
+	.who b {
+		max-inline-size: none;
+	}
+	.table:not([data-hand-table]) .who b {
+		font-size: var(--game-label-min);
+	}
+	.plate .score .figure {
+		font-size: var(--type-1);
+	}
+	.table[data-hand-table]:where(:not([data-game="collect"]))
+		.seat:not(.is-turn)
+		.hand-toggle {
+		grid-column: 3;
+		grid-row: 1 / span 2;
+		display: grid;
+		place-items: center;
+		min-inline-size: var(--target);
+		min-block-size: var(--target);
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-2);
+		background: none;
+		color: var(--ink);
+	}
+	.hand-toggle svg {
+		inline-size: var(--icon-large);
+		block-size: var(--icon-large);
+		fill: currentColor;
+		rotate: var(--quarter-turn);
+	}
+	.hand-toggle[aria-expanded="true"] svg {
+		rotate: calc(-1 * var(--quarter-turn));
+	}
+	.table[data-hand-table]:where(:not([data-game="collect"]))
+		.seat:not(.is-turn)
+		.hand-count {
+		display: inline;
+		font-size: var(--type-1);
+	}
+	.table[data-hand-table]:where(:not([data-game="collect"]))
+		.seat:not(.is-turn):not([data-hand-open])
+		.hand {
+		display: none;
+	}
+}
+.sign {
+	inline-size: var(--game-icon);
+	block-size: var(--game-icon);
+	flex: none;
+	fill: currentColor;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	overflow: visible;
+}
+.double-badge {
+	display: inline-grid;
+	place-items: center;
+	min-inline-size: var(--space-7);
+	min-block-size: var(--chip-height);
+	border-radius: var(--radius-round);
+	background: var(--gold);
+	color: var(--gold-ink);
+	font: 800 var(--type-2) / 1 var(--display);
+}

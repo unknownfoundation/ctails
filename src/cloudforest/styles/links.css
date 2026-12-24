@@ -1,0 +1,32 @@
+.card-link,
+.aws-link {
+	color: var(--local-link);
+	font-weight: var(--label-weight);
+	text-decoration-thickness: var(--line);
+	text-underline-offset: var(--space-1);
+}
+.card-link:hover,
+.aws-link:hover,
+.card-link.is-hover {
+	text-decoration-thickness: calc(var(--line) * 2);
+}
+.card-link:focus-visible,
+.aws-link:focus-visible,
+.card-link.is-focus {
+	outline: var(--line) solid var(--local-focus);
+	outline-offset: var(--ring-gap);
+	border-radius: var(--radius-1);
+}
+.aws-link svg,
+.card-link svg {
+	display: inline-block;
+	inline-size: var(--sign);
+	block-size: var(--sign);
+	margin-inline-start: var(--space-1);
+	vertical-align: var(--icon-drop);
+	fill: currentColor;
+}
+.host {
+	color: var(--local-soft);
+	font-weight: var(--text-weight);
+}

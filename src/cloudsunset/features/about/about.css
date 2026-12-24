@@ -1,0 +1,27 @@
+#about [data-notice]:has(.source-links) {
+	display: grid;
+	gap: var(--heading-gap);
+}
+/* the window puts its focus on its heading when it opens; a heading is no control, so it draws no ring, as on the other sites */
+#about-heading:focus {
+	outline: 0;
+	box-shadow: none;
+}
+@media (--condition-under-desktop) {
+	.has-dial #about:modal {
+		--sheet-limit: calc(100dvh - 2 * var(--foot-height));
+	}
+}
+
+.dialog-sheet-reading {
+	--source-link-leading: var(--line-height-inline-link);
+}
+
+#about:modal {
+	animation: rise-in calc(var(--duration-3) * var(--motion-share))
+		var(--easing-out) both;
+}
+#about:modal::backdrop {
+	animation: fade-in calc(var(--duration-3) * var(--fade-share))
+		var(--easing-out) both;
+}

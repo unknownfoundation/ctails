@@ -1,0 +1,52 @@
+[
+	{
+		"case": "Typing a mixed search paints both kinds of result and Enter follows the card",
+		"journey": "search, then open a card"
+	},
+	{
+		"case": "Back from a link followed inside Soup returns to the place the reader left",
+		"journey": "open a card from an area and come back to the place left"
+	},
+	{
+		"name": "Tab reaches a service directly from the open area",
+		"page": "cloudsoup/storage/index.html",
+		"state": "?drawer=open",
+		"steps": [
+			{
+				"call": "(() => { document.querySelector('.go-side-area[aria-current=\"page\"]').focus(); })()",
+				"instruction": "Focus the current area."
+			},
+			{
+				"key": "Tab",
+				"instruction": "Move to the first service in Storage."
+			},
+			{
+				"call": "(() => { const service = document.querySelector('.side-area.is-current > .side-rows a[href]'); if (!service?.getClientRects().length || document.activeElement !== service) throw new Error('Tab must reach a service directly.'); })()",
+				"instruction": "Check that the service link has focus."
+			}
+		],
+		"outcome": [
+			{
+				"expect": ".side-area.is-current > .side-rows a[href]",
+				"instruction": "The service link is on the page."
+			}
+		]
+	},
+	{
+		"name": "the How it works web search keeps its full target",
+		"page": "cloudsoup/compute/aws-lambda/index.html",
+		"state": "",
+		"steps": [
+			{
+				"call": "(() => { if (innerWidth === 360) document.documentElement.style.fontSize = '125%'; const link = document.querySelector('a[aria-label^=\"Search the web about How it works\"]'); if (!link || link.target !== '_blank') throw new Error('The How it works search link must open a new tab.'); link.scrollIntoView({block:'center',behavior:'instant'}); const {left,top,width,height} = link.getBoundingClientRect(); const reach = 44 * parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 / 2 - 1; if (![-reach,reach].every(offset => link.contains(document.elementFromPoint(left+width/2,top+height/2+offset)))) throw new Error('The How it works search link must have a full 44px target, scaled with the text.'); })()",
+				"instruction": "Measure the web search link with larger text on a phone."
+			}
+		],
+		"outcome": [
+			{
+				"expect": "a[aria-label^=\"Search the web about How it works\"][target=_blank]",
+				"instruction": "The web search link opens a new tab."
+			}
+		]
+	}
+]

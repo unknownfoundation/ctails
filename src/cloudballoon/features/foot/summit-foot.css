@@ -1,0 +1,3 @@
+.world[data-state="summit"] ~ .foot {
+	margin-block-start: 0;
+}

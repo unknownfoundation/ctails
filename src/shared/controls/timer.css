@@ -1,0 +1,90 @@
+.timer {
+	display: grid;
+	gap: var(--space-2);
+	--left: 1;
+}
+.timer-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--control-gap);
+}
+.timer-figure {
+	font: var(--type-section);
+}
+.timer-say {
+	font-weight: var(--label-weight);
+}
+.bar {
+	position: relative;
+	block-size: var(--timer-bar-height);
+	border-radius: var(--radius-round);
+	background: var(--bar-track);
+}
+.bar-fill {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius-round);
+	background: var(--bar);
+	transform-origin: left center;
+	transform: scaleX(var(--left));
+	transition: transform calc(var(--duration-3) * var(--motion-share))
+		var(--easing-in-out);
+}
+.pips {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: calc(var(--left) * 100%);
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	padding-inline-start: var(--space-1);
+}
+.pips i {
+	display: block;
+	inline-size: var(--space-3);
+	block-size: var(--space-3);
+	border-radius: var(--radius-round);
+	background: var(--bar-late);
+}
+.timer[data-signal="none"] .pips,
+.timer[data-signal="up"] .pips,
+.timer[data-signal="paused"] .pips {
+	display: none;
+}
+.timer[data-signal="up"] .bar-fill {
+	transform: scaleX(0);
+}
+.timer[data-signal="up"] .timer-figure {
+	font-size: var(--type-5);
+	color: var(--bar-late);
+}
+.timer[data-signal="paused"] .bar-fill {
+	background: var(--local-soft);
+}
+.timer-glyph {
+	display: inline-flex;
+	gap: var(--space-1);
+	vertical-align: middle;
+	margin-inline-end: var(--space-2);
+}
+.timer-glyph i {
+	display: block;
+	inline-size: var(--space-1);
+	block-size: var(--space-4);
+	border-radius: var(--radius-round);
+	background: currentColor;
+}
+.timer[data-signal="60"] .pips i:nth-child(n + 2),
+.timer[data-signal="30"] .pips i:nth-child(n + 3) {
+	display: none;
+}
+.timer[data-signal="10"] .bar {
+	block-size: var(--timer-bar-height-late);
+}
+.timer[data-signal="10"] .bar-fill {
+	background: var(--bar-late);
+}
+.timer[data-signal="10"] .timer-figure {
+	font-size: var(--type-5);
+}

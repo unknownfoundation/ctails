@@ -1,0 +1,5 @@
+.set-choices {
+	display: grid;
+	gap: var(--space-3);
+	margin-block-start: var(--space-3);
+}

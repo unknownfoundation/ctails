@@ -1,0 +1,14 @@
+@keyframes drift {
+	from {
+		transform: translate(calc(var(--drift) * -1), var(--drift));
+	}
+	to {
+		transform: translate(var(--drift), calc(var(--drift) * -1));
+	}
+}
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(var(--rise));
+	}
+}

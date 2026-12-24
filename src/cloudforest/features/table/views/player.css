@@ -1,0 +1,17 @@
+.player {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.portrait {
+	inline-size: var(--portrait-size);
+	block-size: var(--portrait-size);
+	flex: none;
+}
+.player-name {
+	max-inline-size: var(--name-width);
+	font-family: var(--face-name);
+	font-weight: var(--label-weight);
+	font-size: var(--type-2);
+	line-height: var(--line-height-tight);
+}

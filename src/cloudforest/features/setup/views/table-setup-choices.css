@@ -1,0 +1,34 @@
+.table-setup-kicker {
+	font: 700 var(--type-1) / var(--line-height-tight) var(--text);
+	color: var(--paper-muted);
+}
+/* only the seats the game allows, each a plain switching button: one width, one row at every width */
+.set-choices.seats-row {
+	grid-template-columns: none;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+}
+/* On a narrow screen the example picture stays above the label so it cannot crowd the words. */
+.set-choices.pictures {
+	--picture-width: var(--picture-width-wide);
+}
+.set-choices.pictures b {
+	align-self: end;
+	font: 800 var(--type-3) / var(--line-height-tight) var(--display);
+}
+.set-choices.pictures b + span {
+	align-self: start;
+	font: 400 var(--type-1) / var(--line-height-tight) var(--text);
+}
+@scope (:root[data-screen-class="phone"]) {
+	.set-choices.pictures {
+		--picture-width: var(--picture-width-phone);
+	}
+	.set-choices.pictures b {
+		align-self: auto;
+		font-size: var(--type-2);
+	}
+	.set-choices.pictures b + span {
+		display: none;
+	}
+}

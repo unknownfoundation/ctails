@@ -1,4 +1,0 @@
-{
-  "note": "Measured sound levels for the three groups on the design sheet.",
-  "levels": { "signalLoud": "−14", "signalSoft": "−19", "moveLoud": "−25", "moveSoft": "−32", "press": "−48" }
-}

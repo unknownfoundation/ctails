@@ -1,0 +1,107 @@
+/* Full-opacity secondary ink preserves the chip’s text contrast. */
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.chip {
+	--chip-corner: var(--chip-radius, var(--radius-round));
+	position: relative;
+	display: inline-flex;
+	padding: 0 0 var(--control-press-depth);
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+	border-radius: var(--chip-corner);
+	text-decoration: none;
+}
+.chip::before {
+	content: "";
+	position: absolute;
+	inset: var(--control-press-depth) 0 0;
+	border-radius: var(--chip-corner);
+	background: var(--local-edge);
+}
+.chip > span {
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-block-size: var(--target);
+	padding: 0 var(--space-3);
+	text-align: center;
+	justify-content: center;
+	border-radius: var(--chip-corner);
+	background: var(--local-well);
+	color: var(--local-ink);
+	font-weight: var(--label-weight);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
+}
+.chip .chip-count {
+	display: inline-grid;
+	place-items: center;
+	min-inline-size: var(--space-6);
+	block-size: var(--space-6);
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-round);
+	background: var(--local-background);
+	color: var(--local-ink);
+}
+.chip:hover > span,
+.chip.is-hover > span {
+	transform: translateY(var(--control-hover-lift));
+}
+.chip:active > span,
+.chip.is-down > span {
+	transform: translateY(var(--control-press-depth));
+}
+.chip:focus-visible,
+.chip.is-focus {
+	outline: var(--line) solid var(--local-focus);
+	outline-offset: var(--ring-gap);
+}
+.chip > span::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: var(--here);
+	opacity: 0;
+	transition: opacity calc(var(--duration-2) * var(--fade-share))
+		var(--easing-out);
+}
+.chip[aria-pressed="true"] > span,
+.chip[aria-current] > span {
+	color: var(--here-ink);
+	transform: translateY(calc(var(--control-press-depth) / 2));
+}
+.chip[aria-pressed="true"] > span::after,
+.chip[aria-current] > span::after {
+	opacity: 1;
+}
+.chip[aria-disabled="true"] {
+	cursor: not-allowed;
+}
+.chip[aria-disabled="true"]::before {
+	opacity: 0;
+}
+.chip[aria-disabled="true"] > span {
+	color: var(--local-soft);
+	transform: translateY(var(--control-press-depth));
+	outline: var(--surface-hair) solid var(--local-soft);
+	outline-offset: calc(var(--surface-hair) * -1);
+	text-decoration: line-through;
+}
+.chip[aria-pressed="true"] .chip-count,
+.chip[aria-current] .chip-count {
+	background: var(--here-ink);
+	color: var(--here);
+}

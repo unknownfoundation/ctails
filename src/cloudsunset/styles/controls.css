@@ -1,0 +1,5 @@
+:root[data-product="cloudsunset"] {
+	--button-shadow-x: var(--button-offset);
+	--button-shadow-depth: var(--button-offset);
+	--button-padding: var(--button-compact-padding);
+}

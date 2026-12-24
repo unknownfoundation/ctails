@@ -1,0 +1,70 @@
+.verdict-heading {
+	margin: 0 0 var(--section-gap);
+	font:
+		var(--weight-head) var(--font-size-verdict) / var(--line-height-tight)
+		var(--face-head);
+}
+.subheading {
+	margin: var(--section-gap) 0 var(--heading-gap);
+	font: var(--type-section);
+}
+.missed {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.missed > li {
+	padding: var(--space-3) var(--panel-padding);
+	border-block-start: var(--hair) solid var(--local-edge);
+}
+.missed > li:has(details[open]) {
+	background: var(--well);
+}
+.missed details > :not(summary) {
+	margin-block: var(--heading-gap) 0;
+}
+.missed-stem {
+	font: var(--type-subheading);
+	cursor: pointer;
+	padding-block: var(--space-2);
+}
+.missed-correct {
+	display: grid;
+	gap: var(--list-gap);
+	padding-inline-start: 0;
+}
+.missed [data-explanation] > p {
+	margin: 0;
+}
+.missed [data-explanation] > * + * {
+	margin-block-start: var(--heading-gap);
+}
+.end-ordinary .dialog-sheet-actions {
+	inline-size: 100%;
+	justify-content: space-between;
+}
+.end-card .question-actions .action-button {
+	--button-padding: var(--button-compact-padding);
+}
+.end-summit {
+	display: none;
+}
+[data-state="summit"] .end-summit {
+	display: block;
+}
+[data-state="summit"] .end-ordinary {
+	display: none;
+}
+[data-state="summit"] .end-card {
+	--raised: var(--color-yellow);
+}
+[data-state="summit"] .end-card .masthead-logo {
+	background: var(--surface);
+	border-radius: var(--radius-1);
+}
+.end-summit .question-actions {
+	inline-size: 100%;
+	justify-content: space-between;
+	background: transparent;
+}

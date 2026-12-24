@@ -1,0 +1,47 @@
+:root:not(.is-entered) .cell-count {
+	animation: count-rise calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out)
+		calc((var(--duration-7) - var(--duration-6)) * var(--motion-share)) both;
+}
+/* An entry opens: its card arrives from under the row, the plus turns to a minus */
+.row.is-open > .card,
+.gone-by[open] > .rows,
+.year[open] > .rows {
+	animation: card-open calc(var(--duration-3) * var(--motion-share))
+		var(--easing-out) both;
+}
+/* A changed count rises into place. */
+.is-entered .is-recount {
+	animation: recount calc(var(--duration-2) * var(--motion-share))
+		var(--easing-out) both;
+}
+@keyframes count-rise {
+	from {
+		opacity: 0;
+		transform: translateY(var(--space-2));
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes recount {
+	from {
+		opacity: 0.2;
+		transform: translateY(var(--space-1));
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes card-open {
+	from {
+		opacity: 0;
+		transform: translateY(calc(var(--space-2) * -1));
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}

@@ -1,0 +1,5 @@
+/* the sheet's head stands under the family bar as the game menu's does: the same height and air above and below */
+.sheet > .sheet-head {
+	min-block-size: var(--head-height);
+	padding-block: var(--space-3);
+}

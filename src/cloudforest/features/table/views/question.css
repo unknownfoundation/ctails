@@ -1,0 +1,289 @@
+.timer-bar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: var(--target);
+	padding: 0 var(--space-3);
+	border-radius: var(--radius-2);
+	background: var(--glass);
+	color: var(--ink);
+	font-weight: 700;
+}
+.timer-word {
+	position: absolute;
+	inline-size: var(--surface-hair);
+	block-size: var(--surface-hair);
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.timer-word > span,
+.timer-figure > span:not(.timer-chosen) {
+	display: none;
+}
+.timer-figure {
+	display: inline-block;
+	font: 800 var(--type-2) / 1 var(--display);
+	font-variant-numeric: tabular-nums;
+}
+.question-window[data-look="1"] .timer-figure {
+	animation: pulse calc(var(--dur-pulse) * var(--motion-share))
+		var(--easing-in-out) 2 alternate;
+}
+.question-window[data-look="2"] .timer-figure {
+	animation: pulse calc(var(--dur-pulse) * var(--motion-share))
+		var(--easing-in-out) 4 alternate;
+}
+.clue {
+	font: 600 var(--type-3) / var(--line-height-tight) var(--display);
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
+}
+@scope (:root[data-screen-class="phone"]) {
+	.clue {
+		font-size: var(--type-2);
+	}
+}
+.hint,
+.late-rule {
+	color: var(--paper-muted);
+}
+.said {
+	font-size: var(--type-1);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.said b {
+	font-weight: 700;
+}
+.recorded-choice {
+	display: inline-block;
+	white-space: nowrap;
+}
+.answer {
+	font-size: var(--type-2);
+}
+.answer b {
+	font: 800 var(--type-4) / var(--line-height-tight) var(--display);
+}
+.verdict-right {
+	background: var(--ok);
+}
+.verdict-wrong {
+	background: var(--no);
+}
+.verdict-late {
+	background: var(--late);
+}
+.effect {
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-2);
+	background: var(--paper-dark);
+	font-weight: 700;
+}
+.toggle {
+	min-block-size: var(--target);
+	min-inline-size: var(--target);
+	padding: 0 var(--space-2);
+	border: 0;
+	border-radius: var(--radius-2);
+	background: var(--paper-dark);
+	color: var(--paper-ink);
+	font-weight: 700;
+	box-shadow: 0 var(--control-press-depth) 0 0 var(--paper-edge);
+	transition: translate calc(var(--dur-press) * var(--motion-share))
+		var(--easing-out);
+}
+.toggle[aria-pressed="true"] {
+	translate: 0 var(--control-press-depth);
+	background: var(--paper-ink);
+	color: var(--paper);
+	box-shadow: none;
+}
+
+.question-window {
+	--dialog-sheet-width: var(--question-width);
+	box-shadow: var(--window-shadow-on-wood);
+}
+.question-window[open] {
+	position: fixed;
+	z-index: var(--layer-sheet);
+	inset: calc(var(--fam-height) + var(--head-height)) 0 var(--notice-room);
+	margin: auto;
+	block-size: fit-content;
+	max-block-size: calc(
+		100svh -
+		var(--notice-room) -
+		var(--fam-height) -
+		var(--head-height) -
+		var(--panel-padding)
+	);
+	grid-template-rows: minmax(0, 1fr);
+	padding-block-start: calc(var(--space-7) / 2 + var(--panel-padding));
+}
+@scope (:root[data-screen-class="phone"]) {
+	.question-window[open] {
+		padding-block-start: var(--panel-padding);
+		grid-template-rows: minmax(0, max-content);
+		align-content: start;
+	}
+	.question-window .question-panel {
+		grid-template-rows: minmax(0, max-content);
+	}
+	.question-window .question-portraits {
+		inset: var(--panel-padding) auto auto var(--panel-padding);
+		translate: none;
+	}
+	.question-window:has(.question-portraits img) {
+		padding-block-start: calc(var(--panel-padding) + var(--space-7));
+	}
+}
+.question-window::backdrop {
+	background: transparent;
+}
+/* The mover's portrait stays above the window as the reading scrolls. */
+.question-portraits {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 50%;
+	translate: -50% -50%;
+	display: flex;
+	pointer-events: none;
+}
+.question-portraits .portrait {
+	display: block;
+	inline-size: var(--space-7);
+	block-size: var(--space-7);
+}
+/* The panel takes the window's height, so only the reading scrolls; the action row stays in view at its foot. */
+.question-window .question-panel {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+	grid-auto-rows: auto;
+	gap: var(--space-4);
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+.question-body {
+	display: grid;
+	align-content: start;
+	gap: var(--space-4);
+	grid-template-columns: minmax(0, 1fr);
+	min-block-size: 0;
+	overflow: auto;
+	@supports (overscroll-behavior: contain) {
+		overscroll-behavior: contain;
+	}
+}
+.question-content {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow-wrap: anywhere;
+	gap: var(--space-4);
+}
+.question-window
+	:is(
+		.ask,
+		.clue,
+		.named-service,
+		.answer,
+		.said,
+		.why,
+		.effect,
+		.late-rule,
+		.hint,
+		.letters
+	) {
+	margin: 0;
+}
+.question-window :is(h2, h3) {
+	color: var(--paper-ink);
+}
+.question-window h2.ask {
+	text-align: start;
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
+	color: var(--ink);
+	background: var(--green-dark);
+	border-radius: var(--radius-2);
+	padding: var(--space-2) var(--space-3);
+}
+.question-window[data-revealed] .named-service {
+	color: var(--paper-muted);
+}
+.question-context {
+	color: var(--paper-muted);
+	font: var(--type-label);
+}
+.question-context:empty,
+.question-timer:empty {
+	display: none;
+}
+.question-window .why {
+	display: grid;
+	gap: var(--list-gap);
+}
+/* Keeping the choice text outside its button lets a reader select and copy it. */
+.question-window .choice-item {
+	min-inline-size: 0;
+	--local-well: var(--paper-dark);
+	--local-ink: var(--paper-ink);
+	--local-edge: var(--paper-edge);
+	--local-soft: var(--paper-muted);
+	--local-focus: var(--paper-ink);
+	--picked: var(--paper-ink);
+	--picked-ink: var(--paper);
+	--picked-edge: var(--paper-ink);
+	--choice-mark-fill: transparent;
+	--choice-mark-ink: currentColor;
+	--choice-disabled-ink: var(--paper-edge);
+	--choice-disabled-weight: var(--label-weight);
+}
+.question-window .question-verdict {
+	padding-block: var(--space-1);
+}
+.question-verdict .verdict {
+	animation: stamp calc(var(--dur-verdict) * var(--motion-share))
+		var(--easing-settle) both;
+}
+.question-window .question-actions {
+	margin-block-start: calc(-1 * var(--line));
+	inline-size: 100%;
+	justify-content: space-between;
+}
+.question-window .question-actions:empty {
+	display: none;
+}
+.question-window .question-body:focus-within {
+	scroll-padding-block: var(--space-2);
+}
+.question-window[data-look="3"] .timer-figure {
+	font-size: var(--type-5);
+	color: var(--gold);
+}
+.question-window .signal-word {
+	position: static;
+	inline-size: auto;
+	block-size: auto;
+	clip-path: none;
+	margin-inline-end: var(--space-2);
+}
+
+@scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
+	.question-window[open] {
+		inset-block-start: var(--table-title-bottom);
+		max-block-size: calc(
+			100svh -
+			var(--notice-room) -
+			var(--table-title-bottom) -
+			var(--panel-padding)
+		);
+	}
+}
+/* every answer of Forest's question window keeps the label weight; a closed or capped answer fades only its colour */
+.question-window .choice:is([data-state="locked"], .is-capped) .choice-face {
+	font-weight: var(--label-weight);
+}

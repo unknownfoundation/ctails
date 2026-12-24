@@ -1,0 +1,131 @@
+/* A face on a flat block. The theme can move the block down and to either side. A button is the main action of its
+   window or screen unless it says it is quiet; a product dresses the main action through --main-face, --main-ink and
+   --main-edge, and the product's accent is what it wears where it names none. */
+:root {
+	--button-default-padding: var(--space-2) var(--space-5);
+	--button-compact-padding: var(--space-2) var(--space-4);
+}
+.action-button {
+	--button-face: var(--main-face, var(--action));
+	--button-ink: var(--main-ink, var(--action-ink));
+	--button-edge: var(--main-edge, var(--local-action-edge));
+	--button-block-x: var(--button-shadow-x, none);
+}
+.quiet-button {
+	--button-face: var(--local-well);
+	--button-ink: var(--local-ink);
+	--button-edge: var(--local-edge);
+}
+.press-control {
+	--button-face: var(--press-face, var(--local-well, var(--surface)));
+	--button-ink: var(--press-ink, var(--local-ink, var(--ink)));
+	--button-edge: var(--press-edge, var(--local-edge, var(--edge)));
+	--button-focus: var(--press-focus, var(--local-focus, var(--focus)));
+	--button-block-x: var(--button-shadow-x, var(--press-offset-x, 0px));
+}
+:is(.action-button, .press-control) {
+	--button-depth: var(--button-shadow-depth, var(--control-press-depth));
+	--button-corner: var(--press-radius, var(--button-radius, var(--radius-2)));
+	position: relative;
+	display: var(--button-display, inline-flex);
+	padding: 0 0 var(--button-depth);
+	border: 0;
+	border-radius: var(--button-corner);
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: center;
+	cursor: pointer;
+}
+:is(.action-button, .press-control)::before {
+	content: "";
+	position: absolute;
+	inset: var(--button-depth) 0 0;
+	border-radius: var(--button-corner);
+	background: var(--button-edge);
+	translate: var(--button-block-x);
+}
+.action-button > span,
+.press-control > .press-face {
+	position: relative;
+	flex: 1 1 auto;
+	display: var(--button-face-display, inline-flex);
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-block-size: var(--button-min-block, var(--target));
+	min-inline-size: var(--button-min-inline, 0);
+	border-radius: var(--button-corner);
+	background: var(--button-face);
+	color: var(--button-ink);
+	overflow-wrap: anywhere;
+	font-weight: var(--label-weight);
+	line-height: var(--line-height-wrap);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
+}
+.action-button > span {
+	padding: var(--button-padding, var(--button-default-padding));
+}
+.press-control > .press-face {
+	padding: var(
+		--press-padding,
+		var(--button-padding, var(--button-default-padding))
+	);
+}
+.action-button:is(:hover, .is-hover) > span,
+.press-control:is(:hover, .is-hover) > .press-face {
+	transform: translateY(var(--control-hover-lift));
+	background: var(--press-face-hover, var(--button-face));
+	color: var(--press-ink-hover, var(--button-ink));
+}
+.action-button:is(:active, .is-down) > span,
+.press-control:is(:active, .is-down) > .press-face {
+	transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
+	background: var(
+		--press-face-down,
+		var(--press-face-hover, var(--button-face))
+	);
+	color: var(--press-ink-down, var(--press-ink-hover, var(--button-ink)));
+}
+:is(.action-button, .press-control):is(:focus-visible, .is-focus) {
+	outline: var(--line) solid var(--button-focus, var(--local-focus));
+	outline-offset: var(--ring-gap);
+}
+/* Keep the action label readable. A struck value identifies a choice that is unavailable. */
+:is(
+	.action-button:is(:disabled, [aria-disabled="true"]),
+	.press-control:has(> input:disabled)
+) {
+	cursor: not-allowed;
+}
+:is(
+	.action-button:is(:disabled, [aria-disabled="true"]),
+	.press-control:has(> input:disabled)
+)::before {
+	opacity: 0;
+}
+:is(
+	.action-button:is(:disabled, [aria-disabled="true"]) > span,
+	.press-control:has(> input:disabled) > .press-face
+) {
+	background: var(--local-well);
+	color: var(--local-soft);
+	transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
+	outline: var(--surface-hair) solid var(--local-soft);
+	outline-offset: calc(var(--surface-hair) * -1);
+}
+:is(
+	.action-button:is(:disabled, [aria-disabled="true"]):has(> input) > span,
+	.press-control:has(> input:disabled) > .press-face
+) {
+	text-decoration: line-through;
+}
+/* A decorative leading mark has an equal slot at the other end of the label. */
+.action-mark > span::after {
+	content: "";
+	flex: 0 0 var(--button-mark-width, var(--sign));
+}
+.wide-button {
+	--button-display: flex;
+}

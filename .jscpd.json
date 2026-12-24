@@ -1,0 +1,18 @@
+{
+	"absolute": true,
+	"exitCode": 1,
+	"failOnEmpty": true,
+	"format": ["javascript"],
+	"ignore": [
+		"**/src/**/{assets,config,locales,registries}/**",
+		"**/src/**/*.tokens.mjs",
+		"**/src/**/{page-registry,parameters,tokens}.mjs"
+	],
+	"noColors": true,
+	"noGitignore": false,
+	"noTips": true,
+	"path": ["scripts", "tests", "src"],
+	"pattern": "**/*.{js,mjs}",
+	"reporters": ["console"],
+	"threshold": 0
+}

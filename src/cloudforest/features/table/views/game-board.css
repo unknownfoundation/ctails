@@ -1,0 +1,14 @@
+.is-board-stepping .game-panel:not(.game-panel-flash) > * {
+	animation: arrive calc(var(--dur-arrive) * var(--motion-share))
+		var(--easing-out) both;
+}
+.game-panel {
+	position: relative;
+	z-index: 3;
+	display: grid;
+	justify-items: center;
+	min-inline-size: 0;
+}
+.game-panel:empty {
+	display: none;
+}

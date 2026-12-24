@@ -1,0 +1,305 @@
+.heap {
+	position: relative;
+	z-index: 3;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: end;
+	gap: var(--space-2) var(--space-4);
+	padding: var(--space-2);
+}
+.deck,
+.pile,
+.timer {
+	display: grid;
+	justify-items: center;
+	gap: var(--space-1);
+}
+.stack {
+	position: relative;
+	inline-size: var(--card-width-deck);
+	aspect-ratio: 1 / var(--card-height-share);
+}
+.pile-stack {
+	position: relative;
+	inline-size: var(--card-width-pile);
+	aspect-ratio: 1 / var(--card-height-share);
+	--card-width: var(--card-width-pile);
+}
+.pile-stack > * {
+	position: absolute;
+	inset: 0;
+}
+
+.deck-label {
+	font-weight: 700;
+}
+/* Keep the centre still as the pile fills or the stock runs out. */
+.heap > [hidden] {
+	display: grid;
+	visibility: hidden;
+}
+.pile {
+	position: relative;
+	padding-block-start: calc(
+		var(--deck-arrow-gap) +
+		var(--deck-arrow-size) +
+		var(--deck-arrow-travel) +
+		var(--space-2)
+	);
+}
+/* the lantern's foot, below its middle by the layout's share of its width: the lantern sways about it */
+.timer {
+	position: relative;
+	--lantern-foot-offset: calc(var(--lamp-width) * var(--lantern-foot-share));
+}
+/* the lantern stands in the middle of its light: its foot on the pool's centre, the lantern rising over it */
+.glow {
+	position: absolute;
+	z-index: -1;
+	inset-inline-start: 50%;
+	inset-block-start: calc(50% + var(--lantern-foot-offset));
+	translate: -50% -50%;
+	inline-size: var(--lantern-pool-width);
+	block-size: calc(var(--lantern-pool-width) * var(--light-pool-share));
+	border-radius: var(--radius-ellipse);
+	background: var(--turn-light-color);
+	pointer-events: none;
+}
+/* the lantern of fireflies: each signal puts fireflies out */
+.lantern {
+	inline-size: var(--lamp-width);
+	block-size: auto;
+	aspect-ratio: 60 / 92;
+	overflow: visible;
+	--firefly-one: var(--firefly-on);
+	--firefly-two: var(--firefly-on);
+	--firefly-three: var(--firefly-on);
+	--firefly-four: var(--firefly-on);
+	--firefly-five: var(--firefly-on);
+	--firefly-six: var(--firefly-on);
+	--firefly-motion: var(--motion-loop-name, drift);
+}
+
+.timer .lantern {
+	transform-origin: 50% calc(50% + var(--lantern-foot-offset));
+}
+.lantern[data-look="1"] {
+	--firefly-three: var(--firefly-off);
+	--firefly-four: var(--firefly-off);
+	--firefly-five: var(--firefly-off);
+	--firefly-six: var(--firefly-off);
+}
+.lantern[data-look="2"],
+.lantern[data-look="3"] {
+	--firefly-two: var(--firefly-off);
+	--firefly-three: var(--firefly-off);
+	--firefly-four: var(--firefly-off);
+	--firefly-five: var(--firefly-off);
+	--firefly-six: var(--firefly-off);
+}
+/* the lantern is a button that pauses; lit, its light lies on the stump (.glow); paused, it is out */
+/* (the lantern is drawn through <use>: its parts are reached only by inherited custom properties) */
+.lamp {
+	position: relative;
+	display: block;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-2);
+	background: none;
+	color: inherit;
+}
+:is(
+		.lamp[aria-pressed="true"],
+		.table[data-question-face="answer"] .heap,
+		.motion-light:not(.motion-lit) .heap
+	)
+	.lantern {
+	--firefly-one: var(--firefly-off);
+	--firefly-two: var(--firefly-off);
+	--firefly-three: var(--firefly-off);
+	--firefly-four: var(--firefly-off);
+	--firefly-five: var(--firefly-off);
+	--firefly-six: var(--firefly-off);
+	--firefly-motion: none;
+}
+:is(
+	.lamp[aria-pressed="true"] .lantern,
+	.motion-light:not(.motion-lit) .heap .lantern,
+	.lantern.is-out
+) {
+	--glass: var(--glass-out);
+}
+.lantern.is-out {
+	--firefly-one: var(--firefly-off);
+	--firefly-two: var(--firefly-off);
+	--firefly-three: var(--firefly-off);
+	--firefly-four: var(--firefly-off);
+	--firefly-five: var(--firefly-off);
+	--firefly-six: var(--firefly-off);
+	--firefly-motion: none;
+	--shade-fill: var(--shade-night);
+}
+@scope (
+	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
+) {
+	.heap {
+		position: absolute;
+		inset: 0;
+		display: block;
+		padding: 0;
+		pointer-events: none;
+		--card-width-deck: var(--deck-width);
+		--card-width-pile: var(--pile-width);
+		--lamp-width: var(--lantern-width);
+	}
+	.heap > * {
+		position: absolute;
+		pointer-events: auto;
+	}
+	.deck {
+		inset: var(--deck-y) auto auto var(--deck-x);
+		inline-size: var(--deck-width);
+		block-size: var(--deck-height);
+		align-content: start;
+		gap: 0;
+	}
+	.pile {
+		inset: var(--pile-y) auto auto var(--pile-x);
+		inline-size: var(--pile-width);
+		block-size: var(--pile-height);
+		align-content: start;
+		gap: 0;
+		padding: 0;
+	}
+	.timer {
+		inset: var(--lantern-y) auto auto var(--lantern-x);
+		inline-size: var(--lantern-width);
+		block-size: var(--lantern-height);
+		align-content: start;
+		gap: 0;
+	}
+	.deck-label {
+		display: grid;
+		place-items: center;
+		block-size: var(--label-height);
+	}
+}
+@scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
+	.heap {
+		--card-width-deck: var(--space-7);
+		--card-width-pile: var(--space-8);
+		--lamp-width: var(--space-6);
+	}
+	.table:not([data-seats="1"]) .heap {
+		column-gap: var(--stacked-heap-gap);
+	}
+	/* Only Last card reserves the pile’s room when it is hidden. */
+	.table:not([data-game="last-card"]) .heap > .pile[hidden] {
+		display: none;
+	}
+	.timer {
+		inline-size: var(--lamp-width);
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+	}
+	.lamp {
+		display: grid;
+		place-items: center;
+		justify-self: center;
+		min-inline-size: var(--target);
+		min-block-size: var(--target);
+	}
+}
+
+.table:is([data-game="last-card"], [data-game="ladder"]) .deck .deck-label {
+	display: none;
+}
+
+/* The front back stands one shadow up and left of the stack. */
+.deck {
+	--badge-in: calc(var(--card-index-inset) - var(--drop-offset));
+}
+/* The count fits the small deck. */
+.deck .deck-left {
+	--place-diameter: min(var(--space-5), 34cqw);
+	inset-inline: var(--badge-in) auto;
+	inset-block: var(--badge-in) auto;
+	z-index: 3;
+	box-shadow: none;
+	font-size: min(var(--type-1), 20cqw);
+}
+
+.deck-arrow {
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + var(--deck-arrow-gap));
+	/* centred on the top back, which lies a stack step up and to the left of the stack's box */
+	translate: calc(-50% - var(--drop-offset)) calc(var(--drop-offset) * -1);
+	inline-size: var(--deck-arrow-size);
+	block-size: var(--deck-arrow-size);
+	color: var(--gold);
+	pointer-events: none;
+}
+.deck-arrow svg {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+}
+.deck-arrow[data-bobs] {
+	animation: deck-arrow-bob calc(var(--dur-card-move) * var(--motion-share))
+		var(--easing-out) var(--motion-loop-count) alternate;
+}
+@keyframes deck-arrow-bob {
+	to {
+		transform: translateY(calc(-1 * var(--deck-arrow-travel)));
+	}
+}
+.table[data-moving] .deck-arrow {
+	visibility: hidden;
+}
+.table[data-moving] [data-playable] {
+	outline-color: transparent;
+}
+.shuffle-face > .card {
+	inline-size: 100%;
+	block-size: 100%;
+}
+.shuffle-face,
+.shuffle-face > .card {
+	position: absolute;
+	inset: 0;
+}
+.shuffle-card {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.pile-flight {
+	z-index: 1;
+	pointer-events: none;
+}
+.table[data-moving] #draw-card:enabled:not(:focus-visible) {
+	outline: none;
+}
+.pile-stack .pile-layer {
+	rotate: var(--tilt-under);
+}
+.deck .shuffle-stage {
+	grid-area: 1 / 1;
+	position: relative;
+	pointer-events: none;
+	inline-size: var(--card-width-deck);
+	aspect-ratio: 1 / var(--card-height-share);
+}
+/* The cards left in the current deck stand on the deck in the seats' count badge, at the deck's top-left corner. */
+/* the stack measures its badges' inset as a card measures its corner index: from its own width */
+.deck .stack {
+	--portrait-diameter: 100%;
+	container-type: inline-size;
+	grid-area: 1 / 1;
+}
+.table[data-rebuilding] .deck .stack {
+	visibility: hidden;
+}

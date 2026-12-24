@@ -1,0 +1,105 @@
+/* the sky: on a phone a band across the top of the screen */
+.world[data-sky-pointer] {
+	cursor: pointer;
+}
+.world {
+	--balloon-height: 0;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex: 1 0 auto;
+}
+.sky {
+	position: relative;
+	flex: none;
+	height: var(--sky-height);
+	overflow: hidden;
+	background: var(--color-sky-ground);
+}
+.band {
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+}
+.band-high {
+	height: var(--band-high);
+	background: var(--color-sky-high);
+}
+.band-low {
+	top: var(--band-high);
+	height: var(--band-low);
+	background: var(--color-sky-middle);
+}
+.sun {
+	position: absolute;
+	right: var(--sun-x);
+	top: var(--sun-y);
+	width: var(--sun);
+	height: var(--sun);
+	overflow: visible;
+	transform-origin: 50% 50%;
+}
+/* The clouds move with the climb. As the aerostat rises a step for a right answer the three layers sink a little, the
+   nearer the further, and rise back when it sinks; at the summit they go down out of the sky. Each move is one step's
+   time and ends: nothing drifts on its own. */
+.layer {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	transform: translateY(
+		calc(var(--balloon-height, 0) / var(--steps, 1) * var(--sink))
+	);
+}
+.layer svg {
+	position: absolute;
+	left: 0;
+	bottom: calc(100% - var(--hair));
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.layer-back {
+	top: var(--layer-back);
+	background: var(--color-cloud-back);
+	--sink: var(--sink-back);
+}
+.layer-middle {
+	top: var(--layer-middle);
+	background: var(--color-cloud-middle);
+	--sink: var(--sink-middle);
+}
+.layer-front {
+	top: var(--layer-front);
+	background: var(--color-cloud-front);
+	--sink: var(--sink-front);
+}
+
+[data-state="summit"] .layer {
+	transform: translateY(var(--sink-out));
+}
+/* a desktop: the sky is the whole screen; the panel sits in it; the aerostat stands at the scene's right */
+@media (--condition-desktop) {
+	.sky {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		height: auto;
+	}
+}
+@keyframes rise {
+	from {
+		transform: translateY(var(--rise));
+	}
+}
+.entering .aerostat {
+	animation: rise calc(var(--dur-part) * var(--motion-share))
+		var(--easing-in-out) both;
+}
+/* on a phone the aerostat rises from under the band's foot; it passes behind the panel, so it never crosses the
+   masthead and the logo's own aerostat rising there */
+@media (--condition-under-desktop) {
+	.entering .sky {
+		overflow-x: clip;
+		overflow-y: visible;
+	}
+}

@@ -1,0 +1,237 @@
+.overview-group .well {
+	background: var(--backing-on-plate);
+}
+
+.overview [id] {
+	scroll-margin-top: 0;
+}
+/* a service's row its tile, its one link (its name, its status under it); in the results its line too */
+.overview-service-row {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	min-height: var(--target);
+}
+.overview-service-row > .well {
+	grid-row: span 2;
+	align-self: start;
+}
+.overview-service-row > :not(.well) {
+	grid-column: 2;
+	justify-self: start;
+}
+/* The phone plate leaves room for an area name at the sheet’s compact heading size. */
+.overview-head .plate h2 {
+	overflow-wrap: normal;
+	hyphens: manual;
+}
+@media (--condition-overview-compact) {
+	.overview .overview-head .plate {
+		padding-inline: var(--space-4);
+	}
+	.overview .overview-head .plate h2 {
+		font-size: var(--type-5);
+	}
+}
+.target-arrow {
+	display: inline-block;
+	width: var(--space-5);
+	height: var(--space-3);
+	margin-right: var(--space-2);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--line-2);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.overview-head {
+	padding-top: var(--space-5);
+}
+/* Balance the columns above a trailing square. The square itself starts at the left gutter. */
+.overview-groups {
+	columns: 1;
+	column-gap: var(--space-5);
+	margin-top: var(--space-5);
+}
+@media (--condition-overview-pair) {
+	.overview-groups {
+		columns: 2;
+	}
+	.overview-group:last-child:nth-child(2n + 3) {
+		column-span: all;
+		margin-block-start: var(--space-5);
+		inline-size: calc((100% - var(--space-5)) / 2);
+	}
+}
+@media (--condition-overview-triple) {
+	.overview-groups {
+		columns: 3;
+	}
+	.overview-group:last-child:nth-child(3n + 4) {
+		column-span: all;
+		margin-block-start: var(--space-5);
+		inline-size: calc((100% - 2 * var(--space-5)) / 3);
+	}
+}
+/* Area tiles share the group colours of the sidebar and card titles. */
+.overview-group {
+	position: relative;
+	isolation: isolate;
+	break-inside: avoid;
+	display: grid;
+	align-content: start;
+	gap: var(--space-2);
+	margin-bottom: var(--space-5);
+	padding: var(--space-5);
+	background: var(--cycle, var(--yellow));
+	border-radius: var(--radius-card);
+	color: var(--cycle-text);
+	--focus: var(--cycle-text);
+}
+.overview-group h3 {
+	font-family: var(--face-display);
+	font-size: var(--type-4);
+	font-weight: var(--weight-heavy);
+	line-height: var(--line-height-head);
+}
+.group-question {
+	max-width: var(--measure);
+	font-family: var(--face-question);
+	font-style: italic;
+	font-size: var(--type-1);
+	line-height: var(--line-height-text);
+	color: inherit;
+}
+/* a service and its status read as one thing; the next service stands --space-4 away */
+.overview-services {
+	display: grid;
+	gap: var(--space-4);
+	margin-top: var(--space-2);
+}
+.overview-services .overview-service-row {
+	column-gap: var(--space-3);
+	color: inherit;
+	cursor: pointer;
+}
+.overview-services .overview-service-row > .well {
+	grid-row: auto;
+	align-self: center;
+	display: grid;
+	place-items: center;
+	inline-size: var(--icon-large);
+	block-size: var(--icon-large);
+	padding: 0;
+}
+.overview-service-row .well img,
+.overview-service-row .well .letter-tile-face {
+	width: var(--icon-medium);
+	height: var(--icon-medium);
+}
+/* a service's name in a list is a link without an underline at rest; the underline shows under the pointer
+   (anywhere on its row, which is the link's target) and with the keyboard's focus. The link holds the name and, on a
+   line under it, the status, which is never underlined */
+.overview-group :is(.overview-service-link, .status-mark) {
+	color: inherit;
+}
+.overview-service-link {
+	display: grid;
+	justify-items: start;
+	font-family: var(--face-display);
+	font-weight: var(--weight-head);
+	line-height: var(--line-height-head);
+	text-decoration: none;
+}
+.overview-group .overview-service-link {
+	font-size: var(--type-2);
+	font-weight: var(--weight-heavy);
+}
+/* a touch reaches the name's link across a taller box than its line: an empty layer space-1 above and below it, drawn
+   nowhere, so nothing moves */
+.overview-services .overview-service-link {
+	position: relative;
+}
+.overview-services .overview-service-link::after {
+	content: "";
+	position: absolute;
+	inset: calc(var(--space-1) * -1) 0;
+}
+.overview-service-name {
+	text-decoration-thickness: var(--underline-thickness);
+	text-underline-offset: var(--underline-offset);
+}
+@media (--condition-precise-hover) {
+	.overview-group .overview-service-row:hover .overview-service-name {
+		text-decoration: underline;
+	}
+}
+.overview-service-link:focus-visible .overview-service-name {
+	text-decoration: underline;
+}
+/* the keyboard's ring stands round the whole row, the icon inside it: round the link alone the icon would stand outside
+   it) */
+.overview-service-row .overview-service-link:focus-visible {
+	outline: none;
+}
+.overview-service-row:has(.overview-service-link:focus-visible) {
+	outline: var(--focus-width) solid var(--button-ring);
+	outline-offset: var(--focus-off);
+	box-shadow: 0 0 0 var(--focus-off) var(--paper);
+	border-radius: var(--radius-row);
+}
+.target-arrow.after {
+	margin: 0 0 0 var(--space-2);
+}
+@media (--condition-desktop) {
+	.overview-head .plate h2 {
+		font-size: var(--type-7);
+	}
+	.overview-head {
+		padding-top: var(--space-6);
+	}
+}
+
+.inked .overview-group {
+	animation: register-tile calc(var(--dur-register) * var(--motion-share))
+		var(--easing-settle) both;
+}
+
+/* the groups' tiles are the same sheet of print: no tile moves, since there are many; each has the plate's blue print under it, the plate's step up and left, and all come into
+   register with the head, in one move. A flat shadow is that print: it lies under the tile and is nothing at rest. */
+.script-ready:not(.inks-ready) .main .overview .overview-group {
+	box-shadow: var(--register-tile-from);
+}
+
+/* A group already in sight answers its sidebar selection without moving the page. */
+.overview-group.is-found {
+	animation: found calc(var(--dur-open) * var(--motion-share))
+		var(--easing-settle);
+}
+@keyframes found {
+	40% {
+		transform: translateY(calc(var(--space-2) * -1));
+	}
+}
+
+@keyframes register-tile {
+	from {
+		box-shadow: var(--register-tile-from);
+	}
+	to {
+		box-shadow: 0 0 0 var(--blue);
+	}
+}
+
+/* The page starts at the top even when its own heading is addressed. */
+.overview {
+	max-width: var(--overview-max);
+	scroll-margin-top: 100vh;
+	padding: 0 var(--gutter) var(--space-7);
+}
+@media (--condition-desktop) {
+	.overview {
+		padding: 0 var(--gutter-wide) var(--space-7);
+	}
+	.finding #main > .overview {
+		display: none;
+	}
+}

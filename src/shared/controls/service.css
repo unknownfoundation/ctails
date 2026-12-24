@@ -1,0 +1,53 @@
+.named-service {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-weight: var(--label-weight);
+}
+:is(.service-icon, .well) {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	padding: var(--space-1);
+	border-radius: var(--service-frame-corner, var(--radius-1));
+	background: var(--local-backing);
+}
+:is(.service-icon, .well) :is(img, svg) {
+	display: block;
+	inline-size: var(--service-mark-size, var(--service-icon-base));
+	block-size: var(--service-mark-size, var(--service-icon-base));
+}
+.named-service.small .service-icon {
+	--service-mark-size: var(--icon-small);
+}
+.signs {
+	display: grid;
+	gap: var(--list-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.signs li {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-weight: var(--label-weight);
+}
+.signs svg,
+.sign {
+	inline-size: var(--sign);
+	block-size: var(--sign);
+	flex: none;
+}
+.what-symbol {
+	fill: var(--sign-what);
+}
+.when-symbol {
+	fill: var(--sign-when);
+}
+.which-symbol {
+	fill: var(--sign-which);
+}
+.how-symbol {
+	fill: var(--sign-how);
+}

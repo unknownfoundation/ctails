@@ -1,0 +1,456 @@
+/* The page starts at the top even when its own heading is addressed. */
+.soup-service {
+	scroll-margin-top: 100vh;
+	padding: 0 var(--gutter) var(--space-7);
+	--card-body-size: var(--type-1);
+	max-width: var(--sheet-max);
+	font-size: var(--card-body-size);
+	padding-block-end: var(--gap-lead-section);
+}
+@media (--condition-desktop) {
+	.soup-service {
+		padding-inline: var(--gutter-wide);
+	}
+}
+
+.retire,
+.lead {
+	max-width: var(--measure);
+}
+.card-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+.column-main {
+	min-width: 0;
+	container-type: inline-size;
+	display: grid;
+	align-content: start;
+	gap: var(--section-gap);
+}
+.column-main,
+.head,
+.pictures,
+.pictures-text {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.definitions {
+	position: relative;
+	display: grid;
+	grid-template-columns: calc(var(--sign-head) + 2 * var(--space-1)) minmax(
+			0,
+			1fr
+		);
+	align-content: start;
+	gap: var(--card-heading-gap, 0) var(--heading-gap);
+}
+/* Keep purpose rows from widening the mark's column. */
+.definitions > :not(.mark) {
+	grid-column: 2;
+}
+/* the name's initials: at rest a little heavier than the rest of each word, which grows out of them */
+.display-letter,
+.display-remainder {
+	display: inline-block;
+}
+.display-remainder {
+	font-weight: var(--weight-head);
+}
+
+/* the drawings' plates: the yellow, the blue that overprints it, type knocked out to the paper */
+.print-yellow {
+	fill: var(--yellow);
+}
+.print-blue {
+	fill: var(--blue);
+}
+.print-knockout {
+	fill: var(--knock);
+}
+.overprint {
+	mix-blend-mode: multiply;
+}
+.bowl-letter {
+	font-family: var(--face-display);
+	font-weight: var(--weight-heavy);
+	font-size: var(--bowl-type);
+}
+
+.bowl {
+	display: none;
+}
+
+.soup-service .column-main {
+	gap: var(--gap-lead-section);
+}
+.soup-service .column-main > .panel + :is(.panel, .facts) {
+	margin-block-start: calc(var(--gap-panel) - var(--gap-lead-section));
+}
+/* The space on both sides of the subsection's closing link counts towards the reading gap. */
+.soup-service
+	.column-main
+	> .panel:not([data-kind="choose"]):has(
+		> .section:last-child > .web-search-mark
+	)
+	+ :is(.panel, .facts) {
+	margin-block-start: 0;
+}
+.on-card:has(.marks) {
+	scroll-padding-top: calc(var(--marks-height, var(--target)) + var(--space-1));
+}
+/* The reading order stays on the card's column and wraps between links. */
+.soup-bar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--space-3);
+	max-inline-size: var(--sheet-max);
+	padding-inline: var(--gutter);
+	margin-block-end: var(--gap-lead-section);
+}
+.soup-bar #next {
+	margin-inline-start: auto;
+}
+.step {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+.step-label,
+.step-name {
+	overflow-wrap: anywhere;
+}
+@media (--condition-desktop) {
+	.soup-bar {
+		padding-inline: var(--gutter-wide);
+	}
+}
+.retire .status-mark {
+	margin-top: 0;
+	font-weight: var(--weight-strong);
+}
+/* a step is a link to the view before or after, drawn as the same quiet button: no underline, the ink's colour, the
+   names as a button's words */
+a.step,
+a.step:hover {
+	color: var(--ink);
+	text-decoration: none;
+}
+.step > span {
+	flex: 1 1 auto;
+	display: grid;
+	justify-items: center;
+	gap: var(--space-1);
+	line-height: var(--line-height-head);
+}
+.step-label {
+	position: relative;
+	display: block;
+	padding-inline: calc(var(--icon-small) + var(--space-2));
+	font-weight: var(--weight-strong);
+}
+.step-label > svg {
+	position: absolute;
+	inset-block-start: 50%;
+	translate: 0 -50%;
+}
+.step-label > svg:first-child {
+	inset-inline-start: 0;
+}
+.step-label > svg:last-child {
+	inset-inline-end: 0;
+}
+.step-name {
+	font-family: var(--face-display);
+	font-weight: var(--weight-head);
+	font-size: var(--type-2);
+}
+.head {
+	display: grid;
+	gap: var(--gap-title-lead);
+	color: var(--ink);
+}
+.service-head {
+	padding-top: var(--space-2);
+}
+.plate {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	padding: var(--space-5) var(--space-6);
+	background: var(--cycle);
+	color: var(--cycle-text);
+	border-radius: var(--radius-3);
+	min-width: 0;
+}
+@container card (--condition-card-head-wrap) {
+	.service-head .masthead {
+		width: 100%;
+	}
+	.service-head .title-row > .plate {
+		padding-inline: var(--space-3);
+		flex-wrap: wrap;
+	}
+	.title-row .plate h1 {
+		flex: 1 1 min-content;
+	}
+}
+
+.service-head .plate {
+	padding: var(--space-4) var(--space-5) calc(var(--space-4) + var(--space-5));
+	background: var(--cycle, var(--yellow));
+	color: var(--cycle-text, var(--ink));
+}
+.plate > .well {
+	display: grid;
+	place-items: center;
+	inline-size: var(--icon-large);
+	block-size: var(--icon-large);
+	padding: 0;
+	background: var(--backing-on-plate);
+}
+.plate > .well :is(img, .letter-tile-face) {
+	width: var(--icon-medium);
+	height: var(--icon-medium);
+}
+.plate :is(h1, h2) {
+	font-family: var(--face-display);
+	font-weight: var(--weight-heavy);
+	font-size: var(--type-6);
+	line-height: var(--heading-leading);
+	letter-spacing: var(--track-tight);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.service-head .plate h1 {
+	font-size: var(--type-4);
+	overflow-wrap: normal;
+}
+.service-head .plate .display-word {
+	white-space: nowrap;
+}
+.service-head > .pictures {
+	padding: 0;
+}
+/* dark on every card, so it reads on a title plate of any colour */
+.soup-tabs {
+	position: relative;
+	padding: var(--space-1) var(--space-3);
+	border-radius: var(--radius-pill);
+	background: var(--ink);
+	color: var(--paper);
+	font:
+		var(--weight-heavy) var(--type-3) / var(--line-height-wrap)
+		var(--face-display);
+	overflow-wrap: anywhere;
+}
+@container (--condition-card-single-track) {
+	.card-mascot:not(:has(.checked-on)) {
+		display: none;
+	}
+}
+.checked-on {
+	color: var(--ink-soft);
+	font-weight: var(--weight-strong);
+	line-height: var(--line-height-text);
+	text-align: end;
+}
+.checked-on time,
+.retire time {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.retire {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-4);
+	border-inline-start: var(--space-1) solid var(--cycle, var(--yellow));
+	width: fit-content;
+	max-width: 100%;
+}
+.retire-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2) var(--space-3);
+}
+.retire-dates {
+	line-height: var(--line-height-wrap);
+}
+.retirement-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--control-gap);
+	inline-size: 100%;
+}
+.lead {
+	font-size: var(--type-2);
+	font-weight: var(--weight-text);
+	line-height: var(--line-height-wrap);
+}
+@container (--condition-card-multiple-tracks) {
+	/* the picture stands beside the name and spans the rows of the left column: the name, the note of a retiring service,
+     the meaning and the lead (the meaning is the last row where there is no lead) */
+	.service-head {
+		grid-template-columns: minmax(0, 1fr) var(--bowl-drawing-width);
+		column-gap: var(--space-6);
+		--bowl-rows: 3;
+	}
+	.service-head > .masthead,
+	.service-head > .definitions,
+	.service-head > .pictures,
+	.service-head > .retire {
+		grid-column: 1;
+	}
+	.service-head > .retire {
+		width: auto;
+	}
+
+	.service-head:not(:has(> .pictures)) {
+		--bowl-rows: 2;
+	}
+	.service-head:has(> .retire) {
+		--bowl-rows: 4;
+	}
+	.service-head:has(> .retire):not(:has(> .pictures)) {
+		--bowl-rows: 3;
+	}
+	.card-mascot {
+		grid-column: 2;
+		grid-row: 1 / span var(--bowl-rows);
+		align-self: start;
+	}
+}
+@container (--condition-card-head-room) {
+	.service-head .plate h1 {
+		font-size: var(--type-5);
+	}
+}
+@media (--condition-desktop) {
+	.soup-service.brief {
+		padding-top: calc(var(--target) + var(--space-5));
+	}
+}
+
+/* The shared tracks keep the facts aligned even when a feature has no replacement or register entry. */
+.retire-parts {
+	display: grid;
+	grid-template-columns: minmax(min-content, 0.95fr) minmax(min-content, 1fr) minmax(
+			0,
+			1.3fr
+		) minmax(min-content, 1fr);
+	gap: var(--item-row-gap) var(--space-1);
+	margin: 0;
+}
+.retire.is-part {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: start;
+	column-gap: inherit;
+	width: auto;
+	max-width: none;
+	padding: var(--space-3) var(--space-1);
+	overflow-wrap: anywhere;
+}
+.retire.is-part > .status-mark {
+	grid-column: 2;
+}
+/* where to move: the page's arrow, then the data's words, wrapping beside the arrow and never under it */
+.retire .replacement {
+	display: inline-grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	gap: var(--space-2);
+}
+.retire.is-part > .replacement {
+	grid-column: 3;
+	min-width: 0;
+}
+.retire.is-part > .source-link {
+	grid-column: 4;
+}
+.retire .part-what {
+	max-width: var(--measure);
+	line-height: var(--line-height-wrap);
+}
+
+.step-label .target-arrow {
+	margin: 0;
+}
+.retire .replacement > .target-arrow {
+	margin: var(--space-1) 0 0;
+}
+@container (--condition-card-tight) {
+	/* Let each part read down the available width before the next part starts. */
+	.retire-parts {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.retire.is-part {
+		grid-template-columns: minmax(0, 1fr);
+		overflow-wrap: normal;
+	}
+	.retire.is-part > :is(.status-mark, .replacement, .source-link) {
+		grid-column: 1;
+	}
+}
+@container (--condition-card-multiple-tracks) {
+	.retire-parts {
+		grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+		column-gap: var(--space-3);
+	}
+	.retire.is-part {
+		padding-inline: var(--space-4);
+	}
+	.retire-summary {
+		flex-wrap: nowrap;
+		align-items: baseline;
+	}
+	.retire-summary > .status-mark {
+		flex: none;
+	}
+	.retire-summary > .replacement {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+}
+
+.figures {
+	display: grid;
+	gap: var(--gap-item-item) var(--item-column-gap);
+	grid-template-columns: minmax(0, 1fr);
+}
+.figure-tile {
+	position: relative;
+	align-content: start;
+}
+.figure-tile > span:empty {
+	position: absolute;
+	inset-block-start: 0;
+}
+.figure-value,
+.figure-of {
+	font: var(--weight-text) var(--type-1) / var(--line-height-text) var(--face);
+	overflow-wrap: anywhere;
+}
+
+@container (--condition-card-multiple-tracks) {
+	.bowl {
+		display: block;
+		grid-column: 2;
+		width: var(--bowl-drawing-width);
+		height: var(--bowl-drawing-height);
+		overflow: visible;
+	}
+}
+
+@media (--condition-desktop) {
+	.finding #main > .soup-service {
+		display: none;
+	}
+}

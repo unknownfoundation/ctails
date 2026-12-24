@@ -1,0 +1,343 @@
+/* The family's bar: the project name and the way from product to product at the top of every page.
+
+   Local outlines let the bar show each product in its own display face without loading that face.
+   The current item's plate takes its product's colour. The sound button keeps its target at every width.
+
+   A product dresses the bar through the family navigation tokens:
+     --fam-background  the ground     --fam-ink  its words and the buttons' marks     --fam-line  the rule under it
+     --fam-here  the current product's plate     --fam-here-ink  the words on it
+     --fam-disc  the disc under the current logo     --fam-focus  the ring     --fam-hover  the plate under a pointer */
+
+/* The bar and the window use the same height, including the rule below the bar. */
+:root {
+	--bar-height: calc(var(--space-7) + var(--space-1));
+	--bar-end: calc(var(--bar-height) + var(--surface-hair));
+}
+@media (--condition-phone) {
+	:root {
+		--bar-height: var(--space-8);
+	}
+}
+
+.fam {
+	--fam-disc-size: calc(
+		var(--space-6) +
+		var(--space-1)
+	); /* 36: the disc under the current logo */
+	--fam-logo: var(--space-5); /* 24: a logo in the bar */
+	--fam-logo-in: calc(
+		var(--space-5) -
+		var(--space-1)
+	); /* 20: a logo on its disc (the widest, Sunset's, fits the circle) */
+	--fam-half: calc(var(--space-1) / 2);
+	position: relative;
+	z-index: var(--layer-bar);
+	container: fam / inline-size;
+	background: var(--fam-background);
+	color: var(--fam-ink);
+	border-block-end: var(--surface-hair) solid var(--fam-line, currentColor);
+	font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+	font-size: var(--type-1);
+	line-height: 1;
+}
+.fam ul {
+	display: flex;
+	align-items: stretch;
+	gap: var(--space-1);
+	box-sizing: border-box;
+	block-size: var(--bar-height);
+	margin: 0;
+	padding: 0 var(--space-3);
+	list-style: none;
+	inline-size: 100%;
+}
+.fam li {
+	display: flex;
+}
+
+body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
+	/* Keep the opener at the same document position while pinning the bar in the viewport. */
+	&::before {
+		content: "";
+		display: block;
+		flex: none;
+		block-size: var(--bar-end);
+	}
+	& .fam {
+		position: fixed;
+		inset: 0 0 auto;
+	}
+}
+
+/* a product: pressed over the bar's whole height; what shows is a plate inside it */
+.fam-item {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding-inline: var(--space-3) var(--space-4);
+	color: inherit;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.fam-item::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: var(--space-1) 0;
+	border-radius: var(--radius-2);
+}
+.fam-item[aria-current="page"] {
+	color: var(--fam-here-ink);
+}
+.fam-item[aria-current="page"]::before {
+	background: var(--fam-here);
+}
+.fam-logo {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: var(--fam-disc-size);
+	block-size: var(--fam-disc-size);
+	border-radius: var(--radius-round);
+}
+.fam-logo img {
+	display: block;
+	block-size: var(--fam-logo);
+	inline-size: auto;
+	max-inline-size: var(--fam-disc-size);
+}
+.fam-item[aria-current="page"] .fam-logo {
+	background: var(--fam-disc, var(--fam-background));
+}
+.fam-item[aria-current="page"] .fam-logo img {
+	block-size: var(--fam-logo-in);
+}
+
+/* Wordmark masks use em units. The names remain in the markup for screen readers and copying. */
+.fam-name {
+	font-size: var(--fam-name-size, var(--type-1));
+	white-space: nowrap;
+}
+.fam-cloud {
+	font-weight: var(--text-weight);
+}
+.fam-word {
+	font-weight: var(--label-weight);
+}
+.fam-name > .fam-cloud,
+.fam-name > .fam-word {
+	display: inline-block;
+	block-size: calc(var(--wordmark-height) * 1em);
+	vertical-align: calc(var(--wordmark-descent) * 1em);
+	overflow: hidden;
+	text-indent: var(--text-away);
+	background: currentColor;
+	-webkit-mask: var(--wordmark) no-repeat 0 0 / 100% 100%;
+	mask: var(--wordmark) no-repeat 0 0 / 100% 100%;
+}
+.fam-name > .fam-cloud {
+	--wordmark: var(--wordmark-cloud);
+	inline-size: calc(var(--wordmark-cloud-width) * 1em);
+	margin-inline-end: calc(var(--wordmark-space) * 1em);
+}
+.fam-name > .fam-word {
+	--wordmark: var(--wordmark-word);
+	inline-size: calc(var(--wordmark-word-width) * 1em);
+}
+
+/* the far end: the maker's name and the sound's button; a button is round and a full target wide */
+.fam li.fam-end {
+	margin-inline-start: auto;
+	gap: var(--space-1);
+	align-items: center;
+}
+.family-button {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	place-items: center;
+	inline-size: var(--target);
+	block-size: var(--target);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-round);
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	text-decoration: none;
+}
+.family-button::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: var(--space-1);
+	border-radius: var(--radius-round);
+}
+.family-button svg {
+	display: block;
+	inline-size: var(--space-5);
+	block-size: var(--space-5);
+	fill: currentColor;
+}
+.family-button .stroke {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.fam-sound[aria-pressed="true"] .sound-off-mark,
+.fam-sound[aria-pressed="false"] .sound-on-mark {
+	display: none;
+}
+
+/* no tip under a button: each keeps its name for a screen reader, and the sound's state is told by its drawing (waves,
+   or a cross) */
+
+/* a pointer over another item or a button: the same plate as a light tone of the bar's ink */
+@media (--condition-hover) {
+	.fam-item:not([aria-current="page"]):hover::before,
+	.family-button:hover::before {
+		background: var(--fam-hover);
+	}
+}
+.fam-item.is-hover:not([aria-current="page"])::before,
+.family-button.is-hover::before {
+	background: var(--fam-hover);
+}
+
+/* the ring lies on the bar's own ground, between the plate and the bar's edge, so it holds on every plate */
+.fam-item:focus-visible,
+.fam-item.is-focus {
+	outline: var(--line) solid var(--fam-focus, currentColor);
+	outline-offset: calc(var(--line) * -1);
+	border-radius: var(--radius-2);
+}
+.family-button:focus-visible,
+.family-button.is-focus {
+	outline: var(--line) solid var(--fam-focus, currentColor);
+	outline-offset: 0;
+}
+
+.fam-project {
+	align-items: center;
+	padding-inline: var(--space-2);
+}
+.fam-title {
+	font-weight: var(--label-weight);
+	white-space: nowrap;
+}
+
+/* The maker moves out of the bar when the maker-width condition is not met; the footer still names it. */
+.fam-maker-name {
+	white-space: nowrap;
+}
+.fam-maker {
+	display: none;
+}
+@container fam (--condition-site-bar-maker) {
+	.fam-maker {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		inline-size: auto;
+		padding-inline: var(--space-3);
+		border-radius: var(--radius-2);
+	}
+	.fam-maker::before {
+		border-radius: var(--radius-2);
+		inset: var(--space-1) 0;
+	}
+}
+
+/* a tablet's width: the items close up */
+@container fam (--condition-site-bar-close-items) {
+	.fam ul {
+		gap: var(--fam-half);
+	}
+	.fam-item {
+		padding-inline: var(--space-2);
+	}
+}
+/* The compact horizontal bar keeps the product names and the sound target in view. */
+@container fam (--condition-site-bar-compact-row) {
+	.fam ul {
+		--fam-disc-size: calc(var(--space-6) - var(--space-1));
+	}
+	.fam-item {
+		gap: var(--space-1);
+		padding-inline: var(--space-1);
+	}
+	.fam-name,
+	.fam-title {
+		font-size: var(--wordmark-narrow-base);
+	}
+	.fam-project {
+		padding-inline: var(--space-1);
+	}
+}
+/* a phone: four equal cells, the logo above the product's one word; the round button keeps its target */
+@container fam (--condition-site-bar-stacked-items) {
+	/* the disc under the current logo is smaller (28, its logo 18), so the disc, the gap and the name stand wholly
+     inside the plate with room above and below */
+	.fam ul {
+		block-size: var(--space-8);
+		padding-inline: var(--space-1);
+		gap: 0;
+		--fam-disc-size: calc(var(--space-6) - var(--space-1));
+		--fam-logo-in: calc(var(--space-5) - var(--space-1) - var(--fam-half));
+	}
+	.fam li:has(> .fam-item) {
+		flex: 1 1 0;
+		min-inline-size: 0;
+	}
+	.fam-item {
+		flex: 1;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--fam-half);
+		min-inline-size: 0;
+		padding-inline: 0;
+	}
+	.fam-item::before {
+		inset: var(--space-1) var(--fam-half);
+	}
+	.fam li.fam-end {
+		gap: 0;
+	}
+	/* the product's one word only, a little smaller, so the longest ("Balloon") stands inside its plate */
+	.fam-name {
+		--fam-name-size: var(--wordmark-narrow-base);
+	}
+	.fam-name > .fam-cloud {
+		position: absolute;
+		inline-size: var(--surface-hair);
+		block-size: var(--surface-hair);
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.fam-maker {
+		display: none;
+	}
+}
+@container fam (--condition-site-bar-short-project) {
+	.fam-project {
+		padding-inline: var(--space-1) 0;
+	}
+}
+
+@media (--condition-forced-colors) {
+	.fam-name > .fam-cloud,
+	.fam-name > .fam-word {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
+	.fam-item[aria-current="page"]::before,
+	.family-button::before {
+		border: var(--line) solid ButtonText;
+	}
+}

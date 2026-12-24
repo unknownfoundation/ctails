@@ -1,0 +1,140 @@
+/* Cloud Soup supplies the page-wide layout and skin; the views supply their own geometry and artwork.
+   The page uses the light scheme and named width predicates to place the sidebar and search. */
+:root {
+	color-scheme: light;
+}
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+:root [hidden]:not([hidden="until-found"]) {
+	display: none;
+}
+html:not(.script-ready) .fam-sound {
+	display: none;
+}
+
+body {
+	margin: 0;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+ol,
+figure,
+table {
+	margin: 0;
+}
+ul,
+ol {
+	padding: 0;
+	list-style: none;
+}
+img,
+svg {
+	display: block;
+	flex: none;
+	max-width: none;
+}
+button,
+input {
+	font: inherit;
+	color: inherit;
+}
+button {
+	cursor: pointer;
+}
+button:disabled {
+	cursor: default;
+}
+/* A hidden control label must not change the control's measured box. */
+.visually-hidden {
+	padding: 0;
+	border: 0;
+}
+/* the page is at least the window's height (body.foot-page); the foot closes the
+   main column and stands at the window's foot on a short page */
+.application {
+	display: flex;
+	flex-direction: column;
+	flex: 1 0 auto;
+}
+.main {
+	min-width: 0;
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+	overflow-x: clip;
+}
+@media (--condition-desktop) {
+	.application {
+		display: grid;
+		grid-template-columns: var(--side-width) minmax(0, 1fr);
+		align-items: stretch;
+	}
+	.main {
+		grid-column: 2;
+		grid-row: 1;
+		padding-bottom: 0;
+	}
+}
+/* Cloud Soup, the skin: white paper printed in a yellow and a blue at full strength, the section colours and one text ink. Pressable controls use the ink block.
+   The token registry supplies the measured values. */
+html {
+	-webkit-text-size-adjust: 100%;
+	background: var(--paper);
+	color: var(--ink);
+	font: var(--type-body);
+	caret-color: var(--ink);
+}
+/* A selection is always seen: its colour is never the ground of what is selected (a yellow selection on a yellow
+   ground cannot be seen). The page's blue with the
+   paper's white on every ground but the blue's own; on a blue thing (the tab) the yellow with the ink. */
+::selection {
+	background: var(--blue);
+	color: var(--paper);
+}
+a {
+	color: var(--ink);
+	text-decoration-thickness: var(--underline-thickness);
+	text-underline-offset: var(--underline-offset);
+}
+a:hover {
+	text-decoration-thickness: var(--underline-thickness-strong);
+}
+/* the ring is the keyboard's alone: what a script focuses and a person cannot tab to (a view's name, a jump's
+   target, a dialog's title), draws none */
+:focus-visible {
+	outline: var(--focus-width) solid var(--focus);
+	outline-offset: var(--focus-off);
+}
+:focus:not(:focus-visible),
+[tabindex="-1"]:focus {
+	outline: none;
+}
+/* a link out: the leaving mark after its words (the words for a screen reader stand before it, after a space) */
+.out {
+	display: inline-block;
+	inline-size: var(--sign);
+	block-size: var(--sign);
+	margin-inline-start: var(--space-1);
+	vertical-align: var(--icon-drop);
+	background: currentColor;
+	mask: var(--leaving-mark) center / contain no-repeat;
+}
+.visually-hidden + .out {
+	margin-inline-start: 0;
+}
+
+@media (--condition-forced-colors) {
+	.out {
+		forced-color-adjust: none;
+		background: LinkText;
+	}
+}

@@ -1,0 +1,40 @@
+.credits {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.credit {
+	display: grid;
+	gap: var(--space-1);
+	padding: var(--space-3);
+	border-radius: var(--radius-2);
+	background: var(--local-well);
+}
+.credit > * {
+	margin: 0;
+}
+.credit h5 {
+	font-size: var(--type-2);
+}
+.credit dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0 var(--space-3);
+	margin: 0;
+}
+.credit dt {
+	color: var(--local-soft);
+}
+.credit dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.gap-mark {
+	font-weight: var(--text-weight);
+	font-style: normal;
+}
+.credit dd a {
+	overflow-wrap: normal;
+	word-break: normal;
+}

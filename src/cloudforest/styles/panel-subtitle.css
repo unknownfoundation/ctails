@@ -1,0 +1,4 @@
+.panel .subtitle {
+	margin-block-start: var(--space-1);
+	color: var(--paper-muted);
+}

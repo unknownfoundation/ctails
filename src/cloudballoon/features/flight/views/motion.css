@@ -1,0 +1,29 @@
+/* motion, on only after the first frame (.settled), so a state opened by address does not play its way there */
+.settled .motion-climb {
+	transition: transform calc(var(--dur-step) * var(--motion-share))
+		var(--easing-in-out);
+}
+.settled .motion-sun {
+	transition: transform calc(var(--dur-end) * var(--motion-share))
+		var(--easing-out);
+}
+.settled .rays {
+	transition: transform calc(var(--dur-end) * var(--motion-share))
+		var(--easing-out) calc(var(--duration-3) * var(--motion-share));
+}
+.settled .lift {
+	transition: transform calc(var(--dur-end) * var(--motion-share))
+		var(--easing-in-out);
+}
+/* The end and summit share the longer lift transition so the flight can be seen. */
+.settled[data-state="end"] .lift,
+.settled[data-state="summit"] .lift {
+	transition-duration: calc(var(--dur-fly) * var(--motion-share));
+}
+.settled .layer {
+	transition: transform calc(var(--dur-step) * var(--motion-share))
+		var(--easing-in-out);
+}
+.settled[data-state="summit"] .layer {
+	transition-duration: calc(var(--dur-end) * var(--motion-share));
+}

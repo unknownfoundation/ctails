@@ -1,0 +1,8 @@
+.row-shift-start {
+	transition: none;
+	transform: translateY(var(--row-shift));
+}
+.row-shifting {
+	transition: transform calc(var(--dur-open) * var(--motion-share))
+		var(--easing-out);
+}

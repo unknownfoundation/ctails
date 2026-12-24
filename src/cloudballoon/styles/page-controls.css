@@ -1,0 +1,17 @@
+a {
+	color: var(--local-link);
+}
+:focus-visible {
+	outline: var(--line) solid var(--local-focus);
+	outline-offset: var(--ring-gap);
+}
+h1,
+h2,
+h3 {
+	text-wrap: balance;
+}
+/* focus for the keyboard only: what a script focuses, and a person cannot tab to, draws no ring */
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+	outline: none;
+}

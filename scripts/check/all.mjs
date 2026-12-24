@@ -1,124 +1,276 @@
-// Run applicable checks in their own Node processes, with the same site and root.
-// Prints each check's count line and exit, including diagnostics for failures. Exit 1 if any failed.
-//   node scripts/check/all.mjs [site] [--root=<folder>]
-import '../build/node-version.mjs';
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PUBLIC_PRODUCTS } from '../build/places.mjs';
+// Isolate each check so its exit and count remain independently visible.
+// Usage: [site] [--root=<folder>]
+import {
+	writeOutputLine,
+	writeProblemLine,
+} from "../shared/repository/output-lines.mjs";
+import { buildCheckContext } from "../shared/repository/build-check-context.mjs";
+import { buildProductFeatureReader } from "../shared/repository/build-product-feature-reader.mjs";
+import {
+	readCheckCount,
+	readProductFeature,
+	readProductScope,
+} from "../shared/repository/command-metadata.mjs";
+import { PRODUCT_FEATURES } from "../shared/config/product-features.mjs";
+import { CHECK_CONTEXT } from "../shared/config/check-context.mjs";
+import { readCheckScope } from "./check-policies/read-check-policy.mjs";
+import "../shared/require-node-version.mjs";
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+	listProductsInBarOrder,
+	SITE_REGISTRY_PATH,
+	readSiteBuildLayout,
+} from "../../src/shared/build/places.mjs";
+import { listCheckEntries } from "../shared/repository/list-check-entries.mjs";
+import { CHECK_CATALOGUE } from "../shared/config/check-catalogue.mjs";
 
-const SUPPORT = new Set(['all.mjs', 'built.mjs', 'html.mjs', 'lib.mjs', 'refs.mjs']);
-const DIRECTORY = new URL('./', import.meta.url);
-const MAX_OUTPUT = 32 * 1024 * 1024;
-const PRODUCT_CHECKS = new Map([
-  ['areas.mjs', ['cloudballoon', 'cloudforest', 'cloudsoup']],
-  ['balloon-catalogue.mjs', ['cloudballoon']],
-  ['rules.mjs', ['cloudballoon', 'cloudforest']],
-  ['schemas.mjs', ['cloudforest', 'system']],
-  ['wrapped-paint.mjs', PUBLIC_PRODUCTS],
-]);
-const HELD_CHECKS = new Set(['closed-words.mjs', 'laws.mjs', 'notices.mjs', 'pseudo-locale.mjs', 'texts.mjs']);
-const LEAF_OPTIONS = new Map([['--assembled', 'links'], ['--tasks', 'supplements']]);
+const CHECK_FOLDER = new URL("./", import.meta.url);
 
-export function checkFiles(directory) {
-  return readdirSync(directory, { withFileTypes: true })
-    .filter(entry => entry.isFile() && entry.name.endsWith('.mjs') && !SUPPORT.has(entry.name))
-    .map(entry => entry.name).sort();
-}
+const readLeaf = ({ name, address, header, usages }) => {
+	const declarations = header.map((line) => line.trim());
 
-function applies(name, { site, root, products, dry, reviewBuild }) {
-  const header = readFileSync(new URL(name, DIRECTORY), 'utf8');
-  if (reviewBuild && /^\/\/ Build: published$/m.test(header)) return false;
-  if (!site) return true;
-  const declared = /^\/\/ Products: ([a-z, -]+)$/m.exec(header)?.[1];
-  if (declared) return declared.split(',').map(product => product.trim()).includes(site);
-  if (PRODUCT_CHECKS.has(name)) return PRODUCT_CHECKS.get(name).includes(site);
-  if (!HELD_CHECKS.has(name) || dry) return true;
-  const list = join(root, 'scripts', 'check', name.slice(0, -'.mjs'.length), 'sites.json');
-  try {
-    const held = JSON.parse(readFileSync(list, 'utf8'));
-    // An invalid scope list belongs to the check's own diagnostic.
-    if (Array.isArray(held) && new Set(held).size === held.length && held.every(product => products.includes(product))) {
-      return held.includes(site);
-    }
-  } catch (error) {
-    if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
-  }
-  return true;
-}
+	return {
+		name: name + CHECK_CATALOGUE.extension,
+		address,
+		published: declarations.includes("Build: published"),
+		products: readProductScope(header),
+		options: new Set(
+			usages.flatMap((usage) => usage.match(/--[a-z][a-z-]*=?/g) ?? []),
+		),
+	};
+};
 
-function appNames(root) {
-  const folder = join(root, 'src/apps');
-  return existsSync(folder) ? readdirSync(folder, { withFileTypes: true })
-    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort() : [];
-}
+const isPublicProduct = (root, product) => {
+	if (!existsSync(join(root, SITE_REGISTRY_PATH)))
+		return listProductsInBarOrder().includes(product);
 
-function run(args) {
-  const selector = args.find(arg => arg.startsWith('--check='));
-  const selected = selector?.slice('--check='.length);
-  args = args.filter(arg => arg !== selector);
-  const reviewBuild = args.includes('--review-build');
-  args = args.filter(arg => arg !== '--review-build');
-  const checks = checkFiles(DIRECTORY);
-  const names = checks.map(name => name.slice(0, -'.mjs'.length));
-  if (selected !== undefined && !names.includes(selected)) {
-    throw new Error(`unknown check ${selected || '(empty)'}. Choose from ${names.join(', ')}`);
-  }
-  const rootAt = args.indexOf('--root');
-  if (rootAt >= 0) {
-    if (!args[rootAt + 1] || args[rootAt + 1].startsWith('--')) throw new Error('--root needs a folder');
-    args.splice(rootAt, 2, '--root=' + args[rootAt + 1]);
-  }
-  const rootArg = args.find(arg => arg.startsWith('--root='));
-  for (const arg of args.filter(arg => arg.startsWith('--'))) {
-    const [option] = arg.split('=');
-    if (arg === '--dry' || arg.startsWith('--root=')) continue;
-    if (LEAF_OPTIONS.has(option) && (selected === undefined || selected === LEAF_OPTIONS.get(option))) continue;
-    throw new Error('unknown option ' + arg);
-  }
-  if (rootArg === '--root=') throw new Error('--root needs a folder');
-  const root = rootArg ? resolve(rootArg.slice('--root='.length)) : fileURLToPath(new URL('../../', DIRECTORY));
-  const sites = args.filter(arg => !arg.startsWith('--'));
-  const [site] = sites;
-  const products = appNames(root);
-  if (sites.length > 1 || (site && !products.includes(site))) {
-    throw new Error(`choose one site from ${products.join(', ')}${site ? ` (received ${sites.join(', ')})` : ''}`);
-  }
-  const scope = { site, root, products, dry: args.includes('--dry'), reviewBuild };
-  let countRun = 0;
-  const failed = [];
-  console.log('check\texit\tcount');
-  for (const name of checks) {
-    if (selected !== undefined && name !== selected + '.mjs') continue;
-    if (!applies(name, scope)) {
-      console.log(`${name}\tout of scope`);
-      continue;
-    }
-    countRun++;
-    const run = spawnSync(process.execPath, [fileURLToPath(new URL(name, DIRECTORY)), ...args],
-      {encoding:'utf8', maxBuffer:MAX_OUTPUT});
-    const lines = run.stdout?.trimEnd().split('\n') ?? [];
-    const count = lines.at(-1);
-    const hasCount = count?.startsWith(name.slice(0, -'.mjs'.length) + ': ') && /\b\d+ findings?\b/.test(count);
-    const reads = hasCount && count.slice(name.length - '.mjs'.length + 2).split(/, \d+ findings?/)[0];
-    const didWork = reads && /(?:^|[ ,])[1-9]\d*\b/.test(reads);
-    if (run.status !== 0 || !hasCount || !didWork || !/\b0 findings\b/.test(count)) failed.push(name);
-    if (run.stdout) process.stdout.write(run.stdout);
-    if (run.stderr) process.stderr.write(run.stderr);
-    if (run.error) console.error(run.error.message);
-    console.log([name, run.status ?? run.signal ?? 'error', hasCount ? count : '(missing count line)'].join('\t'));
-  }
-  if (failed.length) console.log('failed checks: ' + failed.join(', '));
-  console.log(`all: ${countRun} checks run, ${failed.length} failed`);
-  process.exitCode = failed.length || !countRun ? 1 : 0;
-}
+	return readSiteBuildLayout(root).products.includes(product);
+};
 
-if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try {
-    run(process.argv.slice(2));
-  } catch (error) {
-    console.error(`all: ${error.message}`);
-    process.exitCode = 2;
-  }
+const shouldRunCheck = (
+	leaf,
+	{ site: selectedProduct, root, products, dry, reviewBuild, hasFeature },
+	{ readScope, isPublic },
+) => {
+	if (reviewBuild && leaf.published) return false;
+	if (!selectedProduct) return true;
+	if (leaf.products === undefined) return true;
+	if (leaf.products === "all-public") return isPublic(root, selectedProduct);
+
+	const feature = readProductFeature(leaf.products);
+
+	if (feature) {
+		if (dry && leaf.options.has("--dry")) return true;
+
+		return hasFeature(selectedProduct, feature);
+	}
+	if (leaf.products !== "held")
+		return leaf.products
+			.split(",")
+			.some((product) => product.trim() === selectedProduct);
+	if (dry && leaf.options.has("--dry")) return true;
+
+	const check = leaf.name.slice(0, -CHECK_CATALOGUE.extension.length);
+
+	try {
+		const held = readScope(root, check);
+		// An invalid scope list belongs to the check's own diagnostic.
+		if (
+			Array.isArray(held) &&
+			new Set(held).size === held.length &&
+			held.every((product) => products.includes(product))
+		) {
+			return held.includes(selectedProduct);
+		}
+	} catch (error) {
+		if (error.code !== "MODULE_NOT_FOUND" && !(error instanceof SyntaxError))
+			throw error;
+	}
+
+	return true;
+};
+
+const readLeafOption = (arg) => {
+	const equals = arg.indexOf("=");
+
+	return equals < 0 ? arg : arg.slice(0, equals + 1);
+};
+
+const isGlobalOption = (arg) => {
+	return arg === "--review-build" || arg.startsWith("--root=");
+};
+
+const readCatalogue = () => listCheckEntries(CHECK_FOLDER, CHECK_CATALOGUE);
+
+const startCheckLeaf = (address, args) =>
+	spawnSync(process.execPath, [address, ...args], {
+		encoding: "utf8",
+		maxBuffer: CHECK_CONTEXT.maxCheckOutput,
+	});
+
+export const readRequestedChecks = (
+	args,
+	{
+		readChecks = readCatalogue,
+		readContext = buildCheckContext,
+		readFeatures = buildProductFeatureReader,
+	} = {},
+) => {
+	const selector = args.find((arg) => arg.startsWith("--check="));
+	const selected = selector?.slice("--check=".length);
+
+	const selectedArguments = args.filter((arg) => arg !== selector);
+
+	const isReviewBuild = selectedArguments.includes("--review-build");
+	const catalogue = readChecks();
+	const names = catalogue.map(({ name }) => name);
+
+	if (selected !== undefined && !names.includes(selected)) {
+		throw new Error(
+			`unknown check ${selected || "(empty)"}. Choose from ${names.join(", ")}`,
+		);
+	}
+
+	const leaves = catalogue
+		.filter(({ name }) => selected === undefined || name === selected)
+		.map(readLeaf);
+	const rootAt = selectedArguments.indexOf("--root");
+
+	if (rootAt >= 0) {
+		if (
+			!selectedArguments[rootAt + 1] ||
+			selectedArguments[rootAt + 1].startsWith("--")
+		)
+			throw new Error("--root needs a folder");
+		selectedArguments.splice(
+			rootAt,
+			2,
+			`--root=${selectedArguments[rootAt + 1]}`,
+		);
+	}
+
+	const rootArg = selectedArguments.find((arg) => arg.startsWith("--root="));
+
+	for (const arg of selectedArguments.filter((candidateOption) =>
+		candidateOption.startsWith("--"),
+	)) {
+		if (arg === "--dry" || isGlobalOption(arg)) continue;
+		if (leaves.some((leaf) => leaf.options.has(readLeafOption(arg)))) continue;
+		throw new Error(`unknown option ${arg}`);
+	}
+	if (rootArg === "--root=") throw new Error("--root needs a folder");
+
+	const root = rootArg
+		? resolve(rootArg.slice("--root=".length))
+		: fileURLToPath(new URL("../../", CHECK_FOLDER));
+	const requestedProducts = selectedArguments.filter(
+		(arg) => !arg.startsWith("--"),
+	);
+	const [selectedProduct] = requestedProducts;
+	const checkContext = readContext(selectedArguments, {
+		...CHECK_CONTEXT,
+		root,
+	});
+	const { discoveredProducts: products } = checkContext;
+	const { hasFeature } = readFeatures(root, PRODUCT_FEATURES, checkContext);
+
+	if (
+		requestedProducts.length > 1 ||
+		(selectedProduct && !products.includes(selectedProduct))
+	) {
+		throw new Error(
+			`choose one site from ${products.join(", ")}${selectedProduct ? ` (received ${requestedProducts.join(", ")})` : ""}`,
+		);
+	}
+
+	const scope = {
+		site: selectedProduct,
+		root,
+		products,
+		dry: selectedArguments.includes("--dry"),
+		reviewBuild: isReviewBuild,
+		hasFeature,
+	};
+
+	return { args: selectedArguments, leaves, scope };
+};
+
+export const runCheckLeaf = (
+	leaf,
+	args,
+	{
+		startLeaf = startCheckLeaf,
+		writeLine = writeOutputLine,
+		writeOutput = (output) => process.stdout.write(output),
+		writeError = (output) => process.stderr.write(output),
+		writeProblem = writeProblemLine,
+	} = {},
+) => {
+	const { name } = leaf;
+
+	const leafArgs = args.filter(
+		(arg) =>
+			!arg.startsWith("--") ||
+			isGlobalOption(arg) ||
+			leaf.options.has(readLeafOption(arg)),
+	);
+	const leafResult = startLeaf(leaf.address, leafArgs);
+	const { count, clean } = readCheckCount(
+		name.slice(0, -CHECK_CATALOGUE.extension.length),
+		leafResult.stdout,
+	);
+	if (leafResult.stdout) writeOutput(leafResult.stdout);
+	if (leafResult.stderr) writeError(leafResult.stderr);
+	if (leafResult.error) writeProblem(leafResult.error.message);
+	writeLine(
+		[
+			name,
+			leafResult.status ?? leafResult.signal ?? "error",
+			count ?? "(missing count line)",
+		].join("\t"),
+	);
+
+	return leafResult.status !== 0 || !clean;
+};
+
+export const runCheckSelection = (
+	{ args, leaves, scope },
+	{
+		readScope = readCheckScope,
+		isPublic = isPublicProduct,
+		runLeaf = runCheckLeaf,
+		writeLine = writeOutputLine,
+	} = {},
+) => {
+	let countRun = 0;
+	const failedChecks = [];
+
+	writeLine("check\texit\tcount");
+	for (const leaf of leaves) {
+		const { name } = leaf;
+		if (!shouldRunCheck(leaf, scope, { readScope, isPublic })) {
+			writeLine(`${name}\tout of scope`);
+			continue;
+		}
+		countRun++;
+		if (runLeaf(leaf, args)) failedChecks.push(name);
+	}
+	if (failedChecks.length)
+		writeLine(`failed checks: ${failedChecks.join(", ")}`);
+	writeLine(`all: ${countRun} checks run, ${failedChecks.length} failed`);
+	return failedChecks.length || !countRun ? 1 : 0;
+};
+
+if (import.meta.main) {
+	try {
+		process.exitCode = runCheckSelection(
+			readRequestedChecks(process.argv.slice(2)),
+		);
+	} catch (error) {
+		writeProblemLine(`all: ${error.message}`);
+		process.exitCode = 2;
+	}
 }

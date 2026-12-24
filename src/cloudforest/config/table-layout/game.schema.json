@@ -1,0 +1,62 @@
+{
+	"type": "object",
+	"properties": {
+		"middle": {
+			"enum": ["heap", "board"]
+		},
+		"hasPlateBar": { "type": "boolean" },
+		"board": {
+			"type": "object",
+			"properties": {
+				"columns": { "unit": "Count", "type": "integer" },
+				"rows": { "unit": "Count", "type": "integer" },
+				"gap": { "unit": "Px", "type": "integer" },
+				"large": {
+					"type": "object",
+					"properties": {
+						"columns": { "unit": "Count", "type": "integer" },
+						"wideColumnChoices": {
+							"unit": "Count",
+							"type": "array",
+							"items": { "type": "integer" },
+							"minItems": 1
+						},
+						"cardWidth": { "unit": "Px", "type": "integer" },
+						"gap": { "unit": "Px", "type": "integer" }
+					},
+					"required": ["columns", "wideColumnChoices", "cardWidth", "gap"],
+					"additionalProperties": false
+				},
+				"endPlateAir": { "unit": "Px", "type": "number" },
+				"cardWidth": {
+					"unit": "Px",
+					"type": "object",
+					"properties": {
+						"tall": { "type": "integer" },
+						"low": { "type": "integer" }
+					},
+					"required": ["tall", "low"],
+					"additionalProperties": false
+				},
+				"stackedColumns": { "unit": "Count", "type": "integer" },
+				"stackedCardWidth": { "unit": "Px", "type": "integer" },
+				"stackedGap": { "unit": "Px", "type": "integer" }
+			},
+			"required": [
+				"columns",
+				"rows",
+				"gap",
+				"large",
+				"endPlateAir",
+				"cardWidth",
+				"stackedColumns",
+				"stackedCardWidth",
+				"stackedGap"
+			],
+			"additionalProperties": false
+		},
+		"screenClasses": { "type": "object" }
+	},
+	"required": ["middle"],
+	"additionalProperties": false
+}

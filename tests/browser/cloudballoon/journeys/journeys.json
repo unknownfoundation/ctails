@@ -1,0 +1,290 @@
+[
+	{
+		"name": "a quiz chosen and started",
+		"page": "cloudballoon/index.html",
+		"state": "?state=home",
+		"steps": [
+			{
+				"press": ".quiz-row[data-area=\"compute\"]",
+				"instruction": "Open Compute."
+			},
+			{
+				"press": "[data-do=\"start\"]",
+				"instruction": "Press Start."
+			}
+		],
+		"outcome": [
+			{
+				"expect": ".world[data-state=\"question\"] .question.is-current[data-question]",
+				"instruction": "The first question of the quiz is on the page."
+			}
+		]
+	},
+	{
+		"name": "two questions answered",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question",
+		"steps": [
+			{
+				"press": ".question.is-current .choice[data-choice=\"bucket-event-destination-notifications\"]",
+				"instruction": "Pick the bucket event destination answer."
+			},
+			{
+				"expect": ".world:is([data-state=right],[data-state=wrong]) .question.is-current.has-verdict",
+				"instruction": "The answer shows its verdict."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press Next question."
+			},
+			{
+				"press": ".question.is-current .choice[data-choice=\"bucket-policy-scope-bucket-policy\"]",
+				"instruction": "Pick the bucket policy answer."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press Next question."
+			}
+		],
+		"outcome": [
+			{
+				"expect": ".world[data-state=\"question\"] .question.is-current:not(.has-verdict)",
+				"instruction": "A fresh question waits after two answers."
+			}
+		],
+		"also": [
+			{
+				"page": "cloudballoon/index.html",
+				"state": "?state=picktwo&picked=1",
+				"steps": [
+					{
+						"press": ".question.is-current .choice[aria-checked=\"false\"]",
+						"instruction": "Pick a second answer."
+					},
+					{
+						"press": ".question.is-current .confirm-two",
+						"instruction": "Confirm both answers."
+					},
+					{
+						"expect": ".world:is([data-state=right],[data-state=wrong]) .question.is-current.has-verdict",
+						"instruction": "Both answers confirmed show a verdict."
+					},
+					{
+						"press": ".question.is-current .next",
+						"instruction": "Press Next question."
+					}
+				],
+				"outcome": [
+					{
+						"expect": ".world[data-state=\"question\"] .question.is-current:not(.has-verdict)",
+						"instruction": "The next question waits after the pair."
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "the last question, the end, a retry",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&q=8",
+		"steps": [
+			{
+				"press": ".question.is-current .choice[data-choice=\"lifecycle-actions-lifecycle\"]",
+				"instruction": "Pick the lifecycle actions answer."
+			},
+			{
+				"expect": ".world:is([data-state=right],[data-state=wrong]) .question.is-current.has-verdict",
+				"instruction": "The last answer shows its verdict."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press See where you are."
+			},
+			{
+				"expect": ".world[data-state=\"end\"]",
+				"instruction": "The end of the quiz shows."
+			},
+			{
+				"press": ".retry",
+				"instruction": "Press Retry missed."
+			},
+			{
+				"expect": ".world[data-state=\"question\"] .question.is-current",
+				"instruction": "The missed questions are asked again."
+			},
+			{
+				"press": ".question.is-current .choice",
+				"instruction": "Pick the first answer."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Advance from the verdict."
+			}
+		],
+		"outcome": [
+			{
+				"expect": ".world:is([data-state=question], [data-state=end], [data-state=summit])",
+				"instruction": "The retry leads to a question, the end or the summit."
+			}
+		]
+	},
+	{
+		"name": "time up, then the next question",
+		"page": "cloudballoon/index.html",
+		"state": "?state=late",
+		"steps": [
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press Next question after the timer expires."
+			}
+		],
+		"outcome": [
+			{
+				"expect": ".world[data-state=\"question\"] .question.is-current:not(.has-verdict)",
+				"instruction": "The next question waits, with no verdict."
+			}
+		]
+	},
+	{
+		"name": "leaving a quiz, then staying",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&dialog=leave",
+		"steps": [
+			{
+				"press": "[data-do=\"stay\"]",
+				"instruction": "Press Keep answering."
+			},
+			{
+				"key": "Escape",
+				"instruction": "Press Escape."
+			}
+		],
+		"outcome": [
+			{
+				"expect": ".world[data-state=\"question\"]",
+				"instruction": "The quiz is still on its question."
+			},
+			{
+				"call": "(() => { if (document.querySelector('dialog[open]')) throw new Error('A window stayed open.'); })()",
+				"instruction": "Check that no window stays open."
+			}
+		],
+		"also": [
+			{
+				"page": "cloudballoon/index.html",
+				"state": "?state=question&dialog=away",
+				"steps": [
+					{
+						"press": "[data-do=resume]",
+						"instruction": "Press Resume quiz."
+					}
+				],
+				"outcome": [
+					{
+						"expect": ".world[data-state=\"question\"]",
+						"instruction": "The quiz is still on its question."
+					},
+					{
+						"call": "(() => { if (document.querySelector('dialog[open]')) throw new Error('A window stayed open.'); })()",
+						"instruction": "Check that no window stays open."
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "retry a failed area load",
+		"page": "cloudballoon/index.html",
+		"state": "?state=setup&area=cost&load=failed",
+		"steps": [
+			{
+				"press": "[data-notice-retry]",
+				"instruction": "Press Try again."
+			},
+			{
+				"press": "[data-do=\"start\"]",
+				"instruction": "Press Start."
+			}
+		],
+		"outcome": [
+			{
+				"expect": ".world[data-state=\"question\"] .question.is-current[data-question]",
+				"instruction": "The quiz starts on its first question."
+			}
+		]
+	},
+	{
+		"name": "every sound by its name",
+		"sound": true,
+		"page": "cloudballoon/index.html",
+		"state": "?state=question",
+		"steps": [
+			{
+				"call": "CTales.balloonSound.play('choose')",
+				"instruction": "Play the choose cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.balloonSound.play('soft')",
+				"instruction": "Play the soft cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.balloonSound.play('right')",
+				"instruction": "Play the right answer cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.balloonSound.play('wrong')",
+				"instruction": "Play the wrong answer cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.balloonSound.play('late')",
+				"instruction": "Play the late cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.balloonSound.play('climb')",
+				"instruction": "Play the climb cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.balloonSound.play('summit')",
+				"instruction": "Play the summit cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.balloonSound.play('puff')",
+				"instruction": "Play the puff cue."
+			}
+		],
+		"outcome": [
+			{
+				"heard": 1,
+				"instruction": "Check that the last cue played."
+			}
+		]
+	}
+]

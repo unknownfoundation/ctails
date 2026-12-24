@@ -1,0 +1,262 @@
+.choices {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.choice {
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	padding: 0 0 var(--control-press-depth);
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: center;
+	cursor: pointer;
+	border-radius: var(--radius-2);
+}
+.choice::before {
+	content: "";
+	position: absolute;
+	inset: var(--control-press-depth) 0 0;
+	border-radius: var(--radius-2);
+	background: var(--local-edge);
+}
+.choice-face {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-block-size: var(--choice-height);
+	padding: var(--space-1) var(--space-4);
+	border-radius: var(--radius-2);
+	background: var(--local-well);
+	color: var(--local-ink);
+	font-size: var(--type-2);
+	font-weight: var(--label-weight);
+	line-height: var(--line-height-wrap);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
+}
+.choice-face::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: var(--_fill, transparent);
+	box-shadow: var(--_stripe, none);
+	opacity: 0;
+	transition: opacity calc(var(--duration-2) * var(--fade-share))
+		var(--easing-out);
+}
+.choice-face::before {
+	content: "";
+	order: 1;
+	flex: 0 0 var(--space-5);
+}
+.choice-face:has(> .service-icon)::before {
+	flex-basis: calc(
+		var(--space-5) +
+		var(--icon) +
+		var(--space-2) +
+		var(--space-3)
+	);
+}
+.choice-text {
+	flex: 1;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+/* The mark of a choice follows the role of its control, so the eye and a reader of the screen agree: a round mark with a
+   dot for a question of one answer (radio), a square mark with a tick for a question of two (check box). The glyph is
+   cut in the ground behind the mark, so it reads on every face a choice takes. */
+/* biome-ignore lint/suspicious/noDuplicateSelectors: Merging the default mark changes the built stylesheet and needs browser verification. */
+.choice-face {
+	--_mark-ground: var(--local-well);
+}
+.choice[data-state="picked"] .choice-face {
+	--_mark-ground: var(--picked);
+}
+.choice[data-state="right"] .choice-face,
+.choice[data-state="answer"] .choice-face {
+	--_mark-ground: var(--right);
+}
+.choice[data-state="wrong"] .choice-face {
+	--_mark-ground: var(--wrong);
+}
+.choice-mark {
+	flex: none;
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	inline-size: var(--space-5);
+	block-size: var(--space-5);
+	border: var(--line) solid currentColor;
+	border-radius: var(--radius-round);
+}
+:is(
+	[role="checkbox"] > .choice-face > .choice-mark,
+	.choice-mark[role="checkbox"]
+) {
+	border-radius: var(--space-1);
+}
+:is(
+	[aria-checked="true"] > .choice-face > .choice-mark,
+	.choice-mark[aria-checked="true"]
+) {
+	background: var(--choice-mark-fill, currentColor);
+}
+:is(
+	[aria-checked="true"] > .choice-face > .choice-mark,
+	.choice-mark[aria-checked="true"]
+)::after {
+	content: "";
+	display: block;
+}
+:is(
+	[role="radio"][aria-checked="true"] > .choice-face > .choice-mark,
+	.choice-mark[role="radio"][aria-checked="true"]
+)::after {
+	inline-size: 50%;
+	block-size: 50%;
+	border-radius: var(--radius-round);
+	background: var(--choice-mark-ink, var(--_mark-ground));
+}
+:is(
+	[role="checkbox"][aria-checked="true"] > .choice-face > .choice-mark,
+	.choice-mark[role="checkbox"][aria-checked="true"]
+)::after {
+	inline-size: 30%;
+	block-size: 60%;
+	border: solid var(--choice-mark-ink, var(--_mark-ground));
+	border-width: 0 var(--line) var(--line) 0;
+	transform: translateY(-10%) rotate(var(--tick-turn));
+}
+.choice-note {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	font-size: var(--type-1);
+	white-space: nowrap;
+}
+.choice:hover .choice-face,
+.choice.is-hover .choice-face {
+	transform: translateY(var(--control-hover-lift));
+}
+.choice:active .choice-face,
+.choice.is-down .choice-face {
+	transform: translateY(var(--control-press-depth));
+}
+.choice:focus-visible,
+.choice:has(> .choice-face > button.choice-mark:focus-visible),
+.choice.is-focus {
+	outline: var(--line) solid var(--local-focus);
+	outline-offset: var(--ring-gap);
+}
+/* The mark itself can be a button when the answer text must stay selectable. */
+button.choice-mark {
+	padding: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+button.choice-mark:focus-visible {
+	outline: none;
+}
+button.choice-mark:disabled {
+	cursor: not-allowed;
+}
+@media (--condition-forced-colors) {
+	.choice:has(button.choice-mark[aria-checked="true"]) {
+		border: var(--line) solid Highlight;
+	}
+}
+.pick-count {
+	margin: 0 0 var(--heading-gap);
+	color: var(--local-soft);
+	font: var(--type-secondary);
+}
+/* biome-ignore lint/suspicious/noDuplicateSelectors: Merging the picked state changes the built stylesheet and needs browser verification. */
+.choice[data-state="picked"] .choice-face {
+	color: var(--picked-ink);
+	transform: translateY(calc(var(--control-press-depth) / 2));
+}
+.choice[data-state="picked"] .choice-face::after {
+	--_fill: var(--picked);
+	--_stripe: inset var(--space-2) 0 0 var(--picked-edge);
+	opacity: 1;
+}
+/* biome-ignore lint/suspicious/noDuplicateSelectors: Merging the answer states changes the built stylesheet and needs browser verification. */
+.choice[data-state="right"] .choice-face,
+.choice[data-state="answer"] .choice-face {
+	color: var(--right-ink);
+}
+.choice[data-state="right"] .choice-face::after,
+.choice[data-state="answer"] .choice-face::after {
+	--_fill: var(--right);
+	opacity: 1;
+}
+/* the right one shown (not the pick) carries a stripe of its ink at its start: a second cue beside "Answer" */
+.choice[data-state="answer"] .choice-face::after {
+	--_stripe: inset var(--space-2) 0 0 var(--right-ink);
+}
+/* biome-ignore lint/suspicious/noDuplicateSelectors: Merging the wrong state changes the built stylesheet and needs browser verification. */
+.choice[data-state="wrong"] .choice-face {
+	color: var(--wrong-ink);
+}
+.choice[data-state="wrong"] .choice-face::after {
+	--_fill: var(--wrong);
+	opacity: 1;
+}
+.choice[data-state="right"],
+.choice[data-state="answer"],
+.choice[data-state="wrong"],
+.choice[data-state="locked"] {
+	cursor: default;
+}
+.choice[data-state="right"]::before,
+.choice[data-state="answer"]::before,
+.choice[data-state="wrong"]::before,
+.choice[data-state="locked"]::before {
+	opacity: 0;
+}
+.choice[data-state="right"] .choice-face,
+.choice[data-state="answer"] .choice-face,
+.choice[data-state="wrong"] .choice-face,
+.choice[data-state="locked"] .choice-face {
+	transform: translateY(var(--control-press-depth));
+}
+.choice[data-state="locked"] .choice-face {
+	color: var(--local-soft);
+	font-weight: var(--text-weight);
+}
+/* A choice that cannot be pressed because the picks are made looks as an unavailable choice does: flat, muted,
+   in a quiet solid outline, its words struck through; its name says why. */
+:is(.choice.is-capped, .choice:has(> .choice-face > .choice-mark:disabled)) {
+	cursor: not-allowed;
+}
+:is(
+	.choice.is-capped,
+	.choice:has(> .choice-face > .choice-mark:disabled)
+)::before {
+	opacity: 0;
+}
+:is(.choice.is-capped, .choice:has(> .choice-face > .choice-mark:disabled))
+	.choice-face {
+	background: var(--local-well);
+	color: var(--choice-disabled-ink, var(--local-soft));
+	font-weight: var(--choice-disabled-weight, var(--text-weight));
+	transform: translateY(var(--control-press-depth));
+	outline: var(--surface-hair) solid var(--local-soft);
+	outline-offset: calc(var(--surface-hair) * -1);
+}
+.choice.is-capped .choice-text > span:first-child,
+.choice:has(> .choice-face > .choice-mark:disabled) .choice-text {
+	text-decoration: line-through;
+}

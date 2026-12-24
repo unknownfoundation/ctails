@@ -1,0 +1,104 @@
+/* the entrance: two clouds part; their straight cuts lie beyond the window's edge or under the panel */
+.parting {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	overflow: hidden;
+	pointer-events: none;
+}
+.entering .parting {
+	display: block;
+}
+/* The entrance's two clouds. A phone: two whole family clouds in the sky's band above the panel, their feet on its
+   white foot, sliding out sideways. A desktop has its own pair, in the sky beside the panel (below). The left one is
+   mirrored, so both show round lobes along the opening.
+   A cloud's large lobe rises one unit above its drawing's box, so the drawing shows over its box's edge. */
+.parting-cloud {
+	position: absolute;
+	top: calc(var(--fam-bar-height) + var(--hair));
+	height: var(--part-height);
+	width: auto;
+	aspect-ratio: var(--cloud-ratio-width) / var(--cloud-ratio-height);
+	overflow: visible;
+}
+.parting-cloud-left {
+	left: calc(var(--part-tail) * -1);
+}
+.parting-cloud-right {
+	right: calc(var(--part-tail) * -1);
+}
+.parted .parting-cloud-left {
+	animation: parting-cloud-left calc(var(--dur-part) * var(--motion-share))
+		var(--easing-in-out) both;
+}
+.parted .parting-cloud-right {
+	animation: parting-cloud-right calc(var(--dur-part) * var(--motion-share))
+		var(--easing-in-out) both;
+}
+
+.entering .parting-desktop {
+	display: none;
+} /* the second pair is a desktop's (below) */
+@media (--condition-desktop) {
+	/* a desktop's entrance: two clouds in the sky beside the panel and behind it, both standing from the panel's right
+     edge, their feet under the window's foot; the taller goes to the right, the lower sinks, from the first moment, and
+     the aerostat rises with them. The panel is never covered. The band's pair above is a phone's */
+	.entering .parting {
+		display: none;
+	}
+	.entering .parting-desktop {
+		display: block;
+		z-index: 40;
+	}
+	.desktop-parting-cloud {
+		position: absolute;
+		bottom: var(--part-2-foot);
+		left: calc(var(--page-edge) + var(--card-width) + var(--space-4));
+		width: auto;
+		aspect-ratio: var(--cloud-ratio-width) / var(--cloud-ratio-height);
+		overflow: visible;
+		--part-out: var(--part-2-out);
+	}
+	.desktop-parting-cloud-low {
+		height: var(--part-2-low);
+	}
+	.desktop-parting-cloud-tall {
+		height: var(--part-2-tall);
+	}
+	.parted .desktop-parting-cloud-low {
+		animation: parting-cloud-sink calc(var(--dur-part) * var(--motion-share))
+			var(--easing-in-out) both;
+	}
+	.parted .desktop-parting-cloud-tall {
+		animation: parting-cloud-right calc(var(--dur-part) * var(--motion-share))
+			var(--easing-in-out) both;
+	}
+}
+@keyframes parting-cloud-left {
+	60% {
+		opacity: 1;
+	}
+	to {
+		transform: translateX(calc(-1 * var(--part-out)));
+		opacity: 0;
+	}
+}
+@keyframes parting-cloud-right {
+	60% {
+		opacity: 1;
+	}
+	to {
+		transform: translateX(var(--part-out));
+		opacity: 0;
+	}
+}
+@keyframes parting-cloud-sink {
+	60% {
+		opacity: 1;
+	}
+	to {
+		transform: translateY(var(--part-2-sink));
+		opacity: 0;
+	}
+}

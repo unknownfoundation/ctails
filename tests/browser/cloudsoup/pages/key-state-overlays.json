@@ -1,0 +1,37 @@
+[
+	{
+		"page": "cloudsoup/storage/index.html",
+		"state": "?dialog=about",
+		"reasons": ["About"]
+	},
+	{
+		"page": "cloudsoup/storage/index.html",
+		"state": "?drawer=open",
+		"reasons": ["drawer open"]
+	},
+	{
+		"page": "cloudsoup/storage/index.html",
+		"state": "?search=open",
+		"reasons": ["search open"]
+	},
+	{
+		"page": "cloudsoup/storage/index.html",
+		"state": "?q=s3",
+		"reasons": ["search with results"]
+	},
+	{
+		"page": "cloudsoup/storage/index.html",
+		"state": "?q=qldb",
+		"reasons": ["search finding a Sunset entry"]
+	},
+	{
+		"page": "cloudsoup/storage/amazon-efs/index.html",
+		"state": "#amazon-efs--file-system-comparison",
+		"reasons": ["comparison anchored"]
+	},
+	{
+		"page": "cloudsoup/storage/amazon-s3/index.html",
+		"state": "#amazon-s3--storage-classes",
+		"reasons": ["storage classes anchored"]
+	}
+]

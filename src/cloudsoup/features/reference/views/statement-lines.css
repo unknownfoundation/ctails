@@ -1,0 +1,48 @@
+.ours {
+	max-width: var(--measure);
+}
+.statement-line {
+	display: grid;
+	min-width: 0;
+	gap: var(--space-2);
+	color: var(--ink);
+}
+.situation,
+.use .claim {
+	display: block;
+}
+.picture .ours {
+	font-size: var(--type-1);
+}
+.label {
+	font-family: var(--face-text);
+	font-weight: var(--label-weight);
+}
+.to {
+	font-weight: var(--weight-strong);
+}
+.pictures {
+	display: grid;
+	padding: var(--space-3) 0 0;
+}
+.pictures-text {
+	display: grid;
+	min-width: 0;
+}
+.use .situation {
+	font-weight: var(--weight-strong);
+	font-size: var(--type-1);
+	line-height: var(--line-height-text);
+}
+.use .claim {
+	margin-top: var(--space-1);
+}
+.purpose .ours,
+.more-line .ours {
+	font-weight: var(--weight-text);
+}
+.head .definition .ours {
+	font-weight: var(--weight-strong);
+	font-size: var(--type-1);
+	line-height: var(--line-height-wrap);
+}

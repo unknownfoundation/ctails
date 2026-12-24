@@ -1,0 +1,72 @@
+[
+	{
+		"page": "cloudsunset/index.html",
+		"state": "",
+		"reasons": ["home"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "?at=2027-03",
+		"reasons": ["day moved ahead"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "?at=2025-06",
+		"reasons": ["day moved back"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "?at=2027-05",
+		"reasons": ["day moved to May 2027"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "?q=glacier",
+		"reasons": ["search with results"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "?q=zzzz",
+		"reasons": ["search without results"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "?dialog=about",
+		"reasons": ["About"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "#qldb",
+		"reasons": ["entry with an ended service"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "#snowball-edge",
+		"reasons": ["entry with several links"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "#chatbot-rename",
+		"reasons": ["renamed service"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "#lambda-nodejs22-x",
+		"reasons": ["runtime entry"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "?walk=2027-06",
+		"reasons": ["the walk"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "#infrastructure-composer",
+		"reasons": ["addressed entry with Back to the list"]
+	},
+	{
+		"page": "cloudsunset/index.html",
+		"state": "#sagemaker-ai-rename",
+		"reasons": ["earlier address for SageMaker rename"]
+	}
+]

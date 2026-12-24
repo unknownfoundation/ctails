@@ -1,0 +1,36 @@
+/* the end: the aerostat rises out through the top, the sun grows and opens its rays wide; the flag stays */
+[data-state="end"] .lift,
+[data-state="summit"] .lift {
+	transform: translateY(var(--fly-out));
+}
+[data-state="end"] .sun,
+[data-state="summit"] .sun {
+	transform: scale(var(--sun-grow));
+}
+[data-state="end"] .rays,
+[data-state="summit"] .rays {
+	transform: rotate(var(--ray-turn)) scale(var(--ray-wide));
+}
+/* Three twelfths of a turn. The twelve identical rays meet at each iteration boundary. */
+[data-state="summit"] .rays {
+	animation: rays-round calc(var(--dur-sun) * var(--motion-share))
+		var(--easing-linear) calc(var(--duration-3) * var(--motion-share)) forwards
+		3;
+}
+.ending .flag-cloud,
+.ending .flag-pole {
+	animation: flag-rise calc(var(--duration-4) * var(--motion-share))
+		var(--easing-out) calc(var(--duration-3) * var(--motion-share)) both;
+}
+.ending .flag-cloth {
+	animation: flag-hoist calc(var(--duration-5) * var(--motion-share))
+		var(--easing-out) calc(var(--duration-4) * var(--motion-share)) both;
+}
+@keyframes rays-round {
+	from {
+		rotate: 0deg;
+	}
+	to {
+		rotate: var(--ray-turn);
+	}
+}

@@ -1,0 +1,4 @@
+[data-state="summit"] .end-card ::selection {
+	background: var(--color-ink);
+	color: var(--color-on-ink);
+}

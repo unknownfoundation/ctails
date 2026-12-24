@@ -1,0 +1,20 @@
+// The checks read authored code in these product roles.
+export const CODE_ROLES = Object.freeze([
+	"build",
+	"pages",
+	"components",
+	"consts",
+	"features",
+	"shared",
+	"lib",
+	"views",
+	"styles",
+	"managers",
+	"adapters",
+	"interaction",
+	"sound",
+	"engine",
+	"chronology",
+	"reference",
+	"config",
+]);

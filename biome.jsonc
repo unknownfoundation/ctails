@@ -1,0 +1,654 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "off"
+			}
+		},
+		"enabled": true
+	},
+	"files": {
+		"includes": [
+			"src/**/*.{js,mjs,css,json}",
+			"scripts/**/*.{js,mjs,css,json}",
+			"tests/**/*.{js,mjs,css,json}",
+			"*.mjs",
+			".jscpd.json",
+			"biome.jsonc",
+			"cspell.json",
+			"package.json",
+			// The root data tree is generated; product-records checks its record semantics.
+			"!!data",
+			// Converted records are parsed and checked against their schemas.
+			"!!src/**/config/records",
+			// Scratch is outside authored inputs.
+			"!!.tmp"
+		]
+	},
+	"formatter": {
+		"enabled": true
+	},
+	"linter": {
+		"rules": {
+			"complexity": {
+				"noAdjacentSpacesInRegex": "error",
+				"noArguments": "error",
+				"noBannedTypes": "error",
+				"noCommaOperator": "error",
+				"noDivRegex": "error",
+				"noEmptyTypeParameters": "error",
+				// Twenty permits ordinary branching while exposing functions with nested decisions.
+				"noExcessiveCognitiveComplexity": {
+					"level": "error",
+					"options": {
+						"maxAllowedComplexity": 20
+					}
+				},
+				// The limit preserves the previous measure of routine length.
+				"noExcessiveLinesPerFunction": {
+					"level": "error",
+					"options": {
+						"maxLines": 134
+					}
+				},
+				"noExcessiveNestedCallbacks": "error",
+				"noExcessiveNestedTestSuites": "error",
+				"noExcessiveSelectorClasses": "error",
+				"noExtraBooleanCast": "error",
+				"noFlatMapIdentity": "error",
+				"noForEach": "error",
+				"noImplicitCoercions": "error",
+				"noImportantStyles": "error",
+				// The custom screenshot method once shared a Playwright method name, and removing its await changed the returned value.
+				"noPlaywrightUselessAwait": {
+					"fix": "none",
+					"level": "error"
+				},
+				"noRedundantDefaultExport": "error",
+				"noStaticOnlyClass": "error",
+				"noThisInStatic": "error",
+				"noUnnecessaryTemplateExpression": "error",
+				"noUselessCatch": "error",
+				"noUselessCatchBinding": "error",
+				"noUselessConstructor": "error",
+				"noUselessContinue": "error",
+				"noUselessEmptyExport": "error",
+				"noUselessEscapeInRegex": "error",
+				"noUselessFragments": "error",
+				"noUselessLabel": "error",
+				"noUselessLoneBlockStatements": "error",
+				"noUselessRename": "error",
+				"noUselessReturn": "error",
+				"noUselessStringConcat": "error",
+				"noUselessStringRaw": "error",
+				"noUselessSwitchCase": "error",
+				"noUselessTernary": "error",
+				"noUselessThisAlias": "error",
+				"noUselessTypeConstraint": "error",
+				"noUselessUndefined": "error",
+				"noUselessUndefinedInitialization": "error",
+				"noVoid": "error",
+				"preset": "all",
+				"useArrayFind": "error",
+				"useArraySome": "error",
+				"useArrowFunction": "error",
+				"useDateNow": "error",
+				"useFlatMap": "error",
+				"useIndexOf": "error",
+				"useLiteralKeys": "error",
+				"useMathMinMax": "error",
+				"useMaxParams": {
+					"level": "error",
+					"options": {
+						"max": 3
+					}
+				},
+				"useNumericLiterals": "error",
+				"useOptionalChain": "error",
+				"useRegexLiterals": "error",
+				"useRegexpTest": "error",
+				"useSimpleNumberKeys": "error",
+				"useSimplifiedLogicExpression": "error",
+				"useWhile": "error"
+			},
+			"correctness": {
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noBeforeInteractiveScriptOutsideDocument": "off",
+				// React's children prop convention has no script consumer.
+				"noChildrenProp": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noComponentHookFactories": "off",
+				"noConstAssign": "error",
+				"noConstantCondition": "error",
+				"noConstantMathMinMaxClamp": "error",
+				"noConstructorReturn": "error",
+				"noDuplicateArgumentNames": "error",
+				"noDuplicateAttributes": "error",
+				"noDuplicateEnumValueNames": "error",
+				"noDuplicateFieldDefinitionNames": "error",
+				"noDuplicateInputFieldNames": "error",
+				"noDuplicateVariableNames": "error",
+				"noEmptyCharacterClassInRegex": "error",
+				"noEmptyPattern": "error",
+				"noGlobalDirnameFilename": "error",
+				"noGlobalObjectCalls": "error",
+				"noInnerDeclarations": "error",
+				"noInvalidBuiltinInstantiation": "error",
+				"noInvalidConstructorSuper": "error",
+				"noInvalidDirectionInLinearGradient": "error",
+				"noInvalidGridAreas": "error",
+				"noInvalidPositionAtImportRule": "error",
+				"noInvalidUseBeforeDeclaration": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noJsxNamespace": "off",
+				"noMissingVarFunction": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noNestedComponentDefinitions": "off",
+				// Next.js Client Components have no script consumer.
+				"noNextAsyncClientComponent": "off",
+				// Node built-ins belong to development tools (structure.md:30–36 and 82).
+				"noNodejsModules": "off",
+				"noNonoctalDecimalEscape": "error",
+				"noPlaywrightMissingAwait": "error",
+				"noPrecisionLoss": "error",
+				"noPrivateImports": "error",
+				// The process global is an input and result boundary for Node commands (structure.md:79).
+				"noProcessGlobal": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noQwikUseVisibleTask": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noReactNativeRawText": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noReactPropAssignments": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noRenderReturnValue": "off",
+				"noRestrictedElements": "error",
+				"noSelfAssign": "error",
+				"noSetterReturn": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noSolidDestructuredProps": "off",
+				"noStringCaseMismatch": "error",
+				"noSwitchDeclarations": "error",
+				"noUndeclaredDependencies": "error",
+				"noUndeclaredVariables": "error",
+				"noUnknownFunction": "error",
+				"noUnknownMediaFeatureName": "error",
+				"noUnknownProperty": "error",
+				"noUnknownPseudoClass": "error",
+				"noUnknownPseudoElement": "error",
+				"noUnknownTypeSelector": "error",
+				"noUnknownUnit": "error",
+				"noUnmatchableAnbSelector": "error",
+				"noUnreachable": "error",
+				"noUnreachableSuper": "error",
+				"noUnresolvedImports": "error",
+				"noUnsafeFinally": "error",
+				"noUnsafeOptionalChaining": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnusedImports": "error",
+				"noUnusedInstantiation": "error",
+				"noUnusedLabels": "error",
+				"noUnusedPrivateClassMembers": "error",
+				"noUnusedVariables": "error",
+				"noVoidElementsWithChildren": "error",
+				"noVoidTypeReturn": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueDataObjectDeclaration": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueDuplicateKeys": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueImportCompilerMacros": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueRefAsOperand": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueReservedKeys": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueReservedProps": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueSetupPropsReactivityLoss": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueVIfWithVFor": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueVOnNumberValues": "off",
+				"preset": "all",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useExhaustiveDependencies": "off",
+				"useGraphqlNamedOperations": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useHookAtTopLevel": "off",
+				"useImageSize": "error",
+				"useImportExtensions": "error",
+				"useInlineScriptId": "error",
+				"useIsNan": "error",
+				"useJsonImportAttributes": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useJsxKeyInIterable": "off",
+				"useLoneAnonymousOperation": "error",
+				"useParseIntRadix": "error",
+				"usePlaywrightValidDescribeCallback": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useQwikClasslist": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useQwikLoaderLocation": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useQwikMethodUsage": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useQwikValidLexicalScope": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useReactAsyncServerFunction": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useReactNativePlatformComponents": "off",
+				"useSingleJsDocAsterisk": "error",
+				"useUniqueElementIds": "error",
+				"useValidForDirection": "error",
+				"useValidTypeof": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidTemplateRoot": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVBind": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVCloak": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVElse": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVElseIf": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVFor": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVHtml": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVIf": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVOn": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVOnce": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVPre": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueValidVText": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueVForKey": "off",
+				"useYield": "error"
+			},
+			// Nursery rules are unstable in the pinned Biome.
+			"nursery": "off",
+			"performance": {
+				"noAccumulatingSpread": "error",
+				// Tool steps run sequentially to bound resources and preserve order.
+				"noAwaitInLoops": "off",
+				"noBarrelFile": "error",
+				"noDelete": "error",
+				"noDynamicNamespaceImportAccess": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noImgElement": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noJsxPropsBind": "off",
+				"noNamespaceImport": "error",
+				"noReExportAll": "error",
+				"noSyncScripts": "error",
+				"noUnwantedPolyfillio": "error",
+				"preset": "all",
+				"useDomNodeTextContent": "error",
+				"useGoogleFontPreconnect": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useSolidForComponent": "off",
+				"useTopLevelRegex": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useVueVapor": "off"
+			},
+			"preset": "recommended",
+			"security": {
+				"noBlankTarget": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noDangerouslySetInnerHtml": "off",
+				// React's HTML prop convention has no script consumer.
+				"noDangerouslySetInnerHtmlWithChildren": "off",
+				"noGlobalEval": "error",
+				"noScriptUrl": "error",
+				// Public digests, addresses and synthetic fixtures trigger the entropy heuristic.
+				"noSecrets": "off",
+				"preset": "all",
+				"useIframeSandbox": "error"
+			},
+			"style": {
+				"noCommonJs": "error",
+				// Guard clauses can keep loops flat under the one-responsibility and coherent-work rule (code.md:21).
+				"noContinue": "off",
+				// A module's main named export governs its filename, while shared settings and foreign module contracts use default exports (names.md:82).
+				"noDefaultExport": "off",
+				"noDescendingSpecificity": "error",
+				// The file-length check covers physical lines of authored text beyond scripts.
+				"noExcessiveLinesPerFile": "off",
+				"noHexColors": "error",
+				// The bare-numbers check also holds CSS values and named setting ownership.
+				"noMagicNumbers": "off",
+				"noNestedTernary": "error",
+				"noNonNullAssertion": "error",
+				"noParameterAssign": "error",
+				// Expressions can retain a coherent single decision in place (code.md:21).
+				"noTernary": "off",
+				"useArrayLiterals": "error",
+				"useConst": "error",
+				"useDefaultSwitchClause": "error",
+				"useDeprecatedReason": "error",
+				"useErrorCause": "error",
+				"useExponentiationOperator": "error",
+				// The file order places public callable definitions before private definitions and preserves execution order (code.md:11).
+				"useExportsLast": "off",
+				"useExportType": "error",
+				// Authored scripts use kebab case with the project's test and build suffixes.
+				"useFilenamingConvention": {
+					"level": "error",
+					"options": {
+						"match": "[a-z0-9]+(?:-[a-z0-9]+)*(?:(?:[.](?:git|build|browser))?[.]test|[.](?:build|tokens))?[.](?:mjs|js)"
+					}
+				},
+				"useImportsFirst": "error",
+				"useImportType": "error",
+				"useLiteralEnumMembers": "error",
+				"useNamingConvention": {
+					"level": "error",
+					"options": {
+						"conventions": [
+							{
+								"match": ".*",
+								"selector": {
+									"kind": "objectLiteralProperty"
+								}
+							},
+							{
+								"formats": ["camelCase", "PascalCase", "CONSTANT_CASE"],
+								"selector": {
+									"kind": "const"
+								}
+							}
+						],
+						"strictCase": false
+					}
+				},
+				"useNodeAssertStrict": "error",
+				"useNodejsImportProtocol": "error",
+				"useShorthandFunctionType": "error",
+				"useTemplate": "error",
+				// Calling built-in Error and constructing it are equivalent.
+				"useThrowNewError": "off",
+				"useThrowOnlyError": "error"
+			},
+			"suspicious": {
+				"noAlert": "error",
+				"noApproximativeNumericConstant": "error",
+				"noArrayIndexKey": "error",
+				"noAssignInExpressions": "error",
+				"noAsyncPromiseExecutor": "error",
+				"noBiomeFirstException": "error",
+				"noBitwiseOperators": {
+					"level": "error",
+					"options": { "allow": ["^", ">>>"] }
+				},
+				"noCatchAssign": "error",
+				"noClassAssign": "error",
+				"noCommentText": "error",
+				"noCompareNegZero": "error",
+				// The suite uses node:test and Node assert with shared assertion helpers.
+				"noConditionalExpect": "off",
+				"noConfusingLabels": "error",
+				"noConfusingVoidType": "error",
+				"noConsole": "error",
+				"noConstantBinaryExpressions": "error",
+				"noConstEnum": "error",
+				"noControlCharactersInRegex": "error",
+				"noDebugger": "error",
+				"noDeprecatedImports": "error",
+				"noDeprecatedMediaType": "error",
+				"noDocumentCookie": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noDocumentImportInPage": "off",
+				// Every comparison is strict, including checks for absence.
+				"noDoubleEquals": {
+					"level": "error",
+					"options": { "ignoreNull": false }
+				},
+				"noDrizzleDeleteWithoutWhere": "error",
+				"noDrizzleUpdateWithoutWhere": "error",
+				"noDuplicateAtImportRules": "error",
+				"noDuplicateCase": "error",
+				"noDuplicateClassMembers": "error",
+				"noDuplicateCustomProperties": "error",
+				"noDuplicateDependencies": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noDuplicatedSpreadProps": "off",
+				"noDuplicateElseIf": "error",
+				"noDuplicateEnumValues": "error",
+				"noDuplicateFields": "error",
+				"noDuplicateFontNames": "error",
+				"noDuplicateGraphqlOperationName": "error",
+				"noDuplicateJsxProps": "error",
+				"noDuplicateObjectKeys": "error",
+				"noDuplicateParameters": "error",
+				"noDuplicateProperties": "error",
+				"noDuplicateSelectors": "error",
+				"noDuplicateSelectorsKeyframeBlock": "error",
+				"noDuplicateTestHooks": "error",
+				"noEmptyBlock": "error",
+				"noEmptyBlockStatements": "error",
+				"noEmptyInterface": "error",
+				"noEmptyObjectKeys": "error",
+				"noEmptySource": "error",
+				// The suggested strict comparison drops undefined from nullish checks.
+				"noEqualsToNull": {
+					"fix": "none",
+					"level": "error"
+				},
+				"noEvolvingTypes": "error",
+				"noExplicitAny": "error",
+				"noExportsInTest": "error",
+				"noExtraNonNullAssertion": "error",
+				"noFallthroughSwitchClause": "error",
+				"noFocusedTests": "error",
+				"noForIn": "error",
+				"noFunctionAssign": "error",
+				"noGlobalAssign": "error",
+				"noGlobalIsFinite": "error",
+				"noGlobalIsNan": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noHeadImportInDocument": "off",
+				"noIdenticalTestTitle": "error",
+				"noImplicitAnyLet": "error",
+				"noImportAssign": "error",
+				"noImportantInKeyframe": "error",
+				"noImportCycles": "error",
+				"noIrregularWhitespace": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noJsxLeakedDollar": "off",
+				"noLabelVar": "error",
+				"noLeakedRender": "error",
+				"noLoopFunc": "error",
+				"noMisleadingCharacterClass": "error",
+				"noMisleadingInstantiator": "error",
+				// The suite uses node:test and Node assert with shared assertion helpers.
+				"noMisplacedAssertion": "off",
+				"noMisrefactoredShorthandAssign": "error",
+				"noNestedPromises": "error",
+				"noNonNullAssertedOptionalChain": "error",
+				"noOctalEscape": "error",
+				"noParametersOnlyUsedInRecursion": "error",
+				"noPlaywrightForceOption": "error",
+				"noPlaywrightNetworkidle": "error",
+				"noPlaywrightPagePause": "error",
+				"noPlaywrightWaitForNavigation": "error",
+				"noPlaywrightWaitForTimeout": "error",
+				"noProto": "error",
+				"noPrototypeBuiltins": "error",
+				"noQuickfixBiome": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noReactForwardRef": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noReactNativeDeepImports": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noReactSpecificProps": "off",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noReactStringRefs": "off",
+				"noRedeclare": "error",
+				"noRedundantUseStrict": "error",
+				"noReturnAssign": "error",
+				"noSelfCompare": "error",
+				"noShadow": "error",
+				"noShadowRestrictedNames": "error",
+				"noShorthandPropertyOverrides": "error",
+				"noSkippedTests": "error",
+				"noSparseArray": "error",
+				"noSuspiciousSemicolonInJsx": "error",
+				"noTemplateCurlyInString": "error",
+				"noThenProperty": "error",
+				"noTsIgnore": "error",
+				"noUnassignedVariables": "error",
+				"noUndeclaredEnvVars": "error",
+				"noUnknownAtRules": "error",
+				"noUnknownAttribute": "error",
+				"noUnnecessaryConditions": "error",
+				"noUnsafeDeclarationMerging": "error",
+				"noUnsafeNegation": "error",
+				"noUntrustedLicenses": "error",
+				"noUnusedExpressions": "error",
+				"noUselessEscapeInString": "error",
+				"noUselessRegexBackrefs": "error",
+				"noVar": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"noVueArrowFuncInWatch": "off",
+				"noWith": "error",
+				"preset": "all",
+				"useAdjacentOverloadSignatures": "error",
+				"useArraySortCompare": "error",
+				"useAwait": "error",
+				// Supported browsers are those with @scope; the decorative marker and selection paint do not affect reading.
+				"useBaseline": {
+					"level": "error",
+					"options": {
+						"allowSelectors": ["selection", "marker"],
+						"available": 2026
+					}
+				},
+				"useBiomeIgnoreFolder": "error",
+				"useDefaultSwitchClauseLast": "error",
+				"useDeprecatedDate": "error",
+				"useErrorMessage": "error",
+				// The suite uses node:test and Node assert with shared assertion helpers.
+				"useExpect": "off",
+				"useGetterReturn": "error",
+				"useGoogleFontDisplay": "error",
+				"useGuardForIn": "error",
+				"useIsArray": "error",
+				"useIterableCallbackReturn": "error",
+				"useNamespaceKeyword": "error",
+				"useNumberToFixedDigitsArgument": "error",
+				"useRequiredScripts": "error",
+				// This JavaScript project uses none of the React, JSX, Vue, Solid, Qwik, Next.js or Astro frameworks and syntaxes.
+				"useScopedStyles": "off",
+				"useStaticResponseMethods": "error",
+				"useStrictMode": "error"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": [".dependency-cruiser.mjs", "playwright.config.mjs"],
+			"linter": {
+				"rules": {
+					"style": {
+						// These external tool configuration filenames are fixed by their protocols.
+						"useFilenamingConvention": "off"
+					}
+				}
+			}
+		},
+		{
+			"assist": {
+				"actions": {
+					"source": {
+						"useSortedKeys": "on"
+					}
+				},
+				"enabled": true
+			},
+			// These three configuration files use sorted keys; the manifest follows its documented order.
+			"includes": [".jscpd.json", "biome.jsonc", "cspell.json"]
+		},
+		{
+			"includes": ["src/**/engine/**/*.mjs"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedGlobals": {
+							"level": "error",
+							"options": {
+								"deniedGlobals": {
+									"Buffer": "Engine rules are pure; receive this as an input",
+									"caches": "Engine rules are pure; receive this as an input",
+									"cancelAnimationFrame": "Engine rules are pure; receive this as an input",
+									"cancelIdleCallback": "Engine rules are pure; receive this as an input",
+									"clearInterval": "Engine rules are pure; receive this as an input",
+									"clearTimeout": "Engine rules are pure; receive this as an input",
+									"crypto": "Engine rules are pure; receive this as an input",
+									"document": "Engine rules are pure; receive this as an input",
+									"fetch": "Engine rules are pure; receive this as an input",
+									"indexedDB": "Engine rules are pure; receive this as an input",
+									"localStorage": "Engine rules are pure; receive this as an input",
+									"location": "Engine rules are pure; receive this as an input",
+									"navigator": "Engine rules are pure; receive this as an input",
+									"performance": "Engine rules are pure; receive this as an input",
+									"process": "Engine rules are pure; receive this as an input",
+									"requestAnimationFrame": "Engine rules are pure; receive this as an input",
+									"requestIdleCallback": "Engine rules are pure; receive this as an input",
+									"self": "Engine rules are pure; receive this as an input",
+									"sessionStorage": "Engine rules are pure; receive this as an input",
+									"setInterval": "Engine rules are pure; receive this as an input",
+									"setTimeout": "Engine rules are pure; receive this as an input",
+									"window": "Engine rules are pure; receive this as an input"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["tests/browser/**"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						// Page-side functions are serialized into the browser whole.
+						"noExcessiveLinesPerFunction": "off"
+					},
+					"performance": {
+						// Measurements use rendered text and page-local regular expressions.
+						"useDomNodeTextContent": "off",
+						"useTopLevelRegex": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["tests/**"],
+			"linter": {
+				"rules": {
+					"performance": {
+						// Test doubles can inspect the whole module.
+						"noNamespaceImport": "off"
+					},
+					"suspicious": {
+						// Tests deliberately assert conditions and supply async doubles.
+						"noUnnecessaryConditions": "off",
+						"useAwait": "off"
+					}
+				}
+			}
+		}
+	],
+	"vcs": {
+		"clientKind": "git",
+		"enabled": true,
+		"root": ".",
+		"useIgnoreFile": true
+	}
+}

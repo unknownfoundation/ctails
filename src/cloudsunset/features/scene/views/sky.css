@@ -1,0 +1,119 @@
+.sky-stage {
+	grid-row: 3;
+	grid-column: 1 / -1;
+	height: var(--stage-height);
+	overflow: hidden;
+}
+.axis {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: var(--axis-left);
+	right: var(--axis-right);
+}
+.carrier {
+	position: absolute;
+	inset: 0;
+	transform: translateX(calc(var(--now-position) * 100%));
+}
+.sun-zone {
+	position: absolute;
+	bottom: 0;
+	left: calc(var(--sun-diameter) / -2);
+	width: var(--sun-diameter);
+	height: var(--stage-height);
+	overflow: hidden;
+}
+/* One mask supplies the painted edges of both the sun and the cloud's lowest stripe. */
+.sky-stripes {
+	position: absolute;
+	inset: 0;
+	-webkit-mask: linear-gradient(
+		to top,
+		transparent 0 var(--stop-1),
+		var(--mask) var(--stop-1) var(--stop-2),
+		transparent var(--stop-2) var(--stop-3),
+		var(--mask) var(--stop-3) var(--stop-4),
+		transparent var(--stop-4) var(--stop-5),
+		var(--mask) var(--stop-5) var(--stop-6),
+		transparent var(--stop-6) var(--stop-7),
+		var(--mask) var(--stop-7)
+	);
+	mask: linear-gradient(
+		to top,
+		transparent 0 var(--stop-1),
+		var(--mask) var(--stop-1) var(--stop-2),
+		transparent var(--stop-2) var(--stop-3),
+		var(--mask) var(--stop-3) var(--stop-4),
+		transparent var(--stop-4) var(--stop-5),
+		var(--mask) var(--stop-5) var(--stop-6),
+		transparent var(--stop-6) var(--stop-7),
+		var(--mask) var(--stop-7)
+	);
+}
+.sun {
+	position: absolute;
+	left: 0;
+	top: 100%;
+	width: 100%;
+	height: var(--sun-diameter);
+	transform: translateY(calc(var(--rest-up) * -1));
+}
+.sun-disc {
+	width: 100%;
+	height: 100%;
+	border-radius: var(--radius-round);
+	background: var(--coral);
+}
+.sky-stage .sun-disc {
+	pointer-events: auto;
+}
+/* the cloud keeps the sun company most of the way, then stays in the sky while the sun goes on and sets */
+.cloud-carrier {
+	transform: translateX(
+		calc(min(var(--now-position), var(--cloud-max)) * 100%)
+	);
+	--cloud-left: calc(var(--sun-diameter) / -2 + var(--cloud-displacement-x));
+}
+
+/* Keep the cloud's antialiased edge above the first fully painted pixel of the shared stripe. */
+.hero-cloud {
+	position: absolute;
+	bottom: calc(var(--cloud-y) + var(--surface-hair));
+	left: var(--cloud-left);
+	width: var(--cloud-width);
+	height: auto;
+	display: block;
+}
+.cloud-shadow {
+	position: absolute;
+	bottom: 0;
+	height: var(--stop-3);
+	left: calc(var(--cloud-left) + var(--cloud-width) * 12 / 50);
+	width: calc(var(--cloud-width) * 37 / 50);
+	background: var(--coral);
+}
+@media (--condition-desktop) {
+	.sky-stage {
+		grid-area: stage;
+	}
+}
+
+/* On a narrow stage the scenery can reach an edge before the date reaches either end of the line. */
+@media (--condition-phone) {
+	.sun-zone {
+		left: max(
+			calc(var(--sun-diameter) / -2),
+			calc(-1 * (var(--axis-left) + var(--now-position) * 100%))
+		);
+	}
+	.cloud-carrier {
+		--cloud-left: max(
+			calc(var(--sun-diameter) / -2 + var(--cloud-displacement-x)),
+			calc(
+				-1 *
+				(var(--axis-left) + min(var(--now-position), var(--cloud-max)) * 100%)
+			)
+		);
+	}
+}

@@ -1,0 +1,106 @@
+import { readScreenCondition, readReducedMotion } from "../adapters/screen.mjs";
+
+/** @type {WeakMap<Window, {element: Element, options: ScrollIntoViewOptions, stop: () => void}>} */
+const activeScrolls = new WeakMap();
+
+const fadeFields = new Set([
+	"opacity",
+	"visibility",
+	"offset",
+	"computedOffset",
+	"easing",
+	"composite",
+]);
+
+/** @param {Animation} animation */
+const applyReducedAnimation = (animation) => {
+	const effect = /** @type {KeyframeEffect | null} */ (animation.effect);
+	if (!effect) return;
+	const { iterations = 1 } = effect.getTiming();
+	const frames = effect.getKeyframes();
+	const fields = new Set(frames.flatMap(Object.keys));
+	const moves = [...fields].some(
+		(field) =>
+			!fadeFields.has(field) &&
+			(frames.length === 1 ||
+				new Set(frames.map((frame) => frame[field])).size > 1),
+	);
+	if (iterations === Infinity) {
+		effect.updateTiming({ iterations: 1 });
+		animation.finish();
+	} else if (moves || iterations > 1) animation.finish();
+};
+
+/**
+ * @param {Window & typeof globalThis} [view]
+ * @param {() => void} [onReduced]
+ */
+export const bindMotionPreference = (
+	view = /** @type {Window & typeof globalThis} */ (globalThis),
+	onReduced = () => undefined,
+) => {
+	const preference = readScreenCondition("--condition-reduced-motion", view);
+	preference.addEventListener("change", () => {
+		if (!readReducedMotion(view)) return;
+		for (const animation of view.document.getAnimations()) {
+			if (
+				animation.playState === "running" ||
+				animation.playState === "paused" ||
+				animation.pending
+			)
+				applyReducedAnimation(animation);
+		}
+		const scroll = activeScrolls.get(view);
+		if (scroll) {
+			scroll.stop();
+			scroll.element.scrollIntoView({ ...scroll.options, behavior: "instant" });
+		}
+		onReduced();
+	});
+};
+
+/**
+ * @param {{element: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, timing: number | KeyframeAnimationOptions, view?: Window}} options
+ */
+export const startMotionAnimation = ({
+	element,
+	frames,
+	timing,
+	view = /** @type {Window} */ (element.ownerDocument.defaultView),
+}) => {
+	const animation = element.animate(frames, timing);
+	if (readReducedMotion(view)) applyReducedAnimation(animation);
+	return animation;
+};
+
+/**
+ * @param {Element} element
+ * @param {ScrollIntoViewOptions} options
+ * @param {Window} [view]
+ */
+export const scrollWithMotion = (
+	element,
+	options,
+	view = /** @type {Window & typeof globalThis} */ (globalThis),
+) => {
+	activeScrolls.get(view)?.stop();
+	if (options.behavior !== "smooth") {
+		element.scrollIntoView(options);
+		return;
+	}
+	if (readReducedMotion(view)) {
+		element.scrollIntoView({ ...options, behavior: "instant" });
+		return;
+	}
+	const listeners = new AbortController();
+	const stop = () => {
+		listeners.abort();
+		activeScrolls.delete(view);
+	};
+	activeScrolls.set(view, { element, options, stop });
+	const once = { once: true, signal: listeners.signal };
+	view.document.addEventListener("scrollend", stop, once);
+	for (const event of ["pointerdown", "wheel", "keydown", "touchstart"])
+		view.document.addEventListener(event, stop, once);
+	element.scrollIntoView(options);
+};

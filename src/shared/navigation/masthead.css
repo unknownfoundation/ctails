@@ -1,0 +1,121 @@
+/* The large masthead responds to its own container so it fits both a side column and a full page.
+   The small masthead links back to the product home. Both keep the product's display face. */
+
+.masthead-block {
+	--masthead-logo-extra-large: calc(var(--space-8) + var(--space-5));
+	--masthead-logo-large: calc(var(--space-8) + var(--space-2));
+	--masthead-logo-small: calc(var(--space-6) + var(--space-2));
+	--masthead-gap: var(--space-3);
+	--masthead-line-height: 1.05; /* two stacked lines of a display face, tails clear */
+	container: masthead-block / inline-size;
+	color: var(--masthead-ink, var(--local-ink, var(--ink)));
+}
+.masthead-content {
+	display: flex;
+	align-items: center;
+	gap: var(--masthead-gap);
+	margin: 0;
+	color: inherit;
+	text-decoration: none;
+	font-family: var(--face-name);
+	font-weight: var(--masthead-heavy, 800);
+	line-height: var(--masthead-line-height);
+}
+.masthead-logo {
+	flex: none;
+	display: block;
+	inline-size: var(--masthead-logo-extra-large);
+	block-size: var(--masthead-logo-extra-large);
+}
+.masthead-name {
+	font-size: var(--type-5);
+	letter-spacing: var(--name-track);
+}
+.masthead-cloud {
+	display: block;
+	font-weight: var(--masthead-light, 400);
+}
+.masthead-wordmark {
+	display: block;
+	font-weight: var(--masthead-heavy, 800);
+}
+
+/* a wide box: one line */
+@container masthead-block (--condition-masthead-one-line) {
+	.masthead-large .masthead-cloud,
+	.masthead-large .masthead-wordmark {
+		display: inline;
+	}
+	.masthead-large .masthead-name {
+		font-size: var(--type-6);
+	}
+	.masthead-large .masthead-logo {
+		inline-size: var(--masthead-logo-large);
+		block-size: var(--masthead-logo-large);
+	}
+}
+@container masthead-block (--condition-masthead-largest) {
+	.masthead-large .masthead-name {
+		font-size: var(--type-7);
+	}
+	.masthead-large .masthead-logo {
+		inline-size: var(--masthead-logo-extra-large);
+		block-size: var(--masthead-logo-extra-large);
+	}
+	.masthead-large .masthead-content {
+		gap: var(--space-4);
+	}
+}
+
+/* the small one: always one line */
+.masthead-small .masthead-content {
+	gap: var(--space-2);
+	line-height: var(--line-height-tight);
+}
+.masthead-small .masthead-logo {
+	inline-size: var(--masthead-logo-small);
+	block-size: var(--masthead-logo-small);
+}
+.masthead-small .masthead-name {
+	font-size: var(--type-3);
+	letter-spacing: 0;
+}
+.masthead-small .masthead-cloud,
+.masthead-small .masthead-wordmark {
+	display: inline;
+}
+a.masthead-content {
+	min-block-size: var(--target);
+	border-radius: var(--radius-2);
+}
+a.masthead-content:hover .masthead-wordmark {
+	text-decoration: underline;
+	text-decoration-thickness: var(--line);
+	text-underline-offset: var(--space-1);
+}
+a.masthead-content:focus-visible {
+	outline: var(--line) solid var(--local-focus, var(--focus));
+	outline-offset: var(--space-1);
+}
+
+/* the two weights of each display face */
+[data-product="cloudsoup"] .masthead-block,
+.masthead-block[data-dress="cloudsoup"] {
+	--masthead-light: 400;
+	--masthead-heavy: 900;
+} /* Besley */
+[data-product="cloudballoon"] .masthead-block,
+.masthead-block[data-dress="cloudballoon"] {
+	--masthead-light: 300;
+	--masthead-heavy: 700;
+} /* Fredoka */
+[data-product="cloudforest"] .masthead-block,
+.masthead-block[data-dress="cloudforest"] {
+	--masthead-light: 300;
+	--masthead-heavy: 900;
+} /* Fraunces */
+[data-product="cloudsunset"] .masthead-block,
+.masthead-block[data-dress="cloudsunset"] {
+	--masthead-light: 300;
+	--masthead-heavy: 700;
+} /* Outfit */

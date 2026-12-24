@@ -1,0 +1,71 @@
+.name-suit {
+	position: fixed;
+	z-index: var(--layer-sheet);
+	inset: 0;
+	display: none;
+	place-items: center;
+	margin: auto;
+	block-size: fit-content;
+	--dialog-sheet-width: var(--suit-window-width);
+	padding: var(--space-6) var(--space-4) var(--space-4);
+	border-radius: var(--sheet-corner);
+	background: var(--paper);
+	color: var(--paper-ink);
+	box-shadow: var(--window-shadow-on-wood);
+}
+.table[data-game="last-card"][data-state="suit"][data-cover=""] .name-suit {
+	display: grid;
+}
+@scope (:root[data-screen-class="phone"]) {
+	.name-suit[data-window-open] {
+		align-content: center;
+		row-gap: var(--window-row-gap);
+	}
+}
+.name-suit h2 {
+	font: var(--type-subheading);
+	text-align: center;
+	text-wrap: balance;
+}
+.name-suit .suits {
+	display: grid;
+	padding-block-start: var(--space-2);
+	border-block-start: var(--surface-hair) solid var(--paper-ink);
+	justify-content: center;
+	grid-template-columns: repeat(4, minmax(0, var(--suit-key-size)));
+	gap: var(--suit-key-gap);
+	inline-size: 100%;
+}
+@media (--condition-tablet) {
+	.name-suit .suits {
+		padding-block-start: var(--window-row-gap);
+		border-block-start: var(--line) solid var(--paper-ink);
+	}
+}
+.suits button {
+	min-inline-size: 0;
+	block-size: var(--suit-key-size);
+	--button-padding: 0;
+	--button-face: var(--suit-frame);
+	--button-ink: var(--paper);
+	--button-edge: var(--suit-field);
+}
+.suits button > span {
+	block-size: 100%;
+	min-block-size: 0;
+}
+.suits .sign {
+	fill: currentColor;
+	stroke: currentColor;
+	inline-size: var(--space-5);
+	block-size: var(--space-5);
+}
+@scope (:root[data-phone-dialog="narrow"]) {
+	.name-suit {
+		--suit-key-gap: var(--space-2);
+		padding-inline: var(--space-2);
+	}
+}
+.name-suit :focus-visible {
+	outline-color: var(--paper-ink);
+}

@@ -1,0 +1,236 @@
+:where([data-product="cloudsoup"]) .soup-search.open {
+	scrollbar-width: var(--thin-scrollbar-width);
+}
+.result-count {
+	display: inline-grid;
+	place-items: center;
+	min-width: var(--space-6);
+	height: var(--space-6);
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-pill);
+	background: var(--tint);
+	font-weight: var(--weight-strong);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Search groups its rows by area. */
+.result-area {
+	display: grid;
+	gap: var(--heading-gap);
+}
+.result-head {
+	display: flex;
+	align-items: center;
+	gap: var(--control-gap);
+	margin: 0;
+	padding: 0 var(--control-gap);
+	font: var(--type-subheading);
+}
+.result-head .result-area-name {
+	margin: 0;
+	font: inherit;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Keep the label available to screen readers while the search field uses the softer ink. */
+.find {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: start;
+	gap: var(--space-1) var(--space-2);
+}
+.find-label {
+	grid-column: 1 / -1;
+}
+.result-areas {
+	display: grid;
+	gap: var(--space-4);
+}
+@media (--condition-under-desktop) {
+	.script-ready .soup-search {
+		display: none;
+	}
+	.script-ready .soup-search.open {
+		display: grid;
+		align-content: start;
+		position: fixed;
+		inset: var(--bar-end) 0 0;
+		z-index: 40;
+		overflow-y: auto;
+		@supports (overscroll-behavior: contain) {
+			overscroll-behavior: contain;
+		}
+	}
+}
+.search-slot:empty {
+	display: none;
+}
+
+/* Draw the rim inside the field so the field and its neighbouring Close share one outer height. */
+.find .field {
+	position: relative;
+	min-inline-size: 0;
+	padding-inline-start: var(--space-4);
+	border-radius: var(--radius-pill);
+	--local-well: var(--paper);
+	--local-edge: transparent;
+	box-shadow: 0 var(--press-depth) var(--ink);
+}
+.find .field::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: var(--line-3) solid var(--ink);
+	border-radius: inherit;
+	pointer-events: none;
+}
+.find .field:focus-within {
+	outline: var(--focus-width) solid var(--ink);
+	outline-offset: var(--focus-off);
+}
+.find .field input {
+	min-block-size: var(--target);
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-pill);
+	font-size: var(--type-1);
+}
+.find .clear {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: var(--target);
+	min-block-size: var(--target);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-pill);
+	background: transparent;
+}
+.search-magnifier svg {
+	width: var(--icon-small);
+	height: var(--icon-small);
+	fill: none;
+	stroke: var(--ink);
+	stroke-width: var(--line-2);
+	stroke-linecap: round;
+}
+.find .clear svg {
+	inline-size: var(--sign);
+	block-size: var(--sign);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--line-3);
+	stroke-linecap: round;
+}
+.search-magnifier {
+	display: grid;
+	place-items: center;
+	flex: none;
+}
+.field input::-webkit-search-cancel-button {
+	display: none;
+}
+.drop {
+	display: grid;
+	gap: var(--space-2);
+	background: var(--paper);
+}
+.drop[hidden],
+.drop:not(.has-query):is([data-part-state="idle"], [data-part-state="ready"]) {
+	display: none;
+}
+.found {
+	color: var(--ink-soft);
+	font-weight: var(--weight-strong);
+	padding: 0 var(--space-3);
+}
+.results {
+	display: grid;
+	gap: var(--list-gap);
+}
+/* A square icon's tile would stand out past a pill's round end. */
+.results > .press-control {
+	--button-radius: var(--radius-row);
+	--button-face-display: grid;
+	--press-padding: var(--list-gap) var(--control-gap);
+}
+.results .overview-service-row {
+	column-gap: var(--control-gap);
+}
+.results .overview-service-row > .well {
+	grid-row: span 4;
+}
+.results .overview-service-link {
+	font-family: var(--face-display);
+	font-weight: var(--weight-head);
+}
+.results .overview-definition {
+	color: var(--ink);
+}
+.results .overview-former {
+	color: var(--ink-soft);
+}
+/* a name AWS lists that has no card: one quiet line, not the empty state; the name at the text's size */
+.no-card {
+	display: grid;
+	gap: var(--space-1);
+	padding: var(--space-3);
+	border-radius: var(--radius-row);
+	background: var(--tint);
+}
+.no-card .no-card-name {
+	font-weight: var(--weight-strong);
+}
+.soup-search.open {
+	background: var(--paper);
+	padding: var(--space-3) var(--gutter);
+	padding-block-end: calc(var(--space-3) + var(--notice-room));
+	gap: var(--space-3);
+	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+@media (--condition-desktop) {
+	.find {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (--condition-desktop) {
+	/* the results in the main column, in the cards' place, under "{n} found for “{q}”" */
+	.drop {
+		gap: var(--space-4);
+		padding: var(--space-6) var(--gutter-wide) var(--space-7);
+		max-width: var(--page-width);
+	}
+	.drop .found {
+		padding: 0;
+		color: var(--ink);
+		font-family: var(--face-display);
+		font-weight: var(--weight-head);
+		font-size: var(--type-4);
+		line-height: var(--line-height-head);
+	}
+	.drop .results > .press-control {
+		--press-padding: var(--control-gap) var(--panel-padding);
+	}
+	.drop .no-card {
+		max-width: var(--measure);
+	}
+}
+#results .result-count {
+	flex: none;
+	font-family: var(--face-text);
+	font-size: var(--type-1);
+}
+
+.close.press-control {
+	--button-radius: var(--radius-pill);
+}
+
+.close {
+	flex: none;
+	min-height: var(--target);
+}
+@media (--condition-desktop) {
+	.close {
+		display: none;
+	}
+}

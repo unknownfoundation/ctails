@@ -1,0 +1,38 @@
+/* a game's card: its picture, name, line, count and Rules on the card's own axis, one column on a phone */
+.game {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "mark" "words" "acts";
+	justify-items: center;
+	row-gap: var(--space-3);
+	padding: var(--space-4);
+	border-radius: var(--sheet-corner);
+	background: var(--paper);
+	color: var(--paper-ink);
+	box-shadow: var(--window-shadow-on-veil);
+	text-align: center;
+	text-wrap: balance;
+	cursor: pointer;
+	transition: translate calc(var(--dur-press) * var(--motion-share))
+		var(--easing-out);
+}
+.game h3 {
+	font-size: var(--type-3);
+}
+.game :focus-visible {
+	outline-color: var(--paper-ink);
+}
+/* Marks, names and Rules controls line up within each row. */
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.game {
+		grid-row: auto / span 3;
+		grid-template-rows: subgrid;
+	}
+}

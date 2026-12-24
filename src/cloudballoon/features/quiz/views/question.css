@@ -1,0 +1,101 @@
+/* a question: the small masthead, one soft line of where you are */
+.question-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0 0 var(--heading-gap);
+	color: var(--local-ink);
+}
+.question-head .counter {
+	font-weight: var(--text-weight);
+}
+.question-right {
+	white-space: nowrap;
+}
+
+.stem {
+	margin: 0 0 var(--heading-gap);
+	font-size: var(--font-size-stem);
+	line-height: var(--line-height-tight);
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
+}
+/* The sticky row stays inside the card and ends at the card's own foot. */
+.question .card.card-surface {
+	padding-block: var(--section-gap);
+}
+@media (--condition-desktop) {
+	.question .card.card-surface {
+		padding-block: var(--space-5);
+	}
+}
+.question-actions {
+	margin-block-start: var(--section-gap);
+	background: var(--local-background);
+}
+.question .question-actions {
+	max-inline-size: none;
+}
+/* The answer scrolls with the page, whose scroll every visitor knows, while its action row stays at the foot of the screen. */
+.is-current .question-actions {
+	position: sticky;
+	inset-block-end: calc(var(--space-3) + var(--notice-room));
+	z-index: 1;
+}
+.question .question-actions:not(:has(> .action-button:not([hidden]))) {
+	display: none;
+}
+.question-actions .action-button.quiet-button {
+	--button-min-block: var(--target-large);
+}
+.question-actions .action-button > span {
+	justify-content: center;
+	text-align: center;
+}
+/* Keep focused content clear of the sticky row. */
+html:has(.is-current .question-actions > .action-button:not([hidden])) {
+	scroll-padding-block-end: calc(
+		var(--question-actions-height) +
+		var(--notice-room)
+	);
+}
+.question .choice.is-capped .choice-text > span:first-child {
+	text-decoration: none;
+}
+
+@media (--condition-under-tablet) {
+	.question-head {
+		display: grid;
+	}
+}
+.script-ready .question:not(.has-verdict) .choice-explanation,
+.script-ready .static-answer,
+.question [hidden] {
+	display: none;
+}
+.settled .is-right .verdict-right {
+	animation: say calc(var(--dur-say) * var(--motion-share)) var(--easing-settle)
+		both;
+}
+@keyframes say {
+	from {
+		transform: translateY(calc(var(--space-6) * -1));
+		opacity: 0;
+	}
+}
+@keyframes land {
+	from {
+		top: calc(var(--space-6) * -1);
+		opacity: 0;
+	}
+	to {
+		top: 0;
+		opacity: 1;
+	}
+}
+.landing .question.is-current {
+	position: relative;
+	animation: land calc(var(--dur-open) * var(--motion-share))
+		var(--easing-settle) both;
+}

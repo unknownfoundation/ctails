@@ -1,0 +1,75 @@
+/* a row is two lines tall, so the rows stand apart by the gap of adjacent controls, one step above an ordinary list's */
+.quizzes {
+	display: grid;
+	gap: var(--control-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.quiz-row > .press-face {
+	display: grid;
+	grid-template-columns: var(--quiz-icons-width) minmax(0, 1fr) var(
+			--quiz-icons-width
+		);
+	align-items: center;
+	column-gap: var(--space-4);
+}
+.quiz-text {
+	display: grid;
+	gap: var(--space-1);
+	justify-items: center;
+}
+.quiz-count {
+	color: var(--local-soft);
+	font: var(--type-secondary);
+}
+.quiz-icons {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+}
+.service-icon {
+	--service-mark-size: var(--icon-small);
+	--local-backing: var(--well);
+}
+/* Equal icon slots keep each label on its tile’s axis. */
+@media (--condition-compact) {
+	.quiz-row {
+		--quiz-icons-width: calc(2 * var(--tile) + var(--space-1));
+		--press-padding: var(--button-compact-padding);
+	}
+	.quiz-row:has(.quiz-icons > :only-child) {
+		--quiz-icons-width: var(--tile);
+	}
+	.quiz-row > .press-face {
+		column-gap: var(--space-1);
+		grid-template-columns:
+			minmax(var(--tile), var(--quiz-icons-width))
+			minmax(min-content, 1fr)
+			minmax(var(--tile), var(--quiz-icons-width));
+	}
+	.quiz-name {
+		overflow-wrap: normal;
+	}
+	/* Three marks wrap within their slot so a long area name has room for its words. */
+	.quiz-row .quiz-icons {
+		flex-wrap: wrap;
+	}
+}
+/* an area without an AWS icon: the family's grey tile with its first letter, the size and frame of an icon */
+.service-icon.letter-tile {
+	--letter-tile-fill: var(--color-tile);
+	--letter-tile-ink: var(--color-tile-letter);
+	--letter-tile-face: var(--face-name);
+}
+.quiz-name {
+	font: var(--type-section);
+}
+.quiz-none {
+	margin: var(--space-4) 0 0;
+	color: var(--local-soft);
+	line-height: var(--line-height-wrap);
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
+}

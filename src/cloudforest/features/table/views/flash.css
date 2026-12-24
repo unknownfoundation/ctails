@@ -1,0 +1,73 @@
+/* A wrap keeps partial rows centred without moving spent cards out of their places. */
+.flash-board {
+	--card-width: var(--table-hand-width);
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-content: center;
+	gap: var(--board-gap);
+	inline-size: var(--board-width);
+	block-size: var(--board-height);
+	margin: 0 auto;
+	padding: 0;
+	list-style: none;
+}
+.table[data-game="flash"][data-seats="3"]
+	.flash-board
+	.caption[data-caption="area"] {
+	margin-inline: 0;
+	padding-inline: var(--surface-hair);
+}
+.flash-board > li {
+	flex: 0 0 var(--card-width);
+	min-inline-size: 0;
+}
+@scope (:root[data-screen-class="phone"]) {
+	.table[data-game="flash"] .table-owl {
+		margin-block-start: var(--space-2);
+	}
+}
+/* a stacked table keeps the board clear of the plates under it, as the wide table keeps it clear of its end plates */
+@scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
+	.table[data-game="flash"] .centre {
+		margin-block-end: var(--space-3);
+	}
+}
+.flash-board > li :is(.card, .card-back) {
+	rotate: calc(var(--laid-share, 0) * var(--laid-tilt));
+}
+.flash-board :is(.pick, .card) {
+	inline-size: 100%;
+}
+/* Every place on Flash's board can be asked and a spent place is already turned, so no face of the table carries a playable
+   edge, a card in its flight to the board included. */
+.table[data-game="flash"] .card {
+	outline: none;
+}
+.flash-board .picked .card {
+	translate: 0 calc(-1 * var(--hand-gap));
+	--card-shadow: var(--shadow-risen);
+}
+.flash-board .worth {
+	font-variant-numeric: tabular-nums;
+}
+.flash-board [data-answered] {
+	opacity: var(--done-opacity);
+}
+.table:has(.flash-board[data-points-only])
+	.card
+	:is(.caption, .field [data-label]) {
+	display: none;
+}
+.table[data-game="flash"] .hand {
+	display: none;
+}
+@scope (
+	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
+) {
+	.game-panel-flash {
+		position: absolute;
+		inset: var(--board-y) auto auto var(--board-x);
+		inline-size: var(--board-width);
+	}
+}

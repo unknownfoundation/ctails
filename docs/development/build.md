@@ -1,0 +1,35 @@
+# Build
+
+Use the Node version in [package.json](../../package.json) and the pinned development dependencies. The repository holds sites and imported records. Build inputs are imported records, site-owned content and settings, words and artwork. Matching inputs produce matching output bytes.
+
+## Assemble and Serve
+
+Use the [package build command](commands.md) to create the full distribution in `dist/`. Each product has its own directory, and all four share one family directory. The root redirects to Cloud Soup and includes a link that works from disk. Serve the result over HTTP using the package serve command for local review.
+
+The build runs in the source tree that holds the package manifest. Commands needing Git history require their own tracked tree or revision. A source copy can build and run tests on its own files.
+
+## Build Manifest
+
+The [site registry](../../src/sites.mjs) connects registered page renderers, settings, styles and browser entries. A failed stage stops its build.
+
+A partial product build can be useful for inspecting a single product. The [product builder](../../scripts/build/product/product.mjs) declares its usage and can write only that product with the shared resources it needs. Use the full build to restore a complete publication. A completed full build validates the declared pages, local dependencies, part indexes and quiz catalogue before writing the landing page and crawler rules.
+
+The assembly holds a lock for its destination. Wait for another assembly to finish. Remove an abandoned lock at the path printed by the tool only after confirming that no assembly is running. An invalid existing output inventory prevents replacement: move the old distribution aside before retrying. The inventory, held in scratch, records delivered file identities. A failed assembly restores the prior complete output. On SIGINT or SIGTERM, a full assembly finishes or rolls back its synchronous work before releasing the lock and exits with the signal status.
+
+## Parts
+
+Lazy loading keeps the first page small and lets it work both from disk and over HTTP. The [weight budgets](tests.md#weight-budgets) apply separately to first load and deferred parts.
+
+## Review Builds
+
+Enable review addresses with `SITE_REVIEW_ADDRESSES=1 npm run build` before the registered address suites. The plain build supports public addresses. Its publication check refuses review-only queries. Cloud Sunset's date query is public. The integration suite prepares its own review build when needed and restores the previous distribution.
+
+Keep independent plain and review distributions when comparing revisions. Use `npm run report:build-comparison -- compare` with the base and candidate revisions, or a revision and a working tree. Supply its required absolute scratch folder outside tracked files. The [build comparison tool](../../scripts/run/build-golden/build-golden.mjs) builds each input with its own sources, records hashes and reports added, removed and changed delivered files. An empty or missing build gives no evidence of preserved output. See [Commands](commands.md) for arguments and [Tests](tests.md#page-and-tree-comparisons) for the proof to select.
+
+## Browser Support
+
+Use current Chrome, Edge, Safari or Firefox. The delivered styles require native CSS `@scope` with full support. The minimum versions with that feature are Chrome 118 and Edge 118, Safari 17.4, and Firefox 146. Safari 26.0–26.3 have partial support, with full support again in 26.4. [MDN compatibility for @scope](https://developer.mozilla.org/en-US/docs/Web/CSS/@scope#browser_compatibility)
+
+## Release
+
+GitHub Pages publishes on pushes to main or manual dispatch. After installing dependencies and checking the version against the base commit where applicable, the workflow runs the check gate, prepares a review build, runs the review-build checks and builds the plain distribution for upload. Pull requests run those checks and builds without publishing. The developers run the applicable tests by hand and the owners run the full browser wall before publication. Follow [Release Version](commands.md#release-version) before a release.

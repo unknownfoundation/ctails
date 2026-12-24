@@ -1,0 +1,62 @@
+/* the finish flag, independent of the aerostat’s score: a pole in a small cloud of the family, a navy cloth with the count */
+.flag {
+	position: absolute;
+	left: 50%;
+	bottom: 50%;
+	display: none;
+	width: var(--flag-width);
+	transform: translateX(-50%);
+}
+[data-state="end"] .flag,
+[data-state="summit"] .flag {
+	display: block;
+}
+.flag-cloud {
+	position: relative;
+	z-index: 1;
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.flag-pole {
+	position: absolute;
+	z-index: 0;
+	left: 50%;
+	bottom: var(--flag-foot);
+	width: var(--flag-pole-width);
+	height: var(--flag-pole-height);
+	border-radius: var(--radius-round);
+	background: var(--color-navy);
+}
+.flag-cloth {
+	position: absolute;
+	z-index: 2;
+	left: calc(50% + var(--flag-pole-width));
+	bottom: calc(var(--flag-foot) + var(--flag-pole-height) - var(--space-6));
+	padding: 0 var(--space-2);
+	border-radius: 0 var(--radius-1) var(--radius-1) 0;
+	background: var(--color-navy);
+	color: var(--color-on-ink);
+	font-weight: 700;
+	line-height: var(--space-6);
+	white-space: nowrap;
+}
+@media (--condition-desktop) {
+	.flag {
+		left: auto;
+		right: calc(var(--page-edge) + var(--rail-gap));
+		transform: none;
+	}
+}
+@keyframes flag-rise {
+	from {
+		transform: translateY(var(--flag-from));
+		opacity: 0;
+	}
+}
+@keyframes flag-hoist {
+	from {
+		transform: translateY(var(--flag-pole-height));
+		opacity: 0;
+	}
+}

@@ -1,0 +1,73 @@
+{
+	"type": "array",
+	"minItems": 4,
+	"maxItems": 4,
+	"prefixItems": [
+		{
+			"type": "object",
+			"properties": {
+				"name": {
+					"enum": ["phone"]
+				},
+				"below": {
+					"enum": ["--condition-tablet"]
+				},
+				"dialogs": {
+					"type": "object",
+					"properties": {
+						"name": {
+							"enum": ["narrow"]
+						},
+						"narrowBelow": {
+							"unit": "Px",
+							"type": "integer",
+							"exclusiveMinimum": 0
+						}
+					},
+					"required": ["narrowBelow", "name"],
+					"additionalProperties": false
+				}
+			},
+			"required": ["name", "below", "dialogs"],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"name": {
+					"enum": ["tablet"]
+				},
+				"below": {
+					"enum": ["--condition-desktop"]
+				}
+			},
+			"required": ["name", "below"],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"name": {
+					"enum": ["small-desktop"]
+				},
+				"below": {
+					"unit": "Px",
+					"type": "integer",
+					"exclusiveMinimum": 0
+				}
+			},
+			"required": ["name", "below"],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"name": {
+					"enum": ["desktop"]
+				}
+			},
+			"required": ["name"],
+			"additionalProperties": false
+		}
+	]
+}

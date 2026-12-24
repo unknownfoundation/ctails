@@ -1,0 +1,92 @@
+/* The name links to the card; the neighbouring button opens its details without leaving the area. */
+.row-head {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-1) var(--space-3);
+	min-block-size: var(--choice-height);
+	padding: var(--space-2) var(--space-3);
+	cursor: pointer;
+	border-radius: var(--radius-2);
+}
+.row-text {
+	min-width: 0;
+}
+.area-view .row-card {
+	background: var(--paper);
+}
+[data-product="cloudsoup"] .row .row-line {
+	color: var(--local-ink);
+	line-height: var(--line-height-wrap);
+}
+.brief-row.is-open .row-line,
+html:not(.script-ready) .brief-row .row-line,
+.script-ready .row:not(.is-open) .row-card {
+	display: none;
+}
+.area-view .rows {
+	margin-top: var(--space-5);
+	max-width: var(--page-width);
+}
+
+.row-button {
+	min-inline-size: var(--target);
+	max-inline-size: 100%;
+}
+[data-product="cloudsoup"] .row-button:has(.plus) {
+	--press-padding: 0;
+}
+.area-view .row-name {
+	font-family: var(--face-display);
+	font-weight: var(--weight-head);
+}
+.area-view .rows > .press-control {
+	--button-face-display: block;
+	--press-padding: 0;
+}
+/* Wrapped heading lines retain the spacing the display face needs. */
+[data-product="cloudsoup"] .row .row-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 var(--control-gap);
+	line-height: var(--line-height-head);
+}
+/* an area of brief cards: each row carries the service's AWS icon, on the plate's light backing at the overview's
+   size, as the overview's cards and the search's results carry it, so the icon never melts into the row's tint */
+.area-view .row-head > .well,
+.results .overview-service-row > .well {
+	background: var(--backing-on-plate);
+}
+.area-view .row-head > .well img,
+.area-view .row-head > .well .letter-tile-face {
+	width: var(--icon-medium);
+	height: var(--icon-medium);
+}
+
+.row-link {
+	color: inherit;
+	text-decoration: none;
+}
+.row-link:hover {
+	text-decoration: underline;
+	text-decoration-thickness: var(--underline-thickness);
+	text-underline-offset: var(--underline-offset);
+}
+.row-button > .press-face > .plus {
+	display: block;
+	margin-inline: auto;
+}
+[data-product="cloudsoup"]
+	:is(.row-button)[aria-expanded="true"]
+	> .press-face {
+	background: var(--yellow);
+}
+@media (--condition-forced-colors) {
+	:is(.row-button) > .press-face {
+		border: var(--line) solid ButtonText;
+	}
+	:is(.row-button)[aria-expanded="true"] > .press-face {
+		border: var(--line-3) double Highlight;
+	}
+}

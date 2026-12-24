@@ -1,0 +1,30 @@
+/* The group heading follows the title block along its right edge. */
+.masthead {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	width: fit-content;
+	max-width: 100%;
+}
+.title-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-width: 0;
+}
+.title-row .plate {
+	flex: 1 1 min-content;
+	max-inline-size: 100%;
+}
+.title-row::after {
+	content: "";
+	flex: 0 0 var(--icon-medium);
+}
+/* The title row reserves space beyond the plate for the part of the chip that overhangs its corner. */
+.soup-tabs {
+	justify-self: end;
+	margin-block-start: calc(-1 * var(--overlap));
+	margin-inline-end: calc(var(--icon-medium) + var(--space-3) - var(--space-4));
+	max-inline-size: calc(100% - var(--icon-medium));
+	min-inline-size: 0;
+}

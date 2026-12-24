@@ -1,0 +1,30 @@
+/* The question clock keeps its counter and bar in the question card. */
+.question .timer {
+	--timer-bar-height: var(--timer-bar-height-late);
+	margin-block-end: var(--heading-gap);
+}
+.question .timer-top {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	min-block-size: calc(var(--target) + var(--control-press-depth));
+}
+.timer-figure {
+	font-variant-numeric: tabular-nums;
+}
+.question .bar {
+	border-radius: var(--meter-corner);
+}
+.question .bar-fill {
+	inset-inline-end: auto;
+	inline-size: calc(var(--left) * 100%);
+	border-radius: var(--meter-corner);
+	transform: none;
+	transition: inline-size
+		calc((var(--run, 0) * var(--duration-millisecond)) * var(--motion-share))
+		var(--easing-linear);
+}
+.question .timer[data-signal="up"] .bar-fill {
+	transform: none;
+	inline-size: 0;
+}

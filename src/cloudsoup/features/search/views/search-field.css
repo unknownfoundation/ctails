@@ -1,0 +1,52 @@
+.search {
+	display: grid;
+	gap: var(--heading-gap);
+}
+.search label {
+	font-weight: var(--label-weight);
+}
+.field {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	border-radius: var(--radius-1) var(--radius-1) 0 0;
+	background: var(--local-well);
+	box-shadow: inset 0 calc(var(--line) * -1) 0 var(--local-edge);
+}
+.field input {
+	flex: 1;
+	min-inline-size: 0;
+	min-block-size: var(--choice-height);
+	padding: 0 var(--space-3);
+	border: 0;
+	background: none;
+	color: var(--local-ink);
+	font: inherit;
+	font-size: var(--type-2);
+}
+.field input::placeholder {
+	color: var(--local-soft);
+	opacity: 1;
+}
+.field input:focus {
+	outline: none;
+}
+.field:focus-within,
+.field.is-focus {
+	outline: var(--line) solid var(--local-focus);
+	outline-offset: var(--ring-gap);
+}
+.field .clear {
+	margin-inline-end: var(--space-1);
+}
+.field .clear > span {
+	background: var(--local-background);
+	padding-inline: var(--space-3);
+}
+.found {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0;
+	color: var(--local-soft);
+}

@@ -1,0 +1,183 @@
+// Every sound passes through the same gain and limiter so overlapping sounds do not clip.
+import {
+	buildSoundSynthesis,
+	SOUND_STRIKE,
+	SOUND_TAP,
+} from "./sound-synthesis.mjs";
+import horn from "../config/horn.mjs";
+import familySettings from "../config/sounds.mjs";
+import { parseCssDurationMilliseconds } from "../adapters/style-tokens.mjs";
+import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
+
+const SOUND_LIMITER_ATTACK = "--sound-limiter-attack";
+
+const SOUND_LIMITER_RELEASE = "--sound-limiter-release";
+
+const buildSoundLayers = (
+	{
+		startTone,
+		startNoise,
+		startSoftBurst,
+		startBar,
+		startTick,
+		startNotes,
+		startKnock,
+		startDeal,
+		startHorn,
+	},
+	calculateDurationSeconds,
+	volume,
+) => {
+	return {
+		tone: (context, time, layer) => {
+			return startTone(context, time, {
+				from: layer.fromHz,
+				to: layer.toHz,
+				peak: volume * layer.levelRatio,
+				decay: calculateDurationSeconds(layer.length),
+				attack: calculateDurationSeconds(SOUND_STRIKE),
+			});
+		},
+		noise: (context, time, layer) => {
+			return startNoise(context, time, {
+				duration: calculateDurationSeconds(layer.length),
+				frequency: layer.bandHz,
+				quality: layer.qualityRatio,
+				peak: volume * layer.levelRatio,
+				sweepTo: layer.sweepToHz,
+			});
+		},
+		soft: (context, time, layer) => {
+			return startSoftBurst(context, time, {
+				duration: calculateDurationSeconds(layer.length),
+				frequency: layer.bandHz,
+				quality: layer.qualityRatio,
+				peak: volume * layer.levelRatio,
+			});
+		},
+		bar: (context, time, layer) => {
+			return startBar(context, time, {
+				frequency: layer.pitchHz,
+				level: layer.levelRatio,
+			});
+		},
+		tick: (context, time, layer) => {
+			return startTick(context, time, layer.pitchHz);
+		},
+		notes: (context, time, layer) => {
+			return startNotes(context, time, {
+				frequencies: layer.pitchesHz,
+				level: layer.levelRatio,
+				step: layer.step,
+			});
+		},
+		knock: startKnock,
+		deal: startDeal,
+		horn: startHorn,
+	};
+};
+
+export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
+	const root = document.documentElement;
+	const {
+		volumeShare: volume,
+		sounds,
+		limiter: limiterSettings = familySettings.limiter,
+		silenceShare = familySettings.silenceShare,
+	} = settings;
+	let audioContext = null,
+		limiter = null,
+		masterGain = null;
+	const readDurationMilliseconds = (name) =>
+		parseCssDurationMilliseconds(
+			getComputedStyle(root).getPropertyValue(name).trim(),
+		);
+
+	const calculateDurationSeconds = (name) => {
+		return readDurationMilliseconds(name) / MILLISECONDS_PER_SECOND;
+	};
+
+	const synthesis = buildSoundSynthesis({
+		settings: { ...settings, silenceShare, horn },
+		calculateDurationSeconds,
+		readDurationMilliseconds,
+		readMasterGain: () => masterGain,
+		sources: synthesisInputs,
+	});
+	const scheduleLayerByKind = buildSoundLayers(
+		synthesis,
+		calculateDurationSeconds,
+		volume,
+	);
+
+	for (const [cue, layers] of Object.entries(sounds)) {
+		for (const { kind } of layers) {
+			if (!Object.hasOwn(scheduleLayerByKind, kind))
+				throw new Error(`Unknown sound layer kind "${kind}" in cue "${cue}"`);
+		}
+	}
+
+	const buildMasterGain = () => {
+		const gain = audioContext.createGain();
+		gain.gain.value = 1;
+		gain.connect(limiter);
+		return gain;
+	};
+
+	const resolveAudioContext = () => {
+		const AudioContext = window.AudioContext;
+
+		if (!audioContext) {
+			audioContext = new AudioContext();
+			limiter = audioContext.createDynamicsCompressor();
+			limiter.threshold.value = limiterSettings.thresholdDb;
+			limiter.knee.value = limiterSettings.kneeDb;
+			limiter.ratio.value = limiterSettings.compressionRatio;
+			limiter.attack.value = calculateDurationSeconds(SOUND_LIMITER_ATTACK);
+			limiter.release.value = calculateDurationSeconds(SOUND_LIMITER_RELEASE);
+			masterGain = buildMasterGain();
+			limiter.connect(audioContext.destination);
+		}
+		if (audioContext.state === "suspended") {
+			audioContext.resume().catch(() => {
+				// The browser may refuse autoplay until a user gesture permits sound.
+			});
+		}
+
+		return audioContext;
+	};
+	// Cues sit on the audio clock ahead of their time; cutting their chain from the limiter silences those not yet heard.
+	const stopScheduledCues = () => {
+		if (!masterGain) return;
+		masterGain.disconnect();
+		masterGain = buildMasterGain();
+	};
+	// `after` (ms) lets sound follow motion, as card flicks follow a deal.
+	const startSoundCue = (name, after) => {
+		if (!Object.hasOwn(sounds, name))
+			throw new Error(`Unknown sound cue "${name}"`);
+		if (!isSoundOn()) return;
+
+		const context = resolveAudioContext();
+
+		const layers = sounds[name];
+
+		const time =
+			context.currentTime +
+			calculateDurationSeconds(SOUND_TAP) +
+			(after || 0) / MILLISECONDS_PER_SECOND;
+
+		for (const layer of layers)
+			scheduleLayerByKind[layer.kind](
+				context,
+				layer.after ? time + calculateDurationSeconds(layer.after) : time,
+				layer,
+			);
+	};
+
+	return {
+		play: startSoundCue,
+		wake: resolveAudioContext,
+		stop: stopScheduledCues,
+	};
+};

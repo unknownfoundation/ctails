@@ -1,0 +1,14 @@
+/* A still timer retains the visual emphasis of the warning without motion. */
+.timer[data-signal="10"] .pips i {
+	animation: timer-pips-pulse calc(var(--pulse) * var(--motion-share))
+		var(--easing-in-out) var(--motion-loop-count);
+}
+@keyframes timer-pips-pulse {
+	50% {
+		transform: scale(var(--pulse-to));
+	}
+}
+.timer.is-still .pips i {
+	animation: none;
+	transform: scale(var(--pulse-to));
+}

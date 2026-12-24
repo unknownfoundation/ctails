@@ -1,0 +1,17 @@
+:root {
+	--thin-scrollbar-width: thin;
+}
+
+:where(
+	.dialog-sheet,
+	.dialog-sheet-body,
+	.set-fields,
+	.set-pages,
+	.rules-body,
+	.face,
+	.question-body
+) {
+	scrollbar-width: var(--thin-scrollbar-width);
+	scrollbar-color: var(--scroll-thumb, var(--local-edge))
+		var(--scroll-track, var(--local-well));
+}

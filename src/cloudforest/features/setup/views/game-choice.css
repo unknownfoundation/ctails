@@ -1,0 +1,211 @@
+/* the setup's head stands where the board's does: the full width, the board's gutter; the large masthead
+   is its h1, "Forest" heavy in the gold with the logo's small star */
+.setup .screen-head {
+	min-block-size: var(--head-height);
+	padding-block: var(--space-3);
+}
+.setup .masthead-block {
+	--masthead-ink: var(--ink);
+	flex: 1 1 var(--masthead-basis);
+}
+/* the small masthead beside a page's name: its own width (the family's container would give it none in a grid) */
+.title .masthead-small {
+	container-type: normal;
+}
+.setup .masthead-wordmark {
+	color: var(--gold);
+}
+
+.masthead-twinkle {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.masthead-logo.motion-twinkle .masthead-twinkle {
+	animation: twinkle calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out);
+}
+
+/* An unavailable game keeps its Rules link and explains why its start control is disabled. */
+.game.is-off {
+	background: var(--paper-dark);
+	color: var(--paper-muted);
+	box-shadow: none;
+	outline: var(--surface-hair) solid var(--paper-muted);
+	outline-offset: calc(var(--surface-hair) * -1);
+	cursor: default;
+}
+.game.is-off h3 {
+	color: var(--paper-muted);
+}
+.game.is-off:hover:not(:active) {
+	translate: none;
+}
+.game-reason {
+	font-size: var(--type-1);
+	font-weight: 700;
+}
+.masthead-star {
+	display: inline-block;
+	inline-size: var(--masthead-star);
+	block-size: var(--masthead-star);
+	margin-inline-start: var(--masthead-star-gap);
+	vertical-align: top;
+	fill: var(--gold);
+}
+.choose-heading {
+	max-inline-size: var(--games-width);
+	margin: 0 auto var(--space-5);
+	font: 700 var(--type-4) / var(--line-height-tight) var(--display);
+}
+/* The catalogue card and its independent Rules control both remain reachable. */
+.games {
+	display: grid;
+	gap: var(--space-5);
+	max-inline-size: var(--games-width);
+	margin: 0 auto;
+	padding: 0;
+	list-style: none;
+}
+.game-mark {
+	grid-area: mark;
+	inline-size: var(--catalogue-game-mark);
+	block-size: var(--catalogue-game-mark);
+	overflow: visible;
+}
+.game-words {
+	grid-area: words;
+	display: grid;
+	gap: var(--space-1);
+}
+.game-actions {
+	grid-area: acts;
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--space-2);
+}
+.game .game-rules {
+	--local-background: var(--paper);
+	--local-edge: var(--paper-edge);
+	--local-ink: var(--paper-ink);
+	--local-focus: var(--paper-ink);
+}
+.game-seats {
+	color: var(--paper-muted);
+}
+/* the card's one press: a real button over the whole card (its name the game's, Enter and Space open), no face
+   of its own; the card lifts on hover (below) and sinks a press onto its shadow while pressed; the ring is the
+   keyboard's alone, round the card (a pointer's press, or the focus given back after a pointer closed the dialog, draws
+   none: data-quiet-focus) */
+.game-open {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	cursor: pointer;
+}
+.game-open:focus,
+.game-open:focus-visible {
+	outline: none;
+}
+.game:has(.game-open:active) {
+	translate: 0 var(--control-press-depth);
+}
+.game:has(.game-open:focus-visible:not([data-quiet-focus])) {
+	outline: var(--focus-width) solid var(--ink);
+	outline-offset: var(--space-3);
+}
+/* the game's marks: the forest's palette, each thing's flat shadow in the paper's darker tone */
+.game-mark-shadow {
+	fill: var(--paper-dark);
+}
+.game-mark-green {
+	fill: var(--green);
+}
+.game-mark-green-dark {
+	fill: var(--green-dark);
+}
+.game-mark-gold {
+	fill: var(--gold);
+}
+.game-mark-gold-dark {
+	fill: var(--gold-dark);
+}
+.game-mark-what-field {
+	fill: var(--what-field);
+}
+.game-mark-wood {
+	fill: var(--wood);
+}
+.game-mark-wood-dark {
+	fill: var(--wood-dark);
+}
+.game-mark-what {
+	fill: var(--what);
+}
+.game-mark-when {
+	fill: var(--when);
+}
+.game-mark-cut {
+	fill: var(--paper);
+}
+.game-mark-arc {
+	fill: none;
+	stroke: var(--gold);
+	stroke-width: 4.5;
+	stroke-linecap: round;
+}
+/* Four games form complete rows at each catalogue width. */
+.setup {
+	--games-width: 100%;
+	position: relative;
+	z-index: 1;
+}
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.setup {
+		--games-width: calc(var(--card-max) * 2 + var(--space-5));
+	}
+	.games {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.game-mark {
+		--catalogue-game-mark: calc(var(--space-8) + var(--space-6));
+	}
+}
+@scope (:root[data-screen-class="desktop"]) {
+	.setup {
+		--games-width: 100%;
+	}
+	.games {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.group .subtitle {
+	margin-block-start: var(--space-2);
+	color: var(--paper-muted);
+}
+
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	main[data-screen="setup"] > .setup {
+		flex: 1 0 auto;
+		padding-block-end: calc(var(--forest-row-height) + var(--space-4));
+	}
+}

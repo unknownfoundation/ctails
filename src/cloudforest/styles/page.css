@@ -1,0 +1,198 @@
+:root {
+	color-scheme: dark;
+}
+.opening-table {
+	display: none;
+}
+html[data-opening-table] main[data-screen="setup"] > .opening-table {
+	display: grid;
+	place-items: center;
+	min-block-size: calc(100svh - var(--fam-height));
+	background: var(--night);
+}
+.opening-table .masthead-small {
+	container-type: normal;
+	color: var(--ink);
+}
+main[data-screen="setup"] > .table,
+main[data-screen="end"] > .table {
+	display: none;
+}
+.verdict-mark {
+	inline-size: var(--icon-large);
+	block-size: var(--icon-large);
+	flex: none;
+	fill: var(--ok);
+}
+:root:is(
+	[data-screen-class="tablet"],
+	[data-screen-class="small-desktop"],
+	[data-screen-class="desktop"]
+) {
+	--fam-height: calc(var(--space-7) + var(--space-1) + var(--surface-hair));
+	--gutter: var(--space-5);
+	--head-height: var(--space-8);
+	--game-portrait: var(--space-7);
+	--card-width-deck: calc(var(--space-8) + var(--space-5));
+	--card-width-pile: calc(var(--space-8) + var(--space-6));
+	--lamp-width: calc(var(--space-7) + var(--space-4));
+}
+
+:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"]) {
+	--default-card-width: calc(var(--space-8) * 2 + var(--space-2));
+	--game-portrait: calc(var(--space-7) + var(--space-2));
+	--stump-top: 0px;
+	--stump-width: 100%;
+	--stump-x: 0%;
+	--grove-shift: calc(var(--space-8) * -1);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html body [hidden] {
+	display: none;
+}
+html {
+	background: var(--night-deep);
+}
+/* under a short page the window's foot continues the foot's tone */
+body {
+	margin: 0;
+	font: var(--type-1) / var(--line-height-text) var(--text);
+	color: var(--ink);
+	background: var(--night);
+}
+::selection {
+	background: var(--gold);
+	color: var(--gold-ink);
+}
+:focus-visible {
+	outline: var(--focus-width) solid var(--ink);
+	outline-offset: var(--focus-off);
+}
+/* Script-focused headings and focus returned after a pointer press draw no keyboard ring. */
+[tabindex="-1"]:focus,
+[data-quiet-focus]:focus-visible {
+	outline: none;
+}
+a {
+	color: inherit;
+	text-underline-offset: var(--underline-offset);
+	text-decoration-thickness: var(--surface-hair);
+}
+button {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--display);
+	line-height: var(--line-height-tight);
+	margin: 0;
+}
+p,
+ol,
+ul,
+dl,
+dd,
+fieldset {
+	margin: 0;
+}
+fieldset {
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+}
+.sprite {
+	position: absolute;
+}
+.gap {
+	font-style: italic;
+}
+/* The table relies on the browser's inline image and SVG layout. */
+img,
+svg {
+	display: revert;
+	max-inline-size: revert;
+}
+main[data-screen="setup"] > .setup,
+main[data-screen="end"] > .end {
+	display: block;
+}
+html[data-opening-table] main[data-screen="setup"] > .setup,
+html[data-opening-table] footer.foot {
+	display: none;
+}
+button.action-button {
+	text-align: center;
+}
+.verdict {
+	display: inline-flex;
+	align-items: center;
+	padding: var(--space-1) var(--space-3);
+	border-radius: var(--radius-1);
+	rotate: var(--stamp-tilt);
+	color: var(--paper);
+	font: 800 var(--type-2) / var(--line-height-tight) var(--display);
+	text-transform: uppercase;
+	letter-spacing: var(--track);
+}
+
+.script-not-ready button {
+	display: none;
+}
+.sheet {
+	max-inline-size: var(--sheet-max);
+	margin-inline: auto;
+	padding: 0 var(--gutter) var(--space-7);
+}
+.sheet-head .title,
+.sheet-head .tools {
+	position: static;
+	margin: 0;
+	min-block-size: 0;
+}
+.critter svg,
+.sleep {
+	display: block;
+	overflow: visible;
+}
+/* a window shorter than 768 in the tablet's arrangement (1280 x 720): shrink the central pieces to leave room for the hands */
+@media (--condition-page-short) {
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	) {
+		--default-card-width: calc(var(--space-8) + var(--space-6));
+		--card-width-deck: calc(var(--space-7) + var(--space-3));
+		--card-width-pile: calc(var(--space-8) + var(--space-2));
+		--lamp-width: var(--space-7);
+	}
+}
+/* A panel is paper, so the family's source chips on it take the paper's colours, as in a sheet. */
+.panel {
+	--local-background: var(--paper);
+	--local-ink: var(--paper-ink);
+	--local-edge: var(--paper-edge);
+	--local-focus: var(--paper-ink);
+	padding: var(--space-4);
+	border-radius: var(--sheet-corner);
+	background: var(--paper);
+	color: var(--paper-ink);
+	box-shadow: var(--panel-shadow);
+}
+.panel :focus-visible {
+	outline-color: var(--paper-ink);
+}
+.panel h2 {
+	font: 700 var(--type-3) / var(--line-height-tight) var(--display);
+}
+.panel a {
+	color: var(--paper-ink);
+}

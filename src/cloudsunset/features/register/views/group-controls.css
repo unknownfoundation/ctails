@@ -1,0 +1,46 @@
+/* a plate that opens stands on an edge, as a button does; the plates that only name a group lie flat */
+/* and answers as a button does: it lifts under the pointer and sinks onto its edge when pressed */
+.year > summary,
+.gone-by > summary {
+	box-shadow: var(--button-offset) var(--button-offset) 0 var(--violet);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
+}
+.year > summary:hover,
+.gone-by > summary:hover {
+	transform: translateY(var(--control-hover-lift));
+}
+.year > summary:active,
+.gone-by > summary:active {
+	transform: translate(var(--button-offset), var(--button-offset));
+	box-shadow: 0 0 0 var(--violet);
+}
+.group-knob {
+	flex: none;
+	position: relative;
+	inline-size: var(--group-knob);
+	block-size: var(--group-knob);
+	border-radius: var(--radius-round);
+	background: var(--inset);
+}
+.group-knob::before,
+.group-knob::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: var(--bar-plus);
+	height: var(--stroke);
+	margin: calc(var(--stroke) / -2) 0 0 calc(var(--bar-plus) / -2);
+	border-radius: var(--radius-round);
+	background: var(--ink);
+}
+.group-knob::after {
+	transform: rotate(var(--knob-turn));
+	transition: transform calc(var(--duration-2) * var(--motion-share))
+		var(--easing-out);
+}
+
+details[open] > summary .group-knob::after {
+	transform: rotate(0deg);
+}
