@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { runStylesheetBuild } from "../../../../build/stylesheets/stylesheets.mjs";
+import { BUNDLE_SETTINGS } from "../../../../shared/config/bundles.mjs";
+import { buildStylesheetBundle } from "../../../../shared/delivery/build-stylesheet-bundle.mjs";
+import { buildStylesheetValues } from "../../../../shared/testing/fixtures/stylesheet-values.mjs";
+
+it("reports usage when no stylesheet is registered and preserves a failed bundle diagnostic", async () => {
+	const effects = { bundle: assert.fail, publish: assert.fail };
+	assert.deepEqual(await runStylesheetBuild("example", undefined, effects), {
+		code: 2,
+		line: "usage: node scripts/build/stylesheets/stylesheets.mjs <site>",
+	});
+
+	const result = await runStylesheetBuild(
+		"example",
+		{ out: "example/app.css" },
+		{
+			...effects,
+			bundle: () => Promise.reject(new Error("bundle failed")),
+		},
+	);
+	assert.deepEqual(result, { code: 1, line: "bundle failed" });
+});
+
+it("keeps the configured stylesheet order and writes the same bytes on repeat builds", async () => {
+	const product = "cloudsoup";
+	const styles = {
+		entry: "src/cloudsoup/styles/app.css",
+		layer: product,
+		out: product + "/style.css",
+	};
+	const values = buildStylesheetValues({
+		"src/shared/z.css": ".first { color: red; }",
+		"src/shared/a.css": ".second { color: blue; }",
+		[styles.entry]:
+			'@import "../../shared/z.css";\n@import "../../shared/a.css";',
+	});
+	const writes = [];
+	const run = () =>
+		runStylesheetBuild(product, styles, {
+			bundle: ({ entry, layer }) =>
+				buildStylesheetBundle(values.root, entry, {
+					layer,
+					stylesheetOptions: { registerLayer: true, bundle: BUNDLE_SETTINGS },
+					readInputs: values,
+				}),
+			publish: (out, css) => writes.push({ out, css }),
+		});
+
+	const first = await run();
+	assert.equal(first.code, 0);
+	assert.match(first.line, /2 sources in one layer.*0 faults/);
+	assert.deepEqual(writes[0].css.match(/color: (?:red|blue)/g), [
+		"color: red",
+		"color: blue",
+	]);
+	assert.equal(writes[0].out, "cloudsoup/style.css");
+	assert.deepEqual(await run(), first);
+	assert.deepEqual(writes[1], writes[0]);
+});

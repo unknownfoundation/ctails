@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { BUNDLE_SETTINGS } from "../../../../shared/config/bundles.mjs";
+import {
+	buildStylesheetBundle,
+	renderScreenStyles,
+} from "../../../../shared/delivery/build-stylesheet-bundle.mjs";
+import { buildStylesheetValues } from "../../../../shared/testing/fixtures/stylesheet-values.mjs";
+
+const application = "src/demo/styles/app.css";
+const product = "demo";
+const wrap = (values, bundle = BUNDLE_SETTINGS) =>
+	buildStylesheetBundle(values.root, application, {
+		layer: product,
+		stylesheetOptions: { bundle, registerLayer: true },
+		readInputs: values,
+	});
+
+it("joins stylesheet rules in order without source paths or file names", async () => {
+	const { css, count } = await wrap(
+		buildStylesheetValues({
+			[application]:
+				'@import "../../shared/shared-first.css";\n@import "../local-last.css";',
+			"src/shared/shared-first.css": "/* Authored reason */\na { color: red; }",
+			"src/demo/local-last.css": "b { color: blue; }",
+		}),
+	);
+	assert.equal(count, 2);
+	assert.deepEqual(css.match(/[ab] \{ color: (?:red|blue); \}/g), [
+		"a { color: red; }",
+		"b { color: blue; }",
+	]);
+	assert.match(css, /^@layer demo;\n@layer demo \{/);
+	assert.doesNotMatch(
+		css,
+		/(?:shared-first|local-last)\.css|(?:src|packages|scripts)\/|\bbuild\.json\b/,
+	);
+});
+
+it("moving and renaming a listed stylesheet and its motion preserves the delivered bytes", async () => {
+	const render = async (path) =>
+		wrap(
+			buildStylesheetValues({
+				[application]:
+					'@import "../../../' +
+					path +
+					'";\n@import "../../../' +
+					path.replace(/\.css$/, ".motion.css") +
+					'";',
+				[path]: "p { color: red; }",
+				[path.replace(/\.css$/, ".motion.css")]: "p { transition: color 1s; }",
+			}),
+		);
+	const reference = await render("packages/family/chip/chip.css");
+	assert.deepEqual(reference.css.match(/color: red|transition: color 1s/g), [
+		"color: red",
+		"transition: color 1s",
+	]);
+	assert.deepEqual(await render("src/shared/badge/badge.css"), reference);
+});
+
+const query = "(width < 30rem)";
+const queryFile = "src/shared/scale.tokens.json";
+const queryTokens = {
+	items: [
+		{ selector: ":root", tokens: [{ name: "--q-compact", $value: query }] },
+	],
+};
+
+it("resolves the same media token in token blocks and stylesheets", async () => {
+	const { css } = await wrap(
+		buildStylesheetValues({
+			[application]: [
+				'@import "../../shared/scale.tokens.json";',
+				'@import "../../shared/site.tokens.json";',
+				'@import "../../shared/panel.css";',
+			].join("\n"),
+			[queryFile]: queryTokens,
+			"src/shared/site.tokens.json": {
+				items: [
+					{
+						selector: ".panel",
+						media: "(--q-compact)",
+						tokens: [{ name: "--panel-size", $value: "2rem" }],
+					},
+				],
+			},
+			"src/shared/panel.css":
+				"@media (--q-compact) {.panel { width: var(--panel-size); }}",
+		}),
+	);
+	assert.match(
+		css,
+		/@media \(width < 30rem\) \{\n\.panel \{\n--panel-size: 2rem/,
+	);
+	assert.match(css, /width: var\(--panel-size\)/);
+	assert.doesNotMatch(css, /@media \(--q-compact\)/);
+});
+
+it("shares application media queries with a screen bundle without emitting the tokens again", async () => {
+	const screen = "src/demo/styles/screen.css";
+	const values = buildStylesheetValues({
+		[application]: '@import "../../shared/scale.tokens.json";',
+		[screen]: '@import "../../shared/panel.css";',
+		[queryFile]: queryTokens,
+		"src/shared/panel.css": "@media (--q-compact) {.panel { width: 2rem; }}",
+	});
+	const [[name, css]] = await renderScreenStyles(
+		{
+			styles: { entry: application, layer: product },
+			screenStyles: { "screen.css": screen },
+			readInputs: values,
+		},
+		values.root,
+		BUNDLE_SETTINGS,
+	);
+	assert.equal(name, "screen.css");
+	assert.match(css, /@media \(width < 30rem\) \{\.panel \{ width: 2rem/);
+	assert.doesNotMatch(css, /--q-compact/);
+});
+
+it("passes the stylesheet target and compiler policy and wraps the returned CSS in its layer", async () => {
+	const values = buildStylesheetValues({
+		[application]: '@import "./rule.css";',
+		"src/demo/styles/rule.css": "a { user-select: none; }",
+	});
+	const modern = await wrap(values);
+	const older = await wrap(values, {
+		...BUNDLE_SETTINGS,
+		target: "safari14",
+		minify: !BUNDLE_SETTINGS.minify,
+	});
+
+	assert.deepEqual(
+		values.requests.map(({ target, minify }) => ({ target, minify })),
+		[
+			{ target: BUNDLE_SETTINGS.target, minify: BUNDLE_SETTINGS.minify },
+			{ target: "safari14", minify: !BUNDLE_SETTINGS.minify },
+		],
+	);
+	for (const request of values.requests) {
+		assert.equal(request.bundle, true);
+		assert.equal(request.write, false);
+		assert.equal(request.legalComments, "inline");
+	}
+	assert.deepEqual(older, modern);
+	assert.equal(
+		older.css,
+		"@layer demo;\n@layer demo {\na { user-select: none; }\n}\n",
+	);
+});
+
+for (const [label, authored, diagnostic] of [
+	[
+		"a rule in an entry",
+		'@import "./rule.css"; p { color: red; }',
+		/holds something other than a direct @import/,
+	],
+	[
+		"the same import twice",
+		'@import "./rule.css";\n@import "./rule.css";',
+		/imports src\/demo\/styles\/rule\.css twice/,
+	],
+	[
+		"an imported script",
+		'@import "./setup.mjs";',
+		/imports a non-stylesheet src\/demo\/styles\/setup\.mjs/,
+	],
+	["no imports", "/* No stylesheet entries */", /holds no imports/],
+]) {
+	it("refuses " + label, async () => {
+		const values = buildStylesheetValues({
+			[application]: authored,
+			"src/demo/styles/rule.css": "a { color: red; }",
+			"src/demo/styles/setup.mjs": "export {};",
+		});
+		await assert.rejects(() => wrap(values), diagnostic);
+		assert.deepEqual(values.requests, []);
+	});
+}
+
+for (const [label, rule, diagnostic] of [
+	["a nested import", '@import "./nested.css";', /rule\.css holds an @import/],
+	[
+		"a relative resource",
+		"a { background: url(figure.svg); }",
+		/holds a relative url\(figure\.svg\)/,
+	],
+	[
+		"a query without an earlier definition",
+		"@media (--q-compact) { a {} }",
+		/query --q-compact, which no tokens file before it holds/,
+	],
+]) {
+	it("refuses " + label + " before bundling", async () => {
+		const values = buildStylesheetValues({
+			[application]: '@import "./rule.css";',
+			"src/demo/styles/rule.css": rule,
+		});
+		await assert.rejects(() => wrap(values), diagnostic);
+		assert.deepEqual(values.requests, []);
+	});
+}
+
+it("allows literal data and remote URLs, and the loader refuses files outside the checked set", async () => {
+	const value = buildStylesheetValues({
+		[application]: '@import "./rule.css";',
+		"src/demo/styles/rule.css":
+			"a { background: url(data:image/svg+xml,test); } b { background: url('https://example.test/mark.svg'); }",
+	});
+	const result = await wrap(value);
+	assert.match(result.css, /url\(data:image\/svg\+xml,test\)/);
+	assert.match(result.css, /https:\/\/example\.test\/mark\.svg/);
+	const [request] = value.requests;
+	request.plugins[0].setup({
+		onLoad(_options, load) {
+			assert.throws(
+				() => load({ path: value.root + "/src/demo/forgotten.css" }),
+				/outside the checked stylesheet set/,
+			);
+		},
+	});
+});
+
+it("loads named conditions from a token record and skips both comment forms", async () => {
+	const result = await wrap(
+		buildStylesheetValues({
+			[application]:
+				'@import "./conditional.tokens.json";\n@import "./rule.css";',
+			"src/demo/styles/conditional.tokens.json": {
+				items: [
+					{ $comment: "No output block" },
+					{
+						selector: ":root",
+						tokens: [
+							{ $comment: "No output declaration" },
+							Object.fromEntries([
+								["$conditions", "src/demo/styles/conditions.json"],
+							]),
+						],
+					},
+				],
+			},
+			"src/demo/styles/conditions.json": [
+				{ name: "q-compact", predicate: query },
+			],
+			"src/demo/styles/rule.css": "@media (--q-compact) { a {} }",
+		}),
+	);
+	assert.match(result.css, /@media \(width < 30rem\) \{ a \{\} \}/);
+	assert.doesNotMatch(result.css, /No output|undefined/);
+});

@@ -1,0 +1,77 @@
+import { FAMILY_ENTRIES, SITES } from "./src/sites.mjs";
+import { resolveDistSource } from "./scripts/build/distribution/find-distribution-source.mjs";
+import { DELIVERY } from "./scripts/build/site/settings.mjs";
+import { FAMILY_ASSET_PATHS } from "./scripts/shared/config/asset-paths.mjs";
+import { DELIVERY_SUPPORT } from "./scripts/shared/config/delivery-support.mjs";
+import { CROSS_PRODUCT_OUTPUT } from "./src/shared/build/places.mjs";
+import { ROOT } from "./src/shared/build/source-files.mjs";
+import { listCheckEntries } from "./scripts/shared/repository/list-check-entries.mjs";
+import { CHECK_CATALOGUE } from "./scripts/shared/config/check-catalogue.mjs";
+import { readFileSync } from "node:fs";
+import { COMMAND_REGISTRY } from "./scripts/run/gates/settings.mjs";
+import { buildRepositoryCommands } from "./scripts/run/gates/build-repository-commands.mjs";
+import { relative } from "node:path";
+import { BUILD_STAGES } from "./scripts/build/site/list-build-stages.mjs";
+
+import { COMMAND_PATHS as RUNNER_PATHS } from "./scripts/shared/config/runner-paths.mjs";
+
+const manifest = JSON.parse(
+	readFileSync(new URL(COMMAND_REGISTRY.manifest, import.meta.url), "utf8"),
+);
+const directCommands = Object.values(
+	buildRepositoryCommands(manifest, COMMAND_REGISTRY),
+)
+	.flatMap((entries) => entries.map(([path]) => path))
+	.filter((path) => path.endsWith(".mjs"));
+const checkEntries = listCheckEntries(
+	new URL(CHECK_CATALOGUE.folder + "/", import.meta.url),
+	CHECK_CATALOGUE,
+);
+const copiedScripts = Object.entries(SITES).flatMap(([site, { config }]) => {
+	const sourceOf = resolveDistSource(ROOT, site, {
+		assets: FAMILY_ASSET_PATHS,
+		delivery: DELIVERY,
+		familyOutput: CROSS_PRODUCT_OUTPUT,
+	});
+	const generated = new Set([
+		config.scripts.out,
+		config.scripts.deferred?.out,
+		DELIVERY_SUPPORT.loader.at,
+		DELIVERY_SUPPORT.press.at,
+	]);
+	return (config.dist?.files ?? [])
+		.filter((path) => /\.(?:mjs|js)$/.test(path) && !generated.has(path))
+		.map((path) => sourceOf(path))
+		.filter((path) => path !== null)
+		.map((path) => relative(ROOT, path));
+});
+
+export default {
+	"dependency-cruiser": false,
+	"github-actions": true,
+	playwright: {
+		config: ["playwright.config.mjs", "tests/browser/smoke-config.mjs"],
+	},
+	includeEntryExports: true,
+	entry: [
+		...Object.values(SITES).flatMap(({ scripts }) => [
+			scripts.entry,
+			...(scripts.deferred ? [scripts.deferred.entry] : []),
+		]),
+		FAMILY_ENTRIES.partsLoader,
+		FAMILY_ENTRIES.soundPreference,
+		FAMILY_ENTRIES.pressSound,
+		"scripts/check/all/all.mjs",
+		...checkEntries.map(({ file }) => CHECK_CATALOGUE.folder + "/" + file),
+		"tests/**/*.{test,build}.mjs",
+		"scripts/**/*.test.mjs",
+		...directCommands,
+		...Object.values(BUILD_STAGES).filter((path) => path.endsWith(".mjs")),
+		...COMMAND_REGISTRY.standalone,
+		RUNNER_PATHS.runnersMutateModule,
+		...copiedScripts,
+		"tests/e2e/addresses/interface-words/run.mjs",
+	],
+	project: ["!src/*/data/**", "{scripts,tests,src}/**/*.{js,mjs}"],
+	include: ["exports", "files", "nsExports"],
+};

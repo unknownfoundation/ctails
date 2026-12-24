@@ -1,1 +1,0 @@
-../build/schema.mjs
