@@ -40,7 +40,7 @@ it("reads a listed JavaScript alias and its owned source in the same root", () =
 		scope.owners.node.get(SCHEMA_SOURCE),
 	);
 	assert.equal(
-		values.readText(values.root + "/" + SCHEMA_ALIAS),
+		values.readText(`${values.root}/${SCHEMA_ALIAS}`),
 		'export const schemaName = "card";\n',
 	);
 });
@@ -51,7 +51,7 @@ it("refuses a listed JavaScript alias that resolves outside the project", () => 
 	assert.deepEqual(scope.findings, [
 		"Error: Symbolic link is not an internal JavaScript source alias: /check-values/" +
 			SCHEMA_ALIAS,
-		"scripts-node lists a missing or invalid source: " + SCHEMA_ALIAS,
+		`scripts-node lists a missing or invalid source: ${SCHEMA_ALIAS}`,
 	]);
 	assert.equal(scope.unassessed.has(NODE_ROOT.name), true);
 });
@@ -87,7 +87,7 @@ it("type discovery applies file patterns from .gitignore in a detached copy", ()
 
 it("the type check still reads an explicitly declared file under an ignore pattern", () => {
 	const values = buildTypeCheckValues({
-		files: { ".gitignore": TYPE_FUTURE + "\n", [TYPE_FUTURE]: WRONG_CALL },
+		files: { ".gitignore": `${TYPE_FUTURE}\n`, [TYPE_FUTURE]: WRONG_CALL },
 	});
 	const scope = values.scope();
 
@@ -108,7 +108,7 @@ it("names an input listed in the configuration that is missing on disk", () => {
 
 	assert.ok(
 		scope.findings.includes(
-			"scripts-node lists a missing or invalid source: " + missing,
+			`scripts-node lists a missing or invalid source: ${missing}`,
 		),
 	);
 	assert.deepEqual([...scope.unassessed], [NODE_ROOT.name]);

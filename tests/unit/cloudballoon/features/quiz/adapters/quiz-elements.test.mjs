@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readQuizElements } from "../../../../../../src/cloudballoon/features/quiz/adapters/quiz-elements.mjs";
-import { supplyGlobals } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyGlobals } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("reads all question cards in page order and the report as distinct controls", (test) => {
 	const first = {};

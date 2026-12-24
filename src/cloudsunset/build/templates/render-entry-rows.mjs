@@ -31,5 +31,5 @@ export function renderRows(
 			registerRenderers,
 		);
 	});
-	return '<ol class="rows">' + rows.join("") + "</ol>";
+	return `<ol class="rows">${rows.join("")}</ol>`;
 }

@@ -21,15 +21,15 @@ export function buildRankFactsFromBands(rows, deck) {
 		)
 	)
 		requireValidRankBands();
-	const ranks = rows.flatMap(({ ranks }) => ranks);
+	const ranks = rows.flatMap(({ ranks: bandRanks }) => bandRanks);
 	if (
 		ranks.length !== deck.ranks.length ||
 		ranks.some((rank, i) => rank !== deck.ranks[i].rank)
 	)
 		requireValidRankBands();
 	return new Map(
-		rows.flatMap(({ band, ranks }, i) =>
-			ranks.map((rank) => [
+		rows.flatMap(({ band, ranks: bandRanks }, i) =>
+			bandRanks.map((rank) => [
 				rank,
 				Object.freeze({
 					band,
@@ -47,5 +47,5 @@ export const readCardSuit = (card) => card.suit ?? card.kind;
 export function requireCardChoiceLabel(card, id) {
 	if (card.choiceLabels && Object.hasOwn(card.choiceLabels, id))
 		return card.choiceLabels[id];
-	throw new Error("Missing choice label for " + id + " on " + card.id);
+	throw new Error(`Missing choice label for ${id} on ${card.id}`);
 }

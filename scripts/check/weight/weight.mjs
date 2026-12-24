@@ -58,7 +58,7 @@ const checkLoaderWeights = (product, context, input) => {
 		)
 	)
 		findings.push(
-			resolveRelativePath(manifest) + ": missing held site build manifest",
+			`${resolveRelativePath(manifest)}: missing held site build manifest`,
 		);
 	const parts = resolvePartSettings(
 		root,
@@ -67,10 +67,10 @@ const checkLoaderWeights = (product, context, input) => {
 	);
 	let partsRead = 0;
 	for (const { name } of parts?.files ?? []) {
-		const file = readAddress(join(dist, parts.out, name + ".js"));
+		const file = readAddress(join(dist, parts.out, `${name}.js`));
 		const bytes = hasPath(file) ? fileSize(file) : undefined;
 		if (bytes === undefined)
-			findings.push("missing loader part " + resolveRelativePath(file));
+			findings.push(`missing loader part ${resolveRelativePath(file)}`);
 		else {
 			partsRead++;
 			findings.push(
@@ -121,7 +121,7 @@ const checkPageWeights = (
 			),
 		);
 	}
-	if (!pages.length) findings.push(product + ": no built pages");
+	if (!pages.length) findings.push(`${product}: no built pages`);
 	else
 		lines.push(
 			`weight: ${product}: ${pages.length} pages, largest ${largest} bytes, ${largestPage}`,
@@ -159,7 +159,7 @@ export const runWeight = (
 	const findings = [];
 	const lines = [];
 	if (selectedProduct && !discoveredProducts.includes(selectedProduct))
-		findings.push(selectedProduct + ": unknown site");
+		findings.push(`${selectedProduct}: unknown site`);
 	if (!discoveredProducts.length) findings.push("no products discovered");
 	const budgets = requireWeightBudgets(
 		readBudgetPolicy(root),

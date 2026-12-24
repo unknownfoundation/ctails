@@ -36,7 +36,7 @@ const resolveExpressionValue = (expression, constants) => {
 
 	if (literal) return literal[2];
 
-	return constants.get(trimmed) ?? "⟦" + trimmed + "⟧";
+	return constants.get(trimmed) ?? `⟦${trimmed}⟧`;
 };
 
 const readScriptMarkup = (text, constants) => {
@@ -144,7 +144,7 @@ const readAttributeWrites = (
 		"g",
 	);
 	const assign = new RegExp(
-		"\\bObject\\.assign\\(\\s*" + name + "\\s*,\\s*(?=\\{)",
+		`\\bObject\\.assign\\(\\s*${name}\\s*,\\s*(?=\\{)`,
 		"g",
 	);
 	/** @type {AttributeWrite[]} */

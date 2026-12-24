@@ -95,8 +95,8 @@ it("a stored sound value outside the preference contract is removed when read", 
 it("turning sound off silences the cues already scheduled", (test) => {
 	const disconnections = [];
 	const parameter = () => ({
-		setValueAtTime() {},
-		exponentialRampToValueAtTime() {},
+		setValueAtTime: () => undefined,
+		exponentialRampToValueAtTime: () => undefined,
 	});
 	class AudioContext {
 		currentTime = 0;
@@ -109,19 +109,23 @@ it("turning sound off silences the cues already scheduled", (test) => {
 				ratio: {},
 				attack: {},
 				release: {},
-				connect() {},
+				connect: () => undefined,
 			};
 		}
 		createGain() {
 			return {
 				gain: parameter(),
-				connect() {},
+				connect: () => undefined,
 				disconnect: () => disconnections.push("gain"),
 			};
 		}
 	}
 	installBrowserGlobals(test, {
-		localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+		localStorage: {
+			getItem: () => null,
+			setItem: () => undefined,
+			removeItem: () => undefined,
+		},
 		getComputedStyle: () => ({ getPropertyValue: () => "1ms" }),
 		document: {
 			documentElement: {},

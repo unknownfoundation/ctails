@@ -10,7 +10,12 @@ const words = {
 
 it("keeps literal query characters when reporting a combined hit count", () => {
 	assert.deepEqual(
-		buildSearchAnnouncement(words, "$& {word}", 2, [{ name: "Retired" }]),
+		buildSearchAnnouncement({
+			words,
+			query: "$& {word}",
+			cardCount: 2,
+			retirements: [{ name: "Retired" }],
+		}),
 		{
 			found: "3 found for “$& {word}”",
 			announcement: "3 found for “$& {word}” Retired",
@@ -21,7 +26,12 @@ it("keeps literal query characters when reporting a combined hit count", () => {
 
 it("reads retirement-only result names without a card count", () => {
 	assert.deepEqual(
-		buildSearchAnnouncement(words, "archive", 0, [{ name: "Retired" }]),
+		buildSearchAnnouncement({
+			words,
+			query: "archive",
+			cardCount: 0,
+			retirements: [{ name: "Retired" }],
+		}),
 		{
 			found: "",
 			announcement: "Retired",
@@ -31,9 +41,17 @@ it("reads retirement-only result names without a card count", () => {
 });
 
 it("announces the empty shelf and the exact search phrase when no results match", () => {
-	assert.deepEqual(buildSearchAnnouncement(words, "Archive", 0, []), {
-		found: "",
-		announcement: "Empty No service matches “Archive”.",
-		empty: "No service matches “Archive”.",
-	});
+	assert.deepEqual(
+		buildSearchAnnouncement({
+			words,
+			query: "Archive",
+			cardCount: 0,
+			retirements: [],
+		}),
+		{
+			found: "",
+			announcement: "Empty No service matches “Archive”.",
+			empty: "No service matches “Archive”.",
+		},
+	);
 });

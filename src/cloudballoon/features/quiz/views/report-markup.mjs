@@ -23,11 +23,11 @@ export function renderReportView({
 		.map(({ question, picks, correct, timed }) => {
 			const renderFieldText = (path, value) =>
 				"<span" +
-				renderQuestionField(question, path, formatHtmlText) +
+				renderQuestionField({ question, path, formatHtmlText }) +
 				">" +
 				formatHtmlText(value) +
 				"</span>";
-			const renderExplanation = (index, kind, body, links, tag = "div") =>
+			const renderExplanation = ({ index, kind, body, links, tag = "div" }) =>
 				"<" +
 				tag +
 				renderExplanationMark(index, kind, formatHtmlText) +
@@ -51,8 +51,8 @@ export function renderReportView({
 				statementLinks,
 				differenceLinks,
 			}) {
-				const choiceText = renderFieldText(path + ".text", choice.text);
-				const choiceField = buildQuestionSource(question, path + ".text");
+				const choiceText = renderFieldText(`${path}.text`, choice.text);
+				const choiceField = buildQuestionSource(question, `${path}.text`);
 				// a pick that already ends its sentence is followed by the statement as a sentence of its own, never by a colon
 				const withStatement = sentenceEnd.test(choice.text)
 					? "pick.sentenceWithStatement"
@@ -67,7 +67,7 @@ export function renderReportView({
 								statement: {
 									field: buildQuestionSource(
 										question,
-										path + ".statement.text",
+										`${path}.statement.text`,
 									),
 								},
 							},
@@ -76,43 +76,55 @@ export function renderReportView({
 						">" +
 						renderFilledMarkup(formatHtmlText(formatWord(withStatement)), {
 							choice: choiceText,
-							statement: renderFieldText(path + ".statement.text", statement),
+							statement: renderFieldText(`${path}.statement.text`, statement),
 						}) +
 						"</p>"
-					: '<p class="missed-pick">' + choiceText + "</p>";
+					: `<p class="missed-pick">${choiceText}</p>`;
 				const shownPick = statement
-					? renderExplanation(index, "statement", pick, statementLinks)
+					? renderExplanation({
+							index,
+							kind: "statement",
+							body: pick,
+							links: statementLinks,
+						})
 					: pick;
 				if (!differenceLinks) return shownPick;
 				return (
 					shownPick +
-					renderExplanation(
+					renderExplanation({
 						index,
-						"difference",
-						'<p class="missed-pick">' +
+						kind: "difference",
+						body:
+							'<p class="missed-pick">' +
 							renderFieldText(
-								path + ".difference.text",
+								`${path}.difference.text`,
 								choice.difference.text,
 							) +
 							"</p>",
-						differenceLinks,
-					)
+						links: differenceLinks,
+					})
 				);
 			}
 			const renderedPicks = picks.map(renderMissedPick).join("");
 			const renderedCorrect = correct.map(({ choice, index, links }) => {
-				const path = "choices[" + index + "]";
-				const name = renderFieldText(path + ".text", choice.text);
+				const path = `choices[${index}]`;
+				const name = renderFieldText(`${path}.text`, choice.text);
 				const statement = choice.statement?.text;
-				if (!statement) return "<li>" + name + "</li>";
+				if (!statement) return `<li>${name}</li>`;
 				const body =
 					name +
 					(statement === choice.text
 						? ""
 						: "<p>" +
-							renderFieldText(path + ".statement.text", statement) +
+							renderFieldText(`${path}.statement.text`, statement) +
 							"</p>");
-				return renderExplanation(index, "statement", body, links, "li");
+				return renderExplanation({
+					index,
+					kind: "statement",
+					body,
+					links,
+					tag: "li",
+				});
 			});
 			return (
 				'<li class="is-missed' +

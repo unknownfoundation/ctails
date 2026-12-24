@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 
 it("the action list admits a clock press with the current revision", () => {
-	const { engine, table } = game("ladder", 1, 5);
+	const { engine, table } = game({ id: "ladder", seats: 1, length: 5 });
 	assert.ok(
-		engine.listLegalActions(table).some((action) => action.type === "clock"),
+		engine
+			.listLegalActions(table)
+			.some((requestedAction) => requestedAction.type === "clock"),
 	);
 	const action = {
 		type: "clock",

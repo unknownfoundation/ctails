@@ -16,10 +16,6 @@ const tool = fileURLToPath(
 const config = fileURLToPath(
 	new URL(COMMAND_PATHS.relativeExportRulesFile, import.meta.url),
 );
-const baselineFile = new URL(
-	COMMAND_PATHS.relativeToolBaselineFile,
-	import.meta.url,
-);
 const issueKinds = ["files", "exports", "nsExports"];
 const generatedCallers = new Map([
 	[COMMAND_PATHS.runnersMutateDefaultExport, COMMAND_PATHS.runnersMutateModule],
@@ -28,7 +24,7 @@ const generatedCallers = new Map([
 	[COMMAND_PATHS.familyFolderExport, COMMAND_PATHS.sourceBuildRegistryModule],
 	[COMMAND_PATHS.dataFolderExport, COMMAND_PATHS.sourceBuildRegistryModule],
 	...Object.values(SITES).map(({ scripts }) => [
-		scripts.entry + ":startPage",
+		`${scripts.entry}:startPage`,
 		COMMAND_PATHS.productBundleModule,
 	]),
 	[
@@ -39,26 +35,23 @@ const generatedCallers = new Map([
 	[COMMAND_PATHS.pressEntryExport, COMMAND_PATHS.soundBundleModule],
 	[
 		COMMAND_PATHS.fixtureBrowserWaitExport,
-		COMMAND_PATHS.unitTestsLibReviewRunnersTestModule,
+		COMMAND_PATHS.reviewRunnerFixtureModule,
 	],
 	[
 		COMMAND_PATHS.fixtureBrowserViewsExport,
-		COMMAND_PATHS.unitTestsLibReviewRunnersTestModule,
+		COMMAND_PATHS.reviewRunnerFixtureModule,
 	],
-	[
-		COMMAND_PATHS.fixtureBrowserExport,
-		COMMAND_PATHS.unitTestsLibReviewRunnersTestModule,
-	],
+	[COMMAND_PATHS.fixtureBrowserExport, COMMAND_PATHS.reviewRunnerFixtureModule],
 ]);
 
 const readSource = (file) =>
-	readFileSync(new URL("../../../" + file, import.meta.url), "utf8");
+	readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8");
 
 const hasHiddenCaller = ({ file, kind, name }, readFileText) => {
-	if (kind === "exports") return generatedCallers.has(file + ":" + name);
+	if (kind === "exports") return generatedCallers.has(`${file}:${name}`);
 	return (
 		kind === "files" &&
-		file.startsWith(SOURCE_FOLDER + "/") &&
+		file.startsWith(`${SOURCE_FOLDER}/`) &&
 		file.endsWith(".mjs") &&
 		findSourceRecordModule(readFileText(file))
 	);
@@ -66,13 +59,12 @@ const hasHiddenCaller = ({ file, kind, name }, readFileText) => {
 
 const readReportedIssues = (issues, { writeLine, readFileText }) => {
 	const counts = Object.fromEntries(issueKinds.map((kind) => [kind, 0]));
-	const exports = new Set();
 	for (const issue of issues) {
 		if (typeof issue.file !== "string")
 			throw new Error("Knip issue has no file");
 		for (const kind of issueKinds) {
 			if (!Array.isArray(issue[kind]))
-				throw new Error("Knip issue has no " + kind + " inventory");
+				throw new Error(`Knip issue has no ${kind} inventory`);
 			for (const finding of issue[kind]) {
 				if (
 					hasHiddenCaller(
@@ -90,63 +82,15 @@ const readReportedIssues = (issues, { writeLine, readFileText }) => {
 						": " +
 						finding.name,
 				);
-				if (kind !== "files")
-					exports.add(JSON.stringify([kind, issue.file, finding.name]));
 				counts[kind]++;
 			}
 		}
 	}
-	return { counts, exports };
-};
-
-const checkHeldExports = (exports, baseline, writeProblem) => {
-	let findings = 0;
-	const heldExports = new Set(
-		baseline.heldExports.map(([kind, file, name, reason]) => {
-			if (!(reason && ["exports", "nsExports"].includes(kind)))
-				throw new Error("Invalid held export: " + name);
-
-			return JSON.stringify([kind, file, name]);
-		}),
-	);
-	for (const entry of exports)
-		if (!heldExports.has(entry)) {
-			findings++;
-			writeProblem("new unused export: " + entry);
-		}
-	for (const entry of heldExports)
-		if (!exports.has(entry)) {
-			findings++;
-			writeProblem("held export is absent: " + entry + "; lower the baseline");
-		}
-	return findings;
-};
-
-const checkIssueCounts = (counts, baseline, writeProblem) => {
-	let findings = 0;
-	for (const kind of issueKinds) {
-		if (!Number.isSafeInteger(baseline[kind]) || baseline[kind] < 0)
-			throw new Error("Invalid Knip baseline: " + kind);
-		if (counts[kind] !== baseline[kind]) {
-			findings++;
-			writeProblem(
-				kind +
-					": " +
-					counts[kind] +
-					" findings; baseline " +
-					baseline[kind] +
-					(counts[kind] < baseline[kind]
-						? "; lower the baseline"
-						: "; fix new findings"),
-			);
-		}
-	}
-	return findings;
+	return counts;
 };
 
 export const checkUnusedExports = (
 	run,
-	baseline,
 	{ writeLine, writeProblem, readFileText = readSource },
 ) => {
 	if (run.stderr) writeProblem(run.stderr.trimEnd());
@@ -158,7 +102,7 @@ export const checkUnusedExports = (
 	const { issues } = JSON.parse(run.stdout);
 	if (!Array.isArray(issues))
 		throw new Error("Knip returned no issue inventory");
-	const { counts, exports } = readReportedIssues(issues, {
+	const counts = readReportedIssues(issues, {
 		writeLine,
 		readFileText,
 	});
@@ -169,15 +113,16 @@ export const checkUnusedExports = (
 		)
 	)
 		throw new Error("Knip exit differs from its findings");
-	const findings =
-		checkHeldExports(exports, baseline, writeProblem) +
-		checkIssueCounts(counts, baseline, writeProblem);
+	const findings = Object.values(counts).reduce(
+		(total, count) => total + count,
+		0,
+	);
 	writeLine(
 		"unused: " +
 			JSON.stringify(counts) +
 			", " +
 			findings +
-			" baseline mismatches, Knip exit " +
+			" findings, Knip exit " +
 			run.status,
 	);
 	return Number(findings > 0);
@@ -185,7 +130,6 @@ export const checkUnusedExports = (
 
 if (import.meta.main) {
 	try {
-		const baseline = JSON.parse(readFileSync(baselineFile, "utf8")).unused;
 		const result = spawnSync(
 			process.execPath,
 			[tool, "--config", config, "--reporter", "json", "--no-progress"],
@@ -194,12 +138,12 @@ if (import.meta.main) {
 				maxBuffer: COMMAND_PATHS.maxCommandOutput,
 			},
 		);
-		process.exitCode = checkUnusedExports(result, baseline, {
+		process.exitCode = checkUnusedExports(result, {
 			writeLine: writeOutputLine,
 			writeProblem: writeProblemLine,
 		});
 	} catch (error) {
-		writeProblemLine("unused: execution failed: " + error.message);
+		writeProblemLine(`unused: execution failed: ${error.message}`);
 		process.exitCode = 2;
 	}
 }

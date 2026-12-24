@@ -3,8 +3,8 @@ import { it } from "node:test";
 import { startLocalPreview } from "../../../../serve/local-server/local-server.mjs";
 
 const root = "/preview-root";
-const dist = root + "/dist";
-const landing = dist + "/index.html";
+const dist = `${root}/dist`;
+const landing = `${dist}/index.html`;
 const preparePreview = ({
 	includeBuild = true,
 	actualPort = 4321,
@@ -12,12 +12,12 @@ const preparePreview = ({
 } = {}) => {
 	const paths = new Map([
 		[landing, "file"],
-		[dist + "/site", "directory"],
-		[dist + "/site/index.html", "file"],
-		[dist + "/empty", "directory"],
-		[dist + "/style.css", "file"],
-		[dist + "/remarks.txt", "file"],
-		[dist + "/alias.css", "file"],
+		[`${dist}/site`, "directory"],
+		[`${dist}/site/index.html`, "file"],
+		[`${dist}/empty`, "directory"],
+		[`${dist}/style.css`, "file"],
+		[`${dist}/remarks.txt`, "file"],
+		[`${dist}/alias.css`, "file"],
 	]);
 	const listeners = new Map();
 	const calls = [];
@@ -34,7 +34,7 @@ const preparePreview = ({
 			realPath: (path) => {
 				if (path === dist && !includeBuild)
 					throw Object.assign(Error("absent"), { code: "ENOENT" });
-				return path === dist + "/alias.css" ? "/elsewhere/style.css" : path;
+				return path === `${dist}/alias.css` ? "/elsewhere/style.css" : path;
 			},
 			readStatus: (path) => {
 				statuses.push(path);
@@ -63,7 +63,7 @@ const preparePreview = ({
 				on: (event, report) => ({
 					pipe: (response) => {
 						if (streamError && event === "error") report(streamError);
-						else response.end("body of " + path);
+						else response.end(`body of ${path}`);
 					},
 				}),
 			};
@@ -116,7 +116,7 @@ it("passes the selected port and loopback host to the listener", () => {
 it("accepts an assigned ephemeral port and refuses out-of-range values before listening", () => {
 	const ready = preparePreview({ actualPort: 49321 });
 	for (const port of ["-1", "3.5", "65536", "abc"]) {
-		assert.equal(startLocalPreview(["--port=" + port], ready.effects), 1);
+		assert.equal(startLocalPreview([`--port=${port}`], ready.effects), 1);
 		assert.equal(
 			ready.problems.at(-1),
 			"serve: Give a port between 0 and 65535",
@@ -154,7 +154,7 @@ it("redirects directory addresses with their query and returns content types and
 	assert.deepEqual(ready.request("GET", "/site/"), {
 		status: 200,
 		headers: { "Content-Type": "text/html; charset=utf-8" },
-		body: "body of " + dist + "/site/index.html",
+		body: `body of ${dist}/site/index.html`,
 	});
 	assert.deepEqual(ready.request("HEAD", "/site/"), {
 		status: 200,
@@ -171,8 +171,8 @@ it("redirects directory addresses with their query and returns content types and
 		"text/plain; charset=utf-8",
 	);
 	assert.deepEqual(ready.streams, [
-		dist + "/site/index.html",
-		dist + "/remarks.txt",
+		`${dist}/site/index.html`,
+		`${dist}/remarks.txt`,
 	]);
 });
 
@@ -202,8 +202,7 @@ it("rejects an encoded path outside the preview folder before any filesystem loo
 	const ready = preparePreview();
 	assert.equal(startLocalPreview([], ready.effects), 0);
 	const held = [...ready.statuses];
-	const encoded =
-		"/" + ["..", "outside.css"].map(encodeURIComponent).join("%2F");
+	const encoded = `/${["..", "outside.css"].map(encodeURIComponent).join("%2F")}`;
 	assert.deepEqual(ready.request("GET", encoded), {
 		status: 404,
 		headers: {},
@@ -220,5 +219,5 @@ it("destroys the response with the file stream error", () => {
 	const response = ready.request("GET", "/style.css");
 	assert.deepEqual(ready.destroyed, [error]);
 	assert.equal(response.body, undefined);
-	assert.deepEqual(ready.streams, [dist + "/style.css"]);
+	assert.deepEqual(ready.streams, [`${dist}/style.css`]);
 });

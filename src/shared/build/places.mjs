@@ -1,4 +1,9 @@
 // The site registry gives each product its source and output locations.
+import { compareText } from "../compare-text.mjs";
+import {
+	siteBuildDescription,
+	isSettingsRecord,
+} from "./site-build-description.mjs";
 import { createRequire } from "node:module";
 import { statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix } from "node:path";
@@ -8,6 +13,9 @@ import {
 	findRelativeSourcePath,
 	isRelativePath,
 } from "./source-files.mjs";
+
+const arrayIndexKeyPattern = /^(0|[1-9][0-9]*)$/;
+const drivePrefixPattern = /^[a-z]:/i;
 
 export const SITE_REGISTRY_PATH = "src/sites.mjs";
 const require = createRequire(import.meta.url);
@@ -42,167 +50,9 @@ export const readLocaleNamespaceAliases = () =>
 	readSiteRegistry().LOCALE_NAMESPACE_ALIASES;
 export const listProductsInBarOrder = () =>
 	Object.keys(readSiteRegistry().SITES);
-export const listProductsByName = () => listProductsInBarOrder().sort();
+export const listProductsByName = () =>
+	listProductsInBarOrder().sort(compareText);
 export const partNamePattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const sourcePath = { type: "string", form: "source path" };
-const repositorySource = { type: "string", form: "repository source path" };
-const browserModule = { type: "string", form: "browser module path" };
-const outputPath = { type: "string", form: "joined output path" };
-const productOutput = { type: "string", form: "product output path" };
-const text = { type: "string" };
-const isScriptEntryRequired = ({ registration, config }) => {
-	return (
-		Object.hasOwn(registration, "scripts") ||
-		Object.hasOwn(config?.scripts ?? {}, "out")
-	);
-};
-
-const isStylesheetEntryRequired = ({ registration, config }) => {
-	if (registration.styles === undefined)
-		return Object.hasOwn(config?.styles ?? {}, "out");
-	const styles = registration.styles ?? {};
-	return !Object.hasOwn(styles, "out") || Object.hasOwn(styles, "entry");
-};
-
-const isDeferredEntryRequired = (context) => {
-	const { registration, config } = context;
-
-	return (
-		Object.hasOwn(registration.scripts ?? {}, "deferred") ||
-		(isScriptEntryRequired(context) &&
-			Object.hasOwn(config?.scripts?.deferred ?? {}, "out"))
-	);
-};
-
-const hasScreenStyles = ({ settings }) => {
-	return (
-		isSettingsRecord(settings.screenStyles) &&
-		Reflect.ownKeys(settings.screenStyles).length > 0
-	);
-};
-
-const isStyleSettingsRequired = (context) => {
-	return isStylesheetEntryRequired(context) || hasScreenStyles(context);
-};
-
-const isSettingsRecord = (value) => {
-	if (value === null || typeof value !== "object") return false;
-	const prototype = Object.getPrototypeOf(value);
-	return prototype === Object.prototype || prototype === null;
-};
-
-const siteBuildDescription = {
-	registration: { type: "object", required: true },
-	config: { type: "object", required: true },
-	DATA_FOLDER: { ...sourcePath, required: true },
-	settings: {
-		type: "object",
-		fields: {
-			parts: {
-				type: "object",
-				required: "requiresParts",
-				fields: {
-					out: { ...productOutput, required: true },
-					areaRecords: {
-						type: "object",
-						fields: {
-							file: { ...text, form: "area records path", required: true },
-							list: text,
-							populated: text,
-							omit: text,
-							prefix: text,
-						},
-					},
-					files: {
-						type: "array",
-						members: {
-							type: "object",
-							required: true,
-							fields: {
-								name: { ...text, form: "kebab-case name", required: true },
-								source: { ...repositorySource, nullable: true },
-							},
-						},
-					},
-				},
-			},
-			distributionFolder: {
-				...text,
-				form: "distribution folder",
-				required: ({ settings }) =>
-					settings.parts?.files?.some(({ source }) => source == null),
-			},
-			scripts: {
-				type: "object",
-				required: (context) =>
-					isScriptEntryRequired(context) ||
-					context.requirements.requiresDeferredScript,
-				fields: {
-					entry: { ...browserModule, required: isScriptEntryRequired },
-					out: { ...productOutput, required: isScriptEntryRequired },
-					parts: { type: "array", members: { ...text, required: true } },
-					deferred: {
-						type: "object",
-						required: (context) =>
-							isDeferredEntryRequired(context) ||
-							context.requirements.requiresDeferredScript,
-						fields: {
-							entry: { ...browserModule, required: isDeferredEntryRequired },
-							out: { ...productOutput, required: true },
-						},
-					},
-				},
-			},
-			styles: {
-				type: "object",
-				required: isStyleSettingsRequired,
-				fields: {
-					entry: { ...repositorySource, required: isStylesheetEntryRequired },
-					out: { ...productOutput, required: isStylesheetEntryRequired },
-					layer: {
-						...text,
-						required: isStyleSettingsRequired,
-					},
-				},
-			},
-			dist: {
-				type: "object",
-				required: isDeferredEntryRequired,
-				fields: {
-					sound: { ...outputPath },
-					files: {
-						type: "array",
-						required: isDeferredEntryRequired,
-						members: { ...outputPath, required: true },
-					},
-					deferredFiles: {
-						...outputPath,
-						required: isDeferredEntryRequired,
-					},
-				},
-			},
-			renderPages: {
-				type: "function",
-				required: (context) =>
-					Object.hasOwn(context.registration, "renderPages") ||
-					isScriptEntryRequired(context) ||
-					isStylesheetEntryRequired(context),
-			},
-			pageRegistry: {
-				...sourcePath,
-				required: (context) =>
-					isScriptEntryRequired(context) || isStylesheetEntryRequired(context),
-			},
-			screenStyles: {
-				type: "object",
-				keys: outputPath,
-				members: { ...repositorySource, required: true },
-			},
-			supplements: { type: "array", members: { ...text, required: true } },
-		},
-	},
-};
-
 const settingsTypes = {
 	object: [isSettingsRecord, "an object"],
 	array: [Array.isArray, "an array"],
@@ -226,7 +76,9 @@ export const isBrowserModulePath = (
 
 const isSettingsPath = (value) => {
 	return (
-		isRelativePath(value) && value.trim() === value && !/^[a-z]:/i.test(value)
+		isRelativePath(value) &&
+		value.trim() === value &&
+		!drivePrefixPattern.test(value)
 	);
 };
 
@@ -302,23 +154,23 @@ export const readPageSettings = (file, root = ROOT, distributionFolder) => {
 };
 
 export const readSiteBuild = (product, root = ROOT, distributionFolder) => {
-	const result = readSiteBuildSettings(product, root, distributionFolder);
+	const result = readSiteBuildSettings({ product, root, distributionFolder });
 
 	if ("settings" in result) return result.settings;
-	if (result.failure.missing) return undefined;
+	if (Object.hasOwn(result.failure, "missing")) return;
 	const { field, reason } = result.failure;
 	throw new TypeError(`${product}: ${field} ${reason}`);
 };
 
-const findSettingsFieldsFailure = (value, fields, field, context) => {
+const findSettingsFieldsFailure = ({ value, fields, field, context }) => {
 	const prefix = field ? `${field}.` : "";
 	for (const [key, child] of Object.entries(fields)) {
-		const failure = findSettingsFailure(
-			Object.hasOwn(value, key) ? value[key] : undefined,
-			child,
-			prefix + key,
+		const failure = findSettingsFailure({
+			value: Object.hasOwn(value, key) ? value[key] : undefined,
+			rule: child,
+			field: prefix + key,
 			context,
-		);
+		});
 
 		if (failure) return failure;
 	}
@@ -327,12 +179,12 @@ const findSettingsFieldsFailure = (value, fields, field, context) => {
 			return [prefix + String(key), "has no build settings rule"];
 };
 
-const findSettingsMembersFailure = (
+const findSettingsMembersFailure = ({
 	value,
-	{ keys, members },
+	rule: { keys, members },
 	field,
 	context,
-) => {
+}) => {
 	const array = Array.isArray(value);
 	const entries = array
 		? value.entries()
@@ -341,8 +193,15 @@ const findSettingsMembersFailure = (
 	for (const [key, member] of entries) {
 		const path = array ? `${field}[${key}]` : `${field}.${String(key)}`;
 		const failure =
-			(keys ? findSettingsFailure(key, keys, path, context) : undefined) ??
-			findSettingsFailure(member, members, path, context);
+			(keys
+				? findSettingsFailure({ value: key, rule: keys, field: path, context })
+				: undefined) ??
+			findSettingsFailure({
+				value: member,
+				rule: members,
+				field: path,
+				context,
+			});
 
 		if (failure) return failure;
 	}
@@ -355,7 +214,7 @@ const findSettingsMembersFailure = (
 const isArrayIndex = (key, length) => {
 	return (
 		typeof key === "string" &&
-		/^(0|[1-9][0-9]*)$/.test(key) &&
+		arrayIndexKeyPattern.test(key) &&
 		Number(key) < length
 	);
 };
@@ -368,7 +227,7 @@ const isSettingRequired = (required, context) => {
 	return required === true;
 };
 
-const findSettingsFailure = (value, rule, field, context) => {
+const findSettingsFailure = ({ value, rule, field, context }) => {
 	const { type, required, form, nullable, fields, members } = rule;
 
 	if (value === undefined && !isSettingRequired(required, context)) return;
@@ -379,8 +238,10 @@ const findSettingsFailure = (value, rule, field, context) => {
 
 	if (!matchesType(value) || (matchesForm && !matchesForm(value, context)))
 		return [field, `must be ${formDescription ?? typeDescription}`];
-	if (fields) return findSettingsFieldsFailure(value, fields, field, context);
-	if (members) return findSettingsMembersFailure(value, rule, field, context);
+	if (fields)
+		return findSettingsFieldsFailure({ value, fields, field, context });
+	if (members)
+		return findSettingsMembersFailure({ value, rule, field, context });
 };
 
 // Preserve a malformed layer so the description can report its field.
@@ -393,12 +254,12 @@ const buildMergedSettingsRecords = (configured, registered) => {
 	return { ...configured, ...registered };
 };
 
-export const readSiteBuildSettings = (
+export const readSiteBuildSettings = ({
 	product,
 	root = ROOT,
 	distributionFolder,
 	requirements = {},
-) =>
+}) =>
 	resolveSiteBuildSettings(readSiteRegistry(root), {
 		product,
 		root,
@@ -459,12 +320,12 @@ export const resolveSiteBuildSettings = (
 	};
 	const inputs = { registration, config, DATA_FOLDER: dataFolder, settings };
 	for (const [key, rule] of Object.entries(siteBuildDescription)) {
-		const failure = findSettingsFailure(
-			inputs[key],
+		const failure = findSettingsFailure({
+			value: inputs[key],
 			rule,
-			key === "settings" ? "" : key,
+			field: key === "settings" ? "" : key,
 			context,
-		);
+		});
 		if (failure) return buildSettingsFailure(failure);
 	}
 

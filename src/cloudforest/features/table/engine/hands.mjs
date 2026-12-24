@@ -1,5 +1,5 @@
 // Hand zones preserve receipt order for play, scoring and the deal animation.
-export const formatHandZone = (seat) => "hand:" + seat;
+export const formatHandZone = (seat) => `hand:${seat}`;
 
 export function listSeatsFromStarter(seats, starter) {
 	const first = seats.indexOf(starter);

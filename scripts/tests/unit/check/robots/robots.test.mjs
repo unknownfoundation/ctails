@@ -4,6 +4,12 @@ import { buildCheckValues } from "../../../../shared/testing/fixtures/check-valu
 import { runRobots } from "../../../../check/robots/robots.mjs";
 import { renderPageWithRobotsMetadata } from "../../../../../src/shared/build/robots.mjs";
 
+const OUTSIDE_THE_FAMILY_TEMPLATE_PATTERN = /outside the family template/;
+const MISSING_SAMPLE_BOT_META_PATTERN = /missing SampleBot meta/;
+const MISSING_ROBOTS_META_PATTERN = /missing robots meta/;
+const CLEAN_ROBOTS_SUMMARY_PATTERN =
+	/3 built pages read, 6 robots metadata entries read, 0 findings$/;
+
 const inspectRobots = (
 	files,
 	loadAgents = () => files[CONFIG]?.allowed ?? [],
@@ -41,54 +47,54 @@ describe("crawler metadata in built pages", () => {
 			"requires the general policy in a product",
 			SOUP,
 			buildPageMarkup(NAMED),
-			/missing robots meta/,
+			new RegExp(MISSING_ROBOTS_META_PATTERN),
 		],
 		[
 			"requires the named policy in a Sunset page",
 			SUNSET,
 			buildPageMarkup(GENERAL),
-			/missing SampleBot meta/,
+			new RegExp(MISSING_SAMPLE_BOT_META_PATTERN),
 		],
 		[
 			"requires the general policy at the assembled root",
 			ASSEMBLED,
 			buildPageMarkup(NAMED),
-			/missing robots meta/,
+			new RegExp(MISSING_ROBOTS_META_PATTERN),
 		],
 		[
 			"refuses an extra policy written elsewhere on the page",
 			SOUP,
 			buildPageMarkup(
-				GENERAL + "\n" + NAMED,
+				`${GENERAL}\n${NAMED}`,
 				'<META CONTENT="noindex" NAME="OtherBot">',
 			),
-			/outside the family template/,
+			new RegExp(OUTSIDE_THE_FAMILY_TEMPLATE_PATTERN),
 		],
 		[
 			"refuses a differently authored policy in the head",
 			SOUP,
 			buildPageMarkup(
-				GENERAL + "\n" + NAMED.replace('"index, follow"', '"follow, index"'),
+				`${GENERAL}\n${NAMED.replace('"index, follow"', '"follow, index"')}`,
 			),
-			/outside the family template/,
+			new RegExp(OUTSIDE_THE_FAMILY_TEMPLATE_PATTERN),
 		],
 		[
 			"refuses a complete copy placed elsewhere in the head",
 			SOUP,
-			buildPageMarkup("<title>Card</title>\n" + GENERAL + "\n" + NAMED),
-			/outside the family template/,
+			buildPageMarkup(`<title>Card</title>\n${GENERAL}\n${NAMED}`),
+			new RegExp(OUTSIDE_THE_FAMILY_TEMPLATE_PATTERN),
 		],
 		[
 			"refuses a duplicate of a template tag",
 			SOUP,
-			buildPageMarkup(GENERAL + "\n" + NAMED + "\n" + GENERAL),
-			/outside the family template/,
+			buildPageMarkup(`${GENERAL}\n${NAMED}\n${GENERAL}`),
+			new RegExp(OUTSIDE_THE_FAMILY_TEMPLATE_PATTERN),
 		],
 		[
 			"refuses a template block inside a comment",
 			SOUP,
-			buildPageMarkup("<!--\n" + GENERAL + "\n" + NAMED + "\n-->"),
-			/missing robots meta/,
+			buildPageMarkup(`<!--\n${GENERAL}\n${NAMED}\n-->`),
+			new RegExp(MISSING_ROBOTS_META_PATTERN),
 		],
 	]) {
 		it(title, () => {
@@ -113,21 +119,18 @@ describe("crawler metadata in built pages", () => {
 		});
 
 		assert.equal(result.code, 0);
-		assert.match(
-			result.last,
-			/3 built pages read, 6 robots metas read, 0 findings$/,
-		);
+		assert.match(result.last, CLEAN_ROBOTS_SUMMARY_PATTERN);
 	});
 
 	it("counts only the live crawler block when a second copy is in a comment", () => {
-		const block = GENERAL + "\n" + NAMED;
-		const comment = "<!--\n" + block + "\n-->";
-		const lawful = checkPage(SOUP, buildPageMarkup(block + "\n" + comment));
+		const block = `${GENERAL}\n${NAMED}`;
+		const comment = `<!--\n${block}\n-->`;
+		const lawful = checkPage(SOUP, buildPageMarkup(`${block}\n${comment}`));
 
 		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
 		assert.equal(
 			lawful.last,
-			"robots: 1 built pages read, 2 robots metas read, 0 findings",
+			"robots: 1 built pages read, 2 robots metadata entries read, 0 findings",
 		);
 
 		const planted = checkPage(SOUP, buildPageMarkup(comment));
@@ -136,7 +139,7 @@ describe("crawler metadata in built pages", () => {
 		assert.deepEqual(planted.lines, [
 			`robots: ${SOUP}: missing SampleBot meta in the head`,
 			`robots: ${SOUP}: missing robots meta in the head`,
-			"robots: 1 built pages read, 0 robots metas read, 2 findings",
+			"robots: 1 built pages read, 0 robots metadata entries read, 2 findings",
 		]);
 	});
 
@@ -147,15 +150,15 @@ describe("crawler metadata in built pages", () => {
 		assert.deepEqual(result.lines, [
 			`robots: ${SOUP}: crawler metadata outside the family template`,
 			`robots: ${SOUP}: missing SampleBot meta in the head`,
-			"robots: 1 built pages read, 2 robots metas read, 2 findings",
+			"robots: 1 built pages read, 2 robots metadata entries read, 2 findings",
 		]);
 	});
 
 	it("refuses extra live tags when a commented template also appears in the head", () => {
-		const live = GENERAL + "\n" + NAMED;
+		const live = `${GENERAL}\n${NAMED}`;
 		// Putting duplicate tags on one line lets a comment imitate the template at the read boundary.
 		const duplicates = GENERAL.repeat(6);
-		const comment = '<!--\n<head>\n<meta charset="utf-8">\n' + live + "\n-->";
+		const comment = `<!--\n<head>\n<meta charset="utf-8">\n${live}\n-->`;
 		const result = checkPage(
 			SOUP,
 			buildPageMarkup([live, duplicates, comment].join("\n")),
@@ -164,14 +167,14 @@ describe("crawler metadata in built pages", () => {
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines, [
 			`robots: ${SOUP}: crawler metadata outside the family template`,
-			"robots: 1 built pages read, 8 robots metas read, 1 finding",
+			"robots: 1 built pages read, 8 robots metadata entries read, 1 finding",
 		]);
 	});
 
 	it("uses only the general directive with an empty list of permitted crawlers", () => {
 		assert.equal(
 			renderPageWithRobotsMetadata(buildPageMarkup(""), []),
-			buildPageMarkup(GENERAL + "\n"),
+			buildPageMarkup(`${GENERAL}\n`),
 		);
 
 		const page = buildPageMarkup(GENERAL);
@@ -181,11 +184,11 @@ describe("crawler metadata in built pages", () => {
 	});
 
 	it("names the invalid crawler configuration before claiming to have read its metadata", () => {
-		const page = buildPageMarkup(GENERAL + "\n" + NAMED);
+		const page = buildPageMarkup(`${GENERAL}\n${NAMED}`);
 		const check = (allowed) =>
 			inspectRobots({ [SOUP]: page }, () => {
 				if (allowed[0] === "not a name")
-					throw new Error(CONFIG + " needs a list of crawler names");
+					throw new Error(`${CONFIG} needs a list of crawler names`);
 				return allowed;
 			});
 		const result = check(["not a name"]);
@@ -193,7 +196,7 @@ describe("crawler metadata in built pages", () => {
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines, [
 			`robots: ${CONFIG} needs a list of crawler names`,
-			"robots: 1 built pages read, 0 robots metas read, 1 finding",
+			"robots: 1 built pages read, 0 robots metadata entries read, 1 finding",
 		]);
 
 		const lawful = check(["SampleBot"]);
@@ -201,7 +204,7 @@ describe("crawler metadata in built pages", () => {
 		assert.equal(lawful.code, 0, lawful.stderr);
 		assert.equal(
 			lawful.last,
-			"robots: 1 built pages read, 2 robots metas read, 0 findings",
+			"robots: 1 built pages read, 2 robots metadata entries read, 0 findings",
 		);
 	});
 });
@@ -218,12 +221,12 @@ it("robots reads built pages from the selected root even when Git ignores the di
 	assert.deepEqual(built.lines, [
 		"robots: dist/cloudsoup/index.html: missing robots meta in the head",
 		"robots: dist/index.html: missing robots meta in the head",
-		"robots: 2 built pages read, 0 robots metas read, 2 findings",
+		"robots: 2 built pages read, 0 robots metadata entries read, 2 findings",
 	]);
 });
 
-for (const [head, metas, expected] of [
-	[GENERAL + "\n" + NAMED, 2, []],
+for (const [head, metadataEntries, expected] of [
+	[`${GENERAL}\n${NAMED}`, 2, []],
 	[
 		GENERAL,
 		1,
@@ -252,7 +255,7 @@ for (const [head, metas, expected] of [
 			assert.equal(result.code, Number(expected.length > 0), result.stderr);
 			assert.deepEqual(result.lines, [
 				...expected,
-				`robots: 1 built pages read, ${metas} robots metas read, ${expected.length} findings in cloudsunset`,
+				`robots: 1 built pages read, ${metadataEntries} robots metadata entries read, ${expected.length} findings in cloudsunset`,
 			]);
 		},
 	);

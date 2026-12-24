@@ -5,7 +5,7 @@ import { buildStatementLines } from "../../../../../../src/cloudsoup/features/re
 it("keeps a local target as field text and a different card as a link", () => {
 	const view = buildStatementLines({
 		buildDomId: (part) => part,
-		buildCardPagePath: (area, service) => area + "/" + service,
+		buildCardPagePath: (area, service) => `${area}/${service}`,
 		buildRelativeAddress: (_at, to) => to,
 		renderField: ({ text }) => text,
 	});

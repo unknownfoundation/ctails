@@ -11,6 +11,11 @@ import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
 import { renderReadingQuestion as question } from "../../../../../src/cloudballoon/build/templates/feature-markup.mjs";
 import { reviewQuestions as QUESTIONS } from "../../../../../src/cloudballoon/build/content/read-catalogue.mjs";
 
+const AMP_FIRST_B_SECOND_PATTERN = /A&amp;B \/ FirstB \/ Second/;
+const QUESTION_ABSENT_PATTERN = /question\.absent/;
+const CLASS_STATIC_ANSWER_PATTERN = /<p class="static-answer"[^>]*>(.*?)<\/p>/s;
+const DATA_LABEL_ANSWER_LIST_PATTERN = /data-label="answer\.list"/;
+
 describe("Balloon locale rendering", () => {
 	it("uses the locale order when facts have individual labels", () => {
 		const facts = [
@@ -27,14 +32,14 @@ describe("Balloon locale rendering", () => {
 			},
 			escape: formatHtmlText,
 		});
-		assert.match(lines.replace(/<[^>]+>/g, ""), /A&amp;B \/ FirstB \/ Second/);
+		assert.match(lines.replace(/<[^>]+>/g, ""), AMP_FIRST_B_SECOND_PATTERN);
 	});
 
 	it("shows minutes and padded seconds in the order given by the timer word", () => {
 		const context = {
 			formatWord(key, { minutes, seconds }) {
 				assert.equal(key, "timer.clock");
-				return seconds + "s / " + minutes + "m";
+				return `${seconds}s / ${minutes}m`;
 			},
 		};
 		assert.equal(formatTimerClock(125, context.formatWord), "05s / 2m");
@@ -48,24 +53,25 @@ describe("Balloon locale rendering", () => {
 	});
 
 	it("stops on a missing word and names the missing key", () => {
-		assert.throws(() => formatWord("question.absent"), /question\.absent/);
+		assert.throws(
+			() => formatWord("question.absent"),
+			new RegExp(QUESTION_ABSENT_PATTERN),
+		);
 	});
 
 	it("draws every correct choice in the locale list, preserving data-field markup", () => {
 		const fixture = structuredClone(QUESTIONS[0]);
 		for (const choice of fixture.choices) choice.is_right = true;
-		const answer = question(fixture, 0).match(
-			/<p class="static-answer"[^>]*>(.*?)<\/p>/s,
-		)[1];
+		const answer = question(fixture, 0).match(CLASS_STATIC_ANSWER_PATTERN)[1];
 		assert.ok(fixture.choices.length > 1);
-		assert.match(answer, /data-label="answer\.list"/);
+		assert.match(answer, DATA_LABEL_ANSWER_LIST_PATTERN);
 		assert.equal(
 			(answer.match(/data-field=/g) ?? []).length,
 			fixture.choices.length,
 		);
 		assert.equal(
 			answer.replace(/<[^>]+>/g, ""),
-			"Answer: " + fixture.choices.map((c) => c.text).join(", "),
+			`Answer: ${fixture.choices.map((c) => c.text).join(", ")}`,
 		);
 	});
 });

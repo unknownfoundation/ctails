@@ -7,11 +7,11 @@ import {
 	scheduleClockInterval,
 	clearClockInterval,
 } from "../../../../src/cloudballoon/adapters/browser-time.mjs";
-import { supplyGlobals } from "../../../support/cloudballoon/browser-values.mjs";
+import { supplyGlobals } from "../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("reads the supplied platform time and visibility and passes the scheduler's handle through", (test) => {
 	const calls = [];
-	const callback = () => {};
+	const callback = () => undefined;
 	const handle = {};
 	supplyGlobals(test, {
 		performance: { now: () => 712.25 },

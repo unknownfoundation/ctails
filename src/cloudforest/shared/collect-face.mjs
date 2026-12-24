@@ -20,7 +20,7 @@ export function renderCollectFace(
 	const { id, kind, rank, suit, artId } = place;
 	const joker = kind === JOKER_KIND_ID;
 	if (!joker && place.service && !service?.tile)
-		throw new Error("Collect card " + id + " has no icon for " + place.service);
+		throw new Error(`Collect card ${id} has no icon for ${place.service}`);
 	const sign = suit
 		? '<svg class="sign" aria-hidden="true"><use href="#suit-' +
 			formatHtmlText(suit) +
@@ -40,15 +40,20 @@ export function renderCollectFace(
 			service.tile +
 			"</span>";
 	const label = joker ? formatWord("card.jokerMark") : rank;
-	const name = joker
-		? formatWord(formatJokerArtKey(artId))
-		: service
-			? formatWord("collect.cardName", {
-					service: service.service,
-					rank,
-					suit: formatWord(formatSuitWord(suit)),
-				})
-			: rank + " " + formatWord(formatSuitWord(suit));
+	let name;
+	if (joker) {
+		name = formatWord(formatJokerArtKey(artId));
+	} else {
+		if (service) {
+			name = formatWord("collect.cardName", {
+				service: service.service,
+				rank,
+				suit: formatWord(formatSuitWord(suit)),
+			});
+		} else {
+			name = `${rank} ${formatWord(formatSuitWord(suit))}`;
+		}
+	}
 	return (
 		'<span class="card collect-face" data-id="' +
 		formatHtmlText(id) +
@@ -82,7 +87,7 @@ export function renderCollectAim(
 	return entries
 		.map((id, index) => {
 			const entry = service(id);
-			if (!entry?.tile) throw new Error("Collect list has no icon for " + id);
+			if (!entry?.tile) throw new Error(`Collect list has no icon for ${id}`);
 			const { tile, service: name } = entry;
 			const label = formatWord(
 				matched[index] ? "collect.matched" : "collect.unmatched",

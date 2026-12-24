@@ -6,13 +6,17 @@ import { readSiteBar } from "../../shared/navigation/bind-site-bar.mjs";
 import { readPageFoot } from "../../shared/navigation/foot-controls.mjs";
 import { readPageNotices } from "../../shared/windows/page-notices.mjs";
 
+const remSuffixPattern = /rem$/;
+
 export const BACK_FORWARD = "back_forward";
 
 export function focusWithoutRing(element) {
 	if (!element) return;
 	if (
-		!element.hasAttribute("tabindex") &&
-		!element.matches("a[href], button, summary, input")
+		!(
+			element.hasAttribute("tabindex") ||
+			element.matches("a[href], button, summary, input")
+		)
 	)
 		element.setAttribute("tabindex", "-1");
 	element.setAttribute("data-quiet", "");
@@ -42,7 +46,7 @@ export function startReferencePage(
 	const calculateTokenPixels = (name) => {
 		const tokenValue = readStyleToken(name);
 		const numericValue = parseFloat(tokenValue);
-		return /rem$/.test(tokenValue)
+		return remSuffixPattern.test(tokenValue)
 			? numericValue * parseFloat(readComputedStyle(root).fontSize)
 			: numericValue;
 	};

@@ -32,13 +32,12 @@ export const readDeckStack = (table, findElement) =>
 export const readPileStack = (table, findElement) =>
 	findElement(PILE_STACK, table);
 
-export const readPileFace = (
+export const readPileFace = ({
 	table,
 	findElement,
 	id,
 	escapeSelector = globalThis.CSS?.escape,
-) =>
-	findElement(PILE_STACK + ' [data-card="' + escapeSelector(id) + '"]', table);
+}) => findElement(`${PILE_STACK} [data-card="${escapeSelector(id)}"]`, table);
 
 export const readDeckLaunchBounds = (deck, table, findElement) =>
 	readFlightBounds(
@@ -50,7 +49,12 @@ export const readHandFlightWidth = (
 	measureStyle = globalThis.getComputedStyle,
 ) => parseFloat(measureStyle(table).getPropertyValue("--table-hand-width"));
 
-export function readDealFaces(table, findElement, selectElements, readCardOf) {
+export function readDealFaces({
+	table,
+	findElement,
+	selectElements,
+	readCardOf,
+}) {
 	const hands = selectElements(HAND_CARD_ITEM, table).flatMap((row) => {
 		const seat = row.closest(SEAT);
 		return seat.hidden

@@ -1,7 +1,7 @@
 // Verdict evidence retains the supplied facts, markings and answer explanations.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { question } from "../../../../../support/cloudballoon/fixtures.mjs";
+import { question } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
 import {
 	buildCardKey,
 	buildQuestionEvidence,
@@ -11,6 +11,11 @@ import {
 	buildVerdictReason,
 	resolveLinkSources as linkSources,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/evidence.mjs";
+
+const SOURCES_MISSING_EVIDENCE_POINTER_PATTERN =
+	/sources: missing evidence pointer choice/;
+const SOURCES_NO_REGISTERED_CARD_PATTERN =
+	/sources: no registered card A\/first/;
 
 it("Every choice shows its evidence and only picked wrong choices show their difference", () => {
 	const record = question("q");
@@ -102,7 +107,7 @@ it("refuses a choice that cites an absent evidence pointer", () => {
 
 	assert.throws(
 		() => linkSources(source),
-		/sources: missing evidence pointer choice/,
+		new RegExp(SOURCES_MISSING_EVIDENCE_POINTER_PATTERN),
 	);
 });
 
@@ -112,7 +117,7 @@ it("refuses a service card that has no address", () => {
 	assert.throws(
 		() =>
 			linkSources({ ...source, services: { "A/first": { name: "First" } } }),
-		/sources: no registered card A\/first/,
+		new RegExp(SOURCES_NO_REGISTERED_CARD_PATTERN),
 	);
 });
 
@@ -246,7 +251,7 @@ describe("linkSources", () => {
 			field: "cards#distinct",
 		},
 	};
-	const question = {
+	const currentQuestion = {
 		id: "example",
 		field: "questions#example",
 		rests_on: ["deciding"],
@@ -262,7 +267,7 @@ describe("linkSources", () => {
 
 	it("a choice with no page uses its own card without borrowing another line’s page", () => {
 		const { card: source, awsPage } = linkSources({
-			question,
+			question: currentQuestion,
 			index: 0,
 			explanation: "statement",
 			services,
@@ -273,7 +278,7 @@ describe("linkSources", () => {
 
 	it("a cited choice keeps the page from its own line", () => {
 		const { card: source, awsPage } = linkSources({
-			question,
+			question: currentQuestion,
 			index: 1,
 			explanation: "statement",
 			services,

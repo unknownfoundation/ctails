@@ -12,6 +12,7 @@ import {
 import { buildPages } from "../../../../../src/cloudforest/build/templates/compose-pages.mjs";
 import { ruleBook } from "../../../../../src/cloudforest/build/content/page-data.mjs";
 import { resolveRulesFileName as rulesFile } from "../../../../../src/cloudforest/features/rules/rules.mjs";
+import { compareAsText } from "../../../../support/compare-as-text.mjs";
 
 startPageInputs();
 
@@ -34,13 +35,13 @@ describe("The rules pages", () => {
 		assert.deepEqual(
 			Object.keys(html)
 				.filter((name) => name !== "index.html")
-				.sort(),
-			games.map(rulesFile).sort(),
+				.sort(compareAsText),
+			games.map(rulesFile).sort(compareAsText),
 		);
 	});
 
 	for (const game of Object.keys(ruleBook.games)) {
-		it(game + " puts its rules before its cards", () => {
+		it(`${game} puts its rules before its cards`, () => {
 			const all = nodes(rulesFile(game));
 			const rules = all.findIndex((node) =>
 				classOf(node).includes("rules-page"),
@@ -51,7 +52,7 @@ describe("The rules pages", () => {
 			assert.ok(rules >= 0 && cards > rules, game);
 		});
 
-		it(game + " draws every row of its cards in four faces", () => {
+		it(`${game} draws every row of its cards in four faces`, () => {
 			const rows = withClass(nodes(rulesFile(game)), "card-row");
 			assert.ok(rows.length > 0, game);
 			for (const row of rows) {
@@ -59,7 +60,7 @@ describe("The rules pages", () => {
 				assert.equal(
 					faces.length,
 					SUITS.length,
-					game + ": " + readTextContent(row),
+					`${game}: ${readTextContent(row)}`,
 				);
 			}
 		});

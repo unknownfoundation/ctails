@@ -23,14 +23,14 @@ const listRecordFiles = (sources, folder, { parent, findings, prefix }) => {
 
 	for (const entry of sources.entries(join(folder, parent))) {
 		if (!parent && entry.name === "content" && entry.isDirectory()) continue;
-		const name = parent ? parent + "/" + entry.name : entry.name;
+		const name = parent ? `${parent}/${entry.name}` : entry.name;
 		if (entry.isDirectory())
 			names.push(
 				...listRecordFiles(sources, folder, { parent: name, findings, prefix }),
 			);
 		else if (entry.isFile()) names.push(name);
 		else
-			findings.push(prefix + name + ": expected a regular data or schema file");
+			findings.push(`${prefix + name}: expected a regular data or schema file`);
 	}
 
 	return names.sort(calculateTextOrder);
@@ -40,7 +40,7 @@ export const readJsonFile = (sources, file, findings) => {
 	try {
 		const duplicates = [];
 		const value = readJsonRecord(sources.readFile(file, "utf8"), duplicates);
-		for (const duplicate of duplicates) findings.push(file + ": " + duplicate);
+		for (const duplicate of duplicates) findings.push(`${file}: ${duplicate}`);
 
 		return duplicates.length === 0 ? value : undefined;
 	} catch (error) {
@@ -49,7 +49,7 @@ export const readJsonFile = (sources, file, findings) => {
 			file +
 				": " +
 				(error instanceof SyntaxError
-					? "invalid JSON: " + error.message
+					? `invalid JSON: ${error.message}`
 					: error.message),
 		);
 	}
@@ -74,7 +74,7 @@ const checkIndexedShards = (
 	if (!(index && Array.isArray(index.areas))) return;
 
 	if (index.areas.length === 0)
-		findings.push(prefix + indexed.index + ": $.areas: index names no areas");
+		findings.push(`${prefix + indexed.index}: $.areas: index names no areas`);
 
 	const ids = new Set();
 
@@ -101,21 +101,21 @@ const checkIndexedShards = (
 			);
 		ids.add(id);
 		for (const folder of Object.keys(indexed.folders)) {
-			const name = folder + "/" + id + ".json";
+			const name = `${folder}/${id}.json`;
 			expectedRecords.add(name);
 		}
 	}
 	for (const name of names) {
 		if (
 			Object.keys(indexed.folders).some((folder) =>
-				name.startsWith(folder + "/"),
+				name.startsWith(`${folder}/`),
 			) &&
 			!schemaPathsByRecord.has(name) &&
 			name.endsWith(".json") &&
 			!expectedRecords.has(name)
 		) {
 			findings.push(
-				prefix + name + ": unexpected data file absent from " + indexed.index,
+				`${prefix + name}: unexpected data file absent from ${indexed.index}`,
 			);
 		}
 	}
@@ -130,14 +130,14 @@ const readProductSchemas = (
 	for (const name of names) {
 		if (!name.startsWith(schemaPrefix)) continue;
 		if (!name.endsWith(schemaSuffix)) {
-			findings.push(prefix + name + ": unexpected file in schemas");
+			findings.push(`${prefix + name}: unexpected file in schemas`);
 			continue;
 		}
 		schemaCount++;
 		const kind = name.slice(schemaPrefix.length, -schemaSuffix.length);
 		const schema = readJsonFile(sources, prefix + name, findings);
 		if (!knownSchemas.has(kind))
-			findings.push(prefix + name + ": no data file uses this schema");
+			findings.push(`${prefix + name}: no data file uses this schema`);
 		if (schema === undefined) continue;
 		try {
 			requireValidSchema(schema, { ignore: annotations });
@@ -145,7 +145,7 @@ const readProductSchemas = (
 		} catch (error) {
 			if (!(error instanceof SchemaError)) throw error;
 			for (const finding of error.findings)
-				findings.push(prefix + name + ": " + finding);
+				findings.push(`${prefix + name}: ${finding}`);
 		}
 	}
 
@@ -175,21 +175,21 @@ const readProductRecords = (
 			schemaPathsByRecord.get(name) ??
 			(shard && areaId.test(shard[2]) ? indexed?.folders[shard[1]] : undefined);
 		if (!name.endsWith(".json")) {
-			findings.push(prefix + name + ": unexpected file in product data");
+			findings.push(`${prefix + name}: unexpected file in product data`);
 			continue;
 		}
 		fileCount++;
 		const value = readJsonFile(sources, prefix + name, findings);
 		if (typeof kind !== "string") {
 			findings.push(
-				prefix + name + ": unexpected data file with no schema pairing",
+				`${prefix + name}: unexpected data file with no schema pairing`,
 			);
 			continue;
 		}
 		consumers.add(kind);
 		if (!names.has(schemaPrefix + kind + schemaSuffix)) {
 			findings.push(
-				prefix + name + ": missing schema schemas/" + kind + schemaSuffix,
+				`${prefix + name}: missing schema schemas/${kind}${schemaSuffix}`,
 			);
 		}
 		if (value === undefined || !schemas.has(kind)) continue;
@@ -197,7 +197,7 @@ const readProductRecords = (
 			ignore: annotations,
 		});
 		for (const violation of violations)
-			findings.push(prefix + name + ": " + violation);
+			findings.push(`${prefix + name}: ${violation}`);
 		if (violations.length === 0) records.set(name, value);
 	}
 
@@ -229,7 +229,7 @@ const checkProductCompleteness = (
 	for (const kind of knownSchemas) {
 		const name = schemaPrefix + kind + schemaSuffix;
 		if (names.has(name) && !consumers.has(kind))
-			findings.push(prefix + name + ": no data file uses this schema");
+			findings.push(`${prefix + name}: no data file uses this schema`);
 	}
 };
 
@@ -239,13 +239,13 @@ export const readProduct = (
 	{ findings, settings, sources = buildSourceFileReader(root) },
 ) => {
 	const { areaId } = settings;
-	const prefix = settings.dataPrefix + product + "/";
+	const prefix = `${settings.dataPrefix + product}/`;
 	const folder = join(root, prefix);
 	const records = new Map();
 	const schemas = new Map();
 
 	if (!sources.hasDirectory(folder)) {
-		findings.push(prefix + ": missing regular product data directory");
+		findings.push(`${prefix}: missing regular product data directory`);
 
 		return { records, schemas, fileCount: 0, schemaCount: 0 };
 	}
@@ -256,7 +256,7 @@ export const readProduct = (
 	const knownSchemas = new Set();
 	const schemaPathsByRecord = new Map(
 		[...(settings.fixed[product] ?? []), ...settings.common].map((stem) => [
-			stem + ".json",
+			`${stem}.json`,
 			resolveSchemaName(settings.products[product] ?? {}, stem),
 		]),
 	);

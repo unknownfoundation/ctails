@@ -13,6 +13,27 @@ import {
 	runMutationValues as run,
 } from "./fixtures/mutation-values.mjs";
 
+const USAGE_NODE_MUTATION_TESTS_MJS_PATTERN =
+	/usage: node .*mutation-tests\.mjs/;
+const MISSING_TEST_MJS_PATTERN = /missing\.test\.mjs/;
+const NO_FILE_SRC_SUBJECT_MJS_PATTERN = /no file .*\/src\/subject\.mjs/;
+const OUTSIDE_THE_ROOT_PATTERN = /outside the root/;
+const SUBJECT_MJS_9_SURVIVED_SHIFT_NUMBER_PATTERN =
+	/subject\.mjs:9: survived: shift number/;
+const EXPECTED_1_SYNTAX_INVALID_UNOBSERVED_PATTERN =
+	/1 syntax-invalid, 1 unobserved/;
+const SUBJECT_MJS_4_TIMED_OUT_DROP_STATEMENT_PATTERN =
+	/subject\.mjs:4: timed out: drop statement/;
+const SUBJECT_MJS_1_TEST_ERROR_RETURN_EARLY_PATTERN =
+	/subject\.mjs:1: test error: return early/;
+const LINKED_SUBJECT_MJS_OUTSIDE_PATTERN = /linked-subject\.mjs.*outside/;
+const FAILS_ON_THE_MODULE_AS_IT_STANDS_ASSERTION_FAILED_PATTERN =
+	/fails on the module as it stands \(assertion failed\)/;
+const SUBJECT_MJS_8_INVALID_SHIFT_NUMBER_PATTERN =
+	/subject\.mjs:8: invalid: shift number/;
+const USAGE_PATTERN = /usage/;
+const SRC_SUBJECT_MJS_1_TIMED_OUT_PATTERN = /src\/subject\.mjs:1: timed out/;
+
 for (const [signalName, status] of [
 	["SIGINT", 130],
 	["SIGTERM", 143],
@@ -341,9 +362,9 @@ describe("mutate", () => {
 			count(6, 3, { survived: 1, otherResults: { invalid: 1, timedOut: 1 } }),
 			found.output,
 		);
-		assert.match(found.output, /subject\.mjs:4: timed out: drop statement/);
-		assert.match(found.output, /subject\.mjs:8: invalid: shift number/);
-		assert.match(found.output, /subject\.mjs:9: survived: shift number/);
+		assert.match(found.output, SUBJECT_MJS_4_TIMED_OUT_DROP_STATEMENT_PATTERN);
+		assert.match(found.output, SUBJECT_MJS_8_INVALID_SHIFT_NUMBER_PATTERN);
+		assert.match(found.output, SUBJECT_MJS_9_SURVIVED_SHIFT_NUMBER_PATTERN);
 		assert.equal(found.status, SOME_SURVIVE);
 	});
 
@@ -359,7 +380,7 @@ describe("mutate", () => {
 			count(1, 0, { survived: 0, otherResults: { errors: 1 } }),
 			found.output,
 		);
-		assert.match(found.output, /subject\.mjs:1: test error: return early/);
+		assert.match(found.output, SUBJECT_MJS_1_TEST_ERROR_RETURN_EARLY_PATTERN);
 		assert.equal(found.status, NOTHING_PROVED);
 	});
 });
@@ -416,7 +437,7 @@ it("refuses a symlink that resolves beyond its scratch tree and preserves the ta
 
 	assert.equal(found.read(target), SEVEN);
 	assert.equal(found.status, NOTHING_PROVED, found.output);
-	assert.match(found.output, /linked-subject\.mjs.*outside/);
+	assert.match(found.output, LINKED_SUBJECT_MJS_OUTSIDE_PATTERN);
 	assert.deepEqual(found.writes, []);
 });
 
@@ -428,7 +449,7 @@ it("refuses a test file that is red on the module as it stands, and says so", as
 	assert.equal(found.status, NOTHING_PROVED, found.output);
 	assert.match(
 		found.output,
-		/fails on the module as it stands \(assertion failed\)/,
+		FAILS_ON_THE_MODULE_AS_IT_STANDS_ASSERTION_FAILED_PATTERN,
 	);
 	assert.equal(found.survivors.length, 0);
 });
@@ -445,7 +466,7 @@ it("refuses a module with nothing to mutate, counting none", async () => {
 it("refuses a call with no arguments", async () => {
 	const found = await run({ request: [] });
 	assert.equal(found.status, NOTHING_PROVED);
-	assert.match(found.output, /usage/);
+	assert.match(found.output, USAGE_PATTERN);
 });
 
 it("resolves the selected root's installed dependency in the mutation copy", async () => {
@@ -468,7 +489,7 @@ it("refuses a zero timeout before making a mutation copy", async () => {
 		args: ["--timeout=0"],
 	});
 	assert.equal(found.status, NOTHING_PROVED, found.output);
-	assert.match(found.output, /usage: node .*mutation-tests\.mjs/);
+	assert.match(found.output, USAGE_NODE_MUTATION_TESTS_MJS_PATTERN);
 	assert.deepEqual(found.children, ["src", "tests"]);
 	assert.equal(found.workExists, false);
 });
@@ -480,7 +501,7 @@ it("reports a timed out mutation and removes the working copy", async () => {
 		args: [`--timeout=${SHORT_TIMEOUT_MS}`],
 	});
 	assert.equal(found.status, NOTHING_PROVED, found.output);
-	assert.match(found.output, /src\/subject\.mjs:1: timed out/);
+	assert.match(found.output, SRC_SUBJECT_MJS_1_TIMED_OUT_PATTERN);
 	assert.deepEqual(found.children, ["src", "tests"]);
 	assert.equal(found.workExists, false);
 });
@@ -489,10 +510,10 @@ it("refuses a test file that is not there", async () => {
 	const found = await run({
 		module: LESS_THAN,
 		test: buildTestFixture("  assert.ok(true);"),
-		request: [MODULE_PATH, "tests/missing.test.mjs", "--root=" + MUTATION_ROOT],
+		request: [MODULE_PATH, "tests/missing.test.mjs", `--root=${MUTATION_ROOT}`],
 	});
 	assert.equal(found.status, NOTHING_PROVED, found.output);
-	assert.match(found.output, /missing\.test\.mjs/);
+	assert.match(found.output, MISSING_TEST_MJS_PATTERN);
 });
 
 it("refuses a module that lies outside the root", async () => {
@@ -500,22 +521,22 @@ it("refuses a module that lies outside the root", async () => {
 	const found = await run({
 		module: LESS_THAN,
 		test: buildTestFixture("  assert.ok(true);"),
-		request: [target, TEST_PATH, "--root=" + MUTATION_ROOT],
+		request: [target, TEST_PATH, `--root=${MUTATION_ROOT}`],
 		extraFiles: { [target]: LESS_THAN },
 	});
 	assert.equal(found.status, NOTHING_PROVED, found.output);
-	assert.match(found.output, /outside the root/);
+	assert.match(found.output, OUTSIDE_THE_ROOT_PATTERN);
 });
 
 it("refuses an unobserved runnable variant when the observed mutant was killed", async () => {
 	const found = await run({
-		module: SEVEN + "export const rounded = 1.0.toString();\n",
+		module: `${SEVEN}export const rounded = 1.0.toString();\n`,
 		test:
 			TEST_HEAD +
 			'if (subject.seven() !== undefined) it("seven", () => assert.equal(subject.seven(), 7));',
 	});
 	assert.equal(found.status, NOTHING_PROVED, found.output);
-	assert.match(found.output, /1 syntax-invalid, 1 unobserved/);
+	assert.match(found.output, EXPECTED_1_SYNTAX_INVALID_UNOBSERVED_PATTERN);
 	assert.equal(
 		found.last,
 		count(3, 1, { survived: 0, otherResults: { invalid: 2 } }),
@@ -582,10 +603,10 @@ it("refuses a nonnumeric timeout and names a missing subject before making a cop
 	const test = buildTestFixture("  assert.equal(subject.seven(), 7);");
 	const timeout = await run({ module: SEVEN, test, args: ["--timeout=abc"] });
 	assert.equal(timeout.status, NOTHING_PROVED, timeout.output);
-	assert.match(timeout.output, /usage: node .*mutation-tests\.mjs/);
+	assert.match(timeout.output, USAGE_NODE_MUTATION_TESTS_MJS_PATTERN);
 	assert.equal(timeout.workExists, false);
 	const missing = await run({ test });
 	assert.equal(missing.status, NOTHING_PROVED, missing.output);
-	assert.match(missing.output, /no file .*\/src\/subject\.mjs/);
+	assert.match(missing.output, NO_FILE_SRC_SUBJECT_MJS_PATTERN);
 	assert.equal(missing.workExists, false);
 });

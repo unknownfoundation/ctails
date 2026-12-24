@@ -147,12 +147,16 @@ export function applyPlayWake() {
 export function applySceneSoundCues(cues) {
 	if (!soundOn) return;
 	for (const cue of cues) {
-		const delay =
-			cue.after === "cardTurn"
-				? readMilliseconds(NOTE_DURATION_TOKEN) * CARD_TURN_CUE_NOTE_COUNT
-				: cue.after === "verdict"
-					? readMilliseconds("--dur-turn")
-					: 0;
+		let delay;
+		if (cue.after === "cardTurn") {
+			delay = readMilliseconds(NOTE_DURATION_TOKEN) * CARD_TURN_CUE_NOTE_COUNT;
+		} else {
+			if (cue.after === "verdict") {
+				delay = readMilliseconds("--dur-turn");
+			} else {
+				delay = 0;
+			}
+		}
 		play(cue.name, delay);
 	}
 }
@@ -165,13 +169,19 @@ export function onTableEvent(event, tablePosition) {
 		showSuitChoice();
 	if (event.type === "verdict")
 		for (const row of event.seatOutcomes) {
-			const key =
-				row.outcome === VERDICT_LATE
-					? "verdict.noAnswer"
-					: row.outcome === VERDICT_WRONG &&
-							tablePosition.question.mode === ANSWERS_ALOUD
-						? "verdict.missed"
-						: "verdict." + row.outcome;
+			let key;
+			if (row.outcome === VERDICT_LATE) {
+				key = "verdict.noAnswer";
+			} else {
+				if (
+					row.outcome === VERDICT_WRONG &&
+					tablePosition.question.mode === ANSWERS_ALOUD
+				) {
+					key = "verdict.missed";
+				} else {
+					key = `verdict.${row.outcome}`;
+				}
+			}
 			writeSpokenWord(formatWord(key));
 		}
 }

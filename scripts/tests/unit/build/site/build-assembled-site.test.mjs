@@ -24,6 +24,33 @@ import {
 	TEST_SETTINGS,
 } from "./fixtures/assembly-values.mjs";
 
+const PARTS_ABSENT_JS_PATTERN = /parts\/absent\.js/;
+const FOUR_PRODUCT_SUMMARY_PATTERN =
+	/^site: 4 products, \d+ shared files, \d+ files total$/;
+const MISSING_BUILD_INVENTORY_PATTERN = /missing build inventory/;
+const BUILD_INVENTORY_MISMATCH_PATTERN =
+	/files differ from the build inventory.*move the folder aside or remove it/;
+const UNRECOGNIZED_BUILD_DESTINATION_PATTERN =
+	/output must be empty or contain a CTales build.*move the folder aside or remove it/;
+const MISSING_LOCAL_RESOURCE_OWN_WOFF2_PATTERN =
+	/missing local resource.*own\.woff2/;
+const FOUR_PRODUCT_BUILD_SUMMARY_PATTERN =
+	/^site: 4 products, \d+ shared files, \d+ files total/m;
+const FILES_DIFFER_FROM_THE_BUILD_INVENTORY_PATTERN =
+	/files differ from the build inventory/;
+const SHARED_RESOURCES_MAY_BE_STALE_PATTERN = /shared resources may be stale/;
+const CLOUDFOREST_INDEX_HTML_PATTERN = /cloudforest.*index\.html/;
+const MISSING_CLOUDBALLOON_PARTS_DATA_JS_PATTERN =
+	/missing.*cloudballoon\/parts\/data\.js/;
+const OUTPUT_OVERLAPS_PATTERN = /output overlaps/;
+const OUTPUT_MUST_BE_EMPTY_OR_CONTAIN_CTALES_BUILD_PATTERN =
+	/output must be empty or contain a CTales build/;
+const PARTS_JSON_PART_DATA_ITS_SCRIPT_THROWS_PATTERN =
+	/parts\/parts\.json: part data: its script throws/;
+const CLOUDBALLOON_SOUND_JS_PATTERN = /cloudballoon\/sound\.js/;
+const MISSING_CLOUDFOREST_DECK_HTML_PATTERN =
+	/missing.*cloudforest\/deck\.html/;
+
 const readDelivery = (files, folder) =>
 	Object.fromEntries(
 		files
@@ -44,10 +71,7 @@ const prepareCompleteBuild = () => {
 		summary = ready.assemble(dist);
 	});
 	assert.equal(typeof summary, "string");
-	assert.match(
-		summary,
-		/^site: 4 products, \d+ shared files, \d+ files total$/,
-	);
+	assert.match(summary, FOUR_PRODUCT_SUMMARY_PATTERN);
 	assert.ok(ready.existsSync(join(dist, TEST_SETTINGS.delivery.inventoryFile)));
 	const accepted = readDelivery(ready, dist);
 	const built = [];
@@ -55,7 +79,7 @@ const prepareCompleteBuild = () => {
 		assert.equal(root, ready.root);
 		built.push(product);
 		for (const [path, bytes] of Object.entries(inputs)) {
-			if (!(path.startsWith(product + "/") || path.startsWith("shared/")))
+			if (!(path.startsWith(`${product}/`) || path.startsWith("shared/")))
 				continue;
 			const pathInBuild = join(dist, path);
 			ready.mkdirSync(dirname(pathInBuild), { recursive: true });
@@ -146,7 +170,7 @@ it("rebuilds a stale distribution and clears scratch after the complete delivery
 	);
 	const line = run();
 	assert.equal(typeof line, "string");
-	assert.match(line, /^site: 4 products, \d+ shared files, \d+ files total$/);
+	assert.match(line, FOUR_PRODUCT_SUMMARY_PATTERN);
 	assert.deepEqual(readDelivery(ready, dist), accepted);
 	assert.deepEqual(ready.readdirSync(scratch), []);
 });
@@ -175,7 +199,7 @@ it("adds a product to a partial delivery without writing a complete inventory", 
 	ready.writeFileSync(join(dist, "unknown.txt"), "unrelated");
 	assert.throws(
 		() => ready.rebuild(product, assert.fail),
-		/missing build inventory/,
+		MISSING_BUILD_INVENTORY_PATTERN,
 	);
 });
 
@@ -215,7 +239,7 @@ describe("the assembled site", () => {
 					assembly: {
 						...fixture.assembly,
 						readRegistry: (selectedRoot) => {
-							throw Error("missing " + join(selectedRoot, "src/sites.mjs"));
+							throw Error(`missing ${join(selectedRoot, "src/sites.mjs")}`);
 						},
 					},
 				}),
@@ -248,7 +272,7 @@ describe("the assembled site", () => {
 		const sources = Object.fromEntries(
 			Object.keys(hashes).map((path) => [
 				path,
-				{ product: path.split("/")[0], file: "old/" + path },
+				{ product: path.split("/")[0], file: `old/${path}` },
 			]),
 		);
 
@@ -280,10 +304,7 @@ describe("the assembled site", () => {
 		const note = join(out, "keep.txt");
 
 		writeFileSync(note, "keep");
-		assert.throws(
-			() => assemble(),
-			/files differ from the build inventory.*move the folder aside or remove it/,
-		);
+		assert.throws(() => assemble(), BUILD_INVENTORY_MISMATCH_PATTERN);
 		assert.equal(readFileSync(note, "utf8"), "keep");
 		assert.equal(readFileSync(record, "utf8"), legacy);
 	});
@@ -297,10 +318,7 @@ describe("the assembled site", () => {
 
 		for (const bad of ["{}", "not JSON"]) {
 			writeFileSync(record, bad);
-			assert.throws(
-				() => assemble(),
-				/output must be empty or contain a CTales build.*move the folder aside or remove it/,
-			);
+			assert.throws(() => assemble(), UNRECOGNIZED_BUILD_DESTINATION_PATTERN);
 			assert.equal(readFileSync(record, "utf8"), bad);
 			assert.equal(
 				readFileSync(join(out, "cloudsoup/index.html"), "utf8"),
@@ -332,7 +350,7 @@ describe("the assembled site", () => {
 			"font bytes",
 		);
 		unlinkSync(font);
-		assert.throws(() => assemble(), /missing local resource.*own\.woff2/);
+		assert.throws(() => assemble(), MISSING_LOCAL_RESOURCE_OWN_WOFF2_PATTERN);
 		assert.equal(
 			readFileSync(join(out, "cloudsoup/own.woff2"), "utf8"),
 			"font bytes",
@@ -370,10 +388,7 @@ describe("the assembled site", () => {
 		assert.ok(existsSync(join(out, retired)));
 		unlinkSync(standalone);
 
-		assert.match(
-			assemble(),
-			/^site: 4 products, \d+ shared files, \d+ files total/m,
-		);
+		assert.match(assemble(), FOUR_PRODUCT_BUILD_SUMMARY_PATTERN);
 		assert.equal(existsSync(join(out, retired)), false);
 		assert.equal(readFileSync(join(out, asset), "utf8"), mark);
 		for (const product of consumers)
@@ -409,7 +424,7 @@ describe("the assembled site", () => {
 		);
 		assert.deepEqual(
 			readdirSync(join(out, "shared/logos")).sort(calculateTextOrder),
-			products.map((product) => product + ".svg").sort(calculateTextOrder),
+			products.map((product) => `${product}.svg`).sort(calculateTextOrder),
 		);
 		for (const product of products) {
 			assert.equal(
@@ -426,7 +441,7 @@ describe("the assembled site", () => {
 				product === "cloudballoon" ? part : "nested part",
 			);
 			assert.equal(
-				readFileSync(join(out, "shared/logos", product + ".svg"), "utf8"),
+				readFileSync(join(out, "shared/logos", `${product}.svg`), "utf8"),
 				product,
 			);
 		}
@@ -510,7 +525,10 @@ describe("the assembled site", () => {
 		assemble(dist);
 		assemble();
 		writeFileSync(join(dist, "shared/fonts/shared.woff2"), "different");
-		assert.throws(() => assemble(), /files differ from the build inventory/);
+		assert.throws(
+			() => assemble(),
+			FILES_DIFFER_FROM_THE_BUILD_INVENTORY_PATTERN,
+		);
 		assert.equal(
 			readFileSync(join(out, "shared/fonts/shared.woff2"), "utf8"),
 			"same",
@@ -546,8 +564,8 @@ describe("the assembled site", () => {
 			JSON.parse(readFileSync(join(dist, ".ctales-build.json"), "utf8")).stale,
 			true,
 		);
-		assert.throws(() => assemble(dist), /shared resources may be stale/);
-		assert.throws(() => assemble(), /shared resources may be stale/);
+		assert.throws(() => assemble(dist), SHARED_RESOURCES_MAY_BE_STALE_PATTERN);
+		assert.throws(() => assemble(), SHARED_RESOURCES_MAY_BE_STALE_PATTERN);
 		assert.equal(existsSync(out), false);
 	});
 
@@ -560,7 +578,7 @@ describe("the assembled site", () => {
 		assemble();
 		assert.equal(existsSync(join(out, "cloudforest/parts/data.js")), false);
 		unlinkSync(join(root, "dist/cloudforest/index.html"));
-		assert.throws(() => assemble(), /cloudforest.*index\.html/);
+		assert.throws(() => assemble(), CLOUDFOREST_INDEX_HTML_PATTERN);
 		assert.equal(
 			readFileSync(join(out, "cloudforest/index.html"), "utf8"),
 			"cloudforest",
@@ -573,7 +591,7 @@ describe("the assembled site", () => {
 
 		assemble();
 		unlinkSync(join(root, "dist/cloudballoon/parts", partFile));
-		assert.throws(() => assemble(), /missing.*cloudballoon\/parts\/data\.js/);
+		assert.throws(() => assemble(), MISSING_CLOUDBALLOON_PARTS_DATA_JS_PATTERN);
 		assert.equal(
 			readFileSync(join(out, "cloudballoon/parts", partFile), "utf8"),
 			part,
@@ -608,7 +626,7 @@ describe("the assembled site", () => {
 			join(root, balloon, "parts", partIndex),
 			renderListScript(missingParts),
 		);
-		assert.throws(() => assemble(), /parts\/absent\.js/);
+		assert.throws(() => assemble(), PARTS_ABSENT_JS_PATTERN);
 		assert.equal(existsSync(out), false);
 	});
 
@@ -622,7 +640,7 @@ describe("the assembled site", () => {
 		);
 		assert.throws(
 			() => assemble(),
-			/parts\/parts\.json: part data: its script throws/,
+			PARTS_JSON_PART_DATA_ITS_SCRIPT_THROWS_PATTERN,
 		);
 		assert.equal(existsSync(out), false);
 	});
@@ -655,7 +673,7 @@ describe("the assembled site", () => {
 			join(root, balloon, "index.html"),
 			'<script src="sound.js"></script>',
 		);
-		assert.throws(() => assemble(), /cloudballoon\/sound\.js/);
+		assert.throws(() => assemble(), CLOUDBALLOON_SOUND_JS_PATTERN);
 		assert.equal(existsSync(out), false);
 	});
 
@@ -663,7 +681,7 @@ describe("the assembled site", () => {
 		const { root, out, assemble, unlinkSync, existsSync } = buildSiteFixture();
 
 		unlinkSync(join(root, "dist/cloudforest/deck.html"));
-		assert.throws(() => assemble(), /missing.*cloudforest\/deck\.html/);
+		assert.throws(() => assemble(), MISSING_CLOUDFOREST_DECK_HTML_PATTERN);
 		assert.equal(existsSync(out), false);
 	});
 
@@ -684,7 +702,7 @@ describe("the assembled site", () => {
 		unlinkSync(join(root, "dist/cloudforest/deck.html"));
 		assert.throws(
 			() => buildAssembledSite(root, out, { ...TEST_SETTINGS, assembly }),
-			/missing.*cloudforest\/deck\.html/,
+			MISSING_CLOUDFOREST_DECK_HTML_PATTERN,
 		);
 		buildAssembledSite(root, out, { ...TEST_SETTINGS, assembly: withLeftOut });
 		assert.equal(existsSync(join(out, "cloudforest/index.html")), true);
@@ -724,7 +742,7 @@ describe("the assembled site", () => {
 
 			assert.throws(
 				() => assemble(),
-				/output must be empty or contain a CTales build/,
+				OUTPUT_MUST_BE_EMPTY_OR_CONTAIN_CTALES_BUILD_PATTERN,
 			);
 			assert.deepEqual(readdirSync(out, { recursive: true }).sort(), files);
 			assert.deepEqual(readFileSync(join(out, "cloudsoup/index.html")), home);
@@ -746,13 +764,13 @@ describe("the assembled site", () => {
 
 		assert.throws(
 			() => assemble(elsewhere),
-			/output must be empty or contain a CTales build/,
+			OUTPUT_MUST_BE_EMPTY_OR_CONTAIN_CTALES_BUILD_PATTERN,
 		);
 		assert.equal(readFileSync(join(elsewhere, "keep.txt"), "utf8"), "keep");
 
 		const dist = join(root, "dist");
 
-		assert.throws(() => assemble(join(dist, "copy")), /output overlaps/);
+		assert.throws(() => assemble(join(dist, "copy")), OUTPUT_OVERLAPS_PATTERN);
 		assert.equal(existsSync(join(dist, "copy")), false);
 	});
 });

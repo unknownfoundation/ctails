@@ -1,12 +1,14 @@
 // Each reachable sharing of places has an explicit expected scoreboard.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cards, game } from "../../../../support/cloudforest/sheet-table.mjs";
+import { cards, game } from "../../../../fixtures/cloudforest/sheet-table.mjs";
 import { ladderGame as ladder } from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildScene as buildSceneOf } from "../../../../../src/cloudforest/features/table/managers/scene-presentation.mjs";
-import { shared } from "../../../../support/cloudforest/sheet-table.mjs";
+import { shared } from "../../../../fixtures/cloudforest/sheet-table.mjs";
 import { collectGame as collect } from "../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+
+const UNREACHABLE_PATTERN = /unreachable/i;
 
 const scoreboards = [
 	[],
@@ -38,7 +40,7 @@ describe("End matrix", () => {
 						const { buildScriptedEnd: scriptedEnd } = await import(
 							"../../../../../src/cloudforest/build/review-states/scripted-end.mjs"
 						);
-						const { table } = game(rule.id, count, 5);
+						const { table } = game({ id: rule.id, seats: count, length: 5 });
 						const ended = scriptedEnd(table, rule, { cards, end, outcome });
 						const order =
 							rule === collect &&
@@ -79,7 +81,7 @@ describe("End matrix", () => {
 							})),
 						);
 						// the heading names the winners, so the line under it says only how the game ended, whoever shares a place
-						assert.equal(scene.endOwl.key, "ended." + ended.endReason);
+						assert.equal(scene.endOwl.key, `ended.${ended.endReason}`);
 					});
 				}
 		}
@@ -89,7 +91,7 @@ it("refuses an unreachable sharing before scripting scores", async () => {
 	const { buildScriptedEnd: scriptedEnd } = await import(
 		"../../../../../src/cloudforest/build/review-states/scripted-end.mjs"
 	);
-	const { table } = game("collect", 2, 5);
+	const { table } = game({ id: "collect", seats: 2, length: 5 });
 	assert.throws(
 		() =>
 			scriptedEnd(table, collect, {
@@ -97,6 +99,6 @@ it("refuses an unreachable sharing before scripting scores", async () => {
 				end: "decks",
 				outcome: "shared-first-2",
 			}),
-		/unreachable/i,
+		new RegExp(UNREACHABLE_PATTERN),
 	);
 });

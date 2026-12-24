@@ -21,7 +21,11 @@ for (const [file, source, callable] of [
 		"function observe() { return true; }",
 		"observe",
 	],
-	["tests/runners/example.mjs", "function runner() { return true; }", "runner"],
+	[
+		"scripts/run/example/example.mjs",
+		"function runner() { return true; }",
+		"runner",
+	],
 	[
 		"tests/unit/shared/example.test.mjs",
 		"function probe() { return true; }",

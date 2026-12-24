@@ -37,9 +37,15 @@ const rows = (html) => {
 				: [
 						parent,
 						node.name,
-						Object.entries(node.attributes).sort(([a], [b]) =>
-							a < b ? -1 : a > b ? 1 : 0,
-						),
+						Object.entries(node.attributes).sort(([a], [b]) => {
+							if (a < b) {
+								return -1;
+							}
+							if (a > b) {
+								return 1;
+							}
+							return 0;
+						}),
 					],
 		);
 	}).slice(1);
@@ -146,7 +152,7 @@ export const compareTrees = (
 	}
 	const list = [...listed]
 		.sort(calculateTextOrder)
-		.map((page) => page + "\n")
+		.map((page) => `${page}\n`)
 		.join("");
 	writePageList(output, list, {
 		site: ROOT,
@@ -163,7 +169,7 @@ if (import.meta.main) {
 		if (args.some((arg) => arg.startsWith("--"))) writeList(args);
 		else compareFiles(args);
 	} catch (error) {
-		writeProblemLine("same-tree: " + error.message);
+		writeProblemLine(`same-tree: ${error.message}`);
 		process.exitCode = 2;
 	}
 }

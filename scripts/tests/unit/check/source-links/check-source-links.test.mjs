@@ -22,6 +22,9 @@ import {
 	inspectSourceLinks,
 } from "../../../../shared/testing/fixtures/source-link-values.mjs";
 
+const ANCHOR_FINDING_SUMMARY_PATTERN =
+	/1 anchors read, 0 source-link exceptions used, 1 finding/;
+
 const expectClean = (result) =>
 	assert.equal(result.code, 0, result.lines.join("\n"));
 
@@ -81,7 +84,7 @@ for (const site of [
 			});
 			expectFinding(
 				await inspect({ readModule }),
-				"src/" + site + "/",
+				`src/${site}/`,
 				"leaves its product without a new tab",
 			);
 		},
@@ -134,7 +137,7 @@ for (const site of ["cloudballoon", "cloudforest"]) {
 					"WEB_SEARCH_ENABLED = false",
 				),
 			};
-			for (const selected of [root, root + "-link"]) {
+			for (const selected of [root, `${root}-link`]) {
 				const readModule = buildSourceModuleReader({
 					replacements,
 					recordRoot: (sourceRoot) => assert.equal(sourceRoot, selected),
@@ -158,12 +161,12 @@ for (const [site, deferred] of [
 		expectClean(await inspect());
 		const { out } = deferred ? scripts.deferred : scripts;
 		const source = readAssemblyAsset(out);
-		const changed = source + "\nexport const changed = true;";
+		const changed = `${source}\nexport const changed = true;`;
 		assert.notEqual(changed, source);
 		writeAssemblyAsset(out, changed);
 		expectFinding(
 			await inspect(),
-			folder + "/" + out,
+			`${folder}/${out}`,
 			"differs from its source build",
 		);
 	});
@@ -174,7 +177,7 @@ it("reports a missing main import and continues to inspect the deferred graph", 
 		includeDeferred: true,
 	});
 	expectClean(await inspect());
-	files[scripts.entry] = 'import "./missing.mjs";\n' + files[scripts.entry];
+	files[scripts.entry] = `import "./missing.mjs";\n${files[scripts.entry]}`;
 	files[scripts.deferred.entry] +=
 		`\nexport function stray() { return '<a href="https://example.org">Guide</a>'; }`;
 	const result = await inspect();
@@ -202,7 +205,7 @@ for (const linked of [false, true]) {
 				writeAssemblyAsset,
 				writeInventory,
 			} = buildSourceDeliveryCase("cloudballoon", { assembled: true });
-			const selected = linked ? root + "-link" : root;
+			const selected = linked ? `${root}-link` : root;
 			const readModule = buildSourceModuleReader({
 				recordRoot: (path) => assert.equal(path, selected),
 			});
@@ -213,7 +216,7 @@ for (const linked of [false, true]) {
 			writeInventory();
 			expectFinding(
 				await inspect(options),
-				folder + "/" + scripts.out,
+				`${folder}/${scripts.out}`,
 				"differs from its source build",
 			);
 		},
@@ -239,19 +242,16 @@ for (const [contents, reason] of [
 	],
 	["{", "JSON"],
 ]) {
-	it(
-		"reports an unusable assembly inventory with its cause: " + reason,
-		async () => {
-			const { inspect, writeAssemblyAsset } = buildSourceDeliveryCase(
-				"cloudballoon",
-				{
-					assembled: true,
-				},
-			);
-			writeAssemblyAsset(BUILT_EVIDENCE.layout.buildInventoryFile, contents);
-			expectFinding(await inspect(), "cannot read build inventory", reason);
-		},
-	);
+	it(`reports an unusable assembly inventory with its cause: ${reason}`, async () => {
+		const { inspect, writeAssemblyAsset } = buildSourceDeliveryCase(
+			"cloudballoon",
+			{
+				assembled: true,
+			},
+		);
+		writeAssemblyAsset(BUILT_EVIDENCE.layout.buildInventoryFile, contents);
+		expectFinding(await inspect(), "cannot read build inventory", reason);
+	});
 }
 
 it("reports an unreadable exception ledger and still measures readable anchors", async () => {
@@ -262,10 +262,7 @@ it("reports an unreadable exception ledger and still measures readable anchors",
 		"cannot read exception ledger",
 		"missing exception ledger",
 	);
-	assert.match(
-		result.last,
-		/1 anchors read, 0 source-link exceptions used, 1 finding/,
-	);
+	assert.match(result.last, ANCHOR_FINDING_SUMMARY_PATTERN);
 });
 
 it("reports the invalid anchor address without skipping another anchor on the page", async () => {
@@ -274,8 +271,8 @@ it("reports the invalid anchor address without skipping another anchor on the pa
 			approved +
 			'\n<a href="https://[">Invalid</a>\n<a href="https://example.test/">Guide</a>',
 	});
-	expectFinding(result, PAGE + ":2:", "invalid link address");
-	expectFinding(result, PAGE + ":3:", "leaves its product without a new tab");
+	expectFinding(result, `${PAGE}:2:`, "invalid link address");
+	expectFinding(result, `${PAGE}:3:`, "leaves its product without a new tab");
 });
 
 it("holds a known answer producer to an observed shared renderer call even for a copied chip", () => {
@@ -336,7 +333,7 @@ it("reads script-written anchors beside a declared loader registration", async (
 	assert.equal(result.code, 1, result.last);
 	assert.ok(
 		result.lines.some((line) =>
-			line.includes(script + ":2: leaves its product"),
+			line.includes(`${script}:2: leaves its product`),
 		),
 	);
 });

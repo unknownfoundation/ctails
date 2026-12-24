@@ -51,7 +51,7 @@ Run these commands from the checkout root after building the site. The System so
 
 ```sh
 npm run check -- interface-words
-node tests/e2e/addresses/interface-words/run.mjs all
+node tests/browser/shared/support/addresses/interface-words/run.mjs all
 npm run check -- locales cloudsoup
 npm run check -- texts cloudsoup
 npm run check -- pseudo-locale cloudsoup

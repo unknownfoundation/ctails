@@ -1,9 +1,17 @@
-import * as ruleBookFixture from "../../../../../../support/cloudforest/rule-book-fixture.mjs";
+import {
+	cards as ruleBookFixtureCards,
+	inputs as ruleBookFixtureInputs,
+	ruleBook as ruleBookFixtureRuleBook,
+	tableFor as ruleBookFixtureTableFor,
+	draft as ruleBookFixtureDraft,
+} from "../../../../../../fixtures/cloudforest/rule-book-fixture.mjs";
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { requireWrongChoices } from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-supply.mjs";
 import { config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { card } from "../../../../../../support/cloudforest/fixtures.mjs";
+import { card } from "../../../../../../fixtures/cloudforest/table-fixtures.mjs";
+
+const SHORT_PATTERN = /short.*2.*3/;
 
 const singleCard = { id: "single", wrong: ["first", "second"] };
 
@@ -18,7 +26,7 @@ it("accepts a pool larger than the requested choice count", () => {
 it("identifies a choice count that is not a positive whole number", () => {
 	for (const count of [0, -1, 1.5])
 		assert.throws(() => requireWrongChoices(singleCard, count), {
-			message: "Invalid wrong-choice count for single: " + count,
+			message: `Invalid wrong-choice count for single: ${count}`,
 		});
 });
 
@@ -38,7 +46,11 @@ it("identifies the card and the available and requested counts when the pool is 
 });
 
 {
-	const { cards, inputs, ruleBook, tableFor, draft } = ruleBookFixture;
+	const cards = ruleBookFixtureCards,
+		inputs = ruleBookFixtureInputs,
+		ruleBook = ruleBookFixtureRuleBook,
+		tableFor = ruleBookFixtureTableFor,
+		draft = ruleBookFixtureDraft;
 
 	describe("site rule book", () => {
 		it("A reachable short card fails before a game starts", () => {
@@ -47,10 +59,10 @@ it("identifies the card and the available and requested counts when the pool is 
 			assert.throws(
 				() =>
 					tableFor(book, "last-card", deck).start(
-						draft(book, "last-card", 2),
+						draft({ book, id: "last-card", seats: 2 }),
 						inputs,
 					),
-				/short.*2.*3/,
+				new RegExp(SHORT_PATTERN),
 			);
 		});
 	});

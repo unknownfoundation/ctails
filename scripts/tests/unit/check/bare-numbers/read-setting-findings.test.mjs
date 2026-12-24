@@ -9,6 +9,9 @@ import {
 	readSettingSchema,
 } from "../../../../check/bare-numbers/read-setting-findings.mjs";
 
+const SCHEMA_PROPERTIES_DELAY_UNIT_MUST_BE_ONE_OF_PATTERN =
+	/schema #\/properties\/delay: "unit" must be one of/;
+
 const path = "src/cloudsoup/features/reading/config/settings.mjs";
 const schemaPath = path.replace(".mjs", "-schema.mjs");
 const inspect = (source, schema) =>
@@ -74,7 +77,7 @@ it("accepts a schema unit and reports the missing and unknown annotation", () =>
 	);
 	assert.match(
 		unknown.lines[0],
-		/schema #\/properties\/delay: "unit" must be one of/,
+		SCHEMA_PROPERTIES_DELAY_UNIT_MUST_BE_ONE_OF_PATTERN,
 	);
 	assert.ok(unknown.lines[0].endsWith(`; settings in ${path} unassessed`));
 });
@@ -107,7 +110,7 @@ it("reads the authored schema of a setting from either supported record represen
 	const scope = "src/cloudsoup/config/";
 	const schema = { properties: { delay: { unit: "Ms" } } };
 	for (const suffix of ["-schema.mjs", ".schema.json"]) {
-		const context = buildCheckValues({ [scope + "settings" + suffix]: schema });
+		const context = buildCheckValues({ [`${scope}settings${suffix}`]: schema });
 		assert.deepEqual(
 			readSettingSchema(join(context.root, scope, "settings.mjs"), context),
 			schema,
@@ -124,8 +127,8 @@ it("uses the same unit for an inherited layout field in game and screen layers",
 	const plate = { unit: "Px" };
 	const board = { unit: "Count" };
 	const context = buildCheckValues({
-		[folder + "table.schema.json"]: { properties: { plate } },
-		[folder + "game.schema.json"]: { properties: { board } },
+		[`${folder}table.schema.json`]: { properties: { plate } },
+		[`${folder}game.schema.json`]: { properties: { board } },
 	});
 	const table = readSettingSchema(
 		join(context.root, folder, "table.mjs"),

@@ -4,19 +4,19 @@ const FAMILY_ASSET_FOLDER = REPOSITORY_LAYOUT.assetFolder;
 
 export const FAMILY_ASSET_PATHS = Object.freeze({
 	portraits: Object.freeze({
-		source: FAMILY_ASSET_FOLDER + "/animals/portraits/",
+		source: `${FAMILY_ASSET_FOLDER}/animals/portraits/`,
 		delivered: "shared/animals/",
 	}),
 	logos: Object.freeze({
-		source: FAMILY_ASSET_FOLDER + "/logos/",
+		source: `${FAMILY_ASSET_FOLDER}/logos/`,
 		delivered: "shared/logos/",
 	}),
 	icons: Object.freeze({
-		source: FAMILY_ASSET_FOLDER + "/icons/",
+		source: `${FAMILY_ASSET_FOLDER}/icons/`,
 		delivered: "shared/icons/",
 	}),
 	fonts: Object.freeze({
-		source: FAMILY_ASSET_FOLDER + "/fonts/",
+		source: `${FAMILY_ASSET_FOLDER}/fonts/`,
 		delivered: "shared/fonts/",
 	}),
 });

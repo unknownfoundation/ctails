@@ -13,7 +13,7 @@ export function writeLogoTwinkle(logo, showsTwinkle) {
 }
 
 export function bindLogoPressListeners(selectElements, onPress) {
-	selectElements(".masthead-logo:not(a .masthead-logo)").forEach((logo) => {
+	for (const logo of selectElements(".masthead-logo:not(a .masthead-logo)")) {
 		logo.addEventListener("click", () => onPress(logo));
-	});
+	}
 }

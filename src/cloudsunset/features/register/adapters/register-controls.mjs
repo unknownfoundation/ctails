@@ -6,5 +6,5 @@ export const readPeriodJumps = () =>
 export const bindPeriodJump = (button, move) =>
 	button.addEventListener("click", () => move(button.dataset.to));
 export const measureRowLayout = () => {
-	void readRegisterBrowser().document.body.offsetWidth;
+	const _layoutWidth = readRegisterBrowser().document.body.offsetWidth;
 };

@@ -11,6 +11,21 @@ import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 import { resolvePartMarkup } from "../../../../check/built-evidence/read-parts.mjs";
 
+const PART_TEXT_FINDING_SUMMARY_PATTERN =
+	/1 pages read, 2 parts read, 4 text nodes read, 1 marked elements read, 0 computed dates read, 1 finding$/;
+const ONE_PART_TEXT_FINDING_PATTERN =
+	/1 pages read, 1 parts read, 2 text nodes read, .*1 finding$/;
+const DATA_FIELD_CLOUDSOUP_AREAS_STORAGE_JSON_NAME_PATTERN =
+	/data-field="cloudsoup\/areas\/storage\.json#name".*Storage/;
+const AN_AUTHORED_QUESTION_PATTERN = /An authored question/;
+const INVALID_QUIZ_AREA_STORAGE_PATTERN = /Invalid quiz area storage/;
+const TRAILING_1_FINDING_IN_CLOUDSOUP_PATTERN = /1 finding in cloudsoup$/;
+const TRAILING_0_FINDINGS_IN_CLOUDSOUP_PATTERN = /0 findings in cloudsoup$/;
+const TWO_PART_TEXT_FINDINGS_PATTERN =
+	/1 pages read, 1 parts read, 2 text nodes read, .*2 findings$/;
+const FOREST_PART_FINDINGS_PATTERN =
+	/1 pages read, 2 parts read, 2 text nodes read, .*4 findings in cloudforest$/;
+
 it("accepts an answer index with distinct Forest IDs and names malformed or repeated IDs", () => {
 	const read = (index) =>
 		resolvePartMarkup(
@@ -91,7 +106,7 @@ it("keeps search index area names, cards and uncovered records at their markup a
 	);
 	assert.match(
 		fragments[0].html,
-		/data-field="cloudsoup\/areas\/storage\.json#name".*Storage/,
+		DATA_FIELD_CLOUDSOUP_AREAS_STORAGE_JSON_NAME_PATTERN,
 	);
 	assert.equal(fragments[1].html, "<a>Card</a>");
 	assert.equal(fragments[2].html, "<a>Retired</a>");
@@ -130,7 +145,7 @@ describe("texts judge", () => {
 			parts.map(({ at }) => at),
 			["q"],
 		);
-		assert.match(parts[0].html, /An authored question/);
+		assert.match(parts[0].html, AN_AUTHORED_QUESTION_PATTERN);
 	});
 
 	it("rejects a packed quiz area whose groups were removed", () => {
@@ -165,7 +180,7 @@ describe("texts judge", () => {
 		assert.equal(buildMarkedMarkup(area)[0].at, "q");
 		assert.throws(
 			() => buildMarkedMarkup({ ...area, groups: undefined }),
-			/Invalid quiz area storage/,
+			INVALID_QUIZ_AREA_STORAGE_PATTERN,
 		);
 	});
 });
@@ -174,13 +189,15 @@ const checkConditionTexts = (result, reference, want) => {
 	assert.equal(result.code, want ? 1 : 0, result.lines.join("\n"));
 	assert.match(
 		result.last,
-		want ? /1 finding in cloudsoup$/ : /0 findings in cloudsoup$/,
+		want
+			? new RegExp(TRAILING_1_FINDING_IN_CLOUDSOUP_PATTERN)
+			: new RegExp(TRAILING_0_FINDINGS_IN_CLOUDSOUP_PATTERN),
 	);
 	if (want)
 		assert.ok(
 			result.lines.some(
 				(line) =>
-					line.includes(reference + ".condition") && line.includes(want),
+					line.includes(`${reference}.condition`) && line.includes(want),
 			),
 			result.lines.join("\n"),
 		);
@@ -189,7 +206,7 @@ const checkConditionTexts = (result, reference, want) => {
 it("finds a fixture word in a built part and names each declared part missing from dist", () => {
 	const files = ["rows", "absent"].map((name) => ({
 		name,
-		source: "input/" + name + ".js",
+		source: `input/${name}.js`,
 	}));
 	const root = buildTreeWithRecords(
 		'<b data-label="a.b">Title</b>',
@@ -220,16 +237,13 @@ it("finds a fixture word in a built part and names each declared part missing fr
 			(line) => line.includes("NOREAD") && line.includes("later/absent.js"),
 		),
 	);
-	assert.match(
-		result.last,
-		/1 pages read, 1 parts read, 2 text nodes read, .*2 findings$/,
-	);
+	assert.match(result.last, TWO_PART_TEXT_FINDINGS_PATTERN);
 });
 
 it("allows a separator in every record of its listed part and flags the same separator in another part", () => {
 	const files = ["rows", "other"].map((name) => ({
 		name,
-		source: name + ".js",
+		source: `${name}.js`,
 	}));
 	const separator = '<i class="sep">·</i>';
 	const root = buildTreeWithRecords(
@@ -256,10 +270,7 @@ it("allows a separator in every record of its listed part and flags the same sep
 			),
 		),
 	);
-	assert.match(
-		result.last,
-		/1 pages read, 2 parts read, 4 text nodes read, 1 marked elements read, 0 computed dates read, 1 finding$/,
-	);
+	assert.match(result.last, PART_TEXT_FINDING_SUMMARY_PATTERN);
 });
 
 it("reads Forest checkpoint-only parts and rejects broken positions and unmarked embedded text", () => {
@@ -281,7 +292,7 @@ it("reads Forest checkpoint-only parts and rejects broken positions and unmarked
 	};
 	const files = Object.keys(data).map((name) => ({
 		name,
-		source: name + ".js",
+		source: `${name}.js`,
 	}));
 	const root = {
 		"src/cloudforest/build/config.mjs": {
@@ -292,7 +303,7 @@ it("reads Forest checkpoint-only parts and rejects broken positions and unmarked
 		"scripts/check/texts/settings.mjs": [],
 		...Object.fromEntries(
 			Object.entries(data).map(([name, value]) => [
-				"dist/cloudforest/parts/" + name + ".js",
+				`dist/cloudforest/parts/${name}.js`,
 				`window.CTales.parts.register(${JSON.stringify(name)}, ${JSON.stringify(value)});`,
 			]),
 		),
@@ -303,7 +314,7 @@ it("reads Forest checkpoint-only parts and rejects broken positions and unmarked
 	for (const name of ["review-flash", "review-ladder", "table"]) {
 		assert.ok(
 			result.lines.some(
-				(line) => line.includes("NOREAD") && line.includes("/" + name + ".js"),
+				(line) => line.includes("NOREAD") && line.includes(`/${name}.js`),
 			),
 		);
 	}
@@ -314,10 +325,7 @@ it("reads Forest checkpoint-only parts and rejects broken positions and unmarked
 				line.includes("Stray word"),
 		),
 	);
-	assert.match(
-		result.last,
-		/1 pages read, 2 parts read, 2 text nodes read, .*4 findings in cloudforest$/,
-	);
+	assert.match(result.last, FOREST_PART_FINDINGS_PATTERN);
 });
 
 it("judges the text rendered from the records inside a compressed question part", () => {
@@ -362,10 +370,7 @@ it("judges the text rendered from the records inside a compressed question part"
 				line.includes('the text "Fixture stem" lies in no element marked'),
 		),
 	);
-	assert.match(
-		result.last,
-		/1 pages read, 1 parts read, 2 text nodes read, .*1 finding$/,
-	);
+	assert.match(result.last, ONE_PART_TEXT_FINDING_PATTERN);
 });
 
 for (const [kind, valueKey, caseScope] of [
@@ -387,14 +392,14 @@ for (const [kind, valueKey, caseScope] of [
 			const service = "cloudsoup/areas/storage.json#services[id=service-one]";
 			const reference = `${service}.${caseScope}`;
 			const record = {
-				[valueKey]: { ref: reference + ".text", text: "1 GB" },
+				[valueKey]: { ref: `${reference}.text`, text: "1 GB" },
 				condition: stored,
 			};
 			const pageText = `<p data-field="${reference}.condition">${shown}</p>`;
 			const tree = buildTreeWithRecords(pageText, undefined, {
 				"scripts/check/texts/settings.mjs": [],
 				"data/cloudsoup/cards/storage.json": [
-					{ name: { ref: service + ".name", text: "One" }, record },
+					{ name: { ref: `${service}.name`, text: "One" }, record },
 				],
 				"src/shared/locales/fixture.json": { title: "Fixture" },
 				"package.json": { version: "1.0.0" },

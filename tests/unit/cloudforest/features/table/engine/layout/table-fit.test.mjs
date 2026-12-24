@@ -1,12 +1,18 @@
 import { describe, it } from "node:test";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { calculateLeastHandStep as leastHandStep } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
-import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import {
+	gap as desktopLayoutGap,
+	expectedRow as desktopLayoutExpectedRow,
+	SEATED_GAMES as desktopLayoutSeatedGames,
+	lay as desktopLayoutLay,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import assert from "node:assert/strict";
 
 {
-	const { gap, expectedRow } = desktopLayout;
+	const gap = desktopLayoutGap,
+		expectedRow = desktopLayoutExpectedRow;
 
 	it("lays a hand of twelve in turn and a waiting top hand of six at the owners’ screen at one card size, the twelve scrolling past the least step", () => {
 		const input = {
@@ -73,7 +79,8 @@ it("counts the owl and the plate bar when equally faulty card widths compete", (
 });
 
 {
-	const { SEATED_GAMES, lay } = desktopLayout;
+	const SEATED_GAMES = desktopLayoutSeatedGames,
+		lay = desktopLayoutLay;
 
 	describe("One standard of cards and hands a screen", () => {
 		it("lays every count of seats and every seated game at one card size on a screen", () => {
@@ -85,22 +92,35 @@ it("counts the owl and the plate bar when equally faulty card widths compete", (
 				const sizes = new Set(
 					SEATED_GAMES.flatMap((game) =>
 						[1, 2, 3, 4].map(
-							(seatCount) => lay(game, seatCount, box, -1, 6).waitingWidth,
+							(seatCount) =>
+								lay({ game, seatCount, box, turn: -1, count: 6 }).waitingWidth,
 						),
 					),
 				);
 				assert.equal(
 					sizes.size,
 					1,
-					JSON.stringify(box) + ": " + [...sizes].join(", "),
+					`${JSON.stringify(box)}: ${[...sizes].join(", ")}`,
 				);
 			}
 		});
 
 		it("never lays smaller cards on a wider and taller screen than the design screen", () => {
 			assert.ok(
-				lay("last-card", 4, { width: 1920, height: 980 }, -1, 6).waitingWidth >=
-					lay("last-card", 4, { width: 1440, height: 847 }, -1, 6).waitingWidth,
+				lay({
+					game: "last-card",
+					seatCount: 4,
+					box: { width: 1920, height: 980 },
+					turn: -1,
+					count: 6,
+				}).waitingWidth >=
+					lay({
+						game: "last-card",
+						seatCount: 4,
+						box: { width: 1440, height: 847 },
+						turn: -1,
+						count: 6,
+					}).waitingWidth,
 			);
 		});
 	});

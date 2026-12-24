@@ -6,7 +6,7 @@ import {
 	readShownRows,
 } from "../../../../../../src/cloudsunset/features/register/adapters/count-index.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("indexes end dates and Next to go separately from the grouped rows", (t) => {
 	const page = registerFixture(t);

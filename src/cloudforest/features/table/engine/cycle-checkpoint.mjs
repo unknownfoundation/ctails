@@ -63,7 +63,7 @@ export function isCycleCheckpointValid(table, rule) {
 function isFinishingOrderValid(table, seats, owed) {
 	if (table.finishingRound !== null) {
 		const { reached, toPlay } = table.finishingRound ?? {};
-		if (!Array.isArray(reached) || !reached.length || !Array.isArray(toPlay))
+		if (!(Array.isArray(reached) && reached.length && Array.isArray(toPlay)))
 			return false;
 		const ids = [...reached, ...toPlay];
 		if (
@@ -101,7 +101,7 @@ function hasValidCycleBindings(table, hands, hasActiveQuestion) {
 		if (
 			faces.length !== table.rules.game.deckSize ||
 			faces.some((face) => !face.suit) ||
-			new Set(faces.map((face) => face.rank + "-" + face.suit)).size !==
+			new Set(faces.map((face) => `${face.rank}-${face.suit}`)).size !==
 				faces.length ||
 			Object.keys(table.cardQuestions).length !== handCards.length ||
 			handCards.some(

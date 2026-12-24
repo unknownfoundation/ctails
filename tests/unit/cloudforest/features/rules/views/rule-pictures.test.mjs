@@ -7,13 +7,29 @@ import { renderRulePicture } from "../../../../../../src/cloudforest/features/ru
 import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { shortSheet } from "../../../../../support/cloudforest/build-markup.mjs";
 
+const RULE_PICTURE_BOX_SHADOW_PATTERN =
+	/\.rule-picture :is\([^}]+\{[^}]*box-shadow:\s*none;[^}]*filter:\s*none/;
+const SPAN_CLASS_CARD_LAST_PATTERN =
+	/<span class="card last-card-face"[^>]*data-kind="joker".*?<\/span><\/span>/s;
+const FOLLOW_TOP_CARD_SUIT_PATTERN =
+	/Follow the top card's suit, or the suit marked in its corner\./;
+const UNREGISTERED_PATTERN = /unregistered/;
+const SPAN_CLASS_CORNER_RANK_PATTERN =
+	/<span class="corner"><b class="rank"[^>]*>★<\/b><svg class="sign" data-suit="cone"/;
+const FOLLOW_MARK_PATTERN = /follow-mark/;
+
 it("rejects a picture that has no registered drawing", () => {
 	assert.throws(
 		() =>
-			renderRulePicture({}, "unregistered", "last-card", {
-				shared: { deck: {} },
+			renderRulePicture({
+				markup: {},
+				picture: "unregistered",
+				game: "last-card",
+				book: {
+					shared: { deck: {} },
+				},
 			}),
-		/unregistered/,
+		new RegExp(UNREGISTERED_PATTERN),
 	);
 });
 
@@ -23,7 +39,7 @@ it("rejects a picture that has no registered drawing", () => {
 	it("rule illustrations have no card or icon shadow", () => {
 		assert.match(
 			read("features/rules/views/rules.css"),
-			/\.rule-picture :is\([^}]+\{[^}]*box-shadow:\s*none;[^}]*filter:\s*none/,
+			RULE_PICTURE_BOX_SHADOW_PATTERN,
 		);
 	});
 }
@@ -32,17 +48,8 @@ startPageInputs();
 
 it("the Last card rules show the suit to follow in the joker's corner, under its star, as a card shows its rank and suit", () => {
 	const sheet = shortSheet("last-card");
-	assert.match(
-		sheet,
-		/Follow the top card's suit, or the suit marked in its corner\./,
-	);
-	const joker =
-		/<span class="card last-card-face"[^>]*data-kind="joker".*?<\/span><\/span>/s.exec(
-			sheet,
-		)?.[0] ?? "";
-	assert.match(
-		joker,
-		/<span class="corner"><b class="rank"[^>]*>★<\/b><svg class="sign" data-suit="cone"/,
-	);
-	assert.doesNotMatch(joker, /follow-mark/);
+	assert.match(sheet, FOLLOW_TOP_CARD_SUIT_PATTERN);
+	const joker = SPAN_CLASS_CARD_LAST_PATTERN.exec(sheet)?.[0] ?? "";
+	assert.match(joker, SPAN_CLASS_CORNER_RANK_PATTERN);
+	assert.doesNotMatch(joker, FOLLOW_MARK_PATTERN);
 });

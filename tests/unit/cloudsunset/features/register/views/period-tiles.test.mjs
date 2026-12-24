@@ -4,12 +4,12 @@ import {
 	renderSoonKey,
 	renderTiles,
 } from "../../../../../../src/cloudsunset/features/register/views/period-tiles.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 test("the tiles show exact counts and keep the press hidden until the page binds it", () => {
 	const doc = builtDocument(
-		renderTiles(
-			[
+		renderTiles({
+			periods: [
 				{
 					id: "ends-next",
 					count: 2,
@@ -18,14 +18,14 @@ test("the tiles show exact counts and keep the press hidden until the page binds
 					urgency: "mid",
 				},
 			],
-			3,
-			"2027-01-04",
-			{
+			gone: 3,
+			checkedOn: "2027-01-04",
+			words: {
 				formatDayMonthYear: (day) => day,
-				renderRewritableDay: (day) => "<time>" + day + "</time>",
+				renderRewritableDay: (day) => `<time>${day}</time>`,
 				renderLabelledWord: (key, options) => options?.fill?.date ?? key,
 			},
-		),
+		}),
 	);
 	assert.deepEqual(
 		doc.querySelectorAll(".cell-count").map(({ textContent }) => textContent),

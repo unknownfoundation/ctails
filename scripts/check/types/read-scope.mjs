@@ -34,7 +34,7 @@ const TYPE_INPUT_EXTENSION = /\.(?:[cm]?js|json)$/;
 /** @param {unknown} value @param {string} name @param {string[]} findings */
 const readPaths = (value, name, findings) => {
 	if (!(Array.isArray(value) && value.length)) {
-		findings.push(name + " must contain a nonempty list of paths");
+		findings.push(`${name} must contain a nonempty list of paths`);
 
 		return [];
 	}
@@ -50,7 +50,7 @@ const readPaths = (value, name, findings) => {
 			isAbsolute(path) ||
 			paths.has(path)
 		) {
-			findings.push(name + " has an invalid or repeated path: " + path);
+			findings.push(`${name} has an invalid or repeated path: ${path}`);
 		} else paths.add(path);
 	}
 
@@ -66,7 +66,7 @@ const resolveSourceAlias = (root, file, readLink) => {
 
 	if (!(JAVASCRIPT.test(file) && target))
 		throw new Error(
-			"Symbolic link is not an internal JavaScript source alias: " + file,
+			`Symbolic link is not an internal JavaScript source alias: ${file}`,
 		);
 
 	return target;
@@ -89,7 +89,7 @@ const readSourceFolder = (
 			);
 		// Explicit compiler ownership takes precedence over discovery ignores.
 		const named = [...declaredSources].flatMap((source) => {
-			if (!source.startsWith(name + "/") || checkFiles.includes(source, false))
+			if (!source.startsWith(`${name}/`) || checkFiles.includes(source, false))
 				return [];
 
 			const path = join(root, source);
@@ -115,7 +115,7 @@ const readSourceFolder = (
 };
 
 const isToolTestInput = (source, layout) =>
-	source.startsWith(layout.toolFolder + "/") &&
+	source.startsWith(`${layout.toolFolder}/`) &&
 	(source.endsWith(".test.mjs") ||
 		source.includes("/fixtures/") ||
 		source.startsWith("scripts/shared/testing/"));
@@ -190,7 +190,7 @@ const checkSourceAliases = (root, files, { aliases, findings, realPath }) => {
 					target,
 			);
 		} catch (error) {
-			findings.push("Cannot read symbolic link " + source + ": " + error);
+			findings.push(`Cannot read symbolic link ${source}: ${error}`);
 		}
 		aliases.delete(source);
 	}
@@ -213,7 +213,7 @@ const readRoots = (value, configurationFile, { findings, unassessed }) => {
 	const names = new Set();
 
 	for (const [index, entry] of value.entries()) {
-		const label = "root " + (index + 1);
+		const label = `root ${index + 1}`;
 		const before = findings.length;
 		const compilerRoot = parseCompilerRoot(entry, label, {
 			configurationFile,
@@ -222,7 +222,7 @@ const readRoots = (value, configurationFile, { findings, unassessed }) => {
 		const name = compilerRoot?.name ?? label;
 		if (names.has(name))
 			findings.push(
-				"Repeated compiler root name in " + configurationFile + ": " + name,
+				`Repeated compiler root name in ${configurationFile}: ${name}`,
 			);
 		if (findings.length !== before) unassessed.add(name);
 		names.add(name);
@@ -235,14 +235,14 @@ const readRoots = (value, configurationFile, { findings, unassessed }) => {
 /** @param {Record<string, unknown>} entry @param {string} key @param {string} label @param {string[]} findings */
 const readOptionalPaths = (entry, key, { label, findings }) => {
 	return Object.hasOwn(entry, key)
-		? readPaths(entry[key], label + " " + key, findings)
+		? readPaths(entry[key], `${label} ${key}`, findings)
 		: [];
 };
 
 /** @param {unknown} entry @param {string} label @param {string[]} findings @returns {CompilerRoot | undefined} */
 const parseCompilerRoot = (entry, label, { configurationFile, findings }) => {
 	if (!isRecord(entry)) {
-		findings.push(label + " in " + configurationFile + " must be an object");
+		findings.push(`${label} in ${configurationFile} must be an object`);
 
 		return;
 	}
@@ -284,13 +284,13 @@ const parseCompilerRoot = (entry, label, { configurationFile, findings }) => {
 				fields.join(", "),
 		);
 	if (typeof name !== "string" || !COMPILER_ROOT_NAME.test(name)) {
-		findings.push(label + " has an invalid compiler root name: " + name);
+		findings.push(`${label} has an invalid compiler root name: ${name}`);
 
 		return;
 	}
 	if (environment !== "node" && environment !== "dom") {
 		findings.push(
-			name + " has an unknown compiler environment: " + environment,
+			`${name} has an unknown compiler environment: ${environment}`,
 		);
 
 		return;
@@ -317,11 +317,11 @@ const checkRootFiles = (
 
 	for (const path of files) {
 		if (!sources.files.has(path))
-			findings.push(name + " lists a missing or invalid source: " + path);
+			findings.push(`${name} lists a missing or invalid source: ${path}`);
 		const target = sources.aliases.get(path);
 		if (target && !files.includes(target))
 			findings.push(
-				name + " must own symbolic link target " + target + " for " + path,
+				`${name} must own symbolic link target ${target} for ${path}`,
 			);
 	}
 	for (const path of imported) {
@@ -334,11 +334,9 @@ const checkRootFiles = (
 				fileSystem.realPath(file) !== file ||
 				!fileSystem.isFile(file)
 			)
-				findings.push(name + " lists an invalid imported input: " + path);
+				findings.push(`${name} lists an invalid imported input: ${path}`);
 		} catch (error) {
-			findings.push(
-				name + " cannot read imported input " + path + ": " + error,
-			);
+			findings.push(`${name} cannot read imported input ${path}: ${error}`);
 		}
 	}
 };
@@ -390,9 +388,7 @@ export const readScope = (
 	);
 
 	if (fields.length)
-		findings.push(
-			"Unknown keys in " + configurationFile + ": " + fields.join(", "),
-		);
+		findings.push(`Unknown keys in ${configurationFile}: ${fields.join(", ")}`);
 
 	const beforeActive = findings.length;
 	const activeRoots = new Set(

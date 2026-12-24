@@ -5,6 +5,13 @@ import { renderLastCardFace as lastCardFace } from "../../../../src/cloudforest/
 import { buildNumberedLastCardCopies as lastCardCopyNumbers } from "../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
 import { formatSuitWord } from "../../../../src/cloudforest/shared/suit-words.mjs";
 
+const ARIA_LABEL_PATTERN = /aria-label="[^,]+, ([^",]+)/;
+const ARIA_LABEL_CONE_FOLLOW_PATTERN =
+	/aria-label="Cone to follow on 4, Acorn"/;
+const EFFECT_CORNER_PATTERN = /effect-corner/;
+const ACORN_CONE_PATTERN = />Acorn(?: 2)?<|>Cone</;
+const SUIT_ACORN_PATTERN = /#suit-acorn/;
+
 const rule = { kingDrawCount: 2 };
 const deck = { playSuits: ["cone", "leaf", "acorn", "mushroom"] };
 const words = {
@@ -18,9 +25,9 @@ const words = {
 	"card.jokerArt.crow": "Crow",
 };
 function word(key, { name, count, rank, suit, card, caption } = {}) {
-	if (key === "card.faceCopy") return name + " " + count;
-	if (key === "card.playName") return rank + ", " + suit;
-	if (key === "card.playCaption") return card + ", " + caption;
+	if (key === "card.faceCopy") return `${name} ${count}`;
+	if (key === "card.playName") return `${rank}, ${suit}`;
+	if (key === "card.playCaption") return `${card}, ${caption}`;
 	return words[key];
 }
 const acorn = {
@@ -54,9 +61,8 @@ function faceIdentity(place, places, areaName) {
 		formatSuitWord,
 		escape: String,
 	});
-	if (place.kind !== "joker")
-		assert.doesNotMatch(card, />Acorn(?: 2)?<|>Cone</);
-	return card.match(/aria-label="[^,]+, ([^",]+)/)?.[1];
+	if (place.kind !== "joker") assert.doesNotMatch(card, ACORN_CONE_PATTERN);
+	return card.match(ARIA_LABEL_PATTERN)?.[1];
 }
 
 describe("Last card faces", () => {
@@ -71,7 +77,7 @@ describe("Last card faces", () => {
 	it("the accessible pile name gives the locale both the follow suit and the printed face", () => {
 		const label = (key, values) =>
 			key === "heap.follow"
-				? values.suit + " to follow on " + values.card
+				? `${values.suit} to follow on ${values.card}`
 				: word(key, values);
 		const card = lastCardFace(acorn, {
 			deck,
@@ -81,7 +87,7 @@ describe("Last card faces", () => {
 			formatSuitWord,
 			escape: String,
 		});
-		assert.match(card, /aria-label="Cone to follow on 4, Acorn"/);
+		assert.match(card, ARIA_LABEL_CONE_FOLLOW_PATTERN);
 	});
 
 	it("numbers repeated rank and suit faces even with captions off", () => {
@@ -98,28 +104,25 @@ describe("Last card faces", () => {
 		["king", "K", "Next seat draws"],
 		["ace", "A", "Reverse play"],
 	]) {
-		it(
-			"renders the " + kind + " with its suit and no Ladder action hint",
-			() => {
-				const place = { ...acorn, kind, rank };
-				const label = (key) =>
-					key === "card.effect." + kind ? effect : word(key);
-				const render = (showEffects) =>
-					lastCardFace(place, {
-						deck,
-						rule,
-						formatWord: label,
-						formatSuitWord,
-						escape: String,
-						showEffects,
-					});
-				assert.match(render(true), new RegExp(effect));
-				const ladderFace = render(false);
-				assert.match(ladderFace, new RegExp(">" + rank + "</b>"));
-				assert.match(ladderFace, /#suit-acorn/);
-				assert.doesNotMatch(ladderFace, /effect-corner/);
-			},
-		);
+		it(`renders the ${kind} with its suit and no Ladder action hint`, () => {
+			const place = { ...acorn, kind, rank };
+			const label = (key) =>
+				key === `card.effect.${kind}` ? effect : word(key);
+			const render = (showEffects) =>
+				lastCardFace(place, {
+					deck,
+					rule,
+					formatWord: label,
+					formatSuitWord,
+					escape: String,
+					showEffects,
+				});
+			assert.match(render(true), new RegExp(effect));
+			const ladderFace = render(false);
+			assert.match(ladderFace, new RegExp(`>${rank}</b>`));
+			assert.match(ladderFace, SUIT_ACORN_PATTERN);
+			assert.doesNotMatch(ladderFace, EFFECT_CORNER_PATTERN);
+		});
 	}
 
 	it("names each joker picture when the captions match", () => {

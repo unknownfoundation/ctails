@@ -15,34 +15,39 @@ export function buildTableFrame(config, input) {
 	const { bark, ring } = buildTableSurface(config, box);
 	const { title, tools } = config.head;
 	const head = {
-		title: buildRectangle(title.left, title.top, title.width, title.height),
-		tools: buildRectangle(
-			box.width - tools.width - tools.right,
-			tools.top,
-			tools.width,
-			tools.height,
-		),
+		title: buildRectangle({
+			x: title.left,
+			y: title.top,
+			width: title.width,
+			height: title.height,
+		}),
+		tools: buildRectangle({
+			x: box.width - tools.width - tools.right,
+			y: tools.top,
+			width: tools.width,
+			height: tools.height,
+		}),
 	};
 	const { size, ...homes } = config.creatures;
 	const creatures = Object.fromEntries(
-		Object.entries(homes).map(([name, at]) => [
-			name,
-			buildRectangle(
-				at.left ?? box.width - at.right - size,
-				at.top ?? box.height - at.bottom - size,
-				size,
-				size,
-			),
+		Object.entries(homes).map(([homeName, at]) => [
+			homeName,
+			buildRectangle({
+				x: at.left ?? box.width - at.right - size,
+				y: at.top ?? box.height - at.bottom - size,
+				width: size,
+				height: size,
+			}),
 		]),
 	);
 	const owl = creatures.owl,
 		line = config.creatures.owl.speech;
-	const speech = buildRectangle(
-		owl.x - line.gap - line.width,
-		owl.y + line.top,
-		line.width,
-		line.height,
-	);
+	const speech = buildRectangle({
+		x: owl.x - line.gap - line.width,
+		y: owl.y + line.top,
+		width: line.width,
+		height: line.height,
+	});
 	return {
 		box,
 		bark,

@@ -339,7 +339,7 @@ const machineFolders = [
 	"tmp/build",
 	"var/cache",
 	"opt/tool",
-].map((folder) => "/" + folder);
+].map((folder) => `/${folder}`);
 const machinePaths = [
 	...machineFolders,
 	["C:", "project"].join("/"),

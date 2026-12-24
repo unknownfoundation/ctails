@@ -4,6 +4,8 @@ import { runInNewContext } from "node:vm";
 import { runTableLayoutCapture } from "../../../../report/table-layout-capture/table-layout-capture.mjs";
 import { prepareGuideDocument } from "./fixtures/table-guide-values.mjs";
 
+const UNKNOWN_TABLE_STATE_PATTERN = /Unknown table state/;
+
 const states = ["?game=flash&state=pick", "?state=choose&seats=2"];
 const registered = {
 	states: states.map((state) => ({ page: "cloudforest/index.html", state })),
@@ -43,14 +45,14 @@ it("selects only the requested table states and sizes and draws the configured s
 			guides.push(shapes);
 			painted = true;
 		},
-		frame: () => (painted ? "guide" : "plain"),
+		captureFrame: () => (painted ? "guide" : "plain"),
 		errors: () => [],
 	};
 	await runTableLayoutCapture(
 		[
 			...options,
-			"--state=" + states[0],
-			"--state=" + states[1],
+			`--state=${states[0]}`,
+			`--state=${states[1]}`,
 			"--size=810x610",
 			"--size=810x720",
 		],
@@ -109,6 +111,6 @@ it("refuses an unregistered table state before opening the browser", async () =>
 					assert.fail("an unregistered state must stop before opening a page"),
 			},
 		),
-		/Unknown table state/,
+		UNKNOWN_TABLE_STATE_PATTERN,
 	);
 });

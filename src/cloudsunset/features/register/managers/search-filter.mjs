@@ -27,6 +27,25 @@ import { showRegisterCounts } from "./counts.mjs";
 
 let statusTargets;
 
+function formatSearchStatus(registerPayload, { query, count, raw }) {
+	let text;
+	if (!query) {
+		text = "";
+	} else {
+		if (count) {
+			text = formatWordSlots(
+				count === 1 ? registerPayload.foundOne : registerPayload.foundMany,
+				{
+					n: count,
+				},
+			);
+		} else {
+			text = formatWordSlots(registerPayload.none, { q: raw.trim() });
+		}
+	}
+	return text;
+}
+
 export function applySearchFilter(raw, animate = true) {
 	const { root, registerPayload } = readRegister();
 	const { query, matches, count } = buildSearchMatches(raw, readSearchNames());
@@ -47,16 +66,7 @@ export function applySearchFilter(raw, animate = true) {
 			paintSearchYearKept(target);
 		else if (!filtering && openedForSearch) paintSearchYear(target, false);
 	}
-	const text = !query
-		? ""
-		: count
-			? formatWordSlots(
-					count === 1 ? registerPayload.foundOne : registerPayload.foundMany,
-					{
-						n: count,
-					},
-				)
-			: formatWordSlots(registerPayload.none, { q: raw.trim() });
+	const text = formatSearchStatus(registerPayload, { query, count, raw });
 	paintSearchStatus(root, statusTargets, {
 		filtering,
 		text,

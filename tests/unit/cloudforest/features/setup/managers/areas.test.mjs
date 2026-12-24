@@ -22,7 +22,13 @@ import {
 	card,
 	makeSeats,
 	storeFixture,
-} from "../../../../../support/cloudforest/fixtures.mjs";
+} from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
+
+const DATA_LABEL_SETUP_TIMER_PAUSE_PATTERN = /data-label="setup.timerPause"/;
+const UNIT_MINUTES_PATTERN = /UNIT_MINUTES/;
+const LENGTH_TAB_LENGTH_TABS_PATTERN = /lengthTab|LENGTH_TABS/;
+const LENGTH_MINUTES_MINUTE_PAUSE_PATTERN =
+	/length-minutes|minute-pause|length-panel/;
 
 startPageInputs();
 
@@ -100,14 +106,11 @@ describe("Count-only lengths", () => {
 		);
 		assert.deepEqual(offer.counts, [5, 10, 15]);
 		assert.equal(Object.hasOwn(offer, "minutes"), false);
-		assert.doesNotMatch(
-			tableSetup(),
-			/length-minutes|minute-pause|length-panel/,
-		);
+		assert.doesNotMatch(tableSetup(), LENGTH_MINUTES_MINUTE_PAUSE_PATTERN);
 	});
 
 	it("the answer timer still pauses and resumes without repeating the pause instruction", () => {
-		assert.doesNotMatch(tableSetup(), /data-label="setup.timerPause"/);
+		assert.doesNotMatch(tableSetup(), DATA_LABEL_SETUP_TIMER_PAUSE_PATTERN);
 		const table = engine();
 		let { table: position } = table.start(DRAFT, START);
 		const act = (type, now, fields = {}) => {
@@ -159,11 +162,11 @@ describe("Count-only lengths", () => {
 		);
 		assert.doesNotMatch(
 			read("features/setup/managers/address-opening.mjs"),
-			/UNIT_MINUTES/,
+			UNIT_MINUTES_PATTERN,
 		);
 		assert.doesNotMatch(
 			read("features/setup/managers/areas.mjs"),
-			/lengthTab|LENGTH_TABS/,
+			LENGTH_TAB_LENGTH_TABS_PATTERN,
 		);
 	});
 });

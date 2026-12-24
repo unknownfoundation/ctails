@@ -16,6 +16,10 @@ import {
 	groupById,
 } from "../../../../../../src/cloudsoup/build/content/read-reference.mjs";
 
+const NAMES_UNKNOWN_DEFAULT_TYPE_PATTERN = /names unknown default type missing/;
+const PANEL_SERVICE_STRAY_NAMES_PATTERN =
+	/panel: service\/stray names unknown component missing/;
+
 it("keeps the service's Rules, Components, Choose and Cost tabs in reading order", () => {
 	const service = cardById.get("amazon-s3");
 	const panels = buildServicePanels(
@@ -164,7 +168,7 @@ it("selects only the requested default type and rejects an unknown one", () => {
 	});
 	assert.throws(
 		() => buildPartsSection({ ...record, defaultType: "missing" }, false),
-		/names unknown default type missing/,
+		new RegExp(NAMES_UNKNOWN_DEFAULT_TYPE_PATTERN),
 	);
 });
 
@@ -209,7 +213,12 @@ it("keeps a rules section's own search topic, targets and named cost comparison 
 	};
 	const sibling = { ...types, id: "other-types" };
 	assert.deepEqual(
-		buildSectionHeading(record, { id: "service" }, true, [types, sibling]),
+		buildSectionHeading({
+			record,
+			card: { id: "service" },
+			isNested: true,
+			owned: [types, sibling],
+		}),
 		{
 			id: "service--limits",
 			isUse: false,
@@ -224,7 +233,12 @@ it("keeps a rules section's own search topic, targets and named cost comparison 
 
 it("gives a lead use the high heading and no related search subjects when none were supplied", () => {
 	assert.deepEqual(
-		buildSectionHeading({ ...use, lines: [] }, { id: "service" }, false, []),
+		buildSectionHeading({
+			record: { ...use, lines: [] },
+			card: { id: "service" },
+			isNested: false,
+			owned: [],
+		}),
 		{
 			id: "service--use",
 			isUse: true,
@@ -245,6 +259,6 @@ it("refuses a section of any form that names a component the card does not have"
 	};
 	assert.throws(
 		() => buildServicePanels(card, null, siteConfig),
-		/panel: service\/stray names unknown component missing/,
+		new RegExp(PANEL_SERVICE_STRAY_NAMES_PATTERN),
 	);
 });

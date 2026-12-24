@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { startPage } from "../../../src/cloudsunset/app.mjs";
-import { registerFixture } from "../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("an addressed entry lands after search and two frames of laid-out fonts", async (t) => {
 	const page = registerFixture(t, {

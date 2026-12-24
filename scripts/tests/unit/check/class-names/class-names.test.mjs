@@ -4,6 +4,9 @@ import { it } from "node:test";
 import { runClassNames } from "../../../../check/class-names/class-names.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const DYNAMIC_CLASS_SUMMARY_PATTERN =
+	/1 unprovable class value listed, 0 findings$/;
+
 const dictionary = new Set([
 	"btn",
 	"button",
@@ -48,11 +51,11 @@ it("uses language and project words, refuses coding-only and forbidden words, an
 	});
 	assert.equal(result.code, 1);
 	assert.deepEqual(result.lines.slice(0, -1), [
-		"class-names: " + file + ":1: class a-card; spell out a",
-		"class-names: " + file + ":1: class i-card; spell out i",
-		"class-names: " + file + ":1: class unmapped-card; spell out unmapped",
-		"class-names: " + file + ":1: class unsafe-card; spell out unsafe",
-		"class-names: " + file + ":1: class x-card; spell out x",
+		`class-names: ${file}:1: class a-card; spell out a`,
+		`class-names: ${file}:1: class i-card; spell out i`,
+		`class-names: ${file}:1: class unmapped-card; spell out unmapped`,
+		`class-names: ${file}:1: class unsafe-card; spell out unsafe`,
+		`class-names: ${file}:1: class x-card; spell out x`,
 	]);
 });
 
@@ -73,23 +76,21 @@ it("reports an unavailable spelling dictionary before claiming a clean check", a
 	);
 });
 
-it("requires a held class to match the exact file and class name", async () => {
+it("reports each clipped class name by its exact file and name", async () => {
 	const file = "src/site/card.css";
-	const run = (source) =>
-		inspectClassNames({
-			"tool-baselines.json": JSON.stringify({
-				sourceReader: [["class-names", file, "btn", "held by the fixture"]],
-			}),
-			[file]: source,
-		});
-	assert.equal((await run(".btn {}")).code, 0);
+	const run = (source) => inspectClassNames({ [file]: source });
+	const first = await run(".btn {}");
+	assert.equal(first.code, 1);
+	assert.deepEqual(first.lines.slice(0, -1), [
+		"class-names: src/site/card.css:1: class btn; spell out btn",
+	]);
 
 	const different = await run(".cfg {}");
 	assert.equal(different.code, 1);
 	assert.deepEqual(different.lines.slice(0, -1), [
-		'class-names: held source finding is absent: ["src/site/card.css","btn"]; lower the baseline',
 		"class-names: src/site/card.css:1: class cfg; spell out cfg",
 	]);
+	assert.equal((await run(".button {}")).code, 0);
 });
 
 it("names a clipped stylesheet class and an uppercase markup class", async () => {
@@ -148,10 +149,7 @@ it("lists an unresolved class composition with its location and keeps the check 
 		),
 		result.lines.at(-1),
 	);
-	assert.match(
-		result.lines.at(-1),
-		/1 unprovable class value listed, 0 findings$/,
-	);
+	assert.match(result.lines.at(-1), DYNAMIC_CLASS_SUMMARY_PATTERN);
 	assert.equal(result.code, 0, result.lines.join("\n"));
 });
 

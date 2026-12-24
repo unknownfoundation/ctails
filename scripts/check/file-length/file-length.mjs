@@ -5,26 +5,32 @@ import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
-import { MAXIMUM_FILE_LINES } from "./settings.mjs";
-import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
+import { FILE_LENGTH_EXCEPTIONS, MAXIMUM_FILE_LINES } from "./settings.mjs";
 import { measureFileLines } from "./measure-file-lines.mjs";
 
 const RULE = "file-length";
-export const checkFileLength = (files, maximumLines) => {
+export const checkFileLength = (files, maximumLines, exceptions = {}) => {
 	const observations = [];
+	const remainingExceptions = new Set(Object.keys(exceptions));
 	let textFiles = 0;
 
 	for (const { path, bytes } of files) {
 		const lines = measureFileLines(bytes);
 		if (lines === null) continue;
 		textFiles++;
-		if (lines <= maximumLines) continue;
+		if (lines <= maximumLines || remainingExceptions.delete(path)) continue;
 		observations.push({
 			path,
 			subject: `${lines} lines`,
 			message: `${path}:${maximumLines + 1}: ${lines} lines; keep each file at or below ${maximumLines}`,
 		});
 	}
+	for (const path of remainingExceptions)
+		observations.push({
+			path,
+			subject: "stale exception",
+			message: `${path}: file-length exception is stale; remove it unless the file exceeds ${maximumLines} lines`,
+		});
 	return { observations, textFiles };
 };
 
@@ -42,16 +48,9 @@ const runFileLength = (args) => {
 	const { observations, textFiles } = checkFileLength(
 		readFiles(),
 		MAXIMUM_FILE_LINES,
+		FILE_LENGTH_EXCEPTIONS,
 	);
-	const findings = [];
-	checkHeldSourceFindings(RULE, observations, {
-		findings,
-		baseline: {
-			context,
-			baselineFile: CHECK_CONTEXT.baselineFile,
-			options: { repositoryWide: true },
-		},
-	});
+	const findings = observations.map(({ message }) => message);
 	return writeOutputReport(
 		context.buildCheckReport(RULE, findings, [
 			[textFiles, "text files", "no source or test text files in scope"],

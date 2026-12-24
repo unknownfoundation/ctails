@@ -3,7 +3,7 @@ import test from "node:test";
 import { buildLayout } from "../../../../../../src/cloudsunset/features/layout/layout.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { bindHeroOrder } from "../../../../../../src/cloudsunset/features/register/managers/hero-order.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("only the slider crosses the plate as the viewport crosses the breakpoint", (t) => {
 	const page = registerFixture(t);

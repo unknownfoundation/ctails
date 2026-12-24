@@ -7,7 +7,7 @@ import {
 	parseHtml,
 	readTextContent,
 } from "../../../../../../src/shared/build/html.mjs";
-import { markupInputs } from "../../../../../support/cloudsoup/reference-presentation.mjs";
+import { markupInputs } from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
 
 const AT = "cloudsoup/storage/amazon-ebs/index.html";
 
@@ -46,8 +46,8 @@ const table = (rows) => ({
 		},
 	],
 	rows: rows.map(([value, condition], index) => ({
-		type: "kind-" + index,
-		name: text("Kind " + index, `made#rows[${index}].name`),
+		type: `kind-${index}`,
+		name: text(`Kind ${index}`, `made#rows[${index}].name`),
 		cells: [cell(value, condition, index)],
 	})),
 });

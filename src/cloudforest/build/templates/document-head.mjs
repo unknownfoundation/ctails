@@ -40,14 +40,14 @@ ${isGamePage ? `<script id="${STYLE_END_ID}" src="${SOUND_FILE}" defer></script>
 const renderTableDocumentHead = () =>
 	renderDocumentHead({
 		title: renderWord("site.title", {
-			game: renderWord("game." + config.firstGame),
+			game: renderWord(`game.${config.firstGame}`),
 		}),
 		description: renderWord("site.description"),
 		isGamePage: true,
 	});
 const renderRulesDocumentHead = (game) =>
 	renderDocumentHead({
-		title: renderWord("deck.title", { game: renderWord("game." + game) }),
+		title: renderWord("deck.title", { game: renderWord(`game.${game}`) }),
 		description: renderWord("site.rulesDescription"),
 	});
 

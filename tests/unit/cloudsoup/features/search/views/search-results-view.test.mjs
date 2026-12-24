@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindSearchResultsView } from "../../../../../../src/cloudsoup/features/search/views/search-results-view.mjs";
-import { mountReference } from "../../../../../support/cloudsoup/mount-reference.mjs";
+import { mountReference } from "../../../../../fixtures/cloudsoup/mount-reference.mjs";
 
 function mountSearchResults(context) {
 	const { document } = mountReference(context);

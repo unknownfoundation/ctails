@@ -1,6 +1,6 @@
 import {
 	DRAWER,
-	TOPBAR,
+	TOP_BAR,
 	SERVICES,
 	SEARCH_OPEN,
 } from "../../consts/page-selectors.mjs";
@@ -13,7 +13,7 @@ export function readLayerElements(findElement) {
 	const openSearchButton = findElement(SEARCH_OPEN);
 	return {
 		drawer: findElement(DRAWER),
-		topbar: findElement(TOPBAR),
+		topBar: findElement(TOP_BAR),
 		servicesButton: findElement(SERVICES),
 		openSearchButton,
 		onOpenSearch: (callback) =>
@@ -30,7 +30,7 @@ export function buildDrawerAndSearchLayers(page) {
 		find,
 		search,
 		side,
-		topbar,
+		topBar,
 		servicesButton,
 		openSearchButton,
 	} = page;
@@ -41,7 +41,7 @@ export function buildDrawerAndSearchLayers(page) {
 		page.cardNavigationBar,
 		search,
 		page.foot,
-		...topbar.children,
+		...topBar.children,
 		side,
 	].filter(Boolean);
 	const isVisibleStop = (element) =>
@@ -54,7 +54,7 @@ export function buildDrawerAndSearchLayers(page) {
 		side,
 		servicesButton,
 		isNarrow: page.layout?.isNarrow,
-		readTopHeight: () => topbar.offsetHeight,
+		readTopHeight: () => topBar.offsetHeight,
 		readFocus: () => pageDocument.activeElement,
 		...page.searchLayer,
 		...page.drawerSide,

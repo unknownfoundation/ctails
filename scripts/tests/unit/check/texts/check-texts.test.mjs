@@ -10,6 +10,153 @@ import {
 	readStaleRows,
 } from "../../../../check/texts/check-texts.mjs";
 
+const SHOWS_FOR_THE_WORD_HOME_NO_QUESTIONS_PATTERN =
+	/shows .* for the word home.noQuestions/;
+const UNMARKED_BLOCK_STORAGE_TEXT_PATTERN =
+	/^p\.html:1: the text "Block storage" lies in no element marked data-label, data-field, data-supplement$/;
+const LOOSE_LIES_IN_NO_ELEMENT_PATTERN = /"loose" lies in no element/;
+const REVEALED_BY_PRESS_LIES_IN_NO_ELEMENT_MARKED_PATTERN =
+	/"Revealed by a press" lies in no element marked/;
+const CHANGED_LOCALE_TEXT_PATTERN =
+	/shows "Changed" for the word a\.kept, which is "Kept"/;
+const WHICH_DIFFERS_FROM_ITS_FIELD_PATTERN = /which differs from its field/;
+const FALSE_SOURCE_TEXT_PATTERN =
+	/shows "Amazon S3 never stores objects", which differs from its field/;
+const NAMES_NO_FIELD_NOT_IN_THE_MADE_DATA_PATTERN =
+	/names no field: not in the made data/;
+const NAMES_FIELD_THAT_HOLDS_NO_TEXT_PATTERN =
+	/names a field that holds no text/;
+const LABEL_AND_FIELD_CONFLICT_PATTERN =
+	/carries data-label and data-field: one source a text/;
+const CARRIES_DATA_FIELD_WITH_NO_VALUE_PATTERN =
+	/carries data-field with no value/;
+const MISREPRESENTED_WORD_TEXT_PATTERN =
+	/shows "Costs nothing, used by 4 million teams" for the word a\.kept, which is "Kept"/;
+const WHICH_IS_ONE_THING_OR_MANY_THINGS_PATTERN =
+	/which is "One thing" or "Many things"/;
+const UNKNOWN_LOCALE_LABEL_PATTERN =
+	/data-label="a\.nothing" names no word of the site or the family/;
+const NAMES_NO_WORD_OF_THE_SITE_OR_FAMILY_PATTERN =
+	/names no word of the site or the family/;
+const GROUPED_NUMBER_WITHOUT_FIELD_REFERENCE_PATTERN =
+	/a grouped number without a field reference/;
+const HOLDS_NO_NONNEGATIVE_WHOLE_NUMBER_PATTERN =
+	/holds no nonnegative whole number/;
+const EAST_NAMES_NO_FIELD_PATTERN = /East.*names no field/;
+const PARTS_HOLDS_NO_TEXT_PATTERN = /parts.*holds no text/;
+const FIELD_REFERENCE_PATTERN = /field reference/;
+const SHOWS_1_251_CARDS_PATTERN = /shows "1,251 cards"/;
+const SHOWS_1250_CARDS_PATTERN = /shows "1250 cards"/;
+const NONNEGATIVE_WHOLE_NUMBER_PATTERN = /nonnegative whole number/;
+const FOR_THE_WORD_LIST_PATTERN = /for the word a.list/;
+const UNMARKED_SOUP_TEXT_PATTERN =
+	/cloudsoup\/index\.html:1: the text "and details" lies in no element marked/;
+const DIFFERS_WHICH_IS_PATTERN = /differs|which is/;
+const COUNT_LABEL_WITHOUT_FILL_PATTERN =
+	/with the placeholders \{count\} and carries no data-label-fill/;
+const SHOWS_RESULT_STORE_AMAZON_EBS_PATTERN =
+	/shows "Result: store Amazon EBS"/;
+const PLACEHOLDER_PATTERN = /placeholder/;
+const LITERAL_SLOT_FINDING_PATTERN = /literal/;
+const MISSING_NAMES_NO_WORD_PATTERN = /a\.missing.*names no word/;
+const ONE_SOURCE_PATTERN = /one source/;
+const SHOWS_0_TOTAL_7_OF_PATTERN = /shows "0 total, 7 of 0"/;
+const WHOLE_NUMBER_PATTERN = /whole number/;
+const LIES_IN_NO_ELEMENT_PATTERN = /lies in no element/;
+const DIFFERS_FROM_ITS_FIELD_PATTERN = /differs from its field/;
+const LITERAL_SLOT_SOURCE_PATTERN =
+	/gives the literal "service" for \{kind\}: a value names its source/;
+const LITERAL_CARD_NAME_PATTERN =
+	/gives the literal "Amazon Invented" for \{name\}/;
+const NONNUMERIC_SLOT_VALUE_PATTERN =
+	/gives the number 9000 for \{name\}; a bare number requires a numeric slot/;
+const MISSING_DATA_FIELD_PATTERN =
+	/gives \{name\} from "a\/b\.json#none", which names no field: not in the made data/;
+const FIELD_WITHOUT_TEXT_PATTERN =
+	/gives \{name\} from "a\/b\.json#parts", which holds no text/;
+const UNKNOWN_SLOT_WORD_PATTERN =
+	/gives \{name\} from the word a\.nothing, which names no word/;
+const MISSING_SUPPLEMENT_FIELD_PATTERN =
+	/gives \{name\} from "nothing", which names no field: not in the made supplements/;
+const GIVES_NO_SOURCE_FOR_NAME_PATTERN = /gives no source for \{name\}/;
+const TWO_FIELDS_WITHOUT_FILL_PATTERN =
+	/with the placeholders \{kind\}, \{name\} and carries no data-field-fill/;
+const GIVES_NO_VALUE_FOR_THE_PLACEHOLDER_NAME_PATTERN =
+	/gives no value for the placeholder \{name\}/;
+const GIVES_VALUE_FOR_WHICH_THE_TEMPLATE_DOES_NOT_HOLD_PATTERN =
+	/gives a value for \{z\}, which the template does not hold/;
+const NAME_FIELD_WITHOUT_FILL_PATTERN =
+	/with the placeholders \{name\} and carries no data-field-fill/;
+const DATA_FIELD_FILL_IS_NOT_JSON_PATTERN = /data-field-fill is not JSON/;
+const DATA_FIELD_FILL_IS_NOT_AN_OBJECT_OF_VALUES_PATTERN =
+	/data-field-fill is not an object of values/;
+const NAMES_NO_FIELD_NOT_IN_THE_MADE_SUPPLEMENTS_PATTERN =
+	/names no field: not in the made supplements/;
+const HOLDS_AN_ENTITY_THE_READER_OF_PAGES_DOES_NOT_KNOW_PATTERN =
+	/holds an entity the reader of the pages does not know/;
+const INCOMPLETE_MONTH_LABEL_PATTERN =
+	/shows "Mar" for the month 2027-03, written "Mar 2027"$/;
+const SHOWS_MAR_FOR_THE_MONTH_2027_03_PATTERN =
+	/shows "Mar" for the month 2027-03/;
+const INCORRECT_DISPLAY_DAY_PATTERN =
+	/shows "8 Dec 2026" for the day 2026-12-07, written "7 Dec 2026"$/;
+const FOR_THE_MONTH_2026_11_PATTERN = /for the month 2026-11/;
+const FOR_THE_YEAR_2027_PATTERN = /for the year 2027/;
+const DATETIME_7_DEC_IS_NO_DAY_MONTH_OR_YEAR_PATTERN =
+	/datetime="7 Dec" is no day, month or year/;
+const IMPOSSIBLE_DAY_ATTRIBUTE_PATTERN =
+	/datetime="2026-02-30" is no day, month or year/;
+const UNMARKED_DAY_LABEL_PATTERN = /"7 Dec 2026" lies in no element marked/;
+const FOR_COUNT_WHICH_IS_WHOLE_NUMBER_ALONE_PATTERN =
+	/for a count, which is a whole number alone/;
+const FOR_COUNT_PATTERN = /for a count/;
+const CARRIES_DATA_COUNT_WITH_NO_VALUE_PATTERN =
+	/carries data-count with no value/;
+const NO_COLLECTION_FOR_DATA_COUNT_UNKNOWN_PATTERN =
+	/no collection for data-count="unknown"/;
+const ONE_SOURCE_TEXT_PATTERN = /one source a text/;
+const SHOWS_CHECKED_23_NOV_2026_FOR_THE_WORD_PATTERN =
+	/shows "Checked 23 Nov 2026" for the word a.checked/;
+const GIVES_DATE_THE_DAY_SOON_WHICH_IS_NO_PATTERN =
+	/gives \{date\} the day "soon", which is no day/;
+const DB_LIES_IN_NO_ELEMENT_MARKED_PATTERN = /"DB" lies in no element marked/;
+const UNMARKED_SHUTDOWN_LABEL_PATTERN =
+	/"Shut down 2025" lies in no element marked/;
+const LIES_IN_NO_ELEMENT_MARKED_PATTERN = /"D" lies in no element marked/;
+const STORAGE_LIES_IN_NO_ELEMENT_MARKED_PATTERN =
+	/"Storage" lies in no element marked/;
+const WRONG_DATE_FIELD_VALUE_PATTERN =
+	/datetime="2031-01-01" differs from its field a\/b\.json#ends: "2027-06-30"$/;
+const SHOWS_1_JUL_2027_FOR_THE_DAY_06_30_PATTERN =
+	/shows "1 Jul 2027" for the day 2027-06-30/;
+const DATA_FIELD_JSON_NONE_NAMES_NO_PATTERN =
+	/data-field="a\/b\.json#none" names no field/;
+const THE_DAY_MUST_CARRY_DATA_FIELD_JSON_ENDS_ON_ITS_PATTERN =
+	/the day must carry data-field="a\/b\.json#ends" on its time/;
+const SHOWS_CHECKED_1_JAN_1999_FOR_THE_WORD_PATTERN =
+	/shows "Checked 1 Jan 1999" for the word a\.checked/;
+const GIVES_DATE_THE_DAY_AMAZON_EBS_WHICH_IS_NO_PATTERN =
+	/gives \{date\} the day "Amazon EBS", which is no day/;
+const GIVES_DATE_THE_DAY_OF_JSON_NONE_WHICH_NAMES_NO_PATTERN =
+	/gives \{date\} the day of "a\/b\.json#none", which names no field/;
+const DAY_THAT_IS_NEITHER_NOR_FIELD_PATTERN =
+	/a day that is neither a day nor a field/;
+const GIVES_NO_SOURCE_FOR_KIND_PATTERN = /gives no source for \{kind\}/;
+const WRONG_ABBREVIATED_LINK_PATTERN =
+	/<a> shows "\/efs\/latest\/ug\/other\.html" for the abbreviated address of its href, which is "docs\.aws\.amazon\.com\/…\/features\.html"/;
+const FOR_THE_ABBREVIATED_ADDRESS_OF_ITS_HREF_PATTERN =
+	/for the abbreviated address of its href/;
+const ADDRESS_PATH_ON_SPAN_PATTERN =
+	/<span> carries data-address-path on an element with no href/;
+const HREF_TERMS_INDEX_HTML_IS_NO_WEB_ADDRESS_PATTERN =
+	/href "\.\.\/terms\/index\.html" is no web address/;
+const UNMARKED_ABBREVIATED_ADDRESS_PATTERN =
+	/the text "docs\.aws\.amazon\.com\/…\/features\.html" lies in no element marked/;
+const LABEL_AND_DERIVED_TEXT_PATTERN =
+	/carries data-label and a derived text: one source a text/;
+const DERIVED_TEXT_CONFLICT_PATTERN =
+	/carries two derived texts: one source a text/;
+
 const FIELD =
 	"cloudsoup/areas/storage.json#services[id=service-one].statements[id=definition-1].claim";
 const SENTENCE = "a/b.json#sentence";
@@ -90,13 +237,13 @@ for (const [value, problem] of [
 	],
 	[{ field: NAME }, "{count} must be a nonnegative whole number"],
 ]) {
-	it("reports when a numeric slot " + problem, () => {
+	it(`reports when a numeric slot ${problem}`, () => {
 		const fill = JSON.stringify({ count: value });
 		assert.deepEqual(
 			readFindings(
 				`<p data-label="a.count" data-label-fill='${fill}'>Size 4</p>`,
 			),
-			['p.html:1: <p> data-label="a.count": ' + problem],
+			[`p.html:1: <p> data-label="a.count": ${problem}`],
 		);
 	});
 }
@@ -160,10 +307,7 @@ describe("texts judge", () => {
 		const findings = readFindings("<p>Block storage</p>");
 
 		assert.equal(findings.length, 1);
-		assert.match(
-			findings[0],
-			/^p\.html:1: the text "Block storage" lies in no element marked data-label, data-field, data-supplement$/,
-		);
+		assert.match(findings[0], UNMARKED_BLOCK_STORAGE_TEXT_PATTERN);
 	});
 
 	it("quotes the first forty characters of a long unmarked text in its finding", () => {
@@ -182,7 +326,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(findings[0], /"loose" lies in no element/);
+		assert.match(findings[0], LOOSE_LIES_IN_NO_ELEMENT_PATTERN);
 	});
 
 	it("passes a text of an unmarked child of a marked element", () => {
@@ -211,7 +355,7 @@ describe("texts judge", () => {
 		assert.equal(unmarked.length, 2);
 		assert.match(
 			unmarked[0],
-			/"Revealed by a press" lies in no element marked/,
+			REVEALED_BY_PRESS_LIES_IN_NO_ELEMENT_MARKED_PATTERN,
 		);
 
 		const marked = run(
@@ -219,10 +363,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(marked.findings.length, 1);
-		assert.match(
-			marked.findings[0],
-			/shows "Changed" for the word a\.kept, which is "Kept"/,
-		);
+		assert.match(marked.findings[0], CHANGED_LOCALE_TEXT_PATTERN);
 		assert.equal(marked.counts["text nodes"], 2);
 	});
 
@@ -246,7 +387,7 @@ describe("texts judge", () => {
 		for (const shown of ["Two is a queue", "One is a Store", "One is"]) {
 			const findings = readFindings(`<p data-field="${FIELD}">${shown}</p>`);
 			assert.equal(findings.length, 1, shown);
-			assert.match(findings[0], /which differs from its field/);
+			assert.match(findings[0], WHICH_DIFFERS_FROM_ITS_FIELD_PATTERN);
 		}
 	});
 
@@ -256,10 +397,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(added.length, 1);
-		assert.match(
-			added[0],
-			/shows "Amazon S3 never stores objects", which differs from its field/,
-		);
+		assert.match(added[0], FALSE_SOURCE_TEXT_PATTERN);
 	});
 
 	it("compares the text with the entities decoded", () => {
@@ -274,21 +412,21 @@ describe("texts judge", () => {
 	it("finds a mark that names no field, a field that holds no text, two marks on one element and a mark with no value", () => {
 		assert.match(
 			readFindings('<p data-field="a/b.json#none">x</p>')[0],
-			/names no field: not in the made data/,
+			NAMES_NO_FIELD_NOT_IN_THE_MADE_DATA_PATTERN,
 		);
 		assert.match(
 			readFindings('<p data-field="a/b.json#parts">x</p>')[0],
-			/names a field that holds no text/,
+			NAMES_FIELD_THAT_HOLDS_NO_TEXT_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				`<p data-label="a.kept" data-field="${FIELD}">One is a store</p>`,
 			)[0],
-			/carries data-label and data-field: one source a text/,
+			LABEL_AND_FIELD_CONFLICT_PATTERN,
 		);
 		assert.match(
 			readFindings('<p data-field="">x</p>')[0],
-			/carries data-field with no value/,
+			CARRIES_DATA_FIELD_WITH_NO_VALUE_PATTERN,
 		);
 	});
 
@@ -306,24 +444,21 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(other.length, 1);
-		assert.match(
-			other[0],
-			/shows "Costs nothing, used by 4 million teams" for the word a\.kept, which is "Kept"/,
-		);
+		assert.match(other[0], MISREPRESENTED_WORD_TEXT_PATTERN);
 		assert.match(
 			readFindings('<p data-label="a.mixed">Some things</p>')[0],
-			/which is "One thing" or "Many things"/,
+			WHICH_IS_ONE_THING_OR_MANY_THINGS_PATTERN,
 		);
 	});
 
 	it("finds a key that names no word, and a key that names a part of the words and no word", () => {
 		assert.match(
 			readFindings('<p data-label="a.nothing">x</p>')[0],
-			/data-label="a\.nothing" names no word of the site or the family/,
+			UNKNOWN_LOCALE_LABEL_PATTERN,
 		);
 		assert.match(
 			readFindings('<p data-label="a">x</p>')[0],
-			/names no word of the site or the family/,
+			NAMES_NO_WORD_OF_THE_SITE_OR_FAMILY_PATTERN,
 		);
 		for (const word of [null, 3, { one: "One" }, { many: "Many" }]) {
 			assert.deepEqual(
@@ -382,10 +517,10 @@ describe("texts judge", () => {
 			});
 
 		assert.deepEqual(check(scope.site, scope.file).findings, []);
-		assert.deepEqual(check(scope.site, scope.file + "#part").findings, []);
+		assert.deepEqual(check(scope.site, `${scope.file}#part`).findings, []);
 		for (const [product, path] of [
 			["other", scope.file],
-			[scope.site, scope.file + ".old"],
+			[scope.site, `${scope.file}.old`],
 		]) {
 			assert.deepEqual(check(product, path).findings, [
 				`${path}:1: the text "·" lies in no element marked data-label, data-field, data-supplement`,
@@ -413,10 +548,13 @@ describe("texts judge", () => {
 		assert.deepEqual(check({ field: "zero" }), []);
 		assert.match(
 			check({ field: "zero", extra: true })[0],
-			/a grouped number without a field reference/,
+			GROUPED_NUMBER_WITHOUT_FIELD_REFERENCE_PATTERN,
 		);
 		for (const field of ["negative", "decimal"]) {
-			assert.match(check({ field })[0], /holds no nonnegative whole number/);
+			assert.match(
+				check({ field })[0],
+				HOLDS_NO_NONNEGATIVE_WHOLE_NUMBER_PATTERN,
+			);
 		}
 	});
 
@@ -459,19 +597,22 @@ describe("texts judge", () => {
 		]) {
 			assert.match(
 				readStorageFindings(fields, wrong)[0],
-				/shows .* for the word home.noQuestions/,
+				SHOWS_FOR_THE_WORD_HOME_NO_QUESTIONS_PATTERN,
 			);
 		}
 		assert.match(
 			readStorageFindings([fields[0], "East"], "West or East")[0],
-			/East.*names no field/,
+			EAST_NAMES_NO_FIELD_PATTERN,
 		);
 		assert.match(
 			readStorageFindings([fields[0], "a/b.json#parts"], "West or x")[0],
-			/parts.*holds no text/,
+			PARTS_HOLDS_NO_TEXT_PATTERN,
 		);
 		for (const invalid of [[], null, fields[0], [null]]) {
-			assert.match(readStorageFindings(invalid, "")[0], /field reference/);
+			assert.match(
+				readStorageFindings(invalid, "")[0],
+				FIELD_REFERENCE_PATTERN,
+			);
 		}
 	});
 
@@ -497,11 +638,17 @@ describe("texts judge", () => {
 			).findings;
 
 		assert.deepEqual(readChoiceFindings(field, "1,250"), []);
-		assert.match(readChoiceFindings(field, "1,251")[0], /shows "1,251 cards"/);
-		assert.match(readChoiceFindings(field, "1250")[0], /shows "1250 cards"/);
+		assert.match(
+			readChoiceFindings(field, "1,251")[0],
+			SHOWS_1_251_CARDS_PATTERN,
+		);
+		assert.match(
+			readChoiceFindings(field, "1250")[0],
+			SHOWS_1250_CARDS_PATTERN,
+		);
 		assert.match(
 			readChoiceFindings(NAME, "1,250")[0],
-			/nonnegative whole number/,
+			NONNEGATIVE_WHOLE_NUMBER_PATTERN,
 		);
 	});
 
@@ -529,7 +676,7 @@ describe("texts judge", () => {
 
 		assert.deepEqual(correct.findings, []);
 		assert.deepEqual([...correct.used], commaPlacements);
-		assert.match(list(";").findings[0], /for the word a.list/);
+		assert.match(list(";").findings[0], FOR_THE_WORD_LIST_PATTERN);
 
 		const punctuationWord = run(
 			'<p data-label="a.comma">,</p>',
@@ -567,11 +714,11 @@ describe("texts judge", () => {
 			readFindings(
 				'<p data-label="a.count" data-label-fill=\'{"count":4}\'>Size 5</p>',
 			)[0],
-			/differs|which is/,
+			DIFFERS_WHICH_IS_PATTERN,
 		);
 		assert.match(
 			readFindings('<p data-label="a.count">Size 4</p>')[0],
-			/with the placeholders \{count\} and carries no data-label-fill/,
+			COUNT_LABEL_WITHOUT_FILL_PATTERN,
 		);
 		assert.deepEqual(
 			readFindings(
@@ -606,7 +753,7 @@ describe("texts judge", () => {
 		assert.deepEqual(check("a.list", { n: 3 }, "3 rows"), []);
 		assert.match(
 			check("a.list", { n: 3 }, "One row")[0],
-			/for the word a.list/,
+			FOR_THE_WORD_LIST_PATTERN,
 		);
 	});
 
@@ -680,26 +827,29 @@ describe("texts judge", () => {
 		assert.deepEqual(check(line, "service Amazon EBS"), []);
 		assert.match(
 			check(line, "store Amazon EBS")[0],
-			/shows "Result: store Amazon EBS"/,
+			SHOWS_RESULT_STORE_AMAZON_EBS_PATTERN,
 		);
-		assert.match(check({ label: "a.line" }, "{kind} {name}")[0], /placeholder/);
+		assert.match(
+			check({ label: "a.line" }, "{kind} {name}")[0],
+			PLACEHOLDER_PATTERN,
+		);
 		assert.match(
 			check(
 				{ ...line, fill: { ...line.fill, name: "Amazon EBS" } },
 				"service Amazon EBS",
 			)[0],
-			/literal/,
+			LITERAL_SLOT_FINDING_PATTERN,
 		);
 		assert.match(
 			check(
 				{ ...line, fill: { ...line.fill, kind: { label: "a.missing" } } },
 				"service Amazon EBS",
 			)[0],
-			/a\.missing.*names no word/,
+			MISSING_NAMES_NO_WORD_PATTERN,
 		);
 		assert.match(
 			check({ ...line, field: NAME }, "service Amazon EBS")[0],
-			/one source/,
+			ONE_SOURCE_PATTERN,
 		);
 
 		const nested = { label: "a.outer", fill: { line } };
@@ -718,12 +868,12 @@ describe("texts judge", () => {
 		assert.deepEqual(calculateScore(0, 7, "7 total, 0 of 7"), []);
 		assert.match(
 			calculateScore(0, 7, "0 total, 7 of 0")[0],
-			/shows "0 total, 7 of 0"/,
+			SHOWS_0_TOTAL_7_OF_PATTERN,
 		);
 		for (const invalid of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
 			assert.match(
 				calculateScore(2, invalid, `${invalid} total, 2 of ${invalid}`)[0],
-				/whole number/,
+				WHOLE_NUMBER_PATTERN,
 			);
 		}
 	});
@@ -756,15 +906,18 @@ describe("texts judge", () => {
 			`<span class="entry-group-when">${RANGE_DASH}</span>`,
 			`<span class="entry-group-when">${start}${RANGE_DASH}<time datetime="2027">2027</time></span>`,
 		]) {
-			assert.match(check(right + wrong).findings[0], /lies in no element/);
+			assert.match(
+				check(right + wrong).findings[0],
+				LIES_IN_NO_ELEMENT_PATTERN,
+			);
 		}
 		assert.match(
 			check(right, "other/p.html").findings[0],
-			/lies in no element/,
+			LIES_IN_NO_ELEMENT_PATTERN,
 		);
 		assert.match(
 			check(right, row.file, "other").findings[0],
-			/lies in no element/,
+			LIES_IN_NO_ELEMENT_PATTERN,
 		);
 
 		const unused = { ...row, element: "span.cell-when" };
@@ -788,7 +941,7 @@ describe("texts judge", () => {
 			readFindings(
 				`<p data-field="a/b.json#ask" data-field-fill='${fill}'>Which service is Amazon EFS?</p>`,
 			)[0],
-			/differs from its field/,
+			DIFFERS_FROM_ITS_FIELD_PATTERN,
 		);
 	});
 
@@ -798,28 +951,19 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(literal.length, 1);
-		assert.match(
-			literal[0],
-			/gives the literal "service" for \{kind\}: a value names its source/,
-		);
+		assert.match(literal[0], LITERAL_SLOT_SOURCE_PATTERN);
 
 		const invented = readFindings(
 			'<p data-field="a/b.json#ask" data-field-fill=\'{"kind":{"label":"a.service"},"name":"Amazon Invented"}\'>Which service is Amazon Invented?</p>',
 		);
 
-		assert.match(
-			invented[0],
-			/gives the literal "Amazon Invented" for \{name\}/,
-		);
+		assert.match(invented[0], LITERAL_CARD_NAME_PATTERN);
 
 		const number = readFindings(
 			'<p data-field="a/b.json#ask" data-field-fill=\'{"kind":{"label":"a.service"},"name":9000}\'>Which service is 9000?</p>',
 		);
 
-		assert.match(
-			number[0],
-			/gives the number 9000 for \{name\}; a bare number requires a numeric slot/,
-		);
+		assert.match(number[0], NONNUMERIC_SLOT_VALUE_PATTERN);
 	});
 
 	it("takes a number for {count}, and shows a field that holds a number as it stands", () => {
@@ -852,23 +996,23 @@ describe("texts judge", () => {
 
 		assert.match(
 			buildWrongVerdictMarkup('{"field":"a/b.json#none"}'),
-			/gives \{name\} from "a\/b\.json#none", which names no field: not in the made data/,
+			MISSING_DATA_FIELD_PATTERN,
 		);
 		assert.match(
 			buildWrongVerdictMarkup('{"field":"a/b.json#parts"}'),
-			/gives \{name\} from "a\/b\.json#parts", which holds no text/,
+			FIELD_WITHOUT_TEXT_PATTERN,
 		);
 		assert.match(
 			buildWrongVerdictMarkup('{"label":"a.nothing"}'),
-			/gives \{name\} from the word a\.nothing, which names no word/,
+			UNKNOWN_SLOT_WORD_PATTERN,
 		);
 		assert.match(
 			buildWrongVerdictMarkup('{"supplement":"nothing"}'),
-			/gives \{name\} from "nothing", which names no field: not in the made supplements/,
+			MISSING_SUPPLEMENT_FIELD_PATTERN,
 		);
 		assert.match(
 			buildWrongVerdictMarkup('{"unknown":"x"}'),
-			/gives no source for \{name\}/,
+			GIVES_NO_SOURCE_FOR_NAME_PATTERN,
 		);
 	});
 
@@ -877,19 +1021,19 @@ describe("texts judge", () => {
 			readFindings(
 				'<p data-field="a/b.json#ask">Which {kind} is {name}?</p>',
 			)[0],
-			/with the placeholders \{kind\}, \{name\} and carries no data-field-fill/,
+			TWO_FIELDS_WITHOUT_FILL_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				'<p data-field="a/b.json#ask" data-field-fill=\'{"kind":{"label":"a.service"}}\'>Which service is {name}?</p>',
 			)[0],
-			/gives no value for the placeholder \{name\}/,
+			GIVES_NO_VALUE_FOR_THE_PLACEHOLDER_NAME_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				'<p data-field="a/b.json#ask" data-field-fill=\'{"kind":{"label":"a.service"},"name":{"field":"a/b.json#name"},"z":1}\'>Which service is Amazon EBS?</p>',
 			)[0],
-			/gives a value for \{z\}, which the template does not hold/,
+			GIVES_VALUE_FOR_WHICH_THE_TEMPLATE_DOES_NOT_HOLD_PATTERN,
 		);
 	});
 
@@ -905,10 +1049,7 @@ describe("texts judge", () => {
 			context: single,
 		});
 
-		assert.match(
-			one.findings[0],
-			/with the placeholders \{name\} and carries no data-field-fill/,
-		);
+		assert.match(one.findings[0], NAME_FIELD_WITHOUT_FILL_PATTERN);
 		for (const fill of ["null", '"text"', "[1]", "not json"]) {
 			const result = judgePages({
 				pages: [buildPage(`<p data-field="f" data-field-fill='${fill}'>x</p>`)],
@@ -917,8 +1058,8 @@ describe("texts judge", () => {
 			assert.match(
 				result.findings[0],
 				fill === "not json"
-					? /data-field-fill is not JSON/
-					: /data-field-fill is not an object of values/,
+					? new RegExp(DATA_FIELD_FILL_IS_NOT_JSON_PATTERN)
+					: new RegExp(DATA_FIELD_FILL_IS_NOT_AN_OBJECT_OF_VALUES_PATTERN),
 				fill,
 			);
 		}
@@ -931,18 +1072,18 @@ describe("texts judge", () => {
 		);
 		assert.match(
 			readFindings('<p data-supplement="line">An official reference</p>')[0],
-			/differs from its field/,
+			DIFFERS_FROM_ITS_FIELD_PATTERN,
 		);
 		assert.match(
 			readFindings('<p data-supplement="nothing">x</p>')[0],
-			/names no field: not in the made supplements/,
+			NAMES_NO_FIELD_NOT_IN_THE_MADE_SUPPLEMENTS_PATTERN,
 		);
 	});
 
 	it("finds an entity the reader of the pages does not know", () => {
 		assert.match(
 			readFindings('<p data-label="a.kept">Kept &bogus; b</p>')[0],
-			/holds an entity the reader of the pages does not know/,
+			HOLDS_AN_ENTITY_THE_READER_OF_PAGES_DOES_NOT_KNOW_PATTERN,
 		);
 	});
 
@@ -981,26 +1122,26 @@ describe("texts judge", () => {
 				'<p><time datetime="2027-03">Mar</time></p>',
 				TEXTS_WITH_DASH,
 			)[0],
-			/shows "Mar" for the month 2027-03, written "Mar 2027"$/,
+			INCOMPLETE_MONTH_LABEL_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				'<p><time datetime="2027-03">Mar</time>·<time datetime="2027-07">Jul 2027</time></p>',
 				TEXTS_WITH_DASH,
 			)[0],
-			/shows "Mar" for the month 2027-03/,
+			SHOWS_MAR_FOR_THE_MONTH_2027_03_PATTERN,
 		);
 		assert.match(
 			readFindings('<time datetime="2026-12-07" data-now>8 Dec 2026</time>')[0],
-			/shows "8 Dec 2026" for the day 2026-12-07, written "7 Dec 2026"$/,
+			INCORRECT_DISPLAY_DAY_PATTERN,
 		);
 		assert.match(
 			readFindings('<time datetime="2026-11">Nov 2027</time>')[0],
-			/for the month 2026-11/,
+			FOR_THE_MONTH_2026_11_PATTERN,
 		);
 		assert.match(
 			readFindings('<time datetime="2027">2026</time>')[0],
-			/for the year 2027/,
+			FOR_THE_YEAR_2027_PATTERN,
 		);
 	});
 
@@ -1044,15 +1185,15 @@ describe("texts judge", () => {
 	it("finds a datetime of no day, month or year, a day the calendar lacks, and a <time> with no datetime", () => {
 		assert.match(
 			readFindings('<time datetime="7 Dec">7 Dec</time>')[0],
-			/datetime="7 Dec" is no day, month or year/,
+			DATETIME_7_DEC_IS_NO_DAY_MONTH_OR_YEAR_PATTERN,
 		);
 		assert.match(
 			readFindings('<time datetime="2026-02-30">30 Feb 2026</time>')[0],
-			/datetime="2026-02-30" is no day, month or year/,
+			IMPOSSIBLE_DAY_ATTRIBUTE_PATTERN,
 		);
 		assert.match(
 			readFindings("<time>7 Dec 2026</time>")[0],
-			/"7 Dec 2026" lies in no element marked/,
+			UNMARKED_DAY_LABEL_PATTERN,
 		);
 	});
 
@@ -1065,15 +1206,15 @@ describe("texts judge", () => {
 		);
 		assert.match(
 			readFindings('<span data-count="rows">17 rows</span>')[0],
-			/for a count, which is a whole number alone/,
+			FOR_COUNT_WHICH_IS_WHOLE_NUMBER_ALONE_PATTERN,
 		);
 		assert.match(
 			readFindings('<span data-count="rows">-1</span>')[0],
-			/for a count/,
+			FOR_COUNT_PATTERN,
 		);
 		assert.match(
 			readFindings('<span data-count="">17</span>')[0],
-			/carries data-count with no value/,
+			CARRIES_DATA_COUNT_WITH_NO_VALUE_PATTERN,
 		);
 	});
 
@@ -1097,30 +1238,30 @@ describe("texts judge", () => {
 			'<section class="result-area"><p class="term"></p>{count}</section>',
 		],
 	]) {
-		it("counts the collection for " + kind, () => {
+		it(`counts the collection for ${kind}`, () => {
 			const read = (count) =>
 				readFindings(
 					markup.replace(
 						"{count}",
-						'<span data-count="' + kind + '">' + count + "</span>",
+						`<span data-count="${kind}">${count}</span>`,
 					),
 				);
 			assert.deepEqual(read(1), []);
 			assert.equal(read(2).length, 1);
-			assert.ok(read(2)[0].includes('counts 1 for "' + kind + '", shows 2'));
+			assert.ok(read(2)[0].includes(`counts 1 for "${kind}", shows 2`));
 		});
 	}
 
 	it("names a count with no collection", () => {
 		const findings = readFindings('<span data-count="unknown">2</span>');
 		assert.equal(findings.length, 1);
-		assert.match(findings[0], /no collection for data-count="unknown"/);
+		assert.match(findings[0], NO_COLLECTION_FOR_DATA_COUNT_UNKNOWN_PATTERN);
 	});
 
 	it("finds a derived text that carries a mark as well", () => {
 		assert.match(
 			readFindings('<span data-count="rows" data-label="a.one">1</span>')[0],
-			/one source a text/,
+			ONE_SOURCE_TEXT_PATTERN,
 		);
 	});
 
@@ -1145,7 +1286,7 @@ describe("texts judge", () => {
 				ALLOWED_ROWS,
 				words,
 			).findings[0],
-			/shows "Checked 23 Nov 2026" for the word a.checked/,
+			SHOWS_CHECKED_23_NOV_2026_FOR_THE_WORD_PATTERN,
 		);
 		assert.match(
 			run(
@@ -1153,7 +1294,7 @@ describe("texts judge", () => {
 				ALLOWED_ROWS,
 				words,
 			).findings[0],
-			/gives \{date\} the day "soon", which is no day/,
+			GIVES_DATE_THE_DAY_SOON_WHICH_IS_NO_PATTERN,
 		);
 	});
 
@@ -1168,27 +1309,27 @@ describe("texts judge", () => {
 			readFindings(
 				'<span class="letter-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><text>DB</text></svg></span>',
 			)[0],
-			/"DB" lies in no element marked/,
+			DB_LIES_IN_NO_ELEMENT_MARKED_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				'<span aria-hidden="true"><svg viewBox="0 0 24 24"><text>Shut down 2025</text></svg></span>',
 			)[0],
-			/"Shut down 2025" lies in no element marked/,
+			UNMARKED_SHUTDOWN_LABEL_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				'<span class="letter-tile"><svg viewBox="0 0 24 24"><text>D</text></svg></span>',
 			)[0],
-			/"D" lies in no element marked/,
+			LIES_IN_NO_ELEMENT_MARKED_PATTERN,
 		);
 		assert.match(
 			readFindings('<svg viewBox="0 0 24 24"><text>D</text></svg>')[0],
-			/"D" lies in no element marked/,
+			LIES_IN_NO_ELEMENT_MARKED_PATTERN,
 		);
 		assert.match(
 			readFindings('<span aria-hidden="true">Storage</span>')[0],
-			/"Storage" lies in no element marked/,
+			STORAGE_LIES_IN_NO_ELEMENT_MARKED_PATTERN,
 		);
 	});
 
@@ -1203,25 +1344,25 @@ describe("texts judge", () => {
 			readFindings(
 				`<time datetime="2031-01-01" data-field="${DAY_FIELD}">1 Jan 2031</time>`,
 			)[0],
-			/datetime="2031-01-01" differs from its field a\/b\.json#ends: "2027-06-30"$/,
+			WRONG_DATE_FIELD_VALUE_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				`<time datetime="2027-06-30" data-field="${DAY_FIELD}">1 Jul 2027</time>`,
 			)[0],
-			/shows "1 Jul 2027" for the day 2027-06-30/,
+			SHOWS_1_JUL_2027_FOR_THE_DAY_06_30_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				'<time datetime="2027-06-30" data-field="a/b.json#none">30 Jun 2027</time>',
 			)[0],
-			/data-field="a\/b\.json#none" names no field/,
+			DATA_FIELD_JSON_NONE_NAMES_NO_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				`<time datetime="2027-06-30" data-field="${DAY_FIELD}" data-label="a.one">30 Jun 2027</time>`,
 			)[0],
-			/one source a text/,
+			ONE_SOURCE_TEXT_PATTERN,
 		);
 	});
 
@@ -1246,7 +1387,7 @@ describe("texts judge", () => {
 
 		assert.match(
 			run(markedSpan, ALLOWED_ROWS, words).findings[0],
-			/the day must carry data-field="a\/b\.json#ends" on its time/,
+			THE_DAY_MUST_CARRY_DATA_FIELD_JSON_ENDS_ON_ITS_PATTERN,
 		);
 		assert.match(
 			run(
@@ -1254,7 +1395,7 @@ describe("texts judge", () => {
 				ALLOWED_ROWS,
 				words,
 			).findings[0],
-			/shows "Checked 1 Jan 1999" for the word a\.checked/,
+			SHOWS_CHECKED_1_JAN_1999_FOR_THE_WORD_PATTERN,
 		);
 		assert.match(
 			run(
@@ -1262,7 +1403,7 @@ describe("texts judge", () => {
 				ALLOWED_ROWS,
 				words,
 			).findings[0],
-			/gives \{date\} the day "Amazon EBS", which is no day/,
+			GIVES_DATE_THE_DAY_AMAZON_EBS_WHICH_IS_NO_PATTERN,
 		);
 		assert.match(
 			run(
@@ -1270,7 +1411,7 @@ describe("texts judge", () => {
 				ALLOWED_ROWS,
 				words,
 			).findings[0],
-			/gives \{date\} the day of "a\/b\.json#none", which names no field/,
+			GIVES_DATE_THE_DAY_OF_JSON_NONE_WHICH_NAMES_NO_PATTERN,
 		);
 		assert.match(
 			run(
@@ -1278,7 +1419,7 @@ describe("texts judge", () => {
 				ALLOWED_ROWS,
 				words,
 			).findings[0],
-			/a day that is neither a day nor a field/,
+			DAY_THAT_IS_NEITHER_NOR_FIELD_PATTERN,
 		);
 	});
 
@@ -1309,7 +1450,7 @@ describe("texts judge", () => {
 	it("holds a letter tile's letter that stands in no drawing", () => {
 		assert.match(
 			readFindings('<span class="letter-tile" aria-hidden="true">D</span>')[0],
-			/"D" lies in no element marked/,
+			LIES_IN_NO_ELEMENT_MARKED_PATTERN,
 		);
 	});
 
@@ -1342,7 +1483,7 @@ describe("texts judge", () => {
 				ALLOWED_ROWS,
 				words,
 			).findings[0],
-			/a day that is neither a day nor a field/,
+			DAY_THAT_IS_NEITHER_NOR_FIELD_PATTERN,
 		);
 	});
 
@@ -1351,7 +1492,7 @@ describe("texts judge", () => {
 			readFindings(
 				`<p data-field="a/b.json#ask" data-field-fill='{"kind":null,"name":{"field":"${NAME}"}}'>Which x is Amazon EBS?</p>`,
 			)[0],
-			/gives no source for \{kind\}/,
+			GIVES_NO_SOURCE_FOR_KIND_PATTERN,
 		);
 	});
 
@@ -1372,10 +1513,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(
-			findings[0],
-			/<a> shows "\/efs\/latest\/ug\/other\.html" for the abbreviated address of its href, which is "docs\.aws\.amazon\.com\/…\/features\.html"/,
-		);
+		assert.match(findings[0], WRONG_ABBREVIATED_LINK_PATTERN);
 	});
 
 	it("finds a marked link whose text holds more than the path", () => {
@@ -1384,7 +1522,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(findings[0], /for the abbreviated address of its href/);
+		assert.match(findings[0], FOR_THE_ABBREVIATED_ADDRESS_OF_ITS_HREF_PATTERN);
 	});
 
 	it("finds the mark on an element with no href", () => {
@@ -1393,10 +1531,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(
-			findings[0],
-			/<span> carries data-address-path on an element with no href/,
-		);
+		assert.match(findings[0], ADDRESS_PATH_ON_SPAN_PATTERN);
 	});
 
 	it("finds a marked link whose href is no web address", () => {
@@ -1405,10 +1540,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(
-			findings[0],
-			/href "\.\.\/terms\/index\.html" is no web address/,
-		);
+		assert.match(findings[0], HREF_TERMS_INDEX_HTML_IS_NO_WEB_ADDRESS_PATTERN);
 	});
 
 	it("finds the path of an address written as text with no mark, though a marked link beside it passes", () => {
@@ -1417,10 +1549,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(
-			findings[0],
-			/the text "docs\.aws\.amazon\.com\/…\/features\.html" lies in no element marked/,
-		);
+		assert.match(findings[0], UNMARKED_ABBREVIATED_ADDRESS_PATTERN);
 	});
 
 	it("finds the path mark on an element that carries another source of its text", () => {
@@ -1429,11 +1558,8 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 2);
-		assert.match(
-			findings[0],
-			/carries data-label and a derived text: one source a text/,
-		);
-		assert.match(findings[1], /carries two derived texts: one source a text/);
+		assert.match(findings[0], LABEL_AND_DERIVED_TEXT_PATTERN);
+		assert.match(findings[1], DERIVED_TEXT_CONFLICT_PATTERN);
 	});
 
 	it("names an allowed row that no text of a held page used", () => {
@@ -1471,10 +1597,7 @@ it("locates the trailing text outside the parent that owns the valid prefix", ()
 	const counts = { "text nodes": 2, "marked elements": 1, "computed dates": 0 };
 
 	assert.equal(planted.findings.length, 1);
-	assert.match(
-		planted.findings[0],
-		/cloudsoup\/index\.html:1: the text "and details" lies in no element marked/,
-	);
+	assert.match(planted.findings[0], UNMARKED_SOUP_TEXT_PATTERN);
 	assert.deepEqual(planted.counts, counts);
 	assert.deepEqual(lawful.findings, []);
 	assert.deepEqual(lawful.counts, counts);

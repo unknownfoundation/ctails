@@ -1,0 +1,370 @@
+[
+	{
+		"name": "start Last card",
+		"page": "cloudforest/index.html",
+		"state": "?step=3&game=last-card&seats=2",
+		"steps": [
+			{
+				"press": "#start",
+				"instruction": "Press Start."
+			}
+		],
+		"outcome": [
+			{
+				"expect": "#main[data-screen=\"play\"] #table",
+				"instruction": "The table of the game is on the page."
+			}
+		]
+	},
+	{
+		"name": "ask with a card from the acting hand",
+		"page": "cloudforest/index.html",
+		"state": "?game=collect&state=ready",
+		"steps": [
+			{
+				"press": ".seat[aria-current=true] .hand button[data-move]",
+				"instruction": "Choose a lit card from the acting hand."
+			}
+		],
+		"outcome": [
+			{
+				"expect": "#question-window[open]",
+				"instruction": "The question window opens with the question."
+			}
+		]
+	},
+	{
+		"name": "choose and answer a Ladder hand card",
+		"page": "cloudforest/index.html",
+		"state": "?game=ladder&state=choose",
+		"steps": [
+			{
+				"press": ".seat[aria-current=true] .hand button[data-move]",
+				"instruction": "Open a card from the acting hand."
+			},
+			{
+				"expect": "#question-window[open]",
+				"instruction": "The card opens its question."
+			},
+			{
+				"press": "#question-window[open] .choice-item button",
+				"instruction": "Pick an answer."
+			},
+			{
+				"press": "button.confirm",
+				"instruction": "Confirm the answer."
+			}
+		],
+		"outcome": [
+			{
+				"expect": "button[data-game-go='next']",
+				"instruction": "The window offers to go on after the answer."
+			}
+		]
+	},
+	{
+		"name": "mark a Flash answer and return to the board",
+		"page": "cloudforest/index.html",
+		"state": "?game=flash&state=shown",
+		"steps": [
+			{
+				"press": "[data-verdict-pick='wrong']",
+				"instruction": "Mark the answer Missed."
+			},
+			{
+				"press": "[data-game-go='next']",
+				"instruction": "Return to the board."
+			}
+		],
+		"outcome": [
+			{
+				"call": "(() => { if (document.querySelector('#question-window')?.open) throw new Error('The answer window stayed open.'); })()",
+				"instruction": "Check that the answer window is closed."
+			},
+			{
+				"expect": "#table",
+				"instruction": "The board is on the page."
+			}
+		]
+	},
+	{
+		"name": "confirm a choice and leave the answer window",
+		"page": "cloudforest/index.html",
+		"state": "?state=picked",
+		"steps": [
+			{
+				"press": "button.confirm",
+				"instruction": "Confirm the selected choice."
+			},
+			{
+				"press": "button[data-game-go='next']",
+				"instruction": "Continue to the next turn."
+			}
+		],
+		"outcome": [
+			{
+				"wait": 600,
+				"instruction": "Wait for the window to close."
+			},
+			{
+				"call": "(() => { if (document.querySelector('#question-window')?.open) throw new Error('The answer window stayed open.'); })()",
+				"instruction": "Check that the answer window is closed."
+			},
+			{
+				"expect": "#table",
+				"instruction": "The table is on the page."
+			}
+		]
+	},
+	{
+		"name": "pause the table, press End game and the setup screen shows",
+		"page": "cloudforest/index.html",
+		"state": "?state=choose",
+		"steps": [
+			{
+				"press": "#pause",
+				"instruction": "Pause the table."
+			},
+			{
+				"expect": "#cover",
+				"instruction": "The pause cover shows."
+			},
+			{
+				"press": "#cover [data-paused-tool=end]",
+				"instruction": "Press End game."
+			}
+		],
+		"outcome": [
+			{
+				"expect": "main[data-screen=\"setup\"]",
+				"instruction": "The game is over and the setup shows."
+			}
+		]
+	},
+	{
+		"name": "every sound by its name",
+		"sound": true,
+		"page": "cloudforest/index.html",
+		"state": "?state=choose",
+		"steps": [
+			{
+				"call": "CTales.forestSound.play('knock')",
+				"instruction": "Play the knock cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('turn')",
+				"instruction": "Play the turn cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('right')",
+				"instruction": "Play the right answer cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('wrong')",
+				"instruction": "Play the wrong answer cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('sig60')",
+				"instruction": "Play the one-minute warning cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('sig30')",
+				"instruction": "Play the thirty-second warning cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('sig10')",
+				"instruction": "Play the ten-second warning cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('deal')",
+				"instruction": "Play the deal cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('pick')",
+				"instruction": "Play the pick cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('choose')",
+				"instruction": "Play the choose cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('change')",
+				"instruction": "Play the change cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('confirm')",
+				"instruction": "Play the confirm cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('pass')",
+				"instruction": "Play the pass cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('pause')",
+				"instruction": "Play the pause cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('resume')",
+				"instruction": "Play the resume cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('sheet')",
+				"instruction": "Play the sheet cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('suit')",
+				"instruction": "Play the suit cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('dealwon')",
+				"instruction": "Play the deal won cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('climb')",
+				"instruction": "Play the climb cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('flip')",
+				"instruction": "Play the flip cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('riffle')",
+				"instruction": "Play the riffle cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('count')",
+				"instruction": "Play the count cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('late')",
+				"instruction": "Play the late cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('critter')",
+				"instruction": "Play the critter cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('win')",
+				"instruction": "Play the win cue."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that the cue played."
+			},
+			{
+				"call": "CTales.forestSound.play('lantern')",
+				"instruction": "Play the lantern cue."
+			},
+			{
+				"heard": 0,
+				"instruction": "Check that the lantern is silent."
+			},
+			{
+				"call": "[0, 90, 180, 270].forEach((after) => CTales.forestSound.play('deal', after))",
+				"instruction": "Play the deal cue four times at spaced intervals."
+			}
+		],
+		"outcome": [
+			{
+				"heard": 1,
+				"instruction": "Check that the last cue played."
+			}
+		]
+	}
+]

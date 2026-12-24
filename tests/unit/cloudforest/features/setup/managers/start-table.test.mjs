@@ -7,10 +7,10 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 const draft = { game: "last-card", seats: 2 };
 
 function openSetupStart(controls = {}) {
-	const { start, connect } = runForestModules(
-		["features/setup/managers/start-table.mjs"],
-		"({ start: startGame, connect: bindStartTable })",
-		{
+	const { start, connect } = runForestModules({
+		paths: ["features/setup/managers/start-table.mjs"],
+		source: "({ start: startGame, connect: bindStartTable })",
+		sandbox: {
 			seatsParameter: "seats",
 			readChosenSetupValue: () => "2",
 			readStartFields: () => ({ game: "last-card", isOpen: true, page: "2" }),
@@ -20,13 +20,13 @@ function openSetupStart(controls = {}) {
 			buildSetupPosition: () => draft,
 			soundOn: false,
 			readStartButton: () => ({}),
-			paintStartDisabled: () => {},
-			paintStartAvailability: () => {},
-			showAreasLine: () => {},
+			paintStartDisabled: () => undefined,
+			paintStartAvailability: () => undefined,
+			showAreasLine: () => undefined,
 			...controls,
 		},
-		{ skipInitializers: ["features/setup/managers/start-table.mjs"] },
-	);
+		options: { skipInitializers: ["features/setup/managers/start-table.mjs"] },
+	});
 	return { start, connect };
 }
 
@@ -69,12 +69,12 @@ it("holds Start while a start is pending and lets the offer line decide again wh
 		showAreasLine: () => events.push("offer line"),
 	});
 	connect({
-		loadTable: async () => {},
+		loadTable: () => Promise.resolve(),
 		loadBoardViews: () =>
 			new Promise((resolve) => {
 				boardReady = resolve;
 			}),
-		startPlaying: () => {},
+		startPlaying: () => undefined,
 	});
 	const pending = start();
 	assert.deepEqual(events, [

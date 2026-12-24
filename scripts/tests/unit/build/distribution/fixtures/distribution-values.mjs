@@ -17,7 +17,7 @@ const registry = Object.fromEntries([
 	["SITES", { demo: {}, other: {} }],
 ]);
 
-const fsError = (code, path) => new Error(code + ": " + path);
+const fsError = (code, path) => new Error(`${code}: ${path}`);
 
 export const distributionValues = (
 	entries,

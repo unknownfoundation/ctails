@@ -110,7 +110,7 @@ export const PLANTS = [
 			...selectOtherNotices("marks"),
 			NOTICES.marks.replace(
 				AWS.trademark_guidelines,
-				AWS.trademark_guidelines + "s",
+				`${AWS.trademark_guidelines}s`,
 			),
 		],
 		[`holds no link to ${AWS.trademark_guidelines}`],

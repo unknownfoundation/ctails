@@ -415,7 +415,7 @@ const readTestOutcome = (testFile, { timeout, signal }) => {
 		const hasProcessGroup = process.platform !== "win32";
 		const child = spawn(
 			process.execPath,
-			["--test", "--test-reporter=" + REPORTER, testFile],
+			["--test", `--test-reporter=${REPORTER}`, testFile],
 			{
 				detached: hasProcessGroup,
 				stdio: ["ignore", "pipe", "ignore"],
@@ -474,7 +474,7 @@ const isInside = (root, path) => {
 	return Boolean(
 		fromRoot &&
 			fromRoot !== ".." &&
-			!fromRoot.startsWith(".." + sep) &&
+			!fromRoot.startsWith(`..${sep}`) &&
 			!isAbsolute(fromRoot),
 	);
 };

@@ -18,7 +18,7 @@ it("keeps the services of an area in the order the data gives them", () => {
 	const { cards } = buildSearchPayload([{ ...area, services }], []).areas[0];
 	assert.deepEqual(
 		cards.map(({ html }) =>
-			services.findIndex(({ id }) => html.includes("/" + id + "/")),
+			services.findIndex(({ id }) => html.includes(`/${id}/`)),
 		),
 		services.map((_service, position) => position),
 	);

@@ -7,12 +7,21 @@ export function calculateTableLights(
 	scene,
 	{ actor, seats: actionSeats, deck },
 ) {
-	const calculateLightRow = (seat) =>
-		seat.count
-			? seat.row
-			: seat.lane
-				? calculateHandRow(config, scene, seat, 1, seat.isTurn)
-				: null;
+	const calculateLightRow = (seat) => {
+		if (seat.count) {
+			return seat.row;
+		}
+		if (seat.lane) {
+			return calculateHandRow({
+				config,
+				scene,
+				seat,
+				count: 1,
+				isTurn: seat.isTurn,
+			});
+		}
+		return null;
+	};
 	const pools = [];
 	for (const seat of scene.seats) {
 		const isBright = actionSeats.includes(seat.index),
@@ -20,7 +29,7 @@ export function calculateTableLights(
 		const row = (isBright || isDim) && calculateLightRow(seat);
 		if (row)
 			pools.push({
-				key: "hand:" + seat.index,
+				key: `hand:${seat.index}`,
 				bright: isBright,
 				...calculateHandSpotlight(config.turnLight, row),
 			});

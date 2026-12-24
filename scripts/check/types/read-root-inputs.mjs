@@ -17,11 +17,11 @@ export const readRecord = (path, readText = readFileText) => {
 	try {
 		value = JSON.parse(readText(path));
 	} catch (error) {
-		throw new Error("Cannot read JSON at " + path + ": " + error, {
+		throw new Error(`Cannot read JSON at ${path}: ${error}`, {
 			cause: error,
 		});
 	}
-	if (!isRecord(value)) throw new Error("Expected an object at " + path);
+	if (!isRecord(value)) throw new Error(`Expected an object at ${path}`);
 
 	return value;
 };
@@ -38,7 +38,7 @@ export const readRootRecord = (
 	const file = join(root, path);
 
 	if (realPath(file) !== file)
-		throw new Error("Cannot read a linked root record: " + path);
+		throw new Error(`Cannot read a linked root record: ${path}`);
 
 	return readRecord(file, readText);
 };
@@ -49,7 +49,7 @@ export const resolveRelativePath = (parent, path) => {
 
 	return isAbsolute(fromParent) ||
 		fromParent === ".." ||
-		fromParent.startsWith(".." + sep)
+		fromParent.startsWith(`..${sep}`)
 		? undefined
 		: fromParent.split(sep).join("/");
 };

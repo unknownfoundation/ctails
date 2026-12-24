@@ -37,12 +37,10 @@
 }
 .group-knob::after {
 	transform: rotate(var(--knob-turn));
-}
-
-.group-knob::after {
 	transition: transform calc(var(--duration-2) * var(--motion-share))
 		var(--easing-out);
 }
+
 details[open] > summary .group-knob::after {
 	transform: rotate(0deg);
 }

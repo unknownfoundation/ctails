@@ -40,7 +40,7 @@ const SCRIPT_FAILED = `document.documentElement.classList.remove('script-ready')
 // the one script that runs before the page is drawn: the styles for a page with its script, and the fallback if it fails
 const EARLY = `document.documentElement.classList.add('script-ready');${buildBundleFailureListener(SCRIPT_FAILED)}`;
 
-function renderPage(view, folder, buildStamp, pageAssets) {
+function renderPage({ view, folder, buildStamp, pageAssets }) {
 	const { at: pagePath } = view;
 	const titleSources = { site: { field: siteIdentity.name.ref } };
 	const detail = view.card;

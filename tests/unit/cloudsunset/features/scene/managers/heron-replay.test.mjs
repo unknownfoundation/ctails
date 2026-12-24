@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFootHeron } from "../../../../../../src/cloudsunset/features/foot/foot.mjs";
 import { bindHeronReplay } from "../../../../../../src/cloudsunset/features/scene/managers/heron-replay.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("only a point on the hero heron can peck twice and then start flight", (t) => {
 	const page = registerFixture(t);

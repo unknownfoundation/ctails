@@ -7,7 +7,7 @@ Select the work for the change, then read each runner's counts and exit code. Ru
 These rules govern tests and proof of a change.
 
 - `test-behavior` — Test supported entries and visible outcomes, not source spelling/format. Defect proof fails without the fix; a check has a plant reaching the intended failure. (review)
-- `test-name` — Name the behavior the test proves. Omit tracking identifiers from test names in `scripts/tests/`. Use `<subject>.test.mjs` for unit and `<subject>.build.mjs` for product build tests. (review)
+- `test-name` — Name the behavior the test proves. Omit tracking identifiers from test names in `scripts/tests/`. Use `<subject>.test.mjs` throughout; the folder decides the kind. The two report-tool browser integrations use `<subject>.browser.test.mjs`. (review)
 - `test-selection` — Permit a skip only at a supported explicit gate. Reject option-based focus and unapproved skips outside the configured checks' reach. (review)
 - `test-nesting` — Group one behavior per suite level; avoid grouping that obscures behavior. Give sibling cases distinct names and register each suite hook once per scope. [Biome and review]
 - `test-module` — A script test module registers its cases. Place reusable exports in a test helper. [Biome]
@@ -64,65 +64,66 @@ The selector follows imports from integration tests and the checks they run. The
 | Prose, a source comment or a diagnostic | Run `mentions`. |
 | A generator or a registry that feeds documentation | Refresh affected generated documents. Run `docs`, `docpaths`. |
 | A check, its exceptions or a script or page build module it imports | Include the check’s own unit files. Run the changed or importing checks. Plant the fault and confirm the count in the check before running it on the current tree. |
-| Generated records or other page content | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`, `pseudo-locale`, `balloon-catalogue`. Use `frames`, `geometry`, `presses` on changed pages where applicable at 360 px. |
+| Generated records or other page content | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`, `pseudo-locale`, `balloon-catalogue`. Use `frames`, `geometry`, `journeys` on changed pages where applicable at 360 px. |
 | Data used by the shared area check | Run `areas`. |
 | Installed inputs to the product records check | Include `scripts/tests/unit/check/product-records/*.test.mjs` and run `product-records` on the installed inputs. |
 | A supplemental record or its metadata | Run `supplements`. |
 | A rule, engine or saved position | Run `rules`. For game code, follow the importing tests, including the seeded legal plays when they import the changed module. |
 | A site content file or its schema | Run `schemas`. |
-| A Cloud Forest played-game input | Consider [Cloud Forest played games](../cloudforest/played-games.md). Include `tests/runners/forest-simulator/forest-runs.test.mjs`, `tests/runners/forest-simulator/forest-run-report.test.mjs`, `tests/runners/forest-simulator/forest-run-game.test.mjs`. |
-| A loader or a part | Build the affected sites. Include `tests/tools/browser/shared/loader/scratch.test.mjs`, `scripts/tests/integration/build/distribution/loader.test.mjs`, `scripts/tests/unit/build/distribution/*.test.mjs`, `scripts/tests/unit/shared/browser-bundles/build-sound-script.test.mjs`, `scripts/tests/unit/shared/delivery/first-load-weight.test.mjs`, `scripts/tests/unit/shared/delivery/write-parts.test.mjs`, `scripts/tests/integration/example-site.test.mjs`. Run `weight`, `texts`, `closed-words`, `pseudo-locale`. Run the loader browser fixture. Use `presses` on changed pages where applicable. |
-| A page, word or drawing | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`, `assets`, `layout`, `bare-numbers`, `leftovers`, `locales`. Use `frames`, `geometry`, `presses` on changed pages where applicable. |
-| A state or address | Build the affected sites. Run `pages`, `params`, `keyboard`, `links`. Use `frames`, `geometry`, `presses`, `motion` on changed pages where applicable. |
-| A script, sound or resource a page loads | Build the affected sites. Include the product’s bundle test where required, or its build and page tests. Run `domains`, `layout`, `bare-numbers`, `leftovers`, `locales`, `hooks`, `keyboard`, `keys`, `laws`, `params`, `weight`. Use `frames`, `motion`, `presses` on changed pages where applicable, with press sound. |
-| A build-time template, adapter or site setting | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`. Use `frames`, `geometry`, `presses` on changed pages where applicable. |
+| A Cloud Forest played-game input | Consider [Cloud Forest played games](../cloudforest/played-games.md). Include `scripts/tests/integration/report/played-games/played-games.test.mjs`, `scripts/tests/unit/report/played-games/played-games-report.test.mjs`, `scripts/tests/unit/report/played-games/play-game.test.mjs`. |
+| A loader or a part | Build the affected sites. Include `tests/browser/shared/support/loader/run.test.mjs`, `scripts/tests/integration/build/distribution/loader.test.mjs`, `scripts/tests/unit/build/distribution/*.test.mjs`, `scripts/tests/unit/shared/browser-bundles/build-sound-script.test.mjs`, `scripts/tests/unit/shared/delivery/first-load-weight.test.mjs`, `scripts/tests/unit/shared/delivery/write-parts.test.mjs`, `scripts/tests/integration/build/site/example-site.test.mjs`. Run `weight`, `texts`, `closed-words`, `pseudo-locale`. Run the loader browser fixture. Use `journeys` on changed pages where applicable. |
+| A page, word or drawing | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`, `assets`, `layout`, `bare-numbers`, `leftovers`, `locales`. Use `frames`, `geometry`, `journeys` on changed pages where applicable. |
+| A state or address | Build the affected sites. Run `pages`, `params`, `keyboard`, `links`. Use `frames`, `geometry`, `journeys`, `motion` on changed pages where applicable. |
+| A script, sound or resource a page loads | Build the affected sites. Include the product’s bundle test where required, or its build and page tests. Run `domains`, `layout`, `bare-numbers`, `leftovers`, `locales`, `hooks`, `keyboard`, `keys`, `laws`, `params`, `weight`. Use `frames`, `motion`, `journeys` on changed pages where applicable, with press sound. |
+| A build-time template, adapter or site setting | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`. Use `frames`, `geometry`, `journeys` on changed pages where applicable. |
 | A stylesheet, component style or token | Build the affected sites. Run `assets`, `laws`, `bare-numbers`, `weight`, `window-shadow-token`, `wrapped-paint`. Use `frames`, `geometry`, `motion` on changed pages where applicable. |
 | A public product’s source or registry, a shared file, or the address suite | Build the affected sites. Run `addresses` at both widths for every registered address of each affected public product. |
-| The registered-state visibility gate or its proofs | Build the affected sites. Include `tests/tools/browser/shared/addresses/visibility/visibility.test.mjs`, `tests/tools/browser/shared/addresses/visibility/visibility-kinds.test.mjs`, `tests/tools/browser/shared/addresses/visibility/visibility-records.test.mjs`, `tests/tools/browser/shared/addresses/visibility-registered.test.mjs`, `tests/tools/browser/shared/addresses/visibility/visibility-visit.test.mjs`, `tests/tools/browser/shared/addresses/visibility/appearance.test.mjs`, `tests/tools/browser/shared/addresses/visibility/wrapped-paint.test.mjs`. Run `addresses` at both widths for every registered address of each affected public product. |
-| The build’s resource graph | Build the affected sites. Include `scripts/tests/unit/check/weight/weight.test.mjs`, `scripts/tests/unit/report/changed-pages/changed-pages.test.mjs`, `scripts/tests/unit/shared/delivery/build-page-resource-graph.test.mjs`, `scripts/tests/unit/build/site/*.test.mjs`, `scripts/tests/integration/example-site.test.mjs`. Run `weight`. |
+| The registered-state visibility gate or its proofs | Build the affected sites. Include `tests/browser/shared/support/family-rules/visibility.test.mjs`, `tests/browser/shared/support/family-rules/visibility-kinds.test.mjs`, `tests/browser/shared/support/family-rules/visibility-records.test.mjs`, `tests/browser/shared/support/addresses/visibility-registered.test.mjs`, `tests/browser/shared/support/family-rules/visibility-visit.test.mjs`, `tests/browser/shared/support/family-rules/appearance.test.mjs`, `tests/browser/shared/support/family-rules/wrapped-paint.test.mjs`. Run `addresses` at both widths for every registered address of each affected public product. |
+| The build’s resource graph | Build the affected sites. Include `scripts/tests/unit/check/weight/weight.test.mjs`, `scripts/tests/unit/report/changed-pages/changed-pages.test.mjs`, `scripts/tests/unit/shared/delivery/build-page-resource-graph.test.mjs`, `scripts/tests/unit/build/site/*.test.mjs`, `scripts/tests/integration/build/site/example-site.test.mjs`. Run `weight`. |
 | A browser runner, fixture or case registry | Refresh affected generated documents. Run the affected browser runner. |
-| The Forest browser table suite | Build the affected sites. Use `table` on changed pages where applicable. Run the table suite on the built Forest interface at phone and desktop widths. |
-| A move or rename | Build the affected sites. Compare built bytes first. Use `frames`, `presses`, `motion` on changed pages where applicable, with press sound. |
-| Assembly layout | Build and assemble the public sites. Include `scripts/tests/unit/build/site/*.test.mjs` and `scripts/tests/integration/example-site.test.mjs`. Run `npm run check -- links --assembled=dist`. |
+| The Forest browser tests | Build the affected sites. Run `npm run test:browser -- cloudforest` on the built Forest interface at phone and desktop widths. |
+| A move or rename | Build the affected sites. Compare built bytes first. Use `frames`, `journeys`, `motion` on changed pages where applicable, with press sound. |
+| Assembly layout | Build and assemble the public sites. Include `scripts/tests/unit/build/site/*.test.mjs` and `scripts/tests/integration/build/site/example-site.test.mjs`. Run `npm run check -- links --assembled=dist`. |
 
 Set `SITE` to the product identifier and `REFERENCE` to the prepared reference root for comparisons.
 
 | Level | Scope | Command | Estimated time |
 |---|---|---|---|
 | tool-unit | tools | `npm run test:scripts:unit` | seconds |
-| unit | site | `node tests/runners/suites.mjs unit` | seconds |
+| unit | site | `node scripts/run/site-test-suites/site-test-suites.mjs unit` | seconds |
 | tool-integration | tools | `npm run test:scripts:integration` | seconds |
 | build | site | `node scripts/build/product/product.mjs "$SITE"` | seconds |
 | checks | site | `node scripts/run/gates/gates.mjs check` | seconds |
 | golden | all | `node scripts/run/build-golden/build-golden.mjs report` | seconds |
-| pages | site | `node tests/e2e/pages/run.mjs "$SITE" --strict --against="$REFERENCE"` | seconds |
-| smoke | site | `node tests/runners/levels.mjs smoke` | minutes |
+| pages | site | `node scripts/shared/build-comparison/compare-pages.mjs "$SITE" --strict --against="$REFERENCE"` | seconds |
 | review-build | site | `node scripts/runners/tests-for-change.mjs --run "$SITE" review-build` | seconds |
-| build-tests | site | `node tests/runners/suites.mjs build` | seconds |
+| build-tests | site | `node scripts/run/site-test-suites/site-test-suites.mjs build` | seconds |
 | review-checks | site | `node scripts/check/all/all.mjs --review-build` | seconds |
-| tool-browser | tools | `node --test --test-concurrency=1 tests/browser/tools/*.test.mjs` | minutes |
-| loader | family | `node tests/e2e/loader/run.mjs` | minutes |
-| addresses | site | `node tests/e2e/addresses/run.mjs` | minutes |
-| look | family | `node tests/runners/browser.mjs look` | long |
-| table | forest | `node tests/runners/browser.mjs table` | long |
-| geometry | site | `node tests/e2e/geometry/run.mjs "$SITE"` | minutes |
-| frames | site | `node tests/e2e/frames/run.mjs "$SITE" --all --against="$REFERENCE"` | long |
-| presses | site | `node tests/e2e/presses/run.mjs "$SITE" --against="$REFERENCE"` | long |
-| motion | site | `node tests/e2e/motion/run.mjs "$SITE" --against="$REFERENCE"` | long |
+| tool-browser | tools | `node --test --test-concurrency=1 scripts/tests/integration/report/*.browser.test.mjs` | minutes |
+| matrix | site | `npm run test:browser -- "$SITE"` | long |
+| elements | family | `npm run test:browser -- --project=elements family` | minutes |
+| pages | site | `npm run test:browser -- --project=pages "$SITE"` | long |
+| journeys | site | `npm run test:browser -- --project=journeys "$SITE"` | minutes |
+| motion-scenes | site | `npm run test:browser -- --project=motion "$SITE"` | minutes |
+| loader | family | `node tests/browser/shared/support/loader/run.mjs` | minutes |
+| addresses | site | `node tests/browser/shared/support/addresses/run.mjs` | minutes |
+| geometry | site | `node tests/browser/shared/support/geometry/run.mjs "$SITE"` | minutes |
+| frames | site | `node tests/browser/shared/support/frames/run.mjs "$SITE" --all --against="$REFERENCE"` | long |
+| motion | site | `node tests/browser/shared/support/motion/run.mjs "$SITE" --against="$REFERENCE"` | long |
 
 <!-- End Selection -->
 
-Update the page registry before checking a changed state or address. A move that should preserve appearance starts with the byte comparison. For a script or sound change, include `--sound` in the press comparison to measure the browser's audio calls.
+Update the page registry before checking a changed state or address. A move that should preserve appearance starts with the byte comparison. For a script or sound change, run the site's journeys; the sound journey of Cloud Balloon and Cloud Forest checks that every cue plays its audio calls.
 
 ## Unit Tests
 
-The site unit suite covers product behaviour in `tests/unit/` and tests of the test tools in `tests/tools/`. Shared fixtures and other helpers live in `tests/support/`. The build suite exercises isolated builds, product output and the records behind the output. The unit suite runs from a checkout with Node.js alone, and the build suite builds the applications before reading their output. It restores the distributions when it prepares its own build. `npm test -- change` runs both suites, the browser groups selected by the change. Use `npm run test:scripts` for script proof in `scripts/tests/`. A loader-only selection runs the loader fixture without product acceptance. The focused `node tests/runners/browser.mjs all` command runs Look, Forest table and the built addresses. Both browser entry points require Chrome or Chromium. Run tooling levels individually with `npm run test:scripts:unit` and `npm run test:scripts:integration`.
+The site unit suite covers product behaviour in `tests/unit/`, and test-tool proofs beside their tools in `tests/support/` or in the `support/` folder of `tests/browser/<site>/`. Runner proofs belong to `scripts/tests/unit/run/` or `scripts/tests/integration/run/` according to their level. Prepared site inputs live in `tests/fixtures/<site>/`, or `tests/fixtures/shared/` for the family and cross-site fixtures. Runner and tool fixtures live beside their proofs; shared execution helpers live in `tests/support/`. Played Games proofs run with the script suite at their corresponding unit or integration level. The build suite exercises isolated builds, product output and the records behind the output. The unit suite runs from a checkout with Node.js alone, and the build suite builds the applications before reading their output. It restores the distributions when it prepares its own build. `npm test -- change` runs both suites, the browser groups selected by the change. Use `npm run test:scripts` for script proof in `scripts/tests/`. A loader-only selection runs the loader fixture without product acceptance. The browser matrix runs by `npm run test:browser` and the built addresses by `node tests/browser/shared/support/addresses/run.mjs all`. Both require Chrome or Chromium. Run tooling levels individually with `npm run test:scripts:unit` and `npm run test:scripts:integration`.
 
-The [source-link ownership integration test](../../tests/integration/shared/sources/source-link-ownership.build.mjs) checks the four built sites for source-link geometry declarations outside the family stylesheets.
+The [source-link ownership integration test](../../tests/integration/shared/sources/source-link-ownership.test.mjs) checks the four built sites for source-link geometry declarations outside the family stylesheets.
 
 ```sh
 npm test -- unit
-node tests/runners/suites.mjs build
+node scripts/run/site-test-suites/site-test-suites.mjs build
 npm test -- change
 node scripts/shared/node/require-node-version.mjs && node --test tests/unit/shared/random.test.mjs
 ```
@@ -148,21 +149,19 @@ not ok 1 - seed 0: every draw is a number of [0, 1)
 | Runners and review tools | Frame samples, clipping judgment, loader parts, fresh press lists, file and tree comparison, capture arguments and reference paths. |
 | Selection, generation and inventories | Change planning, unused CSS candidates, byte attribution and mutation outcomes. |
 
-Read Node's test, pass, fail, cancelled and skipped totals. The browser table suite opens built Forest screens and tests their controls at phone and desktop widths. It has its own invocation. [Browser and File Runners](#browser-and-file-runners)
+Read Node's test, pass, fail, cancelled and skipped totals. The browser matrix opens built pages and tests them at phone and desktop widths. It has its own invocation. [Browser Matrix](#browser-matrix)
 
 ### Accept a Product
 
-Acceptance runs each selected product’s unit and build tests, the family tests, the product checks and the built-address suite. It also runs Look once for every invocation and runs the table suite when Cloud Forest is selected. Look reads all public products and the System sheets, so prepare a full review build even for single-product browser acceptance. Chrome or Chromium must be available. [Review Builds](build.md#review-builds)
+Acceptance runs each selected product’s unit and build tests, the family tests, the product checks and the built-address suite. Chrome or Chromium must be available. [Review Builds](build.md#review-builds)
 
 ```sh
-node tests/runners/accept.mjs <product|all>
+node scripts/run/site-acceptance/site-acceptance.mjs <product|all>
 ```
 
-Each step needs exit zero and its own passing summary. Look and Table check for missing and extra files against the expected inventory before they run. Acceptance checks the reported test total against that inventory and requires zero failures, cancellations, skips and todos. [Browser test inventory](../../tests/runners/browser-inventory.json)
+Each step needs exit zero and its own passing summary; acceptance requires zero failures, cancellations, skips and todos.
 
 The product summary reports each step’s counts and ends in `ACCEPTED` or `REFUSED (<steps>)`. A successful run with `--skip-browser` ends in `ACCEPTED WITHOUT BROWSER`.
-
-Update the browser test inventory when an approved change adds or removes a file or changes the number of cases. Run the affected suite to confirm the new total.
 
 | Exit | Result |
 | --- | --- |
@@ -176,8 +175,8 @@ Acceptance prints every address finding with its address, requested state, viewp
 | Flag | Effect |
 |---|---|
 | `--port=N` | The debugging port of the address suite's browser. |
-| `--lanes=2` | With `all` and browser work enabled, runs address checks in two lanes with two consecutive debugging ports. Table reuses its lane's port after the address checks finish. |
-| `--skip-browser` | Skips the built-address, Look and Table steps. A passing run ends in `ACCEPTED WITHOUT BROWSER`. |
+| `--lanes=2` | With `all` and browser work enabled, runs address checks in two lanes with two consecutive debugging ports. |
+| `--skip-browser` | Skips the built-address step. A passing run ends in `ACCEPTED WITHOUT BROWSER`. |
 | `--dry-run` | Prints the commands and runs none. |
 
 ## The Checks
@@ -235,7 +234,6 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Built Resources | `robots` | Standalone and assembled documents need the same crawler rules. |
 | Built Resources | `service-icons` | A registered service icon needs a reader-facing use to justify delivery. |
 | Built Resources | `web-search-links` | Search links belong beside their declared reader-facing facts and use the shared destination rule. |
-| Built Resources | `web-search-rules` | The web search types and routes must cover the page's section kinds, verdicts and register states. |
 | Built Resources | `weight` | Bound page load and deferred parts independently so distributing data into parts cannot hide weight. |
 | Styles | `action-labels` | Refuse source declarations that align button labels to the start, even in conditional rules. |
 | Styles | `area-cycle-ownership` | Only Cloud Soup owns the cycle of coloured area marks. |
@@ -298,16 +296,37 @@ Open the [budgets](../../scripts/shared/config/weight-budgets.mjs) to change the
 
 The weight check covers every product it discovers in the selected root.
 
-## Playwright Smoke
+## Browser Matrix
 
-Run `npm test -- smoke` after installing Chromium with `npx playwright install chromium`. The smoke suite builds the sites, serves them over loopback and opens each home page at 1440 pixels and at 360 pixels with touch. A page error or a failed navigation fails the run. Review the axe findings for each site and project in `reports/smoke/`.
+One command runs the browser tests of the sites: `npm run test:browser -- <site> [--grep <device>]`. The build and a review build must exist (`npm run build`); the command serves `dist/` over loopback and opens Chromium (`npx playwright install chromium`). The four kinds are Playwright projects of `playwright.config.mjs`, each over its folders of `tests/browser/<site>/` and `tests/browser/shared/`:
+
+| Kind | What it holds | Folders |
+|---|---|---|
+| elements | The catalogue `docs/ui/index.html` in three loads (360 normal, 1440 normal, 1440 forced colours), each row one test comparing the frame of every specimen with the reference and judging its geometry, and one accessibility scan for each load; and one element of the family or of one site, measured on the pages that show it: windows, buttons, choice marks, source links, shadows, the bar, the foot, notices | `tests/browser/shared/elements/`, `tests/browser/<site>/elements/` |
+| pages | The key states of each site at 360 and 1440, each state one test with its address observations (the family rules), its geometry, its frame against the prepared reference and an accessibility scan; Cloud Soup's geometry over every registered state; the interface words; the named address cases; the media profiles; the planted geometry pages | `tests/browser/shared/pages/`, `tests/browser/<site>/pages/` |
+| journeys | A visitor's steps with the outcome each declares (`journeys.json` of the site); the keyboard actions; the loader; the script fallback | `tests/browser/shared/journeys/`, `tests/browser/<site>/journeys/` |
+| motion | The scenes of each site (`scenes.json`), held at their start and end moments at both widths against the prepared reference; and each scene at 1440 under the reduced-motion preference of the browser context, with its end state shown and no animation running | `tests/browser/shared/motion/`, `tests/browser/<site>/motion/` |
+
+The site argument is a word of the path of the test files: `cloudsoup`, `cloudballoon`, `cloudforest`, `cloudsunset` or `shared`; give none for every site. The device is part of a test's title. `--grep @phone` runs the 360 pixel tests and `--grep @desktop` the 1440 pixel tests; a test with neither tag opens both widths itself. `--project=<kind>` runs one kind. `--list` prints what a run would do and opens no browser.
+
+```sh
+npm run test:browser -- --list
+npm run test:browser -- cloudsoup --grep @phone
+npm run test:browser -- --project=journeys cloudballoon
+```
+
+The frame step of a key state and the motion scenes use the reference review build in `REFERENCE_REVIEW`, while the media profiles require plain builds in `REFERENCE` and `CANDIDATE` and review builds in `REFERENCE_REVIEW` and `CANDIDATE_REVIEW` and check each build's mode against its inventory. Without it one case of the pages kind fails by name, `prepared review builds supply the key-state frames`, and the other steps of each state still run. The whole matrix runs on the owners' word and not twice on the same bytes.
+
+The script fallback journeys exist where a page has a fallback layout: Cloud Soup (the class `script-ready` is absent) and Cloud Balloon (`script-not-ready` and the home shown); every site’s home is also opened from its file.
+
+The configuration stops a test after 120 seconds. That limit guards against a hang and is never a budget; read the time of each test in `reports/browser/results.json`.
 
 ## Browser and File Runners
 
-These runners observe different evidence. Use the built distribution for each affected app. For browser runs, put Chrome or Chromium on the command search path or point `CHROME` at its executable. The browser suite accepts a debugging port through `--port=N`. The Look and table suites also read their port from the environment for direct test-file runs. The Look and table suites share one Chrome port, so the browser runner passes `--test-concurrency=1` to Node itself and runs their files one at a time; a caller's own concurrency flag cannot lift it. `node tests/runners/browser.mjs <look|table|all> --dry-run` prints the Node arguments of each command it would run, as one JSON line each, and starts nothing.
+These runners observe different evidence. Use the built distribution for each affected app. For browser runs, put Chrome or Chromium on the command search path or point `CHROME` at its executable. The address runner accepts a debugging port through `--port=N`.
 
 ```sh
-node tests/runners/browser.mjs table --port=9700
+node tests/browser/shared/support/addresses/run.mjs cloudforest --port=9700
 ```
 
 | Runner | Evidence |
@@ -316,11 +335,8 @@ node tests/runners/browser.mjs table --port=9700
 | Frames | Compares pixels in registered page states at rest, by viewport and width. Counts differences, unsteady comparisons and broken loads. |
 | Geometry | Finds sideways scroll and clipping of marked fields in registered states. [Geometry Tests](#geometry-tests) |
 | Loader | Exercises request sharing, missing file retry and checksum rejection from disk and HTTP. [Loader Tests](#loader-tests) |
-| Look | Exercises the browser inspection tools on planted pages. |
 | Motion | Compares frames at selected moments of an entrance or after a scene's steps. |
 | Pages | Compares files at the same relative path. Its summary counts added, missing, byte-identical, text-equivalent and differing files. [Page and Tree Comparisons](#page-and-tree-comparisons) |
-| Presses | Compares individual controls after fresh loads and named sequences of actions. Its sound option compares recorded Web Audio calls, including pitch, level and timing. |
-| Table | Drives the built Forest table through registered positions and player actions at phone and desktop widths. |
 | Tree, two HTML files | Compares nesting, element names, attributes and exact text in document order. It ignores attribute order, comments and doctype. Exit `0` means equal, `1` means different and `2` means an input error. |
 | Tree, page list | Compares HTML trees across builds. Exit `0` means it wrote the output list, which replaces any file at that path. Read the changed, new and gone counts to see whether the trees differ. Exit `2` means an input error. |
 
@@ -331,9 +347,9 @@ The address runner opens each registered address at 360 × 740 and 1440 × 900 C
 Build the sites, then run every product or name one product.
 
 ```sh
-node tests/runners/suites.mjs all
-node tests/e2e/addresses/run.mjs all
-node tests/e2e/addresses/run.mjs cloudsoup
+node scripts/run/site-test-suites/site-test-suites.mjs all
+node tests/browser/shared/support/addresses/run.mjs all
+node tests/browser/shared/support/addresses/run.mjs cloudsoup
 ```
 
 | Rule | Evidence |
@@ -358,7 +374,7 @@ node tests/e2e/addresses/run.mjs cloudsoup
 | G17 | A heading’s source mark aligns with its final rendered word. A title plate can put the mark on the following row at its leading edge. |
 | G18 | Painted boxes of wrapped lines leave a gap. Each finding names the element and gives the coordinates of the two boxes. |
 
-The Node unit suite tests the rules against recorded browser observations without starting Chrome, and the Look suite also plants appearance faults in pages and measures them in Chrome. The browser runner groups findings into kinds: equal findings on a shared element at one width, across addresses, are one line that names the product, one address, viewport, rule, selector and measurements, and ends with `(on N addresses)` when more than one address shows it. Add `--list-all` to list every finding. A finding is exempt only by what is measured: an inert panel beside the view, a box a clipping ancestor crops, text with no visible part, a control clipped to nothing, a window that flows with the page, equal cells under their own headings, a caption beside its control. No exemption names a selector, a product or an address. Its final line counts selected addresses, attempted and measured views, Forest and Balloon cases, skips, kinds and findings; a failed load or a failed play case counts as one kind and one finding.
+The Node unit suite tests the rules against recorded browser observations without starting Chrome, and the matrix plants appearance faults in pages and measures them in Chrome (`tests/browser/shared/elements/appearance-rules-plants.test.mjs`, `tests/browser/shared/elements/visibility-rules-plants.test.mjs`). The browser runner groups findings into kinds: equal findings on a shared element at one width, across addresses, are one line that names the product, one address, viewport, rule, selector and measurements, and ends with `(on N addresses)` when more than one address shows it. Add `--list-all` to list every finding. A finding is exempt only by what is measured: an inert panel beside the view, a box a clipping ancestor crops, text with no visible part, a control clipped to nothing, a window that flows with the page, equal cells under their own headings, a caption beside its control. No exemption names a selector, a product or an address. Its final line counts selected addresses, attempted and measured views, Forest and Balloon cases, skips, kinds and findings; a failed load or a failed play case counts as one kind and one finding.
 
 ```text
 built-addresses: N addresses selected, V views checked, M views measured, P Forest cases checked, B Balloon cases checked, S skipped, K kinds, F findings in T ms
@@ -369,13 +385,7 @@ Exit `0` means the selected work passed. A finding or a failed state exits `1`. 
 The Forest play cases accept an alternate current product folder containing its built index. The address plan requires zero skips.
 
 ```sh
-FOREST_TEST_BUILD="$CURRENT" node tests/e2e/addresses/run.mjs cloudforest
-```
-
-Use the same product and different debugging ports for manual shards. The shard wrapper also accepts the address suite and the whole product set.
-
-```sh
-node tests/e2e/lib/shards.mjs addresses all --shards=3
+FOREST_TEST_BUILD="$CURRENT" node tests/browser/shared/support/addresses/run.mjs cloudforest
 ```
 
 ### Page and Tree Comparisons
@@ -389,10 +399,10 @@ Build both versions before comparing them. Set the reference to a separate site 
 Moved paths appear as added and missing files. The drop option excludes a named attribute from text comparison.
 
 ```sh
-node tests/e2e/pages/run.mjs cloudsoup --against="$REFERENCE"
-node tests/e2e/pages/same-tree.mjs "$REFERENCE/dist/cloudsoup/index.html" dist/cloudsoup/index.html
-node tests/e2e/pages/same-tree.mjs cloudsoup --against="$REFERENCE" --list=reports/addresses/soup-tree-changes.txt
-node tests/e2e/frames/run.mjs cloudsoup --against="$REFERENCE" --only=reports/addresses/soup-tree-changes.txt
+node scripts/shared/build-comparison/compare-pages.mjs cloudsoup --against="$REFERENCE"
+node scripts/shared/build-comparison/compare-trees.mjs "$REFERENCE/dist/cloudsoup/index.html" dist/cloudsoup/index.html
+node scripts/shared/build-comparison/compare-trees.mjs cloudsoup --against="$REFERENCE" --list=reports/addresses/soup-tree-changes.txt
+node tests/browser/shared/support/frames/run.mjs cloudsoup --against="$REFERENCE" --only=reports/addresses/soup-tree-changes.txt
 ```
 
 For a move that must preserve bytes, require the expected file count to be positive and every file to be in the byte-identical count. The text-equivalent, differing, added and missing counts must all be zero.
@@ -420,7 +430,7 @@ To find the pages to compare, build both versions. Set `REFERENCE` to the refere
 
 ```sh
 node scripts/report/changed-pages/changed-pages.mjs cloudsoup --against="$REFERENCE" --list=reports/addresses/changed-cloudsoup.txt
-node tests/e2e/frames/run.mjs cloudsoup --all --against="$REFERENCE" --only=reports/addresses/changed-cloudsoup.txt
+node tests/browser/shared/support/frames/run.mjs cloudsoup --all --against="$REFERENCE" --only=reports/addresses/changed-cloudsoup.txt
 ```
 
 Exit `0` means the page comparison finishes, including when its list is empty. Exit `2` means a build or reference cannot be read. An empty selection reports zero work. Read the comparison counts before relying on the result.
@@ -432,24 +442,6 @@ Compare separately prepared ordinary and review builds. Set `--base` and `--cand
 Use the [comparison command](commands.md#two-tree-comparisons) to list and save the sample and census before capture. With `--ids` select explicit frame IDs; with `--check-paths` pair the prepared paths without opening Chrome. For replay comparisons, capture two independent self runs with `--fingerprint` and pass their receipts as `--first` and `--second`.
 
 Exit `0` means the selected work matched, `1` means different, `2` means incomplete (including absent captures), and `3` means invalid input. Inspect the receipt's compared and population counts; a path-only or list run proves no browser captures. Differing frames retain both PNGs and document observations beside the receipt.
-
-### Press Selection and Shards
-
-Presses sweeps controls on plain addresses by default. Use `--all-states` or `--only-states` to select registered state addresses. Give an exact address with its query or fragment, or a file with one address per line. A case must match both filters when you give page and address lists together.
-
-```sh
-node tests/e2e/presses/run.mjs cloudforest --views=360 --against="$REFERENCE" --only-states='cloudforest/index.html?screen=end'
-```
-
-The filter applies before sharding. The runner reports addresses with no enabled sweep or scene before opening a browser. Use `--no-scenes` for sweep cases alone. A control list that changes between fresh loads is unsteady. The sweep stops there because the press positions can shift. Failed loads and script errors count as broken.
-
-Manual shards take the same flags and selection, one index from `1` through the shard count, and distinct ports. Page path and state order assign cases round robin. Each address stays in one shard. A shard can report zero work.
-
-```sh
-node tests/e2e/lib/shards.mjs frames all --against="$REFERENCE" --all --shards=3 --port=9250 --only=reports/addresses/changed-cloudsoup.txt
-```
-
-The wrapper reads each shard's count line, totals the work, reports completed shards and returns the highest exit code.
 
 ### Geometry Tests
 
@@ -465,8 +457,8 @@ The runner counts deliberately invisible fields separately. This covers hidden o
 The proof runner exercises planted overflow, right and bottom clipping, ancestor and descendant clipping, fully cut-off fields and collapsed fields. It also checks a fixture that passes and lookalikes such as scroll boxes, intentionally hidden text and overflow unrelated to the marked field. The proof expects exactly the planted findings at every width. Geometry sees the settled view reached by address. Run geometry again after any press or update that changes the layout.
 
 ```sh
-node tests/e2e/geometry/run.mjs cloudsunset
-node tests/e2e/geometry/prove.mjs
+node tests/browser/shared/support/geometry/run.mjs cloudsunset
+npm run test:browser -- geometry-plants
 ```
 
 The summary gives states, views, fields read, unseen fields and findings. Exit `0` means no findings, `1` means findings, `2` means invalid arguments or no state, and `3` means the browser fails.
@@ -482,7 +474,7 @@ The runner builds a fixture of named parts with the production part writer. It o
 | Checksum mismatch | The page names the mismatch and gives the caller no content. |
 
 ```sh
-node tests/e2e/loader/run.mjs
+node tests/browser/shared/support/loader/run.mjs
 ```
 
 The count line gives cases per origin, total cases, passed and failed. Exit `0` means all pass. Exit `1` means a case fails. Exit `3` means a browser or file failure. Pass `--loader` a fixture copy to plant a loader fault. This fixture checks the loader contract. Weight checks and product-specific browser runs cover resource budgets and how each product draws the loading states.
@@ -518,10 +510,10 @@ node scripts/report/table-layout-capture/table-layout-capture.mjs --out=reports/
   '--state=?state=choose&seats=2' '--state=?game=flash&state=pick' --size=1440x900 --size=360x740
 ```
 
-Run the look suite with a frame output folder to save the Family key actions screenshots before and after each action at both widths. Leaving the folder unset disables keyboard screenshots.
+Run the shared journeys with a frame output folder to save the keyboard actions screenshots before and after each action at both widths. Leaving the folder unset disables keyboard screenshots.
 
 ```sh
-PAGE_KEY_FRAMES=reports/frames/keyboard node tests/runners/browser.mjs look
+PAGE_KEY_FRAMES=reports/frames/keyboard npm run test:browser -- --project=journeys shared
 ```
 
 ### Review Differences
@@ -552,6 +544,6 @@ Repeat one case to check whether it agrees with itself. Confirm its reference ad
 The browser suite's dry run prints the selected command arguments without starting Chrome. The frames runner starts a worker for each selected comparison. The worker takes the port, paired build roots and a page registry or standard input.
 
 ```text
-node tests/runners/browser.mjs all --dry-run
-node tests/e2e/frames/same.mjs <port> <left> <right> <page-registry.mjs|->
+npm run test:browser -- --list
+node tests/browser/shared/support/frames/same.mjs <port> <left> <right> <page-registry.mjs|->
 ```

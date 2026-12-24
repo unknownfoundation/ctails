@@ -91,7 +91,7 @@ export let questionFocus;
 let questionScroll;
 let coveredQuestionFocus;
 export function buildTableElement(tag, className, text) {
-	return buildPlayElement(pageDocument, tag, className, text);
+	return buildPlayElement({ page: pageDocument, tag, className, text });
 }
 export function hideQuestionWindow(covered = false) {
 	if (!isQuestionShowing(questionWindow)) return;
@@ -104,23 +104,39 @@ export function applyTableHold() {
 	const questionOpen = Boolean(isQuestionShowing(questionWindow));
 	const covered = Boolean(readTableCover(table));
 	const choosingSuit = readTablePhase(table) === PHASE_SUIT;
-	paintTableHold(table, findElement, selectElements, {
-		questionOpen,
-		held: questionOpen || covered || choosingSuit,
-		suitOpen: choosingSuit && !covered,
+	paintTableHold({
+		table,
+		findElement,
+		selectElements,
+		hold: {
+			questionOpen,
+			held: questionOpen || covered || choosingSuit,
+			suitOpen: choosingSuit && !covered,
+		},
 	});
 }
 export function paintQuestionContents(game, view) {
 	if (!isQuestionHidden(questionWindow))
 		questionScroll = readQuestionScroll(questionWindow, findElement);
-	paintQuestionPanel(questionWindow, findElement, game, questionTimer, view);
+	paintQuestionPanel({
+		dialog: questionWindow,
+		findElement,
+		game,
+		timerMarkup: questionTimer,
+		view,
+	});
 }
 export function paintQuestionAttribution(tablePosition, actor) {
 	const seat =
 		tablePosition.question.seats.length === 1
 			? findPlaySeat(tablePosition.question.seats[0])
 			: null;
-	paintQuestionPortrait(questionWindow, findElement, selectElements, seat);
+	paintQuestionPortrait({
+		dialog: questionWindow,
+		findElement,
+		selectElements,
+		seat,
+	});
 	const announcement = actor
 		? formatWord("announce.turn", { name: readNameOf(actor) })
 		: "";
@@ -150,9 +166,9 @@ export function focusStoredQuestionTarget(phase, priorFocus = questionFocus) {
 	else focusQuiet(readQuestionHeading(pageDocument));
 }
 // A touch first lifts a card so the player can read it before playing it.
-export function onTableCardPress(button, event, row, action) {
+export function onTableCardPress({ button, event, row, action }) {
 	const decision = resolveHandPress({
-		legal: !!action,
+		legal: Boolean(action),
 		touch: event.pointerType === "touch",
 		revealed: isLiftedCard(row),
 	});
@@ -176,27 +192,27 @@ export function paintTableCard(container, card) {
 	paintCardMarkup(container, card?.face ?? "");
 	if (!showCardCaptions) paintClearedCardCaption(container, findElement);
 }
-export function paintPhysicalCard(
+export function paintPhysicalCard({
 	container,
 	place,
 	tablePosition,
 	copyNumber,
 	followMark,
-) {
+}) {
 	paintCardMarkup(
 		container,
-		renderPhysicalCard(place, tablePosition, copyNumber, followMark),
+		renderPhysicalCard({ place, tablePosition, copyNumber, followMark }),
 	);
 }
 
-function renderPhysicalCard(place, tablePosition, copyNumber, followMark) {
+function renderPhysicalCard({ place, tablePosition, copyNumber, followMark }) {
 	return place
 		? readBoardViews().renderLastCardFace(
 				{ ...place, caption: readTableScene().captions[place.id] },
 				{
 					deck: tablePosition.rules.shared.deck,
 					rule: tablePosition.rules.game,
-					...buildCardFace(tablePosition, place, copyNumber, followMark),
+					...buildCardFace({ tablePosition, place, copyNumber, followMark }),
 					formatWord,
 					formatSuitWord,
 					escape: formatHtmlText,
@@ -214,24 +230,24 @@ export function paintPile(tablePosition) {
 	const top = pile.at(-1);
 	const copies =
 		!tablePosition.collect && top && readCardCopyNumbers(tablePosition);
-	paintPileFaces(
-		{ table, findElement, selectElements, buildTableElement },
-		pile,
-		top,
-		(layer, id) => {
+	paintPileFaces({
+		presentation: { table, findElement, selectElements, buildTableElement },
+		ids: pile,
+		topId: top,
+		paintFace: (layer, id) => {
 			const place = tablePosition.cardPlaces[id];
 			if (tablePosition.collect)
 				paintCardMarkup(layer, buildCollectFaceMarkup(place));
 			else
-				paintPhysicalCard(
-					layer,
+				paintPhysicalCard({
+					container: layer,
 					place,
 					tablePosition,
-					copies?.get(id),
-					id === top ? followMark : null,
-				);
+					copyNumber: copies?.get(id),
+					followMark: id === top ? followMark : null,
+				});
 		},
-	);
+	});
 	if (tablePosition.phase === PHASE_SUIT)
 		paintSuitHeading(
 			table,
@@ -270,7 +286,7 @@ export function startQuestionWindow() {
 	});
 }
 
-function buildCardFace(tablePosition, place, copyNumber, followMark) {
+function buildCardFace({ tablePosition, place, copyNumber, followMark }) {
 	return {
 		copyNumber,
 		followMark,

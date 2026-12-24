@@ -8,6 +8,11 @@ import {
 	requireWebSearchRules,
 } from "../../../../src/shared/build/web-search-words.mjs";
 
+const INVALID_FAMILY_SEARCH_WEB_PATTERN =
+	/^Invalid family Search the web catalogue:/;
+const UNKNOWN_SEARCH_WEB_RULE_PATTERN =
+	/^Unknown Search the web rule answer\._rules$/m;
+
 it("reads the family catalogue and ships spoken answer words with their reachable routes", () => {
 	requireWebSearchRules();
 	assert.deepEqual(listWebSearchAnswerWords("aloud"), [
@@ -45,11 +50,8 @@ it("reports a missing route in a malformed family search catalogue", async (test
 	assert.throws(
 		() => catalogue.requireWebSearchRules(),
 		(error) => {
-			assert.match(error.message, /^Invalid family Search the web catalogue:/);
-			assert.match(
-				error.message,
-				/^Unknown Search the web rule answer\._rules$/m,
-			);
+			assert.match(error.message, INVALID_FAMILY_SEARCH_WEB_PATTERN);
+			assert.match(error.message, UNKNOWN_SEARCH_WEB_RULE_PATTERN);
 			return true;
 		},
 	);

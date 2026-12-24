@@ -386,6 +386,8 @@ textarea.name-in {
 }
 .draw-animal {
 	position: relative;
+	margin-inline-end: calc(var(--game-icon) / 2);
+	min-inline-size: var(--target);
 }
 /* The marks must not cover the portraits: a small
    disc centred on the portrait's lower right corner, half outside its edge, clear of every animal's face (the medallion's
@@ -412,10 +414,7 @@ textarea.name-in {
 	inset-inline-end: calc(var(--game-icon) / -4);
 	inset-block-end: calc(var(--game-icon) / -4);
 }
-.draw-animal {
-	margin-inline-end: calc(var(--game-icon) / 2);
-	min-inline-size: var(--target);
-}
+
 /* a row of equal buttons, one row at every width */
 .set-choices:is(.row, .seats-row) {
 	grid-template-columns: none;

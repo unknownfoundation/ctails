@@ -7,7 +7,7 @@ export function bindHeronPeck({ forced, awake, schedule, play, stop }) {
 	let isInView = false;
 
 	function startDuePeck() {
-		if (!isDue || hasPlayed || !isInView || (!forced && !awake())) return;
+		if (!isDue || hasPlayed || !isInView || !(forced || awake())) return;
 		hasPlayed = true;
 		play();
 	}

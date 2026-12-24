@@ -16,7 +16,7 @@ export function readSeatMeasurements(seats, hands) {
 
 function measureCardMarks(card) {
 	const visible = [
-		...card.querySelectorAll(CARD_CORNER + "," + SERVICE_CAPTION_SELECTOR),
+		...card.querySelectorAll(`${CARD_CORNER},${SERVICE_CAPTION_SELECTOR}`),
 	].filter((mark) => mark.offsetWidth);
 	return visible.map((mark) => {
 		const {

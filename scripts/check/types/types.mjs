@@ -78,7 +78,7 @@ export const checkTypePackageContract = (manifest, lock) => {
 			entry.version !== pin
 		)
 			findings.push(
-				name + ": use an exact development-only pin matching the package lock",
+				`${name}: use an exact development-only pin matching the package lock`,
 			);
 	}
 	const transitive = packages[TYPE_COMPILER.packagePrefix + undici];
@@ -158,7 +158,7 @@ const checkTypes = (
 					readRootRecord(root, TYPE_COMPILER.lock),
 				)
 			: [];
-	for (const finding of packageFindings) writeProblem("types: " + finding);
+	for (const finding of packageFindings) writeProblem(`types: ${finding}`);
 	const configurationFile = join(
 		CHECK_POLICIES.folder,
 		CHECK_POLICIES.typeRoots,
@@ -176,9 +176,9 @@ const checkTypes = (
 		scopeInputs,
 	);
 
-	for (const finding of scope.findings) writeProblem("types: " + finding);
+	for (const finding of scope.findings) writeProblem(`types: ${finding}`);
 	for (const name of scope.unassessed)
-		writeProblem("types: unassessed: " + name);
+		writeProblem(`types: unassessed: ${name}`);
 	if (!scope.roots.length) return 2;
 
 	/** @type {CompileStage} */
@@ -255,9 +255,9 @@ export const readConfiguration = (
 	try {
 		const path = join(root, file);
 		if (realPath(path) !== path)
-			throw new Error("Cannot read a linked root record: " + file);
+			throw new Error(`Cannot read a linked root record: ${file}`);
 		const value = readPolicy(path).default;
-		if (!isRecord(value)) throw new Error("Expected an object at " + path);
+		if (!isRecord(value)) throw new Error(`Expected an object at ${path}`);
 
 		return value;
 	} catch (error) {
@@ -296,7 +296,7 @@ export const runTypes = (args, inputs = {}) => {
 		return checkTypes(args, inputs);
 	} catch (error) {
 		const writeProblem = inputs.writeProblem ?? writeProblemLine;
-		writeProblem("types: " + (error instanceof Error ? error.message : error));
+		writeProblem(`types: ${error instanceof Error ? error.message : error}`);
 		return 2;
 	}
 };

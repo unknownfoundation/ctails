@@ -145,7 +145,7 @@ export function readSetupDecks() {
 // the way chosen in the group "Answers", for a game that has two
 export function isSpokenWay() {
 	return (
-		!!readSetupWays(setupDialogElement) &&
+		Boolean(readSetupWays(setupDialogElement)) &&
 		readChosenSetupValue(ANSWERS_INPUT) === ANSWERS_ALOUD
 	);
 }
@@ -170,28 +170,33 @@ export function applySeatCount(seatCount) {
 					);
 				used.add(readAssignedAnimal(image));
 			}
-			paintStumpPortrait(setupDialogElement, findElement, index, image);
+			paintStumpPortrait({
+				dialog: setupDialogElement,
+				findElement,
+				index,
+				image,
+			});
 		},
 	);
 }
 // "Your table" offers only the seat counts the chosen game allows; nothing disabled is drawn. The dialog's head
 // wears the chosen game's mark and name.
 export function applySelectedGame(gameId, replay) {
-	if (!setupDialogElement || !gameOffers[gameId]) return;
+	if (!(setupDialogElement && gameOffers[gameId])) return;
 	const rule = gameData.offers[gameId],
 		allow = rule.seats.map(String);
 	const ways = rule.ways.length > 1 ? rule.ways.join(" ") : "";
-	paintSetupGame(
-		setupDialogElement,
+	paintSetupGame({
+		dialog: setupDialogElement,
 		setup,
 		findElement,
 		selectElements,
-		gameId,
+		game: gameId,
 		ways,
-		formatGameName(gameId),
-		allow,
+		title: formatGameName(gameId),
+		allowed: allow,
 		seatsParameter,
-	);
+	});
 	applyRestoredSettings(gameId, allow, replay);
 	applySeatCount(readChosenSetupValue(seatsParameter));
 	showAreasLine();
@@ -264,11 +269,11 @@ function showPortraitChoices(opener) {
 		const owner = assigned.indexOf(animal) + 1;
 		const selected = animal === current;
 		const held = Boolean(owner && !selected);
-		const label = formatWord("review.animals." + animal);
+		const label = formatWord(`review.animals.${animal}`);
 		const title = held
 			? formatWord("setup.portraitHeld", { animal: label, count: owner })
 			: label;
-		paintPortraitOption(findElement, option, held, selected, title, owner);
+		paintPortraitOption({ findElement, option, held, selected, title, owner });
 	}
 	portraitOpener = opener;
 	showSetupPortraitChoices(portraitChoices, opener);
@@ -293,34 +298,44 @@ function listSetupPages() {
 
 function showSetupPage(pageNumber, move) {
 	const list = listSetupPages();
-	pageNumber = list.indexOf(String(pageNumber)) >= 0 ? String(pageNumber) : "1";
+	const selectedPage =
+		list.indexOf(String(pageNumber)) >= 0 ? String(pageNumber) : "1";
 	const was = readSetupPage(setupDialogElement) || "1",
-		at = list.indexOf(pageNumber),
+		at = list.indexOf(selectedPage),
 		from = list.indexOf(was);
 	hideSetupPortraitChoices();
-	if (pageNumber !== was) readPageNotices().withdraw(startGame);
-	paintSetupPage(
-		setupDialogElement,
-		pageDocument,
+	if (selectedPage !== was) readPageNotices().withdraw(startGame);
+	paintSetupPage({
+		dialog: setupDialogElement,
+		page: pageDocument,
 		findElement,
-		pageNumber,
-		pageNumber === list.at(-1),
-	);
-	if (pageNumber === list.at(-1)) showAreasLine();
+		section: selectedPage,
+		last: selectedPage === list.at(-1),
+	});
+	if (selectedPage === list.at(-1)) showAreasLine();
 	else paintSetupPrompt("setup.ready");
 	const label =
 		formatWord("set.page", { count: at + 1 }) +
 		" " +
 		formatWord("set.of", { count: list.length });
-	const direction =
-		move && pageNumber !== was
-			? at > from
-				? "page-turn-forward"
-				: "page-turn-back"
-			: "";
-	paintSetupPageMove(setupDialogElement, findElement, label, direction);
+	let direction;
+	if (move && selectedPage !== was) {
+		if (at > from) {
+			direction = "page-turn-forward";
+		} else {
+			direction = "page-turn-back";
+		}
+	} else {
+		direction = "";
+	}
+	paintSetupPageMove({
+		dialog: setupDialogElement,
+		findElement,
+		label,
+		direction,
+	});
 	if (move) {
-		focusQuiet(readSetupDialogHeading(pageDocument, "page-" + pageNumber));
+		focusQuiet(readSetupDialogHeading(pageDocument, `page-${selectedPage}`));
 		play("choose");
 	}
 }
@@ -365,27 +380,32 @@ function bindSetupDialog() {
 			return showSetupPage(findOffsetSetupPage(-1), true);
 		hideSetup();
 	}
-	bindSetupFieldListeners(setupDialogElement, selectElements, seatsParameter, {
-		onChange: () => readPageNotices().withdraw(startGame),
-		onNames: (names) => readPreferences().saveSeatNames(names),
-		onSeats: () => applySeatCount(readChosenSetupValue(seatsParameter)),
-		onCancel: () => {
-			if (portraitOpener) hideSetupPortraitChoices(true);
-			else showPreviousSetup();
-		},
-		onPointer: (event, isBack, isNext) => {
-			if (isOutsideSheet(event, setupDialogElement)) return hideSetup();
-			if (isBack()) showPreviousSetup();
-			else if (isNext()) showSetupPage(findOffsetSetupPage(1), true);
+	bindSetupFieldListeners({
+		dialog: setupDialogElement,
+		selectElements,
+		seatsParameter,
+		listeners: {
+			onChange: () => readPageNotices().withdraw(startGame),
+			onNames: (names) => readPreferences().saveSeatNames(names),
+			onSeats: () => applySeatCount(readChosenSetupValue(seatsParameter)),
+			onCancel: () => {
+				if (portraitOpener) hideSetupPortraitChoices(true);
+				else showPreviousSetup();
+			},
+			onPointer: (event, isBack, isNext) => {
+				if (isOutsideSheet(event, setupDialogElement)) return hideSetup();
+				if (isBack()) showPreviousSetup();
+				else if (isNext()) showSetupPage(findOffsetSetupPage(1), true);
+			},
 		},
 	});
 	pool = readSuggestedNames(setupDialogElement);
-	bindPortraitChoiceListeners(
-		setupDialogElement,
-		portraitChoices,
+	bindPortraitChoiceListeners({
+		dialog: setupDialogElement,
+		choices: portraitChoices,
 		selectElements,
-		showPortraitChoices,
-		(animal) => {
+		onOpen: showPortraitChoices,
+		onSelect: (animal) => {
 			paintPortraitChoice(
 				readOpenerPortrait(portraitOpener, findElement),
 				animal,
@@ -395,7 +415,7 @@ function bindSetupDialog() {
 			applySeatCount(readChosenSetupValue(seatsParameter));
 			showAreasLine();
 		},
-	);
+	});
 	bindPlayerNameFields();
 }
 
@@ -406,9 +426,12 @@ function bindPlayerNameFields() {
 	applySeatNameLabels = (input) => {
 		const name = readNameOfField(input);
 		// the animal's button names its player; the badge's button says whose name it draws again
-		paintSeatNameLabels(findElement, input, name, () =>
-			formatWord("setup.drawAnimal", { name }),
-		);
+		paintSeatNameLabels({
+			findElement,
+			field: input,
+			name,
+			animalLabel: () => formatWord("setup.drawAnimal", { name }),
+		});
 	};
 	applySeatNameSuggestion = (input) => {
 		const { placeholder, taken } = readNameSuggestions(
@@ -422,16 +445,21 @@ function bindPlayerNameFields() {
 			choices[Math.floor(applySetupPresentation() * choices.length)],
 		);
 	};
-	bindPlayerNameListeners(setupDialogElement, findElement, selectElements, {
-		onName: applySeatNameLabels,
-		onDraw: applySeatNameSuggestion,
-		onDrawn: () => play("pick"),
-		cappedName: formatCappedSeatName,
+	bindPlayerNameListeners({
+		dialog: setupDialogElement,
+		findElement,
+		selectElements,
+		listeners: {
+			onName: applySeatNameLabels,
+			onDraw: applySeatNameSuggestion,
+			onDrawn: () => play("pick"),
+			cappedName: formatCappedSeatName,
+		},
 	});
 }
 
 export const bindNextFieldKeyAction = () => {
 	bindKeyAction("nextField", (event) =>
-		showNextNameFocus(setupDialogElement, selectElements, event),
+		showNextNameFocus({ dialog: setupDialogElement, selectElements, event }),
 	);
 };

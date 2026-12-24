@@ -16,6 +16,11 @@ import {
 	buildTree,
 } from "../../../../shared/testing/fixtures/mention-values.mjs";
 
+const COMMENT_FINDING_SUMMARY_PATTERN =
+	/1 docs and code files read, 1 finding$/;
+const CONTROL_HTML_2_AN_OPEN_TASK_MARKER_PATTERN =
+	/control[.]html:2: an open task marker:/;
+
 const listComments = (path, text) =>
 	[...readComments(path, text, MENTIONS)].map((comment) => [
 		comment[0],
@@ -124,12 +129,12 @@ it("diagnoses checklist-only comments while retaining a reason using ordinary wo
 	const declaration = `const value = ${JSON.stringify(labels)};\n`;
 	const lawful = inspectMentions(
 		buildTree({
-			[path]: declaration + "// Check the rule where the input is read.\n",
+			[path]: `${declaration}// Check the rule where the input is read.\n`,
 		}),
 	);
 	assert.equal(lawful.code, 0);
 	const plant = inspectMentions(
-		buildTree({ [path]: declaration + `// ${labels}\n` }),
+		buildTree({ [path]: `${declaration}// ${labels}\n` }),
 	);
 	assert.equal(plant.code, 1);
 	assert.ok(
@@ -166,7 +171,7 @@ it("diagnoses historical commit references without judging a colour, digest or f
 	const source = `// The colour is #${hash} and the fixture digest is ${hash}.\nconst revision = "${hash}";\n`;
 	assert.equal(inspectMentions(buildTree({ [path]: source })).code, 0);
 	const plant = inspectMentions(
-		buildTree({ [path]: source + `// Fixed in commit ${hash}.\n` }),
+		buildTree({ [path]: `${source}// Fixed in commit ${hash}.\n` }),
 	);
 	assert.equal(plant.code, 1);
 	assert.ok(
@@ -189,7 +194,7 @@ it("diagnoses campaign history in authored comments, preserving ordinary strings
 		assert.equal(inspectMentions(buildTree({ [path]: declaration })).code, 0);
 		const report = inspectMentions(
 			buildTree({
-				[path]: declaration + `// ${identifier}\n// ${step}\n// ${plan}\n`,
+				[path]: `${declaration}// ${identifier}\n// ${step}\n// ${plan}\n`,
 			}),
 		);
 		assert.equal(report.code, 1);
@@ -257,7 +262,7 @@ for (const [subject, fixture, reason] of [
 		const path = "scripts/example.mjs";
 		const source = `const value = ${JSON.stringify(fixture)};\n`;
 		const lawful = inspectMentions(
-			buildTree({ [path]: source + "// The label accepts text/plain.\n" }),
+			buildTree({ [path]: `${source}// The label accepts text/plain.\n` }),
 		);
 
 		assert.equal(lawful.code, 0, lawful.stderr || lawful.lines.join("\n"));
@@ -267,7 +272,7 @@ for (const [subject, fixture, reason] of [
 		);
 
 		const planted = inspectMentions(
-			buildTree({ [path]: source + `// ${fixture}\n` }),
+			buildTree({ [path]: `${source}// ${fixture}\n` }),
 		);
 
 		assert.equal(planted.code, 1, planted.stderr || planted.lines.join("\n"));
@@ -370,35 +375,29 @@ it("reads a work marker in a block comment and leaves quoted delimiters alone", 
 
 const control = "src/cloudballoon/components/control.html";
 const INLINE_TASK_MARKER = ["TO", "DO"].join("");
-const INLINE_TASK_COMMENT = "// " + INLINE_TASK_MARKER;
+const INLINE_TASK_COMMENT = `// ${INLINE_TASK_MARKER}`;
 
 it("source comments preserves the count beside an inert inline note", () => {
-	const live =
-		'<script type="  text/javascript  ">' + INLINE_TASK_COMMENT + "</script>";
+	const live = `<script type="  text/javascript  ">${INLINE_TASK_COMMENT}</script>`;
 	for (const firstLine of ["", INERT_INLINE_NOTE]) {
-		const result = inspectMentions({ [control]: firstLine + "\n" + live });
+		const result = inspectMentions({ [control]: `${firstLine}\n${live}` });
 		assert.equal(result.code, 1, result.lines.join("\n"));
-		assert.match(result.last, /1 docs and code files read, 1 finding$/);
+		assert.match(result.last, COMMENT_FINDING_SUMMARY_PATTERN);
 		assert.equal(result.lines.length, 2);
-		assert.match(result.lines[0], /control[.]html:2: an open task marker:/);
+		assert.match(result.lines[0], CONTROL_HTML_2_AN_OPEN_TASK_MARKER_PATTERN);
 	}
 });
 
 it("source comments applies its script type and src policy", () => {
 	for (const { attributes } of listScriptAttributes()) {
 		const result = inspectMentions({
-			[control]:
-				"\n<script" + attributes + ">" + INLINE_TASK_COMMENT + "</script>",
+			[control]: `\n<script${attributes}>${INLINE_TASK_COMMENT}</script>`,
 		});
 		assert.equal(result.code, 1, attributes);
-		assert.match(
-			result.last,
-			/1 docs and code files read, 1 finding$/,
-			attributes,
-		);
+		assert.match(result.last, COMMENT_FINDING_SUMMARY_PATTERN, attributes);
 		assert.match(
 			result.lines[0],
-			/control[.]html:2: an open task marker:/,
+			CONTROL_HTML_2_AN_OPEN_TASK_MARKER_PATTERN,
 			attributes,
 		);
 	}
@@ -407,11 +406,11 @@ it("source comments applies its script type and src policy", () => {
 it("source comments locate a task marker in the inert body", () => {
 	const marker = ["TO", "DO"].join("");
 	const result = inspectMentions({
-		[control]: '<script type="text/plain">\n// ' + marker + "\n</script>",
+		[control]: `<script type="text/plain">\n// ${marker}\n</script>`,
 	});
 
 	assert.deepEqual(result.lines, [
-		"mentions: " + control + ":2: an open task marker: // " + marker,
+		`mentions: ${control}:2: an open task marker: // ${marker}`,
 		"mentions: 1 docs and code files read, 1 finding",
 	]);
 	assert.equal(result.code, 1);

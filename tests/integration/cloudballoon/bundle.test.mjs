@@ -19,11 +19,14 @@ import { renderQuizPage as renderPage } from "../../../src/cloudballoon/build/te
 import { buildProductPageBundle } from "../../../scripts/shared/browser-bundles/build-product-page-bundle.mjs";
 import { listBrowserScriptSourcePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
 import { openQuizPage } from "../../support/cloudballoon/startup-page.mjs";
-import { madePage } from "../../support/cloudballoon/startup-fixture.mjs";
+import { madePage } from "../../fixtures/cloudballoon/startup-fixture.mjs";
 import {
 	writeSourceFiles,
 	buildPageSettingsSource,
 } from "../../../scripts/shared/testing/fixtures/check-tree.mjs";
+
+const LT_ARCHIVE_GT_PRESERVE_PATTERN =
+	/&lt;archive&gt; preserve &quot;A &amp; B&quot;/;
 
 it("The page builder takes the engine with the existing Balloon features and admits the review dialog only by opt-in", async (t) => {
 	const root = buildTestScratch("balloon-bundle-");
@@ -44,7 +47,7 @@ it("The page builder takes the engine with the existing Balloon features and adm
 	];
 	const inputs = listBrowserScriptSourcePaths(ROOT, manifest.scripts);
 	for (const name of engine) assert.ok(inputs.includes(app + name), name);
-	assert.ok(inputs.includes(app + "adapters/answer-history.mjs"), "answers");
+	assert.ok(inputs.includes(`${app}adapters/answer-history.mjs`), "answers");
 	const builder = "scripts/build/browser-scripts/browser-scripts.mjs";
 	copyFixtureFiles(root, [
 		builder,
@@ -56,21 +59,21 @@ it("The page builder takes the engine with the existing Balloon features and adm
 		"scripts/shared/browser-bundles/list-browser-modules.mjs",
 		"scripts/shared/config/bundles.mjs",
 		"src/shared/config/keyboard.mjs",
-		app + "config/keyboard.mjs",
-		app + "page-registry.mjs",
-		app + "parameters.mjs",
-		app + "build/config.mjs",
+		`${app}config/keyboard.mjs`,
+		`${app}page-registry.mjs`,
+		`${app}parameters.mjs`,
+		`${app}build/config.mjs`,
 		...inputs,
 	]);
 	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	writeFileSync(
-		buildSourceFileReader(root).locate(app + "build/config.mjs"),
+		buildSourceFileReader(root).locate(`${app}build/config.mjs`),
 		buildPageSettingsSource(manifest),
 	);
 	writeSourceFiles(root);
 	for (const opens of [false, true]) {
 		const env = { ...process.env };
-		delete env.SITE_REVIEW_ADDRESSES;
+		Reflect.deleteProperty(env, "SITE_REVIEW_ADDRESSES");
 		if (opens) env.SITE_REVIEW_ADDRESSES = "1";
 		const result = spawnSync(
 			process.execPath,
@@ -108,8 +111,5 @@ it("the Balloon bundle renders question text with markup characters as text", as
 	const stem = page.select(".question.is-current .stem");
 	assert.ok(stem.textContent.includes(ask));
 	assert.equal(stem.querySelector("archive"), null);
-	assert.match(
-		stem.innerHTML,
-		/&lt;archive&gt; preserve &quot;A &amp; B&quot;/,
-	);
+	assert.match(stem.innerHTML, LT_ARCHIVE_GT_PRESERVE_PATTERN);
 });

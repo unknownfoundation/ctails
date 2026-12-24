@@ -13,7 +13,7 @@ import { buildQuestionControls } from "../engine/sitting.mjs";
 import { buildQuestionEvidence } from "../engine/evidence.mjs";
 import { buildActiveQuestionView } from "./question-controls.mjs";
 import { flight, showCurrentScore } from "./quiz-flight.mjs";
-import { applyDialogReturn, dialogState } from "./dialog-state.mjs";
+import { applyDialogReturn, hasOpenDialog } from "./dialog-state.mjs";
 import { paintQuestionVerdict } from "../views/live-question.mjs";
 import { paintQuizScreen } from "../views/screen.mjs";
 import { paintEmptyClockSignals } from "../views/timer-bar.mjs";
@@ -31,30 +31,37 @@ export function showVerdict(event, isQuiet) {
 	const view = buildActiveQuestionView(question, event);
 	const isRight = event.outcome === "right";
 	const choices = new Map(
-		evidence.choices.map(({ id, mark }) => [
-			id,
-			{
-				state: choiceState[mark] || "locked",
-				isPicked: event.pickedIds.includes(id),
-				word: mark
-					? mark === "picked-wrong"
-						? "verdict.wrong"
-						: "verdict.right"
-					: null,
-			},
-		]),
+		evidence.choices.map(({ id, mark }) => {
+			const resolveVerdictWord = () => {
+				if (mark) {
+					if (mark === "picked-wrong") {
+						return "verdict.wrong";
+					}
+					return "verdict.right";
+				}
+				return null;
+			};
+			return [
+				id,
+				{
+					state: choiceState[mark] || "locked",
+					isPicked: event.pickedIds.includes(id),
+					word: resolveVerdictWord(),
+				},
+			];
+		}),
 	);
-	paintQuestionVerdict(
-		sittingState.liveCard,
-		{
+	paintQuestionVerdict({
+		card: sittingState.liveCard,
+		verdict: {
 			view,
 			choices,
 			outcome: event.outcome,
 			nextWord: endsRound ? "question.toEnd" : "question.next",
 		},
 		writeWord,
-		buildQuizElement,
-	);
+		makeElement: buildQuizElement,
+	});
 	paintQuizScreen(world, isRight ? "right" : "wrong");
 	clearPendingSignals();
 	paintEmptyClockSignals(readQuizElement(SIGNAL_LOG));
@@ -72,10 +79,10 @@ export function showVerdict(event, isQuiet) {
 				readDurationMilliseconds("--sound-note") * CLIMB_AFTER_NOTES_COUNT,
 			);
 		const heading = readQuizElement(
-			".verdict-" + event.outcome,
+			`.verdict-${event.outcome}`,
 			sittingState.liveCard,
 		);
-		if (dialogState.dialog) applyDialogReturn(heading);
+		if (hasOpenDialog()) applyDialogReturn(heading);
 		else {
 			heading.focus({ preventScroll: true });
 			heading.scrollIntoView({ block: "nearest" });

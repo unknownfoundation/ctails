@@ -14,6 +14,9 @@ import {
 	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
 import { buildPages } from "../../../../../src/cloudforest/build/templates/compose-pages.mjs";
+import { compareAsText } from "../../../../support/compare-as-text.mjs";
+
+const WHITESPACE_PATTERN = /\s+/;
 
 startPageInputs();
 
@@ -39,7 +42,7 @@ it("only the review build lists the visible cases with their words, verdict and 
 	const expected = [19, 17, 15, 15, 14].flatMap((last, index) =>
 		Array.from(
 			{ length: last },
-			(_, n) => "S" + (index + 1) + "." + String(n + 1).padStart(2, "0"),
+			(_, n) => `S${index + 1}.${String(n + 1).padStart(2, "0")}`,
 		),
 	);
 	const nodes = [...listMarkupNodes(parseHtml(page))];
@@ -52,7 +55,9 @@ it("only the review build lists the visible cases with their words, verdict and 
 	expected.unshift("P24");
 	assert.equal(addressOf("P24").get("notice"), "unavailable");
 	assert.deepEqual(
-		headings.map((link) => readTextContent(link).trim().split(/\s+/)[0]).sort(),
+		headings
+			.map((link) => readTextContent(link).trim().split(WHITESPACE_PATTERN)[0])
+			.sort(compareAsText),
 		expected,
 	);
 	const links = nodes

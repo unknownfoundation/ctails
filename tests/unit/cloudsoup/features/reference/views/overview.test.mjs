@@ -8,7 +8,10 @@ import {
 import {
 	markupInputs,
 	signs,
-} from "../../../../../support/cloudsoup/reference-presentation.mjs";
+} from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
+
+const CLASS_OVERVIEW_SERVICE_LINK_PATTERN = /class="overview-service-link"/;
+const NOCARD_PATTERN = /nocard/;
 
 const { renderOverview: overview, renderServiceRow } = buildOverview({
 	...markupInputs,
@@ -59,18 +62,18 @@ it("draws no section for a group that was set aside", () => {
 });
 
 it("draws a matching live service with the search card's result row", () => {
-	const html = renderServiceRow(
-		{
+	const html = renderServiceRow({
+		card: {
 			id: "one",
 			shortName: { text: "One", ref: "made#one" },
 			formerNames: [],
 			notes: [],
 			name: { text: "One", ref: "made#one.name" },
 		},
-		{ id: "storage" },
-		AT,
-		{ isSearchResult: true, definition: null },
-	);
-	assert.match(html, /class="overview-service-link"/);
-	assert.doesNotMatch(html, /nocard/);
+		area: { id: "storage" },
+		pagePath: AT,
+		options: { isSearchResult: true, definition: null },
+	});
+	assert.match(html, CLASS_OVERVIEW_SERVICE_LINK_PATTERN);
+	assert.doesNotMatch(html, NOCARD_PATTERN);
 });

@@ -1,6 +1,9 @@
 // The drawing gives the ellipse that contains the table's hands and cards.
 import { listMarkupNodes, parseHtml } from "../../../shared/build/html.mjs";
 
+const whitespacePattern = /\s+/;
+const spaceOrCommaPattern = /[\s,]+/;
+
 const STUMP_DRAWING = "assets/drawings/stump.svg";
 const VIEW_BOX_VALUES = 4;
 const SURFACE_SHARE_DECIMALS = 6;
@@ -15,15 +18,15 @@ export function readStumpSurface(readDrawing) {
 	const bark = nodes.find(
 		(node) =>
 			node.name === "ellipse" &&
-			node.attributes?.class?.split(/\s+/).includes("stump-bark"),
+			node.attributes?.class?.split(whitespacePattern).includes("stump-bark"),
 	);
 	if (!bark?.attributes)
-		throw new Error(STUMP_DRAWING + ": missing stump-bark ellipse");
+		throw new Error(`${STUMP_DRAWING}: missing stump-bark ellipse`);
 	const ellipse = bark.attributes;
 
 	const bounds = svg?.attributes?.["viewBox".toLowerCase()]
 		?.trim()
-		.split(/[\s,]+/)
+		.split(spaceOrCommaPattern)
 		.map(Number);
 	const [left, top, width, height] = bounds ?? [];
 	const [x, y, across, down] = ["cx", "cy", "rx", "ry"].map((attribute) =>
@@ -34,7 +37,7 @@ export function readStumpSurface(readDrawing) {
 		![left, top, width, height, x, y, across, down].every(Number.isFinite) ||
 		Math.min(width, height, across, down) <= 0
 	)
-		throw new Error(STUMP_DRAWING + ": invalid viewBox or stump-bark ellipse");
+		throw new Error(`${STUMP_DRAWING}: invalid viewBox or stump-bark ellipse`);
 
 	// The rounded shares keep the table's coordinates stable across the scale of the drawing.
 	/** @param {number} length @param {number} span */

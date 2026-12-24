@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderDateDial } from "../../../../../../src/cloudsunset/features/register/views/date-dial.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 test("the dial draws its supplied index, span, accessible text and one date", () => {
 	const doc = builtDocument(
@@ -14,8 +14,8 @@ test("the dial draws its supplied index, span, accessible text and one date", ()
 			},
 			{
 				renderLabelledWord: (key, { attrs = "" } = {}) =>
-					"<span" + attrs + ">" + key + "</span>",
-				renderWord: (_key, _count, { date }) => "Back to " + date,
+					`<span${attrs}>${key}</span>`,
+				renderWord: (_key, _count, { date }) => `Back to ${date}`,
 			},
 		),
 	);

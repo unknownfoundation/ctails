@@ -6,7 +6,7 @@ import {
 	applySearchFilter,
 	scrollToAddressedSearch,
 } from "../../../../../../src/cloudsunset/features/register/managers/search-filter.mjs";
-import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { setupRegister } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("a query filters the rows and reports the exact match count", (t) => {
 	const page = setupRegister(t);

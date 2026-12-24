@@ -65,13 +65,13 @@ const readVisibleText = (node) =>
 
 const readLicenceWords = (policy, word) => {
 	const { credit, licence, linked, withLink } = policy;
-	const wording = word(licence) + (linked ? " " + word("common.newTab") : "");
+	const wording = word(licence) + (linked ? ` ${word("common.newTab")}` : "");
 
 	return withLink
 		? word(withLink)
 				.replace("{credit}", word(credit))
 				.replace("{link}", wording)
-		: word(credit) + " " + wording;
+		: `${word(credit)} ${wording}`;
 };
 
 const readNoticeWords = (policy, context, kind) => {
@@ -79,7 +79,7 @@ const readNoticeWords = (policy, context, kind) => {
 		const value = context.readWord?.(key);
 
 		if (typeof value !== "string" || !value.trim())
-			throw new Error("missing notice word " + key);
+			throw new Error(`missing notice word ${key}`);
 
 		return value;
 	};
@@ -100,7 +100,7 @@ const readNoticeWords = (policy, context, kind) => {
 		case "text-licence":
 			return readLicenceWords(policy, readWord);
 		default:
-			throw new Error("unknown notice kind " + kind);
+			throw new Error(`unknown notice kind ${kind}`);
 	}
 };
 

@@ -25,7 +25,7 @@ const buildProducts = (root) => {
 	for (const site of PRODUCTS) buildArchive(root, site);
 };
 
-it("A14 A22 builds the same bytes twice and removes Search the web from every product when switched off", (t) => {
+it("builds the same bytes twice and removes Search the web from every product when switched off", (t) => {
 	const root = buildSiteArchive(t);
 	buildProducts(root);
 	const first = snapshot(root);
@@ -35,8 +35,8 @@ it("A14 A22 builds the same bytes twice and removes Search the web from every pr
 	const second = snapshot(root);
 	assert.deepEqual([...second.keys()], [...first.keys()]);
 	for (const [path, bytes] of second)
-		assert.ok(bytes.equals(first.get(path)), path + " emitted different bytes");
-	t.diagnostic(second.size + " public build files compared byte for byte");
+		assert.ok(bytes.equals(first.get(path)), `${path} emitted different bytes`);
+	t.diagnostic(`${second.size} public build files compared byte for byte`);
 
 	const config = buildSourceFileReader(root).locate(WEB_SEARCH_CONFIG_PATH);
 	const before = readFileSync(config, "utf8");

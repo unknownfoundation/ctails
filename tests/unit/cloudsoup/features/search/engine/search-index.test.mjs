@@ -14,7 +14,7 @@ it("keeps area order and the order the data gives its services while retaining t
 	const area = (id, services) => ({
 		id,
 		services,
-		name: { text: id, ref: id + ".name" },
+		name: { text: id, ref: `${id}.name` },
 	});
 	const index = buildPreparedSearchIndex(
 		[

@@ -15,7 +15,7 @@ it("uses the selected repository scratch parent and returns the allocated path",
 		},
 		allocate: (pattern) => {
 			calls.push(pattern);
-			return pattern + "token";
+			return `${pattern}token`;
 		},
 	});
 

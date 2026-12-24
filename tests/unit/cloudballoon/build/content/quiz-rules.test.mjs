@@ -7,6 +7,9 @@ import {
 	requireWholeMinuteChoices,
 } from "../../../../../src/cloudballoon/build/content/quiz-rules.mjs";
 
+const TIME_CHOSEN_MUST_BE_PATTERN = /time\.chosen must be one of time\.choices/;
+const TIME_CHOICES_MUST_BE_PATTERN = /time\.choices must be whole minutes/;
+
 const CHOICES = [60, 120, 180];
 
 describe("The quiz rules' start time", () => {
@@ -20,7 +23,7 @@ describe("The quiz rules' start time", () => {
 		for (const chosen of [0, 30, 45, 90, "60"]) {
 			assert.throws(
 				() => requireOfferedStartTime({ choices: CHOICES, chosen }),
-				/time\.chosen must be one of time\.choices/,
+				new RegExp(TIME_CHOSEN_MUST_BE_PATTERN),
 				String(chosen),
 			);
 		}
@@ -35,7 +38,7 @@ describe("The quiz rules' start time", () => {
 		]) {
 			assert.throws(
 				() => requireWholeMinuteChoices({ choices, chosen: 60 }),
-				/time\.choices must be whole minutes/,
+				new RegExp(TIME_CHOICES_MUST_BE_PATTERN),
 				choices.join(),
 			);
 		}

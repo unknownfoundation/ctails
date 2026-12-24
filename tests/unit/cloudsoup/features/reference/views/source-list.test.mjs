@@ -9,7 +9,7 @@ import {
 	readTextContent,
 	resolveCollapsedText,
 } from "../../../../../../src/shared/build/html.mjs";
-import { markupInputs } from "../../../../../support/cloudsoup/reference-presentation.mjs";
+import { markupInputs } from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
 
 const GUIDE = "https://docs.aws.amazon.com/example/latest/guide/guide.html";
 const { renderSourceList: sourceList } = buildSourceListView(markupInputs);
@@ -46,9 +46,9 @@ describe("sourceList", () => {
 					PRICING,
 					GUIDE,
 					PRICING,
-					LIMITS + "#quotas",
+					`${LIMITS}#quotas`,
 					GUIDE,
-					LIMITS + "#request-limits",
+					`${LIMITS}#request-limits`,
 				],
 				OWNER,
 			),
@@ -60,7 +60,7 @@ describe("sourceList", () => {
 	});
 
 	it("numbers each full address and opens its full page in a new tab", () => {
-		const markup = sourceList([GUIDE, LIMITS + "#quotas"], OWNER);
+		const markup = sourceList([GUIDE, `${LIMITS}#quotas`], OWNER);
 		const entries = entriesOf(markup);
 		assert.deepEqual(
 			entries.map((entry) => readTextContent(linkOf(entry)).trim()),
@@ -117,7 +117,7 @@ describe("sourceList", () => {
 	});
 
 	it("marks each link as showing the path of its own address, which the checks hold to its href", () => {
-		const entries = entriesOf(sourceList([GUIDE, LIMITS + "#quotas"], OWNER));
+		const entries = entriesOf(sourceList([GUIDE, `${LIMITS}#quotas`], OWNER));
 		assert.equal(entries.length, 2);
 		for (const entry of entries) {
 			const link = linkOf(entry);
@@ -138,7 +138,7 @@ describe("sourceList", () => {
 		const [section] = [
 			...listMarkupNodes(parseHtml(sourceList([GUIDE], OWNER))),
 		].filter((node) => node.name === "section");
-		assert.equal(section.attributes.id, OWNER + "--sources");
+		assert.equal(section.attributes.id, `${OWNER}--sources`);
 		assert.equal(
 			readTextContent(
 				[...listMarkupNodes(section)].find((node) => node.name === "h2"),

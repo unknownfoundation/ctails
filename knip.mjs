@@ -15,6 +15,8 @@ import { BUILD_STAGES } from "./scripts/build/site/list-build-stages.mjs";
 
 import { COMMAND_PATHS as RUNNER_PATHS } from "./scripts/shared/config/runner-paths.mjs";
 
+const SCRIPT_EXTENSION_PATTERN = /\.(?:mjs|js)$/;
+
 const manifest = JSON.parse(
 	readFileSync(new URL(COMMAND_REGISTRY.manifest, import.meta.url), "utf8"),
 );
@@ -24,7 +26,7 @@ const directCommands = Object.values(
 	.flatMap((entries) => entries.map(([path]) => path))
 	.filter((path) => path.endsWith(".mjs"));
 const checkEntries = listCheckEntries(
-	new URL(CHECK_CATALOGUE.folder + "/", import.meta.url),
+	new URL(`${CHECK_CATALOGUE.folder}/`, import.meta.url),
 	CHECK_CATALOGUE,
 );
 const copiedScripts = Object.entries(SITES).flatMap(([site, { config }]) => {
@@ -40,7 +42,9 @@ const copiedScripts = Object.entries(SITES).flatMap(([site, { config }]) => {
 		DELIVERY_SUPPORT.press.at,
 	]);
 	return (config.dist?.files ?? [])
-		.filter((path) => /\.(?:mjs|js)$/.test(path) && !generated.has(path))
+		.filter(
+			(path) => SCRIPT_EXTENSION_PATTERN.test(path) && !generated.has(path),
+		)
 		.map((path) => sourceOf(path))
 		.filter((path) => path !== null)
 		.map((path) => relative(ROOT, path));
@@ -50,7 +54,7 @@ export default {
 	"dependency-cruiser": false,
 	"github-actions": true,
 	playwright: {
-		config: ["playwright.config.mjs", "tests/browser/smoke-config.mjs"],
+		config: ["playwright.config.mjs"],
 	},
 	includeEntryExports: true,
 	entry: [
@@ -62,15 +66,15 @@ export default {
 		FAMILY_ENTRIES.soundPreference,
 		FAMILY_ENTRIES.pressSound,
 		"scripts/check/all/all.mjs",
-		...checkEntries.map(({ file }) => CHECK_CATALOGUE.folder + "/" + file),
-		"tests/**/*.{test,build}.mjs",
+		...checkEntries.map(({ file }) => `${CHECK_CATALOGUE.folder}/${file}`),
+		"tests/**/*.test.mjs",
 		"scripts/**/*.test.mjs",
 		...directCommands,
 		...Object.values(BUILD_STAGES).filter((path) => path.endsWith(".mjs")),
 		...COMMAND_REGISTRY.standalone,
 		RUNNER_PATHS.runnersMutateModule,
 		...copiedScripts,
-		"tests/e2e/addresses/interface-words/run.mjs",
+		"tests/browser/shared/support/addresses/interface-words/run.mjs",
 	],
 	project: ["!src/*/data/**", "{scripts,tests,src}/**/*.{js,mjs}"],
 	include: ["exports", "files", "nsExports"],

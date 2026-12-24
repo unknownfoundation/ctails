@@ -45,7 +45,7 @@ export function readRegisterElements(document) {
 // A renamed row already carries both of its names for search.
 export function readUnindexedRowNames(rows) {
 	return rows
-		.filter((row) => row.dataset.name == null)
+		.filter((row) => (row.dataset.name ?? null) === null)
 		.map((row) => ({ row, name: row.querySelector(ROW_NAME).textContent }));
 }
 

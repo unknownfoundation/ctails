@@ -4,9 +4,11 @@ import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { parse } from "acorn";
 import { setImmediate } from "node:timers/promises";
-import { builtDocument } from "../built-document.mjs";
-import { withNoticeBinding } from "../notice-binding.mjs";
-import { storeOf } from "./fixtures.mjs";
+import { builtDocument } from "../../fixtures/shared/built-document.mjs";
+import { withNoticeBinding } from "../shared/notice-binding.mjs";
+import { storeOf } from "../../fixtures/cloudballoon/quiz-fixtures.mjs";
+
+const END_SUMMIT_PATTERN = /^(end|summit)$/;
 
 // Loading every area can take longer under a concurrent unit-suite workload.
 const AREA_LOAD_TIMEOUT_MS = 30_000;
@@ -58,8 +60,10 @@ function bindFixtureDialogs(document) {
 			query("[data-window-open]") ??
 			queryAll("dialog[open]").find(
 				(dialog) =>
-					!modals.has(dialog) &&
-					!dialog.classList.contains("dialog-sheet-reading"),
+					!(
+						modals.has(dialog) ||
+						dialog.classList.contains("dialog-sheet-reading")
+					),
 			)
 		);
 	};
@@ -80,7 +84,7 @@ function bindWorldStyle(document) {
 	};
 }
 
-async function pressKey(document, modals, key, target) {
+async function pressKey({ document, modals, key, target }) {
 	const event = {
 		key,
 		target,
@@ -106,7 +110,8 @@ async function pressKey(document, modals, key, target) {
 	return event.defaultPrevented;
 }
 
-function controlDecodes(delay) {
+function controlDecodes(initialDelay) {
+	let delay = initialDelay;
 	let rejectDecode;
 	let nextDecode;
 	function readResponse(stream) {
@@ -212,9 +217,9 @@ export function openQuizPage({
 		Response: readResponse,
 		TextEncoder,
 		console: { error: (error) => logged.push(error.message) },
-		matchMedia: () => ({ matches: true, addEventListener() {} }),
+		matchMedia: () => ({ matches: true, addEventListener: () => undefined }),
 		getComputedStyle: () => ({ getPropertyValue: () => "" }),
-		requestAnimationFrame() {},
+		requestAnimationFrame: () => undefined,
 		queueMicrotask,
 		getSelection: () => "",
 		crypto: {
@@ -225,10 +230,10 @@ export function openQuizPage({
 			intervals.push({ callback, duration });
 			return intervals.length;
 		},
-		clearInterval() {},
+		clearInterval: () => undefined,
 		// The parts loader bounds each script wait; a page of this fixture answers at once, so the bound never fires.
 		setTimeout: () => 0,
-		clearTimeout() {},
+		clearTimeout: () => undefined,
 	};
 	const early = document.querySelector("script:not([src]):not([type])");
 	assert.ok(early, "the page declares its early script");
@@ -255,7 +260,7 @@ export function openQuizPage({
 		notifyWindowChange: () => {
 			for (const observe of windowObservers) observe([]);
 		},
-		pressKey: (key, target) => pressKey(document, modals, key, target),
+		pressKey: (key, target) => pressKey({ document, modals, key, target }),
 		notice: () => notice,
 		decodeNext,
 		retryNotice: async () => {
@@ -271,7 +276,7 @@ export async function openArea(page, id) {
 	const row = page.document
 		.querySelectorAll(".quiz-row")
 		.find((button) => button.dataset.area === id);
-	assert.ok(row, "home offers " + id);
+	assert.ok(row, `home offers ${id}`);
 	const loggedBefore = page.logged.length;
 	const deadline = performance.now() + AREA_LOAD_TIMEOUT_MS;
 	await row.click();
@@ -292,7 +297,7 @@ export async function openArea(page, id) {
 			"; logged errors: " +
 			(page.logged.join(", ") || "none") +
 			(page.notice()?.label === "notice.questions"
-				? "; " + page.notice().words
+				? `; ${page.notice().words}`
 				: ""),
 	);
 }
@@ -311,7 +316,7 @@ export async function playQuiz(page, length) {
 	const ids = [];
 	for (let index = 0; index < length; index++) {
 		const card = page.select(".question.is-current");
-		assert.ok(card?.dataset.question, "question ID at position " + (index + 1));
+		assert.ok(card?.dataset.question, `question ID at position ${index + 1}`);
 		ids.push(card.dataset.question);
 		const choices = card.querySelectorAll(".choice");
 		await choices[0].click();
@@ -322,6 +327,6 @@ export async function playQuiz(page, length) {
 		}
 		await card.querySelector(".next").click();
 	}
-	assert.match(page.select(".world").dataset.state, /^(end|summit)$/);
+	assert.match(page.select(".world").dataset.state, END_SUMMIT_PATTERN);
 	return ids;
 }

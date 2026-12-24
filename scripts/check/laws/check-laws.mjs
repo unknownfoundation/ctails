@@ -325,14 +325,18 @@ const checkAddress = (where, address, findings) => {
 };
 
 const isLiteralToken = (token) => {
-	while (
-		token?.kind === "group" &&
-		token.value === "(" &&
-		token.children.length === 1
-	)
-		[token] = token.children;
+	let currentToken = token;
 
-	return token?.kind === "text" && token.slots.length === 0 ? token : undefined;
+	while (
+		currentToken?.kind === "group" &&
+		currentToken.value === "(" &&
+		currentToken.children.length === 1
+	)
+		[currentToken] = currentToken.children;
+
+	return currentToken?.kind === "text" && currentToken.slots.length === 0
+		? currentToken
+		: undefined;
 };
 
 const readLiteralValue = (token) => {
@@ -582,14 +586,16 @@ const checkDeliveredScript = (text, { at, where, inspect, findings }) => {
 };
 
 const parseDeliveredCssAddresses = (tokens) => {
-	tokens = tokens.filter((match) => !CSS_TRIVIA_PREFIX.test(match[0]));
+	const filteredTokens = tokens.filter(
+		(match) => !CSS_TRIVIA_PREFIX.test(match[0]),
+	);
 
 	const addresses = [];
 	const isQuotedToken = (token) => LEADING_QUOTE.test(token?.[0] ?? "");
 	const resolveAddressRange = (start, end) => ({ index: start, end });
 
-	for (const [index, token] of tokens.entries()) {
-		const next = tokens[index + 1];
+	for (const [index, token] of filteredTokens.entries()) {
+		const next = filteredTokens[index + 1];
 		const keyword = parseCssValue(token[0]).toLowerCase();
 		if (
 			token[0].startsWith("@") &&
@@ -604,7 +610,7 @@ const parseDeliveredCssAddresses = (tokens) => {
 			next?.[0] === "(" &&
 			token.index + token[0].length === next.index
 		) {
-			const first = tokens[index + 2];
+			const first = filteredTokens[index + 2];
 			if (!first) continue;
 			if (isQuotedToken(first))
 				addresses.push(
@@ -614,11 +620,13 @@ const parseDeliveredCssAddresses = (tokens) => {
 					),
 				);
 			else {
-				const close = tokens.findIndex(
+				const close = filteredTokens.findIndex(
 					(part, at) => at > index + 1 && part[0] === ")",
 				);
 				if (close >= 0)
-					addresses.push(resolveAddressRange(first.index, tokens[close].index));
+					addresses.push(
+						resolveAddressRange(first.index, filteredTokens[close].index),
+					);
 			}
 		}
 	}
@@ -747,7 +755,7 @@ const checkDeliveredAttributes = (
 		findings,
 	});
 	for (const attribute of Object.keys(node.attributes)) {
-		const { start, end, nameStart } = node.attributeLocations[attribute];
+		const { start, end } = node.attributeLocations[attribute];
 		ranges.push([start, end]);
 		const value = resolveDecodedValue(
 			text.slice(start, end),
@@ -767,7 +775,6 @@ const checkDeliveredAttributes = (
 				where,
 				inspect,
 				findings,
-				resolveAddressLocation: () => where(nameStart),
 			});
 		else inspect(value.text, value.readOffset);
 	}
@@ -869,13 +876,12 @@ const buildDeferredScriptCheck = ({
 	if (consumer && settings) {
 		targets.push({
 			attribute: PART_LIST_ATTRIBUTE,
-			logical:
-				distFolder + "/" + settings.parts.out + "/" + partDelivery.scriptIndex,
+			logical: `${distFolder}/${settings.parts.out}/${partDelivery.scriptIndex}`,
 		});
 		if (consumer.boardViews)
 			targets.push({
 				attribute: BOARD_VIEWS_ATTRIBUTE,
-				logical: distFolder + "/" + settings.scripts.deferred.out,
+				logical: `${distFolder}/${settings.scripts.deferred.out}`,
 			});
 	}
 
@@ -965,7 +971,7 @@ export const checkDelivered = (
 				where: resolveSourceLocation,
 				inspect: checkInput,
 				findings,
-				addressProperty: file.path.endsWith("/" + partDelivery.jsonIndex)
+				addressProperty: file.path.endsWith(`/${partDelivery.jsonIndex}`)
 					? "file"
 					: undefined,
 			});

@@ -7,6 +7,25 @@ import {
 } from "../../../../shared/delivery/build-stylesheet-bundle.mjs";
 import { buildStylesheetValues } from "../../../../shared/testing/fixtures/stylesheet-values.mjs";
 
+const MEDIA_WIDTH_30_REM_NEWLINE_PANEL_SIZE_2_PATTERN =
+	/@media \(width < 30rem\) \{\n\.panel \{\n--panel-size: 2rem/;
+const WIDTH_VAR_PANEL_SIZE_PATTERN = /width: var\(--panel-size\)/;
+const MEDIA_CONDITION_COMPACT_PATTERN = /@media \(--condition-compact\)/;
+const MEDIA_WIDTH_30_REM_PANEL_2_PATTERN =
+	/@media \(width < 30rem\) \{\.panel \{ width: 2rem/;
+const CONDITION_COMPACT_PATTERN = /--condition-compact/;
+const URL_DATA_IMAGE_SVG_XML_TEST_PATTERN = /url\(data:image\/svg\+xml,test\)/;
+const HTTPS_EXAMPLE_TEST_MARK_SVG_PATTERN =
+	/https:\/\/example\.test\/mark\.svg/;
+const OUTSIDE_THE_CHECKED_STYLESHEET_SET_PATTERN =
+	/outside the checked stylesheet set/;
+const MEDIA_WIDTH_30_REM_PATTERN = /@media \(width < 30rem\) \{ a \{\} \}/;
+const NO_OUTPUT_UNDEFINED_PATTERN = /No output|undefined/;
+const LEADING_LAYER_DEMO_NEWLINE_PATTERN = /^@layer demo;\n@layer demo \{/;
+const STYLESHEET_SOURCE_LEAK_PATTERN =
+	/(?:shared-first|local-last)\.css|(?:src|packages|scripts)\/|\bbuild\.json\b/;
+const CSS_FILE_SUFFIX_PATTERN = /\.css$/;
+
 const application = "src/demo/styles/app.css";
 const product = "demo";
 const wrap = (values, bundle = BUNDLE_SETTINGS) =>
@@ -30,11 +49,8 @@ it("joins stylesheet rules in order without source paths or file names", async (
 		"a { color: red; }",
 		"b { color: blue; }",
 	]);
-	assert.match(css, /^@layer demo;\n@layer demo \{/);
-	assert.doesNotMatch(
-		css,
-		/(?:shared-first|local-last)\.css|(?:src|packages|scripts)\/|\bbuild\.json\b/,
-	);
+	assert.match(css, LEADING_LAYER_DEMO_NEWLINE_PATTERN);
+	assert.doesNotMatch(css, STYLESHEET_SOURCE_LEAK_PATTERN);
 });
 
 it("moving and renaming a listed stylesheet and its motion preserves the delivered bytes", async () => {
@@ -45,10 +61,11 @@ it("moving and renaming a listed stylesheet and its motion preserves the deliver
 					'@import "../../../' +
 					path +
 					'";\n@import "../../../' +
-					path.replace(/\.css$/, ".motion.css") +
+					path.replace(CSS_FILE_SUFFIX_PATTERN, ".motion.css") +
 					'";',
 				[path]: "p { color: red; }",
-				[path.replace(/\.css$/, ".motion.css")]: "p { transition: color 1s; }",
+				[path.replace(CSS_FILE_SUFFIX_PATTERN, ".motion.css")]:
+					"p { transition: color 1s; }",
 			}),
 		);
 	const reference = await render("packages/family/chip/chip.css");
@@ -92,12 +109,9 @@ it("resolves the same media token in token blocks and stylesheets", async () => 
 				"@media (--condition-compact) {.panel { width: var(--panel-size); }}",
 		}),
 	);
-	assert.match(
-		css,
-		/@media \(width < 30rem\) \{\n\.panel \{\n--panel-size: 2rem/,
-	);
-	assert.match(css, /width: var\(--panel-size\)/);
-	assert.doesNotMatch(css, /@media \(--condition-compact\)/);
+	assert.match(css, MEDIA_WIDTH_30_REM_NEWLINE_PANEL_SIZE_2_PATTERN);
+	assert.match(css, WIDTH_VAR_PANEL_SIZE_PATTERN);
+	assert.doesNotMatch(css, MEDIA_CONDITION_COMPACT_PATTERN);
 });
 
 it("shares application media queries with a screen bundle without emitting the tokens again", async () => {
@@ -119,8 +133,8 @@ it("shares application media queries with a screen bundle without emitting the t
 		BUNDLE_SETTINGS,
 	);
 	assert.equal(name, "screen.css");
-	assert.match(css, /@media \(width < 30rem\) \{\.panel \{ width: 2rem/);
-	assert.doesNotMatch(css, /--condition-compact/);
+	assert.match(css, MEDIA_WIDTH_30_REM_PANEL_2_PATTERN);
+	assert.doesNotMatch(css, CONDITION_COMPACT_PATTERN);
 });
 
 it("passes the stylesheet target and compiler policy and wraps the returned CSS in its layer", async () => {
@@ -172,7 +186,7 @@ for (const [label, authored, diagnostic] of [
 	],
 	["no imports", "/* No stylesheet entries */", /holds no imports/],
 ]) {
-	it("refuses " + label, async () => {
+	it(`refuses ${label}`, async () => {
 		const values = buildStylesheetValues({
 			[application]: authored,
 			"src/demo/styles/rule.css": "a { color: red; }",
@@ -196,7 +210,7 @@ for (const [label, rule, diagnostic] of [
 		/query --condition-compact, which no tokens file before it holds/,
 	],
 ]) {
-	it("refuses " + label + " before bundling", async () => {
+	it(`refuses ${label} before bundling`, async () => {
 		const values = buildStylesheetValues({
 			[application]: '@import "./rule.css";',
 			"src/demo/styles/rule.css": rule,
@@ -213,14 +227,14 @@ it("allows literal data and remote URLs, and the loader refuses files outside th
 			"a { background: url(data:image/svg+xml,test); } b { background: url('https://example.test/mark.svg'); }",
 	});
 	const result = await wrap(value);
-	assert.match(result.css, /url\(data:image\/svg\+xml,test\)/);
-	assert.match(result.css, /https:\/\/example\.test\/mark\.svg/);
+	assert.match(result.css, URL_DATA_IMAGE_SVG_XML_TEST_PATTERN);
+	assert.match(result.css, HTTPS_EXAMPLE_TEST_MARK_SVG_PATTERN);
 	const [request] = value.requests;
 	request.plugins[0].setup({
 		onLoad(_options, load) {
 			assert.throws(
-				() => load({ path: value.root + "/src/demo/forgotten.css" }),
-				/outside the checked stylesheet set/,
+				() => load({ path: `${value.root}/src/demo/forgotten.css` }),
+				OUTSIDE_THE_CHECKED_STYLESHEET_SET_PATTERN,
 			);
 		},
 	});
@@ -251,6 +265,6 @@ it("loads named conditions from a token record and skips both comment forms", as
 			"src/demo/styles/rule.css": "@media (--condition-compact) { a {} }",
 		}),
 	);
-	assert.match(result.css, /@media \(width < 30rem\) \{ a \{\} \}/);
-	assert.doesNotMatch(result.css, /No output|undefined/);
+	assert.match(result.css, MEDIA_WIDTH_30_REM_PATTERN);
+	assert.doesNotMatch(result.css, NO_OUTPUT_UNDEFINED_PATTERN);
 });

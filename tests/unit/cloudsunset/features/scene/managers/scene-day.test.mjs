@@ -2,7 +2,7 @@ import { NIGHT_MARK_SHARE } from "../../../../../../src/cloudsunset/features/sce
 import assert from "node:assert/strict";
 import test from "node:test";
 import { showSceneDay } from "../../../../../../src/cloudsunset/features/scene/scene.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the public scene entry draws the supplied day at the same precision", (t) => {
 	const page = registerFixture(t, { globals: true });

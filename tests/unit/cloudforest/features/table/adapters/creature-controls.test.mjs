@@ -6,7 +6,7 @@ import {
 	isOwlCreature,
 	bindCreaturePressListeners,
 } from "../../../../../../src/cloudforest/features/table/adapters/creature-controls.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const creaturePage = () =>
 	builtDocument(`

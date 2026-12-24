@@ -6,7 +6,9 @@ import {
 	showDayProjection,
 	showOpeningDay,
 } from "../../../../../../src/cloudsunset/features/register/managers/day-display.mjs";
-import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { setupRegister } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
+
+const ENDED_PATTERN = /ended/;
 
 test("a displayed day paints counts before handing the scene continuous values", (t) => {
 	const page = setupRegister(t);
@@ -87,7 +89,7 @@ test("opening an addressed day paints its labels, counts and groups in place", (
 		decodeURIComponent(
 			page.find("#old-service [data-web-search]").getAttribute("href"),
 		),
-		/ended/,
+		ENDED_PATTERN,
 	);
 	assert.equal(page.find(".next-none").hidden, true);
 	assert.equal(page.find(".cell-count").textContent, "1");

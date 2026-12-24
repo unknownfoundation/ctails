@@ -38,7 +38,7 @@ it("supplies registered queries and both keyboard maps to the product bundle ent
 			assert.equal(minify, false);
 			assert.equal(settings, bundle);
 			const [dependency, call] = contents.split("\n", 2);
-			assert.equal(dependency, 'import { startPage } from "./' + entry + '";');
+			assert.equal(dependency, `import { startPage } from "./${entry}";`);
 			let value;
 			vm.runInNewContext(call, {
 				URLSearchParams,

@@ -30,22 +30,22 @@ const buildSourceOutputIdentity = (path) => {
 
 const readOutput = (outputs, name) => {
 	const output = outputs.find((file) =>
-		readLogicalScriptAddress(file.file).endsWith("/" + name),
+		readLogicalScriptAddress(file.file).endsWith(`/${name}`),
 	);
 
-	if (!output) throw new Error("missing built " + name);
+	if (!output) throw new Error(`missing built ${name}`);
 
 	return output;
 };
 
 const readPartContent = (assets, name, { settings, partDelivery }) => {
-	const file = readOutput(assets, settings.partsFolder + "/" + name + ".js");
+	const file = readOutput(assets, `${settings.partsFolder}/${name}.js`);
 	const { content, problem } = readPart(
 		{ name, text: file.text },
 		partDelivery,
 	);
 
-	if (problem) throw new Error(file.path + ": " + problem);
+	if (problem) throw new Error(`${file.path}: ${problem}`);
 
 	return content;
 };
@@ -64,14 +64,18 @@ const buildWordReader = (words) => {
 	return (key, slots = {}, count = slots.n) => {
 		const entry = words[key];
 
-		if (entry === undefined) throw new Error("Missing producer word " + key);
+		if (entry === undefined) throw new Error(`Missing producer word ${key}`);
 
-		const text =
-			typeof entry === "string"
-				? entry
-				: count !== undefined && Number(count) !== 1
-					? (entry.many ?? entry.one)
-					: entry.one;
+		let text;
+		if (typeof entry === "string") {
+			text = entry;
+		} else {
+			if (count !== undefined && Number(count) !== 1) {
+				text = entry.many ?? entry.one;
+			} else {
+				text = entry.one;
+			}
+		}
 
 		return text.replace(/\{(\w+)\}/g, (match, name) => slots[name] ?? match);
 	};
@@ -167,11 +171,11 @@ const findRenderedLinkFault = ({ link, factPages, cardAddress }) => {
 	if (OUTSIDE_ADDRESS.test(href))
 		return factPages.some((page) => resolveSourcePageAddress(page) === href)
 			? null
-			: href + " leads to a page the thread does not record";
+			: `${href} leads to a page the thread does not record`;
 
 	return href === cardAddress
 		? null
-		: href + " leads to a card its fact does not stand on";
+		: `${href} leads to a card its fact does not stand on`;
 };
 
 // Evidence marks distinguish claims from other links in a rendered answer.
@@ -229,7 +233,7 @@ const readBalloonEvidence = ({
 			);
 			if (!links)
 				throw new Error(
-					question.id + ": source link has no expected explanation",
+					`${question.id}: source link has no expected explanation`,
 				);
 			links.push(link);
 		}
@@ -367,13 +371,12 @@ const checkBalloonEvidence = (evidence, services) => {
 		const cardAddress =
 			services[
 				fact.card.service === null || fact.card.service === undefined
-					? "terms/" + fact.card.area + "/" + fact.card.term
-					: fact.card.area + "/" + fact.card.service
+					? `terms/${fact.card.area}/${fact.card.term}`
+					: `${fact.card.area}/${fact.card.service}`
 			]?.href;
 		for (const link of links) {
 			const fault = findRenderedLinkFault({ link, factPages, cardAddress });
-			if (fault)
-				throw new Error(question.id + ": " + fault + " (fact " + pointer + ")");
+			if (fault) throw new Error(`${question.id}: ${fault} (fact ${pointer})`);
 		}
 		// A verdict can share evidence links between its choices without repeating the right answer’s links.
 		const wantedLinks = [
@@ -479,7 +482,7 @@ const loadBalloonSources = async ({
 	};
 
 	runInNewContext(
-		readOutput(assets, settings.partsFolder + "/" + partDelivery.scriptIndex)
+		readOutput(assets, `${settings.partsFolder}/${partDelivery.scriptIndex}`)
 			.text,
 		{
 			window: {
@@ -631,7 +634,7 @@ const loadForestSources = async (input) => {
 			const expectedLinks = painted.anchors.map(resolveLinkIdentity);
 			if (JSON.stringify(citations) !== JSON.stringify(expectedLinks)) {
 				throw new Error(
-					card.id + ": board verdict sources must match the card evidence row",
+					`${card.id}: board verdict sources must match the card evidence row`,
 				);
 			}
 			evidence ??= markup;
@@ -692,7 +695,7 @@ export const renderBrowserSources = async (
 	settings,
 	{ partDelivery, layout, readModule = loadSourceModule },
 ) => {
-	const page = input.site + "/" + layout.landingPage;
+	const page = `${input.site}/${layout.landingPage}`;
 	const kind = settings.products[input.site]?.kind ?? "register";
 
 	if (kind === "quiz")

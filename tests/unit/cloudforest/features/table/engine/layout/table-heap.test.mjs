@@ -1,18 +1,34 @@
 import { describe, it } from "node:test";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import {
+	TALL as desktopLayoutTall,
+	LOW as desktopLayoutLow,
+	BOXES as desktopLayoutBoxes,
+	GAMES_WITH_HANDS as desktopLayoutGamesWithHands,
+	LARGE_STEP as desktopLayoutLargeStep,
+	turnLayout as desktopLayoutTurnLayout,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import assert from "node:assert/strict";
 
 {
-	const { TALL, LOW, BOXES, GAMES_WITH_HANDS, LARGE_STEP, turnLayout } =
-		desktopLayout;
+	const TALL = desktopLayoutTall,
+		LOW = desktopLayoutLow,
+		BOXES = desktopLayoutBoxes,
+		GAMES_WITH_HANDS = desktopLayoutGamesWithHands,
+		LARGE_STEP = desktopLayoutLargeStep,
+		turnLayout = desktopLayoutTurnLayout;
 
 	describe("The middle of the table", () => {
 		it("reserves the raised lantern and keeps it clear of the top and side hands", () => {
-			const { centre, seats, problems } = turnLayout("last-card", 4, LOW, {
-				turn: 2,
-				count: 6,
+			const { centre, seats, problems } = turnLayout({
+				game: "last-card",
+				seatCount: 4,
+				box: LOW,
+				options: {
+					turn: 2,
+					count: 6,
+				},
 			});
 			const { box, lantern } = centre;
 			assert.ok(
@@ -35,11 +51,16 @@ import assert from "node:assert/strict";
 		it("holds one place whichever seat is in turn and however many cards the hands hold", () => {
 			for (const [game, most] of GAMES_WITH_HANDS)
 				for (const box of BOXES) {
-					const first = turnLayout(game, 4, box).centre;
+					const first = turnLayout({ game, seatCount: 4, box }).centre;
 					for (const turn of [0, 1, 2, 3])
 						for (const count of [1, most]) {
 							assert.deepEqual(
-								turnLayout(game, 4, box, { turn, count }).centre,
+								turnLayout({
+									game,
+									seatCount: 4,
+									box,
+									options: { turn, count },
+								}).centre,
 								first,
 								game +
 									" at " +
@@ -54,7 +75,11 @@ import assert from "node:assert/strict";
 				}
 		});
 		it("holds the deck and the pile at the waiting face size, the gaps between deck, pile and lantern equal, as wide as the configured clearance at the large step", () => {
-			const { centre, cardWidth } = turnLayout("last-card", 4, TALL);
+			const { centre, cardWidth } = turnLayout({
+				game: "last-card",
+				seatCount: 4,
+				box: TALL,
+			});
 			assert.equal(cardWidth, LARGE_STEP);
 			assert.equal(centre.deck.width, 136 * 0.82);
 			assert.equal(centre.pile.width, 136 * 0.82);
@@ -67,7 +92,11 @@ import assert from "node:assert/strict";
 			);
 		});
 		it("holds the full centre gaps when the smaller faces leave the side hand enough room", () => {
-			const { centre, cardWidth } = turnLayout("last-card", 3, TALL);
+			const { centre, cardWidth } = turnLayout({
+				game: "last-card",
+				seatCount: 3,
+				box: TALL,
+			});
 			assert.equal(cardWidth, LARGE_STEP);
 			assert.equal(
 				centre.pile.x - (centre.deck.x + centre.deck.width),

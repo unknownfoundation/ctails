@@ -5,6 +5,17 @@ import {
 	listBrowserModulePaths,
 } from "../../../../shared/browser-bundles/list-browser-modules.mjs";
 
+const MISSING_MODULE_ENTRY_PATTERN = /missing module entry/;
+const MAIN_MJS_SRC_SITE_COMMON_PATTERN =
+	/main\.mjs → src\/site\/common\.mjs → src\/site\/main\.mjs/;
+const COMMON_MJS_EFFECT_AT_IMPORT_PATTERN = /common\.mjs: effect at import/;
+const FEATURE_MJS_EFFECT_AT_IMPORT_PATTERN = /feature\.mjs: effect at import/;
+const MISSING_SOURCE_FILE_FEATURE_MJS_PATTERN =
+	/missing source file: .*feature\.mjs/;
+const BROWSER_MODULE_CYCLE_PAGE_MJS_FEATURE_PATTERN =
+	/browser module cycle:.*page\.mjs.*feature\.mjs.*page\.mjs/;
+const BROWSER_CODE_LIVES_UNDER_SRC_PATTERN = /browser code lives under src\//;
+
 const root = "/module-graph";
 const main = "src/site/main.mjs";
 const common = "src/site/common.mjs";
@@ -37,11 +48,11 @@ it("names an import cycle and refuses an effect at import", () => {
 
 	assert.throws(
 		() => inspect('import "./main.mjs";'),
-		/main\.mjs → src\/site\/common\.mjs → src\/site\/main\.mjs/,
+		MAIN_MJS_SRC_SITE_COMMON_PATTERN,
 	);
 	assert.throws(
 		() => inspect("document.title = 'page';"),
-		/common\.mjs: effect at import/,
+		COMMON_MJS_EFFECT_AT_IMPORT_PATTERN,
 	);
 });
 
@@ -51,7 +62,7 @@ const browserSources = (files) => ({
 	sourceFolder: "src",
 	readSource: (file) => {
 		if (!Object.hasOwn(files, file))
-			throw Error("missing source file: " + file);
+			throw Error(`missing source file: ${file}`);
 		return files[file];
 	},
 });
@@ -72,7 +83,7 @@ it("accepts a literal data export and refuses a browser read in that export", ()
 	]);
 	assert.throws(
 		() => readPaths("export default { name: document.title };"),
-		/feature\.mjs: effect at import/,
+		FEATURE_MJS_EFFECT_AT_IMPORT_PATTERN,
 	);
 });
 
@@ -84,7 +95,7 @@ it("the module entry refuses a missing import", () => {
 
 	assert.throws(
 		() => listBrowserModulePaths(root, entry, sources),
-		/missing source file: .*feature\.mjs/,
+		MISSING_SOURCE_FILE_FEATURE_MJS_PATTERN,
 	);
 });
 
@@ -98,7 +109,7 @@ it("the module entry refuses a cyclic dependency", () => {
 
 	assert.throws(
 		() => listBrowserModulePaths(root, entry, sources),
-		/browser module cycle:.*page\.mjs.*feature\.mjs.*page\.mjs/,
+		BROWSER_MODULE_CYCLE_PAGE_MJS_FEATURE_PATTERN,
 	);
 });
 
@@ -111,7 +122,7 @@ it("the module entry refuses an effect in a top-level initializer", () => {
 
 	assert.throws(
 		() => listBrowserModulePaths(root, entry, sources),
-		/feature\.mjs: effect at import/,
+		FEATURE_MJS_EFFECT_AT_IMPORT_PATTERN,
 	);
 });
 
@@ -127,7 +138,7 @@ for (const [position, declaration] of [
 	["deletion", "const title = delete record.title;"],
 	["class static block", "const Title = class { static { throw 1; } };"],
 ])
-	it("the module entry refuses an effect in a top-level " + position, () => {
+	it(`the module entry refuses an effect in a top-level ${position}`, () => {
 		const sources = browserSources({
 			[entry]: 'import "./feature.mjs"; export function startPage() {}',
 			[dependency]: declaration,
@@ -135,7 +146,7 @@ for (const [position, declaration] of [
 
 		assert.throws(
 			() => listBrowserModulePaths(root, entry, sources),
-			/feature\.mjs: effect at import/,
+			FEATURE_MJS_EFFECT_AT_IMPORT_PATTERN,
 		);
 	});
 
@@ -148,7 +159,7 @@ it("the module rule reports the source boundary for a module outside src", () =>
 
 	assert.throws(
 		() => listBrowserModulePaths(root, entry, sources),
-		/browser code lives under src\//,
+		BROWSER_CODE_LIVES_UNDER_SRC_PATTERN,
 	);
 });
 
@@ -195,6 +206,6 @@ it("script readers refuse a joined manifest without a module entry", () => {
 
 	assert.throws(
 		() => listBrowserScriptSourcePaths(root, { parts: [entry] }, sources),
-		/missing module entry/,
+		MISSING_MODULE_ENTRY_PATTERN,
 	);
 });

@@ -21,12 +21,12 @@ export const readCheckBuildSettings = (
 
 		if (!(hasRegistry || hasPath(config))) continue;
 
-		const result = readSettings(
+		const result = readSettings({
 			product,
 			root,
-			distFolder,
-			readRequirements(product),
-		);
+			distributionFolder: distFolder,
+			requirements: readRequirements(product),
+		});
 		if ("failure" in result) {
 			if ("missing" in result.failure && !hasPath(config)) continue;
 
@@ -51,7 +51,7 @@ export const buildSettingsFailureReport = (
 				field +
 				" " +
 				reason,
-			check + ": 1 finding",
+			`${check}: 1 finding`,
 		],
 		code: 1,
 	};

@@ -15,7 +15,7 @@ let aboutWords, used, findWord, ownWords, ruleSheetWords;
 
 export function startPageLocales() {
 	if (findWord) return;
-	const { OWN: ownWordNames, ...words } = buildWordReader(
+	const { productWords: ownWordNames, ...words } = buildWordReader(
 		join(siteSourceFolder, "locales"),
 		REPOSITORY_ROOT,
 	);
@@ -27,15 +27,16 @@ export function startPageLocales() {
 function readSiteWord(key, count, which) {
 	const wordEntry = findWord(key);
 	if (wordEntry === undefined)
-		throw new Error("Missing Forest locale key " + key);
+		throw new Error(`Missing Forest locale key ${key}`);
 	used.add(key);
 	return resolveWordForm(wordEntry, count, which);
 }
 
-function renderWord(key, values, count, which) {
+function renderWord(key, values, { count, which } = {}) {
 	return formatHtmlText(readSiteWord(key, count, which)).replace(
 		slot,
-		(match, key) => (values && key in values ? String(values[key]) : match),
+		(match, slotKey) =>
+			values && slotKey in values ? String(values[slotKey]) : match,
 	);
 }
 
@@ -44,21 +45,21 @@ function renderCountMark(key, count) {
 	return `data-label="${key}" data-label-fill='{"count":${count}}'`;
 }
 function renderCountWord(key, count) {
-	return `<span ${renderCountMark(key, count)}>${renderWord(key, { count }, count)}</span>`;
+	return `<span ${renderCountMark(key, count)}>${renderWord(key, { count }, { count })}</span>`;
 }
 
 // Sources of values inserted into a translated sentence, quoted as one HTML attribute.
 export function renderFillMark(values) {
-	return 'data-label-fill="' + formatHtmlText(JSON.stringify(values)) + '"';
+	return `data-label-fill="${formatHtmlText(JSON.stringify(values))}"`;
 }
-export function renderWordSpan(key, values, sources, count) {
+export function renderWordSpan(key, values, { sources, count } = {}) {
 	const fill = sources ? ` ${renderFillMark(sources)}` : "";
-	return `<span data-label="${key}"${fill}>${renderWord(key, values, count)}</span>`;
+	return `<span data-label="${key}"${fill}>${renderWord(key, values, { count })}</span>`;
 }
 export function buildRuleQuantity(value, unit) {
-	const key = "rules.quantity." + unit;
+	const key = `rules.quantity.${unit}`;
 	return {
-		value: renderWord(key, { count: value }, value),
+		value: renderWord(key, { count: value }, { count: value }),
 		source: { label: key, fill: { count: value } },
 	};
 }
@@ -72,12 +73,16 @@ export function applyUsedWord(key) {
 }
 
 function buildFigureSource(value, signed = false) {
-	const sign =
-		value < 0
-			? "review.sign.loss"
-			: signed && value > 0
-				? "review.sign.gain"
-				: "review.sign.none";
+	let sign;
+	if (value < 0) {
+		sign = "review.sign.loss";
+	} else {
+		if (signed && value > 0) {
+			sign = "review.sign.gain";
+		} else {
+			sign = "review.sign.none";
+		}
+	}
 	used.add(sign);
 	used.add("review.figure");
 	return {

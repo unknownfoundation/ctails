@@ -7,7 +7,7 @@ These rules govern the vocabulary, grammar and ownership of names.
 Choose a name for the thing it identifies.
 
 - `name-exact` — Name bindings, fields and files for their exact purpose; name features for their action. Use [Glossary](glossary.md) terms and [Interface Words](../family/locales.md) namespaces. (review)
-- `name-case` — Use the grammar of the binding kind. Callable bindings use camel case. Upper snake case belongs to immutable non-callable constants. [names check for frozen constants]
+- `name-case` — Use the grammar of the binding kind. Callable bindings use camel case. Upper snake case belongs to immutable non-callable constants. [Biome for method form; names check for immutable and other uncovered binding cases]
 
 | Kind | Grammar |
 | --- | --- |
@@ -44,6 +44,7 @@ This dictionary is closed; choose one meaning and result shape, not a synonym.
 | hide | Make a supplied element or view not visible | No value |
 | list | Enumerate all members of a kind | Collection |
 | load | Perform asynchronous input/output for a subject | Promise of the completed input/output result |
+| log | Write a failure to the site’s one logger | No value |
 | measure | Read geometry from the DOM | Measurement value |
 | paint | Draw supplied values into the DOM | No value |
 | parse | Interpret serialized input | Structured value |

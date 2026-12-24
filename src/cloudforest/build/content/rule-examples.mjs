@@ -71,8 +71,8 @@ export function buildFlashCardExample(rule, band, suit) {
 	if (!record)
 		throw new Error(
 			suit === undefined
-				? "Flash rules: no " + band + " card to draw"
-				: "Flash: no " + band + " card in the " + suit + " suit",
+				? `Flash rules: no ${band} card to draw`
+				: `Flash: no ${band} card in the ${suit} suit`,
 		);
 	return { record, band, worth: calculateFlashPoints(record, rule) };
 }

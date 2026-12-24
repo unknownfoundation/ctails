@@ -8,12 +8,12 @@ import {
 export const countCorrectChoices = (question) =>
 	selectCorrectChoices(question).length;
 
-export function buildQuestionPool(
+export function buildQuestionPool({
 	catalogue,
 	areaFiles,
 	shouldOfferTwoAnswerQuestions,
 	defaultArea,
-) {
+}) {
 	const eligibleAreas = shouldOfferTwoAnswerQuestions
 		? areaFiles
 		: areaFiles.map((area) => ({
@@ -58,7 +58,7 @@ export function buildQuestionPool(
 				(id) => parts[id].questions,
 			);
 			if (row.id === ALL_AREAS_SCOPE) return { ...row, questionCount };
-			const area = areas.find((area) => area.id === row.id);
+			const area = areas.find((candidateArea) => candidateArea.id === row.id);
 			return { ...area, ...row, questionCount };
 		});
 	const rows = quizzes.filter((row) => row.id !== ALL_AREAS_SCOPE);

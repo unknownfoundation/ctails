@@ -12,7 +12,6 @@ import { buildCheckContext } from "../../shared/repository/build-check-context.m
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { join } from "node:path";
 import { findSourceRecordModule } from "../../shared/records/find-source-record.mjs";
-import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
 import {
 	parseScript,
 	isNamedConstant,
@@ -23,7 +22,7 @@ import {
 const MULTIPLICATION_SUFFIX = /\*\s*$/;
 const HEXADECIMAL_PREFIX = /^0x/i;
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
-const RUNNER_TEST_FILE_SUFFIX = /\.(?:git|browser)\.test\.mjs$/;
+const BROWSER_TOOL_TEST_SUFFIX = /\.browser\.test\.mjs$/;
 
 const RAW_CSS =
 	/(?<![\w.#-])(-?\d*\.?\d+)(px|rem|em|ms|s|deg|vh|vw|ch)(?![\w-])|#[0-9a-fA-F]{3,8}\b|\brgba?\(/g;
@@ -250,7 +249,7 @@ const checkJavaScript = (file, source, { findings, rawNumbers }) => {
 		if (!ALLOWED_NUMBERS.has(spelling))
 			rawNumbers.push({
 				path: file,
-				subject: path + ":" + value,
+				subject: `${path}:${value}`,
 				message: `${file}:${node.loc.start.line}: number ${node.raw.startsWith(".") ? value : spelling}`,
 			});
 	}
@@ -298,19 +297,25 @@ export const runBareNumbers = (checkContext) => {
 		))
 			readJavaScript(filePath);
 	}
+	// Browser proofs carry the measured values they assert.
+	const isToolTest = (member) =>
+		member.endsWith(SHARED_PATHS.unitTestSuffix) &&
+		member.startsWith(`${REPOSITORY_LAYOUT.siteBrowserTests}/`);
 	const isScriptOwned = (path) => {
 		const member = resolveRelativePath(path);
 
 		if (
 			member.startsWith(REPOSITORY_LAYOUT.siteUnitPrefix) ||
-			member.startsWith(REPOSITORY_LAYOUT.siteToolTests + "/") ||
-			member.startsWith(REPOSITORY_LAYOUT.siteTestSupport + "/") ||
-			member.startsWith(REPOSITORY_LAYOUT.tableTestPrefix) ||
-			(member.startsWith(COMMAND_PATHS.runnersForestSimulatorPrefix) &&
+			member.startsWith(REPOSITORY_LAYOUT.siteIntegrationPrefix) ||
+			isToolTest(member) ||
+			member.startsWith(`${REPOSITORY_LAYOUT.siteTestSupport}/`) ||
+			member.startsWith(`${REPOSITORY_LAYOUT.siteTestFixtures}/`) ||
+			member.startsWith(REPOSITORY_LAYOUT.forestBrowserTestPrefix) ||
+			(member.startsWith(`${REPOSITORY_LAYOUT.playedGamesTests}/`) &&
 				member.endsWith(SHARED_PATHS.unitTestSuffix))
 		)
 			return false;
-		if (!member.startsWith(REPOSITORY_LAYOUT.toolFolder + "/")) return true;
+		if (!member.startsWith(`${REPOSITORY_LAYOUT.toolFolder}/`)) return true;
 		if (
 			member.includes("/fixtures/") ||
 			member.startsWith("scripts/shared/testing/")
@@ -318,7 +323,7 @@ export const runBareNumbers = (checkContext) => {
 			return false;
 		if (!member.endsWith(SHARED_PATHS.unitTestSuffix)) return true;
 
-		return RUNNER_TEST_FILE_SUFFIX.test(member);
+		return BROWSER_TOOL_TEST_SUFFIX.test(member);
 	};
 
 	if (!selectedProduct) {
@@ -342,13 +347,7 @@ export const runBareNumbers = (checkContext) => {
 			))
 				readJavaScript(filePath);
 	}
-	checkHeldSourceFindings("magic", rawNumbers, {
-		findings,
-		baseline: {
-			context: checkContext,
-			baselineFile: CHECK_CONTEXT.baselineFile,
-		},
-	});
+	findings.push(...rawNumbers.map(({ message }) => message));
 	findings.push(...readMotionTimingFindings(checkContext));
 	findings.push(...readScreenConditionFindings(checkContext));
 	return buildCheckReport("bare-numbers", findings, [

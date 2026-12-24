@@ -39,10 +39,16 @@
 	overflow: visible;
 	transform-origin: 50% 50%;
 }
+/* The clouds move with the climb. As the aerostat rises a step for a right answer the three layers sink a little, the
+   nearer the further, and rise back when it sinks; at the summit they go down out of the sky. Each move is one step's
+   time and ends: nothing drifts on its own. */
 .layer {
 	position: absolute;
 	inset-inline: 0;
 	bottom: 0;
+	transform: translateY(
+		calc(var(--balloon-height, 0) / var(--steps, 1) * var(--sink))
+	);
 }
 .layer svg {
 	position: absolute;
@@ -55,32 +61,19 @@
 .layer-back {
 	top: var(--layer-back);
 	background: var(--color-cloud-back);
+	--sink: var(--sink-back);
 }
 .layer-middle {
 	top: var(--layer-middle);
 	background: var(--color-cloud-middle);
+	--sink: var(--sink-middle);
 }
 .layer-front {
 	top: var(--layer-front);
 	background: var(--color-cloud-front);
-}
-/* The clouds move with the climb. As the aerostat rises a step for a right answer the three layers sink a little, the
-   nearer the further, and rise back when it sinks; at the summit they go down out of the sky. Each move is one step's
-   time and ends: nothing drifts on its own. */
-.layer {
-	transform: translateY(
-		calc(var(--balloon-height, 0) / var(--steps, 1) * var(--sink))
-	);
-}
-.layer-back {
-	--sink: var(--sink-back);
-}
-.layer-middle {
-	--sink: var(--sink-middle);
-}
-.layer-front {
 	--sink: var(--sink-front);
 }
+
 [data-state="summit"] .layer {
 	transform: translateY(var(--sink-out));
 }

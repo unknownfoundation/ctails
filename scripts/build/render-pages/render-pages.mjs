@@ -14,7 +14,7 @@ const readBuildStamp = (root, manifest, environment) => {
 	const { version } = JSON.parse(readFileSync(join(root, manifest), "utf8"));
 
 	if (typeof version !== "string" || !version)
-		throw new Error(manifest + " must name the site version");
+		throw new Error(`${manifest} must name the site version`);
 
 	return {
 		buildVersion: version,
@@ -37,12 +37,12 @@ export const renderProductPages = async (
 	},
 ) => {
 	const settings = readSettings(product, undefined, distributionFolder);
-	const pages = await settings.renderPages(
+	const pages = await settings.renderPages({
 		settings,
-		args,
+		argumentsList: args,
 		readStamp,
 		pageAssets,
-	);
+	});
 
 	if (typeof pages !== "object") return pages;
 
@@ -100,7 +100,7 @@ const buildPageResource = async (request, { bundle, environment, support }) => {
 			return renderScreenStyles(request.manifest, request.root, bundle);
 		}
 		default:
-			throw new Error("Unrecognized page build resource " + request.kind);
+			throw new Error(`Unrecognized page build resource ${request.kind}`);
 	}
 };
 

@@ -7,13 +7,97 @@ import { describe, it } from "node:test";
 import { calculateTableLights as tableLights } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-lights.mjs";
 import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { tableSceneFor } from "../../../../../../support/cloudforest/scene-fixture.mjs";
+import {
+	TALL as desktopLayoutTall,
+	LOW as desktopLayoutLow,
+	turnLayout as desktopLayoutTurnLayout,
+	handCases as desktopLayoutHandCases,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+import { tableSceneFor } from "../../../../../../fixtures/cloudforest/scene-fixture.mjs";
 import {
 	game,
 	hand,
-} from "../../../../../../support/cloudforest/sheet-table.mjs";
+} from "../../../../../../fixtures/cloudforest/sheet-table.mjs";
+import { compareAsText } from "../../../../../../support/compare-as-text.mjs";
+
+const prepareTableActions = ({ match, id, seats, stepState }) => {
+	const table = match.table,
+		actions = match.engine.listLegalActions(table);
+	const scene = tableSceneFor(table, actions, match.events);
+	const expected = expectedPlaces(table, actions);
+	const label = `${id} ${seats} step ${stepState.step} ${table.phase}`;
+	assert.deepEqual(
+		[...scene.lights.seats].sort(compareAsText),
+		[...expected.seats].sort(compareAsText),
+		`${label}: bright hands`,
+	);
+	assert.equal(scene.lights.deck, expected.deck, `${label}: the deck`);
+	assert.equal(
+		scene.lights.actor,
+		scene.signals.inTurn,
+		`${label}: the seat in turn`,
+	);
+	if (scene.deckArrow)
+		assert.equal(
+			scene.lights.deck,
+			true,
+			`${label}: an arrow without the light`,
+		);
+	const { layout, places, pools } = lightsOf(table, scene);
+	assert.equal(
+		new Set(pools.map((pool) => pool.key)).size,
+		pools.length,
+		`${label}: one pool a place`,
+	);
+	return { label, layout, places, pools };
+};
+
+const preparePlacesSeatsPoolPoolsFind = ({
+	places,
+	pools,
+	layout,
+	label,
+	stepState,
+}) => {
+	for (const at of places.seats) {
+		const pool = pools.find((targetRow) => targetRow.key === `hand:${at}`);
+		if (!layout.seats[at].lane) continue;
+		assert.ok(pool?.bright, `${label}: no bright pool on hand ${at}`);
+		const row = layout.seats[at].count ? layout.seats[at].row : null;
+		if (row)
+			assert.ok(
+				Math.abs(pool.x - (row.x + row.width / 2)) < 1e-6 &&
+					Math.abs(pool.y - (row.y + row.height / 2)) < 1e-6,
+				`${label}: the pool is off its hand`,
+			);
+		stepState.brightHands++;
+	}
+	const actorPool = pools.find((row) => row.key === `hand:${places.actor}`);
+	if (
+		places.actor >= 0 &&
+		!places.seats.includes(places.actor) &&
+		layout.seats[places.actor]?.lane
+	) {
+		assert.ok(
+			actorPool && !actorPool.bright,
+			`${label}: the waiting seat in turn is not dim`,
+		);
+		stepState.dimActors++;
+	}
+	const deckPool = pools.find((row) => row.key === "deck");
+	assert.equal(Boolean(deckPool), places.deck, `${label}: the deck pool`);
+	if (deckPool) {
+		assert.equal(deckPool.bright, true, `${label}: a dim deck`);
+		stepState.deckLights++;
+	}
+	const allowed = new Set([
+		...places.seats.map((at) => `hand:${at}`),
+		`hand:${places.actor}`,
+		"deck",
+	]);
+	return { allowed };
+};
 
 startPageInputs();
 
@@ -80,90 +164,55 @@ describe("The table light", () => {
 					seats +
 					" seats lights every hand and the deck a press is wanted on, and dims the seat in turn that waits",
 				() => {
-					const match = game(id, seats, id === "ladder" ? 15 : undefined);
+					const match = game({
+						id,
+						seats,
+						length: id === "ladder" ? 15 : undefined,
+					});
 					let states = 0,
 						brightHands = 0,
 						dimActors = 0,
 						deckLights = 0;
 					for (let step = 0; step < STEPS && !match.table.report; step++) {
-						const table = match.table,
-							actions = match.engine.listLegalActions(table);
-						const scene = tableSceneFor(table, actions, match.events);
-						const expected = expectedPlaces(table, actions);
-						const label =
-							id + " " + seats + " step " + step + " " + table.phase;
-						assert.deepEqual(
-							[...scene.lights.seats].sort(),
-							[...expected.seats].sort(),
-							label + ": bright hands",
-						);
-						assert.equal(
-							scene.lights.deck,
-							expected.deck,
-							label + ": the deck",
-						);
-						assert.equal(
-							scene.lights.actor,
-							scene.signals.inTurn,
-							label + ": the seat in turn",
-						);
-						if (scene.deckArrow)
-							assert.equal(
-								scene.lights.deck,
-								true,
-								label + ": an arrow without the light",
-							);
-						const { layout, places, pools } = lightsOf(table, scene);
-						assert.equal(
-							new Set(pools.map((pool) => pool.key)).size,
-							pools.length,
-							label + ": one pool a place",
-						);
-						for (const at of places.seats) {
-							const pool = pools.find((row) => row.key === "hand:" + at);
-							if (!layout.seats[at].lane) continue;
-							assert.ok(pool?.bright, label + ": no bright pool on hand " + at);
-							const row = layout.seats[at].count ? layout.seats[at].row : null;
-							if (row)
-								assert.ok(
-									Math.abs(pool.x - (row.x + row.width / 2)) < 1e-6 &&
-										Math.abs(pool.y - (row.y + row.height / 2)) < 1e-6,
-									label + ": the pool is off its hand",
-								);
-							brightHands++;
-						}
-						const actorPool = pools.find(
-							(row) => row.key === "hand:" + places.actor,
-						);
-						if (
-							places.actor >= 0 &&
-							!places.seats.includes(places.actor) &&
-							layout.seats[places.actor]?.lane
-						) {
-							assert.ok(
-								actorPool && !actorPool.bright,
-								label + ": the waiting seat in turn is not dim",
-							);
-							dimActors++;
-						}
-						const deckPool = pools.find((row) => row.key === "deck");
-						assert.equal(
-							Boolean(deckPool),
-							places.deck,
-							label + ": the deck pool",
-						);
-						if (deckPool) {
-							assert.equal(deckPool.bright, true, label + ": a dim deck");
-							deckLights++;
-						}
-						const allowed = new Set([
-							...places.seats.map((at) => "hand:" + at),
-							"hand:" + places.actor,
-							"deck",
-						]);
+						const { label, layout, places, pools } = prepareTableActions({
+							match,
+							id,
+							seats,
+							stepState: {
+								get step() {
+									return step;
+								},
+							},
+						});
+						const { allowed } = preparePlacesSeatsPoolPoolsFind({
+							places,
+							pools,
+							layout,
+							label,
+							stepState: {
+								get brightHands() {
+									return brightHands;
+								},
+								set brightHands(value) {
+									brightHands = value;
+								},
+								get dimActors() {
+									return dimActors;
+								},
+								set dimActors(value) {
+									dimActors = value;
+								},
+								get deckLights() {
+									return deckLights;
+								},
+								set deckLights(value) {
+									deckLights = value;
+								},
+							},
+						});
 						assert.ok(
 							pools.every((pool) => allowed.has(pool.key)),
-							label + ": a pool where no press is wanted",
+							`${label}: a pool where no press is wanted`,
 						);
 						states++;
 						const next = choose(match, step);
@@ -172,7 +221,7 @@ describe("The table light", () => {
 					}
 					assert.ok(
 						states > 20,
-						id + " " + seats + ": too few states walked (" + states + ")",
+						`${id} ${seats}: too few states walked (${states})`,
 					);
 					assert.ok(
 						brightHands > 0 && dimActors > 0 && deckLights > 0,
@@ -192,7 +241,7 @@ describe("The table light", () => {
 		}
 
 	it("lights nothing bright under a cover, and keeps the seat in turn dim", () => {
-		const match = game("last-card", 3);
+		const match = game({ id: "last-card", seats: 3 });
 		match.press(
 			match.engine
 				.listLegalActions(match.table)
@@ -226,7 +275,7 @@ describe("The shape of the light", () => {
 				seats: [0, 1, 2, 3],
 				deck: true,
 			});
-			assert.equal(pools.length, 5, count + " cards");
+			assert.equal(pools.length, 5, `${count} cards`);
 			const deck = scene.centre.deck;
 			const { deckPadShare, deckWidenShare } = config.turnLight;
 			const cardHeight = deck.width * config.cardHeightShare;
@@ -245,14 +294,14 @@ describe("The shape of the light", () => {
 			for (const pool of pools)
 				assert.ok(
 					Math.abs(pool.height - pool.width * share) < 1e-9,
-					pool.key + " at " + count + " cards",
+					`${pool.key} at ${count} cards`,
 				);
 			// a pool covers its hand
 			for (const seat of scene.seats) {
-				const pool = pools.find((entry) => entry.key === "hand:" + seat.index);
+				const pool = pools.find((entry) => entry.key === `hand:${seat.index}`);
 				assert.ok(
 					pool.width >= seat.row.width && pool.height >= seat.row.height,
-					seat.at + " at " + count + " cards",
+					`${seat.at} at ${count} cards`,
 				);
 			}
 		}
@@ -260,16 +309,28 @@ describe("The shape of the light", () => {
 });
 
 {
-	const { TALL, LOW, turnLayout, handCases } = desktopLayout;
+	const TALL = desktopLayoutTall,
+		LOW = desktopLayoutLow,
+		turnLayout = desktopLayoutTurnLayout,
+		handCases = desktopLayoutHandCases;
 
 	describe("The pool of light under the open hand", () => {
 		it("lays the acting hand's pool in the table's one pool shape, centred on the hand and covering it", () => {
 			let pools = 0;
-			for (const { game, seatCount, box, turn, count, label } of handCases(
-				[TALL, LOW],
-				(most) => [1, most],
-			)) {
-				const layout = turnLayout(game, seatCount, box, { turn, count });
+			for (const {
+				game: currentGame,
+				seatCount,
+				box,
+				turn,
+				count,
+				label,
+			} of handCases([TALL, LOW], (most) => [1, most])) {
+				const layout = turnLayout({
+					game: currentGame,
+					seatCount,
+					box,
+					options: { turn, count },
+				});
 				const light = layout.turnLight,
 					seat = layout.seats[turn];
 				const share = 1 + config.turnLight.padShare;

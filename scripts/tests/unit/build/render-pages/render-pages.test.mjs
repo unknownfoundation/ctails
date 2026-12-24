@@ -11,6 +11,11 @@ import { readCheckoutAsSourceValues } from "../../../../shared/testing/fixtures/
 import { BUNDLE_SETTINGS } from "../../../../shared/config/bundles.mjs";
 import { DELIVERY_SUPPORT } from "../../../../shared/config/delivery-support.mjs";
 
+const TRAILING_DIST_CLOUDSUNSET_INDEX_HTML_PATTERN =
+	/dist\/cloudsunset\/index\.html$/;
+const WROTE_INDEX_HTML_PATTERN = /wrote index\.html/;
+const DIGIT_4_2_PATTERN = /\d{4}-\d{2}-\d{2}/;
+
 const resourceInputs = {
 	bundle: BUNDLE_SETTINGS,
 	distributionFolder: "dist",
@@ -41,8 +46,14 @@ it("keeps the checked day in the Sunset page and out of its summary", async (t) 
 	t.after(readCheckoutAsSourceValues(t));
 	t.mock.method(fs, "mkdirSync", () => undefined);
 	t.mock.method(fs, "writeFileSync", (path, html) => written.set(path, html));
-	t.mock.method(console, "log", (line) => lines.push(line));
-	t.mock.method(console, "error", (line) => lines.push(line));
+	t.mock.method(process.stdout, "write", (line) => {
+		lines.push(line);
+		return true;
+	});
+	t.mock.method(process.stderr, "write", (line) => {
+		lines.push(line);
+		return true;
+	});
 	t.after(() => {
 		t.mock.restoreAll();
 		syncBuiltinESMExports();
@@ -73,8 +84,8 @@ it("keeps the checked day in the Sunset page and out of its summary", async (t) 
 	);
 	assert.equal(pages.length, 1);
 	const [[file, page]] = pages;
-	assert.match(file, /dist\/cloudsunset\/index\.html$/);
+	assert.match(file, TRAILING_DIST_CLOUDSUNSET_INDEX_HTML_PATTERN);
 	assert.ok(page.includes(day));
-	assert.match(lines.join("\n"), /wrote index\.html/);
-	assert.doesNotMatch(lines.join("\n"), /\d{4}-\d{2}-\d{2}/);
+	assert.match(lines.join("\n"), WROTE_INDEX_HTML_PATTERN);
+	assert.doesNotMatch(lines.join("\n"), DIGIT_4_2_PATTERN);
 });

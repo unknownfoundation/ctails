@@ -11,6 +11,9 @@ import {
 	WRONG_CALL,
 } from "../../../../shared/testing/fixtures/type-check-values.mjs";
 
+const OUTSIDE_OR_UNOWNED_INPUT_ARCHIVE_ROUND_MJS_PATTERN =
+	/outside or unowned input: archive\/round\.mjs/;
+
 const WORDMARK_COMMAND = "scripts/build/wordmarks/wordmarks.mjs";
 const WORDMARK_IMPORT =
 	'import { readFont } from "harfbuzzjs";\nexport const font = readFont();\n';
@@ -36,7 +39,7 @@ const buildWordmarkValues = (files = {}) => {
 };
 
 const reason = (file, location, message) =>
-	file + "(" + location + "): error " + message;
+	`${file}(${location}): error ${message}`;
 const wrongArgument = (file) =>
 	reason(
 		file,
@@ -74,7 +77,7 @@ it("preserves the wordmark declarations and refuses a document global", () => {
 	]);
 
 	const changed = buildWordmarkValues({
-		[WORDMARK_COMMAND]: WORDMARK_IMPORT + "document.body;\n",
+		[WORDMARK_COMMAND]: `${WORDMARK_IMPORT}document.body;\n`,
 	});
 	const report = checkRoot(
 		changed.rootInputs("wordmarks-node", {
@@ -254,7 +257,7 @@ it("refuses an imported JavaScript file outside the owned inputs", () => {
 	assert.equal(report.findings, 1);
 	assert.match(
 		report.messages[0].problem,
-		/outside or unowned input: archive\/round\.mjs/,
+		OUTSIDE_OR_UNOWNED_INPUT_ARCHIVE_ROUND_MJS_PATTERN,
 	);
 });
 
@@ -266,16 +269,12 @@ for (const [name, stdout, diagnostic] of [
 		/unrecognized line: unrecognized compiler output/,
 	],
 ]) {
-	it(
-		"refuses " + name + " compiler evidence after a clean compiler run",
-		() => {
-			const values = buildTypeCheckValues();
+	it(`refuses ${name} compiler evidence after a clean compiler run`, () => {
+		const values = buildTypeCheckValues();
 
-			assert.throws(
-				() =>
-					checkRoot(values.rootInputs("scripts-node", { stdout, status: 0 })),
-				diagnostic,
-			);
-		},
-	);
+		assert.throws(
+			() => checkRoot(values.rootInputs("scripts-node", { stdout, status: 0 })),
+			diagnostic,
+		);
+	});
 }

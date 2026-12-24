@@ -6,9 +6,9 @@ const TARGET = "ES2025";
 export const EXACT_PACKAGE_VERSION = /^\d+\.\d+\.\d+$/;
 export const TYPE_COMPILER = Object.freeze({
 	packageFolder: PACKAGES,
-	packagePrefix: PACKAGES + "/",
-	typeFolder: PACKAGES + "/@types",
-	compilerEntry: PACKAGES + "/typescript/bin/tsc",
+	packagePrefix: `${PACKAGES}/`,
+	typeFolder: `${PACKAGES}/@types`,
+	compilerEntry: `${PACKAGES}/typescript/bin/tsc`,
 	manifest: REPOSITORY_LAYOUT.packageManifest,
 	lock: "package-lock.json",
 	maxOutput: 16 * 1024 * 1024,

@@ -7,11 +7,11 @@ for (const [group, position] of [
 	[0, 1],
 	[1, 0],
 ]) {
-	test("a Soup part ID is unique across its card at group " + group, () => {
+	test(`a Soup part ID is unique across its card at group ${group}`, () => {
 		const values = buildInstalledRecordValues();
 
 		values.checkRecordPlant(
-			soup + "cards/storage.json",
+			`${soup}cards/storage.json`,
 			(cards) => {
 				const groups = cards[0].panels.parts;
 

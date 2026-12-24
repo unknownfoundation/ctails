@@ -9,15 +9,21 @@ import {
 export function calculateDeckArrowBox(config, deck) {
 	const { size, travel } = config.centre.deckArrow;
 	const height = size + travel;
-	return buildRectangle(
-		deck.x + (deck.width - size) / 2,
-		deck.y - config.air - height,
-		size,
+	return buildRectangle({
+		x: deck.x + (deck.width - size) / 2,
+		y: deck.y - config.air - height,
+		width: size,
 		height,
-	);
+	});
 }
 
-export function calculateMiddlePlacement(config, scene, top, foot, hasTopHand) {
+export function calculateMiddlePlacement({
+	config,
+	scene,
+	top,
+	foot,
+	hasTopHand,
+}) {
 	const { cardWidth, waitingWidth, bark } = scene;
 	const { labelHeight, gapShare, lanternShare, lanternAspect, deckArrow } =
 		config.centre;
@@ -31,12 +37,12 @@ export function calculateMiddlePlacement(config, scene, top, foot, hasTopHand) {
 			lanternHeight,
 		);
 	const bandMiddle = (top.outerLine + foot.outerLine) / 2;
-	const lanternTop = calculateLanternTop(
+	const lanternTop = calculateLanternTop({
 		config,
-		height,
-		lanternWidth,
-		lanternHeight,
-	);
+		deckHeight: height,
+		width: lanternWidth,
+		height: lanternHeight,
+	});
 	const topHandBottom =
 		top.outerLine +
 		waitingWidth * config.turnCardShare * config.cardHeightShare +
@@ -48,44 +54,47 @@ export function calculateMiddlePlacement(config, scene, top, foot, hasTopHand) {
 			? topHandBottom + config.airToMiddle + height - lanternTop - line
 			: 0,
 	);
-	const box = buildRectangle(bark.x - width / 2, y, width, line);
-	const deck = buildRectangle(
-		box.x,
-		calculateBottomEdge(box) - height,
-		waitingWidth,
+	const box = buildRectangle({ x: bark.x - width / 2, y, width, height: line });
+	const deck = buildRectangle({
+		x: box.x,
+		y: calculateBottomEdge(box) - height,
+		width: waitingWidth,
 		height,
-	);
-	return buildMiddleObjects(
+	});
+	return buildMiddleObjects({
 		config,
 		box,
 		gap,
 		deck,
-		lanternWidth,
-		lanternHeight,
-	);
+		width: lanternWidth,
+		height: lanternHeight,
+	});
 }
 
 // The lantern's light lies opposite the deck, its centre on the deck's middle line, at the centre's right end; the lantern
 // stands with its foot on that centre, so it rises above the line.
-function calculateLanternTop(config, deckHeight, width, height) {
+function calculateLanternTop({ config, deckHeight, width, height }) {
 	return (deckHeight - height) / 2 - width * config.centre.lanternFootShare;
 }
 
-function buildMiddleObjects(config, box, gap, deck, width, height) {
-	const lantern = buildRectangle(
-		calculateRightEdge(box) - width,
-		deck.y + calculateLanternTop(config, deck.height, width, height),
+function buildMiddleObjects({ config, box, gap, deck, width, height }) {
+	const lantern = buildRectangle({
+		x: calculateRightEdge(box) - width,
+		y:
+			deck.y +
+			calculateLanternTop({ config, deckHeight: deck.height, width, height }),
 		width,
 		height,
-	);
+	});
 	const top = Math.min(box.y, lantern.y);
 	return {
-		box: buildRectangle(
-			box.x,
-			top,
-			box.width,
-			Math.max(calculateBottomEdge(box), calculateBottomEdge(lantern)) - top,
-		),
+		box: buildRectangle({
+			x: box.x,
+			y: top,
+			width: box.width,
+			height:
+				Math.max(calculateBottomEdge(box), calculateBottomEdge(lantern)) - top,
+		}),
 		gap,
 		deck,
 		arrow: calculateDeckArrowBox(config, deck),
@@ -99,7 +108,7 @@ function buildMiddleObjects(config, box, gap, deck, width, height) {
 export function calculateMiddleSpread(config, scene, plateHeights) {
 	const { centre, seats, tilt, bark, cardWidth, waitingWidth } = scene;
 	const top = seats.find((seat) => seat.at === "top");
-	if (!centre || !top || config.arrangement === "unfitted") return centre;
+	if (!(centre && top) || config.arrangement === "unfitted") return centre;
 	const foot = seats.find((seat) => seat.at === "foot");
 	const left = seats.find((seat) => seat.at === "left");
 	const rightSeat = seats.find((seat) => seat.at === RIGHT_SIDE);
@@ -131,20 +140,20 @@ export function calculateMiddleSpread(config, scene, plateHeights) {
 		Math.max(highestDeck, midpoint - height / 2),
 	);
 	if (y < highestDeck) return centre;
-	const box = buildRectangle(bark.x - width / 2, y, width, height);
-	const deck = buildRectangle(
-		box.x,
-		box.y + (height - oldDeck.height) / 2,
-		oldDeck.width,
-		oldDeck.height,
-	);
-	const spread = buildMiddleObjects(
+	const box = buildRectangle({ x: bark.x - width / 2, y, width, height });
+	const deck = buildRectangle({
+		x: box.x,
+		y: box.y + (height - oldDeck.height) / 2,
+		width: oldDeck.width,
+		height: oldDeck.height,
+	});
+	const spread = buildMiddleObjects({
 		config,
 		box,
 		gap,
 		deck,
-		oldLantern.width,
-		lanternHeight,
-	);
+		width: oldLantern.width,
+		height: lanternHeight,
+	});
 	return spread.box.y >= highestDeck ? spread : centre;
 }

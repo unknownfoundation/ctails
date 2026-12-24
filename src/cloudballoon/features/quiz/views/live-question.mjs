@@ -67,12 +67,12 @@ export function paintPicks(
 	}
 }
 
-export function paintQuestionVerdict(
+export function paintQuestionVerdict({
 	card,
-	{ view, choices, outcome, nextWord },
+	verdict: { view, choices, outcome, nextWord },
 	writeWord,
 	makeElement,
-) {
+}) {
 	card.querySelector(CHOICES).innerHTML = view.choices;
 	for (const button of card.querySelectorAll(CHOICE)) {
 		const { state, isPicked, word } = choices.get(button.dataset.choice);
@@ -88,7 +88,7 @@ export function paintQuestionVerdict(
 			button.append(mark);
 		}
 	}
-	card.classList.add("has-verdict", "is-" + outcome);
+	card.classList.add("has-verdict", `is-${outcome}`);
 	card.querySelector(ANSWER).open = true;
 	card.querySelector(CONFIRM_TWO).hidden = true;
 	card.querySelector(NEXT).hidden = false;

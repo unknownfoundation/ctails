@@ -68,9 +68,15 @@ export function readNameOf(seat) {
 }
 export function paintPortraitNames(seat, ids) {
 	const label = formatWord("seat.portraits", {
-		animals: formatWord("review.animals." + ids[0]),
+		animals: formatWord(`review.animals.${ids[0]}`),
 	});
-	paintPortraitLabel(seat, findElement, selectElements, label, formatWordParts);
+	paintPortraitLabel({
+		seat,
+		findElement,
+		selectElements,
+		label,
+		formatWordParts,
+	});
 }
 export function paintSeatName(element, text) {
 	paintSeatNameWords(pageDocument, element, text);
@@ -84,12 +90,18 @@ export function formatPlaceLabel(place, shared) {
 }
 export function paintScoreLine(element, score, fields = {}) {
 	const pairs = Object.entries(score).map(([key, value]) => ({
-		label: key === VERDICT_RIGHT ? "score.answerTotal" : "score." + key,
+		label: key === VERDICT_RIGHT ? "score.answerTotal" : `score.${key}`,
 		value,
 	}));
-	paintSeatScore(pageDocument, element, pairs, fields, {
-		formatWord,
-		formatWordParts,
+	paintSeatScore({
+		page: pageDocument,
+		element,
+		scores: pairs,
+		fields,
+		words: {
+			formatWord,
+			formatWordParts,
+		},
 	});
 }
 

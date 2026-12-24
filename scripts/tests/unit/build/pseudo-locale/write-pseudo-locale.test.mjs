@@ -5,6 +5,8 @@ import {
 	formatPseudoWords,
 } from "../../../../build/pseudo-locale/write-pseudo-locale.mjs";
 
+const PSEUDO_MARKED_WORD_PATTERN = /^⟦.+⟧$/;
+
 it("marks words and separators, rotates slots outside the marks, and distinguishes even identical plural forms", () => {
 	const text = formatPseudoWords("{a} words → {b}: {c}{a}");
 
@@ -17,7 +19,7 @@ it("marks words and separators, rotates slots outside the marks, and distinguish
 	);
 
 	assert.notEqual(words.n.one, words.n.many);
-	assert.match(words.lines[0], /^⟦.+⟧$/);
+	assert.match(words.lines[0], PSEUDO_MARKED_WORD_PATTERN);
 	assert.equal(words._, "note");
 });
 

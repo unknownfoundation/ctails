@@ -8,7 +8,7 @@ function setup({
 	isCurrent = false,
 	hash = "",
 	href = "#section",
-	onAddressChange = () => {},
+	onAddressChange = () => undefined,
 } = {}) {
 	const target = {};
 	const link = {};
@@ -40,16 +40,16 @@ function setup({
 	const rows = {
 		showPageTarget: (...args) => actions.push(["reveal", ...args]),
 	};
-	bindHistory(
+	bindHistory({
 		layout,
-		{
+		presentation: {
 			rows,
 			applyCurrentPanel: () => actions.push("panel"),
 			stopOpeningLayout: () => actions.push("finish opening"),
 		},
-		(isFromResults) => actions.push(["local", isFromResults()]),
-		() => onAddressChange(actions),
-	);
+		onLocalTarget: (isFromResults) => actions.push(["local", isFromResults()]),
+		onAddressChange: () => onAddressChange(actions),
+	});
 	return {
 		target,
 		actions,

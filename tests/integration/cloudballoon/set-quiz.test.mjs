@@ -6,7 +6,7 @@ import {
 	envelope,
 	gzip,
 	madePage,
-} from "../../support/cloudballoon/startup-fixture.mjs";
+} from "../../fixtures/cloudballoon/startup-fixture.mjs";
 import { lengthChoices } from "../../support/cloudballoon/startup-page.mjs";
 
 const SHORT_LENGTH = 20;

@@ -9,13 +9,21 @@ import {
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
 import { listElements } from "../../../support/shared/read-family-markup.mjs";
 
+const ALREADY_PRESENT_OUTSIDE_FAMILY_PATTERN =
+	/already present outside the family template/;
+const NEEDS_LIST_CRAWLER_NAMES_PATTERN = /needs a list of crawler names/;
+const NEEDS_DISTINCT_CRAWLER_NAMES_PATTERN =
+	/needs distinct crawler names other than robots/;
+const NEEDS_PAGE_HEAD_CHARACTER_PATTERN =
+	/needs a page head with its character encoding/;
+
 it("the common page writer refuses crawler metadata authored by a page", () => {
 	const html =
 		'<html><head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex"></head><body></body></html>';
 
 	assert.throws(
 		() => renderPageWithRobotsMetadata(html, ["FirstBot"]),
-		/already present outside the family template/,
+		new RegExp(ALREADY_PRESENT_OUTSIDE_FAMILY_PATTERN),
 	);
 });
 
@@ -39,7 +47,7 @@ it("writes the default restriction and the named crawler exceptions into a plain
 	);
 	assert.throws(
 		() => renderPageWithRobotsMetadata("<head></head>", []),
-		/needs a page head with its character encoding/,
+		new RegExp(NEEDS_PAGE_HEAD_CHARACTER_PATTERN),
 	);
 });
 
@@ -48,10 +56,10 @@ it("refuses a named crawler or crawler directives even when the other field appe
 		'<meta name="firstBot" content="some words">',
 		'<meta name="UnknownBot" content="nofollow, noarchive">',
 	]) {
-		const html = '<head>\n<meta charset="utf-8">\n' + content + "</head>";
+		const html = `<head>\n<meta charset="utf-8">\n${content}</head>`;
 		assert.throws(
 			() => renderPageWithRobotsMetadata(html, ["FirstBot"]),
-			/already present outside the family template/,
+			new RegExp(ALREADY_PRESENT_OUTSIDE_FAMILY_PATTERN),
 		);
 	}
 });
@@ -72,14 +80,14 @@ it("keeps the registered crawler spellings and refuses malformed, duplicate or r
 		writeFileSync(agentsFile, JSON.stringify({ allowed }));
 		assert.throws(
 			() => readRobotsAgents(root),
-			/needs a list of crawler names/,
+			new RegExp(NEEDS_LIST_CRAWLER_NAMES_PATTERN),
 		);
 	}
 	for (const allowed of [["FirstBot", "firstBot"], ["robots"]]) {
 		writeFileSync(agentsFile, JSON.stringify({ allowed }));
 		assert.throws(
 			() => readRobotsAgents(root),
-			/needs distinct crawler names other than robots/,
+			new RegExp(NEEDS_DISTINCT_CRAWLER_NAMES_PATTERN),
 		);
 	}
 });

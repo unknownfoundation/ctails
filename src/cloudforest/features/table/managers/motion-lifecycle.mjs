@@ -8,7 +8,12 @@ import { startMotionAnimation } from "../../../../shared/motion/motion.mjs";
 export function scheduleMotionTask(fn, at) {
 	schedulePageTask(fn, at);
 }
-export function startAnimation(element, frames, durationToken, easingToken) {
+export function startAnimation({
+	element,
+	frames,
+	durationToken,
+	easingToken,
+}) {
 	if (!hasAnimationSupport(element)) return Promise.resolve();
 	const timing = {
 		duration: readMilliseconds(durationToken),
@@ -17,6 +22,6 @@ export function startAnimation(element, frames, durationToken, easingToken) {
 	return (
 		isMotionBusy
 			? startTrackedMotion(element, frames, timing)
-			: startMotionAnimation(element, frames, timing)
-	).finished.catch(() => {});
+			: startMotionAnimation({ element, frames, timing })
+	).finished.catch(() => undefined);
 }

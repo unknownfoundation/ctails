@@ -81,8 +81,8 @@ const readNodeNames = (node) => [
 	node.name,
 	...readClasses(node)
 		.filter(Boolean)
-		.map((name) => "." + name),
-	...(node.attributes?.id ? ["#" + node.attributes.id] : []),
+		.map((name) => `.${name}`),
+	...(node.attributes?.id ? [`#${node.attributes.id}`] : []),
 ];
 
 // Decorative children share the target geometry of their control.
@@ -208,7 +208,7 @@ const checkTargetDeclarations = (
 			property === "--target" &&
 			(!(size >= minimumPixels) || value === "var(--target)")
 		)
-			writeCheckReport("--target must be at least " + minimumPixels + "px");
+			writeCheckReport(`--target must be at least ${minimumPixels}px`);
 		const dimension = DIMENSION.exec(property);
 		if (size === undefined || (!dimension && property !== "line-height"))
 			continue;
@@ -240,7 +240,7 @@ const checkTargetStyles = (file, index, { findings, settings }) => {
 					.length -
 				1;
 
-			findings.push(file.path + ":" + line + ": " + message);
+			findings.push(`${file.path}:${line}: ${message}`);
 		};
 		checkTargetDeclarations(rule[2].split(";"), selectors, {
 			index,
@@ -273,7 +273,7 @@ export const checkTargets = (pages, assets, { findings, settings }) => {
 					{
 						path: page.path,
 						line: node.line,
-						text: node.name + " {" + node.attributes.style + "}",
+						text: `${node.name} {${node.attributes.style}}`,
 					},
 					index,
 					{ findings, settings },

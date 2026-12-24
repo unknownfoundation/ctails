@@ -88,6 +88,7 @@ export function applyCoverChange(table, type, now) {
 		table.covers.push(reason);
 		if (type === ACTION_HIDE) table.visible = false;
 		table.runningSince = null;
+		// biome-ignore lint/performance/noDelete: the own property must be absent in the persisted and fingerprinted record; undefined leaves the key
 		delete table.answerDeadline;
 	} else if (Object.hasOwn(closeCovers, type)) {
 		const reason = closeCovers[type];
@@ -106,6 +107,7 @@ export function applyCoverChange(table, type, now) {
 		table.covers = [];
 		table.runningSince = now;
 	} else return false;
+	// biome-ignore lint/performance/noDelete: the own property must be absent in the persisted and fingerprinted record; undefined leaves the key
 	if (wasStopped && table.runningSince !== null) delete table.answerDeadline;
 	return true;
 }

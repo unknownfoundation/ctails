@@ -10,13 +10,13 @@ it("resolves the delivered hash and keeps fragments when reading a logical addre
 	const source = "/dist/site/page.js";
 	const name = buildScriptAddress("page.js", "abc");
 	assert.equal(name, "page.ba7816bf8f01cfea.js");
-	assert.equal(readLogicalScriptAddress(name + "#anchor"), "page.js#anchor");
+	assert.equal(readLogicalScriptAddress(`${name}#anchor`), "page.js#anchor");
 	assert.equal(
 		findScriptAddress(source, (folder) => {
 			assert.equal(folder, "/dist/site");
 			return ["page.js", "other.js", name];
 		}),
-		"/dist/site/" + name,
+		`/dist/site/${name}`,
 	);
 	assert.equal(
 		findScriptAddress(source, () => ["page.js"]),
@@ -36,10 +36,10 @@ it("selects the first hashed entry for a logical address when both match", () =>
 	const source = "/dist/site/page.js";
 	assert.equal(
 		findScriptAddress(source, () => [old, next]),
-		"/dist/site/" + old,
+		`/dist/site/${old}`,
 	);
 	assert.equal(
 		findScriptAddress(source, () => [next, old]),
-		"/dist/site/" + next,
+		`/dist/site/${next}`,
 	);
 });

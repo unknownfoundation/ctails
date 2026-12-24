@@ -4,7 +4,7 @@ import { readFootHeron } from "../../../../../../src/cloudsunset/features/foot/f
 import { readGroupDrawings } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { bindDrawingReplay as bindDrawingReplayWithGroups } from "../../../../../../src/cloudsunset/features/scene/managers/drawing-replay.mjs";
 import { bindSceneReplay } from "../../../../../../src/cloudsunset/features/scene/scene.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 const bindDrawingReplay = (tryReplayHeron, browser) =>
 	bindDrawingReplayWithGroups(tryReplayHeron, readGroupDrawings, browser);

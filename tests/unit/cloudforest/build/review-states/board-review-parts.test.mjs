@@ -15,7 +15,7 @@ it("excludes a rules-page address and a Setup step from the review packs", () =>
 		parts,
 		Object.fromEntries(
 			["collect", "ladder", "flash"].map((game) => [
-				"review-" + game,
+				`review-${game}`,
 				{ fields: {}, positions: {} },
 			]),
 		),

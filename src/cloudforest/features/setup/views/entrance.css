@@ -78,12 +78,11 @@
 .firefly {
 	transform-box: fill-box;
 	transform-origin: center;
-}
-.firefly {
 	animation: var(--firefly-motion, none)
 		calc(var(--dur-fly-unlit) * var(--motion-share)) var(--easing-in-out)
 		var(--motion-loop-count) alternate;
 }
+
 .firefly-two,
 .firefly-five {
 	animation-duration: calc(var(--dur-fly-lit) * var(--motion-share));

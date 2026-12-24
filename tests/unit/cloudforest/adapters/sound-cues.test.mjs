@@ -25,8 +25,11 @@ import { DELIVERY_SUPPORT } from "../../../../scripts/shared/config/delivery-sup
 import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 import { findGameRules as rules } from "../../../../src/cloudforest/build/content/rules.mjs";
-import { dealFlights } from "../../../support/cloudforest/deal-flights.mjs";
-import { card, makeSeats } from "../../../support/cloudforest/fixtures.mjs";
+import { dealFlights } from "../../../fixtures/cloudforest/deal-flights.mjs";
+import {
+	card,
+	makeSeats,
+} from "../../../fixtures/cloudforest/table-fixtures.mjs";
 
 // The VM probe exercises these modules with browser and audio doubles.
 
@@ -38,7 +41,7 @@ const config = readSourceRecord(
 
 function playToAnEmptyHand() {
 	const cards = Array.from({ length: 8 }, (_, index) =>
-		card("card-" + index, { band: index < 5 ? "ace" : "middle" }),
+		card(`card-${index}`, { band: index < 5 ? "ace" : "middle" }),
 	);
 	const seats = makeSeats(2);
 	const rule = {
@@ -104,10 +107,10 @@ function playToAnEmptyHand() {
 function score({ muted, dealt = [] }) {
 	const events = [];
 	const param = () => ({
-		setValueAtTime() {},
-		exponentialRampToValueAtTime() {},
+		setValueAtTime: () => undefined,
+		exponentialRampToValueAtTime: () => undefined,
 	});
-	const node = () => ({ connect() {}, stop() {} });
+	const node = () => ({ connect: () => undefined, stop: () => undefined });
 	class AudioContext {
 		currentTime = 2;
 		sampleRate = 80;
@@ -170,7 +173,7 @@ function score({ muted, dealt = [] }) {
 	const document = {
 		documentElement: {},
 		querySelector: () => null,
-		addEventListener() {},
+		addEventListener: () => undefined,
 	};
 	const settings = config;
 	const context = {
@@ -194,11 +197,14 @@ function score({ muted, dealt = [] }) {
 		RULES_DEPARTURE: "forestRulesTable",
 	};
 	context.Math.random = () => 0.75;
-	runForestModules(
-		["adapters/sound-cues.mjs", "features/table/managers/table-motion.mjs"],
-		"",
-		context,
-		{
+	runForestModules({
+		paths: [
+			"adapters/sound-cues.mjs",
+			"features/table/managers/table-motion.mjs",
+		],
+		source: "",
+		sandbox: context,
+		options: {
 			before: buildSoundScript(
 				{
 					title: "Fixture score",
@@ -214,11 +220,11 @@ function score({ muted, dealt = [] }) {
 				},
 			),
 		},
-	);
+	});
 	return {
 		deal() {
 			runInNewContext(
-				'startAudio(); startSlotFlights(dealt,"deal").catch(showPartError)',
+				'startAudio(); startSlotFlights({ ids:dealt, kind:"deal" }).catch(showPartError)',
 				context,
 			);
 			return events.splice(0);
@@ -236,11 +242,11 @@ it("reports audio unavailable when the family player is absent", () => {
 		findElement: () => null,
 		selectElements: () => [],
 	};
-	const status = runForestModules(
-		["adapters/sound-cues.mjs"],
-		"[soundPlayer.isAudioReady(), soundPlayer.isAudioRunning()]",
+	const status = runForestModules({
+		paths: ["adapters/sound-cues.mjs"],
+		source: "[soundPlayer.isAudioReady(), soundPlayer.isAudioRunning()]",
 		sandbox,
-	);
+	});
 	assert.deepEqual(Array.from(status), [false, false]);
 });
 

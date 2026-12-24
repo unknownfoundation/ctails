@@ -18,10 +18,10 @@ export const readJsonRecord = (text, duplicates) => {
 		) {
 			const key = JSON.parse(keyToken);
 			const member = BARE_MEMBER_NAME.test(key)
-				? path + "." + key
-				: path + "[" + keyToken + "]";
+				? `${path}.${key}`
+				: `${path}[${keyToken}]`;
 			if (keys.has(key))
-				duplicates.push(member + ": duplicate JSON key " + JSON.stringify(key));
+				duplicates.push(`${member}: duplicate JSON key ${JSON.stringify(key)}`);
 			keys.add(key);
 			readNextToken();
 			readBranch(readNextToken(), member);
@@ -37,7 +37,7 @@ export const readJsonRecord = (text, duplicates) => {
 			element !== "]";
 			element = readNextToken()
 		) {
-			readBranch(element, path + "[" + index++ + "]");
+			readBranch(element, `${path}[${index++}]`);
 			if (readNextToken() === "]") break;
 		}
 	};

@@ -4,7 +4,7 @@ import { it } from "node:test";
 import {
 	envelope,
 	madePage,
-} from "../../support/cloudballoon/startup-fixture.mjs";
+} from "../../fixtures/cloudballoon/startup-fixture.mjs";
 import { openArea } from "../../support/cloudballoon/startup-page.mjs";
 
 it("the ordinary address parts the clouds after startup", async () => {

@@ -5,6 +5,14 @@ import { FONT_FETCH } from "../../../../build/fonts/settings.mjs";
 import { buildRecordedFontRequest } from "../../../../shared/testing/fixtures/recorded-font-responses.mjs";
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 
+const ASCENT_OVERRIDE_105_PATTERN = /ascent-override: 105%/;
+const INVALID_BESLEY_FACE_PATTERN =
+	/besley: Latin face 2: expected a WOFF2 URL and font style/;
+const INCOMPLETE_BESLEY_RULE_PATTERN =
+	/besley: Latin face 2: expected a complete font-face rule/;
+const BESLEY_RESPONSE_FAILURE_PATTERN =
+	/besley: Latin face 1: recorded response failed/;
+
 const root = "/font-values";
 
 it("writes only the recorded Latin faces and references their local files", async () => {
@@ -22,7 +30,7 @@ it("writes only the recorded Latin faces and references their local files", asyn
 	);
 	assert.equal(published.length, 1);
 	const [{ target, faces, fonts }] = published;
-	assert.equal(target, root + "/src/shared/assets/fonts/");
+	assert.equal(target, `${root}/src/shared/assets/fonts/`);
 	const productNames = {
 		"atkinson-hyperlegible": "Atkinson Hyperlegible",
 		besley: "Besley",
@@ -47,7 +55,7 @@ it("writes only the recorded Latin faces and references their local files", asyn
 			.sort(calculateTextOrder),
 		paths,
 	);
-	assert.match(css, /ascent-override: 105%/);
+	assert.match(css, ASCENT_OVERRIDE_105_PATTERN);
 });
 
 it("keeps the last complete stylesheet and its fonts when a later Latin face fails", async () => {
@@ -66,9 +74,9 @@ it("keeps the last complete stylesheet and its fonts when a later Latin face fai
 	]);
 
 	for (const [mode, diagnosis] of [
-		["malformed", /besley: Latin face 2: expected a WOFF2 URL and font style/],
-		["unclosed", /besley: Latin face 2: expected a complete font-face rule/],
-		["unavailable", /besley: Latin face 1: recorded response failed/],
+		["malformed", new RegExp(INVALID_BESLEY_FACE_PATTERN)],
+		["unclosed", new RegExp(INCOMPLETE_BESLEY_RULE_PATTERN)],
+		["unavailable", new RegExp(BESLEY_RESPONSE_FAILURE_PATTERN)],
 	]) {
 		const refused = await run(mode);
 		assert.equal(refused.code, 1, refused.line);
@@ -98,7 +106,7 @@ for (const [source, reason] of [
 		/^sample: no Latin face in the stylesheet$/,
 	],
 ]) {
-	it("reports " + reason, async () => {
+	it(`reports ${reason}`, async () => {
 		const result = await runFontPublication(root, singleFamily, {
 			request: () => Promise.resolve(source),
 			publish: () => assert.fail("published after a stylesheet failure"),
@@ -126,7 +134,7 @@ it("names the italic Latin face in the stylesheet and file inventory", async () 
 	});
 	assert.deepEqual(published, [
 		{
-			target: root + "/src/shared/assets/fonts/",
+			target: `${root}/src/shared/assets/fonts/`,
 			faces: [
 				"@font-face { font-style: italic; src: url(sample/sample-italic-1.woff2); }",
 			],

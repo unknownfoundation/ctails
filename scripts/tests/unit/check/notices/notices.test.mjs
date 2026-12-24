@@ -11,6 +11,26 @@ import {
 	LOCALES,
 } from "../../../../shared/testing/fixtures/notice-values.mjs";
 
+const SOUP_MISSING_ICON_NOTICE_PATTERN =
+	/cloudsoup\/index\.html: shows an AWS icon \(line 2\) and holds no element marked data-notice="icons"/;
+const FOUR_NOTICE_FINDING_SUMMARY_PATTERN =
+	/1 sites held, 1 pages read, 4 notices read, 1 finding$/;
+const CLEAN_FIVE_NOTICES_PATTERN =
+	/1 sites held, 1 pages read, 5 notices read, 0 findings$/;
+const THE_NOTICE_ICONS_HOLDS_NO_LINK_TO_HTTPS_AWS_TEST_PATTERN =
+	/the notice icons holds no link to https:\/\/aws\.test\/icons/;
+const FIVE_NOTICE_FINDING_SUMMARY_PATTERN =
+	/1 sites held, 1 pages read, 5 notices read, 1 finding$/;
+const CLEAN_NOTICE_PLANT_SUMMARY_PATTERN =
+	/^notices: \d+ planted pages read, 0 sites held, 0 pages read, 0 notices read, 0 findings$/;
+const EMPTY_ICON_NOTICE_PATTERN =
+	/cloudsoup\/index\.html:2: the notice icons shows no text/;
+const CLEAN_FOUR_NOTICES_PATTERN =
+	/1 sites held, 1 pages read, 4 notices read, 0 findings/;
+const CLOUDSUNSET_INDEX_HTML_SHOWS_AN_AWS_ICON_PATTERN =
+	/cloudsunset\/index\.html: shows an AWS icon/;
+const EXPECTED_0_SITES_HELD_PAGES_READ_PATTERN = /0 sites held, 0 pages read/;
+
 const inspectNotices = (files, { args = [] } = {}) => {
 	const policy = "scripts/check/notices/page-notice-scope.mjs";
 	const { context, readers } = buildBuiltCheckValues(
@@ -53,15 +73,12 @@ it("ignores an uncredited icon in the other held product when selecting one prod
 	};
 	const scoped = inspectNotices(root, { args: ["cloudsoup"] });
 	assert.equal(scoped.code, 0, scoped.lines.join("\n"));
-	assert.match(
-		scoped.last,
-		/1 sites held, 1 pages read, 4 notices read, 0 findings/,
-	);
+	assert.match(scoped.last, CLEAN_FOUR_NOTICES_PATTERN);
 	const all = inspectNotices(root);
 	assert.equal(all.code, 1, all.stderr);
 	assert.match(
 		all.lines.join("\n"),
-		/cloudsunset\/index\.html: shows an AWS icon/,
+		CLOUDSUNSET_INDEX_HTML_SHOWS_AN_AWS_ICON_PATTERN,
 	);
 });
 
@@ -88,12 +105,12 @@ it("checks notices outside the held list in a dry review check", () => {
 	const siteFirst = readNotices(["cloudsoup", ...reviewFlags]);
 
 	assert.equal(siteFirst, siteLast);
-	assert.ok(siteLast.endsWith(notices + " in cloudsoup"), siteLast);
+	assert.ok(siteLast.endsWith(`${notices} in cloudsoup`), siteLast);
 	assert.ok(readNotices(reviewFlags).endsWith(notices));
 
 	const published = inspectNotices(root, { args: ["cloudsoup"] });
 	assert.equal(published.code, 0, published.lines.join("\n"));
-	assert.match(published.last, /0 sites held, 0 pages read/);
+	assert.match(published.last, EXPECTED_0_SITES_HELD_PAGES_READ_PATTERN);
 });
 
 describe("notices check", () => {
@@ -101,22 +118,13 @@ describe("notices check", () => {
 		const inert = checkHeldNotices(`<template>${NOTICES.icons}</template>`);
 
 		assert.equal(inert.code, 1, inert.stderr);
-		assert.match(
-			inert.lines[0],
-			/cloudsoup\/index\.html: shows an AWS icon \(line 2\) and holds no element marked data-notice="icons"/,
-		);
-		assert.match(
-			inert.last,
-			/1 sites held, 1 pages read, 4 notices read, 1 finding$/,
-		);
+		assert.match(inert.lines[0], SOUP_MISSING_ICON_NOTICE_PATTERN);
+		assert.match(inert.last, FOUR_NOTICE_FINDING_SUMMARY_PATTERN);
 
 		const lawful = checkHeldNotices(NOTICES.icons);
 
 		assert.equal(lawful.code, 0, lawful.stderr);
-		assert.match(
-			lawful.last,
-			/1 sites held, 1 pages read, 5 notices read, 0 findings$/,
-		);
+		assert.match(lawful.last, CLEAN_FIVE_NOTICES_PATTERN);
 	});
 
 	const destination = `<a href="${AWS.architecture_icons}">Credit</a>`;
@@ -133,20 +141,14 @@ describe("notices check", () => {
 			assert.equal(planted.code, 1, planted.stderr);
 			assert.match(
 				planted.lines[0],
-				/the notice icons holds no link to https:\/\/aws\.test\/icons/,
+				THE_NOTICE_ICONS_HOLDS_NO_LINK_TO_HTTPS_AWS_TEST_PATTERN,
 			);
-			assert.match(
-				planted.last,
-				/1 sites held, 1 pages read, 5 notices read, 1 finding$/,
-			);
+			assert.match(planted.last, FIVE_NOTICE_FINDING_SUMMARY_PATTERN);
 
 			const lawful = checkHeldNotices(buildIconCredit(destination));
 
 			assert.equal(lawful.code, 0, lawful.stderr);
-			assert.match(
-				lawful.last,
-				/1 sites held, 1 pages read, 5 notices read, 0 findings$/,
-			);
+			assert.match(lawful.last, CLEAN_FIVE_NOTICES_PATTERN);
 		});
 	}
 
@@ -154,10 +156,7 @@ describe("notices check", () => {
 		const result = inspectNotices({});
 
 		assert.equal(result.code, 0);
-		assert.match(
-			result.last,
-			/^notices: \d+ planted pages read, 0 sites held, 0 pages read, 0 notices read, 0 findings$/,
-		);
+		assert.match(result.last, CLEAN_NOTICE_PLANT_SUMMARY_PATTERN);
 	});
 
 	it("reads the index of a made site data by --dry and finds the address it does not hold", () => {
@@ -195,22 +194,13 @@ describe("notices check", () => {
 			const planted = checkHeldNotices(buildIconCredit(words));
 
 			assert.equal(planted.code, 1, planted.lines.join("\n"));
-			assert.match(
-				planted.lines[0],
-				/cloudsoup\/index\.html:2: the notice icons shows no text/,
-			);
-			assert.match(
-				planted.last,
-				/1 sites held, 1 pages read, 5 notices read, 1 finding$/,
-			);
+			assert.match(planted.lines[0], EMPTY_ICON_NOTICE_PATTERN);
+			assert.match(planted.last, FIVE_NOTICE_FINDING_SUMMARY_PATTERN);
 
 			const lawful = checkHeldNotices(buildIconCredit("Icon credit"));
 
 			assert.equal(lawful.code, 0, lawful.stderr);
-			assert.match(
-				lawful.last,
-				/1 sites held, 1 pages read, 5 notices read, 0 findings$/,
-			);
+			assert.match(lawful.last, CLEAN_FIVE_NOTICES_PATTERN);
 		});
 	}
 });

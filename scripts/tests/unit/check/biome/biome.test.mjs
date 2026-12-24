@@ -19,7 +19,7 @@ for (const [level, exit, expected] of [
 		});
 		const prepareRun = (args, root) => {
 			assert.equal(root, context.root);
-			assert.ok(args.includes(root + "/src/probe.css"));
+			assert.ok(args.includes(`${root}/src/probe.css`));
 			assert.equal(
 				args.includes("--skip=suspicious/useBaseline"),
 				level === "esnext",
@@ -35,7 +35,7 @@ for (const [level, exit, expected] of [
 							},
 						];
 			const summary = {
-				unchanged: args.filter((arg) => arg.startsWith(root + "/")).length,
+				unchanged: args.filter((arg) => arg.startsWith(`${root}/`)).length,
 				changed: 0,
 				skipped: 0,
 				diagnosticsNotPrinted: 0,
@@ -54,7 +54,6 @@ for (const [level, exit, expected] of [
 					assert.equal(root, context.root);
 					return level;
 				},
-				readBaselineRows: () => [],
 				isFile: context.sources.exists,
 				formatAndLint:
 					level === "unknown"

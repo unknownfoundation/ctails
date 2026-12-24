@@ -10,6 +10,12 @@ import {
 	readTextContent,
 } from "../../../support/shared/read-family-markup.mjs";
 
+const UNKNOWN_ABOUT_SECTION_UNKNOWN_PATTERN = /Unknown About section unknown/;
+const ENTRY_LINKS_PAGE_WHERE_PATTERN =
+	/an entry links its page where it is known/;
+const DATA_NOTICE_UNOFFICIAL_PATTERN = /data-notice="unofficial"/;
+const ANSWERS_STAY_THIS_BROWSER_PATTERN = /Answers stay in this browser/;
+
 it("keeps the product’s marked description in the first shared About section", () => {
 	const description =
 		'<p data-field="cloudsoup/index.json#tagline">AWS service reference</p>';
@@ -52,7 +58,7 @@ it("passes through the marked licences and maker sections and refuses an unknown
 	);
 	assert.throws(
 		() => renderAboutBody({ ...options, about: { order: ["unknown"] } }),
-		/Unknown About section unknown/,
+		new RegExp(UNKNOWN_ABOUT_SECTION_UNKNOWN_PATTERN),
 	);
 });
 
@@ -76,8 +82,8 @@ it("draws the About sections in order and includes the product’s storage text"
 		"Licences and credits",
 		"Who makes it",
 	]);
-	assert.match(body, /Answers stay in this browser/);
-	assert.match(body, /data-notice="unofficial"/);
+	assert.match(body, ANSWERS_STAY_THIS_BROWSER_PATTERN);
+	assert.match(body, DATA_NOTICE_UNOFFICIAL_PATTERN);
 });
 
 it("names the retirement facts section and gives it the source policy", () => {
@@ -99,8 +105,5 @@ it("names the retirement facts section and gives it the source policy", () => {
 			(heading) => heading.attributes.id === "about-facts-heading",
 		),
 	);
-	assert.match(
-		readTextContent(facts),
-		/an entry links its page where it is known/,
-	);
+	assert.match(readTextContent(facts), ENTRY_LINKS_PAGE_WHERE_PATTERN);
 });

@@ -10,7 +10,7 @@ import {
 import {
 	markupInputs,
 	signs,
-} from "../../../../../support/cloudsoup/reference-presentation.mjs";
+} from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
 
 const { renderBriefArea: briefArea, renderEmptyArea: emptyArea } =
 	buildBriefAndEmptyAreas({
@@ -21,12 +21,12 @@ const { renderBriefArea: briefArea, renderEmptyArea: emptyArea } =
 const STORAGE = { id: "storage", name: { text: "Storage", ref: "area.name" } };
 const service = (id, name, definition) => ({
 	id,
-	name: { text: name, ref: id + ".name" },
+	name: { text: name, ref: `${id}.name` },
 	definitions: definition
 		? [
 				{
 					kind: "definition",
-					claim: { text: definition, ref: id + ".definition" },
+					claim: { text: definition, ref: `${id}.definition` },
 				},
 			]
 		: [],

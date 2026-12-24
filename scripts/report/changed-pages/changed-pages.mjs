@@ -45,13 +45,22 @@ const readBuild = (root, product, { isKnown, options, historical = false }) => {
 			referenceSourceFile(root, product, LEGACY_BUILD_FILE))
 		: join(sourceFolder, REPOSITORY_LAYOUT.pageSettings);
 	const sources = buildSourceFileReader(root);
+	const resolvePageSettings = () => {
+		if (config && sources.exists(config)) {
+			if (config.endsWith(".mjs")) {
+				return readPageSettings(
+					config,
+					root,
+					REPOSITORY_LAYOUT.distributionFolder,
+				);
+			}
+			return JSON.parse(sources.read(config, "utf8"));
+		}
+		return {};
+	};
 	const resourcesOf = buildPageResourceGraph(
 		dist,
-		config && sources.exists(config)
-			? config.endsWith(".mjs")
-				? readPageSettings(config, root, REPOSITORY_LAYOUT.distributionFolder)
-				: JSON.parse(sources.read(config, "utf8"))
-			: {},
+		resolvePageSettings(),
 		options,
 	);
 
@@ -67,7 +76,7 @@ export const describePageBuild = (dist, pages, resourcesOf) => ({
 			.map((file) => relative(dist, file))
 			.filter(
 				(path) =>
-					!isAbsolute(path) && path !== ".." && !path.startsWith(".." + sep),
+					!isAbsolute(path) && path !== ".." && !path.startsWith(`..${sep}`),
 			);
 		const paths = new Set([
 			...[...graph.sizes.keys()].map((file) => relative(dist, file)),
@@ -213,7 +222,7 @@ const comparePages = (
 				: [which];
 		const rows = products.map((product) => {
 			if (!(oldProducts.has(product) || newProducts.has(product)))
-				throw new Error("Unknown site: " + product);
+				throw new Error(`Unknown site: ${product}`);
 
 			return {
 				...checkBuilds(
@@ -238,7 +247,7 @@ const comparePages = (
 			throw new Error(
 				`unreadable local resource ${unreadable.missing} (from ${unreadable.page})`,
 			);
-		const output = list.length ? list.join("\n") + "\n" : "";
+		const output = list.length ? `${list.join("\n")}\n` : "";
 		if (outputPath)
 			writeList(outputPath, output, {
 				site: ROOT,
@@ -247,7 +256,7 @@ const comparePages = (
 		else writeChanges(output);
 		for (const { gone } of rows)
 			for (const page of gone.sort(calculateTextOrder))
-				writeProblem("gone: " + page);
+				writeProblem(`gone: ${page}`);
 		const countFieldEntries = (field) =>
 			rows.reduce((total, row) => total + row[field].length, 0);
 		const compared = rows.reduce((total, row) => total + row.compared, 0);
@@ -270,7 +279,7 @@ export const runChangedPages = (args, effects = physicalComparison) => {
 		comparePages(args, effects);
 		return 0;
 	} catch (error) {
-		effects.writeProblem("changed-pages: " + error.message);
+		effects.writeProblem(`changed-pages: ${error.message}`);
 		return 2;
 	}
 };

@@ -38,7 +38,7 @@ function resolveEntryIcon(registerEntry, files) {
 			writeBuildProblem(
 				`AWS icon package: ${registerEntry.id} takes ${file}, which the family’s AWS icons lack`,
 			);
-		return "aws/" + file;
+		return `aws/${file}`;
 	}
 	if (!files.has(file))
 		writeBuildProblem(`${registerEntry.id}: missing shared icon ${file}`);

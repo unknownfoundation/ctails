@@ -4,12 +4,12 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 // The VM probes exercise these modules with browser doubles.
 import "../../../../../../src/cloudforest/features/table/managers/deck-status.mjs";
 import "../../../../../../src/cloudforest/features/table/views/deck-status.mjs";
-import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
+import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
 import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { game as startGame } from "../../../../../support/cloudforest/sheet-table.mjs";
-import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
+import { game as startGame } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
+import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
 import { buildReviewTable as frozenTable } from "../../../../../../src/cloudforest/build/review-states/table-reviews.mjs";
 
 startPageInputs();
@@ -52,22 +52,22 @@ function deckReading() {
 		findElement: (selector) => parts[selector],
 		MILLISECONDS_PER_SECOND: 1000,
 		CLOCK_MINUTE: 60,
-		formatWord: (key, values, count) =>
+		formatWord: (key, values, wordCount) =>
 			key +
 			":" +
 			(values?.count ?? "") +
-			(values?.total ? "/" + values.total : "") +
+			(values?.total ? `/${values.total}` : "") +
 			":" +
-			(count ?? ""),
+			(wordCount ?? ""),
 	};
-	const paint = runForestModules(
-		[
+	const paint = runForestModules({
+		paths: [
 			"features/table/managers/deck-status.mjs",
 			"features/table/views/deck-status.mjs",
 		],
-		"\npaintDecks",
+		source: "\npaintDecks",
 		sandbox,
-	);
+	});
 	return {
 		paint: (table) => {
 			sandbox.tableScene = tableSceneFor(table);
@@ -82,12 +82,12 @@ function deckReading() {
 }
 
 for (const id of ["last-card", "ladder"]) {
-	it(id + " shows the physical card count and marks the last deck", () => {
+	it(`${id} shows the physical card count and marks the last deck`, () => {
 		const { paint, holder, count, words, badge, deck } = deckReading();
-		const { table } = startGame(id, 2, 5);
+		const { table } = startGame({ id, seats: 2, length: 5 });
 		const total = table.rules.game.deckRebuildLimit;
 		const faces = Object.keys(table.cardPlaces);
-		for (const { id: seat } of table.seats) table.zones["hand:" + seat] = [];
+		for (const { id: seat } of table.seats) table.zones[`hand:${seat}`] = [];
 		table.cardQuestions = {};
 		for (const length of new Set([faces.length, 52, 1])) {
 			table.zones.pile = faces.slice(length);
@@ -95,21 +95,18 @@ for (const id of ["last-card", "ladder"]) {
 			paint(table);
 			assert.equal(holder.hidden, false);
 			assert.equal(badge.hidden, false);
-			assert.equal(
-				count.textContent,
-				"clock.decksOf:" + total + "/" + total + ":",
-			);
+			assert.equal(count.textContent, `clock.decksOf:${total}/${total}:`);
 			assert.equal(badge.textContent, String(length));
 			assert.equal(
 				deck["aria-description"],
-				"heap.cardsLeft:" + length + ":" + length,
+				`heap.cardsLeft:${length}:${length}`,
 			);
-			assert.equal(words.textContent, "clock.decksLeft:" + total + ":" + total);
+			assert.equal(words.textContent, `clock.decksLeft:${total}:${total}`);
 			assert.equal(badge.attributes.has("data-last-deck"), false);
 		}
 		table.rebuilds = total - 1;
 		paint(table);
-		assert.equal(count.textContent, "clock.decksOf:1/" + total + ":");
+		assert.equal(count.textContent, `clock.decksOf:1/${total}:`);
 		assert.equal(words.textContent, "clock.lastDeck::");
 		assert.equal(holder.attributes.has("data-last-deck"), true);
 		assert.equal(badge.attributes.has("data-last-deck"), true);
@@ -120,7 +117,7 @@ for (const id of ["last-card", "ladder"]) {
 			" hides both counts and clears the previous deck description at no-deck",
 		() => {
 			const { paint, holder, badge, deck } = deckReading();
-			paint(startGame(id, 2, 5).table);
+			paint(startGame({ id, seats: 2, length: 5 }).table);
 			assert.equal(badge.hidden, false);
 			assert.ok(deck["aria-description"]);
 
@@ -139,7 +136,7 @@ for (const id of ["last-card", "ladder"]) {
 
 it("Collect shows its physical count and Flash omits deck counts", () => {
 	const { paint, holder, badge } = deckReading();
-	paint(startGame("collect", 2).table);
+	paint(startGame({ id: "collect", seats: 2 }).table);
 	assert.equal(holder.hidden, false);
 	assert.equal(badge.hidden, false);
 	paint(startBoardGame(flash, { seats: 1 }).table);

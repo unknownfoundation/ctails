@@ -9,10 +9,10 @@ import "../../../../../../src/cloudforest/features/table/managers/pause.mjs";
 it("rejects a draw during motion but admits the matching Pause action", async () => {
 	const pause = { type: "pause" };
 	const sends = [];
-	const send = runForestModules(
-		["features/table/managers/table-session-actions.mjs"],
-		"applyPlayIntent",
-		{
+	const send = runForestModules({
+		paths: ["features/table/managers/table-session-actions.mjs"],
+		source: "applyPlayIntent",
+		sandbox: {
 			playing: {
 				table: {},
 				actions: () => [{ type: "draw" }, pause],
@@ -23,7 +23,7 @@ it("rejects a draw during motion but admits the matching Pause action", async ()
 			coverActions: ["pause"],
 			answerPresses: new Set(),
 		},
-	);
+	});
 	assert.equal(send("draw"), undefined);
 	await send("pause");
 	assert.deepEqual(sends, [pause]);
@@ -31,17 +31,17 @@ it("rejects a draw during motion but admits the matching Pause action", async ()
 
 describe("The playing table at the page boundary", () => {
 	it("the returning tab explains its pause until the player resumes", async () => {
-		const table = { dataset: {}, setAttribute() {} };
+		const table = { dataset: {}, setAttribute: () => undefined };
 		const context = { dataset: {}, textContent: "", hidden: true };
-		const paint = runForestModules(
-			["features/table/managers/pause.mjs"],
-			"\nbindPauseCover(); paintPlayCover",
-			{
-				bindKeyAction() {},
-				bindKeyboardInput() {},
+		const paint = runForestModules({
+			paths: ["features/table/managers/pause.mjs"],
+			source: "\nbindPauseCover(); paintPlayCover",
+			sandbox: {
+				bindKeyAction: () => undefined,
+				bindKeyboardInput: () => undefined,
 				table,
 				playing: { actions: () => [] },
-				paintLanternPressed: () => {},
+				paintLanternPressed: () => undefined,
 				paintGameCover: (_, cover) => {
 					table.dataset.cover = cover;
 				},
@@ -49,9 +49,9 @@ describe("The playing table at the page boundary", () => {
 				PAUSE_END: "[data-paused-tool=end]",
 				isTableLost: false,
 				window: {
-					setTimeout() {},
+					setTimeout: () => undefined,
 					history: { state: null },
-					addEventListener() {},
+					addEventListener: () => undefined,
 				},
 				calculateOwlPeekDelay: () => 20000,
 				readMilliseconds: () => 0,
@@ -60,25 +60,27 @@ describe("The playing table at the page boundary", () => {
 				RULES_DEPARTURE: "forestRulesTable",
 				rulesEl: { open: false },
 				GAME: { ladder: "ladder" },
-				applyTableHold: () => {},
-				pageDocument: { getElementById: () => ({ addEventListener() {} }) },
+				applyTableHold: () => undefined,
+				pageDocument: {
+					getElementById: () => ({ addEventListener: () => undefined }),
+				},
 				findElement: (selector) =>
 					selector === ".pause-reason"
 						? context
 						: {
-								setAttribute() {},
-								addEventListener() {},
+								setAttribute: () => undefined,
+								addEventListener: () => undefined,
 								textContent: "",
 								hidden: true,
-								append() {},
-								classList: { remove() {} },
+								append: () => undefined,
+								classList: { remove: () => undefined },
 							},
-				focusQuiet() {},
-				applyPlayWake: () => {},
+				focusQuiet: () => undefined,
+				applyPlayWake: () => undefined,
 				formatWord: (key) => key,
 				backCover: null,
 			},
-		);
+		});
 		await paint({ game: "last-card", covers: ["pause"] }, "visible");
 		assert.equal(table.dataset.cover, "back");
 		assert.equal(context.hidden, false);

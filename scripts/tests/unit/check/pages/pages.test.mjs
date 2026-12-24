@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { runPages } from "../../../../check/pages/pages.mjs";
-import { readRegisteredAddresses } from "../../../../../tests/browser/shared/addresses/registered.mjs";
+import { readRegisteredAddresses } from "../../../../../tests/browser/shared/support/addresses/registered.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const inspect = (files, { args = [] } = {}) => {

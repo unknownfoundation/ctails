@@ -39,37 +39,45 @@ const buildSettingsSource = (value) => {
 			? value
 			: JSON.stringify(value, null, JSON_INDENT);
 
-	return "export default " + code + ";\n";
+	return `export default ${code};\n`;
 };
 
 export const buildPageSettingsSource = (content) => {
 	const code = typeof content === "string" ? content : JSON.stringify(content);
 
-	return "export const PAGE_CONFIG = " + code + ";\n";
+	return `export const PAGE_CONFIG = ${code};\n`;
 };
 
 const write = (root, path, content) => {
 	mkdirSync(dirname(join(root, path)), { recursive: true });
-	writeFileSync(
-		join(root, path),
-		path.endsWith("/build/config.mjs")
-			? buildPageSettingsSource(content)
-			: (path.includes("/locales/") ||
-						path.endsWith(".tokens.mjs") ||
-						path.endsWith("/styles/tokens.mjs") ||
-						path.endsWith("/config/robots-agents.mjs")) &&
-					path.endsWith(".mjs") &&
-					typeof content !== "string"
-				? renderSourceRecord(content, JSON_INDENT)
-				: CHECK_CONFIG_MODULE_PATH.test(path) &&
-						(typeof content !== "string" ||
-							content.startsWith("[") ||
-							content.startsWith("{"))
-					? buildSettingsSource(content)
-					: typeof content === "string"
-						? content
-						: JSON.stringify(content, null, JSON_INDENT) + "\n",
-	);
+	const renderFixtureSource = () => {
+		if (path.endsWith("/build/config.mjs")) {
+			return buildPageSettingsSource(content);
+		}
+		if (
+			(path.includes("/locales/") ||
+				path.endsWith(".tokens.mjs") ||
+				path.endsWith("/styles/tokens.mjs") ||
+				path.endsWith("/config/robots-agents.mjs")) &&
+			path.endsWith(".mjs") &&
+			typeof content !== "string"
+		) {
+			return renderSourceRecord(content, JSON_INDENT);
+		}
+		if (
+			CHECK_CONFIG_MODULE_PATH.test(path) &&
+			(typeof content !== "string" ||
+				content.startsWith("[") ||
+				content.startsWith("{"))
+		) {
+			return buildSettingsSource(content);
+		}
+		if (typeof content === "string") {
+			return content;
+		}
+		return `${JSON.stringify(content, null, JSON_INDENT)}\n`;
+	};
+	writeFileSync(join(root, path), renderFixtureSource());
 };
 
 export const buildCheckFixtureTree = (files = {}) => {
@@ -97,6 +105,8 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 		"src/shared/build/read-page-registry.mjs",
 		"src/shared/build/is-record.mjs",
 		"src/shared/build/places.mjs",
+		"src/shared/build/site-build-description.mjs",
+		"src/shared/compare-text.mjs",
 		"src/shared/build/resolve-parts.mjs",
 		"src/shared/build/select-held-records.mjs",
 		"src/shared/build/schema.mjs",
@@ -104,6 +114,8 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 		"src/shared/build/review-addresses.mjs",
 		"scripts/shared/browser-bundles/list-syntax-nodes.mjs",
 		"scripts/shared/repository/product-discovery.mjs",
+		"scripts/shared/repository/test-discovery.mjs",
+		"scripts/shared/repository/acceptance-step-plan.mjs",
 		"scripts/shared/repository/source-entries.mjs",
 		"scripts/shared/repository/list-check-entries.mjs",
 		"scripts/shared/repository/calculate-text-order.mjs",
@@ -135,14 +147,18 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 	]) {
 		const destination = join(root, path);
 		mkdirSync(dirname(destination), { recursive: true });
-		copyFileSync(new URL("../../../../" + path, import.meta.url), destination);
+		copyFileSync(new URL(`../../../../${path}`, import.meta.url), destination);
 		if (timestamp) utimesSync(destination, timestamp, timestamp);
 	}
 };
 
 export const writeBuildFixtureTools = (root) => {
-	for (const path of ["scripts", "src/shared/build"]) {
-		cpSync(new URL("../../../../" + path, import.meta.url), join(root, path), {
+	for (const path of [
+		"scripts",
+		"src/shared/build",
+		"src/shared/compare-text.mjs",
+	]) {
+		cpSync(new URL(`../../../../${path}`, import.meta.url), join(root, path), {
 			recursive: true,
 		});
 	}
@@ -188,10 +204,9 @@ export const runCheck = (
 	}
 
 	const relativeCheck = readdirSync(CHECKS, { recursive: true }).find(
-		(file) =>
-			file.endsWith("/" + check + ".mjs") && !file.startsWith("config/"),
+		(file) => file.endsWith(`/${check}.mjs`) && !file.startsWith("config/"),
 	);
-	const path = join(CHECKS, relativeCheck ?? check + ".mjs");
+	const path = join(CHECKS, relativeCheck ?? `${check}.mjs`);
 	const run = spawnSync(process.execPath, [path, `--root=${root}`, ...args], {
 		encoding: "utf8",
 		timeout,

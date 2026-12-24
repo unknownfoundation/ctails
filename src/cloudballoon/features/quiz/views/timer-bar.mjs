@@ -13,7 +13,7 @@ export function paintTimerBar(timer, { left, duration, isRunning }) {
 	timer.style.setProperty("--run", 0);
 	timer.style.setProperty("--left", left);
 	if (!isRunning) return;
-	void timer.offsetWidth;
+	const _layoutWidth = timer.offsetWidth;
 	timer.style.setProperty("--run", duration);
 	timer.style.setProperty("--left", 0);
 }
@@ -22,12 +22,12 @@ export function paintTimerReading(timer, figure) {
 	timer.querySelector(".timer-figure").textContent = figure;
 }
 
-export function paintClockSignal(
+export function paintClockSignal({
 	log,
-	{ word, figure },
+	signal: { word, figure },
 	writeWord,
 	makeElement,
-) {
+}) {
 	const line = makeElement("span");
 	writeWord(line, word, { n: figure });
 	log.append(line, " ");

@@ -94,7 +94,7 @@ export const runWordmarkCommand = async (
 	if (!shared || extra.length)
 		return {
 			code: 2,
-			problem: "usage: node " + command + " <shared folder>",
+			problem: `usage: node ${command} <shared folder>`,
 			drawings: [],
 		};
 	try {

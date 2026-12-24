@@ -1,7 +1,7 @@
 // Collect finishers place above the rest, and among them their final hands decide, whoever finished first.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 import { collectGame as collect } from "../../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
 	buildPlaces,
@@ -76,13 +76,20 @@ it("keeps the missed question's area, service and evidence in the recap", () => 
 });
 
 it("two Collect finishers place above the rest, ordered by their final hands", () => {
-	const { table } = game("collect", 3, undefined, undefined, undefined, {
-		services: 5,
+	const { table } = game({
+		id: "collect",
+		seats: 3,
+		length: undefined,
+		records: undefined,
+		seed: undefined,
+		options: {
+			services: 5,
+		},
 	});
 	const seats = table.seats.map((s) => s.id);
 	const standings = [4, 5, 1];
 	for (const [index, seat] of seats.entries()) {
-		const held = table.zones["hand:" + seat];
+		const held = table.zones[`hand:${seat}`];
 		for (const [slot, id] of held.entries())
 			table.cardPlaces[id] = {
 				...table.cardPlaces[id],

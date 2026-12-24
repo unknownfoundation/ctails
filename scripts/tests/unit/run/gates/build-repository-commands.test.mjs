@@ -3,6 +3,9 @@ import { it } from "node:test";
 import { buildRepositoryCommands } from "../../../../run/gates/build-repository-commands.mjs";
 import { COMMAND_REGISTRY } from "../../../../run/gates/settings.mjs";
 
+const TEST_SCRIPTS_UNIT_HAS_NO_SUPPORTED_COMMAND_ENTRY_PATTERN =
+	/test:scripts:unit has no supported command entry/;
+
 it("retains group order and resolves an alias to the last declared tool", () => {
 	const manifest = {
 		scripts: {
@@ -31,6 +34,6 @@ it("retains group order and resolves an alias to the last declared tool", () => 
 	]);
 	assert.throws(
 		() => buildRepositoryCommands({ scripts: {} }, registry),
-		/test:scripts:unit has no supported command entry/,
+		TEST_SCRIPTS_UNIT_HAS_NO_SUPPORTED_COMMAND_ENTRY_PATTERN,
 	);
 });

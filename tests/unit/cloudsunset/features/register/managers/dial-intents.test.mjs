@@ -1,7 +1,7 @@
 import { DRAG_MIN_PX } from "../../../../../../src/cloudsunset/features/register/config/register-layout.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { setupRegister } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("a held change updates display on a single frame and regroups on release", (t) => {
 	const page = setupRegister(t);

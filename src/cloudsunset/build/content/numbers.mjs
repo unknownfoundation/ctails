@@ -3,7 +3,7 @@
 
 // the digits past the rounded ones that are read to find a value standing exactly halfway
 const TIE_DIGITS = 25;
-const HALF = "5" + "0".repeat(TIE_DIGITS - 1);
+const HALF = `5${"0".repeat(TIE_DIGITS - 1)}`;
 
 function calculateHalfEvenRounding(value, digits) {
 	const nearestRounded = Number(value.toFixed(digits));

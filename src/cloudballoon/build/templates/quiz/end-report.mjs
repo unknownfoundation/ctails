@@ -14,7 +14,7 @@ const renderEndReport = ({
         ${renderMasthead()}
         <div class="end-ordinary">
           <h2 class="verdict-heading" id="end-heading" tabindex="-1">${renderCountedWord("end.right", right, "e-up")} ${renderCountedWord("end.review", missedCount, "e-miss")}</h2>
-          ${renderLabelledWord("end.missed", {}, "h3", ' class="subheading"')}
+          ${renderLabelledWord("end.missed", {}, { tag: "h3", attributes: ' class="subheading"' })}
           <ol class="missed">
             ${missed}
           </ol>

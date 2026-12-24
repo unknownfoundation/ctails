@@ -33,15 +33,15 @@ export function buildOverview({
 	}
 
 	// The overview and search share the row so the same link and former names lead to the card.
-	function renderServiceRow(
+	function renderServiceRow({
 		card,
 		area,
 		pagePath,
-		{
+		options: {
 			isSearchResult = false,
 			definition = isSearchResult ? readFirstDefinition(card)?.claim : null,
 		} = {},
-	) {
+	}) {
 		const formerNames = renderFormerNames(card, {
 			attrs: ' class="overview-former"',
 		});
@@ -50,7 +50,7 @@ export function buildOverview({
 		const definitionMarkup = definition
 			? renderField(definition, { attrs: ' class="overview-definition"' })
 			: "";
-		const content = `${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<a class="overview-service-link" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="overview-service-name"' })}${statusMarkup ? " " + statusMarkup : ""}</a>${definitionMarkup}${formerNames}`;
+		const content = `${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<a class="overview-service-link" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="overview-service-name"' })}${statusMarkup ? ` ${statusMarkup}` : ""}</a>${definitionMarkup}${formerNames}`;
 		if (!isSearchResult)
 			return `<li class="overview-service-row">${content}</li>`;
 		return `<li class="press-control press-row"><div class="overview-service-row press-face">${content}</div></li>`;
@@ -68,7 +68,7 @@ export function buildOverview({
 						})
 					: "";
 				return `<section class="overview-group" data-group="${formatHtmlText(group.id)}" data-cycle="${groupCycleById.get(group.id)}" aria-labelledby="${headId}">${renderField(group.name, { tag: "h3", attrs: ` id="${headId}" tabindex="-1"` })}${description}
-<ul class="overview-services">${group.services.map((card) => renderServiceRow(card, area, pagePath)).join("")}</ul></section>`;
+<ul class="overview-services">${group.services.map((card) => renderServiceRow({ card, area, pagePath })).join("")}</ul></section>`;
 			})
 			.join("\n");
 		const id = buildDomId(area.id);

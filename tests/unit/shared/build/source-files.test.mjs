@@ -20,6 +20,16 @@ import {
 } from "../../../../scripts/shared/repository/source-entries.mjs";
 import { buildCheckValues } from "../../../../scripts/shared/testing/fixtures/check-values.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
+import { compareAsText } from "../../../support/compare-as-text.mjs";
+
+const NOT_GIT_WORKING_TREE_PATTERN = /not a Git working tree/;
+const INVALID_SOURCE_PATH_PATTERN = /invalid source path/;
+const MISSING_SOURCE_FILE_PATTERN = /missing source file/;
+const MISSING_SOURCE_FILE_SRC_PATTERN =
+	/missing source file: src\/family\/locales\/first\.json/;
+const MISSING_SOURCE_FILE_SRC_EXPRESSION =
+	/missing source file: src\/shared\/locales\/first\.json/;
+const CANNOT_LIST_INDEX_PATTERN = /Cannot list the index/;
 
 const buildSourceValues = (files, population) => {
 	const { root, readEntries, hasPath } = buildCheckValues(files);
@@ -84,7 +94,10 @@ it("an archive walks re-included directories and uses physical files for explici
 	assert.deepEqual(reader.listRoleFiles("src"), [included, sourceFile]);
 	assert.equal(reader.read(excluded, "utf8"), "ignored");
 	assert.equal(reader.exists(nested), true);
-	assert.throws(() => reader.read("../member.mjs"), /invalid source path/);
+	assert.throws(
+		() => reader.read("../member.mjs"),
+		new RegExp(INVALID_SOURCE_PATH_PATTERN),
+	);
 	assert.equal(reader.hasPath("src"), true);
 	assert.equal(reader.hasPath("src/no-file"), false);
 	assert.equal(reader.hasDirectory("src"), true);
@@ -101,7 +114,7 @@ it("an archive walks re-included directories and uses physical files for explici
 	);
 	assert.throws(
 		() => reader.read("src/no-file", "utf8"),
-		/missing source file/,
+		new RegExp(MISSING_SOURCE_FILE_PATTERN),
 	);
 	assert.equal(reader.countReads(["src/ignored/"]), 1);
 	reader.recordRead(included);
@@ -121,7 +134,7 @@ it("an archive walks re-included directories and uses physical files for explici
 	assert.equal(readGitTree(root, untracked).isTracked, false);
 	assert.throws(
 		() => requireGitTree(root, untracked),
-		/not a Git working tree/,
+		new RegExp(NOT_GIT_WORKING_TREE_PATTERN),
 	);
 	const { directories } = reader.population();
 	assert.equal(directories.has("src/nested"), true);
@@ -165,11 +178,11 @@ it("a missing physical path fails even if an obsolete map names an existing file
 	assert.equal(reader.exists(RETIRED), false);
 	assert.throws(
 		() => reader.locate(RETIRED),
-		/missing source file: src\/family\/locales\/first\.json/,
+		new RegExp(MISSING_SOURCE_FILE_SRC_PATTERN),
 	);
 	assert.throws(
 		() => reader.read(RETIRED),
-		/missing source file: src\/family\/locales\/first\.json/,
+		new RegExp(MISSING_SOURCE_FILE_SRC_PATTERN),
 	);
 });
 
@@ -179,11 +192,11 @@ it("a missing unmapped source names the requested file when refused", () => {
 	assert.equal(reader.exists(FIRST), false);
 	assert.throws(
 		() => reader.locate(FIRST),
-		/missing source file: src\/shared\/locales\/first\.json/,
+		new RegExp(MISSING_SOURCE_FILE_SRC_EXPRESSION),
 	);
 	assert.throws(
 		() => reader.read(FIRST),
-		/missing source file: src\/shared\/locales\/first\.json/,
+		new RegExp(MISSING_SOURCE_FILE_SRC_EXPRESSION),
 	);
 });
 
@@ -192,13 +205,13 @@ it("the Git population lists only the real source files, not an ignored file", (
 		{
 			[FIRST]: "first",
 			[SECOND]: "second",
-			[FOLDER + "/ignored.json"]: "ignored",
+			[`${FOLDER}/ignored.json`]: "ignored",
 			".gitignore": "ignored.json\n",
 		},
 		(root) =>
 			readSourcePopulationWithGit(root, (_program, [command]) =>
 				command === "rev-parse"
-					? { status: 0, stdout: root + "\n" }
+					? { status: 0, stdout: `${root}\n` }
 					: { status: 0, stdout: [FIRST, SECOND, ".gitignore", ""].join("\0") },
 			),
 	);
@@ -220,7 +233,7 @@ it("uses the Git-listed paths and counts their directories for an indexed tree",
 		[...population.files],
 		["src/shared/button.css", "tests/unit/button.test.mjs"],
 	);
-	assert.deepEqual([...population.directories].sort(), [
+	assert.deepEqual([...population.directories].sort(compareAsText), [
 		".",
 		"src",
 		"src/shared",
@@ -237,7 +250,7 @@ it("refuses an untracked tree with a Git marker or a failed listing of a tracked
 				? { status: 128, stderr: "fatal: not a git repository" }
 				: { status: 0, stdout: "src/ignored.mjs\0" },
 		);
-	assert.throws(readUntracked, /not a Git working tree/);
+	assert.throws(readUntracked, new RegExp(NOT_GIT_WORKING_TREE_PATTERN));
 
 	const readFailedListing = () =>
 		readSourcePopulationWithGit(root, (_program, [command]) =>
@@ -245,7 +258,7 @@ it("refuses an untracked tree with a Git marker or a failed listing of a tracked
 				? { status: 0, stdout: `${root}\n` }
 				: { status: 1, stderr: "Cannot list the index" },
 		);
-	assert.throws(readFailedListing, /Cannot list the index/);
+	assert.throws(readFailedListing, new RegExp(CANNOT_LIST_INDEX_PATTERN));
 });
 
 it("selects only authored source roots, token suffixes and records that define game rules", () => {
@@ -290,7 +303,7 @@ it("distinguishes an indexed directory from an untracked peer inside an enclosin
 	const responses = (index) =>
 		fakeGit((_program, [operation]) =>
 			operation === "rev-parse"
-				? { status: 0, stdout: checkout + "\n" }
+				? { status: 0, stdout: `${checkout}\n` }
 				: index,
 		);
 

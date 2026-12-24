@@ -16,7 +16,7 @@ const WHITESPACE = /^\s*$/;
 const TRAILING_COMMENT_GAP = /^\s*,?\s*$/;
 const UNIT_SUFFIXES = SETTING_UNITS.flatMap((unit) => [
 	unit,
-	"_" + unit.replace(UNIT_WORD_BREAK, "$1_$2").toUpperCase(),
+	`_${unit.replace(UNIT_WORD_BREAK, "$1_$2").toUpperCase()}`,
 ]);
 
 /** @typedef {import("acorn").AnyNode} SyntaxNode */
@@ -282,6 +282,7 @@ const readSchema = (path, context) => {
 					/** @param {string} finding */
 					(finding) => `${subject}: setting-unit — ${finding}`,
 				),
+				{ cause: error },
 			);
 		}
 

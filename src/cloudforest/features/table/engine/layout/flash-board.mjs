@@ -22,14 +22,14 @@ import {
 
 // The band is the height left between the top and foot plates less their air: the board stands midway in it. With no band
 // the board stands at the ring's centre.
-export function buildBoard(
+export function buildBoard({
 	config,
 	frame,
 	input,
 	cardWidth,
 	band = null,
 	wideColumns = null,
-) {
+}) {
 	const { ring } = frame,
 		rule = config.board;
 	const isLargeBoard = input.boardPlaces > rule.rows * rule.columns;
@@ -46,7 +46,12 @@ export function buildBoard(
 			? (band.top + band.bottom) / 2
 			: ring.y;
 	const board = {
-		...buildRectangle(ring.x - width / 2, middle - height / 2, width, height),
+		...buildRectangle({
+			x: ring.x - width / 2,
+			y: middle - height / 2,
+			width,
+			height,
+		}),
 		columns,
 		gap,
 	};
@@ -93,7 +98,7 @@ export function findBoardBandProblems(config, board, band) {
 		: [];
 }
 
-function isPlateClear(scene, plate, obstacles, air) {
+function isPlateClear({ scene, plate, obstacles, air }) {
 	return (
 		plate.x >= 0 &&
 		plate.y >= 0 &&
@@ -113,15 +118,18 @@ export function calculateBoardSeats(config, scene, input) {
 	const obstacles = listSceneObjects(scene).map(([, box]) => box);
 	const plates = new Map();
 	// Side plates must stay on the bark. The two end plates can use the space across the rim.
-	for (const at of places.filter((at) => at === "left" || at === RIGHT_SIDE)) {
-		const plate = calculateFlashSidePlate(config, scene, at, obstacles);
+	for (const at of places.filter(
+		(side) => side === "left" || side === RIGHT_SIDE,
+	)) {
+		const plate = calculateFlashSidePlate({ config, scene, at, obstacles });
 		plates.set(at, plate);
 		obstacles.push(plate);
 	}
 	const seats = places.map((at, index) => {
 		const hasSidePlate = plates.has(at);
 		const plate =
-			plates.get(at) ?? calculateFlashAxisPlate(config, scene, at, obstacles);
+			plates.get(at) ??
+			calculateFlashAxisPlate({ config, scene, at, obstacles });
 		if (!hasSidePlate) obstacles.push(plate);
 		const anchor = calculateCardinalSurfaceAnchor(ring, at, hasSidePlate);
 		return {
@@ -136,7 +144,7 @@ export function calculateBoardSeats(config, scene, input) {
 	return { ...scene, seats };
 }
 
-function calculateFlashSidePlate(config, scene, at, obstacles) {
+function calculateFlashSidePlate({ config, scene, at, obstacles }) {
 	const { board, ring } = scene;
 	const plateWidth = scene.plate.sideWidth,
 		plateHeight = scene.plate.height;
@@ -146,12 +154,12 @@ function calculateFlashSidePlate(config, scene, at, obstacles) {
 			Math.abs(y + plateHeight - ring.y),
 		);
 		const half = calculateSurfaceHalfWidth(ring, reach);
-		return buildRectangle(
-			at === "left" ? ring.x - half : ring.x + half - plateWidth,
+		return buildRectangle({
+			x: at === "left" ? ring.x - half : ring.x + half - plateWidth,
 			y,
-			plateWidth,
-			plateHeight,
-		);
+			width: plateWidth,
+			height: plateHeight,
+		});
 	};
 	const middle = onRing(ring.y - plateHeight / 2);
 	// A wide board can occupy the whole middle chord. The next chords are at its upper and lower edges.
@@ -159,12 +167,12 @@ function calculateFlashSidePlate(config, scene, at, obstacles) {
 		below = onRing(calculateBottomEdge(board) + config.air);
 	return (
 		(at === "left" ? [middle, above, below] : [middle, below, above]).find(
-			(plate) => isPlateClear(scene, plate, obstacles, config.air),
+			(plate) => isPlateClear({ scene, plate, obstacles, air: config.air }),
 		) ?? middle
 	);
 }
 
-function calculateFlashAxisPlate(config, scene, at, obstacles) {
+function calculateFlashAxisPlate({ config, scene, at, obstacles }) {
 	const { air } = config,
 		{ ring, board } = scene;
 	const plateWidth = scene.plate.width,
@@ -178,8 +186,8 @@ function calculateFlashAxisPlate(config, scene, at, obstacles) {
 				scene.box.height - plateHeight,
 				Math.max(ring.y + rim - plateHeight, calculateBottomEdge(board) + air),
 			);
-	const home = buildRectangle(x, y, plateWidth, plateHeight);
-	if (isPlateClear(scene, home, obstacles, air)) return home;
+	const home = buildRectangle({ x, y, width: plateWidth, height: plateHeight });
+	if (isPlateClear({ scene, plate: home, obstacles, air })) return home;
 
 	// If the board reaches the end of the table, slide the plate beside its nearest clear corner.
 	const levels = [
@@ -212,11 +220,16 @@ function calculateFlashAxisPlate(config, scene, at, obstacles) {
 			);
 		}
 		for (const edge of edges) {
-			const plate = buildRectangle(edge, level, plateWidth, plateHeight);
+			const plate = buildRectangle({
+				x: edge,
+				y: level,
+				width: plateWidth,
+				height: plateHeight,
+			});
 			const move = Math.hypot(edge - x, level - y);
 			if (
 				move + Number.EPSILON * scene.box.width < travel &&
-				isPlateClear(scene, plate, obstacles, air)
+				isPlateClear({ scene, plate, obstacles, air })
 			) {
 				nearest = plate;
 				travel = move;
@@ -226,14 +239,14 @@ function calculateFlashAxisPlate(config, scene, at, obstacles) {
 	return nearest;
 }
 
-export function calculateFittedFlashBoard(
+export function calculateFittedFlashBoard({
 	config,
 	frame,
 	input,
 	first,
 	seated,
 	fullTable,
-) {
+}) {
 	const { board: boardRule } = config;
 	const band = calculateBoardBand(config, fullTable);
 	// the board is sized by what it meets; a collision elsewhere on the table is the judge's to report, not the board's to fix
@@ -255,7 +268,14 @@ export function calculateFittedFlashBoard(
 		if (fitted && (!board || fitted.cardWidth > board.cardWidth))
 			board = fitted;
 	}
-	board ??= buildBoard(config, frame, input, first, band, choices[0]);
+	board ??= buildBoard({
+		config,
+		frame,
+		input,
+		cardWidth: first,
+		band,
+		wideColumns: choices[0],
+	});
 	const scene = calculateBoardSeats(config, board, input);
 	for (const [index, seat] of scene.seats.entries()) {
 		const shared = seated.seats[index];
@@ -266,12 +286,12 @@ export function calculateFittedFlashBoard(
 			? fullTable.seats.find((other) => other.at === seat.at).plate.y
 			: null;
 		const plate = isEnd
-			? buildRectangle(
-					scene.ring.x - seat.plate.width / 2,
-					endHeight,
-					seat.plate.width,
-					seat.plate.height,
-				)
+			? buildRectangle({
+					x: scene.ring.x - seat.plate.width / 2,
+					y: endHeight,
+					width: seat.plate.width,
+					height: seat.plate.height,
+				})
 			: { ...shared.plate, height: seat.plate.height };
 		const obstacles = listSceneObjects({
 			...scene,
@@ -281,7 +301,7 @@ export function calculateFittedFlashBoard(
 			? { ...seat, plate }
 			: { ...seat, angle: shared.angle, anchor: shared.anchor, plate };
 		if (
-			isPlateClear(scene, plate, obstacles, config.air) &&
+			isPlateClear({ scene, plate, obstacles, air: config.air }) &&
 			isPlateOnBark(scene.bark, candidate)
 		) {
 			scene.seats[index] = candidate;
@@ -294,14 +314,28 @@ function calculateBoardWidth(
 	{ config, frame, input, first, band, columns },
 	findBoardProblems,
 ) {
-	let fitted = buildBoard(config, frame, input, first, band, columns);
+	let fitted = buildBoard({
+		config,
+		frame,
+		input,
+		cardWidth: first,
+		band,
+		wideColumns: columns,
+	});
 	if (findBoardProblems(fitted).length) {
 		let low = 0,
 			high = Math.ceil(first);
 		fitted = null;
 		while (high - low > 1) {
 			const width = Math.floor((high + low) / 2);
-			const candidate = buildBoard(config, frame, input, width, band, columns);
+			const candidate = buildBoard({
+				config,
+				frame,
+				input,
+				cardWidth: width,
+				band,
+				wideColumns: columns,
+			});
 			if (findBoardProblems(candidate).length) high = width;
 			else {
 				low = width;

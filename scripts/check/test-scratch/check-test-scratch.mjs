@@ -105,12 +105,16 @@ const readTestOperation = (callee, bindings) => {
 
 	const receiver = callee.object;
 	const name = readMemberName(callee);
-	const kind =
-		receiver.type === "Identifier"
-			? bindings.namespaces.get(receiver.name)
-			: readMemberName(receiver) === "promises"
-				? bindings.namespaces.get(receiver.object.name)
-				: undefined;
+	let kind;
+	if (receiver.type === "Identifier") {
+		kind = bindings.namespaces.get(receiver.name);
+	} else {
+		if (readMemberName(receiver) === "promises") {
+			kind = bindings.namespaces.get(receiver.object.name);
+		} else {
+			kind = undefined;
+		}
+	}
 
 	return kind ? { kind, name } : undefined;
 };

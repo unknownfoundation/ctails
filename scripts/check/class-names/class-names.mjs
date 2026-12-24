@@ -13,7 +13,6 @@ import {
 	HOOK_KIND,
 	readHookNames,
 } from "../../shared/syntax/read-hook-names.mjs";
-import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
 import { CLASS_NAME_SETTINGS } from "./settings.mjs";
 
 const RULE = "class-names";
@@ -144,11 +143,16 @@ const readClassObservations = (occurrences, accepted) => {
 		);
 		if (isFormed && !missing.length) continue;
 
-		const reason = missing.length
-			? `spell out ${missing.join(", ")}`
-			: kind === CLASS_KIND
-				? "use lower-case words joined by hyphens"
-				: "use lower-case words and numbers joined by hyphens";
+		let reason;
+		if (missing.length) {
+			reason = `spell out ${missing.join(", ")}`;
+		} else {
+			if (kind === CLASS_KIND) {
+				reason = "use lower-case words joined by hyphens";
+			} else {
+				reason = "use lower-case words and numbers joined by hyphens";
+			}
+		}
 
 		observations.push({
 			path,
@@ -172,14 +176,7 @@ export const runClassNames = async (context, loadSpelling) => {
 	);
 	const accepted = await readAcceptedWords(words, trace, root);
 	const observations = readClassObservations(occurrences, accepted);
-	const findings = [];
-	checkHeldSourceFindings(RULE, observations, {
-		findings,
-		baseline: {
-			context,
-			baselineFile: CHECK_CONTEXT.baselineFile,
-		},
-	});
+	const findings = observations.map(({ message }) => message);
 	const report = context.buildCheckReport(RULE, findings, [
 		[
 			files.length,

@@ -4,7 +4,12 @@ import {
 } from "../../../shared/windows/bind-reading-sheet.mjs";
 import { applyFocusReturn } from "../../../shared/keyboard/focus-ring.mjs";
 
-export function bindForestAbout(page, findElement, onVisibilityChange, sound) {
+export function bindForestAbout({
+	page,
+	findElement,
+	onVisibilityChange,
+	sound,
+}) {
 	const dialog = page.getElementById("about");
 	const trigger = findElement('[data-opens="about"]');
 	const show = bindReadingSheet({

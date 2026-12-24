@@ -12,7 +12,7 @@ export function buildQuizSetup(resolveDuration) {
 		preference = rules.length[0],
 	}) {
 		if (!Number.isSafeInteger(total) || total < 0)
-			throw new Error("Invalid quiz pool total " + total);
+			throw new Error(`Invalid quiz pool total ${total}`);
 		const length =
 			rules.length.findLast((size) => size <= Math.min(total, preference)) ??
 			Math.min(total, rules.length[0]);
@@ -32,8 +32,8 @@ export function buildQuizPreference(rules, requested = rules.length[0]) {
 	return { length, seconds: rules.time.chosen };
 }
 
-export function selectQuizLength(preference, total, length, rules) {
+export function selectQuizLength({ preference, total, length, rules }) {
 	if (!isQuizLengthAvailable(length, total, rules))
-		throw new Error("Unavailable length " + length);
+		throw new Error(`Unavailable length ${length}`);
 	return { ...preference, length };
 }

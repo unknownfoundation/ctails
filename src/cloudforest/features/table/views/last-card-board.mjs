@@ -6,7 +6,7 @@ export function renderLastCardBoard({ state, effects, words, question }) {
 				'<p class="' +
 				className +
 				'"' +
-				(label ? ' data-label="' + key + '"' : "") +
+				(label ? ` data-label="${key}"` : "") +
 				">" +
 				(values ? words(key, values, values.count) : words(key)) +
 				"</p>",

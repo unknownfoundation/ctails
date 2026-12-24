@@ -16,13 +16,13 @@ export const readAreaId = (chip) => chip.dataset.area;
 export const isAreaPressed = (chip) =>
 	chip.getAttribute("aria-pressed") === "true";
 
-export function bindAreaSettingListeners(
+export function bindAreaSettingListeners({
 	dialog,
 	selectElements,
 	chips,
 	seatsParameter,
-	{ onLength, onOffer, onArea, onSeats },
-) {
+	listeners: { onLength, onOffer, onArea, onSeats },
+}) {
 	dialog.addEventListener("change", (event) => {
 		if (event.target.name === LENGTH_INPUT)
 			onLength(Number(event.target.value));
@@ -35,7 +35,7 @@ export function bindAreaSettingListeners(
 	for (const chip of chips)
 		chip.addEventListener("click", () => onArea(readAreaId(chip)));
 	for (const control of selectElements(
-		'input[name="' + seatsParameter + '"]',
+		`input[name="${seatsParameter}"]`,
 		dialog,
 	))
 		control.addEventListener("change", onSeats);
@@ -50,7 +50,7 @@ export function readOfferDialog(dialog) {
 }
 
 export function readPreferredSeats(dialog, selectElements, seatParameter) {
-	return selectElements('input[name="' + seatParameter + '"]', dialog).find(
+	return selectElements(`input[name="${seatParameter}"]`, dialog).find(
 		(input) => input.defaultChecked,
 	)?.value;
 }

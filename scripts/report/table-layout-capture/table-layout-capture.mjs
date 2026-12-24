@@ -96,16 +96,20 @@ export const runTableLayoutCapture = async (
 					"document.querySelector('#table')?.checkVisibility() && document.querySelector('#table').dataset.engine",
 				);
 				if (showing !== game)
-					throw new Error(job.query + " did not open the " + game + " table");
-				write(join(out, job.name + ".png"), await page.frame(), LOOK_PREVIEW);
+					throw new Error(`${job.query} did not open the ${game} table`);
+				write(
+					join(out, `${job.name}.png`),
+					await page.captureFrame(),
+					LOOK_PREVIEW,
+				);
 				await page.js(overlay);
 				write(
-					join(out, job.name + "-guides.png"),
-					await page.frame(),
+					join(out, `${job.name}-guides.png`),
+					await page.captureFrame(),
 					LOOK_PREVIEW,
 				);
 				if (page.errors().length)
-					throw new Error(job.query + ": " + page.errors().join(", "));
+					throw new Error(`${job.query}: ${page.errors().join(", ")}`);
 			}
 		},
 		LOOK_PREVIEW,

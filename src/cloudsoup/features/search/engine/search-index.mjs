@@ -32,7 +32,7 @@ export function buildPreparedSearchIndex(
 	{ resolveAreaCycle },
 ) {
 	const areas = searchAreas.map((area) => ({
-		headingId: buildDomId("results-" + area.id),
+		headingId: buildDomId(`results-${area.id}`),
 		name: { text: area.name.text, ref: area.name.ref },
 		cycle: resolveAreaCycle(area.id),
 		area,

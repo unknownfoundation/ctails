@@ -32,7 +32,7 @@ function renderReferenceFacts({
 		renderAwsReference(record.aws.documentation, "credits.documentation"),
 		renderAwsReference(record.aws.glossary, "attribution.glossary"),
 	];
-	return checked + `<div class="source-links">${links.join(" ")}</div>`;
+	return `${checked}<div class="source-links">${links.join(" ")}</div>`;
 }
 
 export function renderAbout(markup) {

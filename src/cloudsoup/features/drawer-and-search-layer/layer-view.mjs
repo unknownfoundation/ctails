@@ -9,7 +9,7 @@ export function buildDrawerAndSearchLayerView({
 	root,
 	searchLayer,
 	servicesButton,
-	topbar,
+	topBar,
 }) {
 	function paintLayerInert(inert) {
 		for (const element of behind) element.inert = inert.includes(element);
@@ -26,8 +26,8 @@ export function buildDrawerAndSearchLayerView({
 	}
 
 	return {
-		showTopbar() {
-			topbar.hidden = false;
+		showTopBar() {
+			topBar.hidden = false;
 		},
 		paintDrawerOpen({ height, inert, isInstant }) {
 			// The drawer needs the bar height before its first frame, even when ResizeObserver has yet to report.

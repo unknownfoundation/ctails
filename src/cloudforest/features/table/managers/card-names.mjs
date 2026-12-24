@@ -16,7 +16,7 @@ export function formatCardName(card) {
 function formatSpokenCardName(rank, kind, caption) {
 	const card = formatWord("announce.card", {
 		rank,
-		kind: formatWord("kind." + kind),
+		kind: formatWord(`kind.${kind}`),
 	});
 	return formatWord("announce.cardCaption", { card, caption });
 }

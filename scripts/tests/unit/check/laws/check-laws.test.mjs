@@ -24,6 +24,19 @@ import {
 
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 
+const HOLDS_PRICE_PATTERN = /holds a price/;
+const TRAILING_FROM_ANOTHER_HOST_PATTERN = /from another host$/;
+const EXTERNAL_FETCH_FINDING_PATTERN =
+	/^p\.html:3: loads fetch\("https:\/\/evil\.example\/t from another host$/;
+const EXTERNAL_BASE_FINDING_PATTERN =
+	/<base> href loads https:\/\/cdn\.example\/ from another host/;
+const EXTERNAL_STYLESHEET_FINDING_PATTERN =
+	/^a\.css:2: loads https:\/\/cdn\.test\/f\.css from another host$/;
+const EXTERNAL_IMAGE_FINDING_PATTERN =
+	/<image> href loads https:\/\/cdn\.test\/i\.png from another host/;
+const DELIVERED_PACKAGE_IMPORT_PATTERN =
+	/^cloudforest: built\.js:2: bare package specifier .+; keep packages out of delivered files$/;
+
 const run = (body, head = "", assets = []) =>
 	checkStaticLaws(
 		{
@@ -63,7 +76,7 @@ describe("laws judge: price", () => {
 		]) {
 			const findings = readFindings(`<p data-label="a.b">${text}</p>`);
 			assert.equal(findings.length, 1, text);
-			assert.match(findings[0], /holds a price/);
+			assert.match(findings[0], HOLDS_PRICE_PATTERN);
 		}
 	});
 
@@ -107,7 +120,7 @@ describe("laws judge: price, beyond one text node", () => {
 		]) {
 			const findings = readFindings(body);
 			assert.equal(findings.length, 1, body);
-			assert.match(findings[0], /holds a price/);
+			assert.match(findings[0], HOLDS_PRICE_PATTERN);
 		}
 	});
 
@@ -198,7 +211,7 @@ describe("laws judge: another host", () => {
 		for (const [body, head] of cases) {
 			const findings = readFindings(body, head);
 			assert.equal(findings.length, 1, body + head);
-			assert.match(findings[0], /from another host$/);
+			assert.match(findings[0], TRAILING_FROM_ANOTHER_HOST_PATTERN);
 		}
 	});
 
@@ -208,10 +221,7 @@ describe("laws judge: another host", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(
-			findings[0],
-			/^p\.html:3: loads fetch\("https:\/\/evil\.example\/t from another host$/,
-		);
+		assert.match(findings[0], EXTERNAL_FETCH_FINDING_PATTERN);
 		assert.deepEqual(
 			readFindings(
 				'<script type="application/json">{"a":"fetch(\'https://evil.example/t\')"}</script>',
@@ -252,7 +262,7 @@ describe("laws judge: another host", () => {
 	it("finds the base address of another host, which every relative load then follows", () => {
 		assert.match(
 			readFindings("", '<base href="https://cdn.example/">')[0],
-			/<base> href loads https:\/\/cdn\.example\/ from another host/,
+			EXTERNAL_BASE_FINDING_PATTERN,
 		);
 		assert.deepEqual(readFindings("", '<base href="/app/">'), []);
 	});
@@ -361,10 +371,7 @@ describe("laws judge: another host", () => {
 			},
 		]);
 
-		assert.match(
-			css[0],
-			/^a\.css:2: loads https:\/\/cdn\.test\/f\.css from another host$/,
-		);
+		assert.match(css[0], EXTERNAL_STYLESHEET_FINDING_PATTERN);
 
 		const scripts = [
 			"fetch('https://api.test/x')",
@@ -388,10 +395,7 @@ describe("laws judge: another host", () => {
 			},
 		]);
 
-		assert.match(
-			drawing[0],
-			/<image> href loads https:\/\/cdn\.test\/i\.png from another host/,
-		);
+		assert.match(drawing[0], EXTERNAL_IMAGE_FINDING_PATTERN);
 	});
 
 	it("passes the links a reader follows, relative and data addresses, a canonical link and a script that only names an address", () => {
@@ -423,7 +427,7 @@ describe("laws judge: delivery", () => {
 			{
 				site: "cloudforest",
 				pages: [],
-				assets: [{ path: "built." + kind, kind, text }],
+				assets: [{ path: `built.${kind}`, kind, text }],
 			},
 			PART_DELIVERY,
 		).findings;
@@ -456,8 +460,8 @@ describe("laws judge: delivery", () => {
 			'import(/* reason */ "example");',
 		]) {
 			assert.match(
-				checkInput("js", "\n" + text)[0],
-				/^cloudforest: built\.js:2: bare package specifier .+; keep packages out of delivered files$/,
+				checkInput("js", `\n${text}`)[0],
+				DELIVERED_PACKAGE_IMPORT_PATTERN,
 			);
 		}
 		assert.deepEqual(
@@ -484,7 +488,7 @@ describe("laws judge: delivery", () => {
 			"tmp/a",
 			"var/a",
 			"opt/a",
-		].map((folder) => "/" + folder);
+		].map((folder) => `/${folder}`);
 
 		for (const address of [
 			...folders,
@@ -543,7 +547,7 @@ describe("laws judge: delivery", () => {
 
 		for (const [kind, text] of cases) {
 			assert.deepEqual(
-				checkInput(kind, "\n" + text),
+				checkInput(kind, `\n${text}`),
 				[`cloudforest: built.${kind}:2: root path /a; use a relative address`],
 				text,
 			);
@@ -683,7 +687,7 @@ describe("laws judge: delivery", () => {
 					site: product,
 					pages: [],
 					assets: [
-						{ path: "dist/" + path, kind: path.split(".").at(-1), text },
+						{ path: `dist/${path}`, kind: path.split(".").at(-1), text },
 					],
 				},
 				PART_DELIVERY,
@@ -717,13 +721,13 @@ describe("laws judge: delivery", () => {
 	it("distinguishes whole machine folder names from script expressions and folder prefixes", () => {
 		for (const folder of ["home", "tmp", "Users", "var"]) {
 			for (const tail of ["", "/"]) {
-				const path = "/" + folder + tail;
+				const path = `/${folder}${tail}`;
 				for (const [kind, text] of [
 					["txt", path],
 					["js", JSON.stringify(path)],
-					["html", "<p>" + path + "</p>"],
+					["html", `<p>${path}</p>`],
 				]) {
-					assert.deepEqual(checkInput(kind, "\n" + text), [
+					assert.deepEqual(checkInput(kind, `\n${text}`), [
 						"cloudforest: built." +
 							kind +
 							":2: machine path " +
@@ -1011,7 +1015,7 @@ const lawReaders = [
 	},
 ];
 for (const reader of lawReaders) {
-	it(reader.name + " preserves the finding beside an inert inline note", () => {
+	it(`${reader.name} preserves the finding beside an inert inline note`, () => {
 		for (const firstLine of ["", INERT_INLINE_NOTE]) {
 			const result = reader.read(
 				firstLine +
@@ -1026,10 +1030,10 @@ for (const reader of lawReaders) {
 }
 
 for (const reader of lawReaders) {
-	it(reader.name + " applies its script type and src policy", () => {
+	it(`${reader.name} applies its script type and src policy`, () => {
 		for (const { attributes, lawReads } of listScriptAttributes()) {
 			const result = reader.read(
-				"\n<script" + attributes + ">" + reader.script + "</script>",
+				`\n<script${attributes}>${reader.script}</script>`,
 			);
 			assert.deepEqual(
 				result.findings,
@@ -1049,7 +1053,7 @@ it("delivery reads an apostrophe in a type containing json and keeps the followi
 			site: "cloudballoon",
 			pages: [],
 			assets: [
-				{ path: "index.html", kind: "html", text: unknown + "\n" + late },
+				{ path: "index.html", kind: "html", text: `${unknown}\n${late}` },
 			],
 		},
 		PART_DELIVERY,
@@ -1106,7 +1110,7 @@ describe("laws judge: addresses that a plain split misreads", () => {
 			{
 				site: "cloudforest",
 				pages: [],
-				assets: [{ path: "built." + kind, kind, text }],
+				assets: [{ path: `built.${kind}`, kind, text }],
 			},
 			PART_DELIVERY,
 		).findings;
@@ -1142,6 +1146,37 @@ describe("laws judge: addresses that a plain split misreads", () => {
 				},
 			]),
 			["a.css:3: loads https://cdn.test/b.png from another host"],
+		);
+	});
+
+	it("names the line of the address in a style value continued across lines, in markup and in a stylesheet", () => {
+		assert.deepEqual(
+			checkDeliveredText(
+				"html",
+				'<div\n style="background:\n  url(/x.png)">x</div>',
+			),
+			["cloudforest: built.html:3: root path /x.png; use a relative address"],
+		);
+		assert.deepEqual(
+			checkDeliveredText(
+				"html",
+				'<div\n style="background: url(/x.png);\n color: red">x</div>',
+			),
+			["cloudforest: built.html:2: root path /x.png; use a relative address"],
+		);
+		assert.deepEqual(
+			checkDeliveredText(
+				"css",
+				".a {\n color: red;\n background: url(/x.png) }",
+			),
+			["cloudforest: built.css:3: root path /x.png; use a relative address"],
+		);
+		assert.deepEqual(
+			readFindings(
+				"",
+				"<style>.a {\n background: url(https://cdn.test/b.png) }</style>",
+			),
+			["p.html:2: a style loads https://cdn.test/b.png from another host"],
 		);
 	});
 

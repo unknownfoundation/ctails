@@ -23,7 +23,7 @@ const writeTableFacts = (table, entryOf) => {
 		for (const [i, cell] of row.cells.entries()) {
 			const column = table.columns[i];
 			if (column && cell) {
-				const pointer = row.type + ":" + column.attribute;
+				const pointer = `${row.type}:${column.attribute}`;
 				if (!entry.facts.has(pointer))
 					entry.facts.set(pointer, {
 						value: cell.text,
@@ -48,8 +48,8 @@ const writePartSubjects = (row, path, { parts, partSubjects, expect }) => {
 	if (Array.isArray(row.options)) {
 		expect(
 			!parts.has(row.id),
-			path + ".id",
-			"duplicate part " + JSON.stringify(row.id),
+			`${path}.id`,
+			`duplicate part ${JSON.stringify(row.id)}`,
 		);
 		if (!parts.has(row.id)) parts.set(row.id, row);
 		for (const line of row.lines) partSubjects.set(line, row.id);
@@ -70,7 +70,7 @@ const readCardEntry = (card, position, { id, expect, product }) => {
 			if (
 				readQuotedText(row) &&
 				row.ref.startsWith(
-					resolveServiceFieldReference(product, id, card.id) + ".quotes[",
+					`${resolveServiceFieldReference(product, id, card.id)}.quotes[`,
 				)
 			)
 				quotes.set(row.id, row);
@@ -82,7 +82,7 @@ const readCardEntry = (card, position, { id, expect, product }) => {
 			if (Array.isArray(row.facts))
 				for (const fact of row.facts) facts.set(fact, row);
 		},
-		"$[" + position + "]",
+		`$[${position}]`,
 	);
 
 	return {
@@ -99,15 +99,15 @@ const readCardEntry = (card, position, { id, expect, product }) => {
 const writeCatalogueArea = (id, reader, { areas, terms, cards, services }) => {
 	const area = reader.record(
 		reader.settings.roles.reference,
-		"areas/" + id + ".json",
+		`areas/${id}.json`,
 	);
 
 	if (area) {
 		areas.set(id, area);
-		for (const term of area.terms) terms.set(id + "/" + term.id, term);
+		for (const term of area.terms) terms.set(`${id}/${term.id}`, term);
 	}
 
-	const file = "cards/" + id + ".json";
+	const file = `cards/${id}.json`;
 	const { expect } = reader.judge(reader.settings.roles.reference, file);
 
 	for (const [position, card] of reader
@@ -118,7 +118,7 @@ const writeCatalogueArea = (id, reader, { areas, terms, cards, services }) => {
 			expect,
 			product: reader.settings.roles.reference,
 		});
-		cards.set(id + "/" + card.id, entry);
+		cards.set(`${id}/${card.id}`, entry);
 		services.set(card.id, entry);
 		for (const group of card.panels.parts) {
 			if (group.table) writeTableFacts(group.table, () => entry);
@@ -126,7 +126,7 @@ const writeCatalogueArea = (id, reader, { areas, terms, cards, services }) => {
 	}
 	for (const group of area?.groups ?? []) {
 		if (group.table)
-			writeTableFacts(group.table, (service) => cards.get(id + "/" + service));
+			writeTableFacts(group.table, (service) => cards.get(`${id}/${service}`));
 	}
 };
 
@@ -158,7 +158,7 @@ export const readSoupCatalogue = (reader) => {
 		services,
 		terms,
 		pages,
-		readCard: (area, id) => cards.get(area + "/" + id),
+		readCard: (area, id) => cards.get(`${area}/${id}`),
 	};
 };
 
@@ -169,41 +169,41 @@ const checkTable = (
 ) => {
 	if (table === null) return;
 	index(table.columns, (column) => column.attribute, {
-		path: path + ".columns",
+		path: `${path}.columns`,
 		field: "attribute",
 	});
-	index(table.rows, (row) => row.type, { path: path + ".rows", field: "type" });
+	index(table.rows, (row) => row.type, { path: `${path}.rows`, field: "type" });
 	for (const [i, row] of table.rows.entries()) {
-		const at = path + ".rows[" + i + "]";
+		const at = `${path}.rows[${i}]`;
 		expect(
 			members.has(row.type),
-			at + ".type",
-			row.type + " is outside the table’s records",
+			`${at}.type`,
+			`${row.type} is outside the table’s records`,
 		);
 		equal(row.cells.length, table.columns.length, {
-			path: at + ".cells",
+			path: `${at}.cells`,
 			meaning: "comparison cell count differs from the column count",
 		});
 		const member = members.get(row.type);
 		if (!member) continue;
 		for (const [j, cell] of row.cells.entries()) {
 			if (!cell) continue;
-			const here = at + ".cells[" + j + "]";
+			const here = `${at}.cells[${j}]`;
 			const references = [
 				`${owner}.comparison.rows[type=${row.type}].cells[${j}].text`,
 				`${owner}.comparison.rows[subject=${row.type}].cells[${j}].text`,
 			];
 			expect(
 				references.includes(cell.text.ref),
-				here + ".text.ref",
-				"must name its own comparison cell " + references[0],
+				`${here}.text.ref`,
+				`must name its own comparison cell ${references[0]}`,
 			);
 			for (const quote of [
 				cell.quote,
 				...(cell.quote.additionalQuotes ?? []),
 			]) {
 				equal(quote.ref, `${member}.quotes[id=${quote.id}].text`, {
-					path: here + ".quote.ref",
+					path: `${here}.quote.ref`,
 					meaning: "comparison quote must belong to the owning card",
 				});
 			}
@@ -212,10 +212,10 @@ const checkTable = (
 };
 
 const checkArea = (reader, soup, { areaId, area }) => {
-	const file = "areas/" + areaId + ".json";
+	const file = `areas/${areaId}.json`;
 	const judge = reader.judge(reader.settings.roles.reference, file);
 	const { expect: _expect, equal, index } = judge;
-	const referencePrefix = reader.settings.roles.reference + "/" + file + "#";
+	const referencePrefix = `${reader.settings.roles.reference}/${file}#`;
 
 	equal(area.id, areaId, {
 		path: "$.id",
@@ -228,19 +228,17 @@ const checkArea = (reader, soup, { areaId, area }) => {
 		(entry) => entry.area === areaId,
 	);
 
-	if (
-		reader.record(reader.settings.roles.reference, "cards/" + areaId + ".json")
-	) {
+	if (reader.record(reader.settings.roles.reference, `cards/${areaId}.json`)) {
 		equal(area.form === "empty", cards.length === 0, {
 			path: "$.form",
 			meaning: "empty form must agree with the number of cards",
 		});
 	}
 	for (const [i, group] of area.groups.entries()) {
-		const path = "$.groups[" + i + "]";
-		const owner = referencePrefix + "groups[id=" + group.id + "]";
-		equal(group.name.ref, owner + ".name", {
-			path: path + ".name.ref",
+		const path = `$.groups[${i}]`;
+		const owner = `${referencePrefix}groups[id=${group.id}]`;
+		equal(group.name.ref, `${owner}.name`, {
+			path: `${path}.name.ref`,
 			meaning: "group name must name its own field",
 		});
 		const members = new Map(
@@ -255,16 +253,16 @@ const checkArea = (reader, soup, { areaId, area }) => {
 					),
 				]),
 		);
-		checkTable(group.table, owner, { members, judge, path: path + ".table" });
+		checkTable(group.table, owner, { members, judge, path: `${path}.table` });
 	}
 	for (const [i, term] of area.terms.entries()) {
-		const path = "$.terms[" + i + "]";
+		const path = `$.terms[${i}]`;
 		const quotes = index(term.quotes, (row) => row.id, {
-			path: path + ".quotes",
+			path: `${path}.quotes`,
 		});
 		if (term.quote)
 			equal(term.quote, quotes.get(term.quote.id), {
-				path: path + ".quote",
+				path: `${path}.quote`,
 				meaning: "the lead quote must be a quote of this term",
 			});
 		for (const field of ["name", "definition", "expansion", "matters"]) {
@@ -279,7 +277,7 @@ const checkArea = (reader, soup, { areaId, area }) => {
 						"." +
 						field,
 					{
-						path: path + "." + field + ".ref",
+						path: `${path}.${field}.ref`,
 						meaning: "term field must point to its own record",
 					},
 				);
@@ -289,9 +287,9 @@ const checkArea = (reader, soup, { areaId, area }) => {
 
 const checkCard = (reader, soup, { sunset, entry }) => {
 	const { area, card, position } = entry;
-	const file = "cards/" + area + ".json";
+	const file = `cards/${area}.json`;
 	const judge = reader.judge(reader.settings.roles.reference, file);
-	const path = "$[" + position + "]";
+	const path = `$[${position}]`;
 	const source = resolveServiceFieldReference(soup.product, area, card.id);
 	const record = { entry, path, source };
 
@@ -311,13 +309,13 @@ const checkCardFields = (
 	if (groups)
 		expect(
 			groups.some((group) => group.id === card.group),
-			path + ".group",
-			card.group + " is no group of " + area,
+			`${path}.group`,
+			`${card.group} is no group of ${area}`,
 		);
 	if (soup.pages)
 		expect(
 			Object.hasOwn(soup.pages, buildCardPagePath(area, card.id)),
-			path + ".id",
+			`${path}.id`,
 			"service must have its own registered page",
 		);
 	for (const [field, exportField] of Object.entries({
@@ -327,14 +325,14 @@ const checkCardFields = (
 		pricingPage: "pricing_page",
 	})) {
 		if (card[field])
-			equal(card[field].ref, source + "." + exportField, {
-				path: path + "." + field + ".ref",
+			equal(card[field].ref, `${source}.${exportField}`, {
+				path: `${path}.${field}.ref`,
 				meaning: "card field must name this service",
 			});
 	}
-	icon(card.icon, path + ".icon");
+	icon(card.icon, `${path}.icon`);
 	equal(card.quoteCount.count, quotes.size, {
-		path: path + ".quoteCount.count",
+		path: `${path}.quoteCount.count`,
 		meaning: "quote count differs from the service quote IDs",
 	});
 	equal(
@@ -345,16 +343,16 @@ const checkCardFields = (
 			),
 		).size,
 		{
-			path: path + ".pageCount.count",
+			path: `${path}.pageCount.count`,
 			meaning: "page count differs from the service’s distinct evidence pages",
 		},
 	);
-	equal(card.quoteCount.ref, source + ".quote_count", {
-		path: path + ".quoteCount.ref",
+	equal(card.quoteCount.ref, `${source}.quote_count`, {
+		path: `${path}.quoteCount.ref`,
 		meaning: "quote count must belong to this service",
 	});
-	equal(card.pageCount.ref, source + ".page_count", {
-		path: path + ".pageCount.ref",
+	equal(card.pageCount.ref, `${source}.page_count`, {
+		path: `${path}.pageCount.ref`,
 		meaning: "page count must belong to this service",
 	});
 };
@@ -365,15 +363,15 @@ const checkCardRetirementNotes = (
 	{ equal, expect, index },
 ) => {
 	for (const field of ["notes", "partNotes"]) {
-		index(card[field], (row) => row.id, { path: path + "." + field });
+		index(card[field], (row) => row.id, { path: `${path}.${field}` });
 		for (const [i, note] of card[field].entries()) {
-			const at = path + "." + field + "[" + i + "]";
+			const at = `${path}.${field}[${i}]`;
 			const record = sunset.retirements.get(note.id)?.record;
 			if (sunset.hasRegister) {
 				expect(
 					(record?.card?.area === area && record.card.service === card.id) ||
 						record?.service === card.id,
-					at + ".id",
+					`${at}.id`,
 					"retirement must name this service",
 				);
 			}
@@ -386,7 +384,7 @@ const checkCardRetirementNotes = (
 					})
 				: null;
 			equal(note.entry, href, {
-				path: at + ".entry",
+				path: `${at}.entry`,
 				meaning:
 					"retirement link must point to its own registered Sunset entry " +
 					note.id,
@@ -408,17 +406,17 @@ const checkCardStatements = (
 		(row, at) => {
 			if (readQuotedText(row)) {
 				equal(row.ref, `${source}.quotes[id=${row.id}].text`, {
-					path: at + ".ref",
+					path: `${at}.ref`,
 					meaning: "quote must name its own ID and service",
 				});
 				const quote = quotes.get(row.id);
 				if (quote) {
 					equal(row.text, quote.text, {
-						path: at + ".text",
+						path: `${at}.text`,
 						meaning: "copies of the same quote must carry the same text",
 					});
 					equal(row.href, quote.href, {
-						path: at + ".href",
+						path: `${at}.href`,
 						meaning: "copies of the same quote must carry the same address",
 					});
 				}
@@ -427,17 +425,17 @@ const checkCardStatements = (
 
 			const line = `${source}.statements[id=${row.id}]`;
 
-			expect(!lineIds.has(row.id), at + ".id", "duplicate statement " + row.id);
+			expect(!lineIds.has(row.id), `${at}.id`, `duplicate statement ${row.id}`);
 			lineIds.add(row.id);
 			for (const field of ["claim", "heading", "situation", "reason"]) {
 				if (row[field])
-					equal(row[field].ref, line + "." + field, {
-						path: at + "." + field + ".ref",
-						meaning: "must name statement " + row.id,
+					equal(row[field].ref, `${line}.${field}`, {
+						path: `${at}.${field}.ref`,
+						meaning: `must name statement ${row.id}`,
 					});
 			}
 			equal(row.quote, row.quotes[0] ?? null, {
-				path: at + ".quote",
+				path: `${at}.quote`,
 				meaning: "lead quote must be the first quote of this statement",
 			});
 
@@ -453,7 +451,7 @@ const checkCardStatements = (
 				: destination?.card.shortName;
 
 			equal(target.name, name, {
-				path: at + ".target.name",
+				path: `${at}.target.name`,
 				meaning: "must name the related service or part in its owning card",
 			});
 		},
@@ -471,7 +469,7 @@ const checkCardComparisons = ({ entry: { card }, path, source }, judge) => {
 		checkTable(group.table, owner, {
 			members,
 			judge,
-			path: path + ".panels.parts[" + i + "].table",
+			path: `${path}.panels.parts[${i}].table`,
 		});
 	}
 };
@@ -488,26 +486,26 @@ export const checkSoup = (reader, soup, sunset) => {
 			checkArea(reader, soup, { areaId, area });
 			const { expect } = reader.judge(
 				reader.settings.roles.reference,
-				"areas/" + areaId + ".json",
+				`areas/${areaId}.json`,
 			);
 			for (const [i, row] of area.terms.entries()) {
 				expect(
 					!termIds.has(row.id),
-					"$.terms[" + i + "].id",
-					"duplicate family identity " + row.id,
+					`$.terms[${i}].id`,
+					`duplicate family identity ${row.id}`,
 				);
 				termIds.add(row.id);
 			}
 		}
-		const file = "cards/" + areaId + ".json";
+		const file = `cards/${areaId}.json`;
 		const { expect } = reader.judge(reader.settings.roles.reference, file);
 		for (const [i, card] of reader
 			.rows(reader.settings.roles.reference, file)
 			.entries()) {
 			expect(
 				!serviceIds.has(card.id),
-				"$[" + i + "].id",
-				"duplicate service ID " + card.id,
+				`$[${i}].id`,
+				`duplicate service ID ${card.id}`,
 			);
 			serviceIds.add(card.id);
 			checkCard(reader, soup, {
@@ -530,9 +528,9 @@ export const checkSoup = (reader, soup, sunset) => {
 			if (!match) continue;
 			const [, area, id] = match;
 			expect(
-				soup.cards.has(area + "/" + id),
+				soup.cards.has(`${area}/${id}`),
 				"$.areas",
-				"registered card " + page + " has no record",
+				`registered card ${page} has no record`,
 			);
 		}
 	}
@@ -566,14 +564,14 @@ const checkUncovered = (reader, sunset) => {
 		);
 	}
 	for (const [i, row] of uncovered.entries()) {
-		const path = "$[" + i + "]";
+		const path = `$[${i}]`;
 		const record = sunset.retirements.get(row.id)?.record;
 		for (const field of ["name", "replacement", "summary"]) {
 			equal(
 				row.refs[field],
 				`${reader.settings.roles.register}/register.json#retirements[id=${row.id}].${field}`,
 				{
-					path: path + ".refs." + field,
+					path: `${path}.refs.${field}`,
 					meaning: "must name its own Sunset entry",
 				},
 			);
@@ -581,12 +579,12 @@ const checkUncovered = (reader, sunset) => {
 		if (!record) continue;
 		expect(
 			record.scope === "service" && record.card === null,
-			path + ".id",
+			`${path}.id`,
 			"must name a whole-service entry without a Soup card",
 		);
 		for (const field of Object.keys(row).filter((key) => key !== "refs"))
 			equal(row[field], record[field], {
-				path: path + "." + field,
+				path: `${path}.${field}`,
 				meaning: "must match its Sunset record",
 			});
 	}

@@ -53,7 +53,7 @@ const readMarkupIconFacts = (tree, recordIcon) => {
 		}
 		if (name === "img") recordIcon(attributes.src ?? "");
 		if (attributes?.["data-icon"])
-			recordIcon("../shared/icons/" + attributes["data-icon"] + ".svg");
+			recordIcon(`../shared/icons/${attributes["data-icon"]}.svg`);
 	}
 
 	return { symbols, references };

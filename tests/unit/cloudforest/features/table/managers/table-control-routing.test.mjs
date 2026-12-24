@@ -6,10 +6,10 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 
 it("intercepts the plain home press while leaving a new-tab press alone", () => {
 	const events = [];
-	const route = runForestModules(
-		["features/table/managers/table-control-routing.mjs"],
-		"onTablePress",
-		{
+	const route = runForestModules({
+		paths: ["features/table/managers/table-control-routing.mjs"],
+		source: "onTablePress",
+		sandbox: {
 			playing: { table: {} },
 			main: {},
 			readPageScreen: () => "play",
@@ -19,7 +19,7 @@ it("intercepts the plain home press while leaving a new-tab press alone", () => 
 			stopPressDefault: () => events.push("prevent"),
 			showEndConfirmation: () => events.push("confirm"),
 		},
-	);
+	});
 	route({ button: 0, metaKey: true });
 	assert.deepEqual(events, []);
 	route({ button: 0 });

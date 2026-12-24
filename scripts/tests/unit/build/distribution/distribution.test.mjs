@@ -7,6 +7,22 @@ import { buildScriptAddress } from "../../../../shared/delivery/script-addresses
 import { distributionValues } from "./fixtures/distribution-values.mjs";
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 
+const PART_PATTERN = /part/;
+const INVALID_DEFERRED_ASSET_LIST_PATTERN =
+	/dist\/demo\/deferred\.json: expected a list of deferred asset paths$/;
+const INVALID_LOADER_PARTS_PATTERN =
+	/dist\/other\/parts\/parts\.json: invalid loader part entries$/;
+const ENOENT_DIST_DEMO_PATTERN = /ENOENT.*dist\/demo/;
+const UNPRUNED_DISTRIBUTION_SUMMARY_PATTERN =
+	/1 page, 4 files, 0 pruned, 0 faults/;
+const PRUNED_DISTRIBUTION_SUMMARY_PATTERN =
+	/1 page, 3 files, 1 pruned, 0 faults/;
+const EISDIR_PATTERN = /EISDIR/;
+const TRAILING_1_PART_PRUNED_0_FAULTS_PATTERN = /1 part, 1 pruned, 0 faults$/;
+const DATA_PART_LIST_PATTERN = /data-part-list="([^"]+)"/;
+const HASHED_PART_LOADER_PATH_PATTERN = /^parts\/parts\.[a-f\d]{16}\.js$/;
+const WINDOW_CTALES_PARTS_DECLARE_PATTERN = /window\.CTales\.parts\.declare/;
+
 const page = "dist/demo/index.html";
 const title = "<title>Demo</title>";
 const image = "<svg></svg>";
@@ -42,8 +58,8 @@ it("follows relative stylesheet imports and keeps page suffixes on hashed script
 			.replace("loader.js", loaderAddress)
 			.replace("board-views.js", boardAddress),
 	);
-	assert.equal(values.read("dist/demo/" + loaderAddress), entry);
-	assert.equal(values.read("dist/demo/" + boardAddress), board);
+	assert.equal(values.read(`dist/demo/${loaderAddress}`), entry);
+	assert.equal(values.read(`dist/demo/${boardAddress}`), board);
 	assert.equal(values.read("dist/demo/screen.css"), css);
 	assert.equal(values.read("dist/demo/nested.css"), nested);
 	assert.equal(values.read("dist/shared/art.svg"), image);
@@ -59,10 +75,7 @@ it("names an invalid deferred asset list before publishing from it", () => {
 		},
 		{ settings: { dist: { deferredFiles: "deferred.json" } } },
 	);
-	assert.throws(
-		() => values.run(),
-		/dist\/demo\/deferred\.json: expected a list of deferred asset paths$/,
-	);
+	assert.throws(() => values.run(), INVALID_DEFERRED_ASSET_LIST_PATTERN);
 	assert.equal(values.exists("dist/shared/present.svg"), false);
 });
 
@@ -76,10 +89,7 @@ it("refuses a sibling part whose manifest points outside its own folder", () => 
 		},
 		{ siblings: { other: { parts: { out: "other/parts" } } } },
 	);
-	assert.throws(
-		() => values.run(),
-		/dist\/other\/parts\/parts\.json: invalid loader part entries$/,
-	);
+	assert.throws(() => values.run(), INVALID_LOADER_PARTS_PATTERN);
 	assert.equal(values.read("dist/shared/hold.svg"), image);
 });
 
@@ -89,7 +99,7 @@ it("an existing app without a build reaches the missing distribution error, not 
 		code: 2,
 		line: "usage: node scripts/build/distribution/distribution.mjs <site>",
 	});
-	assert.throws(() => values.run(), /ENOENT.*dist\/demo/);
+	assert.throws(() => values.run(), ENOENT_DIST_DEMO_PATTERN);
 });
 
 it("prunes an unlinked asset after its source is removed and keeps the bundled stylesheet", () => {
@@ -98,23 +108,23 @@ it("prunes an unlinked asset after its source is removed and keeps the bundled s
 	const delivered = "dist/demo/mark.svg";
 	const style = '<link rel="stylesheet" href="demo.css">';
 	const values = distributionValues({
-		[page]: style + '<img src="mark.svg">',
+		[page]: `${style}<img src="mark.svg">`,
 		[source]: image,
 		[styles]: "p { color: red; }",
 	});
 
-	assert.match(values.run().line, /1 page, 4 files, 0 pruned, 0 faults/);
+	assert.match(values.run().line, UNPRUNED_DISTRIBUTION_SUMMARY_PATTERN);
 	assert.equal(values.read(delivered), image);
 	values.remove(source);
 	values.write(page, style);
 	assert.equal(values.read(delivered), image);
-	assert.match(values.run().line, /1 page, 3 files, 1 pruned, 0 faults/);
+	assert.match(values.run().line, PRUNED_DISTRIBUTION_SUMMARY_PATTERN);
 	assert.equal(values.exists(delivered), false);
 	assert.equal(values.read(styles), "p { color: red; }");
 });
 
 it("a per-site build prunes stale shared files and retains sibling dependencies", () => {
-	const press = "dist/" + DELIVERY_SUPPORT.press.at;
+	const press = `dist/${DELIVERY_SUPPORT.press.at}`;
 	const values = distributionValues(
 		{
 			[page]: title,
@@ -144,7 +154,7 @@ it("a per-site build prunes stale shared files and retains sibling dependencies"
 		assert.match(result.line, new RegExp(`\\b${pruned} pruned, 0 faults`));
 		assert.equal(values.exists(press), false);
 		for (const retained of ["used", "declared", "deferred"])
-			assert.ok(values.exists("dist/shared/" + retained + ".svg"));
+			assert.ok(values.exists(`dist/shared/${retained}.svg`));
 	}
 });
 
@@ -156,14 +166,13 @@ it("a finished sibling keeps the shared resources used by its part and deferred 
 		{
 			[page]: title,
 			"dist/other/index.html": "<title>Other</title>",
-			["dist/other/parts/" + PART_DELIVERY.jsonIndex]: JSON.stringify({
+			[`dist/other/parts/${PART_DELIVERY.jsonIndex}`]: JSON.stringify({
 				parts: [{ file: part }],
 			}),
-			["dist/other/parts/" + part]:
-				`window.CTales.parts.register("deck", '<img src="../${partImage}">');`,
+			[`dist/other/parts/${part}`]: `window.CTales.parts.register("deck", '<img src="../${partImage}">');`,
 			"dist/other/later.js": `window.laterImage = "../${deferredImage}"; window.otherImage = "../shared/./unused.svg";`,
-			["dist/" + partImage]: image,
-			["dist/" + deferredImage]: image,
+			[`dist/${partImage}`]: image,
+			[`dist/${deferredImage}`]: image,
 			"dist/shared/unused.svg": image,
 		},
 		{
@@ -179,7 +188,7 @@ it("a finished sibling keeps the shared resources used by its part and deferred 
 	assert.equal(values.exists("dist/other/deferred.json"), false);
 	assert.equal(values.run().code, 0);
 	for (const retained of [partImage, deferredImage])
-		assert.ok(values.exists("dist/" + retained), retained);
+		assert.ok(values.exists(`dist/${retained}`), retained);
 	assert.equal(values.exists("dist/shared/unused.svg"), false);
 });
 
@@ -213,7 +222,7 @@ it("a site build keeps a resource linked only by the family landing", () => {
 it("writes a generated loader before a later copy fails on a directory", () => {
 	const { at } = DELIVERY_SUPPORT.loader;
 	const rendered = 'window.parts = "ready";';
-	const expected = "dist/" + buildScriptAddress(at, rendered);
+	const expected = `dist/${buildScriptAddress(at, rendered)}`;
 	const values = distributionValues(
 		{
 			[page]: `<script src="../${at}"></script><img src="image.svg">`,
@@ -226,7 +235,7 @@ it("writes a generated loader before a later copy fails on a directory", () => {
 		},
 	);
 
-	assert.throws(() => values.run(), /EISDIR/);
+	assert.throws(() => values.run(), EISDIR_PATTERN);
 	const window = {};
 	runInNewContext(values.read(expected), { window });
 	assert.equal(window.parts, "ready");
@@ -316,20 +325,20 @@ it("publishes the accepted part and lists, preserving them during pruning and up
 		result = values.run();
 	});
 	assert.equal(result?.code, 0, values.problems.join("\n"));
-	assert.match(result.line, /1 part, 1 pruned, 0 faults$/);
+	assert.match(result.line, TRAILING_1_PART_PRUNED_0_FAULTS_PATTERN);
 	const partFile = buildScriptAddress("alpha.js", text);
 	const index = JSON.parse(values.read("dist/demo/parts/parts.json"));
 	assert.deepEqual(
 		index.parts.map(({ name, file }) => [name, file]),
 		[["alpha", partFile]],
 	);
-	const list = /data-part-list="([^"]+)"/.exec(values.read(page))?.[1];
-	assert.match(list, /^parts\/parts\.[a-f\d]{16}\.js$/);
+	const list = DATA_PART_LIST_PATTERN.exec(values.read(page))?.[1];
+	assert.match(list, HASHED_PART_LOADER_PATH_PATTERN);
 	assert.match(
-		values.read("dist/demo/" + list),
-		/window\.CTales\.parts\.declare/,
+		values.read(`dist/demo/${list}`),
+		WINDOW_CTALES_PARTS_DECLARE_PATTERN,
 	);
-	assert.equal(values.read("dist/demo/parts/" + partFile), text);
+	assert.equal(values.read(`dist/demo/parts/${partFile}`), text);
 	assert.equal(values.exists("dist/demo/parts/obsolete.js"), false);
 });
 
@@ -347,7 +356,7 @@ it("a site that names no parts is not weighed, however heavy its pages", () => {
 
 	const result = fixture.run();
 	assert.equal(result.code, 0);
-	assert.doesNotMatch(result.line, /part/);
+	assert.doesNotMatch(result.line, PART_PATTERN);
 });
 
 for (const ignored of [true, false]) {
@@ -379,7 +388,7 @@ it("standalone rebuilding keeps consumed bytes and prunes an obsolete part exact
 	const fixture = distributionValues({
 		"dist/demo/index.html": '<img src="owl.svg" alt="Owl">',
 		"dist/demo/parts/retired.js": "unused part",
-		["src/" + imagePath]: owl,
+		[`src/${imagePath}`]: owl,
 	});
 
 	for (const pruned of [1, 0]) {
@@ -398,6 +407,6 @@ it("standalone rebuilding keeps consumed bytes and prunes an obsolete part exact
 				"shared/LICENSE-CONTENT",
 			],
 		);
-		assert.equal(fixture.read("dist/" + imagePath), owl);
+		assert.equal(fixture.read(`dist/${imagePath}`), owl);
 	}
 });

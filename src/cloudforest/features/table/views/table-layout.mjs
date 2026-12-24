@@ -31,10 +31,10 @@ function paintLayoutLengths(element, lengths) {
 
 function paintLayoutBox(element, name, rect) {
 	paintLayoutLengths(element, {
-		[name + "-x"]: rect.x,
-		[name + "-y"]: rect.y,
-		[name + "-width"]: rect.width,
-		[name + "-height"]: rect.height,
+		[`${name}-x`]: rect.x,
+		[`${name}-y`]: rect.y,
+		[`${name}-width`]: rect.width,
+		[`${name}-height`]: rect.height,
 	});
 }
 
@@ -127,7 +127,7 @@ export function paintHandPoses(hands, seats) {
 	hands.forEach((hand, index) => {
 		hand.forEach((listItem, i) => {
 			const pose = seats[index].row.poses[i];
-			listItem.style.setProperty("--hand-turn", pose.rotate + "deg");
+			listItem.style.setProperty("--hand-turn", `${pose.rotate}deg`);
 			paintLayoutLengths(listItem, {
 				"hand-shift": pose.dx,
 				"hand-drop": pose.dy,

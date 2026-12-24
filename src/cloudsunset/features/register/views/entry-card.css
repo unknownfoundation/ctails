@@ -6,6 +6,7 @@
 	padding: var(--space-3) var(--space-3) var(--space-2);
 	border-radius: var(--radius-1) var(--radius-1) 0 var(--radius-1);
 	background: var(--inset);
+	--source-link-leading: var(--line-height-inline-link);
 }
 .card-facts {
 	display: flex;
@@ -67,9 +68,6 @@
 	}
 }
 
-.card {
-	--source-link-leading: var(--line-height-inline-link);
-}
 .card .source-links {
 	align-items: flex-start;
 }

@@ -25,7 +25,7 @@ export const SITE_GATES = {
 					),
 				),
 			],
-			count: /^unused: .+, 0 baseline mismatches, Knip exit [01]$/,
+			count: /^unused: .+, 0 findings, Knip exit [01]$/,
 		},
 		{
 			name: "spelling",
@@ -65,7 +65,7 @@ export const SITE_GATES = {
 				),
 			],
 			count:
-				/^duplicates: [1-9]\d* sources, \d+ clones, .+% duplicated, 0 baseline mismatches, tool exit 0$/,
+				/^duplicates: [1-9]\d* sources, \d+ clones, .+% duplicated, 0 findings, tool exit 0$/,
 		},
 		build,
 		{
@@ -92,18 +92,18 @@ export const SITE_GATES = {
 		reviewBuild,
 		{
 			name: "unit",
-			args: ["tests/runners/suites.mjs", "unit"],
+			args: ["scripts/run/site-test-suites/site-test-suites.mjs", "unit"],
 			testSummary: true,
 		},
 		{
 			name: "build-tests",
-			args: ["tests/runners/suites.mjs", "build"],
+			args: ["scripts/run/site-test-suites/site-test-suites.mjs", "build"],
 			testSummary: true,
 			requires: "review-build",
 		},
 		{
 			name: "browser",
-			args: ["tests/runners/accept.mjs", "all"],
+			args: ["scripts/run/site-acceptance/site-acceptance.mjs", "all"],
 			count: buildAcceptanceCountPattern(listProductsInBarOrder().length),
 			requires: "review-build",
 			prerequisite: "browser",
@@ -113,7 +113,7 @@ export const SITE_GATES = {
 
 export const GATE_RUN = Object.freeze({
 	checkCommand: "scripts/check/all/all.mjs",
-	browserLibrary: "../../../tests/e2e/lib/browser.mjs",
+	browserLibrary: "../../shared/browser-preview/chrome-devtools-session.mjs",
 });
 
 // The registry owns direct command paths and npm aliases.
@@ -130,14 +130,12 @@ const GUIDE_COMMANDS = Object.freeze({
 	],
 	"Test Commands": [["scripts/run/build-golden/build-golden.mjs"]],
 	"Browser Commands": [
-		["tests/e2e/addresses/run.mjs"],
-		["tests/e2e/frames/run.mjs"],
-		["tests/e2e/geometry/run.mjs"],
-		["tests/e2e/geometry/prove.mjs"],
-		["tests/e2e/loader/run.mjs"],
-		["tests/e2e/motion/run.mjs"],
-		["tests/e2e/presses/run.mjs"],
-		["tests/e2e/lib/shards.mjs"],
+		["tests/browser/shared/support/addresses/run.mjs"],
+		["tests/browser/shared/support/frames/run.mjs"],
+		["tests/browser/shared/support/geometry/run.mjs"],
+		["tests/browser/shared/support/loader/run.mjs"],
+		["tests/browser/shared/support/motion/run.mjs"],
+		["tests/browser/shared/support/addresses/address-counts.mjs"],
 	],
 	"Review Commands": [
 		["scripts/report/capture-frames/capture-frames.mjs"],
@@ -145,7 +143,7 @@ const GUIDE_COMMANDS = Object.freeze({
 		["scripts/report/review-page/review-page.mjs"],
 		["scripts/report/style-audit/style-audit.mjs"],
 		["scripts/report/weight-by-kind/weight-by-kind.mjs"],
-		["tests/runners/forest-simulator/forest-runs.mjs"],
+		["scripts/report/played-games/played-games.mjs"],
 		["scripts/report/changed-pages/changed-pages.mjs"],
 		[null, "run:mutation-tests"],
 		["scripts/shared/build-comparison/compare-pages.mjs"],
@@ -167,6 +165,6 @@ export const COMMAND_REGISTRY = Object.freeze({
 		"scripts/check/source-links/source-links.mjs",
 		"scripts/report/table-layout-capture/table-layout-capture.mjs",
 		"scripts/release/version-raised/version-raised.mjs",
-		"tests/browser/shared/look/button-padding-and-forest.mjs",
+		"tests/browser/shared/support/button-review/button-padding-and-forest.mjs",
 	]),
 });

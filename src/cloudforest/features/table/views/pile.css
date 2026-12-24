@@ -78,10 +78,9 @@
 	--firefly-four: var(--firefly-on);
 	--firefly-five: var(--firefly-on);
 	--firefly-six: var(--firefly-on);
-}
-.lantern {
 	--firefly-motion: var(--motion-loop-name, drift);
 }
+
 .timer .lantern {
 	transform-origin: 50% calc(50% + var(--lantern-foot-offset));
 }
@@ -217,12 +216,6 @@
 	display: none;
 }
 
-/* The cards left in the current deck stand on the deck in the seats' count badge, at the deck's top-left corner. */
-/* the stack measures its badges' inset as a card measures its corner index: from its own width */
-.deck .stack {
-	--portrait-diameter: 100%;
-	container-type: inline-size;
-}
 /* The front back stands one shadow up and left of the stack. */
 .deck {
 	--badge-in: calc(var(--card-index-inset) - var(--drop-offset));
@@ -230,8 +223,6 @@
 /* The count fits the small deck. */
 .deck .deck-left {
 	--place-diameter: min(var(--space-5), 34cqw);
-}
-.deck .deck-left {
 	inset-inline: var(--badge-in) auto;
 	inset-block: var(--badge-in) auto;
 	z-index: 3;
@@ -302,7 +293,11 @@
 	inline-size: var(--card-width-deck);
 	aspect-ratio: 1 / var(--card-height-share);
 }
+/* The cards left in the current deck stand on the deck in the seats' count badge, at the deck's top-left corner. */
+/* the stack measures its badges' inset as a card measures its corner index: from its own width */
 .deck .stack {
+	--portrait-diameter: 100%;
+	container-type: inline-size;
 	grid-area: 1 / 1;
 }
 .table[data-rebuilding] .deck .stack {

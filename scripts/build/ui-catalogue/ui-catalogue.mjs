@@ -46,7 +46,7 @@ export const runCatalogueBuild = async ({
 			return 0;
 		}
 	} catch (error) {
-		writeProblem("ui-catalogue: " + error.message);
+		writeProblem(`ui-catalogue: ${error.message}`);
 		return 1;
 	}
 };

@@ -5,8 +5,7 @@ import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 const FETCH_TIMEOUT_MS = 30_000;
 
 export const FONT_FETCH = Object.freeze({
-	destination:
-		REPOSITORY_LAYOUT.familyFolder + "/" + FAMILY_ASSET_PATHS.fonts.source,
+	destination: `${REPOSITORY_LAYOUT.familyFolder}/${FAMILY_ASSET_PATHS.fonts.source}`,
 	stylesheet: "fonts.css",
 	stagingPrefix: ".fonts-",
 	nextFolder: "next",

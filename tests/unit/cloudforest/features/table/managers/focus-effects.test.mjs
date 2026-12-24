@@ -7,7 +7,7 @@ import {
 	showPlayFocus,
 	showQuietFocus,
 } from "../../../../../../src/cloudforest/features/table/managers/focus-effects.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const focusPage = () =>
 	builtDocument(`
@@ -63,7 +63,7 @@ it("scrolls a play control only after it becomes the active element", () => {
 	const originalFocus = pause.focus;
 
 	pause.scrollIntoView = (options) => scrolls.push(options);
-	pause.focus = () => {};
+	pause.focus = () => undefined;
 	showPlayFocus(pause, page, stackedArrangement);
 	assert.deepEqual(scrolls, []);
 	pause.focus = originalFocus;

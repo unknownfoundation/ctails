@@ -41,17 +41,17 @@ export const writeFixtureSiteRegistry = (
 			"import { PAGE_CONFIG as config" +
 			index +
 			" } from " +
-			JSON.stringify("./" + site + "/build/config.mjs") +
+			JSON.stringify(`./${site}/build/config.mjs`) +
 			";",
 	);
 	const rows = new Map(
 		sites.map((site, index) => {
-			const config = "config" + index;
-			const render = JSON.stringify("./" + site + "/build/render-pages.mjs");
-			const registryPath = SOURCE_FOLDER + "/" + site + "/page-registry";
+			const config = `config${index}`;
+			const render = JSON.stringify(`./${site}/build/render-pages.mjs`);
+			const registryPath = `${SOURCE_FOLDER}/${site}/page-registry`;
 			const pageRegistry = JSON.stringify(
 				registryPath +
-					(hasPath(join(root, registryPath + ".mjs")) ? ".mjs" : ".json"),
+					(hasPath(join(root, `${registryPath}.mjs`)) ? ".mjs" : ".json"),
 			);
 			return [
 				site,
@@ -66,14 +66,14 @@ export const writeFixtureSiteRegistry = (
 					", screenStyles: " +
 					config +
 					".screenStyles" +
-					", renderPages: async (settings, args) => (await import(" +
+					", renderPages: async (options) => (await import(" +
 					render +
-					")).renderPages?.(settings, args) ?? 0 }",
+					")).renderPages?.(options) ?? 0 }",
 			];
 		}),
 	);
 	for (const site of otherSites)
-		rows.set(site, JSON.stringify(site) + ": { config: {} }");
+		rows.set(site, `${JSON.stringify(site)}: { config: {} }`);
 	const orderedSites = [...new Set([...Object.keys(SITES), ...sites])].filter(
 		(site) => rows.has(site),
 	);
@@ -88,8 +88,7 @@ export const writeFixtureSiteRegistry = (
 				["DATA_FOLDER", DATA_FOLDER],
 				["FAMILY_ENTRIES", FAMILY_ENTRIES],
 			].map(
-				([name, value]) =>
-					"export const " + name + " = " + JSON.stringify(value) + ";",
+				([name, value]) => `export const ${name} = ${JSON.stringify(value)};`,
 			),
 			"export const LOCALE_NAMESPACE_ALIASES = " +
 				JSON.stringify(LOCALE_NAMESPACE_ALIASES) +

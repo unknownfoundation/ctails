@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildDayProjection } from "../../../../../../src/cloudsunset/features/register/managers/day-projection.mjs";
-import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { setupRegister } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the deadline changes inclusion and urgency while projecting the same supplied records", (t) => {
 	setupRegister(t);

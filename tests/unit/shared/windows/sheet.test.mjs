@@ -10,6 +10,9 @@ import {
 	readTextContent,
 } from "../../../support/shared/read-family-markup.mjs";
 
+const QUIET_BUTTON_PATTERN = /\bquiet-button\b/;
+const ANSWERS_STAY_THIS_BROWSER_PATTERN = /Answers stay in this browser/;
+
 it("names a confirmation by its question and consequence and puts the quiet safe action first", () => {
 	const html = renderConfirmationSheet({
 		id: "leave",
@@ -28,7 +31,7 @@ it("names a confirmation by its question and consequence and puts the quiet safe
 	);
 	const buttons = listElements(html, "button");
 	assert.deepEqual(buttons.map(readTextContent), ["Keep playing", "End game"]);
-	assert.match(buttons[0].attributes.class, /\bquiet-button\b/);
+	assert.match(buttons[0].attributes.class, QUIET_BUTTON_PATTERN);
 	assert.equal(buttons[0].attributes["data-do"], "keep");
 	assert.equal(buttons[1].attributes["data-do"], "end");
 });
@@ -71,7 +74,7 @@ it("gives the reading sheet its heading, supplied body and trailing Close", () =
 		readTextContent(listElements(html, "footer")[0]).trim(),
 		"Close",
 	);
-	assert.match(html, /Answers stay in this browser/);
+	assert.match(html, ANSWERS_STAY_THIS_BROWSER_PATTERN);
 });
 
 it("keeps one readable dialog open before scripts start", () => {

@@ -29,7 +29,7 @@ export function buildHandReceipts(seats, size, draw) {
 	for (let index = 0; index < size; index++) {
 		for (const seat of seats) {
 			const id = draw(seat, index);
-			if (id != null) receipts.push({ seat, id });
+			if (id !== null && id !== undefined) receipts.push({ seat, id });
 		}
 	}
 	return receipts;

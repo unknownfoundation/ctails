@@ -8,8 +8,7 @@ import { REPOSITORY_LAYOUT } from "../../config/repository-layout.mjs";
 
 export const buildSettingsReader =
 	({ hasPath, readFileText }) =>
-	(...args) => {
-		const [product, root, distributionFolder, requirements] = args;
+	({ product, root, distributionFolder, requirements }) => {
 		const { sourceFolder, dataFolder, pageRegistry, pageSettings } =
 			REPOSITORY_LAYOUT;
 		const folder = join(sourceFolder, product);

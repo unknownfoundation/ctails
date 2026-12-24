@@ -39,6 +39,8 @@ import {
 	readPlayClock,
 } from "../adapters/table-source.mjs";
 
+const reviewSeedPattern = /^\d+$/;
+
 let readScheduledGames;
 let applyBoardDetail;
 let applyBackCover;
@@ -134,7 +136,7 @@ export function hasValidSetupPortraits(rows) {
 export async function startPlayReview(gameId) {
 	if (address.has(parameterNames.end) !== address.has(parameterNames.outcome))
 		return false;
-	const data = await loadPart("review-" + gameId);
+	const data = await loadPart(`review-${gameId}`);
 	const group = typeof data === "string" ? await readPackedJson(data) : data;
 	const position = findAddressedReview(group);
 	if (!position) return false;
@@ -147,7 +149,8 @@ export async function startPlayReview(gameId) {
 	const keeper = {
 		loadPlayCheckpoint: () => ({ table: tablePosition, events: [] }),
 		saveCheckpointTransition: (_expectedPosition, applyMove) => applyMove(),
-		start: (engine, draft, input) => engine.start(draft, input),
+		start: ({ engine: openingEngine, draft, inputs }) =>
+			openingEngine.start(draft, inputs),
 	};
 	// A review clock stands at the printed instant until somebody acts on the table.
 	let origin = null;
@@ -162,8 +165,8 @@ export async function startPlayReview(gameId) {
 	applyBoardDetail({ state: parameters.get(parameterNames.state) });
 	if (["back", COVER_SLEPT].includes(readBoardDetail().state))
 		applyBackCover(readBoardDetail().state);
-	if (!tablePosition.report && !engine.isCheckpointValid(tablePosition))
-		throw new Error("Invalid review " + entry[0]);
+	if (!(tablePosition.report || engine.isCheckpointValid(tablePosition)))
+		throw new Error(`Invalid review ${entry[0]}`);
 	playDraft = buildRestoredTableDraft(
 		tablePosition,
 		tablePosition.seats.map((row) => tablePosition.playerNames[row.id] ?? ""),
@@ -199,6 +202,7 @@ export async function startPlaying(gameId, draft) {
 	startPlayClock();
 }
 export async function loadPlayingCheckpoint() {
+	const clearPreferences = () => readPreferences().clearTableSettings();
 	while (true) {
 		const checkpoints = readCheckpointStore();
 		const head = await checkpoints.readCurrentCheckpoint();
@@ -210,9 +214,7 @@ export async function loadPlayingCheckpoint() {
 			const result = await checkpoints.loadPlayCheckpoint(() => false, null);
 			if (result.changed) continue;
 		}
-		const home = await checkpoints.clearTableCheckpoint(null, () =>
-			readPreferences().clearTableSettings(),
-		);
+		const home = await checkpoints.clearTableCheckpoint(null, clearPreferences);
 		if (!home.events.length) {
 			const game = takeLostGame();
 			if (!game) return false;
@@ -256,7 +258,7 @@ function buildPlayingSession(gameId, areas, options = {}) {
 	// Both links leave by the same rules page and resume the same table on return.
 	paintRulesAddress(pageDocument, findElement, gameData.rulesPages[gameId]);
 	const cards = areas.flatMap((id) => decks.get(id));
-	reviewing = !!options.keeper;
+	reviewing = Boolean(options.keeper);
 	showCardCaptions =
 		options.captionShown ?? gameData.offers[gameId].captionShown;
 	isTableLost = false;
@@ -295,7 +297,7 @@ function buildPlayingSession(gameId, areas, options = {}) {
 			const seed = Number(reviewSeed);
 			return {
 				seed:
-					/^\d+$/.test(reviewSeed ?? "") && seed === seed >>> 0
+					reviewSeedPattern.test(reviewSeed ?? "") && seed === seed >>> 0
 						? seed
 						: buildRandomTableSeed(),
 				tableId: buildTableId(),

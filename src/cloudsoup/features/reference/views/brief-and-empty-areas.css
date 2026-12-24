@@ -3,6 +3,11 @@
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
+	gap: var(--space-1) var(--space-3);
+	min-block-size: var(--choice-height);
+	padding: var(--space-2) var(--space-3);
+	cursor: pointer;
+	border-radius: var(--radius-2);
 }
 .row-text {
 	min-width: 0;
@@ -23,13 +28,7 @@ html:not(.script-ready) .brief-row .row-line,
 	margin-top: var(--space-5);
 	max-width: var(--page-width);
 }
-.row-head {
-	gap: var(--space-1) var(--space-3);
-	min-block-size: var(--choice-height);
-	padding: var(--space-2) var(--space-3);
-	cursor: pointer;
-	border-radius: var(--radius-2);
-}
+
 .row-button {
 	min-inline-size: var(--target);
 	max-inline-size: 100%;

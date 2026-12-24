@@ -57,7 +57,7 @@ const parseEvidence = (root, stdout, isFile) => {
 		} else if (isAbsolute(line) && !files.has(line) && isFile(line)) {
 			files.add(line);
 		} else if (GLOBAL_DIAGNOSTIC.test(line)) {
-			throw new Error("Compiler diagnostic has no file owner: " + line);
+			throw new Error(`Compiler diagnostic has no file owner: ${line}`);
 		} else if (
 			!(
 				files.size === 0 &&
@@ -137,7 +137,7 @@ const checkInputEvidence = (
 	const requiredDeclarations = new Set([
 		join(installation.library, settings.declarations.target),
 		...compilerRoot.additionalLibraries.map((library) =>
-			join(installation.library, "lib." + library.toLowerCase() + ".d.ts"),
+			join(installation.library, `lib.${library.toLowerCase()}.d.ts`),
 		),
 		...(isNode
 			? [
@@ -220,7 +220,7 @@ const checkDiagnostics = ({ root, compilerRoot, scope, evidence, syntax }) => {
 		const owner = path && owners.get(path);
 		if (!(path && owner && evidence.files.has(diagnostic.file))) {
 			messages.push({
-				problem: "Compiler diagnostic has no file owner: " + diagnostic.file,
+				problem: `Compiler diagnostic has no file owner: ${diagnostic.file}`,
 			});
 			findings++;
 			continue;
@@ -260,7 +260,7 @@ const checkDiagnostics = ({ root, compilerRoot, scope, evidence, syntax }) => {
 				file: path,
 				line: diagnostic.line,
 				column: diagnostic.column,
-				code: "TS" + diagnostic.code,
+				code: `TS${diagnostic.code}`,
 				input: owner.imported.includes(path) ? "imported" : "source",
 				disposition: isActive ? "active" : "future",
 				kind,
@@ -331,7 +331,7 @@ export const checkRoot = ({
 	return {
 		findings: inputFindings.length + findings,
 		messages: [
-			...inputFindings.map((problem) => ({ problem: name + ": " + problem })),
+			...inputFindings.map((problem) => ({ problem: `${name}: ${problem}` })),
 			...syntax.problems.map((problem) => ({ problem })),
 			...messages,
 		],

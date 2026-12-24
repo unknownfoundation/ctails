@@ -7,7 +7,7 @@ import {
 import { LOOK_PREVIEW } from "../../shared/browser-preview/settings.mjs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { viewsOf } from "../../../tests/e2e/lib/browser.mjs";
+import { viewsOf } from "../../shared/browser-preview/chrome-devtools-session.mjs";
 import {
 	loadPage,
 	parsePageJobs,
@@ -50,10 +50,14 @@ export const runDumpPages = async (
 					const html = await page.js("document.documentElement.outerHTML");
 					if (!html || page.errors().length)
 						throw new Error(
-							name + ": " + (page.errors().join(" | ") || "empty DOM"),
+							`${name}: ${page.errors().join(" | ") || "empty DOM"}`,
 						);
-					write(join(out, name + ".html"), html, LOOK_PREVIEW);
-					write(join(out, name + ".png"), await page.frame(), LOOK_PREVIEW);
+					write(join(out, `${name}.html`), html, LOOK_PREVIEW);
+					write(
+						join(out, `${name}.png`),
+						await page.captureFrame(),
+						LOOK_PREVIEW,
+					);
 				}
 			},
 			LOOK_PREVIEW,
@@ -63,7 +67,7 @@ export const runDumpPages = async (
 		);
 		return 0;
 	} catch (error) {
-		writeProblem("dump: " + error.message);
+		writeProblem(`dump: ${error.message}`);
 		return 1;
 	}
 };

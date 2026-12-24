@@ -14,16 +14,16 @@ const DRAWING = /\/(?:assets\/drawings|components)\/.*\.svg$/;
 const LOCALE_GUIDE = "docs/family/locales.md";
 const GENERATED_RECORDS = /generated product records/i;
 const BROWSER_COMMAND =
-	/node (tests\/e2e\/addresses\/interface-words\/run\.mjs) all/;
+	/node (tests\/browser\/shared\/support\/addresses\/interface-words\/run\.mjs) all/;
 
 export const checkLocaleGuide = (text, hasPath) => {
 	const findings = [];
 	if (!text.includes("npm run check -- interface-words"))
-		findings.push(LOCALE_GUIDE + ": name the source interface-word command");
+		findings.push(`${LOCALE_GUIDE}: name the source interface-word command`);
 	const browserPath = BROWSER_COMMAND.exec(text)?.[1];
 	if (!(browserPath && hasPath(browserPath)))
 		findings.push(
-			LOCALE_GUIDE + ": name the available browser interface-word command",
+			`${LOCALE_GUIDE}: name the available browser interface-word command`,
 		);
 	if (!(GENERATED_RECORDS.test(text) && text.includes("data-field")))
 		findings.push(
@@ -47,7 +47,7 @@ export const checkInterfaceSources = (
 	const sources = [...sharedSources, ...productSources, ...buildSources];
 	const findings = readInterfaceSourceFindings(sources);
 	if (selectedProduct && !hasSelectedSite)
-		findings.push(selectedProduct + ": unknown site");
+		findings.push(`${selectedProduct}: unknown site`);
 	findings.push(...guideFindings);
 	return buildCheckReport("interface-words", findings, [
 		[

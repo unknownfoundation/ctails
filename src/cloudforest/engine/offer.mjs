@@ -27,7 +27,7 @@ export function findSeatRange(seats) {
 
 export function buildCatalogueOffer(rule) {
 	if (!Object.values(GAME).includes(rule.id))
-		throw new Error("Unknown offer game " + rule.id);
+		throw new Error(`Unknown offer game ${rule.id}`);
 	return { capable: rule.enabled, enabled: rule.enabled, reasons: [] };
 }
 
@@ -46,7 +46,7 @@ export function resolveSelectedOffer({
 		pool.length > 0 &&
 		pool.every((card) => (histories[card.area] ?? []).includes(card.id));
 	const menu = rule.listKits
-		? rule.listKits.map(({ services }) => services)
+		? rule.listKits.map(({ services: kitSize }) => kitSize)
 		: rule.heights;
 	let counts = menu ?? [];
 	if (rule.listKits) {
@@ -80,6 +80,23 @@ export function formatSeatName(value, limit) {
 }
 
 export function readStoredTableSettings(table) {
+	const hasGameSettings = () => {
+		if (table.game === GAME.ladder) {
+			return (
+				Number.isSafeInteger(table.height) &&
+				typeof table.captionShown === "boolean"
+			);
+		}
+		if (table.game === GAME.lastCard || table.game === GAME.flash) {
+			return typeof table.captionShown === "boolean";
+		}
+		return (
+			table.game === GAME.collect &&
+			(table.services === undefined || Number.isSafeInteger(table.services)) &&
+			!Object.hasOwn(table, "length") &&
+			!Object.hasOwn(table, "captionShown")
+		);
+	};
 	return table &&
 		!Array.isArray(table) &&
 		typeof table.game === "string" &&
@@ -99,23 +116,23 @@ export function readStoredTableSettings(table) {
 		typeof table.way === "string" &&
 		Number.isFinite(table.answerSeconds) &&
 		(table.decks === undefined || Number.isSafeInteger(table.decks)) &&
-		(table.game === GAME.ladder
-			? Number.isSafeInteger(table.height) &&
-				typeof table.captionShown === "boolean"
-			: table.game === GAME.lastCard || table.game === GAME.flash
-				? typeof table.captionShown === "boolean"
-				: table.game === GAME.collect &&
-					(table.services === undefined ||
-						Number.isSafeInteger(table.services)) &&
-					!Object.hasOwn(table, "length") &&
-					!Object.hasOwn(table, "captionShown"))
+		hasGameSettings()
 		? table
 		: null;
 }
 
 export function buildOpeningSettings({ game, rule, areas, offer, shared }) {
-	if (game !== rule.id) throw new Error("Unknown settings game " + game);
+	if (game !== rule.id) throw new Error(`Unknown settings game ${game}`);
 	const value = findDefaultOfferCount(rule, offer);
+	const buildOfferedGameFields = () => {
+		if (game === GAME.ladder) {
+			return { height: value ?? null, captionShown: rule.captionShown };
+		}
+		if (game === GAME.lastCard || game === GAME.flash) {
+			return { captionShown: rule.captionShown };
+		}
+		return {};
+	};
 	return {
 		game,
 		areas: [...areas],
@@ -123,11 +140,7 @@ export function buildOpeningSettings({ game, rule, areas, offer, shared }) {
 		answerSeconds: shared.timer.chosen,
 		...(rule.deckChoices && { decks: rule.deckRebuildLimit }),
 		...(rule.listKits && { services: rule.defaultListEntries }),
-		...(game === GAME.ladder
-			? { height: value ?? null, captionShown: rule.captionShown }
-			: game === GAME.lastCard || game === GAME.flash
-				? { captionShown: rule.captionShown }
-				: {}),
+		...buildOfferedGameFields(),
 	};
 }
 

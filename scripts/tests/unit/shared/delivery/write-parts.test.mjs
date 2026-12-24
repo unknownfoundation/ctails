@@ -19,6 +19,17 @@ import {
 	renderListScript,
 } from "../../../../shared/delivery/write-parts.mjs";
 
+const HEAVY_PAGE_NAME_PATTERN = /^a\/two\.html: /;
+const OVERSIZED_FIRST_LOAD_PATTERN =
+	/^a\/index\.html: its first load is 512001 bytes/;
+const EXACT_PART_COMPUTE_LISTED_TWICE_PATTERN = /^part compute: listed twice$/;
+const OVERSIZED_PART_FINDING_PATTERN =
+	/^part big: 512001 bytes, over the budget of 512000 a part$/;
+const HASHED_ARTWORK_PART_NAME_PATTERN = /^artwork\.[0-9a-f]{16}\.js$/;
+const PART_SHA256_DIGEST_PATTERN = /^[0-9a-f]{64}$/;
+const LEADING_PART_COMPUTE_ITS_SCRIPT_THROWS_PATTERN =
+	/^part compute: its script throws: /;
+
 const FIVE_HUNDRED_KILOBYTES = 512000;
 const TEST_BUDGETS = Object.freeze({
 	default: FIVE_HUNDRED_KILOBYTES,
@@ -339,7 +350,7 @@ describe("the list of parts", () => {
 		});
 
 		assert.equal(problems.length, 1);
-		assert.match(problems[0], /^part compute: its script throws: /);
+		assert.match(problems[0], LEADING_PART_COMPUTE_ITS_SCRIPT_THROWS_PATTERN);
 	});
 
 	it("a content with no JSON form is a problem", () => {
@@ -447,7 +458,7 @@ describe("the budget of a first load", () => {
 		);
 
 		assert.equal(problems.length, 1);
-		assert.match(problems[0], /^a\/two\.html: /);
+		assert.match(problems[0], HEAVY_PAGE_NAME_PATTERN);
 	});
 
 	it("no page at all weighs nothing, and is no problem", () => {
@@ -721,10 +732,7 @@ describe("the parts written into dist", () => {
 			pages: heavyPages,
 		});
 		assert.equal(problems.length, 1);
-		assert.match(
-			problems[0],
-			/^a\/index\.html: its first load is 512001 bytes/,
-		);
+		assert.match(problems[0], OVERSIZED_FIRST_LOAD_PATTERN);
 		assert.deepEqual(files, []);
 		assert.equal(existsSync(join(root, "dist", "parts")), false);
 	});
@@ -750,11 +758,8 @@ describe("the parts written into dist", () => {
 			pages: lightPages,
 		});
 		assert.equal(problems.length, 2);
-		assert.match(problems[0], /^part compute: listed twice$/);
-		assert.match(
-			problems[1],
-			/^part big: 512001 bytes, over the budget of 512000 a part$/,
-		);
+		assert.match(problems[0], EXACT_PART_COMPUTE_LISTED_TWICE_PATTERN);
+		assert.match(problems[1], OVERSIZED_PART_FINDING_PATTERN);
 	});
 
 	it("the checksum a list holds is the SHA-256 of the JSON text of the content, as another tool computes it", () => {
@@ -798,8 +803,8 @@ it("indexes prepared part bytes by exact registration, name and delivered hash",
 	assert.deepEqual([...result.texts], [["artwork", artwork]]);
 	assert.equal(result.list[0].bytes, Buffer.byteLength(artwork));
 	assert.equal(result.list[0].name, "artwork");
-	assert.match(result.list[0].file, /^artwork\.[0-9a-f]{16}\.js$/);
-	assert.match(result.list[0].checksum, /^[0-9a-f]{64}$/);
+	assert.match(result.list[0].file, HASHED_ARTWORK_PART_NAME_PATTERN);
+	assert.match(result.list[0].checksum, PART_SHA256_DIGEST_PATTERN);
 	assert.deepEqual(readPart({ name: "expected", text: artwork }, delivery), {
 		problem: "part expected: its script registers the name artwork",
 	});

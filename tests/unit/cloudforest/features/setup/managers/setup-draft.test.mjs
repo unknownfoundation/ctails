@@ -36,15 +36,15 @@ function setupPositionFor(
 		if (selector === 'input[name="captions"]') return { checked: captions };
 		if (selector === NAME_INPUT)
 			return { value: from.row.name, placeholder: from.row.placeholder };
-		throw new Error("Unexpected selector " + selector);
+		throw new Error(`Unexpected selector ${selector}`);
 	};
-	return runForestModules(
-		[
+	return runForestModules({
+		paths: [
 			"features/setup/managers/setup-draft.mjs",
 			"features/setup/adapters/setup-fields.mjs",
 		],
-		"\nbuildSetupPosition",
-		{
+		source: "\nbuildSetupPosition",
+		sandbox: {
 			GAME: { ladder: "ladder" },
 			CAPTION_SWITCH: 'input[name="captions"]',
 			PLAYER_ROWS,
@@ -67,7 +67,7 @@ function setupPositionFor(
 			readSetupSeconds: () => 120,
 			buildSeatsForTable: assignSeats,
 		},
-	);
+	});
 }
 
 describe("Setup draft", () => {
@@ -114,19 +114,16 @@ describe("Setup draft", () => {
 		[5, true],
 		[15, false],
 	]) {
-		it(
-			"sends the selected " + height + " rungs and caption setting to Start",
-			() => {
-				const draft = setupPositionFor(ROWS, buildSeatsForTable, {
-					height,
-					captions,
-				})("ladder", "2");
-				assert.equal(draft.height, height);
-				assert.equal(draft.captionShown, captions);
-				assert.equal(Object.hasOwn(draft, "length"), false);
-				assert.equal(draft.seats.length, 2);
-			},
-		);
+		it(`sends the selected ${height} rungs and caption setting to Start`, () => {
+			const draft = setupPositionFor(ROWS, buildSeatsForTable, {
+				height,
+				captions,
+			})("ladder", "2");
+			assert.equal(draft.height, height);
+			assert.equal(draft.captionShown, captions);
+			assert.equal(Object.hasOwn(draft, "length"), false);
+			assert.equal(draft.seats.length, 2);
+		});
 	}
 
 	it("passes the player count and occupied portraits to the shared seat assignment", () => {

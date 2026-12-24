@@ -41,7 +41,7 @@ it("allows a relative or web address and names input that cannot be a source add
 		null,
 	]) {
 		assert.throws(() => requireSourceAddress(address), {
-			message: "Invalid source address " + address,
+			message: `Invalid source address ${address}`,
 		});
 	}
 });

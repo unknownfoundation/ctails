@@ -5,6 +5,10 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderFlashBoard } from "../../../../../../src/cloudforest/features/table/views/flash-board.mjs";
 
+const DATA_CARD_SLOT_RECORD_PATTERN =
+	/data-card="slot" data-record-id="q" data-answered><span class="card-back"/;
+const CLASS_RANK_WORTH_PATTERN = /class="rank worth"/;
+
 it("keeps an answered board place and covers the face", () => {
 	const board = renderFlashBoard({
 		slots: [
@@ -22,11 +26,8 @@ it("keeps an answered board place and covers the face", () => {
 		escape: String,
 		formatWord: (key) => key,
 	});
-	assert.match(
-		board.html,
-		/data-card="slot" data-record-id="q" data-answered><span class="card-back"/,
-	);
-	assert.doesNotMatch(board.html, /class="rank worth"/);
+	assert.match(board.html, DATA_CARD_SLOT_RECORD_PATTERN);
+	assert.doesNotMatch(board.html, CLASS_RANK_WORTH_PATTERN);
 });
 
 {

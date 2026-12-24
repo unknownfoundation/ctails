@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runStyleAudit } from "../../../../report/style-audit/style-audit.mjs";
 
+const SUPPORTED_PRODUCTS_PATTERN = /supported products/;
+
 const scale = {
 	items: [{ tokens: [{ name: "--space-1", $value: "0.5rem" }] }],
 };
@@ -13,7 +15,7 @@ const prepareAudit = (product, output) => ({
 		return scale;
 	},
 	readStylesheet: (path) => {
-		assert.equal(path, "dist/" + output);
+		assert.equal(path, `dist/${output}`);
 		return spacing;
 	},
 });
@@ -58,13 +60,13 @@ it("audits the declared stylesheet output of a newly registered product", () => 
 
 for (const scope of ["cloudsop", "specimen", ""]) {
 	it(`the style inventory rejects unsupported scope "${scope}"`, () => {
-		const result = audit(["--only=" + scope, "--totals"], {
+		const result = audit([`--only=${scope}`, "--totals"], {
 			...prepareAudit("cloudsoup", "cloudsoup/cloudsoup.css"),
 			readScale: () =>
 				assert.fail("unsupported scope must stop before reading the scale"),
 		});
 		assert.equal(result.status, 2);
-		assert.match(result.problems.join("\n"), /supported products/);
+		assert.match(result.problems.join("\n"), SUPPORTED_PRODUCTS_PATTERN);
 		assert.deepEqual(result.lines, []);
 	});
 }

@@ -39,12 +39,12 @@ export function onLayerTab(event, page, layer) {
 	}
 }
 
-export function bindLayerKeys(
+export function bindLayerKeys({
 	page,
 	layers,
 	keyboard,
-	{ clearSearch, isAboutOpen },
-) {
+	actions: { clearSearch, isAboutOpen },
+}) {
 	keyboard.registerCloser(() => {
 		if (layers.isDrawerOpen()) {
 			layers.hideDrawer(true);

@@ -36,7 +36,7 @@ export function applyTurnLightHold() {
 export function applySeatLights() {
 	const seat = readTableTurnSeat(),
 		box = readTableBox(table);
-	if (!box.width || !isHandTable(table)) return;
+	if (!(box.width && isHandTable(table))) return;
 	const surface = { table, findElement, pageDocument };
 	paintLanternMask(
 		surface,
@@ -73,7 +73,7 @@ export function applySeatLights() {
 			.flatMap((id) => {
 				const row = findLightRow(id);
 				return row
-					? [{ key: "hand:" + id, bright: true, ...calculateSpotlight(row) }]
+					? [{ key: `hand:${id}`, bright: true, ...calculateSpotlight(row) }]
 					: [];
 			});
 		const stack = wanted.deck ? readDeckLight(table, findElement) : null;
@@ -98,7 +98,7 @@ export function applySeatLights() {
 		seats: wanted.seats.map(findLightSeatIndex).filter((at) => at >= 0),
 		deck: wanted.deck,
 	});
-	const own = "hand:" + findLightSeatIndex(seatId);
+	const own = `hand:${findLightSeatIndex(seatId)}`;
 	const target = pools.find((row) => row.key === own) ?? tableLayout.turnLight;
 	paintActionLights(
 		surface,

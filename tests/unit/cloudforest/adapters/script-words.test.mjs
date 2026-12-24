@@ -5,10 +5,10 @@ import "../../../../src/cloudforest/adapters/script-words.mjs";
 import { runForestModules } from "../../../support/cloudforest/module-probe.mjs";
 
 it("reads a plural form and preserves braces in the supplied name", () => {
-	const read = runForestModules(
-		["adapters/script-words.mjs"],
-		"startScriptWords(); formatWord",
-		{
+	const read = runForestModules({
+		paths: ["adapters/script-words.mjs"],
+		source: "startScriptWords(); formatWord",
+		sandbox: {
 			pageDocument: {
 				getElementById: () => ({
 					textContent:
@@ -18,7 +18,7 @@ it("reads a plural form and preserves braces in the supplied name", () => {
 			selectElements: () => [],
 			DATA_LABEL: "[data-label]",
 		},
-	);
+	});
 	assert.equal(
 		read("score.points", { name: "Player {one}", points: 2 }, 2),
 		"Player {one} earned 2 points",

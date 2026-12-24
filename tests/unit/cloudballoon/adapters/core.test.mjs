@@ -5,7 +5,9 @@ import {
 	readDurationMilliseconds,
 	formatWord,
 } from "../../../../src/cloudballoon/adapters/core.mjs";
-import { supplyQuizDocument } from "../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../fixtures/cloudballoon/browser-values.mjs";
+
+const MISSING_QUIZ_WORD_TEST_PATTERN = /Missing quiz word test.absent/;
 
 it("guards no-script before reading page state and converts either CSS time unit", (test) => {
 	const documentElement = {};
@@ -20,7 +22,7 @@ it("guards no-script before reading page state and converts either CSS time unit
 	assert.equal(formatWord("test.label", { n: 2 }), "Choose 2");
 	assert.throws(
 		() => formatWord("test.absent"),
-		/Missing quiz word test.absent/,
+		new RegExp(MISSING_QUIZ_WORD_TEST_PATTERN),
 	);
 	assert.equal(
 		startQuizPage({

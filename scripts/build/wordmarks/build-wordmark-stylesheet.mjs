@@ -125,5 +125,5 @@ export const buildWordmarkStylesheet = async (settings, readFont) => {
 		drawings.push(`${name} ${cloud.svg.length} ${label.svg.length}`);
 	}
 
-	return { stylesheet: rules.join("\n") + "\n", drawings };
+	return { stylesheet: `${rules.join("\n")}\n`, drawings };
 };

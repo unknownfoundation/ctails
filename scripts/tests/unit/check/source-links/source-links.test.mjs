@@ -22,7 +22,7 @@ it("runs the source law without a selector on a product build", async () => {
 	assert.equal(result.code, 1, result.stderr);
 	assert.ok(
 		result.lines.some((line) =>
-			line.includes(PAGE + ":1: leaves its product without a new tab"),
+			line.includes(`${PAGE}:1: leaves its product without a new tab`),
 		),
 	);
 });

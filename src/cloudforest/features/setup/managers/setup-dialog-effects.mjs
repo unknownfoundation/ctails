@@ -22,12 +22,12 @@ export function showSetupPortraitChoices(choices, opener) {
 	choices.querySelector('[aria-pressed="true"]').focus();
 }
 
-export function showNextNameFocus(
+export function showNextNameFocus({
 	dialog,
 	selectElements,
 	event,
 	following = globalThis.Node?.DOCUMENT_POSITION_FOLLOWING,
-) {
+}) {
 	const input = event.target;
 	if (
 		event.key !== "Enter" ||
@@ -43,11 +43,12 @@ export function showNextNameFocus(
 	const fields = selectElements(NAME_INPUT, dialog).filter(isShown);
 	const after =
 		fields[fields.indexOf(input) + 1] ||
-		selectElements("button, a[href], input", dialog).filter(
+		selectElements("button, a[href], input", dialog).find(
 			(element) =>
 				isShown(element) &&
+				// biome-ignore lint/suspicious/noBitwiseOperators: compareDocumentPosition returns a bit mask
 				row.compareDocumentPosition(element) & following &&
 				!row.contains(element),
-		)[0];
+		);
 	after?.focus();
 }

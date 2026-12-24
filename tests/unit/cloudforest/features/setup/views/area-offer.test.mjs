@@ -14,17 +14,17 @@ it("keeps an unchanged menu mounted and draws each choice's availability", () =>
 			["legend", legend],
 			[".length-choices", choices],
 		]).get(selector) ?? field;
-	paintLengthChoices(
-		{},
-		lookup,
-		() => inputs,
-		{ createElement: () => assert.fail("Unchanged menu") },
-		"Rungs",
-		[5, 10, 15],
-		"rungs",
-		[5, 15],
-		15,
-	);
+	paintLengthChoices({
+		dialog: {},
+		findElement: lookup,
+		selectElements: () => inputs,
+		page: { createElement: () => assert.fail("Unchanged menu") },
+		label: "Rungs",
+		menu: [5, 10, 15],
+		unit: "rungs",
+		selectable: [5, 15],
+		chosen: 15,
+	});
 	assert.deepEqual(inputs, [
 		{ value: "5", checked: false, disabled: false },
 		{ value: "10", checked: false, disabled: true },

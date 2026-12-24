@@ -22,7 +22,7 @@ export function renderReviewCases(buildStamp, pageAssets) {
 						// a case of another product opens in a new tab, as every link that leaves its product does
 						'<article><h3><a href="' +
 						formatHtmlText(
-							row.state.startsWith("?") ? "index.html" + row.state : row.state,
+							row.state.startsWith("?") ? `index.html${row.state}` : row.state,
 						) +
 						'"' +
 						(row.state.startsWith("?") ? "" : NEW_TAB_ATTRIBUTES) +
@@ -86,7 +86,7 @@ export function renderReviewCases(buildStamp, pageAssets) {
 			formatHtmlText(ends.title) +
 			"</h2><table><thead><tr>" +
 			ends.columns
-				.map((label) => '<th scope="col">' + formatHtmlText(label) + "</th>")
+				.map((label) => `<th scope="col">${formatHtmlText(label)}</th>`)
 				.join("") +
 			"</tr></thead><tbody>",
 		...rows,

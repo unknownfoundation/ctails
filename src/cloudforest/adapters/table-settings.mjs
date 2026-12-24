@@ -110,6 +110,15 @@ export function buildTableSettings({
 		id = null,
 	) {
 		const typed = buildNamesBySlot(names);
+		const readGameFields = () => {
+			if (game === GAME.ladder) {
+				return { height, captionShown };
+			}
+			if (game === GAME.lastCard || game === GAME.flash) {
+				return { captionShown };
+			}
+			return {};
+		};
 		write(
 			{
 				names: typed,
@@ -121,11 +130,7 @@ export function buildTableSettings({
 					answerSeconds,
 					...(decks !== undefined && { decks }),
 					...(game === GAME.collect && services !== undefined && { services }),
-					...(game === GAME.ladder
-						? { height, captionShown }
-						: game === GAME.lastCard || game === GAME.flash
-							? { captionShown }
-							: {}),
+					...readGameFields(),
 				},
 			},
 			id,

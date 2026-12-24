@@ -15,14 +15,16 @@ it("The catalogue preserves question membership and the review page uses its con
 		"../../../../../src/cloudballoon/build/content/page-settings.mjs"
 	);
 	assert.equal(quiz.id, CONFIG.quiz);
-	for (const quiz of quizzes.filter((quiz) => quiz.id !== "all")) {
+	for (const currentQuiz of quizzes.filter(
+		(observedQuiz) => observedQuiz.id !== "all",
+	)) {
 		assert.deepEqual(
-			quiz.ids,
-			pool.parts[quiz.id].questions.map((question) => question.id),
-			quiz.id,
+			currentQuiz.ids,
+			pool.parts[currentQuiz.id].questions.map((question) => question.id),
+			currentQuiz.id,
 		);
 	}
-	assert.ok(quizzes.some((quiz) => quiz.id === "all"));
+	assert.ok(quizzes.some((currentQuiz) => currentQuiz.id === "all"));
 	assert.equal(QUESTIONS.length, REVIEW.lengthCount);
 	assert.equal(
 		new Set(QUESTIONS.map((question) => question.id)).size,

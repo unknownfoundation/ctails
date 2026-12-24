@@ -26,7 +26,7 @@ it("retries a failed board script and shares the successful load", async () => {
 	scripts[0].onerror();
 	await assert.rejects(first, {
 		name: "ForestPartError",
-		message: address + " did not load",
+		message: `${address} did not load`,
 	});
 	const retry = loadBoardViews(page, address);
 	assert.equal(scripts.length, 2);

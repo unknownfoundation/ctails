@@ -8,7 +8,7 @@ it("includes the supplied difficulty and service in the question header", () => 
 		state: "answer",
 		difficulty: "Easy",
 		service: "Amazon S3",
-		words: (_key, { difficulty, service }) => service + " / " + difficulty,
+		words: (_key, { difficulty, service }) => `${service} / ${difficulty}`,
 		question: ({ header }) => header,
 	});
 	assert.equal(

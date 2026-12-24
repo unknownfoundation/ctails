@@ -5,7 +5,7 @@ import {
 	readEndingHeading,
 	bindEndingActionListeners,
 } from "../../../../../../src/cloudforest/features/ending/adapters/ending-controls.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const endingPage = () =>
 	builtDocument(`

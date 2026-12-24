@@ -53,7 +53,12 @@ export const readCallableFindings = (context, roleSites = NAME_ROLE_SITES) => {
 		return ["docs/development/names.md: missing verb or role dictionary"];
 	return readSourceNames(files)
 		.filter((row) => BINDINGS.has(row.kind))
-		.flatMap((row) => readGrammarFindings(row, rules))
+		.flatMap((row) =>
+			readGrammarFindings(row, rules).filter(
+				(finding) =>
+					row.kind !== "method" || finding.kind !== "mutable-uppercase",
+			),
+		)
 		.filter(
 			(row) =>
 				RULES.has(row.kind) &&

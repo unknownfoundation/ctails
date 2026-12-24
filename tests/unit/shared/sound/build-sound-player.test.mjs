@@ -3,13 +3,17 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildSoundPlayer } from "../../../../src/shared/sound/build-sound-player.mjs";
 
+const UNKNOWN_SOUND_CUE_MISSING_PATTERN = /Unknown sound cue "missing"/;
+const UNKNOWN_SOUND_LAYER_KIND_PATTERN =
+	/Unknown sound layer kind "whistle" in cue "press"/;
+
 const openSoundPlayer = (test, resume, playback = {}) => {
 	const toneStarts = [];
 	const noiseStarts = [];
 	const connections = [];
 	const audioParameter = () => ({
-		setValueAtTime() {},
-		exponentialRampToValueAtTime() {},
+		setValueAtTime: () => undefined,
+		exponentialRampToValueAtTime: () => undefined,
 	});
 	const limiter = {
 		threshold: {},
@@ -39,9 +43,9 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 		createOscillator() {
 			return {
 				frequency: audioParameter(),
-				connect() {},
+				connect: () => undefined,
 				start: (at) => toneStarts.push(at),
-				stop() {},
+				stop: () => undefined,
 			};
 		}
 		createBuffer(_channels, frames) {
@@ -49,13 +53,13 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 		}
 		createBufferSource() {
 			return {
-				connect: () => {},
+				connect: () => undefined,
 				start: (at) => noiseStarts.push(at),
-				stop: () => {},
+				stop: () => undefined,
 			};
 		}
 		createBiquadFilter() {
-			return { frequency: audioParameter(), Q: {}, connect: () => {} };
+			return { frequency: audioParameter(), Q: {}, connect: () => undefined };
 		}
 	}
 	const browser = {
@@ -70,7 +74,7 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 		for (const name of Object.keys(browser))
 			Reflect.deleteProperty(globalThis, name);
 	});
-	const warning = test.mock.method(console, "warn", () => {});
+	const warning = test.mock.method(console, "warn", () => undefined);
 	const player = buildSoundPlayer(
 		{
 			volumeShare: 0.1,
@@ -106,17 +110,16 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 	};
 };
 
-it("reports a refused resume once and preserves the browser's reason", async (test) => {
+it("consumes an expected autoplay refusal without console output", async (test) => {
 	const refusal = new Error("Audio is blocked");
+	const errors = test.mock.method(console, "error", () => undefined);
 	const { player, warning } = openSoundPlayer(test, () =>
 		Promise.reject(refusal),
 	);
 	player.play("press");
 	await Promise.resolve();
-	assert.deepEqual(
-		warning.mock.calls.map(({ arguments: args }) => args),
-		[["Audio resume failed", refusal]],
-	);
+	assert.equal(warning.mock.callCount(), 0);
+	assert.equal(errors.mock.callCount(), 0);
 });
 
 it("schedules the cue at the same time when audio can resume", async (test) => {
@@ -159,7 +162,10 @@ it("overlapping cues use visual timing first and fall back to settings for their
 
 it("names an unknown cue before opening the audio context", (test) => {
 	const { player } = openSoundPlayer(test, () => Promise.resolve());
-	assert.throws(() => player.play("missing"), /Unknown sound cue "missing"/);
+	assert.throws(
+		() => player.play("missing"),
+		new RegExp(UNKNOWN_SOUND_CUE_MISSING_PATTERN),
+	);
 	assert.equal(player.isAudioReady(), false);
 });
 
@@ -169,7 +175,7 @@ it("names an unknown layer and its cue when it reads settings", (test) => {
 			openSoundPlayer(test, () => Promise.resolve(), {
 				layers: [{ kind: "whistle" }],
 			}),
-		/Unknown sound layer kind "whistle" in cue "press"/,
+		new RegExp(UNKNOWN_SOUND_LAYER_KIND_PATTERN),
 	);
 });
 

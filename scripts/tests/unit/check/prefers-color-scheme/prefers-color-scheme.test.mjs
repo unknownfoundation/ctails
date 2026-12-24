@@ -6,6 +6,9 @@ import {
 } from "../../../../check/prefers-color-scheme/prefers-color-scheme.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const TRAILING_2_FILES_READ_FINDINGS_PATTERN = /2 files read, 2 findings$/;
+const TRAILING_1_FILES_READ_0_FINDINGS_PATTERN = /1 files read, 0 findings$/;
+
 it("reports each line naming the browser color scheme preference regardless of case", () => {
 	const source = [
 		"@media (prefers-color-scheme: dark) {}",
@@ -18,10 +21,7 @@ it("reports each line naming the browser color scheme preference regardless of c
 
 it("keeps longer words that merely contain the preference name", () => {
 	const preference = "prefers-color-scheme";
-	assert.deepEqual(
-		findColorSchemeLines("x" + preference + "\n" + preference + "x"),
-		[],
-	);
+	assert.deepEqual(findColorSchemeLines(`x${preference}\n${preference}x`), []);
 });
 const check = (files) => {
 	const result = runColorSchemeCheck(buildCheckValues(files));
@@ -45,7 +45,7 @@ it("reports CSS media rules and scripted color-scheme preferences in source", ()
 			"prefers-color-scheme: src/cloudsoup/app.mjs:1: remove prefers-color-scheme to keep one look",
 		),
 	);
-	assert.match(result.last, /2 files read, 2 findings$/);
+	assert.match(result.last, TRAILING_2_FILES_READ_FINDINGS_PATTERN);
 });
 
 it("allows a single look, other media preferences and examples outside source", () => {
@@ -55,12 +55,12 @@ it("allows a single look, other media preferences and examples outside source", 
 		"tests/example.css": "@media (prefers-color-scheme: dark) {}",
 	});
 	assert.equal(result.code, 0, result.stderr);
-	assert.match(result.last, /1 files read, 0 findings$/);
+	assert.match(result.last, TRAILING_1_FILES_READ_0_FINDINGS_PATTERN);
 });
 
 for (const suffix of ["html", "js", "json", "svg", "txt"]) {
-	it("reads the scheme preference in " + suffix + " source", () => {
-		const file = "src/example/sample." + suffix;
+	it(`reads the scheme preference in ${suffix} source`, () => {
+		const file = `src/example/sample.${suffix}`;
 		assert.deepEqual(check({ [file]: "prefers-color-scheme" }).lines, [
 			"prefers-color-scheme: " +
 				file +

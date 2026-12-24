@@ -71,7 +71,7 @@ const checkLink = (link, place, { search, label, newTab, maximumLength }) => {
 		!["noopener", "noreferrer"].every((word) =>
 			attributes.rel?.split(WHITESPACE_SEPARATOR).includes(word),
 		) ||
-		!attributes["aria-label"]?.endsWith(" " + newTab) ||
+		!attributes["aria-label"]?.endsWith(` ${newTab}`) ||
 		Object.hasOwn(attributes, "title")
 	) {
 		return "Search the web needs a named, safe new tab and no tooltip";
@@ -145,7 +145,7 @@ const isVerdictLink = (policy, link) => {
 	);
 };
 
-const formatFinding = (node, message) => node.line + ": " + message;
+const formatFinding = (node, message) => `${node.line}: ${message}`;
 
 const checkAnswerLinks = (policy, candidates, settings) => {
 	return [...candidates].flatMap((link) => {
@@ -201,10 +201,7 @@ const checkRowLinks = (policy, nodes, { candidates, settings }) => {
 		for (const searchLink of links) placedLinks.add(searchLink);
 		if (links.length !== 1) {
 			findings.push(
-				formatFinding(
-					row,
-					"each " + place + " row needs one Search the web link",
-				),
+				formatFinding(row, `each ${place} row needs one Search the web link`),
 			);
 			continue;
 		}

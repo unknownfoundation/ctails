@@ -84,7 +84,7 @@ describe("Shared live table", () => {
 					},
 					[],
 				),
-				"verdict." + message,
+				`verdict.${message}`,
 			);
 		}
 	});

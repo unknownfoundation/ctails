@@ -5,6 +5,8 @@ import {
 	renderLabelAttributes,
 } from "../../../../src/cloudballoon/shared/marked-words.mjs";
 
+const MISSING_MARKUP_SLOT_UNKNOWN_PATTERN = /Missing markup slot unknown/;
+
 it("fills each supplied slot once and preserves escaped label provenance", () => {
 	assert.equal(
 		renderFilledMarkup("{notice} / {counter}", {
@@ -15,7 +17,7 @@ it("fills each supplied slot once and preserves escaped label provenance", () =>
 	);
 	assert.throws(
 		() => renderFilledMarkup("{unknown}", {}),
-		/Missing markup slot unknown/,
+		new RegExp(MISSING_MARKUP_SLOT_UNKNOWN_PATTERN),
 	);
 	assert.equal(
 		renderLabelAttributes("quiz", null, (value) => value),

@@ -19,7 +19,7 @@ import {
 	tableSeats,
 } from "../../../game-tables.mjs";
 import { readToken } from "../../../adapters/token-reads.mjs";
-import { playing, findPlaySeat, reviewing } from "./table-opening.mjs";
+import { playing, findPlaySeat } from "./table-opening.mjs";
 import {
 	paintCloudTransform,
 	readCloudBox,
@@ -66,7 +66,6 @@ import { schedulePageFrame } from "../../../adapters/page-lifecycle.mjs";
 
 let applySeatLights;
 let applySeatLightOrder;
-let isSetupReview;
 // the table's box also changes where its content grows (a phone), so the places follow the box and not the window alone
 let tableObserver;
 let measuredWidth;
@@ -76,11 +75,9 @@ export let tableLayout;
 export function bindTableScenery({
 	applySeatLights: applySeatLightsInput,
 	applySeatLightOrder: orderSeatLightsInput,
-	isSetupReview: readSetupReview,
 }) {
 	applySeatLights = applySeatLightsInput;
 	applySeatLightOrder = orderSeatLightsInput;
-	isSetupReview = readSetupReview;
 }
 
 export function measureStackedHand(hand) {
@@ -123,7 +120,7 @@ export function bindHandRail(hand) {
 export function applyTableLayout() {
 	const tablePosition = playing?.table;
 	const box = readTableBox(table);
-	if (!tablePosition || !box.width) return;
+	if (!(tablePosition && box.width)) return;
 	const screenClass = readScreenClass();
 	const layout = readBoardViews().layout;
 	const settings = layout.resolveLayoutSettings(
@@ -132,16 +129,23 @@ export function applyTableLayout() {
 		tablePosition.game,
 	);
 	const hasBoard = settings.middle === "board";
-	if (!tablePosition.rules.game.handSize && !hasBoard) return;
+	if (!(tablePosition.rules.game.handSize || hasBoard)) return;
 	measuredWidth = box.width;
 	measuredHeight = box.height;
 	const stump = readTableStump(table, findElement);
 	if (!tableObserver) {
-		tableObserver = bindTableBox(table, stump, () => {
-			const current = readTableBox(table);
-			if (current.width !== measuredWidth || current.height !== measuredHeight)
-				applyTableLayout();
-			else paintFittedStumpClouds(stump);
+		tableObserver = bindTableBox({
+			table,
+			stump,
+			onResize: () => {
+				const current = readTableBox(table);
+				if (
+					current.width !== measuredWidth ||
+					current.height !== measuredHeight
+				)
+					applyTableLayout();
+				else paintFittedStumpClouds(stump);
+			},
 		});
 	}
 	if (isHandArrangementStacked !== stackedArrangement.matches)
@@ -238,8 +242,6 @@ function applyModelArrangement(
 		});
 		paintSeats();
 	}
-	if ((reviewing || isSetupReview()) && tableLayout.problems.length)
-		console.warn("Table layout", tableLayout.problems);
 	paintHandPoses(hands, tableLayout.seats);
 	paintCentrePlacement(
 		{ table, findElement },
@@ -270,8 +272,7 @@ function paintFittedStumpClouds(stump) {
 	for (const cloud of readStumpClouds(stump, selectElements)) {
 		const { y, height } = readCloudBox(cloud);
 		const centre = y + height / 2;
-		const lift =
-			"translate(0 " + centre * (1 - scale) + ") scale(1 " + scale + ")";
+		const lift = `translate(0 ${centre * (1 - scale)}) scale(1 ${scale})`;
 		paintCloudTransform(cloud, lift);
 		paintCloudVisibility(cloud, true);
 		const bounds = readRearCloudBounds(cloud);
@@ -281,18 +282,20 @@ function paintFittedStumpClouds(stump) {
 			table,
 			findElement,
 		});
-		const across = resolveCloudShift(bounds, words, plate, gameData.layout.air);
+		const across = resolveCloudShift({
+			cloud: bounds,
+			words,
+			plate,
+			air: gameData.layout.air,
+		});
 		if (across === null) paintCloudVisibility(cloud, false);
 		else if (across)
-			paintCloudTransform(
-				cloud,
-				"translate(" + across / horizontal + " 0) " + lift,
-			);
+			paintCloudTransform(cloud, `translate(${across / horizontal} 0) ${lift}`);
 	}
 }
 
 // A cloud that cannot fit between the title and the top plate is left out.
-function resolveCloudShift(cloud, words, plate, air) {
+function resolveCloudShift({ cloud, words, plate, air }) {
 	const isIntersectingCloud = (box) =>
 		box.top < cloud.bottom && box.bottom > cloud.top;
 	const start = Math.max(
@@ -307,7 +310,7 @@ function resolveCloudShift(cloud, words, plate, air) {
 
 // Summing rounded cards and gaps keeps the last card from wrapping.
 function findBoardWidth({ board, cardWidth }) {
-	if (!board) return undefined;
+	if (!board) return;
 	return (
 		calculateRoundedLayoutLength(cardWidth) * board.columns +
 		calculateRoundedLayoutLength(board.gap) * (board.columns - 1)

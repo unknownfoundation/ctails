@@ -1,3 +1,4 @@
+import { compareText } from "../../shared/compare-text.mjs";
 export function listCollectIcons(questions) {
 	return [
 		...new Set(
@@ -5,7 +6,7 @@ export function listCollectIcons(questions) {
 				.filter((question) => question.hasServiceIcon)
 				.map((question) => question.service),
 		),
-	].sort();
+	].sort(compareText);
 }
 
 // Shuffling changes the names on the lists and spares, while every seat keeps the same eligibility counts.
@@ -14,7 +15,7 @@ export function buildCollectOpeningSupply({ icons, seats, entries, rule }) {
 	const lists = Array.from({ length: seats }, (_value, seat) =>
 		Array.from(
 			{ length: entries },
-			(_value, entry) => icons[(seat * entries + entry) % icons.length],
+			(_unusedEntry, entry) => icons[(seat * entries + entry) % icons.length],
 		),
 	);
 	const spares = icons.filter(

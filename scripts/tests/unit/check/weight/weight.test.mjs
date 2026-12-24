@@ -56,26 +56,26 @@ it("reports the missing local resource and the held build manifest independently
 describe("weight check", () => {
 	for (const product of ["cloudballoon", "cloudsunset"]) {
 		it(`weighs each declared loader part on disk independently of its page and siblings for ${product}`, () => {
-			const productSourceFolder = "src/" + product;
-			const dist = "dist/" + product;
-			const storage = dist + "/parts/storage.js";
+			const productSourceFolder = `src/${product}`;
+			const dist = `dist/${product}`;
+			const storage = `${dist}/parts/storage.js`;
 			const limit = budgets.sites[product]?.bytes ?? budgets.default;
 			const files = {
 				"scripts/shared/config/weight-budgets.mjs": budgets,
-				[productSourceFolder + "/build/config.mjs"]: {
+				[`${productSourceFolder}/build/config.mjs`]: {
 					parts: {
-						out: product + "/parts",
+						out: `${product}/parts`,
 						files: [{ name: "storage" }, { name: "compute" }],
 					},
 				},
-				[dist + "/index.html"]: "x".repeat(limit),
-				[dist + "/parts/compute.js"]: "x".repeat(budgets.default),
+				[`${dist}/index.html`]: "x".repeat(limit),
+				[`${dist}/parts/compute.js`]: "x".repeat(budgets.default),
 			};
 
 			const missing = inspectWeight(files);
 			assert.equal(missing.code, 1);
 			assert.deepEqual(missing.lines.slice(-2), [
-				"weight: missing loader part " + storage,
+				`weight: missing loader part ${storage}`,
 				"weight: 1 built pages read, 1 held loader parts read, 1 finding",
 			]);
 			const run = (size) =>
@@ -204,7 +204,7 @@ describe("weight check", () => {
 			"weight: 1 built pages read, 2 held loader parts read, 0 findings",
 		);
 
-		const planted = readPageWeight(pageWeightAtLimit + " ");
+		const planted = readPageWeight(`${pageWeightAtLimit} `);
 
 		assert.equal(planted.code, 1, planted.stderr);
 		assert.deepEqual(planted.lines, [
@@ -223,7 +223,7 @@ describe("weight check", () => {
 					[quizPage]: pageWeightAtLimit,
 					[path]: content,
 				});
-			const planted = readContentWeight(pageWeightAtLimit + " ");
+			const planted = readContentWeight(`${pageWeightAtLimit} `);
 
 			assert.equal(planted.code, 1, planted.stderr || planted.lines.join("\n"));
 			assert.deepEqual(planted.lines, [
@@ -261,9 +261,9 @@ describe("weight check", () => {
 		const sunsetOutputFolder = "dist/cloudsunset/";
 		const root = {
 			"scripts/shared/config/weight-budgets.mjs": budgets,
-			[sunsetOutputFolder + "a.html"]: "Small",
-			[sunsetOutputFolder + "b.html"]: "Longest page",
-			[sunsetOutputFolder + "c.html"]: "Shorter",
+			[`${sunsetOutputFolder}a.html`]: "Small",
+			[`${sunsetOutputFolder}b.html`]: "Longest page",
+			[`${sunsetOutputFolder}c.html`]: "Shorter",
 		};
 		const result = inspectWeight(root);
 

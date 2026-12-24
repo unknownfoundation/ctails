@@ -8,8 +8,10 @@ import {
 export function showQuietFocus(element, stackedArrangement) {
 	if (!element) return;
 	if (
-		!element.hasAttribute("tabindex") &&
-		!element.matches("a[href], button, summary, input")
+		!(
+			element.hasAttribute("tabindex") ||
+			element.matches("a[href], button, summary, input")
+		)
 	)
 		element.setAttribute("tabindex", "-1");
 	element.focus({ preventScroll: true });
@@ -36,14 +38,14 @@ export function showHandoverFocus(table, card, focus) {
 	};
 	card.setAttribute(QUIET_FOCUS_ATTRIBUTE, "");
 	const options = { capture: true, signal: listeners.signal };
-	bindHandoverListeners(table, card, clearQuietFocus, options);
+	bindHandoverListeners({ table, card, release: clearQuietFocus, options });
 	focus(card);
 }
 
 export function showFocusedHandCard(card, isStacked) {
 	if (
 		card.matches?.(".hand .pick") &&
-		(isStacked || card.closest(HAND + "[" + HAND_SCROLL_ATTRIBUTE + "]"))
+		(isStacked || card.closest(`${HAND}[${HAND_SCROLL_ATTRIBUTE}]`))
 	)
 		card.scrollIntoView({
 			block: "nearest",

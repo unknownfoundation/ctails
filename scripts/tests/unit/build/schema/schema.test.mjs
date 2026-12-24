@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runSchemaCommand } from "../../../../build/schema/schema.mjs";
 
+const LEADING_USAGE_PATTERN = /^usage:/;
+const LEADING_SCHEMA_JSON_POSITION_PATTERN = /^schema: .*JSON.*position/;
+
 const INPUT = "cards.json";
 const OUTPUT = "cards.schema.json";
 const CARDS = '[{"card":"table"}]\n';
@@ -63,7 +66,7 @@ it("requires exactly one input and preserves an existing schema on usage errors"
 		cases.map(({ code }) => code),
 		[2, 2],
 	);
-	for (const { line } of cases) assert.match(line, /^usage:/);
+	for (const { line } of cases) assert.match(line, LEADING_USAGE_PATTERN);
 	assert.equal(values.files[INPUT], CARDS);
 	assert.equal(values.files[OUTPUT], previous);
 	assert.deepEqual(values.readPaths, []);
@@ -149,7 +152,7 @@ it("reports malformed JSON and preserves the previous schema", () => {
 	const values = prepareSchema({ [INPUT]: "{", [OUTPUT]: "previous schema" });
 	const result = values.run(INPUT);
 	assert.equal(result.code, 1);
-	assert.match(result.line, /^schema: .*JSON.*position/);
+	assert.match(result.line, LEADING_SCHEMA_JSON_POSITION_PATTERN);
 	assert.equal(values.files[OUTPUT], "previous schema");
 	assert.deepEqual(values.actions, []);
 });

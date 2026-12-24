@@ -42,7 +42,7 @@ export const buildSourceModuleReader = ({
 				source.slice(reference.end);
 		}
 		const url = changed
-			? "data:text/javascript;base64," + Buffer.from(source).toString("base64")
+			? `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
 			: location;
 		visited.set(file, url);
 		return url;

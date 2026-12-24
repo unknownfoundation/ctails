@@ -33,19 +33,24 @@ export function buildRegisterDays(registerPayload) {
 		formatWordSlots(registerPayload.day, buildDateParts(index));
 
 	const resolveDayUrgency = (index, end) =>
-		resolveEndUrgency(index, end, registerPayload.near, registerPayload.mid);
+		resolveEndUrgency({
+			day: index,
+			end,
+			near: registerPayload.near,
+			middle: registerPayload.mid,
+		});
 
 	const resolvePeriodUrgency = (group, index) =>
-		resolvePeriodUrgencyStep(
-			{
+		resolvePeriodUrgencyStep({
+			period: {
 				first: group.first,
 				last: group.last,
 				reachesBack: group.periodIndex === 0,
 			},
-			index,
-			registerPayload.near,
-			registerPayload.mid,
-		);
+			day: index,
+			near: registerPayload.near,
+			middle: registerPayload.mid,
+		});
 
 	const formatDaysLeft = (left) =>
 		left <= 0
@@ -61,12 +66,12 @@ export function buildRegisterDays(registerPayload) {
 		const from = buildDateParts(firstIndex),
 			to = buildDateParts(lastIndex);
 		const last = formatWordSlots(registerPayload.monthYear, to);
-		const shape = resolveMonthRangeShape(
-			from.year,
-			from.monthIndex,
-			to.year,
-			to.monthIndex,
-		);
+		const shape = resolveMonthRangeShape({
+			firstYear: from.year,
+			firstMonth: from.monthIndex,
+			lastYear: to.year,
+			lastMonth: to.monthIndex,
+		});
 		if (shape === "same-month") return last;
 		const first =
 			shape === "same-year"

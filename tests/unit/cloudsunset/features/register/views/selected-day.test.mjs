@@ -8,7 +8,7 @@ import {
 	paintPlateUrgency,
 	paintSelectedDay,
 } from "../../../../../../src/cloudsunset/features/register/views/selected-day.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the rewritten day and its spoken source refer to the same calendar day", (t) => {
 	const page = registerFixture(t);

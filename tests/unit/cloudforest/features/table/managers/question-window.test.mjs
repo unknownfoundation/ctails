@@ -5,23 +5,23 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/seats.mjs";
-import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
-import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
+import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
+import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
 import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 
 describe("The playing table at the page boundary", () => {
 	it("an empty pile clears the last card and its spoken name", () => {
 		const removed = [],
 			pile = { removeAttribute: (key) => removed.push(key) },
-			top = { replaceChildren() {}, dataset: { card: "old" } };
-		const paint = runForestModules(
-			[
+			top = { replaceChildren: () => undefined, dataset: { card: "old" } };
+		const paint = runForestModules({
+			paths: [
 				"features/table/managers/table-control-routing.mjs",
 				"features/table/managers/question-window.mjs",
 			],
-			"\npaintPile",
-			{
+			source: "\npaintPile",
+			sandbox: {
 				tableScene: { pile: [], controls: [] },
 				table: {},
 				pageDocument: new EventTarget(),
@@ -31,7 +31,7 @@ describe("The playing table at the page boundary", () => {
 				selectElements: () => [],
 				findElement: (selector) => (selector === ".pile" ? pile : top),
 			},
-		);
+		});
 		paint({});
 		assert.equal(top.dataset.card, undefined);
 		assert.deepEqual(removed, ["role", "aria-label"]);
@@ -70,14 +70,14 @@ describe("The playing table at the page boundary", () => {
 			focusQuiet: (element) => focused.push(element),
 			focusPlay: (element) => focused.push(element),
 		};
-		const restore = runForestModules(
-			[
+		const restore = runForestModules({
+			paths: [
 				"features/table/managers/table-control-routing.mjs",
 				"features/table/managers/question-window.mjs",
 			],
-			"\nfocusStoredQuestionTarget",
-			state,
-		);
+			source: "\nfocusStoredQuestionTarget",
+			sandbox: state,
+		});
 		restore("card:question");
 		listeners.get("focusin")({ target: choiceBefore });
 		mounted = [otherAfter, choiceAfter];
@@ -97,17 +97,17 @@ describe("The slots on the playing table", () => {
 		["ladder", true],
 		["flash", false],
 	]) {
-		it(id + " paints the deck and pile places from the scene", () => {
+		it(`${id} paints the deck and pile places from the scene`, () => {
 			const table =
 				id === "flash"
 					? startBoardGame(flash, { seats: 1 }).table
-					: game(id, 2, 5).table;
+					: game({ id, seats: 2, length: 5 }).table;
 			const scene = tableSceneFor(table);
-			const contents = runForestModules(
-				["features/table/managers/seats.mjs"],
-				"\nfindCentreContents",
-				{ tableScene: scene },
-			);
+			const contents = runForestModules({
+				paths: ["features/table/managers/seats.mjs"],
+				source: "\nfindCentreContents",
+				sandbox: { tableScene: scene },
+			});
 			assert.deepEqual(
 				{ ...contents(table) },
 				{ deck: id !== "flash", pile, timer: id !== "flash" },
@@ -121,19 +121,19 @@ describe("The slots on the playing table", () => {
 
 	it("paints a question card with its area and drops an empty face", () => {
 		const caption = { outerHTML: '<span class="caption">Area</span>' };
-		const document = { addEventListener() {} };
+		const document = { addEventListener: () => undefined };
 		const name = {
 			setAttribute(key, value) {
 				this[key] = value;
 			},
 		};
-		const paint = runForestModules(
-			[
+		const paint = runForestModules({
+			paths: [
 				"features/table/managers/table-control-routing.mjs",
 				"features/table/managers/question-window.mjs",
 			],
-			"\npaintTableCard",
-			{
+			source: "\npaintTableCard",
+			sandbox: {
 				pageDocument: document,
 				showCardCaptions: true,
 				findElement: (selector) =>
@@ -145,7 +145,7 @@ describe("The slots on the playing table", () => {
 					captionKinds: { "last-card": "area", collect: "service" },
 				},
 			},
-		);
+		});
 		const card = {
 			face: '<span class="card"><span class="caption">Area</span></span>',
 			serviceCaption: '<span class="caption">Service</span>',

@@ -77,10 +77,7 @@ import {
 	paintTableCover,
 	readTableCover,
 } from "../../../src/cloudforest/features/table/views/table-cover.mjs";
-import {
-	startElementAnimation,
-	hasAnimationSupport,
-} from "../../../src/cloudforest/features/table/views/element-motion.mjs";
+import { hasAnimationSupport } from "../../../src/cloudforest/features/table/views/element-motion.mjs";
 import {
 	paintSeatNameWords,
 	paintWrappedNameWords,
@@ -298,7 +295,6 @@ const drawings = {
 	paintTableCover,
 	readTableCover,
 	hasAnimationSupport,
-	startElementAnimation,
 	readRemountedFocus,
 	isPageFocus,
 	bindHandoverListeners,
@@ -326,19 +322,24 @@ export const readDrawingInputs = (sandbox) => ({
 	...drawings,
 	paintSettledHandArrival: (table, id) =>
 		playingSeatDrawing.paintSettledHandArrival(table, id, sandbox.CSS?.escape),
-	readPileFace: (table, findElement, id) =>
-		flightPlaces.readPileFace(table, findElement, id, sandbox.CSS?.escape),
+	readPileFace: ({ table, findElement, id }) =>
+		flightPlaces.readPileFace({
+			table,
+			findElement,
+			id,
+			escapeSelector: sandbox.CSS?.escape,
+		}),
 	readHandFlightWidth: (table) =>
 		flightPlaces.readHandFlightWidth(table, sandbox.getComputedStyle),
 	paintShortOwlLine: (handles, model) =>
 		owlPromptDrawing.paintShortOwlLine(handles, model, sandbox.CSS?.escape),
-	showNextNameFocus: (dialog, selectElements, event) =>
-		setupDialogEffects.showNextNameFocus(
+	showNextNameFocus: ({ dialog, selectElements, event }) =>
+		setupDialogEffects.showNextNameFocus({
 			dialog,
 			selectElements,
 			event,
-			sandbox.Node?.DOCUMENT_POSITION_FOLLOWING,
-		),
+			following: sandbox.Node?.DOCUMENT_POSITION_FOLLOWING,
+		}),
 	startCreatureAnimation: (creature, findElement) =>
 		startCreatureAnimation(creature, findElement, sandbox.CSSAnimation),
 	focusPlay: (element) =>

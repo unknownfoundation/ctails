@@ -13,10 +13,10 @@ it("draws one question across repeated table-part loads", async () => {
 		table: { art: "grove", words: {}, board: "board", cover: "cover" },
 		"game-last-card": { markup: "question", pieces: { timer: "clock" } },
 	};
-	const { connect, load } = runForestModules(
-		["features/table/managers/table-parts.mjs"],
-		"({ connect: bindParts, load: loadTable })",
-		{
+	const { connect, load } = runForestModules({
+		paths: ["features/table/managers/table-parts.mjs"],
+		source: "({ connect: bindParts, load: loadTable })",
+		sandbox: {
 			table: surface,
 			main: {},
 			pageDocument: page,
@@ -24,32 +24,32 @@ it("draws one question across repeated table-part loads", async () => {
 			gameData: { offers: { "last-card": { handSize: 4 } } },
 			GAME: { collect: "collect" },
 			loadPart: async (name) => parts[name],
-			loadTableStyles: async () => {},
+			loadTableStyles: () => Promise.resolve(),
 			paintTableBoard: (_surface, board) => events.push(board),
 			paintTableArt: (_surface, art) => events.push(art),
 			paintQuestionWindow: (_page, _surface, markup) => ({ markup }),
-			paintQuestionBeforeTableTools() {},
+			paintQuestionBeforeTableTools: () => undefined,
 			paintMountedTableSeats: () => [],
-			bindTableHands() {},
+			bindTableHands: () => undefined,
 			readTableControls: () => [],
-			bindPauseControls() {},
+			bindPauseControls: () => undefined,
 			readTableAnnouncer: () => null,
-			paintTableLabels() {},
-			writePageWord() {},
-			bindCreatures() {},
+			paintTableLabels: () => undefined,
+			writePageWord: () => undefined,
+			bindCreatures: () => undefined,
 			findElement: () => null,
 			selectElements: () => [],
 			tableSeats: [],
 		},
-	);
+	});
 	connect({
 		readQuestionWindow: () => current,
 		bindQuestionWindowElements: (question, timer) => {
 			current = question;
 			events.push([question.markup, timer]);
 		},
-		bindHandRail() {},
-		bindPauseCover() {},
+		bindHandRail: () => undefined,
+		bindPauseCover: () => undefined,
 	});
 	await load("last-card");
 	await load("last-card");

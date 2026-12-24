@@ -3,8 +3,8 @@
 import { BUNDLE_SETTINGS } from "../../../../../../scripts/shared/config/bundles.mjs";
 import { ROOT } from "../../../../../../scripts/shared/testing/roots.mjs";
 import { buildBrowserBundle } from "../../../../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
-import { withNoticeBinding } from "../../../../../support/notice-binding.mjs";
-import { describe, it } from "node:test";
+import { withNoticeBinding } from "../../../../../support/shared/notice-binding.mjs";
+import { it } from "node:test";
 import assert from "node:assert/strict";
 import { createContext, runInContext } from "node:vm";
 import {
@@ -14,9 +14,9 @@ import {
 import {
 	question,
 	rules,
-	resolveCountdownSignal,
 	storeOf,
-} from "../../../../../support/cloudballoon/fixtures.mjs";
+} from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
+import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
 
 const { text: probe } = buildBrowserBundle(
 	ROOT,
@@ -78,14 +78,14 @@ function page() {
 						this[key] = value;
 					},
 				},
-				toggleAttribute() {},
+				toggleAttribute: () => undefined,
 				addEventListener(type, handler) {
 					this[type === "close" ? "closeListener" : type] = handler;
 				},
 				focus() {
 					focused = selector;
 				},
-				scrollIntoView() {},
+				scrollIntoView: () => undefined,
 				showModal() {
 					this.open = true;
 				},
@@ -106,7 +106,7 @@ function page() {
 				cloneNode() {
 					return this;
 				},
-				replaceChildren() {},
+				replaceChildren: () => undefined,
 			});
 		return elements.get(selector);
 	}
@@ -122,7 +122,7 @@ function page() {
 	const document = element("document");
 	document.createElement = () => ({ dataset: {} });
 	document.hidden = false;
-	document.documentElement = { classList: { add() {} } };
+	document.documentElement = { classList: { add: () => undefined } };
 	const firstQuiz = element("first quiz");
 	firstQuiz.dataset.area = "A";
 	const storage = storeOf();
@@ -135,14 +135,18 @@ function page() {
 	};
 	const notices = [];
 	document.querySelector = element;
-	document.querySelectorAll = (selector) =>
-		selector === ".quiz-row"
-			? [firstQuiz]
-			: selector === ".question"
-				? [element("card")]
-				: selector === "#dialog-set, #dialog-leave, #dialog-away"
-					? selector.split(", ").map(element)
-					: [];
+	document.querySelectorAll = (selector) => {
+		if (selector === ".quiz-row") {
+			return [firstQuiz];
+		}
+		if (selector === ".question") {
+			return [element("card")];
+		}
+		if (selector === "#dialog-set, #dialog-leave, #dialog-away") {
+			return selector.split(", ").map(element);
+		}
+		return [];
+	};
 	element("#rules").textContent = JSON.stringify(rules);
 	element("#script-words").textContent = JSON.stringify(
 		Object.fromEntries(
@@ -153,7 +157,7 @@ function page() {
 	);
 	window.notices = {
 		show: (message) => notices.push(message.label),
-		withdraw() {},
+		withdraw: () => undefined,
 	};
 	const context = createContext({
 		document,
@@ -201,184 +205,176 @@ function page() {
 	};
 }
 
-describe("A question behind a dialog", () => {
-	for (const [input, modifiers] of [
-		["Control-click", { ctrlKey: true }],
-		["Command-click", { metaKey: true }],
-	]) {
-		it(
-			input +
-				" leaves the quiz running and a following same-tab click opens Leave",
-			() => {
-				const p = page();
-				const productLink = {
-					target: "",
-					getAttribute: (name) =>
-						name === "href" ? "../cloudforest/index.html" : null,
-					href: "../cloudforest/index.html",
-					closest(selector) {
-						return ["a[href]", ".masthead-small"].includes(selector)
-							? this
-							: null;
+for (const [input, modifiers] of [
+	["Control-click", { ctrlKey: true }],
+	["Command-click", { metaKey: true }],
+]) {
+	it(
+		input +
+			" leaves the quiz running and a following same-tab click opens Leave",
+		() => {
+			const p = page();
+			const productLink = {
+				target: "",
+				getAttribute: (name) =>
+					name === "href" ? "../cloudforest/index.html" : null,
+				href: "../cloudforest/index.html",
+				closest(selector) {
+					return ["a[href]", ".masthead-small"].includes(selector)
+						? this
+						: null;
+				},
+			};
+			let prevented = 0;
+			const click = (clickModifiers) =>
+				p.document.click({
+					target: productLink,
+					preventDefault() {
+						prevented++;
 					},
-				};
-				let prevented = 0;
-				const click = (modifiers) =>
-					p.document.click({
-						target: productLink,
-						preventDefault() {
-							prevented++;
-						},
-						...modifiers,
-					});
-				p.run(
-					'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "pick", choice: "c", at: 0 }).state',
-				);
-				p.run(
-					'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "next", at: 0 }).state; startAnswerClock()',
-				);
-				const sitting = p.run("sittingState.sitting");
-				assert.equal(sitting.index, 1);
-				assert.equal(sitting.results.one.outcome, "right");
+					...clickModifiers,
+				});
+			p.run(
+				'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "pick", choice: "c", at: 0 }).state',
+			);
+			p.run(
+				'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "next", at: 0 }).state; startAnswerClock()',
+			);
+			const sitting = p.run("sittingState.sitting");
+			assert.equal(sitting.index, 1);
+			assert.equal(sitting.results.one.outcome, "right");
 
-				click(modifiers);
-				assert.equal(prevented, 0);
-				assert.equal(p.element("#dialog-leave").open, undefined);
-				assert.equal(p.run("sittingState.sitting"), sitting);
-				assert.equal(p.ticking(), true);
-				p.advance(1000);
-				p.tick();
-				assert.equal(p.left(), 29000);
+			click(modifiers);
+			assert.equal(prevented, 0);
+			assert.equal(p.element("#dialog-leave").open, undefined);
+			assert.equal(p.run("sittingState.sitting"), sitting);
+			assert.equal(p.ticking(), true);
+			p.advance(1000);
+			p.tick();
+			assert.equal(p.left(), 29000);
 
-				click({});
-				assert.equal(prevented, 1);
-				assert.equal(p.element("#dialog-leave").open, true);
-				assert.equal(p.ticking(), false);
-				p.advance(1000);
-				p.tick();
-				assert.equal(p.left(), 29000);
-				assert.equal(
-					p.run("sittingState.sitting.results.one.outcome"),
-					"right",
-				);
-			},
-		);
-	}
-	for (const id of ["dialog-leave", "dialog-about"]) {
-		it(
-			id +
-				" settles the elapsed time and delivers a due signal once after dismissal",
-			() => {
-				const p = page();
-				p.advance(20000); // Ten seconds left just before the next display tick.
-				p.run(
-					id === "dialog-about" ? "openAbout()" : 'showDialog("dialog-leave")',
-				);
-				assert.equal(p.left(), 10000);
-				assert.equal(p.ticking(), false);
-				assert.deepEqual(p.announcements, []);
-				p.advance(90000);
-				p.document.visibilitychange();
-				assert.equal(p.ticking(), false);
-				if (id === "dialog-about") p.element("#dialog-about").close();
-				else p.run("hideOpenDialog()");
-				assert.equal(p.left(), 10000);
-				assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
-				p.advance(1000);
-				p.tick();
-				assert.equal(p.left(), 9000);
-				assert.equal(p.announcements.length, 1);
-			},
-		);
-	}
-	it("an answer notice leaves the ordinary dialog and hidden-tab pauses in charge", () => {
+			click({});
+			assert.equal(prevented, 1);
+			assert.equal(p.element("#dialog-leave").open, true);
+			assert.equal(p.ticking(), false);
+			p.advance(1000);
+			p.tick();
+			assert.equal(p.left(), 29000);
+			assert.equal(p.run("sittingState.sitting.results.one.outcome"), "right");
+		},
+	);
+}
+for (const id of ["dialog-leave", "dialog-about"]) {
+	it(
+		id +
+			" settles the elapsed time and delivers a due signal once after dismissal",
+		() => {
+			const p = page();
+			p.advance(20000); // Ten seconds left just before the next display tick.
+			p.run(
+				id === "dialog-about" ? "openAbout()" : 'showDialog("dialog-leave")',
+			);
+			assert.equal(p.left(), 10000);
+			assert.equal(p.ticking(), false);
+			assert.deepEqual(p.announcements, []);
+			p.advance(90000);
+			p.document.visibilitychange();
+			assert.equal(p.ticking(), false);
+			if (id === "dialog-about") p.element("#dialog-about").close();
+			else p.run("hideOpenDialog()");
+			assert.equal(p.left(), 10000);
+			assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
+			p.advance(1000);
+			p.tick();
+			assert.equal(p.left(), 9000);
+			assert.equal(p.announcements.length, 1);
+		},
+	);
+}
+it("an answer notice leaves the ordinary dialog and hidden-tab pauses in charge", () => {
+	const p = page();
+	p.advance(20000);
+	p.run("openAbout()");
+	p.corruptAnswer();
+	assert.deepEqual(p.notices, ["notice.lost"]);
+	assert.equal(p.ticking(), false);
+	p.document.hidden = true;
+	p.document.visibilitychange();
+	p.run("hideOpenDialog()");
+	assert.equal(p.ticking(), false);
+	p.advance(90000);
+	p.document.hidden = false;
+	p.document.visibilitychange();
+	assert.equal(p.left(), 10000);
+	assert.equal(p.ticking(), false);
+	p.element('[data-do="resume"]').click();
+	assert.equal(p.left(), 10000);
+	assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
+	assert.equal(p.ticking(), true);
+});
+it("Escape closes the return window and resumes the clock", () => {
+	const p = page();
+	p.document.hidden = true;
+	p.document.visibilitychange();
+	p.advance(90000);
+	p.document.hidden = false;
+	p.document.visibilitychange();
+	assert.equal(p.element("#dialog-away").open, true);
+	assert.equal(p.ticking(), false);
+	p.element("#dialog-away").cancel({ preventDefault: () => undefined });
+	assert.equal(p.element("#dialog-away").open, false);
+	assert.equal(p.left(), 30000);
+	assert.equal(p.ticking(), true);
+});
+it("draws the bar against this question’s budget and announces the ten-second signal once", () => {
+	const p = page();
+	p.run("showTimer()");
+	assert.equal(p.element(".timer").style["--run"], 30000);
+	p.advance(20000);
+	p.tick();
+	assert.equal(p.element(".timer").dataset.signal, "10");
+	assert.equal(
+		p.element(".timer").style["--run"],
+		10000,
+		"the bar runs down over the time left",
+	);
+	p.tick();
+	assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
+});
+it("returning behind About waits for both dismissal and a Back press", () => {
+	const p = page();
+	p.advance(500);
+	p.run("openAbout()");
+	p.document.hidden = true;
+	p.document.visibilitychange();
+	p.advance(90000);
+	p.document.hidden = false;
+	p.document.visibilitychange();
+	assert.equal(p.run("dialogState.dialog.id"), "dialog-about");
+	p.element("#dialog-about").close();
+	p.run("hideOpenDialog()");
+	assert.equal(p.run("dialogState.dialog.id"), "dialog-away");
+	assert.equal(p.ticking(), false);
+	p.advance(90000);
+	p.element('[data-do="resume"]').click();
+	assert.equal(p.left(), 29500);
+	p.advance(500);
+	p.tick();
+	assert.equal(p.left(), 29000);
+});
+for (const [label, report] of [
+	["notice.lost", "corruptAnswer"],
+	["notice.unavailable", "refuseStorage"],
+]) {
+	it(`${label} leaves the question clock running and the question focused`, () => {
 		const p = page();
-		p.advance(20000);
-		p.run("openAbout()");
-		p.corruptAnswer();
-		assert.deepEqual(p.notices, ["notice.lost"]);
-		assert.equal(p.ticking(), false);
-		p.document.hidden = true;
-		p.document.visibilitychange();
-		p.run("hideOpenDialog()");
-		assert.equal(p.ticking(), false);
-		p.advance(90000);
-		p.document.hidden = false;
-		p.document.visibilitychange();
-		assert.equal(p.left(), 10000);
-		assert.equal(p.ticking(), false);
-		p.element('[data-do="resume"]').click();
-		assert.equal(p.left(), 10000);
-		assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
+		p.element(".stem").focus();
+		p[report]();
+		assert.deepEqual(p.notices, [label]);
+		assert.equal(p.focus(), ".stem");
 		assert.equal(p.ticking(), true);
-	});
-	it("Escape closes the return window and resumes the clock", () => {
-		const p = page();
-		p.document.hidden = true;
-		p.document.visibilitychange();
-		p.advance(90000);
-		p.document.hidden = false;
-		p.document.visibilitychange();
-		assert.equal(p.element("#dialog-away").open, true);
-		assert.equal(p.ticking(), false);
-		p.element("#dialog-away").cancel({ preventDefault() {} });
-		assert.equal(p.element("#dialog-away").open, false);
-		assert.equal(p.left(), 30000);
-		assert.equal(p.ticking(), true);
-	});
-	it("draws the bar against this question’s budget and announces the ten-second signal once", () => {
-		const p = page();
-		p.run("showTimer()");
-		assert.equal(p.element(".timer").style["--run"], 30000);
-		p.advance(20000);
-		p.tick();
-		assert.equal(p.element(".timer").dataset.signal, "10");
-		assert.equal(
-			p.element(".timer").style["--run"],
-			10000,
-			"the bar runs down over the time left",
-		);
-		p.tick();
-		assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
-	});
-	it("returning behind About waits for both dismissal and a Back press", () => {
-		const p = page();
-		p.advance(500);
-		p.run("openAbout()");
-		p.document.hidden = true;
-		p.document.visibilitychange();
-		p.advance(90000);
-		p.document.hidden = false;
-		p.document.visibilitychange();
-		assert.equal(p.run("dialogState.dialog.id"), "dialog-about");
-		p.element("#dialog-about").close();
-		p.run("hideOpenDialog()");
-		assert.equal(p.run("dialogState.dialog.id"), "dialog-away");
-		assert.equal(p.ticking(), false);
-		p.advance(90000);
-		p.element('[data-do="resume"]').click();
-		assert.equal(p.left(), 29500);
-		p.advance(500);
+		p.advance(1000);
 		p.tick();
 		assert.equal(p.left(), 29000);
 	});
-	for (const [label, report] of [
-		["notice.lost", "corruptAnswer"],
-		["notice.unavailable", "refuseStorage"],
-	]) {
-		it(
-			label + " leaves the question clock running and the question focused",
-			() => {
-				const p = page();
-				p.element(".stem").focus();
-				p[report]();
-				assert.deepEqual(p.notices, [label]);
-				assert.equal(p.focus(), ".stem");
-				assert.equal(p.ticking(), true);
-				p.advance(1000);
-				p.tick();
-				assert.equal(p.left(), 29000);
-			},
-		);
-	}
-});
+}

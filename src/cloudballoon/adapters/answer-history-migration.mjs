@@ -3,12 +3,12 @@ export function selectRetainedAnsweredIds(ids, available) {
 	return [...new Set(ids.filter((id) => available.has(id)))];
 }
 
-export function buildMigratedAnsweredIds(
+export function buildMigratedAnsweredIds({
 	available,
 	retained,
 	moved,
 	hasPrevious,
-) {
+}) {
 	const ids = new Set(retained),
 		before = ids.size;
 	for (const id of moved) if (available.has(id)) ids.add(id);

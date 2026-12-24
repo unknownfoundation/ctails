@@ -72,25 +72,25 @@ function calculateLinePosition(day) {
 }
 
 function resolveEntryEndUrgency(day, end) {
-	return resolveDayUrgency(
-		calculateUtcDayIndex(day),
-		calculateUtcDayIndex(end),
-		siteConfig.nearDays,
-		siteConfig.midDays,
-	);
+	return resolveDayUrgency({
+		day: calculateUtcDayIndex(day),
+		end: calculateUtcDayIndex(end),
+		near: siteConfig.nearDays,
+		middle: siteConfig.midDays,
+	});
 }
 
 function resolveEntryPeriodUrgency(period, day) {
-	return resolvePeriodUrgency(
-		{
+	return resolvePeriodUrgency({
+		period: {
 			first: calculateUtcDayIndex(period.first),
 			last: calculateUtcDayIndex(period.last),
 			reachesBack: period.reachesBack,
 		},
-		calculateUtcDayIndex(day),
-		siteConfig.nearDays,
-		siteConfig.midDays,
-	);
+		day: calculateUtcDayIndex(day),
+		near: siteConfig.nearDays,
+		middle: siteConfig.midDays,
+	});
 }
 
 function buildAheadGroups(shownDay) {

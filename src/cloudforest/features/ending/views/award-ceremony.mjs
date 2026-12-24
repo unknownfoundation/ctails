@@ -6,7 +6,7 @@ export function paintAwardLength(end, at, length) {
 }
 
 export function paintAwardMotionStart(end) {
-	void end.offsetWidth;
+	const _layoutWidth = end.offsetWidth;
 	end.classList.add("end-animated");
 }
 

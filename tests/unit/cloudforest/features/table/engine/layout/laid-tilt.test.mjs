@@ -6,15 +6,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { calculateLaidTiltShare } from "../../../../../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { TALL as desktopLayoutTall } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 
 const MOST_TILT_SHARE = 1;
 const CARDS_IN_A_DECK = 60;
 const FEWEST_DIFFERENT_TILTS = 12;
 const cardIds = Array.from(
 	{ length: CARDS_IN_A_DECK },
-	(_, index) => "made-up-area:card-" + index,
+	(_, index) => `made-up-area:card-${index}`,
 );
 
 describe("The tilt of a laid card", () => {
@@ -36,7 +36,7 @@ describe("The tilt of a laid card", () => {
 			const share = calculateLaidTiltShare(id);
 			assert.ok(
 				Number.isFinite(share) && Math.abs(share) <= MOST_TILT_SHARE,
-				id + " lies at " + share,
+				`${id} lies at ${share}`,
 			);
 		}
 	});
@@ -44,7 +44,7 @@ describe("The tilt of a laid card", () => {
 		const shares = cardIds.map(calculateLaidTiltShare);
 		assert.ok(
 			new Set(shares).size >= FEWEST_DIFFERENT_TILTS,
-			"only " + new Set(shares).size + " different tilts in a deck",
+			`only ${new Set(shares).size} different tilts in a deck`,
 		);
 		assert.ok(
 			shares.some((share) => share < 0) && shares.some((share) => share > 0),
@@ -54,7 +54,7 @@ describe("The tilt of a laid card", () => {
 });
 
 {
-	const { TALL } = desktopLayout;
+	const TALL = desktopLayoutTall;
 
 	describe("The tilt of a hand", () => {
 		const ids = ["oak", "fir", "birch", "elm", "ash", "maple"];

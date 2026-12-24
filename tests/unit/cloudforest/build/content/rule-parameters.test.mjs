@@ -7,7 +7,11 @@ import { ruleBook } from "../../../../../src/cloudforest/build/content/page-data
 
 it("names the game and band for the lowest printed Flash value", () => {
 	startPageInputs();
-	const fields = buildRuleParameters("flash", ruleBook, String);
+	const fields = buildRuleParameters({
+		game: "flash",
+		book: ruleBook,
+		renderActionWord: String,
+	});
 	assert.deepEqual(fields.low, {
 		value: ruleBook.games.flash.pointsByPrintedBand.low,
 		source: {

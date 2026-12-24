@@ -14,6 +14,23 @@ import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-se
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import { buildFixtureKeyboardCompiler } from "../../../../shared/testing/fixtures/keyboard-module-values.mjs";
 
+const ESCAPE_FAMILY_ACTION_CONFLICT_PATTERN =
+	/"Escape" belongs to the family action "closeTopLayer", but the product maps it to "closeTopLayer"/;
+const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
+const EXPECTED_0_FINDINGS_PATTERN = /0 findings/;
+const QUIZ_BIND_ORDER_ERROR_PATTERN =
+	/bindKeyboard must follow initializeQuizPage exactly once/;
+const ESCAPE_FAMILY_CLOSE_TOP_LAYER_CASE_INSENSITIVE_PATTERN =
+	/Escape.*family.*closeTopLayer/i;
+const EXPECTED_0_KEY_MAPS_READ_SCRIPT_PARTS_PATTERN =
+	/0 key maps read, 0 script parts read/;
+const REFUSAL_MUST_LEAVE_NO_KEY_BOUND_PATTERN =
+	/refusal must leave no key bound/;
+const QUIZ_BIND_ORDER_REFUSAL_PATTERN =
+	/bindKeyboard must follow initializeQuizPage exactly once; refusal must leave no key bound/;
+const TRAILING_2_FINDINGS_PATTERN = /2 findings$/;
+const CORE_MISSING_IS_NOT_FUNCTION_PATTERN = /core\.missing is not a function/;
+
 const inspectKeyboard = async (files, { args = [] } = {}) => {
 	const context = buildCheckValues(files, args[0]);
 	const listParts = readFixtureScriptPaths(context);
@@ -31,8 +48,8 @@ const inspectAggregateKeyboard = async (files) =>
 
 const MANAGER = "src/shared/keyboard/keyboard.mjs";
 const BALLOON_SOURCE_FOLDER = "src/cloudballoon";
-const CORE = BALLOON_SOURCE_FOLDER + "/adapters/core.mjs";
-const ENTRY = BALLOON_SOURCE_FOLDER + "/quiz-page.mjs";
+const CORE = `${BALLOON_SOURCE_FOLDER}/adapters/core.mjs`;
+const ENTRY = `${BALLOON_SOURCE_FOLDER}/quiz-page.mjs`;
 const BUILD = { scripts: { entry: ENTRY } };
 const begin =
 	"import { initializeQuizPage } from './adapters/core.mjs'; import { bindKeyboard } from '../shared/keyboard/keyboard.mjs'; export function startPage() { if (!initializeQuizPage()) return; bindKeyboard(); }";
@@ -60,17 +77,17 @@ for (const [product, core] of [
 	["cloudsoup", "adapters/reference-page.mjs"],
 	["cloudsunset", "features/register/register.mjs"],
 ]) {
-	it("names the required startup module for " + product, async () => {
-		const folder = "src/" + product;
-		const entry = folder + "/start.mjs";
+	it(`names the required startup module for ${product}`, async () => {
+		const folder = `src/${product}`;
+		const entry = `${folder}/start.mjs`;
 		const result = await inspectKeyboard(
 			{
 				"src/shared/config/keyboard.json": {
 					keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 				},
 				[MANAGER]: dispatcher,
-				[folder + "/build/config.mjs"]: { scripts: { entry } },
-				[folder + "/config/keyboard.json"]: { keys: [] },
+				[`${folder}/build/config.mjs`]: { scripts: { entry } },
+				[`${folder}/config/keyboard.json`]: { keys: [] },
 				[entry]:
 					"import '../shared/keyboard/keyboard.mjs'; export function startPage() {}",
 			},
@@ -290,7 +307,10 @@ describe("Family key reservations", () => {
 		);
 
 		assert.equal(result.code, 1);
-		assert.match(result.lines.join("\n"), /Escape.*family.*closeTopLayer/i);
+		assert.match(
+			result.lines.join("\n"),
+			ESCAPE_FAMILY_CLOSE_TOP_LAYER_CASE_INSENSITIVE_PATTERN,
+		);
 	});
 
 	it("keeps a family key reserved even if the product uses the same action name", async () => {
@@ -304,7 +324,7 @@ describe("Family key reservations", () => {
 		assert.equal(result.code, 1);
 		assert.match(
 			result.lines.join("\n"),
-			/"Escape" belongs to the family action "closeTopLayer", but the product maps it to "closeTopLayer"/,
+			ESCAPE_FAMILY_ACTION_CONFLICT_PATTERN,
 		);
 	});
 });
@@ -319,7 +339,7 @@ it("reports an absent product map before trying to start the keyboard", async ()
 			"keyboard: src/cloudballoon: no config/keyboard.mjs (a site with no key of its own holds an empty map)",
 		),
 	);
-	assert.match(result.last, /0 key maps read, 0 script parts read/);
+	assert.match(result.last, EXPECTED_0_KEY_MAPS_READ_SCRIPT_PARTS_PATTERN);
 });
 
 it("names an unknown page on a browser key by the key combination", async () => {
@@ -444,16 +464,15 @@ it("accepts a refusing Forest initializer guard but not a void Soup initializer 
 			1,
 		],
 	]) {
-		const entry = "src/" + product + "/entry.mjs";
+		const entry = `src/${product}/entry.mjs`;
 		const root = {
-			["src/" + product + "/build/config.mjs"]: { scripts: { entry } },
-			["src/" + product + "/config/keyboard.json"]: { keys: [] },
+			[`src/${product}/build/config.mjs`]: { scripts: { entry } },
+			[`src/${product}/config/keyboard.json`]: { keys: [] },
 			"src/shared/config/keyboard.json": {
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 			},
 			[MANAGER]: "export function bindKeyboard() {}",
-			["src/" + product + "/" + core]:
-				"export function " + initializer + "() {" + body + "}",
+			[`src/${product}/${core}`]: `export function ${initializer}() {${body}}`,
 			[entry]: `import { ${initializer} } from "./${core}"; import { bindKeyboard } from "../shared/keyboard/keyboard.mjs"; export function startPage() { if (!${initializer}()) return; bindKeyboard(); }`,
 		};
 		const result = await inspectKeyboard(root);
@@ -474,7 +493,7 @@ it("counts a namespace registration and reports an action bound in two bundle pa
 			buildTree({
 				"src/cloudballoon/config/keyboard.json": map,
 				[CORE]: core,
-				[MANAGER]: dispatcher + " export function announce() {}",
+				[MANAGER]: `${dispatcher} export function announce() {}`,
 				[ENTRY]: withDuplicate
 					? entry.replace(
 							"bindKeyboard();",
@@ -502,7 +521,7 @@ it("reports direct keyboard properties and calls and permits listeners owned by 
 	const bridge = "src/shared/keyboard/focus-ring.mjs";
 	const result = await inspectKeyboard(
 		buildTree({
-			[ENTRY]: 'import "../shared/keyboard/focus-ring.mjs";\n' + begin,
+			[ENTRY]: `import "../shared/keyboard/focus-ring.mjs";\n${begin}`,
 			[CORE]: buildCorePage(
 				'let state; state = "ready"; document.onkeyup = () => 1; addEventListener("keypress", () => 1); document.addEventListener("click", () => 1);',
 			),
@@ -513,14 +532,14 @@ it("reports direct keyboard properties and calls and permits listeners owned by 
 				'export const bindFocus = () => document.addEventListener("keydown", () => 1);',
 		}),
 	);
-	const message = "; a key goes through the site's map and " + MANAGER;
+	const message = `; a key goes through the site's map and ${MANAGER}`;
 
 	assert.equal(result.code, 1, result.lines.join("\n"));
 	assert.deepEqual(
 		result.lines,
 		[
-			"keyboard: " + CORE + ": listens to keypress itself" + message,
-			"keyboard: " + CORE + ": listens to keyup itself" + message,
+			`keyboard: ${CORE}: listens to keypress itself${message}`,
+			`keyboard: ${CORE}: listens to keyup itself${message}`,
 			"keyboard: 1 key maps read, 4 script parts read, 2 findings",
 		],
 		result.stderr,
@@ -565,11 +584,8 @@ for (const [label, body, problem] of [
 
 		assert.equal(result.code, Number(problem), result.lines.join("\n"));
 		if (problem)
-			assert.match(
-				result.lines.join("\n"),
-				/bindKeyboard must follow initializeQuizPage exactly once/,
-			);
-		else assert.match(result.last, /0 findings$/);
+			assert.match(result.lines.join("\n"), QUIZ_BIND_ORDER_ERROR_PATTERN);
+		else assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
 	});
 }
 
@@ -586,7 +602,7 @@ it("accepts a void initializer that refuses through the missing page element", a
 	);
 
 	assert.equal(result.code, 0, result.stderr || result.lines.join("\n"));
-	assert.match(result.last, /0 findings$/);
+	assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
 });
 
 it("reports a keyboard listener installed only on refusal", async () => {
@@ -597,11 +613,8 @@ it("reports a keyboard listener installed only on refusal", async () => {
 	const result = await inspectKeyboard(buildTree({ [ENTRY]: entry }));
 
 	assert.equal(result.code, 1, result.stderr);
-	assert.match(
-		result.lines.join("\n"),
-		/bindKeyboard must follow initializeQuizPage exactly once; refusal must leave no key bound/,
-	);
-	assert.match(result.last, /2 findings$/);
+	assert.match(result.lines.join("\n"), QUIZ_BIND_ORDER_REFUSAL_PATTERN);
+	assert.match(result.last, TRAILING_2_FINDINGS_PATTERN);
 });
 
 const startWithNamespaces = (calls) =>
@@ -617,7 +630,7 @@ it("accepts real namespace core exports and refuses an unknown export", async ()
 		await inspectKeyboard(
 			buildTree({
 				[CORE]: core,
-				[ENTRY]: startWithNamespaces("keys.bindKeyboard(); " + calls),
+				[ENTRY]: startWithNamespaces(`keys.bindKeyboard(); ${calls}`),
 			}),
 		);
 	const lawful = await read("core.refresh(); core.redraw();");
@@ -625,7 +638,7 @@ it("accepts real namespace core exports and refuses an unknown export", async ()
 
 	assert.equal(lawful.code, 0, lawful.stderr || lawful.lines.join("\n"));
 	assert.equal(unknown.code, 1, unknown.stderr);
-	assert.match(unknown.lines.join("\n"), /core\.missing is not a function/);
+	assert.match(unknown.lines.join("\n"), CORE_MISSING_IS_NOT_FUNCTION_PATTERN);
 });
 
 it("accepts a declared action registered before namespace binding", async () => {
@@ -634,7 +647,7 @@ it("accepts a declared action registered before namespace binding", async () => 
 			"src/cloudballoon/config/keyboard.json": {
 				keys: [{ keys: ["f"], action: "find" }],
 			},
-			[CORE]: buildCorePage("") + " export function refresh() {}",
+			[CORE]: `${buildCorePage("")} export function refresh() {}`,
 			[ENTRY]:
 				'import { refresh } from "./adapters/core.mjs"; ' +
 				startWithNamespaces(
@@ -644,13 +657,13 @@ it("accepts a declared action registered before namespace binding", async () => 
 	);
 
 	assert.equal(result.code, 0, result.stderr || result.lines.join("\n"));
-	assert.match(result.last, /0 findings$/);
+	assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
 });
 
 it("reports another shared callback before keyboard binding", async () => {
 	const result = await inspectKeyboard(
 		buildTree({
-			[MANAGER]: dispatcher + " export function announce() {}",
+			[MANAGER]: `${dispatcher} export function announce() {}`,
 			[ENTRY]:
 				'import { announce } from "../shared/keyboard/keyboard.mjs"; ' +
 				startWithNamespaces("announce(); keys.bindKeyboard();"),
@@ -658,10 +671,7 @@ it("reports another shared callback before keyboard binding", async () => {
 	);
 
 	assert.equal(result.code, 1, result.stderr);
-	assert.match(
-		result.lines.join("\n"),
-		/bindKeyboard must follow initializeQuizPage exactly once/,
-	);
+	assert.match(result.lines.join("\n"), QUIZ_BIND_ORDER_ERROR_PATTERN);
 });
 
 it("keyboard reads the entry closure and diagnoses an independent listener", async () => {
@@ -745,15 +755,15 @@ for (const [behavior, calls, expected] of [
 		1,
 	],
 ])
-	it("keyboard " + behavior, async () => {
+	it(`keyboard ${behavior}`, async () => {
 		const soupSourceFolder = "src/cloudsoup/";
-		const entry = soupSourceFolder + "reference-entry.mjs";
-		const core = soupSourceFolder + "adapters/reference-page.mjs";
+		const entry = `${soupSourceFolder}reference-entry.mjs`;
+		const core = `${soupSourceFolder}adapters/reference-page.mjs`;
 		const tree = {
-			[soupSourceFolder + "build/config.mjs"]: {
+			[`${soupSourceFolder}build/config.mjs`]: {
 				scripts: { out: "cloudsoup/app.js", entry },
 			},
-			[soupSourceFolder + "config/keyboard.json"]: { keys: [] },
+			[`${soupSourceFolder}config/keyboard.json`]: { keys: [] },
 			"src/shared/config/keyboard.json": {
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 			},
@@ -776,7 +786,7 @@ for (const [behavior, calls, expected] of [
 					),
 				),
 			);
-		else assert.match(result.last, /0 findings/);
+		else assert.match(result.last, EXPECTED_0_FINDINGS_PATTERN);
 	});
 
 const checkStart = async ({
@@ -788,12 +798,12 @@ const checkStart = async ({
 	keys = [],
 	coreImports = "",
 }) => {
-	const folder = "src/" + product + "/";
-	const entry = folder + "entry.mjs";
+	const folder = `src/${product}/`;
+	const entry = `${folder}entry.mjs`;
 	const manager = "src/shared/keyboard/keyboard.mjs";
 	const root = {
-		[folder + "build/config.mjs"]: { scripts: { entry } },
-		[folder + "config/keyboard.json"]: { keys },
+		[`${folder}build/config.mjs`]: { scripts: { entry } },
+		[`${folder}config/keyboard.json`]: { keys },
 		"src/shared/config/keyboard.json": {
 			keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 		},
@@ -849,11 +859,11 @@ for (const [product, core, initialize] of [
 			if (code)
 				assert.ok(
 					result.lines.some(
-						(line) => line.includes(entry + ":") && line.includes(initialize),
+						(line) => line.includes(`${entry}:`) && line.includes(initialize),
 					),
 					result.lines.join("\n"),
 				);
-			else assert.match(result.last, /0 findings$/);
+			else assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
 		});
 
 	for (const [form, body, start, expected, diagnostic] of [
@@ -998,10 +1008,11 @@ for (const [product, core, initialize, refusal] of [
 			" observes registrations inside the real initializer with the actual family map",
 		async () => {
 			const hasReturnGuard = refusal.startsWith("return");
-			const start =
-				(hasReturnGuard
+			const start = `${
+				hasReturnGuard
 					? `if (!${initialize}(settings)) return;`
-					: `${initialize}(settings);`) + "bindKeyboard();";
+					: `${initialize}(settings);`
+			}bindKeyboard();`;
 			const coreImports = `import { bindKeyAction } from '${"../".repeat(core.split("/").length)}shared/keyboard/keyboard.mjs';`;
 			const keys = [{ keys: ["f"], action: "find" }];
 			const { result } = await checkStart({
@@ -1015,7 +1026,10 @@ for (const [product, core, initialize, refusal] of [
 			});
 
 			assert.equal(result.code, 1, result.lines.join("\n") + result.stderr);
-			assert.match(result.lines.join("\n"), /refusal must leave no key bound/);
+			assert.match(
+				result.lines.join("\n"),
+				REFUSAL_MUST_LEAVE_NO_KEY_BOUND_PATTERN,
+			);
 		},
 	);
 
@@ -1027,13 +1041,13 @@ for (const [statement, expected] of [
 	["const EVENT = 'keydown'; document.addEventListener(EVENT, () => {});", 1],
 	["const register = keyboard.bindKeyAction; register('stray', () => {});", 0],
 ])
-	it("keyboard static registration forms: " + statement, async () => {
+	it(`keyboard static registration forms: ${statement}`, async () => {
 		const { result } = await checkStart({
 			site: "cloudforest",
 			core: "board-page.mjs",
 			initialize: "initializeBoardPage",
 			body: "return Boolean(document.body);",
-			start: "if (!initializeBoardPage()) return; bindKeyboard(); " + statement,
+			start: `if (!initializeBoardPage()) return; bindKeyboard(); ${statement}`,
 		});
 
 		assert.equal(

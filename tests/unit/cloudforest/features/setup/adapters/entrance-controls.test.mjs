@@ -8,7 +8,7 @@ import {
 	bindLogoPressListeners,
 	writeLogoTwinkle,
 } from "../../../../../../src/cloudforest/features/setup/adapters/entrance-controls.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const entrancePage = () =>
 	builtDocument(`

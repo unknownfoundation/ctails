@@ -17,6 +17,6 @@ export const collectCheckSelection = (request, readReport, readScope) => {
 
 export const collectSingleCheck = (name, report) =>
 	collectCheckSelection(
-		{ args: [], leaves: [{ name: name + ".mjs" }], scope: {} },
+		{ args: [], leaves: [{ name: `${name}.mjs` }], scope: {} },
 		() => report,
 	);

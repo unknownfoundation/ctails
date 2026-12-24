@@ -42,9 +42,9 @@ export function bindStartTable({
 }
 
 export async function resolveTableOpening({ screen, playView, gameId }) {
-	if (!isSetupReviewActive && !playView) return loadPlayingCheckpoint();
+	if (!(isSetupReviewActive || playView)) return await loadPlayingCheckpoint();
 	if (!playView && screen !== "end") return false;
-	return startPlayReview(gameId);
+	return await startPlayReview(gameId);
 }
 let starting;
 function applyStartPending(isPending) {

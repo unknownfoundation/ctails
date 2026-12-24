@@ -8,6 +8,25 @@ import {
 } from "../../../../../../src/cloudsoup/build/content/locales.mjs";
 import { siteConfig } from "../../../../../../src/cloudsoup/build/content/page-settings.mjs";
 
+const CLASS_SECTION_GROUP_COMPARISON_PATTERN =
+	/class="section group-comparison" id="service--storage-comparison"/;
+const ID_SERVICE_CHOOSING_CLASS_PATTERN =
+	/id="service--choosing--h" class="section-alias"/;
+const H3_ID_SERVICE_STORAGE_PATTERN =
+	/<h3 id="service--storage-comparison--h" tabindex="-1">Storage<\/h3>/;
+const H2_ID_SERVICE_USE_PATTERN =
+	/<h2 id="service--use--h" tabindex="-1">Uses<\/h2>/;
+const DATA_KIND_RULES_ID_PATTERN =
+	/data-kind="rules" id="service--rules" aria-labelledby="service--rules--h"/;
+const UL_CLASS_USES_LI_PATTERN =
+	/<ul class="uses"[^>]*><li class="use">Copy a record<\/li><li class="use">Keep it safe<\/li><\/ul>/;
+const H2_ID_SERVICE_RULES_PATTERN =
+	/<h2 id="service--rules--h"[^>]*>.*panel.rules<\/h2>/;
+const ID_SERVICE_CHOOSING_CLASS_EXPRESSION =
+	/id="service--choosing" class="section-alias"/;
+const TABLE_ARIA_LABELLEDBY_SERVICE_PATTERN =
+	/<table aria-labelledby="service--storage-comparison--h" data-row="storage-comparison\/service"><\/table>/;
+
 const renderField = ({ text }) => text;
 
 it("labels and addresses a panel from the supplied model", () => {
@@ -22,11 +41,8 @@ it("labels and addresses a panel from the supplied model", () => {
 		{},
 		"card",
 	);
-	assert.match(
-		panel,
-		/data-kind="rules" id="service--rules" aria-labelledby="service--rules--h"/,
-	);
-	assert.match(panel, /<h2 id="service--rules--h"[^>]*>.*panel.rules<\/h2>/);
+	assert.match(panel, DATA_KIND_RULES_ID_PATTERN);
+	assert.match(panel, H2_ID_SERVICE_RULES_PATTERN);
 });
 
 it("keeps a use section's legacy addresses and draws each statement in order", () => {
@@ -57,13 +73,10 @@ it("keeps a use section's legacy addresses and draws each statement in order", (
 			`<${tag} class="${className}">${claim.text}</${tag}>`,
 	});
 	const markup = view.renderUseSections(service, "card", null);
-	assert.match(markup, /id="service--choosing" class="section-alias"/);
-	assert.match(markup, /id="service--choosing--h" class="section-alias"/);
-	assert.match(markup, /<h2 id="service--use--h" tabindex="-1">Uses<\/h2>/);
-	assert.match(
-		markup,
-		/<ul class="uses"[^>]*><li class="use">Copy a record<\/li><li class="use">Keep it safe<\/li><\/ul>/,
-	);
+	assert.match(markup, ID_SERVICE_CHOOSING_CLASS_EXPRESSION);
+	assert.match(markup, ID_SERVICE_CHOOSING_CLASS_PATTERN);
+	assert.match(markup, H2_ID_SERVICE_USE_PATTERN);
+	assert.match(markup, UL_CLASS_USES_LI_PATTERN);
 });
 
 it("draws the comparison after the panel's own sections and anchors it to this group", () => {
@@ -97,16 +110,7 @@ it("draws the comparison after the panel's own sections and anchors it to this g
 		service,
 		"card",
 	);
-	assert.match(
-		markup,
-		/class="section group-comparison" id="service--storage-comparison"/,
-	);
-	assert.match(
-		markup,
-		/<h3 id="service--storage-comparison--h" tabindex="-1">Storage<\/h3>/,
-	);
-	assert.match(
-		markup,
-		/<table aria-labelledby="service--storage-comparison--h" data-row="storage-comparison\/service"><\/table>/,
-	);
+	assert.match(markup, CLASS_SECTION_GROUP_COMPARISON_PATTERN);
+	assert.match(markup, H3_ID_SERVICE_STORAGE_PATTERN);
+	assert.match(markup, TABLE_ARIA_LABELLEDBY_SERVICE_PATTERN);
 });

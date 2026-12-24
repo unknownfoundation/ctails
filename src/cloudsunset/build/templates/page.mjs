@@ -69,13 +69,13 @@ import { renderRows } from "./render-entry-rows.mjs";
 
 const LOGO_NAME = "cloud-sunset";
 
-function renderPage(
+function renderPage({
 	checkedOn,
 	standing,
 	icons = standing.icons,
 	buildStamp,
 	pageAssets,
-) {
+}) {
 	const renderEntryRows = (items) => renderRows(items, { checkedOn, icons });
 	const renderDeferredEntryRows = (items) =>
 		renderRows(items, { checkedOn, icons, deferArtwork: true });
@@ -94,12 +94,12 @@ function renderPage(
 			ruler: () => renderTimeRuler(buildTimeRuler(), renderMonthYear),
 			dial: () => renderDateDial(buildDateDial(checkedOn), registerRenderers),
 			tiles: () =>
-				renderTiles(
-					standing.periodTiles,
-					standing.goneCount,
+				renderTiles({
+					periods: standing.periodTiles,
+					gone: standing.goneCount,
 					checkedOn,
-					registerRenderers,
-				),
+					words: registerRenderers,
+				}),
 			soon: () => renderSoonKey(renderLabelledWord),
 		},
 	};
@@ -130,19 +130,19 @@ ${renderSearch(registerRenderers)}
 <div id="register">
 ${renderEntryContext(renderLabelledWord)}
 <section class="section section-ends" id="${GROUP_AHEAD}" aria-labelledby="${GROUP_AHEAD}-title">
-${renderGroupHead(renderLabelledWord, GROUP_AHEAD, GROUP_WORDS[GROUP_AHEAD], "meaning.endDateSet", drawing("group-ends"))}
+${renderGroupHead({ renderLabelledWord, groupId: GROUP_AHEAD, titleKey: GROUP_WORDS[GROUP_AHEAD], meaningKey: "meaning.endDateSet", art: drawing("group-ends") })}
 <div class="section-body">
 ${renderQuarters(buildQuarterGroups(standing, checkedOn), renderEntryRows, renderLabelledWord)}
 </div>
 </section>
 
 <section class="section section-no-new-customers" id="${GROUP_UNDATED}" aria-labelledby="${GROUP_UNDATED}-title">
-${renderGroupHead(renderLabelledWord, GROUP_UNDATED, GROUP_WORDS[GROUP_UNDATED], "meaning.noNewCustomers", drawing("group-undated"))}
+${renderGroupHead({ renderLabelledWord, groupId: GROUP_UNDATED, titleKey: GROUP_WORDS[GROUP_UNDATED], meaningKey: "meaning.noNewCustomers", art: drawing("group-undated") })}
 <div class="section-body">${renderSince(buildClosedGroups(standing.closedGroups), renderEntryRows, registerRenderers)}</div>
 </section>
 
 <section class="section group-section-shut-down" id="${GROUP_GONE}" aria-labelledby="${GROUP_GONE}-title">
-${renderGroupHead(renderLabelledWord, GROUP_GONE, GROUP_WORDS[GROUP_GONE], "meaning.shutDown", drawing("group-shut-down"))}
+${renderGroupHead({ renderLabelledWord, groupId: GROUP_GONE, titleKey: GROUP_WORDS[GROUP_GONE], meaningKey: "meaning.shutDown", art: drawing("group-shut-down") })}
 <div class="section-body">
 ${renderShutDownLine()}
 ${renderYears(buildEndedGroups(standing.endedGroups), renderDeferredEntryRows, registerRenderers)}
@@ -150,12 +150,12 @@ ${renderYears(buildEndedGroups(standing.endedGroups), renderDeferredEntryRows, r
 </section>
 
 <section class="section section-renamed" id="${GROUP_RENAMED}" aria-labelledby="${GROUP_RENAMED}-title">
-${renderGroupHead(renderLabelledWord, GROUP_RENAMED, GROUP_WORDS[GROUP_RENAMED], "meaning.renamed", drawing("group-renamed"))}
+${renderGroupHead({ renderLabelledWord, groupId: GROUP_RENAMED, titleKey: GROUP_WORDS[GROUP_RENAMED], meaningKey: "meaning.renamed", art: drawing("group-renamed") })}
 <div class="section-body">${renderEntryRows(standing.renamed)}</div>
 </section>
 
 <section class="section section-versions" id="${GROUP_VERSIONS}" aria-labelledby="${GROUP_VERSIONS}-title">
-${renderGroupHead(renderLabelledWord, GROUP_VERSIONS, "group.versions", "meaning.versions", drawing("group-versions"), renderSchedules(schedules, registerRenderers))}
+${renderGroupHead({ renderLabelledWord, groupId: GROUP_VERSIONS, titleKey: "group.versions", meaningKey: "meaning.versions", art: drawing("group-versions"), extra: renderSchedules(schedules, registerRenderers) })}
 <div class="section-body">${renderVersions(buildVersionPresentation(standing), renderEntryRows, registerRenderers)}</div>
 </section>
 </div>

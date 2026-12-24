@@ -1,10 +1,10 @@
 // Wait for typefaces before starting the entrance so the head does not jump back to its first frame.
-export function showView(
+export function showView({
 	layout,
 	view,
-	{ applyTableFits, rows, applyCurrentPanel },
+	presentation: { applyTableFits, rows, applyCurrentPanel },
 	target,
-) {
+}) {
 	const fonts = layout.readFonts();
 	if (fonts) fonts.then(view.paintInkReady, view.paintInkReady);
 	else view.paintInkReady();

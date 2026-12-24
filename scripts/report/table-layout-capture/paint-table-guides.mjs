@@ -17,15 +17,15 @@ export const readJobs = (values, registeredStates) => {
 				registeredStates.some((row) => row.state === query)
 			)
 		)
-			throw new Error("Unknown table state " + query);
+			throw new Error(`Unknown table state ${query}`);
 		for (const size of values.size) {
 			const match = VIEWPORT_DIMENSIONS.exec(size);
-			if (!match) throw new Error("Invalid size " + size);
+			if (!match) throw new Error(`Invalid size ${size}`);
 			const width = requirePositiveInteger(match[1], "width"),
 				height = requirePositiveInteger(match[2], "height");
-			const name = query.slice(1).replaceAll(/[=&]/g, "-") + "-" + size;
+			const name = `${query.slice(1).replaceAll(/[=&]/g, "-")}-${size}`;
 			if (jobs.some((job) => job.name === name))
-				throw new Error("Repeated capture " + name);
+				throw new Error(`Repeated capture ${name}`);
 			jobs.push({ name, query, width, height });
 		}
 	}

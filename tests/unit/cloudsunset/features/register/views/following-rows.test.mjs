@@ -5,7 +5,7 @@ import {
 	paintRowDisplacement,
 	readFollowingRows,
 } from "../../../../../../src/cloudsunset/features/register/views/following-rows.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the row displacement is one CSS custom property and clears its state class", (t) => {
 	const page = registerFixture(t);

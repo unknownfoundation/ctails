@@ -27,11 +27,11 @@ const words = {
 			"Oct",
 			"Nov",
 			"Dec",
-		].map((month) => ["month." + month.toLowerCase(), month]),
+		].map((month) => [`month.${month.toLowerCase()}`, month]),
 	),
 };
 const preparedLocale = [
-	"const words = " + JSON.stringify(words) + ";",
+	`const words = ${JSON.stringify(words)};`,
 	"export const readRawWord = (key) => words[key];",
 	"export const renderWord = readRawWord;",
 	"export const renderLabelledWord = (key) => readRawWord(key);",

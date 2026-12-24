@@ -12,28 +12,72 @@ import { readAreaPolicy } from "../../../../check/check-policies/read-check-poli
 import { CHECK_CATALOGUE } from "../../../../shared/config/check-catalogue.mjs";
 import { collectCheckEntries } from "../../../../shared/repository/list-check-entries.mjs";
 
+const EXACT_ALL_2_CHECKS_RUN_1_FAILED_LINES_PATTERN =
+	/^all: 2 checks run, 1 failed$/m;
+const OUT_OF_SCOPE_CHECK_PATTERN = /^sample\.mjs\tout of scope$/m;
+const NO_CHECKS_SELECTED_SUMMARY_PATTERN = /all: 0 checks run, 0 failed\n$/;
+const FOUR_CHECKS_PASSED_PATTERN = /all: 4 checks run, 0 failed\n$/;
+const ONE_CHECK_PASSED_PATTERN = /all: 1 checks run, 0 failed\n$/;
+const MJS_TAB_7_1_PAGE_READ_FINDING_PATTERN =
+	/a\.mjs\t7\ta: 1 page read, 1 finding/;
+const ROOT_SCOPED_CHECK_RECEIPT_PATTERN =
+	/b\.mjs\t0\tb: 2 pages read, 0 findings in soup --root=/;
+const ONE_OF_TWO_CHECKS_FAILED_PATTERN = /all: 2 checks run, 1 failed\n$/;
+const CHECK_EXIT_WITH_CLEAN_COUNT_PATTERN =
+	/^x\.mjs\t3\tx: 1 page read, 0 findings$/m;
+const SECOND_CHECK_RECEIPT_PATTERN = /^y\.mjs\t0\ty: 1 page read, 0 findings$/m;
+const ALL_1_CHECKS_RUN_0_FAILED_PATTERN = /all: 1 checks run, 0 failed/;
+const PUBLICATION_MJS_TAB_OUT_OF_SCOPE_PATTERN =
+	/publication\.mjs\tout of scope/;
+const PUBLICATION_CHECK_FAILURE_PATTERN =
+	/publication\.mjs\t1\tpublication: 1 page read, 1 finding/;
+const AREAS_MJS_TAB_OUT_OF_SCOPE_PATTERN = /areas[.]mjs\tout of scope/;
+const EXACT_ALL_1_CHECKS_RUN_FAILED_LINES_PATTERN =
+	/^all: 1 checks run, 1 failed$/m;
+const EXACT_COMMON_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN =
+	/^common[.]mjs\tout of scope$/m;
+const SOUP_AUDIT_RECEIPT_PATTERN =
+	/^audit[.]mjs\t0\taudit: 1 page read, 0 findings soup /m;
+const EXACT_AUDIT_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN =
+	/^audit[.]mjs\tout of scope$/m;
+const DRY_AUDIT_RECEIPT_PATTERN =
+	/^audit[.]mjs\t0\taudit: 1 page read, 0 findings .* --dry$/m;
+const ALL_2_CHECKS_RUN_FAILED_PATTERN = /all: 2 checks run, 2 failed/;
+const UNKNOWN_PRODUCT_PATTERN = /cloudsop/;
+const UNKNOWN_ROOT_OPTION_PATTERN = /unknown option --rooot/;
+const SCOPED_OPTION_VALUE_PATTERN = /[=].+/;
+const PUBLIC_CHECK_RECEIPT_PATTERN =
+	/^public-check[.]mjs\t0\t.*\b0 findings\b/m;
+const EXACT_PRODUCT_RECORDS_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN =
+	/^product-records\.mjs\tout of scope$/m;
+const RECORD_CHECK_FAILURE_PATTERN = /^product-records\.mjs\t1\t.*finding/m;
+const FIRST_CHECK_FINDING_RECEIPT_PATTERN =
+	/^a\.mjs\t0\ta: 1 page read, 1 finding$/m;
+const COMMON_CHECK_RECEIPT_PATTERN =
+	/^common[.]mjs\t0\tcommon: 1 page read, 0 findings$/m;
+
 const root = "/check-values";
 const buildCheck = (
 	name,
 	{ products, usage = "[<site>]", published } = {},
 ) => ({
-	name: name + ".mjs",
+	name: `${name}.mjs`,
 	group: name,
 	regular: true,
-	file: name + "/" + name + ".mjs",
-	address: root + "/" + name + ".mjs",
+	file: `${name}/${name}.mjs`,
+	address: `${root}/${name}.mjs`,
 	source: [
-		"// Usage: " + usage,
-		...(products ? ["// Products: " + products] : []),
+		`// Usage: ${usage}`,
+		...(products ? [`// Products: ${products}`] : []),
 		...(published ? ["// Build: published"] : []),
 	].join("\n"),
 });
 
 const reply = (name, count = "1 page read, 0 findings", status = 0) => ({
 	status,
-	stdout: name + ": " + count + "\n",
+	stdout: `${name}: ${count}\n`,
 });
-const notStarted = (name) => assert.fail(name + " ran out of scope");
+const notStarted = (name) => assert.fail(`${name} ran out of scope`);
 
 const inspectAll = ({
 	checks,
@@ -62,11 +106,11 @@ const inspectAll = ({
 			},
 		);
 	} catch (error) {
-		return { status: 2, stdout, stderr: "all: " + error.message };
+		return { status: 2, stdout, stderr: `all: ${error.message}` };
 	}
 
 	const writeLine = (line) => {
-		stdout += line + "\n";
+		stdout += `${line}\n`;
 	};
 	const status = runCheckSelection(selected, {
 		writeLine,
@@ -88,7 +132,7 @@ const inspectAll = ({
 					stderr += output;
 				},
 				writeProblem: (line) => {
-					stderr += line + "\n";
+					stderr += `${line}\n`;
 				},
 			}),
 	});
@@ -106,7 +150,7 @@ for (const [args, message] of [
 		"choose one site from soup, sunset (received soup, sunset)",
 	],
 ]) {
-	it("refuses " + args.join(" "), () => {
+	it(`refuses ${args.join(" ")}`, () => {
 		assert.throws(
 			() =>
 				readRequestedChecks(args, {
@@ -126,8 +170,8 @@ it("reports an empty selection when a site is absent from an explicit list", () 
 		replies: { sample: () => notStarted("sample") },
 	});
 	assert.equal(result.status, 1);
-	assert.match(result.stdout, /^sample\.mjs\tout of scope$/m);
-	assert.match(result.stdout, /all: 0 checks run, 0 failed\n$/);
+	assert.match(result.stdout, OUT_OF_SCOPE_CHECK_PATTERN);
+	assert.match(result.stdout, NO_CHECKS_SELECTED_SUMMARY_PATTERN);
 });
 
 it("keeps a comma-listed site and leaves invalid held scopes to their own checks", () => {
@@ -151,7 +195,7 @@ it("keeps a comma-listed site and leaves invalid held scopes to their own checks
 		),
 	});
 	assert.equal(result.status, 0);
-	assert.match(result.stdout, /all: 4 checks run, 0 failed\n$/);
+	assert.match(result.stdout, FOUR_CHECKS_PASSED_PATTERN);
 });
 
 it("runs a feature check in dry mode even on a site without its feature", () => {
@@ -162,13 +206,13 @@ it("runs a feature check in dry mode even on a site without its feature", () => 
 		flags: ["--dry"],
 		replies: {
 			feature: (args) => {
-				assert.deepEqual(args, ["soup", "--root=" + root, "--dry"]);
+				assert.deepEqual(args, ["soup", `--root=${root}`, "--dry"]);
 				return reply("feature");
 			},
 		},
 	});
 	assert.equal(result.status, 0);
-	assert.match(result.stdout, /all: 1 checks run, 0 failed\n$/);
+	assert.match(result.stdout, ONE_CHECK_PASSED_PATTERN);
 });
 
 for (const [result, exit, problem] of [
@@ -176,7 +220,7 @@ for (const [result, exit, problem] of [
 	[{ signal: "SIGTERM", stderr: "interrupted\n" }, "SIGTERM", "interrupted\n"],
 	[{ status: 0, stdout: "" }, "0", ""],
 ]) {
-	it("reports a missing child count beside " + exit, () => {
+	it(`reports a missing child count beside ${exit}`, () => {
 		const inspection = inspectAll({
 			checks: [buildCheck("sample")],
 			replies: { sample: result },
@@ -184,9 +228,7 @@ for (const [result, exit, problem] of [
 		assert.equal(inspection.status, 1);
 		assert.equal(inspection.stderr, problem);
 		assert.ok(
-			inspection.stdout.includes(
-				"sample.mjs\t" + exit + "\t(missing count line)\n",
-			),
+			inspection.stdout.includes(`sample.mjs\t${exit}\t(missing count line)\n`),
 		);
 	});
 }
@@ -199,16 +241,13 @@ describe("all checks", () => {
 			replies: {
 				a: reply("a", "1 page read, 1 finding", 7),
 				b: (args) =>
-					reply("b", "2 pages read, 0 findings in " + args.join(" ")),
+					reply("b", `2 pages read, 0 findings in ${args.join(" ")}`),
 			},
 		});
 		assert.equal(result.status, 1);
-		assert.match(result.stdout, /a\.mjs\t7\ta: 1 page read, 1 finding/);
-		assert.match(
-			result.stdout,
-			/b\.mjs\t0\tb: 2 pages read, 0 findings in soup --root=/,
-		);
-		assert.match(result.stdout, /all: 2 checks run, 1 failed\n$/);
+		assert.match(result.stdout, MJS_TAB_7_1_PAGE_READ_FINDING_PATTERN);
+		assert.match(result.stdout, ROOT_SCOPED_CHECK_RECEIPT_PATTERN);
+		assert.match(result.stdout, ONE_OF_TWO_CHECKS_FAILED_PATTERN);
 	});
 
 	it("refuses a nonzero child exit despite a clean count without a site selector", () => {
@@ -218,9 +257,9 @@ describe("all checks", () => {
 			site: null,
 		});
 		assert.equal(result.status, 1, result.stderr);
-		assert.match(result.stdout, /^x\.mjs\t3\tx: 1 page read, 0 findings$/m);
-		assert.match(result.stdout, /^y\.mjs\t0\ty: 1 page read, 0 findings$/m);
-		assert.match(result.stdout, /^all: 2 checks run, 1 failed$/m);
+		assert.match(result.stdout, CHECK_EXIT_WITH_CLEAN_COUNT_PATTERN);
+		assert.match(result.stdout, SECOND_CHECK_RECEIPT_PATTERN);
+		assert.match(result.stdout, EXACT_ALL_2_CHECKS_RUN_1_FAILED_LINES_PATTERN);
 	});
 
 	it("reports nonapplicable checks without running them on a product with generated data", () => {
@@ -240,8 +279,8 @@ describe("all checks", () => {
 		});
 		assert.equal(result.status, 0, result.stderr);
 		for (const name of ["rules", "schemas"])
-			assert.match(result.stdout, new RegExp(name + "[.]mjs\\tout of scope"));
-		assert.match(result.stdout, /all: 1 checks run, 0 failed/);
+			assert.match(result.stdout, new RegExp(`${name}[.]mjs\\tout of scope`));
+		assert.match(result.stdout, ALL_1_CHECKS_RUN_0_FAILED_PATTERN);
 	});
 
 	it("runs publication checks on the published build only", () => {
@@ -264,8 +303,8 @@ describe("all checks", () => {
 			flags: ["--review-build"],
 		});
 		assert.equal(review.status, 0, review.stdout + review.stderr);
-		assert.match(review.stdout, /publication\.mjs\tout of scope/);
-		assert.match(review.stdout, /all: 1 checks run, 0 failed/);
+		assert.match(review.stdout, PUBLICATION_MJS_TAB_OUT_OF_SCOPE_PATTERN);
+		assert.match(review.stdout, ALL_1_CHECKS_RUN_0_FAILED_PATTERN);
 
 		const publication = inspectAll(input);
 		assert.equal(
@@ -273,10 +312,7 @@ describe("all checks", () => {
 			1,
 			publication.stdout + publication.stderr,
 		);
-		assert.match(
-			publication.stdout,
-			/publication\.mjs\t1\tpublication: 1 page read, 1 finding/,
-		);
+		assert.match(publication.stdout, PUBLICATION_CHECK_FAILURE_PATTERN);
 	});
 
 	it("skips the shared area check for Sunset, which has no area catalogue", () => {
@@ -289,8 +325,8 @@ describe("all checks", () => {
 			held: { areas: areaSites },
 		});
 		assert.equal(result.status, 0, result.stderr);
-		assert.match(result.stdout, /areas[.]mjs\tout of scope/);
-		assert.match(result.stdout, /all: 1 checks run, 0 failed/);
+		assert.match(result.stdout, AREAS_MJS_TAB_OUT_OF_SCOPE_PATTERN);
+		assert.match(result.stdout, ALL_1_CHECKS_RUN_0_FAILED_PATTERN);
 	});
 
 	it("routes a public check to a new registered product and skips an unregistered copy", () => {
@@ -305,17 +341,17 @@ describe("all checks", () => {
 		};
 		const publicRun = inspectAll({ ...input, site: "new-site" });
 		assert.equal(publicRun.status, 0, publicRun.stderr);
-		assert.match(
-			publicRun.stdout,
-			/^common[.]mjs\t0\tcommon: 1 page read, 0 findings$/m,
-		);
+		assert.match(publicRun.stdout, COMMON_CHECK_RECEIPT_PATTERN);
 		const localRun = inspectAll({
 			...input,
 			site: "local-site",
 			replies: { ...input.replies, common: () => notStarted("common") },
 		});
 		assert.equal(localRun.status, 0, localRun.stderr);
-		assert.match(localRun.stdout, /^common[.]mjs\tout of scope$/m);
+		assert.match(
+			localRun.stdout,
+			EXACT_COMMON_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN,
+		);
 	});
 
 	it("the held declaration routes both the normal site and an audit of an unheld site", () => {
@@ -326,7 +362,7 @@ describe("all checks", () => {
 			],
 			replies: {
 				audit: (args) =>
-					reply("audit", "1 page read, 0 findings " + args.join(" ")),
+					reply("audit", `1 page read, 0 findings ${args.join(" ")}`),
 				ordinary: reply("ordinary"),
 			},
 			products: ["soup", "local-site"],
@@ -334,10 +370,7 @@ describe("all checks", () => {
 		};
 		const held = inspectAll(input);
 		assert.equal(held.status, 0, held.stderr);
-		assert.match(
-			held.stdout,
-			/^audit[.]mjs\t0\taudit: 1 page read, 0 findings soup /m,
-		);
+		assert.match(held.stdout, SOUP_AUDIT_RECEIPT_PATTERN);
 
 		const skipped = inspectAll({
 			...input,
@@ -345,14 +378,14 @@ describe("all checks", () => {
 			replies: { ...input.replies, audit: () => notStarted("audit") },
 		});
 		assert.equal(skipped.status, 0, skipped.stderr);
-		assert.match(skipped.stdout, /^audit[.]mjs\tout of scope$/m);
+		assert.match(
+			skipped.stdout,
+			EXACT_AUDIT_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN,
+		);
 
 		const dry = inspectAll({ ...input, site: "local-site", flags: ["--dry"] });
 		assert.equal(dry.status, 0, dry.stderr);
-		assert.match(
-			dry.stdout,
-			/^audit[.]mjs\t0\taudit: 1 page read, 0 findings .* --dry$/m,
-		);
+		assert.match(dry.stdout, DRY_AUDIT_RECEIPT_PATTERN);
 	});
 
 	it("still runs applicable checks when their required input is absent", () => {
@@ -366,7 +399,7 @@ describe("all checks", () => {
 			products: ["cloudforest"],
 		});
 		assert.equal(result.status, 1);
-		assert.match(result.stdout, /all: 2 checks run, 2 failed/);
+		assert.match(result.stdout, ALL_2_CHECKS_RUN_FAILED_PATTERN);
 	});
 
 	it("rejects an unknown product before running checks", () => {
@@ -376,7 +409,7 @@ describe("all checks", () => {
 			site: "cloudsop",
 		});
 		assert.equal(result.status, 2);
-		assert.match(result.stderr, /cloudsop/);
+		assert.match(result.stderr, UNKNOWN_PRODUCT_PATTERN);
 		assert.equal(result.stdout, "");
 	});
 
@@ -396,7 +429,7 @@ describe("all checks", () => {
 			flags: ["--check=names", "--rooot=nowhere"],
 		});
 		assert.equal(result.status, 2, result.stdout);
-		assert.match(result.stderr, /unknown option --rooot/);
+		assert.match(result.stderr, UNKNOWN_ROOT_OPTION_PATTERN);
 		assert.equal(result.stdout, "");
 	});
 
@@ -408,19 +441,19 @@ describe("all checks", () => {
 			const result = inspectAll({
 				checks: [
 					buildCheck(name, {
-						usage: "[" + flag.replace(/[=].+/, "=<value>") + "]",
+						usage: `[${flag.replace(SCOPED_OPTION_VALUE_PATTERN, "=<value>")}]`,
 					}),
 				],
 				replies: {
 					[name]: (args) => {
-						assert.ok(args.includes(flag), "missing scoped option " + flag);
+						assert.ok(args.includes(flag), `missing scoped option ${flag}`);
 						return reply(name);
 					},
 				},
-				flags: ["--check=" + name, flag],
+				flags: [`--check=${name}`, flag],
 			});
 			assert.equal(result.status, 0, result.stderr + result.stdout);
-			assert.match(result.stdout, /all: 1 checks run, 0 failed\n$/);
+			assert.match(result.stdout, ONE_CHECK_PASSED_PATTERN);
 		}
 	});
 
@@ -435,7 +468,7 @@ describe("all checks", () => {
 			Object.entries(options).map(([name, flags]) => [
 				name,
 				(args) => {
-					assert.deepEqual(args, ["soup", "--root=" + root, ...flags]);
+					assert.deepEqual(args, ["soup", `--root=${root}`, ...flags]);
 					return reply(name);
 				},
 			]),
@@ -444,7 +477,10 @@ describe("all checks", () => {
 			checks: Object.entries(options).map(([name, flags]) =>
 				buildCheck(name, {
 					usage: flags
-						.map((flag) => "[" + flag.replace(/[=].+/, "=<value>") + "]")
+						.map(
+							(flag) =>
+								`[${flag.replace(SCOPED_OPTION_VALUE_PATTERN, "=<value>")}]`,
+						)
 						.join(" "),
 				}),
 			),
@@ -455,17 +491,17 @@ describe("all checks", () => {
 		for (const name of Object.keys(options))
 			assert.match(
 				result.stdout,
-				new RegExp(name + "[.]mjs\\t0\\t" + name + ": 1 page read, 0 findings"),
+				new RegExp(`${name}[.]mjs\\t0\\t${name}: 1 page read, 0 findings`),
 			);
-		assert.match(result.stdout, /all: 4 checks run, 0 failed\n$/);
+		assert.match(result.stdout, FOUR_CHECKS_PASSED_PATTERN);
 	});
 });
 
-it("a fifth public product gets shared search rules and record validation when it supplies records", () => {
+it("a fifth public product gets shared checks and record validation when it supplies records", () => {
 	const site = "new-site";
 	const input = {
 		checks: [
-			buildCheck("web-search-rules", { products: "all-public" }),
+			buildCheck("public-check", { products: "all-public" }),
 			buildCheck("product-records", { products: "feature convertedRecords" }),
 		],
 		site,
@@ -474,18 +510,21 @@ it("a fifth public product gets shared search rules and record validation when i
 	};
 	const search = inspectAll({
 		...input,
-		replies: { "web-search-rules": reply("web-search-rules") },
-		flags: ["--check=web-search-rules"],
+		replies: { "public-check": reply("public-check") },
+		flags: ["--check=public-check"],
 	});
 	assert.equal(search.status, 0, search.stderr);
-	assert.match(search.stdout, /^web-search-rules[.]mjs\t0\t.*\b0 findings\b/m);
+	assert.match(search.stdout, PUBLIC_CHECK_RECEIPT_PATTERN);
 
 	const records = inspectAll({
 		...input,
 		replies: { "product-records": () => notStarted("product-records") },
 		flags: ["--check=product-records"],
 	});
-	assert.match(records.stdout, /^product-records\.mjs\tout of scope$/m);
+	assert.match(
+		records.stdout,
+		EXACT_PRODUCT_RECORDS_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN,
+	);
 
 	const planted = inspectAll({
 		...input,
@@ -500,7 +539,7 @@ it("a fifth public product gets shared search rules and record validation when i
 		features: { [site]: ["convertedRecords"] },
 	});
 	assert.equal(planted.status, 1, planted.stderr);
-	assert.match(planted.stdout, /^product-records\.mjs\t1\t.*finding/m);
+	assert.match(planted.stdout, RECORD_CHECK_FAILURE_PATTERN);
 });
 
 it("keeps a clean summary with a nonempty read beside an empty read", () => {
@@ -509,7 +548,7 @@ it("keeps a clean summary with a nonempty read beside an empty read", () => {
 		replies: { c: reply("c", "2 pages read, 0 links read, 0 findings") },
 	});
 	assert.equal(result.status, 0, result.stdout + result.stderr);
-	assert.match(result.stdout, /all: 1 checks run, 0 failed\n$/);
+	assert.match(result.stdout, ONE_CHECK_PASSED_PATTERN);
 });
 
 it("rejects an early zero-findings count followed by a finding", () => {
@@ -520,8 +559,8 @@ it("rejects an early zero-findings count followed by a finding", () => {
 		},
 	});
 	assert.equal(result.status, 1, result.stdout + result.stderr);
-	assert.match(result.stdout, /^a\.mjs\t0\ta: 1 page read, 1 finding$/m);
-	assert.match(result.stdout, /^all: 1 checks run, 1 failed$/m);
+	assert.match(result.stdout, FIRST_CHECK_FINDING_RECEIPT_PATTERN);
+	assert.match(result.stdout, EXACT_ALL_1_CHECKS_RUN_FAILED_LINES_PATTERN);
 });
 
 const inspectScopedLinks = (files) => {
@@ -530,7 +569,7 @@ const inspectScopedLinks = (files) => {
 		replies: {
 			"link-fragments": ([site]) => {
 				const report = runLinkFragments(buildCheckValues(files, site));
-				return { status: report.code, stdout: report.lines.join("\n") + "\n" };
+				return { status: report.code, stdout: `${report.lines.join("\n")}\n` };
 			},
 		},
 		site: "cloudsoup",
@@ -550,8 +589,8 @@ const soup = "dist/cloudsoup/index.html";
 const sunset = "dist/cloudsunset/index.html";
 const family = "dist/index.html";
 const aws = "https://docs.aws.amazon.com/example.html?x=%23";
-const guide = '<a href="' + aws + '">Guide</a>';
-const section = '<a href="' + aws + '#section">Section</a>';
+const guide = `<a href="${aws}">Guide</a>`;
+const section = `<a href="${aws}#section">Section</a>`;
 
 for (const [markup, finding] of [
 	[guide, false],
@@ -563,7 +602,7 @@ for (const [markup, finding] of [
 		() => {
 			const result = inspectScopedLinks(
 				{
-					[soup]: guide + "\n" + markup,
+					[soup]: `${guide}\n${markup}`,
 					[sunset]: section,
 					[family]: section,
 				},

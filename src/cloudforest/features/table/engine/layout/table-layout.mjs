@@ -33,7 +33,11 @@ export function calculateTableLayout(layoutConfig, input) {
 		current = { key, table: resolveTableLayout(config, input, reference) };
 		currentTables.set(config, current);
 	}
-	const scene = calculateHandRows(config, current.table, input);
+	const scene = calculateHandRows({
+		config,
+		table: current.table,
+		handState: input,
+	});
 	const centre = calculateMiddleSpread(config, scene, input.plateHeights ?? []);
 	const moved = { ...scene, centre };
 	if (
@@ -49,7 +53,15 @@ export function calculateTableLayout(layoutConfig, input) {
 	const turn = scene.seats.find((seat) => seat.isTurn && seat.lane);
 	const turnRow =
 		turn &&
-		(turn.count ? turn.row : calculateHandRow(config, scene, turn, 1, true));
+		(turn.count
+			? turn.row
+			: calculateHandRow({
+					config,
+					scene,
+					seat: turn,
+					count: 1,
+					isTurn: true,
+				}));
 	return {
 		...scene,
 		problems: [

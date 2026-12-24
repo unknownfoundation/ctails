@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { paintBowlLetters } from "../../../../../src/cloudsoup/features/masthead/bowl-letters-view.mjs";
-import { mountReference } from "../../../../support/cloudsoup/mount-reference.mjs";
+import { mountReference } from "../../../../fixtures/cloudsoup/mount-reference.mjs";
 
 function drawBowl(document, names, bounds) {
 	const masthead = document.getElementById("mast");

@@ -31,7 +31,7 @@ it("names an unfilled drawing slot and preserves its placeholder in the output",
 		join(root, "sign.svg"),
 		'<svg><text x="{{x}}">{{words}}</text></svg>',
 	);
-	const errors = test.mock.method(console, "error", () => {});
+	const errors = test.mock.method(process.stderr, "write", () => true);
 	const { drawing } = buildDrawingRenderer(".", root);
 
 	assert.equal(
@@ -40,6 +40,6 @@ it("names an unfilled drawing slot and preserves its placeholder in the output",
 	);
 	assert.deepEqual(
 		errors.mock.calls.map(({ arguments: args }) => args),
-		[["build: the drawing sign has no value for {{words}}"]],
+		[["build: the drawing sign has no value for {{words}}\n"]],
 	);
 });

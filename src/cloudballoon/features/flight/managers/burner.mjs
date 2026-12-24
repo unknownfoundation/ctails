@@ -41,13 +41,13 @@ export function buildBurner(
 		const from = motion.readLiftHeight();
 		motion.startLift();
 		motion.paintLiftHeight(
-			calculateBurnLift(
+			calculateBurnLift({
 				from,
 				height,
-				motion.readTokenNumber("--puff-step"),
+				step: motion.readTokenNumber("--puff-step"),
 				streak,
-				motion.readTokenNumber("--puff-grow"),
-			),
+				growth: motion.readTokenNumber("--puff-grow"),
+			}),
 		);
 		streak += 1;
 		motion.showFlame();

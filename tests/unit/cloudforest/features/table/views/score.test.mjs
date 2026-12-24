@@ -3,10 +3,13 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderMarkedPlace } from "../../../../../../src/cloudforest/features/table/views/score.mjs";
 
+const COUNT_PATTERN = /"count":2/;
+const SCORE_PATTERN = /2score./;
+
 it("marks the place value and its ordinal source", () => {
 	const result = renderMarkedPlace(2, (key, fields) =>
 		fields ? fields.count + fields.suffix : key,
 	);
-	assert.match(result, /"count":2/);
-	assert.match(result, /2score./);
+	assert.match(result, COUNT_PATTERN);
+	assert.match(result, SCORE_PATTERN);
 });

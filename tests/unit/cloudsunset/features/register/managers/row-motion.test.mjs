@@ -6,7 +6,7 @@ import {
 	measureFollowingRows,
 } from "../../../../../../src/cloudsunset/features/register/managers/row-motion.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("a disclosure measures only following rows and cleans up on the next frame", (t) => {
 	const page = registerFixture(t);
@@ -33,6 +33,15 @@ test("an unanimated disclosure sees no following rows", (t) => {
 		followingRows: [],
 		before: [],
 	});
+});
+
+test("a reduced-motion disclosure keeps following rows in their arrived position", (t) => {
+	const page = registerFixture(t, { reducedMotion: true });
+	startRegisterPage(page.settings, undefined, page.browser);
+	const motion = measureFollowingRows(page.select("old-service"), true);
+	assert.deepEqual(motion, { followingRows: [], before: [] });
+	startFollowingRowsMotion(motion);
+	assert.equal(page.frames.length, 0);
 });
 
 test("a single frame schedules the cleanup only after the layout has been flushed", (t) => {

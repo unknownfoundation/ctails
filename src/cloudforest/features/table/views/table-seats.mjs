@@ -24,7 +24,7 @@ export function paintTableCentre(table, findElement, { deck, pile, timer }) {
 	const paintedPile = findElement(PILE, heap);
 	if (paintedPile) paintedPile.hidden = !pile;
 	findElement(TABLE_TIMER, heap).hidden = !timer;
-	heap.hidden = !deck && !pile && !timer;
+	heap.hidden = !(deck || pile || timer);
 }
 
 export function applyHandRailToggle(button, findElement) {
@@ -37,13 +37,13 @@ export function applyHandRailToggle(button, findElement) {
 export const readSeatName = (seat, findElement) =>
 	findElement(SEAT_NAME, seat).textContent;
 
-export function paintPortraitLabel(
+export function paintPortraitLabel({
 	seat,
 	findElement,
 	selectElements,
 	label,
 	formatWordParts,
-) {
+}) {
 	const portrait = findElement(SEAT_ANIMAL_NAME, seat);
 	portrait.textContent = label;
 	portrait.parentElement.replaceChildren(
@@ -71,23 +71,23 @@ export function paintWrappedNameWords(
 	selectElements,
 	textNode = Node.TEXT_NODE,
 ) {
-	selectElements(".who b, .draw b, .name").forEach((element) => {
-		Array.prototype.slice.call(element.childNodes).forEach((node) => {
-			if (node.nodeType !== textNode || !node.textContent.trim()) return;
+	for (const element of selectElements(".who b, .draw b, .name")) {
+		for (const node of Array.prototype.slice.call(element.childNodes)) {
+			if (node.nodeType !== textNode || !node.textContent.trim()) continue;
 			const span = page.createElement("span");
 			paintSeatNameWords(page, span, node.textContent.trim());
 			element.replaceChild(span, node);
-		});
-	});
+		}
+	}
 }
 
-export function paintSeatScore(
+export function paintSeatScore({
 	page,
 	element,
 	scores,
 	fields,
-	{ formatWord, formatWordParts },
-) {
+	words: { formatWord, formatWordParts },
+}) {
 	const pairs = scores.map(({ label, value }) => {
 		const figure = page.createElement("b");
 		figure.className = "figure";

@@ -7,7 +7,7 @@ import {
 	scrollToRegisterGroup,
 } from "../../../../../../src/cloudsunset/features/register/adapters/addressed-entry.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("reads selected day and fragment without decoding native location", (t) => {
 	const page = registerFixture(t, {

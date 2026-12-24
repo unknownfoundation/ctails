@@ -7,7 +7,7 @@ import {
 	paintDialVisible,
 	paintPeriodJump,
 } from "../../../../../../src/cloudsunset/features/register/views/dial-state.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the held class is removed on release", (t) => {
 	const { document } = registerFixture(t);

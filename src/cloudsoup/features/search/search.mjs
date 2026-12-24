@@ -51,9 +51,14 @@ export function buildRenderedSearchIndex({
 				names,
 				definition: formatLowerSearchText(definition?.text ?? ""),
 				// Every page resolves the same search part's result links from the site's home.
-				html: renderServiceRow(card, area, home, {
-					isSearchResult: true,
-					definition,
+				html: renderServiceRow({
+					card,
+					area,
+					pagePath: home,
+					options: {
+						isSearchResult: true,
+						definition,
+					},
 				}),
 			})),
 		})),

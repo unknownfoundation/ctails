@@ -20,7 +20,7 @@ export const buildUiCatalogue = async (
 			product: product.product,
 			read: (path) => sources.read(path, "utf8"),
 			embedAsset: (path) =>
-				"data:image/svg+xml;base64," + sources.read(path).toString("base64"),
+				`data:image/svg+xml;base64,${sources.read(path).toString("base64")}`,
 		});
 	const allRows = products.map((site) => site.rows);
 	const findings = checkSpecimens(familyStyles, allRows);

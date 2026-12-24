@@ -20,7 +20,7 @@ export function findOwlPromptKey(table, actions) {
 				: table.results.at(-1).outcome)
 		);
 	if (question?.revealed) return "shown";
-	if (question) return "question." + question.mode;
+	if (question) return `question.${question.mode}`;
 	const types = new Set(actions.map((action) => action.type));
 	if (types.has("nameSuit")) return "suit";
 	if (types.has(ACTION_REMOVE) || types.has("shed")) return "remove";

@@ -48,12 +48,12 @@ const pageKeyboard = {
 	observeInput: bindKeyboardInput,
 };
 
-export function bindReference(
+export function bindReference({
 	page,
 	onLocalTarget,
 	keyboard = pageKeyboard,
-	onAddressChange = () => {},
-) {
+	onAddressChange = () => undefined,
+}) {
 	const readingControls = buildReadingControls(page, keyboard);
 	const readingView = buildReadingView(page);
 	const { bindPanelTabs, applyCurrentPanel } = buildPanelTabs(
@@ -71,35 +71,35 @@ export function bindReference(
 	bindPageClicks(readingControls, rows.applyRowOpen);
 	bindPanelTabs();
 	bindComparisonTables();
-	bindHistory(
-		readingControls,
-		{
+	bindHistory({
+		layout: readingControls,
+		presentation: {
 			rows,
 			applyCurrentPanel,
 			stopOpeningLayout: opening.stopOpeningLayout,
 		},
 		onLocalTarget,
 		onAddressChange,
-	);
+	});
 	return {
 		showFromAddress: (intents) =>
-			showFromAddress(
-				readingControls,
-				readingView,
-				{
+			showFromAddress({
+				layout: readingControls,
+				view: readingView,
+				presentation: {
 					showAddressedView: (target) =>
-						showView(
-							readingControls,
-							readingView,
-							{ applyTableFits, rows, applyCurrentPanel },
+						showView({
+							layout: readingControls,
+							view: readingView,
+							presentation: { applyTableFits, rows, applyCurrentPanel },
 							target,
-						),
+						}),
 					headers,
 					opening,
 					applyCurrentPanel,
 				},
-				intents,
-			),
+				openingActions: intents,
+			}),
 	};
 }
 
@@ -129,13 +129,13 @@ export function buildReferencePage(inputs, signs) {
 		renderServiceRow: overview.renderServiceRow,
 		...buildBriefAndEmptyAreas(details),
 		...sources,
-		renderServiceCard: (service, area, path, group) =>
-			card.renderServiceCard(
-				service,
+		renderServiceCard: ({ service, area, path, group }) =>
+			card.renderServiceCard({
+				card: service,
 				area,
-				path,
-				prepared.buildServiceArticle(service, area, group),
-			),
+				pagePath: path,
+				article: prepared.buildServiceArticle(service, area, group),
+			}),
 		renderSideColumn: (page, masthead) =>
 			sideColumn.renderSideColumn(
 				page.at,

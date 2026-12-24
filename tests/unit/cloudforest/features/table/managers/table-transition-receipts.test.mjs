@@ -12,21 +12,21 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 
 describe("buildTransitionReceipts", () => {
 	const build = (sandbox = {}) =>
-		runForestModules(
-			["features/table/managers/table-transition-receipts.mjs"],
-			"buildTransitionReceipts",
+		runForestModules({
+			paths: ["features/table/managers/table-transition-receipts.mjs"],
+			source: "buildTransitionReceipts",
 			sandbox,
-		);
+		});
 
 	it("a start deals the cards of its deal moves and hands no seat a draw", () => {
 		const deal = { kind: "deal", card: "first" };
 		const boardDeal = { kind: "board-deal", card: "second" };
-		const receipts = build()(
-			[{ type: "started" }],
-			[deal, { kind: "take", card: "drawn" }, boardDeal],
-			[],
-			null,
-		);
+		const receipts = build()({
+			events: [{ type: "started" }],
+			moves: [deal, { kind: "take", card: "drawn" }, boardDeal],
+			draws: [],
+			previousView: null,
+		});
 		assert.deepEqual(plain(receipts), {
 			started: true,
 			handover: false,
@@ -37,26 +37,34 @@ describe("buildTransitionReceipts", () => {
 	});
 
 	it("a turn that opens with a draw hands it to the seat that held the turn before", () => {
-		const receipts = build()([{ type: "turnOpened" }], [], ["drawn"], {
-			turnSeat: 2,
+		const receipts = build()({
+			events: [{ type: "turnOpened" }],
+			moves: [],
+			draws: ["drawn"],
+			previousView: { turnSeat: 2 },
 		});
 		assert.equal(receipts.handover, true);
 		assert.equal(receipts.receivingSeat, 2);
 	});
 
 	it("a turn that opens without a draw has no receiving seat", () => {
-		const receipts = build()([{ type: "turnOpened" }], [], [], { turnSeat: 2 });
+		const receipts = build()({
+			events: [{ type: "turnOpened" }],
+			moves: [],
+			draws: [],
+			previousView: { turnSeat: 2 },
+		});
 		assert.equal(receipts.handover, true);
 		assert.equal(receipts.receivingSeat, null);
 	});
 
 	it("an opening that starts the game is not a handover even when a turn opens with it", () => {
-		const receipts = build()(
-			[{ type: "started" }, { type: "turnOpened" }],
-			[],
-			["drawn"],
-			{ turnSeat: 2 },
-		);
+		const receipts = build()({
+			events: [{ type: "started" }, { type: "turnOpened" }],
+			moves: [],
+			draws: ["drawn"],
+			previousView: { turnSeat: 2 },
+		});
 		assert.equal(receipts.started, true);
 		assert.equal(receipts.handover, false);
 		assert.equal(receipts.receivingSeat, null);
@@ -69,10 +77,10 @@ describe("applyTransitionMotionStart", () => {
 		{ rebuilt = [], covered = false, handSize = 5 } = {},
 	) => {
 		const measured = [];
-		const apply = runForestModules(
-			["features/table/managers/table-transition-receipts.mjs"],
-			"applyTransitionMotionStart",
-			{
+		const apply = runForestModules({
+			paths: ["features/table/managers/table-transition-receipts.mjs"],
+			source: "applyTransitionMotionStart",
+			sandbox: {
 				GAME,
 				ACTION_NEXT,
 				table: { id: "table" },
@@ -84,7 +92,7 @@ describe("applyTransitionMotionStart", () => {
 					return "heights";
 				},
 			},
-		);
+		});
 		const position = {
 			game: GAME.lastCard,
 			question: null,
@@ -141,10 +149,10 @@ describe("applyQuestionReceipt", () => {
 		questionMotion = true,
 	} = {}) => {
 		const calls = [];
-		const apply = runForestModules(
-			["features/table/managers/table-transition-receipts.mjs"],
-			"applyQuestionReceipt",
-			{
+		const apply = runForestModules({
+			paths: ["features/table/managers/table-transition-receipts.mjs"],
+			source: "applyQuestionReceipt",
+			sandbox: {
 				questionWindow: { id: "window" },
 				isQuestionHidden: () => covered,
 				playing: {
@@ -155,7 +163,7 @@ describe("applyQuestionReceipt", () => {
 				focusStoredQuestionTarget: (phase, focus) =>
 					calls.push(["focus", phase, focus]),
 			},
-		);
+		});
 		apply(
 			{ id: "position" },
 			{
@@ -188,10 +196,10 @@ describe("applyQuestionReceipt", () => {
 
 	it("leaves the table alone when no question stands", () => {
 		const calls = [];
-		const apply = runForestModules(
-			["features/table/managers/table-transition-receipts.mjs"],
-			"applyQuestionReceipt",
-			{
+		const apply = runForestModules({
+			paths: ["features/table/managers/table-transition-receipts.mjs"],
+			source: "applyQuestionReceipt",
+			sandbox: {
 				questionWindow: {},
 				isQuestionHidden: () => false,
 				playing: {
@@ -201,7 +209,7 @@ describe("applyQuestionReceipt", () => {
 				clearTablePauseFocus: () => calls.push("cleared"),
 				focusStoredQuestionTarget: () => calls.push("focused"),
 			},
-		);
+		});
 		apply(
 			{},
 			{ question: null, questionMotion: true, priorQuestionFocus: null },

@@ -6,8 +6,8 @@ import {
 	paintSearchYear,
 	paintSearchYearKept,
 } from "../../../../../../src/cloudsunset/features/register/views/search-results.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the finder shows the supplied empty status and its empty control", (t) => {
 	const page = registerFixture(t);

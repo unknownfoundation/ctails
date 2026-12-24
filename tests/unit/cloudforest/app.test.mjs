@@ -15,7 +15,7 @@ import {
 import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
 import { listBrowserModulePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
 import { runInNewContext } from "node:vm";
-import { reachedState } from "../../browser/shared/addresses/registered.mjs";
+import { reachedState } from "../../browser/shared/support/addresses/registered.mjs";
 import { read } from "../../support/cloudforest/read-table-page-source.mjs";
 
 it("checks for the table before reading or binding any game controls", () => {
@@ -32,7 +32,7 @@ it("checks for the table before reading or binding any game controls", () => {
 		startPage({ params: {} });
 		assert.deepEqual(lookedUp, ["main", "table"]);
 	} finally {
-		if (previous === undefined) delete globalThis.document;
+		if (previous === undefined) Reflect.deleteProperty(globalThis, "document");
 		else globalThis.document = previous;
 	}
 });
@@ -103,7 +103,7 @@ describe("The playing table at the page boundary", () => {
 			querySelector: (selector) => question.get(selector),
 			querySelectorAll: () => [],
 		};
-		const reached = runInNewContext("(" + reachedState.toString() + ")", {
+		const reached = runInNewContext(`(${reachedState.toString()})`, {
 			document,
 			URL,
 			CSS: { escape: (value) => value },

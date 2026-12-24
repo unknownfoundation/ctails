@@ -8,6 +8,8 @@ import {
 	readString,
 } from "../../../../shared/syntax/read-program.mjs";
 
+const CANNOT_PARSE_BROKEN_MJS_PATTERN = /cannot parse broken\.mjs:/;
+
 it("judges string literals and named constants from their parsed expressions", () => {
 	const ast = parseScript(
 		`const LABEL = \`Home\`; const title = labels["title"]; const changing = \`a\${other}\`;`,
@@ -31,6 +33,6 @@ it("judges string literals and named constants from their parsed expressions", (
 	);
 	assert.throws(
 		() => parseScript("const =;", "broken.mjs"),
-		/cannot parse broken\.mjs:/,
+		CANNOT_PARSE_BROKEN_MJS_PATTERN,
 	);
 });

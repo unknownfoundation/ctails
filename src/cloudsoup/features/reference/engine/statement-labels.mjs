@@ -29,9 +29,11 @@ export function selectLineLabels(record, sectionName, labelText) {
 }
 
 export function resolvePartLineClass(record) {
-	return record.kind === LINE_KIND_DEFINITION
-		? "definition"
-		: record.kind === LINE_KIND_PURPOSE
-			? "purpose"
-			: "more-line";
+	if (record.kind === LINE_KIND_DEFINITION) {
+		return "definition";
+	}
+	if (record.kind === LINE_KIND_PURPOSE) {
+		return "purpose";
+	}
+	return "more-line";
 }

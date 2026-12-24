@@ -29,9 +29,9 @@ const buildTree = (script = "// x\nconst run = () => 1;\n") => ({
 it("keeps checking free text beside the Forest layout's machine values", () => {
 	const layout = "src/cloudforest/config/table-layout/";
 	const result = inspectLeftovers({
-		[layout + "table.mjs"]:
+		[`${layout}table.mjs`]:
 			'export default {screenClasses: {phone: {arrangement: "stacked", label: "Table caption"}}};',
-		[layout + "flash.mjs"]:
+		[`${layout}flash.mjs`]:
 			'export default {middle: "board", label: "Board caption"};',
 		"src/cloudforest/paint.mjs":
 			'show("board", "stacked", "Table caption", "Board caption");',
@@ -224,12 +224,12 @@ describe("leftovers check", () => {
 		for (const [form, script, faults] of [
 			[
 				"refuses a copied phrase in a live template expression",
-				comment + `const shown = \`<p>\${'Hello world'}</p>\`;\n`,
+				`${comment}const shown = \`<p>\${'Hello world'}</p>\`;\n`,
 				[copied],
 			],
 			[
 				"ignores a copied phrase in a comment",
-				comment + `const shown = \`<p>\${title}</p>\`;\n`,
+				`${comment}const shown = \`<p>\${title}</p>\`;\n`,
 				[],
 			],
 			[
@@ -340,8 +340,7 @@ it("the raw HTML literals in the leftovers check retains its observation beside 
 	const verify = (note, attributes) => {
 		const result = inspectLeftovers({
 			"data/soup/content/areas.json": [{ name: "Hello world" }],
-			"src/soup/components/caption.html":
-				note + "<script" + attributes + ">Hello world</script>",
+			"src/soup/components/caption.html": `${note}<script${attributes}>Hello world</script>`,
 		});
 
 		assert.equal(result.code, 1, result.stderr);

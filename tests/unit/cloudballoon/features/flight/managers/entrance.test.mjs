@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readLastCloud } from "../../../../../../src/cloudballoon/app.mjs";
 import { bindQuizEntrance } from "../../../../../../src/cloudballoon/features/flight/managers/entrance.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("settles on the second animation frame even when an entrance must stay quiet", (test) => {
 	const frames = [];
@@ -18,6 +18,32 @@ it("settles on the second animation frame even when an entrance must stay quiet"
 	assert.deepEqual(classes, []);
 	frames.shift()();
 	assert.deepEqual(classes, ["settled"]);
+});
+
+it("shows the arrived sky directly under reduced motion", (test) => {
+	const frames = [];
+	const classes = new Set();
+	const world = {
+		classList: {
+			add: (...names) => {
+				for (const name of names) classes.add(name);
+			},
+			remove: (...names) => {
+				for (const name of names) classes.delete(name);
+			},
+		},
+		getBoundingClientRect: () => undefined,
+	};
+	const document = supplyQuizDocument(test, {
+		nodes: { ".world": world },
+		motionPreference: "reduce",
+		globals: { requestAnimationFrame: (fn) => frames.push(fn) },
+	});
+	document.readyState = "complete";
+	const readFixtureCloud = () => ({ addEventListener: () => undefined });
+	bindQuizEntrance({ shouldPartClouds: true, readLastCloud: readFixtureCloud });
+	assert.equal(classes.has("entering"), false);
+	assert.equal(classes.has("sun-right"), true);
 });
 
 for (const { display, lastCloud } of [
@@ -37,11 +63,16 @@ for (const { display, lastCloud } of [
 					for (const name of names) classes.delete(name);
 				},
 			},
-			getBoundingClientRect() {},
+			getBoundingClientRect: () => undefined,
 		};
-		const cloud = (selector) => ({
-			addEventListener(type, listener, options) {
-				endings.push({ selector, type, listener, options });
+		const cloud = (targetSelector) => ({
+			addEventListener(eventType, eventListener, listenerOptions) {
+				endings.push({
+					selector: targetSelector,
+					type: eventType,
+					listener: eventListener,
+					options: listenerOptions,
+				});
 			},
 		});
 		const document = supplyQuizDocument(test, {

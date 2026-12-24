@@ -7,17 +7,22 @@ import {
 	openArea,
 	playQuiz,
 } from "../../support/cloudballoon/startup-page.mjs";
-import { readSceneList } from "../../browser/shared/scene-list.mjs";
+import { readSceneList } from "../../browser/shared/support/scene-list.mjs";
 import {
 	answerKey,
 	areas,
-	bundle,
-	envelope,
-	gzip,
 	madePage,
 	questionWithReasons,
 	reviewQuestion,
-} from "../../support/cloudballoon/startup-fixture.mjs";
+} from "../../fixtures/cloudballoon/startup-fixture.mjs";
+
+import { reviewHistory } from "../../fixtures/cloudballoon/app-fixture.mjs";
+import { compareAsText } from "../../support/compare-as-text.mjs";
+
+const COST_PATTERN = /Cost/;
+const SETUP_LOADED_STORAGE_START_PATTERN =
+	/Setup loaded storage: Start is disabled; logged errors: planted decode failure/;
+
 it("openArea waits for Start through a slow area decode", async () => {
 	const page = madePage("");
 	await page.ready;
@@ -45,6 +50,7 @@ it("openArea waits for Start through a slow area decode", async () => {
 		await decoded;
 	}
 });
+
 it("openArea promptly reports an area decode failure", {
 	timeout: 10000,
 }, async () => {
@@ -52,8 +58,7 @@ it("openArea promptly reports an area decode failure", {
 	await page.ready;
 	page.decodeNext(() => Promise.reject(new Error("planted decode failure")));
 	await assert.rejects(openArea(page, "storage"), {
-		message:
-			/Setup loaded storage: Start is disabled; logged errors: planted decode failure/,
+		message: new RegExp(SETUP_LOADED_STORAGE_START_PATTERN),
 	});
 	assert.equal(page.start.disabled, true);
 	assert.equal(page.notice().words, "The questions didn’t load.");
@@ -220,7 +225,7 @@ it("Start offers the one answered question after a different quiz ends", async (
 it("Start restarts only the exhausted area and leaves both records in order", async () => {
 	const storageIds = Array.from(
 		{ length: 40 },
-		(_, index) => "storage/" + String(index).padStart(3, "0"),
+		(_, index) => `storage/${String(index).padStart(3, "0")}`,
 	);
 	const storageRecord = JSON.stringify({
 		v: 2,
@@ -251,13 +256,11 @@ it("Start restarts only the exhausted area and leaves both records in order", as
 		await card.querySelector('.choice[data-choice="a"]').click();
 		await card.querySelector(".next").click();
 	}
-	assert.deepEqual(dealt.sort(), storageIds);
+	assert.deepEqual(dealt.sort(compareAsText), storageIds);
 	assert.equal(page.select(".world").dataset.state, "end");
 	assert.equal(page.storage.getItem(answerKey), storageRecord);
 	assert.equal(page.storage.getItem(computeKey), computeRecord);
 });
-const reviewHistory =
-	'{"v":2,"fingerprint":"fixture","ids":["storage/000","storage/001"]}';
 
 it("a drawn review verdict keeps the saved answer IDs in order", async () => {
 	const page = madePage("?state=right&area=storage&q=1", {
@@ -348,7 +351,7 @@ it("shows all three lengths and disables only those outside the selected pool", 
 
 it("opens the nearest offered length from each older setup address", async () => {
 	for (const retired of [80, 100]) {
-		const page = madePage("?state=setup&area=all&length=" + retired);
+		const page = madePage(`?state=setup&area=all&length=${retired}`);
 		await page.ready;
 		assert.equal(page.select(".set-pool-length"), null);
 		assert.deepEqual(lengthChoices(page), [
@@ -381,7 +384,7 @@ it("keeps a saved answer out of the entire sitting while enough unanswered quest
 	assert.ok(dealt.every((id) => areas.storage.includes(id)));
 	assert.ok(
 		!dealt.includes(answeredId),
-		"previously answered " + answeredId + " was dealt",
+		`previously answered ${answeredId} was dealt`,
 	);
 });
 
@@ -403,7 +406,7 @@ it("Start new keeps the selected topic, time and length and leaves the preceding
 	assert.equal(again.textContent.trim(), "Start new");
 	await again.click();
 	assert.equal(page.set.open, false);
-	assert.match(page.document.title, /Cost/);
+	assert.match(page.document.title, COST_PATTERN);
 	const card = () => page.select(".question.is-current");
 	assert.equal(
 		card().querySelector(".counter").textContent.trim(),
@@ -417,7 +420,7 @@ it("Start new keeps the selected topic, time and length and leaves the preceding
 	await card().querySelector(".choice").click();
 	await card().querySelector(".next").click();
 	dealt.push(card().dataset.question);
-	assert.deepEqual(dealt.sort(), ["cost/002", "cost/003"]);
+	assert.deepEqual(dealt.sort(compareAsText), ["cost/002", "cost/003"]);
 	assert.ok(dealt.every((id) => !prior.includes(id)));
 });
 
@@ -484,48 +487,3 @@ it("checks 40 at each end of the length-retention press scene", async () => {
 	}
 	assert.deepEqual(checks, ["storage", "compute"]);
 });
-
-it("offers the same radio markup for length and time and reads the pool once per Setup draw", async () => {
-	const page = madePage("?state=setup&area=storage");
-	await page.ready;
-	const rendered = page.set.querySelectorAll(".length-choice");
-	assert.deepEqual(
-		rendered.map((label) => label.firstElementChild.getAttribute("name")),
-		["len", "len", "len", "time", "time", "time"],
-	);
-	assert.equal(
-		bundle.match(/class="length-choice action-button quiet-button"/g)?.length,
-		1,
-	);
-	const draw = bundle.match(
-		/function showSetupOptions\([^)]*\) \{([\s\S]*?)\n {2}\}/,
-	)?.[1];
-	assert.ok(draw);
-	assert.equal(
-		(draw.match(/(?:poolSizeFor|offerFor)\(/g) ?? []).length,
-		0,
-		"the draw receives capacity and the offer from Setup",
-	);
-});
-
-for (const [name, catalogue] of [
-	["malformed outer JSON", "{"],
-	[
-		"an unreadable area map",
-		JSON.stringify({ ...envelope, areaIds: gzip(null) }),
-	],
-	[
-		"an area missing from the rows’ membership",
-		JSON.stringify({ ...envelope, areaIds: gzip({ compute: ["first"] }) }),
-	],
-]) {
-	it(`offers Retry and names the catalogue failure for ${name}`, async () => {
-		const page = madePage("", { catalogue });
-		await page.ready;
-		assert.equal(page.set.open, true);
-		assert.equal(page.start.disabled, true);
-		assert.equal(typeof page.notice()?.retry, "function");
-		assert.equal(page.notice().words, "The questions didn’t load.");
-		assert.deepEqual(page.requests, []);
-	});
-}

@@ -17,7 +17,7 @@ const readme = (paths) => ({
 	path: "README.md",
 	kind: "file",
 	source: paths
-		.map((path) => "- [" + path + "](" + path + "/) — Runs the fixture.")
+		.map((path) => `- [${path}](${path}/) — Runs the fixture.`)
 		.join("\n"),
 });
 const buildLayout = (files) => {
@@ -64,7 +64,7 @@ it("requires a README entry for each tool and helper folder", () => {
 	});
 });
 
-it("accepts a tool entry, its four test levels and the shared role helper", () => {
+it("accepts a tool entry, supported test suffixes and the shared role helper, and refuses retired qualifiers", () => {
 	const roles = buildLayout({
 		"scripts/build/site/site.mjs": 'import "../pages/read-pages.mjs";',
 		"scripts/build/preview/preview.mjs":
@@ -72,13 +72,24 @@ it("accepts a tool entry, its four test levels and the shared role helper", () =
 		"scripts/build/pages/read-pages.mjs": code,
 		"scripts/shared/delivery/read-assets.mjs": code,
 		"scripts/build/site/site.test.mjs": code,
-		"scripts/build/site/site.git.test.mjs": code,
-		"scripts/build/site/site.build.test.mjs": code,
 		"scripts/build/site/site.browser.test.mjs": code,
 		"scripts/build/site/fixtures/site-fixture.mjs": code,
 	});
 	const result = checkToolLayout(roles);
 	assert.equal(result.code, 0, result.lines.join("\n"));
+	const retired = checkToolLayout(
+		buildLayout({
+			"scripts/build/site/site.mjs": code,
+			"scripts/build/site/site.git.test.mjs": code,
+			"scripts/build/site/site.build.test.mjs": code,
+		}),
+	);
+	assert.deepEqual(retired.lines, [
+		"tool-layout: build/site/site.git.test.mjs must use a supported test level",
+		"tool-layout: build/site/site.build.test.mjs must use a supported test level",
+		"tool-layout: 1 tool and helper folders read, 2 findings",
+	]);
+	assert.equal(retired.code, 1);
 });
 
 for (const [file, problem] of [
@@ -109,7 +120,7 @@ for (const [file, problem] of [
 		"must sit in the tool's fixtures folder",
 	],
 ]) {
-	it("refuses " + file, () => {
+	it(`refuses ${file}`, () => {
 		const roles = buildLayout({
 			"scripts/build/site/site.mjs": code,
 			[file]: code,
@@ -162,7 +173,7 @@ it("admits unit and integration test levels without counting them as tool folder
 	const roles = buildLayout({
 		"scripts/check/probe/probe.mjs": code,
 		"scripts/tests/unit/check/probe/probe.test.mjs": code,
-		"scripts/tests/integration/gates.test.mjs": code,
+		"scripts/tests/integration/run/gates/gates.test.mjs": code,
 	});
 	assert.deepEqual(checkToolLayout(roles), {
 		code: 0,

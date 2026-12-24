@@ -7,6 +7,8 @@ import { selectHeldReference } from "../../../../../src/cloudsoup/build/content/
 import { buildHeldProbe } from "../../../../support/shared/build-held-probe.mjs";
 import { ROOT } from "../../../../../scripts/shared/testing/roots.mjs";
 
+const CHECKED_ON_PATTERN = /checkedOn/;
+
 const DATA = join(ROOT, "data/cloudsoup");
 const readData = (name) => JSON.parse(readFileSync(join(DATA, name), "utf8"));
 const select = buildHeldProbe(readData, selectHeldReference);
@@ -32,7 +34,7 @@ describe("the records Soup holds", () => {
 		const left = listLeftOutCards(report);
 		const leftIds = new Set(left.map(({ id }) => id));
 		const efs = left.find(({ id }) => id === "amazon-efs");
-		assert.match(efs.error, /checkedOn/);
+		assert.match(efs.error, CHECKED_ON_PATTERN);
 		assert.ok(
 			left.some(({ followed }) => followed?.includes("amazon-efs")),
 			"a card of the family points to the card",

@@ -14,7 +14,7 @@ export function requireQuizArea(part, id) {
 			(group) => group?.area === id && isNamedQuizEntry(group),
 		)
 	) {
-		throw new Error("Invalid quiz area " + id);
+		throw new Error(`Invalid quiz area ${id}`);
 	}
 	return part;
 }

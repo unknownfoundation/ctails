@@ -13,14 +13,30 @@ it("retains the first occurrence of each answer and appends only answers that su
 	);
 	assert.deepEqual(retained, ["held"]);
 	assert.deepEqual(
-		buildMigratedAnsweredIds(
+		buildMigratedAnsweredIds({
 			available,
 			retained,
-			["gone", "moved", "held"],
-			false,
-		),
+			moved: ["gone", "moved", "held"],
+			hasPrevious: false,
+		}),
 		["held", "moved"],
 	);
-	assert.equal(buildMigratedAnsweredIds(available, [], ["gone"], false), null);
-	assert.deepEqual(buildMigratedAnsweredIds(available, [], [], true), []);
+	assert.equal(
+		buildMigratedAnsweredIds({
+			available,
+			retained: [],
+			moved: ["gone"],
+			hasPrevious: false,
+		}),
+		null,
+	);
+	assert.deepEqual(
+		buildMigratedAnsweredIds({
+			available,
+			retained: [],
+			moved: [],
+			hasPrevious: true,
+		}),
+		[],
+	);
 });

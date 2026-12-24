@@ -45,7 +45,7 @@ export const readProductFeature = (scope) => {
 
 export const readCheckCount = (check, stdout) => {
 	const count = stdout?.trimEnd().split("\n").at(-1);
-	if (!(count?.startsWith(check + ": ") && CHECK_FINDING_COUNT.test(count)))
+	if (!(count?.startsWith(`${check}: `) && CHECK_FINDING_COUNT.test(count)))
 		return { count: null, clean: false };
 	const reads = count.slice(check.length + 2).split(FINDING_COUNT_SEPARATOR)[0];
 	return {

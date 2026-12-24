@@ -20,7 +20,7 @@ export const readQuestionMainAction = (dialog, selectElements, visible) =>
 
 export const readCollectMainAction = (table, selectElements, visible) =>
 	selectElements(
-		GAME_PANEL_SELECTOR_PREFIX + GAME.collect + " button[data-move]",
+		`${GAME_PANEL_SELECTOR_PREFIX + GAME.collect} button[data-move]`,
 		table,
 	).find(visible);
 

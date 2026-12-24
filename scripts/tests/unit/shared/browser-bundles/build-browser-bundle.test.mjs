@@ -8,6 +8,10 @@ import {
 	readClassicBrowserBundle,
 } from "../../../../shared/browser-bundles/build-browser-bundle.mjs";
 
+const INVALID_BROWSER_ENTRY_OUTPUT_PATTERN =
+	/browser entry must produce one script without imports/;
+const NO_MATCHING_EXPORT_COUNT_PATTERN = /No matching export.*count/s;
+
 it("keeps one classic script and its inputs and refuses retained module imports", () => {
 	const text = "'use strict'; (() => { const name = 'Page'; })();";
 	const receipt = {
@@ -33,7 +37,7 @@ it("keeps one classic script and its inputs and refuses retained module imports"
 	});
 	assert.throws(
 		() => readClassicBrowserBundle({ ...receipt, outputFiles: [] }),
-		/browser entry must produce one script without imports/,
+		INVALID_BROWSER_ENTRY_OUTPUT_PATTERN,
 	);
 	assert.throws(
 		() =>
@@ -44,7 +48,7 @@ it("keeps one classic script and its inputs and refuses retained module imports"
 					outputs: { "page.js": { imports: ["view.js"] } },
 				},
 			}),
-		/browser entry must produce one script without imports/,
+		INVALID_BROWSER_ENTRY_OUTPUT_PATTERN,
 	);
 	assert.throws(
 		() =>
@@ -59,7 +63,7 @@ it("keeps one classic script and its inputs and refuses retained module imports"
 const root = "/browser-values";
 const entry = "src/demo/page.mjs";
 const dependency = "src/demo/feature.mjs";
-const contents = 'import { startPage } from "./' + entry + '"; startPage();';
+const contents = `import { startPage } from "./${entry}"; startPage();`;
 const classic = (text, inputs) => ({
 	outputFiles: [{ text }],
 	metafile: { outputs: { "app.js": { imports: [] } }, inputs },
@@ -111,6 +115,6 @@ it("the module entry refuses a missing export", () => {
 				BUNDLE_SETTINGS,
 			),
 		(error) =>
-			error === problem && /No matching export.*count/s.test(error.message),
+			error === problem && NO_MATCHING_EXPORT_COUNT_PATTERN.test(error.message),
 	);
 });

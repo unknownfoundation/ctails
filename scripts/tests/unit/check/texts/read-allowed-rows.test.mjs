@@ -7,6 +7,10 @@ import {
 	buildTreeWithRecords,
 } from "../../../../shared/testing/fixtures/text-marking-values.mjs";
 
+const UNKNOWN_SITE_ROW_PATTERN = /row 1.*unknown site cloudsop/;
+const ROW_2_DUPLICATE_ALLOWED_SEPARATOR_PATTERN =
+	/row 2.*duplicate allowed separator/;
+
 it("reads the allowed separators in the tree it checks: a row the tree keeps passes its text", () => {
 	const pageText = `<html><body><h1 data-label="a.b">Title</h1><i>§</i></body></html>`;
 	const own = inspect(
@@ -33,10 +37,10 @@ it("reads the allowed separators in the tree it checks: a row the tree keeps pas
 
 it("refuses unknown sites and repeated separator locations before filtering scope", () => {
 	for (const [rows, diagnostic] of [
-		[[{ ...soupRow, site: "cloudsop" }], /row 1.*unknown site cloudsop/],
+		[[{ ...soupRow, site: "cloudsop" }], new RegExp(UNKNOWN_SITE_ROW_PATTERN)],
 		[
 			[soupRow, { ...soupRow, why: "Another reason" }],
-			/row 2.*duplicate allowed separator/,
+			new RegExp(ROW_2_DUPLICATE_ALLOWED_SEPARATOR_PATTERN),
 		],
 	]) {
 		const root = buildTreeWithRecords(
@@ -64,7 +68,7 @@ const read = (value) =>
 
 it("reports a non-list and names every invalid authored row", () => {
 	assert.deepEqual(read({}), {
-		findings: [file + ": expected a list of allowed separators"],
+		findings: [`${file}: expected a list of allowed separators`],
 		reads: [[0, "allowed rows"]],
 	});
 	const result = read([

@@ -9,6 +9,11 @@ import { JOKER_KIND_ID } from "../../engine/deck/deck-vocabulary.mjs";
 import { config, deck } from "../content/page-settings.mjs";
 import { ownWords, findWord, applyUsedWord } from "../content/locales.mjs";
 
+const tableWordKeyPattern =
+	/^(heap|source|effect|flash|ladder|score|collect|end|card)\./;
+const owlDetailReceiptKeyPattern = /^owl\.(detail|receipt)\./;
+const scriptWordKeyPattern = /^(offer|notice|timer|seat|act)\./;
+
 // the words, and other words used during play
 const extraWordKeys = [
 	"set.page",
@@ -31,16 +36,14 @@ const said = [
 ];
 
 const listAnimalWordKeys = () =>
-	animals.map((animal) => "review.animals." + animal);
+	animals.map((animal) => `review.animals.${animal}`);
 
 export const selectTableWords = () =>
 	buildWordTemplates([
 		...Array.from(ownWords(), ([key]) => key).filter(
 			(key) =>
-				/^(heap|source|effect|flash|ladder|score|collect|end|card)\./.test(
-					key,
-				) ||
-				/^owl\.(detail|receipt)\./.test(key) ||
+				tableWordKeyPattern.test(key) ||
+				owlDetailReceiptKeyPattern.test(key) ||
 				key.startsWith("review.sign.") ||
 				key === "review.figure",
 		),
@@ -66,7 +69,7 @@ export const renderScriptWords = () => {
 	const questionKinds = [what, how, when, which];
 	const words = buildWordTemplates([
 		...Array.from(ownWords(), ([key]) => key).filter((key) =>
-			/^(offer|notice|timer|seat|act)\./.test(key),
+			scriptWordKeyPattern.test(key),
 		),
 		"setup.aloud",
 		"common.choose",
@@ -83,13 +86,13 @@ export const renderScriptWords = () => {
 		"verdict.said",
 		"timer.toAnswer",
 		...[...deck.suits, ...deck.playSuits, JOKER_KIND_ID].map(formatSuitWord),
-		...questionKinds.map((kind) => "kind." + kind),
+		...questionKinds.map((kind) => `kind.${kind}`),
 		"between.show",
 		"review.questionMark",
 		"hint.aloud",
 		"setup.rungs",
 		"setup.services",
-		...config.games.map((game) => "game." + game),
+		...config.games.map((game) => `game.${game}`),
 		...listAnimalWordKeys(),
 		...extraWordKeys,
 		...said,
@@ -103,7 +106,7 @@ function buildWordTemplates(keys) {
 			applyUsedWord(key);
 			const value = findWord(key);
 			if (value === undefined)
-				throw new Error("Missing Forest locale key " + key);
+				throw new Error(`Missing Forest locale key ${key}`);
 			return [key, typeof value === "string" ? { one: value } : value];
 		}),
 	);

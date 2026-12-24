@@ -4,7 +4,9 @@ import {
 	listMarkupNodes,
 	parseHtml,
 } from "../../../../../src/shared/build/html.mjs";
-import { signs } from "../../../../support/cloudsoup/reference-presentation.mjs";
+import { signs } from "../../../../fixtures/cloudsoup/reference-presentation.mjs";
+
+const ARCH_MADE_UP_SVG_PATTERN = /\/Arch_Made-Up_64\.svg$/;
 
 const { renderServiceIcon: icon } = signs;
 
@@ -22,7 +24,7 @@ it("uses a service’s own icon or its own initial", () => {
 	const second = [...listMarkupNodes(parseHtml(icon(unmatched, 32, AT)))];
 	assert.match(
 		first.find((node) => node.name === "img").attributes.src,
-		/\/Arch_Made-Up_64\.svg$/,
+		ARCH_MADE_UP_SVG_PATTERN,
 	);
 	assert.equal(
 		second.some((node) => node.name === "img"),

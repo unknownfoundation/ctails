@@ -1,0 +1,141 @@
+[
+	{
+		"name": "the day moved away, then brought back to the day of the check",
+		"page": "cloudsunset/index.html",
+		"state": "?at=2027-03",
+		"steps": [
+			{
+				"call": "(() => { const { start, checkedOn } = JSON.parse(document.querySelector('#sunset-words').textContent); window.__checkedAt = (Date.parse(checkedOn) - Date.parse(start)) / 86400000; if (Number(document.querySelector('#when').value) === window.__checkedAt) throw new Error('The review address must start away from the checked day.'); })()",
+				"instruction": "Note the day shown at the start."
+			},
+			{
+				"press": "#back",
+				"instruction": "Press Checked day."
+			}
+		],
+		"outcome": [
+			{
+				"call": "(() => { if (Number(document.querySelector('#when').value) !== window.__checkedAt || document.activeElement !== document.querySelector('#when')) throw new Error('Back must restore the checked day and focus the range.'); })()",
+				"instruction": "Check that the day is back and the range has focus."
+			}
+		]
+	},
+	{
+		"name": "Enter at the start, then Tab to the skip link",
+		"page": "cloudsunset/index.html",
+		"state": "",
+		"steps": [
+			{
+				"key": "Enter",
+				"instruction": "Press Enter."
+			},
+			{
+				"key": "Tab",
+				"instruction": "Press Tab to reach the skip link."
+			}
+		],
+		"outcome": [
+			{
+				"call": "(() => { if (!document.activeElement.matches('a.skip-link')) throw new Error('Tab must reach the skip link.'); })()",
+				"instruction": "Check that the skip link has focus."
+			}
+		]
+	},
+	{
+		"name": "close About opened by address",
+		"page": "cloudsunset/index.html",
+		"state": "?dialog=about",
+		"steps": [
+			{
+				"expect": "#about-heading:focus",
+				"instruction": "About opens with focus on its heading."
+			},
+			{
+				"tabThrough": "#about a[href], #about [data-do=close]",
+				"instruction": "Tab through each About link in reading order, ending at Close."
+			},
+			{
+				"expect": "#about [data-do=close]:focus",
+				"instruction": "Close receives keyboard focus."
+			},
+			{
+				"key": "Enter",
+				"instruction": "Press Enter to close About."
+			}
+		],
+		"outcome": [
+			{
+				"expect": "#about:not([open])",
+				"instruction": "Check that About is closed."
+			},
+			{
+				"expect": ".fam-item.fam-soup:focus",
+				"instruction": "Check that focus returns to the first family-bar link."
+			}
+		]
+	},
+	{
+		"name": "Escape closes About opened by address",
+		"page": "cloudsunset/index.html",
+		"state": "?dialog=about",
+		"steps": [
+			{
+				"expect": "#about-heading:focus",
+				"instruction": "About opens with focus on its heading."
+			},
+			{
+				"key": "Escape",
+				"instruction": "Press Escape to close About."
+			}
+		],
+		"outcome": [
+			{
+				"expect": "#about:not([open])",
+				"instruction": "Check that About is closed."
+			},
+			{
+				"expect": ".fam-item.fam-soup:focus",
+				"instruction": "Check that focus returns to the first family-bar link."
+			}
+		]
+	},
+	{
+		"name": "move the date with a period tile",
+		"page": "cloudsunset/index.html",
+		"state": "",
+		"steps": [
+			{
+				"press": ".cell-press",
+				"instruction": "Press the first period tile."
+			}
+		],
+		"outcome": [
+			{
+				"call": "(() => { if (document.querySelector('#back').disabled) throw new Error('The day must have moved, so Back must be live.'); })()",
+				"instruction": "Check that Back is live."
+			}
+		]
+	},
+	{
+		"name": "open the entry with several links",
+		"page": "cloudsunset/index.html",
+		"state": "#qldb",
+		"steps": [
+			{
+				"type": "#find-input",
+				"text": "snowball",
+				"instruction": "Search for Snowball."
+			},
+			{
+				"press": "#snowball-edge .row-knob",
+				"instruction": "Open AWS Snowball Edge to see its links."
+			}
+		],
+		"outcome": [
+			{
+				"expect": "#snowball-edge .row-knob[aria-expanded=\"true\"]",
+				"instruction": "The entry is open."
+			}
+		]
+	}
+]

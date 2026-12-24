@@ -69,17 +69,26 @@ function buildPlayScore(tablePosition, row) {
 	if (tablePosition.game === GAME.lastCard)
 		return { rightAnswers: row.rightAnswers };
 	// On Ladder the plate names the top rung beside the reached one, so the rung bar needs no figure of its own.
-	const field =
-		tablePosition.game === GAME.ladder
-			? PLATE_RUNG_FIELD
-			: tablePosition.game === GAME.collect
-				? tablePosition.game
-				: PLATE_POINTS_FIELD;
+	let field;
+	if (tablePosition.game === GAME.ladder) {
+		field = PLATE_RUNG_FIELD;
+	} else {
+		if (tablePosition.game === GAME.collect) {
+			field = tablePosition.game;
+		} else {
+			field = PLATE_POINTS_FIELD;
+		}
+	}
 	return { [field]: row.keys[0] };
 }
 
 function paintRungBar(bar, rank, target) {
-	paintRungProgress(bar, rank.rung !== undefined, rank.share * target, target);
+	paintRungProgress({
+		bar,
+		shown: rank.rung !== undefined,
+		value: rank.share * target,
+		target,
+	});
 }
 
 export function paintSeatCard(
@@ -88,7 +97,7 @@ export function paintSeatCard(
 	tableScene,
 ) {
 	const tilt = calculateLaidTiltShare(id);
-	const listItem = buildHandCard(pageDocument, existing, id, tilt);
+	const listItem = buildHandCard({ page: pageDocument, existing, id, tilt });
 	const card = tablePosition.cardPlaces
 		? tablePosition.cardPlaces[id]
 		: playingCards.get(id);
@@ -96,7 +105,12 @@ export function paintSeatCard(
 		tablePosition.game === GAME.lastCard ||
 		tablePosition.game === GAME.ladder
 	)
-		paintPhysicalCard(listItem, card, tablePosition, copyNumber);
+		paintPhysicalCard({
+			container: listItem,
+			place: card,
+			tablePosition,
+			copyNumber,
+		});
 	else if (tablePosition.game === GAME.collect)
 		paintCardMarkup(listItem, buildCollectFaceMarkup(card));
 	else paintTableCard(listItem, card);
@@ -105,13 +119,13 @@ export function paintSeatCard(
 		action ||
 		(seat === tablePosition.turnSeat && tablePosition.game !== GAME.collect)
 	) {
-		paintHandCardAction(
-			pageDocument,
-			listItem,
+		paintHandCardAction({
+			page: pageDocument,
+			row: listItem,
 			findElement,
 			action,
 			formatCardName,
-		);
+		});
 		if (tableScene.lit.includes(id)) paintPlayableCard(listItem, findElement);
 	}
 	return listItem;
@@ -155,19 +169,19 @@ export function paintTableSeats(
 	for (const row of tablePosition.seats) {
 		const element = findPlaySeat(row.id);
 		const names = [playerNames[row.id]];
-		paintSeatIdentity(
-			element,
+		paintSeatIdentity({
+			seat: element,
 			selectElements,
 			names,
-			row.animals,
-			paintSeatName,
-			{
+			animals: row.animals,
+			nameSeat: paintSeatName,
+			signals: {
 				turn: inTurn === row.id,
 				asked:
 					tablePosition.question?.seats.length === 1 &&
 					tablePosition.question.seats.includes(row.id),
 			},
-		);
+		});
 		paintPortraitNames(element, row.animals);
 		const rank = tableScene.plates[row.id];
 		paintSeatPlace(element, findElement, {
@@ -193,28 +207,38 @@ export function paintTableSeats(
 			right,
 			missed,
 		});
-		const ids = tablePosition.zones["hand:" + row.id] ?? [];
-		const hand = paintSeatHand(element, findElement, selectElements, {
-			ids,
-			hidden: !tablePosition.rules.game.handSize || !ids.length,
-			renderCard: (id, existing) => ({
-				row: paintCard(
-					tablePosition,
-					row.id,
-					id,
-					playable,
-					copies?.get(id),
-					existing,
-				),
-				arriving: arrivals.includes(id),
-			}),
+		const ids = tablePosition.zones[`hand:${row.id}`] ?? [];
+		const hand = paintSeatHand({
+			seat: element,
+			findElement,
+			selectElements,
+			handState: {
+				ids,
+				hidden: !(tablePosition.rules.game.handSize && ids.length),
+				renderCard: (id, existing) => ({
+					row: paintCard({
+						tablePosition,
+						seat: row.id,
+						id,
+						playable,
+						copyNumber: copies?.get(id),
+						existing,
+					}),
+					arriving: arrivals.includes(id),
+				}),
+			},
 		});
 		showHandCount(element, ids.filter((id) => !arrivals.includes(id)).length);
 		// The observer can open a waiting hand again after that seat takes its turn.
-		paintHandAccess(element, hand, findElement, {
-			reset: row.id === tablePosition.turnSeat,
-			inert: tableScene.handsInert,
-			label: formatWord("seat.hand", { name: names[0] }),
+		paintHandAccess({
+			seat: element,
+			hand,
+			findElement,
+			access: {
+				reset: row.id === tablePosition.turnSeat,
+				inert: tableScene.handsInert,
+				label: formatWord("seat.hand", { name: names[0] }),
+			},
 		});
 		paintRungBar(readRungBar(element, findElement), rank, tablePosition.height);
 		paintCollectAim(

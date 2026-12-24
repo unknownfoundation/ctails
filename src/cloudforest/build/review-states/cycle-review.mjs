@@ -48,7 +48,7 @@ export function buildCycleReview(rule, parameters, cards) {
 			applyReviewPress(position, state);
 		}
 	}
-	throw new Error("Could not reach " + rule.id + " " + state);
+	throw new Error(`Could not reach ${rule.id} ${state}`);
 }
 
 function isReviewReached(table, state, position) {
@@ -74,7 +74,7 @@ function isReviewReached(table, state, position) {
 				[PHASE_CHOOSE, PHASE_READY, PHASE_OWING].includes(table.phase)
 			);
 		default:
-			throw new Error("Unknown review state " + state);
+			throw new Error(`Unknown review state ${state}`);
 	}
 }
 
@@ -113,6 +113,6 @@ function applyReviewPress(position, state) {
 		case PHASE_OWING:
 			return position.move("draw");
 		default:
-			throw new Error("Unknown review phase " + tablePosition.phase);
+			throw new Error(`Unknown review phase ${tablePosition.phase}`);
 	}
 }

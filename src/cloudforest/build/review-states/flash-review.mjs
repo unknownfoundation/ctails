@@ -93,7 +93,7 @@ function selectLongestClueSlot(position, pages, reviewParameters) {
 		);
 	if (!byClue.length)
 		throw new Error(
-			"Flash review has no matching question for " + reviewParameters,
+			`Flash review has no matching question for ${reviewParameters}`,
 		);
 	return byClue[0];
 }
@@ -107,7 +107,7 @@ function buildFlashEnding(position, reviewParameters) {
 		reviewParameters.get("end") !== "board-empty" ||
 		!listEndOutcomes(seatCount).includes(outcome)
 	)
-		throw new Error("Unreachable Flash end " + reviewParameters);
+		throw new Error(`Unreachable Flash end ${reviewParameters}`);
 	const bands = calculateScoreBands(seatCount, outcome);
 	const turns = opening.zones.laid.length * opening.flash.total;
 	const remaining = new Map(

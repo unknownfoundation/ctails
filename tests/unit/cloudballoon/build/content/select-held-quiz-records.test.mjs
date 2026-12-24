@@ -7,6 +7,8 @@ import { selectHeldQuizRecords } from "../../../../../src/cloudballoon/build/con
 import { buildHeldProbe } from "../../../../support/shared/build-held-probe.mjs";
 import { ROOT } from "../../../../../scripts/shared/testing/roots.mjs";
 
+const NAME_PATTERN = /name/;
+
 const DATA = join(ROOT, "data/cloudballoon");
 const readData = (name) =>
 	JSON.parse(readFileSync(join(DATA, `${name}.json`), "utf8"));
@@ -43,7 +45,7 @@ describe("the records Balloon holds", () => {
 		);
 		assert.ok(held.catalogueRecord.quizzes.length > 0);
 		const entry = report.leftOut.find(({ id }) => id === key);
-		assert.match(entry.error, /name/);
+		assert.match(entry.error, NAME_PATTERN);
 		for (const file of ["catalogue.json.quizzes"])
 			assert.ok(
 				report.leftOut.some(

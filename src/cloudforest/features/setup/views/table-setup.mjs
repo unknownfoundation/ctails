@@ -21,13 +21,15 @@ import {
 	ANSWERS_PICK,
 } from "../../../consts/game-vocabulary.mjs";
 
+const countSlotPattern = /(\{count\})/;
+
 const renderPortrait = (animal, portraits, className) =>
 	`<img data-animal="${formatHtmlText(animal)}"${className ? ` class="${className}"` : ""} src="${portraits}${animal}.svg" alt="" width="${SEAT_PORTRAIT_SIZE_PX}" height="${SEAT_PORTRAIT_SIZE_PX}">`;
 const renderCheckedAttribute = (isChecked) => (isChecked ? " checked" : "");
 
-const renderTimerChoice = (seconds, index, chosen, renderClockReading) => {
+const renderTimerChoice = ({ seconds, index, chosen, renderClockReading }) => {
 	const label = renderClockReading(seconds, {
-		setting: "cloudforest/config#shared.timer.choices[" + index + "]",
+		setting: `cloudforest/config#shared.timer.choices[${index}]`,
 	});
 	return `              <label class="${SET_CHOICE_CLASS} press-control"><input type="radio" name="${TIMER_INPUT}" value="${seconds}"${renderCheckedAttribute(seconds === chosen)}><span class="press-face">${label}</span></label>`;
 };
@@ -48,9 +50,9 @@ export function renderTableSetup(markup) {
 	} = markup;
 	return `<dialog class="dialog-sheet set" id="${SETUP_DIALOG_ID}" aria-labelledby="${SETUP_DIALOG_HEADING_ID}" data-page="1" data-measure="min" data-game="${gameId}" data-seats="${seatSettings.chosen}" data-names="${formatHtmlText(nameSuggestions.join("|"))}" hidden>
   <header class="table-setup-head sheet-head">
-    ${use("game-mark-" + gameId, "set-mark", "focusable")}
+    ${use(`game-mark-${gameId}`, "set-mark", "focusable")}
     <div class="set-heading">
-      <h2 id="${SETUP_DIALOG_HEADING_ID}" tabindex="-1"><span class="table-setup-kicker" data-label="set.title">${renderWord("set.title")}</span> <span class="set-game" data-label="game.${gameId}">${renderWord("game." + gameId)}</span></h2>
+      <h2 id="${SETUP_DIALOG_HEADING_ID}" tabindex="-1"><span class="table-setup-kicker" data-label="set.title">${renderWord("set.title")}</span> <span class="set-game" data-label="game.${gameId}">${renderWord(`game.${gameId}`)}</span></h2>
       <p class="setup-owl" role="status"></p>
     </div>
     <p class="table-setup-dots">${Array.from({ length: SETUP_PAGE_COUNT }, (_value, i) => `<span class="dot" data-of="${i + 1}"></span>`).join("")}<span class="visually-hidden set-of">${renderCountWord("set.page", 1)} ${renderCountWord("set.of", SETUP_PAGE_COUNT)}</span></p>
@@ -70,8 +72,8 @@ ${renderPortraitChoices(markup)}${renderSeatSettingsPage(markup)}${renderGameSet
 
 // The chip shows the figure. Its spoken label also identifies the unit.
 function renderCountBadge(key, count, { renderWord, renderCountMark }) {
-	const label = renderWord(key, undefined, count)
-		.split(/(\{count\})/)
+	const label = renderWord(key, undefined, { count })
+		.split(countSlotPattern)
 		.filter(Boolean)
 		.map((part) =>
 			part === "{count}"
@@ -122,7 +124,7 @@ function renderPortraitChoices({ renderWord, seatPortraits, portraits }) {
 					(
 						animal,
 					) => `<button type="button" class="portrait-option" data-portrait="${formatHtmlText(animal)}"
-        aria-label="${formatHtmlText(renderWord("review.animals." + animal))}" aria-pressed="false">${renderPortrait(animal, portraits)}<span class="portrait-owner" aria-hidden="true"></span></button>`,
+        aria-label="${formatHtmlText(renderWord(`review.animals.${animal}`))}" aria-pressed="false">${renderPortrait(animal, portraits)}<span class="portrait-owner" aria-hidden="true"></span></button>`,
 				)
 				.join("")}
     </div>
@@ -151,7 +153,7 @@ ${seats.map((seat, index) => renderPlayerRow(seat, index, markup)).join("\n")}
         </div>
         <div class="ring" aria-hidden="true">
           ${drawing("small-stump")}
-          ${seats.map((seat, i) => renderPortrait(findPlayer(seat.player)?.animal, portraits, "at-" + ring[i])).join("")}
+          ${seats.map((seat, i) => renderPortrait(findPlayer(seat.player)?.animal, portraits, `at-${ring[i]}`)).join("")}
         </div>
       </div>
     </div>
@@ -176,7 +178,7 @@ ${renderAnswerModeChoice(ANSWERS_ALOUD, markup)}
           <fieldset class="group answer-timer">
             <legend data-label="setup.timer">${renderWord("setup.timer")}</legend>
             <div class="set-choices row">
-${answerTimer.choices.map((seconds, index) => renderTimerChoice(seconds, index, answerTimer.chosen, renderClockReading)).join("\n")}
+${answerTimer.choices.map((seconds, index) => renderTimerChoice({ seconds, index, chosen: answerTimer.chosen, renderClockReading })).join("\n")}
             </div>
           </fieldset>
           <fieldset class="group decks-choice" hidden>

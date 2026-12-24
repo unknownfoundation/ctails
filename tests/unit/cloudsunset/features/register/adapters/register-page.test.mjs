@@ -7,7 +7,7 @@ import {
 	readRegisterPayload,
 	writeDialDay,
 } from "../../../../../../src/cloudsunset/features/register/adapters/register-page.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the declared payload supplies the checked day and date words", (t) => {
 	const page = registerFixture(t);

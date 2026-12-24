@@ -19,18 +19,18 @@ function findLinkTarget(
 	return null;
 }
 
-export function bindHistory(
+export function bindHistory({
 	layout,
-	{ rows, applyCurrentPanel, stopOpeningLayout },
+	presentation: { rows, applyCurrentPanel, stopOpeningLayout },
 	onLocalTarget,
 	onAddressChange,
-) {
+}) {
 	if (layout.isCard()) layout.bindReadingPosition();
 
 	// Follow local links without competing with the browser's own document navigation.
 	layout.onClick((event) => {
 		const link = layout.readLink(event.target);
-		if (!link || !isPlainClick(event)) return;
+		if (!(link && isPlainClick(event))) return;
 		if (layout.isSkipLink(link)) return;
 
 		const linkAddress = layout.readHref(link);

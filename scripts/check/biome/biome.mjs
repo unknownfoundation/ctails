@@ -1,4 +1,4 @@
-// Keep existing formatter and lint debt visible by file and rule, with no silent increase.
+// Report formatter and lint findings by file and rule.
 // Usage: [--root=<folder>]
 import {
 	writeOutputLine,
@@ -6,7 +6,6 @@ import {
 	writeOutputReport,
 } from "../../shared/repository/output-lines.mjs";
 import {
-	BASELINE,
 	BUNDLE_SETTINGS_FILE,
 	CONFIG,
 	DIRECTORIES,
@@ -22,15 +21,12 @@ import {
 	requireBrowserLevel,
 } from "../../shared/config/bundles.mjs";
 import { spawnSync } from "node:child_process";
-import { lstatSync, readFileSync } from "node:fs";
+import { lstatSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-	countBaselineViolations,
-	checkCounts,
-	countViolations,
-} from "./check-biome-findings.mjs";
+
+import { readRuleFindings } from "./check-biome-findings.mjs";
 
 const TOOL = fileURLToPath(new URL(TOOL_ENTRY, import.meta.url));
 const readSettings = createRequire(import.meta.url);
@@ -39,8 +35,6 @@ const readBrowserLevel = (root) =>
 	root === CHECK_CONTEXT.root
 		? BROWSER_LEVEL
 		: readSettings(join(root, BUNDLE_SETTINGS_FILE)).BROWSER_LEVEL;
-const readBaseline = (root) =>
-	JSON.parse(readFileSync(join(root, BASELINE), "utf8")).biome;
 const isPhysicalFile = (file) => lstatSync(file).isFile();
 const runFormatAndLint = (args, root) =>
 	spawnSync(process.execPath, [TOOL, ...args], {
@@ -127,7 +121,7 @@ const checkFormatAndLint = (run, expectedFiles) => {
 	}
 
 	return {
-		counts: countViolations(ruleDiagnostics),
+		ruleFindings: readRuleFindings(ruleDiagnostics),
 		files: summary.unchanged,
 		errors: ruleDiagnostics.length,
 		presentationFindings,
@@ -138,35 +132,31 @@ export const runBiome = (
 	context,
 	{
 		readLevel = readBrowserLevel,
-		readBaselineRows = readBaseline,
 		isFile = isPhysicalFile,
 		formatAndLint = runFormatAndLint,
 	} = {},
 ) => {
 	const { root, buildCheckReport } = context;
 	const browserLevel = requireBrowserLevel(readLevel(root));
-	const baseline = countBaselineViolations(readBaselineRows(root));
 	const expectedFiles = readExpectedFiles(context, isFile);
 	const paths = [...expectedFiles].map((path) => join(root, path));
 	const args = [
 		"check",
 		...paths,
-		"--config-path=" + join(root, CONFIG),
+		`--config-path=${join(root, CONFIG)}`,
 		"--max-diagnostics=none",
 		"--reporter=json",
 		"--error-on-warnings",
 		"--skip=source/organizeImports",
 		...(browserLevel === "esnext" ? ["--skip=suspicious/useBaseline"] : []),
 	];
-	const { counts, files, errors, presentationFindings } = checkFormatAndLint(
-		formatAndLint(args, root),
-		expectedFiles,
-	);
+	const { ruleFindings, files, errors, presentationFindings } =
+		checkFormatAndLint(formatAndLint(args, root), expectedFiles);
 	return {
-		summary: `Biome: ${files} files checked, ${errors} rule errors against baseline`,
+		summary: `Biome: ${files} files checked, ${errors} rule errors`,
 		report: buildCheckReport(
 			"biome",
-			[...presentationFindings, ...checkCounts(baseline, counts)],
+			[...presentationFindings, ...ruleFindings],
 			[
 				[files, "authored files", "lint must read source files"],
 				[errors, "rule errors"],

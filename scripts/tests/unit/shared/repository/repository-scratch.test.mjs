@@ -133,7 +133,7 @@ it("restricts archive scratch to its conventional folder without consulting Git"
 		"../foreign",
 		"/foreign",
 		"ordinary",
-		REPOSITORY_SCRATCH.folder + "-other",
+		`${REPOSITORY_SCRATCH.folder}-other`,
 	])
 		assert.equal(check(path), false, path);
 });
@@ -170,7 +170,7 @@ it("reads Git's exact ignore verdict or reports its execution failure", (t) => {
 					"check-ignore",
 					"-q",
 					"--",
-					path + "/",
+					`${path}/`,
 				]);
 				assert.deepEqual(settings, { encoding: "utf8" });
 				return result;

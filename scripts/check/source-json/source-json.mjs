@@ -16,7 +16,7 @@ export const checkSourceJson = (
 	const findings = [];
 	let sourceFiles = 0;
 	for (const path of paths) {
-		if (!path.startsWith(sourceFolder + "/")) continue;
+		if (!path.startsWith(`${sourceFolder}/`)) continue;
 		sourceFiles++;
 		if (!JSON_EXTENSION.test(path) || readers.delete(path)) continue;
 		findings.push(`${path}: project-owned JSON belongs in an .mjs module`);

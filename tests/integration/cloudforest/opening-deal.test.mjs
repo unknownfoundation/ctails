@@ -8,7 +8,7 @@ import "../../../src/cloudforest/features/table/managers/table-leaving.mjs";
 import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
 import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
 import "../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
-import { tableSceneFor } from "../../support/cloudforest/scene-fixture.mjs";
+import { tableSceneFor } from "../../fixtures/cloudforest/scene-fixture.mjs";
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -27,6 +27,7 @@ import {
 	selectTableWords as tableWords,
 } from "../../../src/cloudforest/build/templates/render-script-words.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { compareAsText } from "../../support/compare-as-text.mjs";
 
 startPageInputs();
 
@@ -37,7 +38,7 @@ const areas = forest.parts.map((part) => part.id);
 
 describe("The opening deal", () => {
 	for (const game of [lastCardGame, ladder, collect, flash]) {
-		it(game.id + " sends all opening places to the flight once", () => {
+		it(`${game.id} sends all opening places to the flight once`, () => {
 			const rule = ruleBook.games[game.id],
 				shared = ruleBook.shared;
 			const engine = tableEngine({
@@ -71,108 +72,108 @@ describe("The opening deal", () => {
 			const expected =
 				game === flash
 					? table.zones.laid
-					: seats.flatMap(({ id }) => table.zones["hand:" + id]);
+					: seats.flatMap(({ id }) => table.zones[`hand:${id}`]);
 			assert.ok(expected.length > 0);
-			assert.deepEqual([...laid].sort(), [...expected].sort());
+			assert.deepEqual(
+				[...laid].sort(compareAsText),
+				[...expected].sort(compareAsText),
+			);
 			assert.equal(new Set(laid).size, expected.length);
 		});
 	}
 
 	for (const game of [lastCardGame, ladder, collect, flash]) {
-		it(
-			game.id + " announces right, wrong, missed aloud and late verdicts",
-			() => {
-				const markup = scriptWords();
-				const templates = {
-					...JSON.parse(
-						markup.slice(
-							markup.indexOf(">") + 1,
-							markup.lastIndexOf("</script>"),
-						),
+		it(`${game.id} announces right, wrong, missed aloud and late verdicts`, () => {
+			const markup = scriptWords();
+			const templates = {
+				...JSON.parse(
+					markup.slice(
+						markup.indexOf(">") + 1,
+						markup.lastIndexOf("</script>"),
 					),
-					...tableWords(),
-				};
-				const spoken = { textContent: "" };
-				const listener = {
-					addEventListener() {},
-					getElementById: () => ({ textContent: JSON.stringify(templates) }),
-				};
-				const notify = runForestModules(
-					[
-						"adapters/script-words.mjs",
-						"features/table/managers/table-opening.mjs",
-						"features/table/managers/table-session-actions.mjs",
-						"features/table/managers/table-painting.mjs",
-						"features/table/managers/table-leaving.mjs",
-					],
-					"\nsay=spoken; onTableEvent",
-					{
-						GAME,
-						GAME_LAST_CARD,
-						lastCardGame,
-						collect,
-						pageDocument: listener,
-						window: listener,
-						stackedArrangement: listener,
-						STATE_WRONG: "wrong",
-						ANSWERS_ALOUD: "aloud",
-						spoken,
-						DATA_LABEL: "[data-label]",
-						selectElements: () => [],
-					},
-				);
-				const verdicts = {
-					pick: {
-						right: "Right",
-						wrong: "Wrong",
-						late: "Time is up: no answer",
-					},
-					aloud: {
-						right: "Right",
-						wrong: "Missed",
-						late: "Time is up: no answer",
-					},
-				};
-				for (const mode of ruleBook.games[game.id].ways) {
-					for (const [outcome, expected] of Object.entries(verdicts[mode])) {
-						const position = reviewPosition(
-							game,
-							new URLSearchParams({ seats: "2", answers: mode }),
-							{ seed: OPENING_SEED },
-						);
-						if (game === flash) position.move("choose");
-						else {
-							if (!position.actions("play").length) position.move("draw");
-							position.move("play");
-						}
-						const event = position
-							.answer(outcome)
-							.find((event) => event.type === "verdict");
-						assert.deepEqual(
-							event.seatOutcomes.map((row) => row.outcome),
-							[outcome],
-						);
-						notify(event, position.table);
-						assert.equal(spoken.textContent, expected);
+				),
+				...tableWords(),
+			};
+			const spoken = { textContent: "" };
+			const listener = {
+				addEventListener: () => undefined,
+				getElementById: () => ({ textContent: JSON.stringify(templates) }),
+			};
+			const notify = runForestModules({
+				paths: [
+					"adapters/script-words.mjs",
+					"features/table/managers/table-opening.mjs",
+					"features/table/managers/table-session-actions.mjs",
+					"features/table/managers/table-painting.mjs",
+					"features/table/managers/table-leaving.mjs",
+				],
+				source: "\nsay=spoken; onTableEvent",
+				sandbox: {
+					GAME,
+					GAME_LAST_CARD,
+					lastCardGame,
+					collect,
+					pageDocument: listener,
+					window: listener,
+					stackedArrangement: listener,
+					STATE_WRONG: "wrong",
+					ANSWERS_ALOUD: "aloud",
+					spoken,
+					DATA_LABEL: "[data-label]",
+					selectElements: () => [],
+				},
+			});
+			const verdicts = {
+				pick: {
+					right: "Right",
+					wrong: "Wrong",
+					late: "Time is up: no answer",
+				},
+				aloud: {
+					right: "Right",
+					wrong: "Missed",
+					late: "Time is up: no answer",
+				},
+			};
+			for (const mode of ruleBook.games[game.id].ways) {
+				for (const [outcome, expected] of Object.entries(verdicts[mode])) {
+					const position = reviewPosition(
+						game,
+						new URLSearchParams({ seats: "2", answers: mode }),
+						{ seed: OPENING_SEED },
+					);
+					if (game === flash) position.move("choose");
+					else {
+						if (!position.actions("play").length) position.move("draw");
+						position.move("play");
 					}
+					const event = position
+						.answer(outcome)
+						.find((verdictEvent) => verdictEvent.type === "verdict");
+					assert.deepEqual(
+						event.seatOutcomes.map((row) => row.outcome),
+						[outcome],
+					);
+					notify(event, position.table);
+					assert.equal(spoken.textContent, expected);
 				}
-			},
-		);
+			}
+		});
 	}
 
 	it("a started event alone does not sound a deal without a flight", () => {
 		const cues = [];
-		const noop = () => {};
+		const noop = () => undefined;
 		const listener = { addEventListener: noop };
-		const notify = runForestModules(
-			[
+		const notify = runForestModules({
+			paths: [
 				"features/table/managers/table-opening.mjs",
 				"features/table/managers/table-session-actions.mjs",
 				"features/table/managers/table-painting.mjs",
 				"features/table/managers/table-leaving.mjs",
 			],
-			"\nonTableEvent",
-			{
+			source: "\nonTableEvent",
+			sandbox: {
 				GAME,
 				GAME_LAST_CARD,
 				lastCardGame,
@@ -184,7 +185,7 @@ describe("The opening deal", () => {
 				soundOn: true,
 				play: (cue) => cues.push(cue),
 			},
-		);
+		});
 		notify(
 			{ type: "started" },
 			{ game: "ladder", rules: { game: { handSize: 0 } } },

@@ -16,6 +16,16 @@ import {
 	stopFixtureTrees,
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 
+const LOAD_FAILED_PATTERN = /load failed/;
+const INVALID_PORT_OUT_OF_RANGE_PATTERN = /invalid port|port out of range/;
+const REPEATED_PATTERN = /repeated/;
+const INVALID_PATTERN = /invalid/;
+const OUTPUT_MUST_BE_IN_REPORTS_FRAMES_PATTERN =
+	/output must be in reports\/frames/;
+const EXACT_FILE_PAGE_HTML_VIEW_CARDS_TITLE_PATTERN =
+	/^file:.*\/page\.html\?view=cards#title$/;
+const COULD_NOT_LOAD_PATTERN = /could not load/;
+
 const site = "/example-site";
 const physicalSite = "/physical-site";
 const reportFolder = join(site, "reports/frames");
@@ -45,11 +55,11 @@ it("keeps query values and refuses duplicate names and traversal", () => {
 	assert.deepEqual(parsePageJobs(["blue sky=page?q=a=b"]), [
 		{ name: "blue sky", address: "page?q=a=b" },
 	]);
-	assert.throws(() => parsePageJobs(["same=a", "same=b"]), /repeated/);
-	assert.throws(() => parsePageJobs(["../escape=a"]), /invalid/);
+	assert.throws(() => parsePageJobs(["same=a", "same=b"]), REPEATED_PATTERN);
+	assert.throws(() => parsePageJobs(["../escape=a"]), INVALID_PATTERN);
 	for (const name of ["folder/page", "folder\\page"])
-		assert.throws(() => parsePageJobs([name + "=page"]), {
-			message: "invalid or repeated page name in " + name + "=page",
+		assert.throws(() => parsePageJobs([`${name}=page`]), {
+			message: `invalid or repeated page name in ${name}=page`,
 		});
 	assert.throws(() => parsePageJobs([]), {
 		message: "expected name=path or name=address",
@@ -70,7 +80,7 @@ it("refuses absolute and relative output paths outside the site", () => {
 	for (const path of [outside, relative(process.cwd(), outside)])
 		assert.throws(
 			() => resolveFrameOutputPath(path, paths),
-			/output must be in reports\/frames/,
+			OUTPUT_MUST_BE_IN_REPORTS_FRAMES_PATTERN,
 		);
 });
 
@@ -90,7 +100,7 @@ it("resolves relative and absolute frame paths inside the frames report kind", (
 	);
 	assert.throws(
 		() => resolveFrameOutputPath(join(site, "reports/frame.png"), paths),
-		/output must be in reports\/frames/,
+		OUTPUT_MUST_BE_IN_REPORTS_FRAMES_PATTERN,
 	);
 });
 
@@ -104,7 +114,10 @@ it("opens a relative page path with its query and fragment", async () => {
 		send: () => ({ frameTree: { frame: { url: loadedAddresses[0] } } }),
 	};
 	await loadPage(page, "page.html?view=cards#title", pageOptions);
-	assert.match(loadedAddresses[0], /^file:.*\/page\.html\?view=cards#title$/);
+	assert.match(
+		loadedAddresses[0],
+		EXACT_FILE_PAGE_HTML_VIEW_CARDS_TITLE_PATTERN,
+	);
 });
 
 it("refuses links into or out of the frame report kind before a frame can be written", () => {
@@ -116,16 +129,16 @@ it("refuses links into or out of the frame report kind before a frame can be wri
 	])
 		assert.throws(
 			() => attempted.push(resolveFrameOutputPath(path, paths)),
-			/output must be in reports\/frames/,
+			OUTPUT_MUST_BE_IN_REPORTS_FRAMES_PATTERN,
 		);
 	assert.deepEqual(attempted, []);
 });
 
 it("clears storage for the requested HTTP origin and refuses a different origin", async () => {
 	const requested = "https://review.example.invalid:9443";
-	const address = requested + "/start?q=test#title";
+	const address = `${requested}/start?q=test#title`;
 	const observedAddresses = [];
-	let settledAt = requested + "/arrival";
+	let settledAt = `${requested}/arrival`;
 	const page = {
 		load: (url, settings) => {
 			observedAddresses.push({ url, origin: settings.origin });
@@ -137,7 +150,10 @@ it("clears storage for the requested HTTP origin and refuses a different origin"
 	await loadPage(page, address, pageOptions);
 	assert.deepEqual(observedAddresses, [{ url: address, origin: requested }]);
 	settledAt = "https://different.example.invalid/arrival";
-	await assert.rejects(loadPage(page, address, pageOptions), /could not load/);
+	await assert.rejects(
+		loadPage(page, address, pageOptions),
+		COULD_NOT_LOAD_PATTERN,
+	);
 });
 
 for (const [address, frame, loaded, reason] of [
@@ -163,7 +179,7 @@ for (const [address, frame, loaded, reason] of [
 		"could not load ",
 	],
 ]) {
-	it("reports " + reason + address, async () => {
+	it(`reports ${reason}${address}`, async () => {
 		const page = {
 			load: () => true,
 			js: () => loaded,
@@ -181,7 +197,7 @@ it("refuses ports outside the positive integer range before opening a page", () 
 	for (const port of ["0", "1.5", "65536"])
 		assert.throws(
 			() => loadPreviewPage(port, LOOK_PREVIEW, open),
-			/invalid port|port out of range/,
+			INVALID_PORT_OUT_OF_RANGE_PATTERN,
 		);
 });
 
@@ -202,7 +218,7 @@ it("opens with the requested port and closes the page when work fails", async ()
 			},
 			settings,
 		),
-		/load failed/,
+		LOAD_FAILED_PATTERN,
 	);
 	assert.deepEqual(effects, [[9723, { steady: true }], "closed"]);
 });

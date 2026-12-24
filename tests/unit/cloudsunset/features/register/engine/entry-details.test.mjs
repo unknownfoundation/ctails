@@ -10,6 +10,12 @@ import {
 	resolveSearchReplacement,
 } from "../../../../../../src/cloudsunset/features/register/engine/entry-details.mjs";
 
+const URL_PATTERN = /\/$/;
+const HOLDS_NO_REPLACEMENT_PATTERN = /holds no replacement/;
+const HOLDS_REPLACEMENT_PATTERN = /holds a replacement/;
+const TWO_LINKS_CARRY_WORD_PATTERN =
+	/two links carry the word source.lifecycleList/;
+
 test("keeps only the first role of each destination", () => {
 	const result = buildCitations(
 		{
@@ -24,7 +30,7 @@ test("keeps only the first role of each destination", () => {
 				guide: "https://guide.example/",
 			},
 		},
-		(url) => url.replace(/\/$/, ""),
+		(url) => url.replace(URL_PATTERN, ""),
 	);
 	assert.deepEqual(
 		result.citations.map(({ label }) => label),
@@ -39,7 +45,7 @@ test("names a replacement only when a named destination is present", () => {
 				id: "retirement",
 				record: { replacement_status: "named", replacement: null },
 			}),
-		/holds no replacement/,
+		new RegExp(HOLDS_NO_REPLACEMENT_PATTERN),
 	);
 });
 
@@ -53,28 +59,34 @@ test("an explicitly absent replacement cannot carry a destination", () => {
 					replacement: "Next service",
 				},
 			}),
-		/holds a replacement/,
+		new RegExp(HOLDS_REPLACEMENT_PATTERN),
 	);
 });
 
 test("keeps a named move apart from an explicit absence and missing information", () => {
 	assert.deepEqual(
 		[
-			resolveSearchReplacement(
-				"named",
-				"Next",
-				"→",
-				"No replacement",
-				undefined,
-			),
-			resolveSearchReplacement(
-				"none-named",
-				null,
-				"",
-				"No replacement",
-				undefined,
-			),
-			resolveSearchReplacement("not-recorded", null, "", "", undefined),
+			resolveSearchReplacement({
+				status: "named",
+				name: "Next",
+				arrow: "→",
+				noReplacement: "No replacement",
+				missingDestination: undefined,
+			}),
+			resolveSearchReplacement({
+				status: "none-named",
+				name: null,
+				arrow: "",
+				noReplacement: "No replacement",
+				missingDestination: undefined,
+			}),
+			resolveSearchReplacement({
+				status: "not-recorded",
+				name: null,
+				arrow: "",
+				noReplacement: "",
+				missingDestination: undefined,
+			}),
 		],
 		[
 			{ replacement: "named", destination: "→ Next" },
@@ -173,7 +185,7 @@ test("a duplicate role with different destinations is refused", () => {
 				},
 				String,
 			),
-		/two links carry the word source.lifecycleList/,
+		new RegExp(TWO_LINKS_CARRY_WORD_PATTERN),
 	);
 });
 
@@ -276,7 +288,7 @@ test("an announcement that repeats the address of the page keeps its basis and r
 				announcement_read_on: "2027-01-06",
 			},
 		},
-		(url) => url.replace(/\/$/, ""),
+		(url) => url.replace(URL_PATTERN, ""),
 	);
 	assert.deepEqual(result.citations, [
 		{

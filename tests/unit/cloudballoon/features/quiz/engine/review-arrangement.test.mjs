@@ -6,7 +6,10 @@ import {
 	findReviewQuestion,
 	resolveReviewLength,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/review-arrangement.mjs";
-import { question } from "../../../../../support/cloudballoon/fixtures.mjs";
+import { question } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
+
+const REVIEW_QUESTION_MISSING_ABSENT_PATTERN =
+	/Review question missing: absent/;
 
 const limits = { fallback: 8, minimum: 2, maximum: 30 };
 
@@ -96,7 +99,7 @@ it("refuses a registered example that is absent from the area", () => {
 			findReviewQuestion([question("available")], {
 				example: { id: "absent" },
 			}),
-		/Review question missing: absent/,
+		new RegExp(REVIEW_QUESTION_MISSING_ABSENT_PATTERN),
 	);
 });
 

@@ -9,14 +9,20 @@ import {
 } from "../../../../../../src/shared/build/html.mjs";
 import { renderDialogs } from "../../../../../../src/cloudballoon/build/templates/quiz/dialogs.mjs";
 
+const QUESTIONS_YOU_ANSWER_RIGHT_PATTERN =
+	/Questions you answer right stay in this browser/;
+
 it("the loading status scrolls with the fields while Back and Start stand in the window's action row", () => {
 	const setup = [
 		...listMarkupNodes(
 			parseHtml(
 				renderDialogs({
 					defaultRow: { id: "storage", field: "area.0", name: "Storage" },
-					renderLabelledWord: (key, _fields, tag = "span", attributes = "") =>
-						"<" + tag + attributes + ">" + key + "</" + tag + ">",
+					renderLabelledWord: (
+						key,
+						_fields,
+						{ tag = "span", attributes = "" } = {},
+					) => `<${tag}${attributes}>${key}</${tag}>`,
 					renderQuizAboutBody: () => "",
 				}),
 			),
@@ -56,8 +62,5 @@ it("About reads inline with the family heading and its storage paragraph", () =>
 	assert.ok(Object.hasOwn(about.attributes, "open"));
 	assert.equal(byId(about.attributes["aria-labelledby"]).name, "h2");
 	assert.equal(byClass(about, "about-sheet-body").length, 1);
-	assert.match(
-		readTextContent(about),
-		/Questions you answer right stay in this browser/,
-	);
+	assert.match(readTextContent(about), QUESTIONS_YOU_ANSWER_RIGHT_PATTERN);
 });

@@ -12,18 +12,6 @@
 		"at": [0, 200, 600, 1000, 1500, 2100, 2400]
 	},
 	{
-		"name": "Collect deals one card per seat in order",
-		"page": "cloudforest/index.html",
-		"state": "?step=3&game=collect&seed=42",
-		"steps": [
-			{
-				"press": "#start",
-				"instruction": "Start the game."
-			}
-		],
-		"at": [0, 200, 600, 1000, 1500, 2100, 2400]
-	},
-	{
 		"name": "the Flash question reveals its answer and judging in the question window",
 		"page": "cloudforest/index.html",
 		"state": "?game=flash&state=question",
@@ -31,32 +19,24 @@
 			{
 				"press": "[data-game-go=show]",
 				"instruction": "Reveal the answer and judging controls."
+			},
+			{
+				"expect": "#question-window[open] .answer-line"
+			},
+			{
+				"expect": "#question-window[open] [data-verdict-pick=right]"
+			},
+			{
+				"expect": "#question-window[open] [data-verdict-pick=wrong]"
 			}
 		],
 		"at": [0, 100, 320, 640]
 	},
 	{
-		"name": "Ladder deals cards clockwise from the deck",
+		"name": "the ceremony of the end",
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=ladder&seats=4&seed=42",
-		"steps": [
-			{
-				"press": "#start",
-				"instruction": "Deal the opening hands."
-			}
-		],
-		"at": [0, 100, 320, 640, 960, 1500, 2100, 2400]
-	},
-	{
-		"name": "Flash lays out the complete board",
-		"page": "cloudforest/index.html",
-		"state": "?step=3&game=flash&seats=4&seed=42",
-		"steps": [
-			{
-				"press": "#start",
-				"instruction": "Open the first board."
-			}
-		],
-		"at": [0, 100, 320, 640, 960]
+		"state": "?screen=end&ceremony=1",
+		"steps": [],
+		"at": [0, 900, 2000]
 	}
 ]

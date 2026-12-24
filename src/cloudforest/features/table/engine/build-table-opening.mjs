@@ -1,4 +1,5 @@
 // Validate the setup and deal the initial position from the supplied seed.
+import { compareText } from "../../../../shared/compare-text.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import {
 	COLLECT_NO_LIST,
@@ -33,7 +34,7 @@ export function buildTableOpening({
 	answerSecondsOf,
 }) {
 	let recentCandidate;
-	function resolveTableOffer(areas, seats, histories, candidate) {
+	function resolveTableOffer({ areas, seats, histories, candidate }) {
 		const key =
 			candidate && !Object.keys(histories).length
 				? JSON.stringify([areas, seats])
@@ -51,7 +52,7 @@ export function buildTableOpening({
 		return offer;
 	}
 
-	function isValidSetup(height, offer, services, replaying = false) {
+	function isValidSetup({ height, offer, services, replaying = false }) {
 		return (
 			!offer.reasons.some(
 				({ code }) => !replaying || code !== COLLECT_NO_LIST,
@@ -166,14 +167,14 @@ function buildOpeningPositionFactory({
 		});
 		if (!setup) return rejected;
 		const { seats, playerNames } = setup;
-		const offer = resolveTableOffer(
-			draft.areas,
-			seats.length,
+		const offer = resolveTableOffer({
+			areas: draft.areas,
+			seats: seats.length,
 			histories,
 			candidate,
-		);
+		});
 		const services = draft.services ?? findDefaultOfferCount(rule, offer);
-		if (!isValidSetup(draft.height, offer, services, replaying))
+		if (!isValidSetup({ height: draft.height, offer, services, replaying }))
 			return rejected;
 		const decks = draft.decks ?? rule.deckRebuildLimit;
 		if (rule.deckChoices && !rule.deckChoices.includes(decks)) return rejected;
@@ -209,16 +210,16 @@ function buildOpeningPositionFactory({
 			replaying,
 		});
 		if (!prepared) return rejected;
-		tablePosition.previouslyAnswered = [...answered].sort();
+		tablePosition.previouslyAnswered = [...answered].sort(compareText);
 		if (usesPlaces)
-			applyCycleOpening(
-				tablePosition,
-				game,
-				buildPlayContext(tablePosition, events),
+			applyCycleOpening({
+				table: tablePosition,
+				rule: game,
+				play: buildPlayContext(tablePosition, events),
 				prepared,
-			);
+			});
 		else {
-			tablePosition.pool = [...prepared.ordered].sort();
+			tablePosition.pool = [...prepared.ordered].sort(compareText);
 			game.deal(
 				tablePosition,
 				buildPlayContext(tablePosition, events),
@@ -309,9 +310,11 @@ function readSeatedDraft(
 		animals,
 	}));
 	if (
-		!isUniqueList(seats.map((seat) => seat.id)) ||
-		!seats.every(isValidSeat) ||
-		!isUniqueList(seats.flatMap((seat) => seat.slots))
+		!(
+			isUniqueList(seats.map((seat) => seat.id)) &&
+			seats.every(isValidSeat) &&
+			isUniqueList(seats.flatMap((seat) => seat.slots))
+		)
 	)
 		return null;
 	if (

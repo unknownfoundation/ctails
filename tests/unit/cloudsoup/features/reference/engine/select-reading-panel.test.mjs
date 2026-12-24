@@ -16,39 +16,48 @@ it("chooses the next panel where the line touches two boundaries", () => {
 		{ panel: "second", bounds: { top: 80, bottom: 120 } },
 	];
 	assert.equal(
-		resolveReadingPanel(panels, 80, null, null, 0, 400, 0, () => null),
+		resolveReadingPanel({
+			panels,
+			line: 80,
+			targetPanel: null,
+			targetBounds: null,
+			top: 0,
+			viewportHeight: 400,
+			gap: 0,
+			atEnd: () => null,
+		}),
 		"second",
 	);
 });
 
 it("retains a visible addressed panel at the sticky tab gap", () => {
 	assert.equal(
-		resolveReadingPanel(
-			() => [],
-			100,
-			"addressed",
-			{ top: 18 },
-			20,
-			300,
-			2,
-			() => "last",
-		),
+		resolveReadingPanel({
+			panels: () => [],
+			line: 100,
+			targetPanel: "addressed",
+			targetBounds: { top: 18 },
+			top: 20,
+			viewportHeight: 300,
+			gap: 2,
+			atEnd: () => "last",
+		}),
 		"addressed",
 	);
 });
 
 it("falls back to the last panel supplied at the end of reading", () => {
 	assert.equal(
-		resolveReadingPanel(
-			() => [],
-			100,
-			"addressed",
-			{ top: 300 },
-			20,
-			300,
-			2,
-			() => "last",
-		),
+		resolveReadingPanel({
+			panels: () => [],
+			line: 100,
+			targetPanel: "addressed",
+			targetBounds: { top: 300 },
+			top: 20,
+			viewportHeight: 300,
+			gap: 2,
+			atEnd: () => "last",
+		}),
 		"last",
 	);
 });

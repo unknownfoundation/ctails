@@ -140,7 +140,7 @@ function* readMarkupComments(text, { isSvg }) {
 			continue;
 		}
 		const start = tags.lastIndex;
-		const closing = new RegExp("</" + name + "\\s*>", "gi");
+		const closing = new RegExp(`</${name}\\s*>`, "gi");
 		closing.lastIndex = start;
 		const endTag = closing.exec(text);
 		if (!endTag) break;

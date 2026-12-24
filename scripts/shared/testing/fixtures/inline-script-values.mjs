@@ -20,7 +20,7 @@ export function* listScriptAttributes() {
 	for (const [type, lawReads, publicationReads, wordsRead] of scriptTypes) {
 		for (const sourceAttribute of ["", ' src="linked.js"']) {
 			yield {
-				attributes: ' type="' + type + '"' + sourceAttribute,
+				attributes: ` type="${type}"${sourceAttribute}`,
 				lawReads,
 				publicationReads: publicationReads && !sourceAttribute,
 				wordsRead,

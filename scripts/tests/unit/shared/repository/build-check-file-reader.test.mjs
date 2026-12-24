@@ -41,7 +41,7 @@ it("applies supplied log and Python cache patterns in a detached copy", () => {
 		"scripts/reports/trace.log": "",
 		"scripts/reports/cache.py": "",
 		...Object.fromEntries(
-			[..."cod"].map((suffix) => ["scripts/reports/cache.py" + suffix, ""]),
+			[..."cod"].map((suffix) => [`scripts/reports/cache.py${suffix}`, ""]),
 		),
 	});
 	const walked = values

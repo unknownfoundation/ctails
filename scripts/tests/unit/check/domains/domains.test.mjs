@@ -18,7 +18,7 @@ const check = (entries) => {
 	const paths = Object.entries(entries).map(([path, text]) => ({
 		path,
 		text,
-		file: "/example/" + path,
+		file: `/example/${path}`,
 	}));
 	const products = [
 		...new Set(
@@ -31,10 +31,10 @@ const check = (entries) => {
 		product,
 		files: paths.filter(({ path }) =>
 			["src/", "data/"].some((folder) =>
-				path.startsWith(folder + product + "/"),
+				path.startsWith(`${folder + product}/`),
 			),
 		),
-		pages: paths.filter(({ path }) => path.startsWith("dist/" + product + "/")),
+		pages: paths.filter(({ path }) => path.startsWith(`dist/${product}/`)),
 	}));
 	const report = checkDomains(scopes, {
 		discoveredProducts: products,
@@ -51,7 +51,7 @@ describe("domains check", () => {
 	const checkResource = (resource) =>
 		check(
 			buildTree({
-				[page]: card + `<script src="${resource}"></script>`,
+				[page]: `${card}<script src="${resource}"></script>`,
 			}),
 		);
 	const sibling = "../balloon/card.js";
@@ -82,7 +82,7 @@ describe("domains check", () => {
 			'<link href="../shared/styles.css"><img src="/shared/mark.png">';
 		assert.equal(check(buildTree({ [page]: markup })).code, 0);
 		const result = check(
-			buildTree({ [page]: markup + '<script src="/other.js"></script>' }),
+			buildTree({ [page]: `${markup}<script src="/other.js"></script>` }),
 		);
 		assert.deepEqual(result.lines, [
 			"domains: dist/soup/index.html: loads /other.js, outside its product and shared resources",

@@ -8,7 +8,7 @@ export const GOLDEN_SETTINGS = Object.freeze({
 	distributionRoots: Object.freeze({
 		site: REPOSITORY_LAYOUT.distributionFolder,
 	}),
-	goldenPath: REPORT_ROOT + "/build-golden/" + GOLDEN_INVENTORY_FILE,
+	goldenPath: `${REPORT_ROOT}/build-golden/${GOLDEN_INVENTORY_FILE}`,
 	saveScratchPrefix: "save-",
 	inventoryFile: GOLDEN_INVENTORY_FILE,
 	acceptedBuildPrefix: "accepted-build-",

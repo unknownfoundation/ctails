@@ -30,7 +30,6 @@ export const COMMAND_PATHS = Object.freeze({
 	renderPagesModule: "render-pages.mjs",
 	rulesFile: "rules.json",
 	rulesLocaleFile: "rules.mjs",
-	runnersForestSimulatorPrefix: "tests/runners/forest-simulator/",
 	siteFile: "site.mjs",
 	tableProductSettings: "src/cloudforest/config/site.mjs",
 	tokensFile: "tokens.mjs",

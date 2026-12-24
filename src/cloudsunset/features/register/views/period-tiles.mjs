@@ -13,12 +13,12 @@ const SOON_WORDS = Object.freeze({
 // The tile of what is gone is not a control and has no arrow: its count, then already gone and the day the page
 // shows, which follows the moved day (data-now). A press on a period's tile moves the sun to that period's last day
 // (a button; the script does it). Each count names what it counts.
-function renderTiles(
+function renderTiles({
 	periods,
 	gone,
 	checkedOn,
-	{ formatDayMonthYear, renderRewritableDay, renderLabelledWord },
-) {
+	words: { formatDayMonthYear, renderRewritableDay, renderLabelledWord },
+}) {
 	const goneDay = renderLabelledWord(TILE_BY_WORD, {
 		attrs: ' class="cell-when"',
 		fill: { date: renderRewritableDay(checkedOn) },
@@ -41,7 +41,7 @@ function renderTiles(
 				`<div class="cell-facts">${inner}</div><button type="button" class="action-button cell-press" data-to="${group.last}" hidden><span><span class="cell-facts">${action}</span></span></button></li>`,
 		);
 	}
-	return '<ol class="ends-bar">' + cells.join("") + "</ol>";
+	return `<ol class="ends-bar">${cells.join("")}</ol>`;
 }
 
 // the key to the scale of how soon: each step's colour beside its word, so the colour of a row, a tile and a plate is

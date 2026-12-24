@@ -6,12 +6,12 @@ import {
 	SUIT_HEADING,
 } from "../consts/table-markup.mjs";
 
-export function paintPileFaces(
-	{ table, findElement, selectElements, buildTableElement },
+export function paintPileFaces({
+	presentation: { table, findElement, selectElements, buildTableElement },
 	ids,
 	topId,
 	paintFace,
-) {
+}) {
 	const pile = findElement(PILE, table);
 	const top = findElement(TOP_CARD, pile);
 	for (const layer of selectElements(".pile-layer", pile)) layer.remove();
@@ -43,7 +43,7 @@ export function paintSuitHeading(table, findElement, heading) {
 }
 
 export function paintSuitControls(table, selectElements, suits) {
-	selectElements(SUITS_BUTTON, table).forEach((button) => {
+	for (const button of selectElements(SUITS_BUTTON, table)) {
 		button.disabled = !suits.includes(button.dataset.suit);
-	});
+	}
 }

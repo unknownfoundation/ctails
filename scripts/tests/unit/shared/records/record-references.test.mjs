@@ -6,6 +6,17 @@ import {
 	resolveFieldPath,
 } from "../../../../shared/records/record-references.mjs";
 
+const NAMES_NO_PRODUCT_FILE_PATTERN = /names no <product>\/<file>/;
+const HOLDS_NO_KEY_GLOSSARY_AFTER_SITE_AWS_PATTERN =
+	/holds no key "glossary" after site\.aws/;
+const HOLDS_0_ITEMS_WITH_ID_NINE_NOT_ONE_PATTERN =
+	/holds 0 items with id=nine, not one/;
+const HOLDS_2_ITEMS_WITH_ID_TWO_NOT_ONE_PATTERN =
+	/holds 2 items with id=two, not one/;
+const IS_NO_LIST_TO_PICK_PATTERN = /is no list to pick/;
+const IS_NOT_KEYS_POSITIONS_AND_KEY_VALUE_PICKS_PATTERN =
+	/is not keys, positions and \[key=value\] picks/;
+
 const DATA = {
 	name: "Soup",
 	site: { aws: { documentation: "https://docs.example/" } },
@@ -45,15 +56,15 @@ describe("parseRecordReference", () => {
 		assert.equal(parseRecordReference("").error, "is empty");
 		assert.match(
 			parseRecordReference("#name").error,
-			/names no <product>\/<file>/,
+			NAMES_NO_PRODUCT_FILE_PATTERN,
 		);
 		assert.match(
 			parseRecordReference("index.json#name").error,
-			/names no <product>\/<file>/,
+			NAMES_NO_PRODUCT_FILE_PATTERN,
 		);
 		assert.match(
 			parseRecordReference("cloudsoup/#name").error,
-			/names no <product>\/<file>/,
+			NAMES_NO_PRODUCT_FILE_PATTERN,
 		);
 	});
 });
@@ -81,7 +92,7 @@ describe("follow", () => {
 		const result = resolveFieldPath(DATA, "site.aws.glossary");
 
 		assert.equal(result.found, false);
-		assert.match(result.why, /holds no key "glossary" after site\.aws/);
+		assert.match(result.why, HOLDS_NO_KEY_GLOSSARY_AFTER_SITE_AWS_PATTERN);
 	});
 
 	it("does not find a key inside a null, a text or a list", () => {
@@ -125,25 +136,25 @@ describe("follow", () => {
 	it("does not find an item no list item holds, and does not guess between two", () => {
 		assert.match(
 			resolveFieldPath(DATA, "services[id=nine].title").why,
-			/holds 0 items with id=nine, not one/,
+			HOLDS_0_ITEMS_WITH_ID_NINE_NOT_ONE_PATTERN,
 		);
 		assert.match(
 			resolveFieldPath(DATA, "services[id=two].title").why,
-			/holds 2 items with id=two, not one/,
+			HOLDS_2_ITEMS_WITH_ID_TWO_NOT_ONE_PATTERN,
 		);
 	});
 
 	it("does not pick from what is no list", () => {
 		assert.match(
 			resolveFieldPath(DATA, "site[id=one]").why,
-			/is no list to pick/,
+			IS_NO_LIST_TO_PICK_PATTERN,
 		);
 	});
 
 	it("does not find a path of another form", () => {
 		assert.match(
 			resolveFieldPath(DATA, "services/0").why,
-			/is not keys, positions and \[key=value\] picks/,
+			IS_NOT_KEYS_POSITIONS_AND_KEY_VALUE_PICKS_PATTERN,
 		);
 	});
 

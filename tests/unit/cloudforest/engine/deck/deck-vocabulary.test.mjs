@@ -6,6 +6,8 @@ import {
 	readCardSuit,
 } from "../../../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
 
+const MISSING_CHOICE_LABEL_PATTERN = /Missing choice label for a on c/;
+
 it("reads the physical suit from current and legacy exports", () => {
 	assert.equal(readCardSuit({ suit: "which", kind: "what" }), "which");
 	assert.equal(readCardSuit({ kind: "when" }), "when");
@@ -15,6 +17,6 @@ it("reads the physical suit from current and legacy exports", () => {
 	);
 	assert.throws(
 		() => requireCardChoiceLabel({ id: "c", choiceLabels: {} }, "a"),
-		/Missing choice label for a on c/,
+		new RegExp(MISSING_CHOICE_LABEL_PATTERN),
 	);
 });

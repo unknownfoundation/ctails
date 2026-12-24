@@ -17,26 +17,30 @@ export function buildCardPlace(place, deck) {
 	const kind = Object.entries(deck.rankKinds).find(([, ranks]) =>
 		ranks.includes(place.rank),
 	)?.[0];
-	if (!kind) throw new Error("Unknown place rank: " + place.rank);
+	if (!kind) throw new Error(`Unknown place rank: ${place.rank}`);
 	const { suit, artId, ...physical } = place;
 	const type = deck.difficultyByKind[kind];
 	if (kind === JOKER_KIND_ID) {
 		const picture = artId ?? deck.jokerPictureIds[0];
 		if (!deck.jokerPictureIds.includes(picture))
-			throw new Error("Unknown joker picture: " + picture);
+			throw new Error(`Unknown joker picture: ${picture}`);
 		return { ...physical, kind, type, artId: picture };
 	}
 	if (suit !== undefined && !deck.playSuits.includes(suit))
-		throw new Error("Unknown place suit: " + suit);
-	const printedBand =
-		kind === NUMBER_KIND
-			? Object.entries(deck.numberPrintBands).find(([, ranks]) =>
-					ranks.includes(place.rank),
-				)?.[0]
-			: kind === ACE_KIND
-				? ACE_KIND
-				: COURT_BAND;
-	if (!printedBand) throw new Error("No printed band for rank " + place.rank);
+		throw new Error(`Unknown place suit: ${suit}`);
+	let printedBand;
+	if (kind === NUMBER_KIND) {
+		printedBand = Object.entries(deck.numberPrintBands).find(([, ranks]) =>
+			ranks.includes(place.rank),
+		)?.[0];
+	} else {
+		if (kind === ACE_KIND) {
+			printedBand = ACE_KIND;
+		} else {
+			printedBand = COURT_BAND;
+		}
+	}
+	if (!printedBand) throw new Error(`No printed band for rank ${place.rank}`);
 	return {
 		...physical,
 		kind,
@@ -51,7 +55,7 @@ export function buildNumberedLastCardCopies(places) {
 	const counts = new Map();
 	const copies = new Map();
 	for (const { id, rank, suit, artId } of places) {
-		const face = rank + "/" + (artId ?? suit);
+		const face = `${rank}/${artId ?? suit}`;
 		const number = (counts.get(face) ?? 0) + 1;
 		counts.set(face, number);
 		copies.set(id, number);

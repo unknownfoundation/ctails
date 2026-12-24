@@ -15,30 +15,33 @@ const sunPattern =
 
 const formatLength = (length) =>
 	String(Number(length.toPrecision(LENGTH_DIGITS)));
-const renderRectangle = (left, top, width, height) =>
+const renderRectangle = ({ left, top, width, height }) =>
 	`<rect x="${formatLength(left)}" y="${formatLength(top)}" width="${formatLength(width)}" height="${formatLength(height)}"/>`;
 
 // The sun's cut becomes a window that stands still while the sun moves behind it. At rest the picture is the file's.
 function renderMastheadLogo({ readLogo, drawing, writeBuildProblem }) {
 	let body = readLogo();
 	const sun = sunPattern.exec(body);
-	const top = renderRectangle(CUT_LEFT, CUT_TOP, CUT_WIDTH, CUT_HEIGHT);
-	if (!sun || !body.includes(top)) {
+	const top = renderRectangle({
+		left: CUT_LEFT,
+		top: CUT_TOP,
+		width: CUT_WIDTH,
+		height: CUT_HEIGHT,
+	});
+	if (!(sun && body.includes(top))) {
 		writeBuildProblem(
 			"the shared cloud-sunset.svg: the sun or the top of its cut is not where the build looks for it",
 		);
 		return "";
 	}
-	body = body
-		.split(top)
-		.join(
-			renderRectangle(
-				CUT_LEFT,
-				CUT_TOP - CUT_REACH,
-				CUT_WIDTH,
-				CUT_HEIGHT + CUT_REACH,
-			),
-		);
+	body = body.split(top).join(
+		renderRectangle({
+			left: CUT_LEFT,
+			top: CUT_TOP - CUT_REACH,
+			width: CUT_WIDTH,
+			height: CUT_HEIGHT + CUT_REACH,
+		}),
+	);
 	body = body
 		.split(sun[0])
 		.join(

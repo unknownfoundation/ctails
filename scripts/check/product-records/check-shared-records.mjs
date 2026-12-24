@@ -29,8 +29,8 @@ const checkFamilyCredits = (about, assets, { reference, equal }) => {
 		if (!expected) continue;
 		for (const key of Object.keys(expected))
 			equal(row[key], expected[key], {
-				path: "$.assets[" + i + "]." + key,
-				meaning: "credit field must match the family asset " + row.id,
+				path: `$.assets[${i}].${key}`,
+				meaning: `credit field must match the family asset ${row.id}`,
 			});
 	}
 	equal(about.aws, reference.aws, {
@@ -59,7 +59,7 @@ export const checkSharedRecords = (
 		if (other)
 			equal(source.fingerprint, other.fingerprint, {
 				path: "$.fingerprint",
-				meaning: "intake fingerprint must agree with " + peer,
+				meaning: `intake fingerprint must agree with ${peer}`,
 			});
 	}
 
@@ -79,7 +79,7 @@ export const checkSharedRecords = (
 		try {
 			css = reader.readFile(path, "utf8");
 		} catch (error) {
-			expect(false, "$.assets", path + ": " + error.message);
+			expect(false, "$.assets", `${path}: ${error.message}`);
 
 			return;
 		}
@@ -92,13 +92,13 @@ export const checkSharedRecords = (
 			expect(
 				assets.has(id),
 				"$.assets",
-				"bundled font " + id + " must have a credit record",
+				`bundled font ${id} must have a credit record`,
 			);
 		for (const [i, asset] of about.assets.entries()) {
 			if (asset.licence === "ofl-1.1")
 				expect(
 					fonts.has(asset.id),
-					"$.assets[" + i + "].id",
+					`$.assets[${i}].id`,
 					"font credit must match the bundled font folder",
 				);
 		}

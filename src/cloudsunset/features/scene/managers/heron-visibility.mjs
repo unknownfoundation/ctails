@@ -23,7 +23,7 @@ export function bindHeronVisibility(forced, browser) {
 	const root = readSceneRoot(browser);
 	const updateVisibility = bindHeronPeck({
 		forced,
-		awake: () => !isFlying(bird) && !isPecking(bird) && !isDark(root),
+		awake: () => !(isFlying(bird) || isPecking(bird) || isDark(root)),
 		schedule: (peck, delay) => schedulePeck(peck, delay, browser),
 		play: () => paintPeckMotion(bird),
 		stop: () => paintPeckRest(bird),
@@ -35,21 +35,21 @@ export function bindHeronVisibility(forced, browser) {
 		updateVisibility();
 	});
 	// The day that darkens the scene puts the heron to sleep; a peck owed meanwhile plays when it wakes in view.
-	bindSceneAttributeChange(
+	bindSceneAttributeChange({
 		root,
-		DARK_ATTRIBUTE,
-		() => updateVisibility(),
+		attribute: DARK_ATTRIBUTE,
+		onChange: () => updateVisibility(),
 		browser,
-	);
+	});
 	if (hasVisibilityObserver(browser)) {
-		bindSceneVisibility(
-			[bird],
-			(entries) => {
+		bindSceneVisibility({
+			targets: [bird],
+			onEntries: (entries) => {
 				for (const { isIntersecting } of entries)
 					updateVisibility(isIntersecting);
 			},
-			undefined,
+			settings: undefined,
 			browser,
-		);
+		});
 	} else updateVisibility(true);
 }

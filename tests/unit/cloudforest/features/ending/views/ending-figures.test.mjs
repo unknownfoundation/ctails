@@ -1,10 +1,13 @@
 // keeps the selected animal and shared arms in drawing order.
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readEndingFigures } from "../../../../../../src/cloudforest/features/ending/views/ending-figures.mjs";
 import { readSourceRecord } from "../../../../../../src/shared/build/source-record.mjs";
 import { read } from "../../../../../support/cloudforest/read-table-page-source.mjs";
+
+const FUR_BELLY_PAW_PATTERN = /--fur, --belly, --paw \(([^;]+);/;
+const PODIUM_PATTERN = /^\.podium-\w+$/;
 
 it("keeps the selected animal and shared arms in drawing order", () => {
 	const parts =
@@ -17,7 +20,7 @@ it("keeps the selected animal and shared arms in drawing order", () => {
 
 it("keeps the whole animals' fur, belly and paw colours paired with the artwork", () => {
 	const drawing = read("../shared/assets/animals/figures.svg");
-	const palette = drawing.match(/--fur, --belly, --paw \(([^;]+);/)[1];
+	const palette = drawing.match(FUR_BELLY_PAW_PATTERN)[1];
 	const expected = Object.fromEntries(
 		[
 			...palette.matchAll(
@@ -34,7 +37,7 @@ it("keeps the whole animals' fur, belly and paw colours paired with the artwork"
 	);
 	const actual = Object.fromEntries(
 		items
-			.filter(({ selector }) => /^\.podium-\w+$/.test(selector ?? ""))
+			.filter(({ selector }) => PODIUM_PATTERN.test(selector ?? ""))
 			.map(({ selector, tokens }) => [
 				selector.slice(".podium-".length),
 				Object.fromEntries(tokens.map(({ name, $value }) => [name, $value])),
@@ -106,10 +109,10 @@ it("keeps the whole animals' fur, belly and paw colours paired with the artwork"
 	};
 	for (const [animal, groups] of Object.entries(literalColours)) {
 		const shapes = builtDocument(
-			"<svg><defs>" + readEndingFigures(drawing, [animal]) + "</defs></svg>",
+			`<svg><defs>${readEndingFigures(drawing, [animal])}</defs></svg>`,
 		);
 		for (const [part, colours] of Object.entries(groups)) {
-			const selector = "#podium-" + animal + "-" + part;
+			const selector = `#podium-${animal}-${part}`;
 			const group = shapes.querySelector(selector);
 			assert.ok(group, selector);
 			for (const [position, tag, attribute, name] of colours) {

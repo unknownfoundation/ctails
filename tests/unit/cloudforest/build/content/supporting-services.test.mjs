@@ -5,6 +5,9 @@ import { buildAreaCardRecords } from "../../../../../src/cloudforest/build/conte
 import { forest } from "../../../../../src/cloudforest/build/content/page-data.mjs";
 import { listSupportingServices } from "../../../../../src/cloudforest/build/content/supporting-services.mjs";
 
+const NO_NAME_SUPPORTING_SERVICE_PATTERN =
+	/No name for supporting service unknown/;
+
 const serviceNames = new Map([["amazon-s3", "Amazon S3"]]);
 const buildCardAddress = ({ service }, pointer) => `${service}#${pointer}`;
 
@@ -47,7 +50,7 @@ it("names a service row whose card has no known name", () => {
 					buildCardAddress,
 				},
 			),
-		/No name for supporting service unknown/,
+		new RegExp(NO_NAME_SUPPORTING_SERVICE_PATTERN),
 	);
 });
 

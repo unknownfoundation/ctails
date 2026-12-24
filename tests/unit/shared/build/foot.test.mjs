@@ -11,6 +11,20 @@ import {
 	listMarkupNodes,
 } from "../../../../src/shared/build/html.mjs";
 
+const FOOTER_CLASS_FOOT_PATTERN = /<footer class="foot">/;
+const RENDER_FOOT_LINK_NEEDS_HREF_PATTERN =
+	/renderFoot: a link needs an href and a word/;
+const FOOT_BUILD_PUBLISH_DATE_PATTERN = /foot-build|publish-date|revision/;
+const BUILD_SLOT_PATTERN = /build slot/;
+const LI_TODAY_PATTERN = /<li>1234567 \(today\)<\/li>/;
+const LI_CLASS_FOOT_VERSION_PATTERN =
+	/<li class="foot-version" data-label="about\.foot\.version"[^>]*>v1\.0\.0<\/li>\s*<\/ul>/;
+const FOOT_VERSION_PATTERN = /foot-version/;
+const LI_A11CE55_PATTERN = /<li[^>]*>2026-12-03 · a11ce55<\/li>/;
+const LI_A11CE55_EXPRESSION = /<li>a11ce55<\/li>/;
+const FOOT_BUILD_PATTERN = /foot-build/;
+const LI_PATTERN = /<li>2030-01-03<\/li>/;
+
 const aboutWords = {
 	foot: {
 		build: "{date} · {commit}",
@@ -220,15 +234,15 @@ describe("foot", () => {
 	it("refuses a link with no address or no word, naming it", () => {
 		assert.throws(
 			() => renderFootWithOptions({ links: [{ href: "", word: TERMS.word }] }),
-			/renderFoot: a link needs an href and a word/,
+			new RegExp(RENDER_FOOT_LINK_NEEDS_HREF_PATTERN),
 		);
 		assert.throws(
 			() => renderFootWithOptions({ links: [{ href: TERMS.href }] }),
-			/renderFoot: a link needs an href and a word/,
+			new RegExp(RENDER_FOOT_LINK_NEEDS_HREF_PATTERN),
 		);
 		assert.throws(
 			() => renderFootWithOptions({ links: [{ href: TERMS.href, word: 42 }] }),
-			/renderFoot: a link needs an href and a word/,
+			new RegExp(RENDER_FOOT_LINK_NEEDS_HREF_PATTERN),
 		);
 	});
 
@@ -249,7 +263,7 @@ describe("foot", () => {
 		const markup = renderFootWithOptions();
 
 		assert.ok(markup.includes("foot-maker"));
-		assert.doesNotMatch(markup, /foot-build|publish-date|revision/);
+		assert.doesNotMatch(markup, FOOT_BUILD_PUBLISH_DATE_PATTERN);
 	});
 
 	it("refuses a footer template whose build slot is missing", () => {
@@ -259,7 +273,7 @@ describe("foot", () => {
 					template: template.replace("foot-in foot-build", "foot-in"),
 					buildDate: "published",
 				}),
-			/build slot/,
+			new RegExp(BUILD_SLOT_PATTERN),
 		);
 	});
 
@@ -270,7 +284,7 @@ describe("foot", () => {
 			buildCommit: "1234567890",
 		});
 
-		assert.match(markup, /<li>1234567 \(today\)<\/li>/);
+		assert.match(markup, LI_TODAY_PATTERN);
 	});
 
 	it("closes the row with the site version as v and its number, and leaves no item without a version", () => {
@@ -278,9 +292,9 @@ describe("foot", () => {
 
 		assert.match(
 			renderFootWithOptions({ ...stamp, buildVersion: "1.0.0" }),
-			/<li class="foot-version" data-label="about\.foot\.version"[^>]*>v1\.0\.0<\/li>\s*<\/ul>/,
+			LI_CLASS_FOOT_VERSION_PATTERN,
 		);
-		assert.doesNotMatch(renderFootWithOptions(stamp), /foot-version/);
+		assert.doesNotMatch(renderFootWithOptions(stamp), FOOT_VERSION_PATTERN);
 	});
 
 	it("prints the publish date and short revision together in the footer", () => {
@@ -289,16 +303,16 @@ describe("foot", () => {
 			buildCommit: "a11ce55d01234567",
 		});
 
-		assert.match(markup, /<li[^>]*>2026-12-03 · a11ce55<\/li>/);
+		assert.match(markup, LI_A11CE55_PATTERN);
 		assert.doesNotMatch(
 			renderFootWithOptions({ buildDate: "", buildCommit: "" }),
-			/foot-build/,
+			FOOT_BUILD_PATTERN,
 		);
 	});
 });
 
 it("reports a footer whose required template piece is absent", (test) => {
-	const diagnostics = test.mock.method(console, "error", () => {});
+	const diagnostics = test.mock.method(process.stderr, "write", () => true);
 	for (const text of [
 		' class="foot"',
 		' class="foot-scene"',
@@ -313,17 +327,14 @@ it("reports a footer whose required template piece is absent", (test) => {
 		);
 	}
 	assert.equal(diagnostics.mock.calls.length, 5);
-	assert.match(renderFootWithOptions(), /<footer class="foot">/);
+	assert.match(renderFootWithOptions(), FOOTER_CLASS_FOOT_PATTERN);
 });
 
 it("prints the available build date or commit when the other is absent", () => {
-	assert.match(
-		renderFootWithOptions({ buildDate: "2030-01-03" }),
-		/<li>2030-01-03<\/li>/,
-	);
+	assert.match(renderFootWithOptions({ buildDate: "2030-01-03" }), LI_PATTERN);
 	assert.match(
 		renderFootWithOptions({ buildCommit: "a11ce55d01234567" }),
-		/<li>a11ce55<\/li>/,
+		LI_A11CE55_EXPRESSION,
 	);
 });
 

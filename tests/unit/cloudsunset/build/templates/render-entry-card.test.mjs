@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { renderEntryCard } from "../../../../../src/cloudsunset/build/templates/render-entry-card.mjs";
 
+const DATA_LABEL_CARD_OLD_NAME_NOW_NAMES_PATTERN =
+	/data-label="card.oldNameNowNames"/;
+const CLASS_CARD_DAYS_PATTERN = /class="card-days"/;
+
 test("gives an undated rename its new-name note without duplicating dates", () => {
 	const html = renderEntryCard(
 		{
@@ -18,6 +22,6 @@ test("gives an undated rename its new-name note without duplicating dates", () =
 		},
 		"renamed",
 	);
-	assert.match(html, /data-label="card.oldNameNowNames"/);
-	assert.doesNotMatch(html, /class="card-days"/);
+	assert.match(html, DATA_LABEL_CARD_OLD_NAME_NOW_NAMES_PATTERN);
+	assert.doesNotMatch(html, CLASS_CARD_DAYS_PATTERN);
 });

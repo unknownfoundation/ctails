@@ -4,7 +4,9 @@ import { readCatalogue } from "../../../../../../src/cloudballoon/features/quiz/
 import {
 	supplyQuizDocument,
 	gzip,
-} from "../../../../../support/cloudballoon/browser-values.mjs";
+} from "../../../../../fixtures/cloudballoon/browser-values.mjs";
+
+const INVALID_QUIZ_CATALOGUE_PATTERN = /Invalid quiz catalogue/;
 
 it("decodes a checked catalogue by value and refuses an example that names an absent ID", async (test) => {
 	const areas = { storage: ["one"], compute: ["two"] };
@@ -30,6 +32,6 @@ it("decodes a checked catalogue by value and refuses an example that names an ab
 	});
 	await assert.rejects(
 		() => readCatalogue(catalogue.rows),
-		/Invalid quiz catalogue/,
+		new RegExp(INVALID_QUIZ_CATALOGUE_PATTERN),
 	);
 });

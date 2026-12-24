@@ -26,9 +26,9 @@ describe("Quiz answer history", () => {
 			fingerprint: "fixture",
 			areas: { storage: ids },
 		});
-		ids.forEach((id) => {
+		for (const id of ids) {
 			history.saveAnsweredId("storage", id);
-		});
+		}
 		const draw = drawQuestions({
 			areas: [{ id: "storage", questions }],
 			scope: "storage",

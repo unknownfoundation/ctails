@@ -14,6 +14,9 @@ import {
 	stopFixtureTrees,
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 
+const OUTPUT_MUST_BE_IN_REPORTS_ACCEPTANCE_PATTERN =
+	/output must be in reports\/acceptance/;
+
 const checkSite = "/report-site";
 const otherSite = "/different-site";
 const folder = REPORT_FOLDERS.acceptance;
@@ -67,15 +70,15 @@ describe("report runs", () => {
 		assert.equal(readPath(report, settings), report);
 		assert.throws(
 			() => readPath(join(otherSite, "evidence.log"), settings),
-			/output must be in reports\/acceptance/,
+			OUTPUT_MUST_BE_IN_REPORTS_ACCEPTANCE_PATTERN,
 		);
 		assert.throws(
-			() => readPath(reports + "/../evidence.log", settings),
-			/output must be in reports\/acceptance/,
+			() => readPath(`${reports}/../evidence.log`, settings),
+			OUTPUT_MUST_BE_IN_REPORTS_ACCEPTANCE_PATTERN,
 		);
 		assert.throws(
 			() => readPath(join(link, "evidence.log"), settings),
-			/output must be in reports\/acceptance/,
+			OUTPUT_MUST_BE_IN_REPORTS_ACCEPTANCE_PATTERN,
 		);
 	});
 
@@ -103,7 +106,7 @@ describe("report runs", () => {
 		const { build } = buildReportValues(entries);
 		const second = build(first);
 
-		assert.equal(basename(second), stem + "-2");
+		assert.equal(basename(second), `${stem}-2`);
 		entries.set(second, { text: "second\n" });
 		assert.equal(entries.get(initial).text, "first\n");
 		assert.equal(entries.get(second).text, "second\n");
@@ -114,7 +117,7 @@ it("replaces a report directory entry and keeps the original linked bytes", (t) 
 	t.after(stopFixtureTrees);
 	const site = buildCheckFixtureTree({
 		"reference.txt": "original bytes",
-		[folder + "/other.txt"]: "another report",
+		[`${folder}/other.txt`]: "another report",
 	});
 	const link = join(site, folder, "result.txt");
 	const original = join(site, "reference.txt");

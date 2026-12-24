@@ -20,7 +20,7 @@ function renderTimeBar(
 	const figures = timer.signals
 		.map((seconds, i) =>
 			renderClockReading(seconds, {
-				className: "s" + seconds,
+				className: `s${seconds}`,
 				setting: `cloudforest/config#shared.timer.signals[${i}]`,
 			}),
 		)

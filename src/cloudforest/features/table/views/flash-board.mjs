@@ -14,7 +14,12 @@ export function renderFlashBoard({
 	captions,
 }) {
 	const cards = slots.map(({ id, record, area, spent, worth, intent }) => {
-		const shown = renderFlashFace(record.face, formatHtmlText(worth), "", id);
+		const shown = renderFlashFace({
+			face: record.face,
+			worth: formatHtmlText(worth),
+			attributes: "",
+			requiredCornerId: id,
+		});
 		const face = spent
 			? '<span class="card-back" aria-hidden="true"></span>'
 			: shown;
@@ -31,12 +36,12 @@ export function renderFlashBoard({
 			(spent ? " data-answered" : "") +
 			">" +
 			(intent
-				? button(
-						intent,
-						face,
-						"pick",
-						'aria-label="' + formatHtmlText(name) + '"',
-					)
+				? button({
+						action: intent,
+						label: face,
+						className: "pick",
+						attributes: `aria-label="${formatHtmlText(name)}"`,
+					})
 				: face) +
 			"</li>"
 		);

@@ -79,7 +79,7 @@ const groupMarkup = ({ id, members }) => {
 			const difference = p.highlight
 				? panel("Changed pixels (white)", { src: p.highlight, size: p.sizeA })
 				: "<p>Pixel comparison unavailable</p>";
-			const count = p.pixels === null ? "" : p.pixels + " changed pixels. ";
+			const count = p.pixels === null ? "" : `${p.pixels} changed pixels. `;
 			return `<section id="${anchor}" data-site="${esc(p.site)}" data-state="${esc(p.state)}" data-width="${p.width}" data-runner="${esc(p.runner)}" data-step="${esc(p.step)}"${i ? " hidden" : ""}>
       <h3>${title(p)}</h3><p>${count}${esc(p.detail)}</p><div class="panels">
       ${panel(unsteady ? "A (first take)" : "A", { src: p.a, size: p.sizeA, box: p.box })}
@@ -120,7 +120,7 @@ export const writeReview = (
 	for (const pair of pairs)
 		for (const name of [pair.a, pair.b, pair.highlight].filter(Boolean)) {
 			if (!isFrame(dir, name))
-				throw new Error("expected a frame in the run folder: " + name);
+				throw new Error(`expected a frame in the run folder: ${name}`);
 		}
 	const groups = groupsOf(pairs);
 	const filters = ["site", "width", "runner"]
@@ -160,7 +160,7 @@ if (
 			);
 		writeOutputLine(writeReview(args[0]));
 	} catch (error) {
-		writeProblemLine("review: " + error.message);
+		writeProblemLine(`review: ${error.message}`);
 		process.exitCode = 2;
 	}
 }

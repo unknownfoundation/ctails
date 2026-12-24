@@ -47,12 +47,12 @@ export function startPageSettings() {
 			"config/screen-classes.mjs: dialog and screen bounds must increase",
 		);
 	}
-	tableLayout = readTableLayoutSettings(
+	tableLayout = readTableLayoutSettings({
 		sources,
 		siteSourceFolder,
-		siteSettings.games,
-		classes,
-	);
+		games: siteSettings.games,
+		screenBounds: classes,
+	});
 	config = siteSettings;
 	screenClasses = classes;
 }

@@ -6,6 +6,13 @@ import {
 	resolveRelativePath,
 } from "../../../../check/types/read-root-inputs.mjs";
 
+const CANNOT_READ_JSON_AT_RECORDS_SETTINGS_SYNTAX_ERROR_PATTERN =
+	/Cannot read JSON at \/records\/settings\.json: SyntaxError/;
+const EXPECTED_AN_OBJECT_AT_RECORDS_SETTINGS_JSON_PATTERN =
+	/Expected an object at \/records\/settings\.json/;
+const CANNOT_READ_LINKED_ROOT_RECORD_SETTINGS_JSON_PATTERN =
+	/Cannot read a linked root record: settings\.json/;
+
 it("reads an object and gives the requested source for a malformed record", () => {
 	assert.deepEqual(
 		readRecord("/records/settings.json", () => '{"mode":"module"}'),
@@ -13,11 +20,11 @@ it("reads an object and gives the requested source for a malformed record", () =
 	);
 	assert.throws(
 		() => readRecord("/records/settings.json", () => "{"),
-		/Cannot read JSON at \/records\/settings\.json: SyntaxError/,
+		CANNOT_READ_JSON_AT_RECORDS_SETTINGS_SYNTAX_ERROR_PATTERN,
 	);
 	assert.throws(
 		() => readRecord("/records/settings.json", () => "[]"),
-		/Expected an object at \/records\/settings\.json/,
+		EXPECTED_AN_OBJECT_AT_RECORDS_SETTINGS_JSON_PATTERN,
 	);
 });
 
@@ -45,6 +52,6 @@ it("reads an ordinary root record and excludes a linked record and an outside pa
 				realPath: () => "/other/settings.json",
 				readText,
 			}),
-		/Cannot read a linked root record: settings\.json/,
+		CANNOT_READ_LINKED_ROOT_RECORD_SETTINGS_JSON_PATTERN,
 	);
 });

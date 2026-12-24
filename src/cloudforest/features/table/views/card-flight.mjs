@@ -5,7 +5,7 @@ import {
 	DECK_BADGE,
 } from "../consts/table-markup.mjs";
 
-export function paintDealFlight(table, flight, face, id) {
+export function paintDealFlight({ table, flight, face, id }) {
 	const clone = face.cloneNode(true);
 	flight.dataset.card = id;
 	flight.inert = true;
@@ -16,7 +16,7 @@ export function paintDealFlight(table, flight, face, id) {
 }
 
 export function paintDealWidth(flight, width, face) {
-	flight.style.setProperty("--flight-width", width + "px");
+	flight.style.setProperty("--flight-width", `${width}px`);
 	if (face.closest?.(SEAT_IS_TURN)) flight.dataset.toTurn = "";
 }
 
@@ -39,13 +39,13 @@ export function paintShuffleStage(table, deck, stage) {
 	table.setAttribute("data-rebuilding", "");
 }
 
-export function paintShuffleFace(
+export function paintShuffleFace({
 	stage,
 	layer,
 	id,
 	buildTableElement,
 	drawFace,
-) {
+}) {
 	layer.setAttribute("aria-hidden", "true");
 	layer.dataset.card = id;
 	const face = buildTableElement("span", "shuffle-face");
@@ -57,17 +57,18 @@ export function paintShuffleFace(
 
 export const readDeckBadge = (deck) => deck.querySelector(DECK_BADGE);
 
-export function paintShuffleRemoval(table, deck, layers, stage) {
+export function paintShuffleRemoval({ table, deck, layers, stage }) {
 	for (const layer of layers) layer.remove();
 	stage?.remove();
-	deck
+	for (const animation of deck
 		.getAnimations()
-		.filter((animation) =>
-			animation.effect.getKeyframes().some((frame) => frame.visibility),
-		)
-		.forEach((animation) => {
-			animation.cancel();
-		});
+		.filter((candidateAnimation) =>
+			candidateAnimation.effect
+				.getKeyframes()
+				.some((frame) => frame.visibility),
+		)) {
+		animation.cancel();
+	}
 	table.removeAttribute("data-rebuilding");
 }
 
@@ -76,7 +77,7 @@ export function paintPileFlight(face, moving) {
 	else face.classList.remove("in-flight");
 }
 
-export function paintMountedPileFlight(pile, face, id, drawFace) {
+export function paintMountedPileFlight({ pile, face, id, drawFace }) {
 	face.dataset.card = id;
 	drawFace(face);
 	pile.append(face);
@@ -100,7 +101,7 @@ export function showDrawingCard({ face, slot }) {
 }
 
 export function paintDealPosition(flight, { height, left, top }) {
-	flight.style.setProperty("--flight-height", height + "px");
-	flight.style.setProperty("--flight-x", left + "px");
-	flight.style.setProperty("--flight-y", top + "px");
+	flight.style.setProperty("--flight-height", `${height}px`);
+	flight.style.setProperty("--flight-x", `${left}px`);
+	flight.style.setProperty("--flight-y", `${top}px`);
 }

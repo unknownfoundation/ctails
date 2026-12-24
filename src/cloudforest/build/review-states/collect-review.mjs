@@ -38,7 +38,7 @@ export function buildCollectReviewPosition(parameters) {
 	while (!position.table.endReason) {
 		const play = findSpareCard(position.table, position.actions(ACTION_PLAY));
 		if (!play)
-			throw new Error("No Collect card to play in review " + parameters);
+			throw new Error(`No Collect card to play in review ${parameters}`);
 		const { type, ...fields } = play;
 		position.move(type, fields);
 		const early = buildEarlyCollectReview(position, state);
@@ -52,7 +52,7 @@ export function buildCollectReviewPosition(parameters) {
 		if (!position.table.endReason) position.move("draw");
 	}
 	if (screen !== PAGE_SCREEN.end)
-		throw new Error("Collect review did not reach " + parameters);
+		throw new Error(`Collect review did not reach ${parameters}`);
 	return position.table;
 }
 

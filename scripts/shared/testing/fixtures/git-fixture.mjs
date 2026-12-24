@@ -44,7 +44,7 @@ export const buildFixtureGit = (root, { environment, excludes = "" } = {}) => {
 	const directory = resolveFixtureGitDirectory(root);
 	runGit(
 		root,
-		["init", "--quiet", "--template=", "--separate-git-dir=" + directory],
+		["init", "--quiet", "--template=", `--separate-git-dir=${directory}`],
 		environment,
 	);
 

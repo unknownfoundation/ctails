@@ -14,8 +14,7 @@ it("reports an unrepresented family stylesheet and a new independent selector", 
 	assert.deepEqual(
 		checkSpecimens(
 			{
-				"controls/button.css":
-					styles["controls/button.css"] + ".chip { display: flex; }",
+				"controls/button.css": `${styles["controls/button.css"]}.chip { display: flex; }`,
 			},
 			[[row]],
 		),

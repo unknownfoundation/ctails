@@ -1,12 +1,16 @@
+import {
+	prepareCollectListBeforeDraw,
+	playCollectToDraw,
+} from "../../../../../fixtures/cloudforest/collect-finishing-fixture.mjs";
 // rejects a debt stored against a resting turn.
 
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { isCycleCheckpointValid } from "../../../../../../src/cloudforest/features/table/engine/cycle-checkpoint.mjs";
-import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 
 it("rejects a debt stored against a resting turn", () => {
-	const table = game("last-card", 2, 5).table;
+	const table = game({ id: "last-card", seats: 2, length: 5 }).table;
 	assert.equal(
 		isCycleCheckpointValid(table, { id: "last-card", usesPlaces: true }),
 		true,
@@ -77,13 +81,13 @@ const damages = [
 	[
 		"a missing binding",
 		(t) => {
-			delete t.cardQuestions[t.zones["hand:" + t.turnSeat][0]];
+			delete t.cardQuestions[t.zones[`hand:${t.turnSeat}`][0]];
 		},
 	],
 	[
 		"a binding outside the pool",
 		(t) => {
-			t.cardQuestions[t.zones["hand:" + t.turnSeat][0]] = "unknown";
+			t.cardQuestions[t.zones[`hand:${t.turnSeat}`][0]] = "unknown";
 		},
 	],
 	[
@@ -120,15 +124,15 @@ const damages = [
 
 describe("Restoring the table cycle", () => {
 	for (const [name, damage] of damages)
-		it("refuses " + name, () => {
-			const match = game("last-card", 3);
+		it(`refuses ${name}`, () => {
+			const match = game({ id: "last-card", seats: 3 });
 			const copy = structuredClone(match.table);
 			assert.ok(match.engine.isCheckpointValid(copy));
 			damage(copy);
 			assert.equal(match.engine.isCheckpointValid(copy), false);
 		});
 	it("only a king can leave a take owed by a waiting seat", () => {
-		const match = game("last-card", 2);
+		const match = game({ id: "last-card", seats: 2 });
 		const saved = structuredClone(match.table);
 		const other = saved.seats.find(({ id }) => id !== saved.turnSeat).id;
 		saved.owed[other] = [{ reason: "king", count: 2 }];
@@ -137,11 +141,11 @@ describe("Restoring the table cycle", () => {
 		assert.equal(match.engine.isCheckpointValid(saved), false);
 	});
 	for (const id of ["collect", "ladder"])
-		it(id + " refuses an empty deck when the next press needs it", () => {
-			const match = game(id, id === "ladder" ? 1 : 2, 5);
+		it(`${id} refuses an empty deck when the next press needs it`, () => {
+			const match = game({ id, seats: id === "ladder" ? 1 : 2, length: 5 });
 			const saved = structuredClone(match.table);
 			if (id === "ladder") {
-				const hand = saved.zones["hand:" + saved.turnSeat];
+				const hand = saved.zones[`hand:${saved.turnSeat}`];
 				for (const card of hand) delete saved.cardQuestions[card];
 				saved.zones.pile.push(...hand.splice(0));
 			}
@@ -151,18 +155,18 @@ describe("Restoring the table cycle", () => {
 			assert.equal(match.engine.isCheckpointValid(saved), false);
 		});
 	it("refuses a Collect owed draw whose hand is already full", () => {
-		const match = game("collect", 2);
+		const match = game({ id: "collect", seats: 2 });
 		match.press(match.actions("play")[0]);
 		match.answer("right");
 		match.choose("next");
 		const saved = structuredClone(match.table);
 		assert.equal(saved.phase, "owing");
 		assert.equal(match.engine.isCheckpointValid(saved), true);
-		saved.zones["hand:" + saved.turnSeat].push(saved.zones.deck.shift());
+		saved.zones[`hand:${saved.turnSeat}`].push(saved.zones.deck.shift());
 		assert.equal(match.engine.isCheckpointValid(saved), false);
 	});
 	it("refuses a rung that disagrees with the settled verdict", () => {
-		const match = game("ladder", 1, 5);
+		const match = game({ id: "ladder", seats: 1, length: 5 });
 		match.playCard();
 		match.answer("right");
 		const copy = structuredClone(match.table);
@@ -171,7 +175,7 @@ describe("Restoring the table cycle", () => {
 		assert.equal(match.engine.isCheckpointValid(copy), false);
 	});
 	it("refuses a Collect target list stored as a string", () => {
-		const match = game("collect", 2);
+		const match = game({ id: "collect", seats: 2 });
 		const copy = structuredClone(match.table);
 		copy.collect.aims[copy.turnSeat] = Array(copy.rules.game.fixedListEntries)
 			.fill("x")
@@ -179,7 +183,7 @@ describe("Restoring the table cycle", () => {
 		assert.equal(match.engine.isCheckpointValid(copy), false);
 	});
 	it("refuses a foreign verdict in a retained pass", () => {
-		const match = game("ladder", 2, 5);
+		const match = game({ id: "ladder", seats: 2, length: 5 });
 		match.playCard();
 		match.answer("wrong");
 		const copy = structuredClone(match.table);
@@ -191,7 +195,7 @@ describe("Restoring the table cycle", () => {
 
 describe("The Collect draw after a right answer", () => {
 	it("the card answered right goes into the rebuilt deck after the last deck card leaves, and the turn passes", () => {
-		const match = game("collect", 3);
+		const match = game({ id: "collect", seats: 3 });
 		const { zones } = match.table;
 		zones.pile.push(...zones.deck.splice(1));
 		const top = zones.deck[0];
@@ -206,51 +210,24 @@ describe("The Collect draw after a right answer", () => {
 		assert.equal(table.rebuilds, 1);
 		assert.ok(table.zones.deck.includes(played.id));
 		assert.deepEqual(table.zones.pile, []);
-		assert.ok(table.zones["hand:" + readTableTurnSeat].includes(top));
+		assert.ok(table.zones[`hand:${readTableTurnSeat}`].includes(top));
 		assert.equal(match.engine.isCheckpointValid(table), true);
 	});
 });
 
 it("Collect passes a winning turn at once to the first remaining seat of the finishing round", () => {
-	const match = game("collect", 4);
+	const match = game({ id: "collect", seats: 4 });
 	const table = match.table,
 		readTableTurnSeat = table.turnSeat;
 	const ids = table.seats.map((s) => s.id);
 	const start = ids.indexOf(readTableTurnSeat);
 	const order = [...ids.slice(start), ...ids.slice(0, start)];
-	const hand = table.zones["hand:" + readTableTurnSeat],
-		deck = table.zones.deck;
-	const list = table.collect.aims[readTableTurnSeat];
-	const listed = (id) =>
-		list.includes(table.cardPlaces[id].service) ||
-		table.cardPlaces[id].kind === "joker";
-	const swap = (a, i, b, j) => {
-		[a[i], b[j]] = [b[j], a[i]];
-	};
-	// the hand takes the list's services but the last from the deck; the deck's top is the last
-	for (const service of list.slice(0, -1)) {
-		if (hand.some((id) => table.cardPlaces[id].service === service)) continue;
-		const from = deck.findIndex(
-			(id) => table.cardPlaces[id].service === service,
-		);
-		assert.ok(from >= 0);
-		swap(
-			hand,
-			hand.findIndex((id) => !listed(id)),
-			deck,
-			from,
-		);
-	}
-	swap(
-		deck,
-		0,
-		deck,
-		deck.findIndex((id) => table.cardPlaces[id].service === list.at(-1)),
+	const { list, deck, listed } = prepareCollectListBeforeDraw(table);
+	const finalService = deck.findIndex(
+		(id) => table.cardPlaces[id].service === list.at(-1),
 	);
-	assert.ok(match.engine.isCheckpointValid(table));
-	match.press(match.actions("play").find((a) => !listed(a.id)));
-	match.answer("right");
-	match.choose("next");
+	[deck[0], deck[finalService]] = [deck[finalService], deck[0]];
+	playCollectToDraw(match, listed);
 	match.choose("draw");
 	const passed = match.table;
 	assert.equal(passed.turnSeat, order[1]);

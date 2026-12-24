@@ -66,12 +66,16 @@ const readProseLines = (file, source, path) => {
 	const comments = [...readComments(file, source, MENTIONS)];
 	const isScript = JAVASCRIPT_EXTENSION.test(file);
 	const scriptSource = path.startsWith(COMMAND_PATHS.toolPrefix);
-	const scriptComments =
-		scriptSource && !file.endsWith(".json")
-			? isScript
-				? readScriptSourceComments(file, source)
-				: comments
-			: [];
+	let scriptComments;
+	if (scriptSource && !file.endsWith(".json")) {
+		if (isScript) {
+			scriptComments = readScriptSourceComments(file, source);
+		} else {
+			scriptComments = comments;
+		}
+	} else {
+		scriptComments = [];
+	}
 	const commentOffsets = new Set(comments.map((token) => token.index));
 	const authoredOffsets = new Set(scriptComments.map((token) => token.index));
 	const tokens = [
@@ -92,13 +96,13 @@ const readProseLines = (file, source, path) => {
 		from = token.index;
 		for (const [offset, text] of token[0].split("\n").entries()) {
 			const number = line + offset;
-			proseLines.set(number, (proseLines.get(number) ?? "") + " " + text);
+			proseLines.set(number, `${proseLines.get(number) ?? ""} ${text}`);
 			if (allCommentOffsets.has(token.index))
-				commentLines.set(number, (commentLines.get(number) ?? "") + " " + text);
+				commentLines.set(number, `${commentLines.get(number) ?? ""} ${text}`);
 			if (authoredOffsets.has(token.index))
 				scriptCommentLines.set(
 					number,
-					(scriptCommentLines.get(number) ?? "") + " " + text,
+					`${scriptCommentLines.get(number) ?? ""} ${text}`,
 				);
 		}
 	}

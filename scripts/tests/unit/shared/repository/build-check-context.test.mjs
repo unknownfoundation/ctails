@@ -19,7 +19,7 @@ const inspectContext = (
 	const { root } = values;
 	const member = (file) => values.resolveRelativePath(file);
 	const realPath = (file) => aliases[member(file)] ?? file;
-	return buildCheckContext([...args, "--root=" + root], CHECK_CONTEXT, {
+	return buildCheckContext([...args, `--root=${root}`], CHECK_CONTEXT, {
 		readSources: () => ({
 			...values,
 			sources: {
@@ -60,7 +60,7 @@ it("recognizes an authored file and its local link but refuses links and paths o
 	assert.equal(check.isLocalPath(outside), false);
 	assert.equal(check.isLocalPath(outsideLink), false);
 	assert.equal(
-		check.isLocalPath(root + "/../other-tree/src/outside.mjs"),
+		check.isLocalPath(`${root}/../other-tree/src/outside.mjs`),
 		false,
 	);
 	assert.deepEqual(check.listCheckFiles(join(root, "src")).sort(), [
@@ -141,10 +141,10 @@ it("reads product entry scripts and nested code roles while omitting its build e
 
 it("reads a temporary build copy physically when the authored walk ignores its directory", () => {
 	const folder = "scripts/copy";
-	const source = folder + "/check.mjs";
+	const source = `${folder}/check.mjs`;
 	const { root } = buildCheckValues({});
 	const files = {
-		".gitignore": "/" + folder + "/",
+		".gitignore": `/${folder}/`,
 		[source]: "export {};",
 	};
 	const ordinary = inspectContext(files);

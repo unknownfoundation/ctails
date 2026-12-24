@@ -99,7 +99,7 @@ const SCRIPT = /\.(?:[cm]?js)$/;
 
 const resolveSourceRole = (file) => {
 	const [, shelf, suffix] = FEATURE_PATH.exec(file) ?? [];
-	const featureRole = shelf ?? (suffix && suffix + "s");
+	const featureRole = shelf ?? (suffix && `${suffix}s`);
 	const folder = featureRole ?? DOMAIN_PATH.exec(file)?.[1];
 
 	const role =
@@ -210,9 +210,9 @@ const resolveEffect = (name, member, { tokens, after, isConstructor }) => {
 	const next = readProperty(tokens, after);
 
 	if (name === "history" && HISTORY_OPERATIONS.has(next.name))
-		return "history." + next.name;
+		return `history.${next.name}`;
 	if (next.name && LIVE_MEMBERS.get(name) === next.name)
-		return name + "." + next.name;
+		return `${name}.${next.name}`;
 
 	const argumentsOfCall = tokens[after];
 
@@ -246,7 +246,7 @@ const resolveDestructuredEffect = (tokens, index) => {
 				(at === 0 || binding.children[at - 1].value === ",") &&
 				(token.value === name || readLiteralValue(token) === name),
 		)
-		? receiver.value + "." + name
+		? `${receiver.value}.${name}`
 		: null;
 };
 
@@ -267,7 +267,7 @@ const readImportCrossing = (
 ) => {
 	const specifier = readModulePath(tokens, index);
 
-	if (specifier === "") return folder + " cannot use a nonliteral module path";
+	if (specifier === "") return `${folder} cannot use a nonliteral module path`;
 	if (specifier?.startsWith(".")) {
 		const owner = FEATURE_ROOT.exec(file)?.[1];
 		const target = resolveImportPath(file, specifier);
@@ -275,15 +275,15 @@ const readImportCrossing = (
 			owner &&
 			target &&
 			FEATURE_ADAPTER.test(target) &&
-			!target.startsWith(owner + "/")
+			!target.startsWith(`${owner}/`)
 		)
-			return "use a feature's adapter through site composition: " + specifier;
+			return `use a feature's adapter through site composition: ${specifier}`;
 	}
 	if (
 		specifier !== null &&
 		!allowed.has(resolveTargetFolder(file, specifier, resolveImportPath))
 	) {
-		return folder + " cannot import " + specifier;
+		return `${folder} cannot import ${specifier}`;
 	}
 };
 
@@ -360,7 +360,7 @@ function* readBoundaryCrossings(
 				member,
 			});
 			if (effectCrossing)
-				yield [token.line, folder + " cannot use " + effectCrossing];
+				yield [token.line, `${folder} cannot use ${effectCrossing}`];
 		}
 
 		if (token.children)

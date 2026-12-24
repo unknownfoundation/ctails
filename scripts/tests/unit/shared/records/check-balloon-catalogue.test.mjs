@@ -16,6 +16,28 @@ import {
 	renderInlineCatalogue,
 } from "../../build/site/fixtures/assembly-values.mjs";
 
+const INVALID_TWO_ANSWER_SETTING_PATTERN =
+	/shouldOfferTwoAnswerQuestions must be true or false/;
+const STORAGE_QUESTION_COUNT_DIFFERS_PATTERN =
+	/storage: question count differs/;
+const PUBLIC_ROWS_DIFFER_FROM_QUALIFYING_AREAS_PATTERN =
+	/public rows differ from qualifying areas/;
+const INLINE_CATALOGUE_STORAGE_QUESTION_PATTERN =
+	/inline catalogue: storage: question/;
+const CATALOGUE_STORAGE_PATTERN = /catalogue.*storage/;
+const INLINE_CATALOGUE_PATTERN = /inline catalogue/;
+const THE_INLINE_CATALOGUE_NAMES_NO_AREA_PATTERN =
+	/the inline catalogue names no area/;
+const MISSING_INLINE_CATALOGUE_PATTERN =
+	/dist\/cloudballoon\/index\.html: inline catalogue: ENOENT/;
+const INLINE_CATALOGUE_THE_NAMES_NO_QUESTION_PATTERN =
+	/inline catalogue: the inline catalogue names no question/;
+const QUESTION_COUNT_DIFFERS_PATTERN = /question count differs/;
+const QUESTION_ORDER_MISMATCH_PATTERN =
+	/storage: question 1 is "second", expected "first"/;
+const INLINE_CATALOGUE_THE_NAMES_NO_AREA_PATTERN =
+	/inline catalogue: the inline catalogue names no area/;
+
 const checkCatalogue = (files) => {
 	const { context, sources } = buildRecordSourceValues(files);
 	const { root } = context;
@@ -49,9 +71,9 @@ const buildCatalogueTree = (
 			smallestOfferedQuiz: 2,
 		},
 		"data/cloudballoon/areas/storage.json": { questions },
-		[BALLOON_SOURCE_FOLDER + "/features/quiz/adapters/catalogue-reader.mjs"]:
+		[`${BALLOON_SOURCE_FOLDER}/features/quiz/adapters/catalogue-reader.mjs`]:
 			"export {};",
-		[BALLOON_SOURCE_FOLDER + "/features/quiz/config/quiz-rules.json"]: {
+		[`${BALLOON_SOURCE_FOLDER}/features/quiz/config/quiz-rules.json`]: {
 			shouldOfferTwoAnswerQuestions: true,
 		},
 	};
@@ -75,7 +97,7 @@ describe("the built Balloon catalogue", () => {
 
 	it("expects the questions the build holds: one it left out is not in the page", () => {
 		const tree = buildCatalogueTree(["first"]);
-		assert.throws(() => checkCatalogue(tree), /question count differs/);
+		assert.throws(() => checkCatalogue(tree), QUESTION_COUNT_DIFFERS_PATTERN);
 		const { context, sources } = buildRecordSourceValues(tree);
 		const { root } = context;
 		const readReport = () => ({
@@ -100,25 +122,25 @@ describe("the built Balloon catalogue", () => {
 			"compares ordered question IDs even when counts match",
 			["second", "first"],
 			{},
-			/storage: question 1 is "second", expected "first"/,
+			new RegExp(QUESTION_ORDER_MISMATCH_PATTERN),
 		],
 		[
 			"refuses an empty catalogue",
 			[],
 			{ empty: true },
-			/inline catalogue: the inline catalogue names no area/,
+			new RegExp(INLINE_CATALOGUE_THE_NAMES_NO_AREA_PATTERN),
 		],
 		[
 			"refuses a catalogue with no questions",
 			[],
 			{ questions: [] },
-			/inline catalogue: the inline catalogue names no question/,
+			new RegExp(INLINE_CATALOGUE_THE_NAMES_NO_QUESTION_PATTERN),
 		],
 		[
 			"names a missing built page",
 			["first", "second"],
 			{ page: false },
-			/dist\/cloudballoon\/index\.html: inline catalogue: ENOENT/,
+			new RegExp(MISSING_INLINE_CATALOGUE_PATTERN),
 		],
 	]) {
 		it(claim, () => {
@@ -189,7 +211,7 @@ it("filters two-answer questions before deciding which areas and combined quiz t
 	assert.deepEqual(run(areas, offered), { areas: 3, questions: 5 });
 	assert.throws(
 		() => run({ ...areas, storage: ["one", "pair", "two"] }, offered),
-		/storage: question count differs/,
+		STORAGE_QUESTION_COUNT_DIFFERS_PATTERN,
 	);
 	for (const rows of [
 		["storage", "compute"],
@@ -197,11 +219,11 @@ it("filters two-answer questions before deciding which areas and combined quiz t
 	])
 		assert.throws(
 			() => run(areas, rows),
-			/public rows differ from qualifying areas/,
+			PUBLIC_ROWS_DIFFER_FROM_QUALIFYING_AREAS_PATTERN,
 		);
 	assert.throws(
 		() => run(areas, offered, "false"),
-		/shouldOfferTwoAnswerQuestions must be true or false/,
+		INVALID_TWO_ANSWER_SETTING_PATTERN,
 	);
 });
 
@@ -227,8 +249,8 @@ for (const ids of [
 			join(root, balloon, "index.html"),
 			renderInlineCatalogue({ storage: ids }),
 		);
-		assert.throws(readBalloonCounts, /inline catalogue: storage: question/);
-		assert.throws(() => assemble(), /catalogue.*storage/);
+		assert.throws(readBalloonCounts, INLINE_CATALOGUE_STORAGE_QUESTION_PATTERN);
+		assert.throws(() => assemble(), CATALOGUE_STORAGE_PATTERN);
 		assert.equal(readFileSync(publication, "utf8"), previous);
 	});
 }
@@ -242,8 +264,8 @@ it("refuses an inline base64 catalogue the browser cannot decode", () => {
 	);
 
 	writeFileSync(join(root, balloon, "index.html"), html);
-	assert.throws(readBalloonCounts, /inline catalogue/);
-	assert.throws(() => assemble(), /inline catalogue/);
+	assert.throws(readBalloonCounts, INLINE_CATALOGUE_PATTERN);
+	assert.throws(() => assemble(), INLINE_CATALOGUE_PATTERN);
 });
 
 it("refuses an empty catalogue at assembly by name", () => {
@@ -257,6 +279,6 @@ it("refuses an empty catalogue at assembly by name", () => {
 		renderInlineCatalogue({}, []),
 	);
 
-	assert.throws(() => assemble(), /the inline catalogue names no area/);
+	assert.throws(() => assemble(), THE_INLINE_CATALOGUE_NAMES_NO_AREA_PATTERN);
 	assert.equal(existsSync(out), false);
 });

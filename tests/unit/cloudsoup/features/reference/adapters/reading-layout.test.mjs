@@ -32,7 +32,7 @@ it("registers input through the keyboard and through each opening gesture", () =
 	const keyboard = {
 		observeInput: (callback) => observed.set("keyboard", callback),
 	};
-	const finish = () => {};
+	const finish = () => undefined;
 	buildReadingControls(page, keyboard).onOpeningGesture(finish);
 	assert.deepEqual(
 		[...observed],

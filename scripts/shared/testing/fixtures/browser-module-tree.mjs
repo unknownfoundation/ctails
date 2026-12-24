@@ -4,11 +4,11 @@ import { listBrowserScriptSourcePaths } from "../../browser-bundles/list-browser
 
 const SUNSET_SOURCE_FOLDER = "src/cloudsunset/";
 
-const ENTRY = SUNSET_SOURCE_FOLDER + "register-entry.mjs";
+const ENTRY = `${SUNSET_SOURCE_FOLDER}register-entry.mjs`;
 
-const CORE = SUNSET_SOURCE_FOLDER + "features/register/register.mjs";
+const CORE = `${SUNSET_SOURCE_FOLDER}features/register/register.mjs`;
 
-const FEATURE = SUNSET_SOURCE_FOLDER + "managers/register/find.mjs";
+const FEATURE = `${SUNSET_SOURCE_FOLDER}managers/register/find.mjs`;
 
 export const KEYBOARD = "src/shared/keyboard/keyboard.mjs";
 
@@ -19,13 +19,13 @@ export const buildModuleValues = (
 	start = "if (!initializeRegister()) return; bindKeyboard(); bindFind();",
 ) => {
 	return {
-		[SUNSET_SOURCE_FOLDER + "build/config.mjs"]: {
+		[`${SUNSET_SOURCE_FOLDER}build/config.mjs`]: {
 			scripts: { out: "cloudsunset/sunset.js", entry: ENTRY },
 		},
-		[SUNSET_SOURCE_FOLDER + "config/keyboard.json"]: {
+		[`${SUNSET_SOURCE_FOLDER}config/keyboard.json`]: {
 			keys: [{ keys: ["f"], action: "find" }],
 		},
-		[SUNSET_SOURCE_FOLDER + "page-registry.json"]: {
+		[`${SUNSET_SOURCE_FOLDER}page-registry.json`]: {
 			pages: {
 				"cloudsunset/index.html": {
 					params: {

@@ -70,13 +70,13 @@ export async function startPileShuffleMotion(
 	for (let i = 0; i < count; i++) {
 		const layer = buildTableElement("span", "card-back shuffle-card");
 		const card = position.cardPlaces[gathered[i]];
-		const face = paintShuffleFace(
+		const face = paintShuffleFace({
 			stage,
 			layer,
-			gathered[i],
+			id: gathered[i],
 			buildTableElement,
-			(face) => applyMovingCardFace(face, card, position),
-		);
+			drawFace: (movingFace) => applyMovingCardFace(movingFace, card, position),
+		});
 		const flipAt = reduced ? duration : edges[1] + lengths[1] / 2;
 		startTrackedMotion(
 			face,
@@ -159,7 +159,7 @@ export async function startPileShuffleMotion(
 			),
 		]);
 	} finally {
-		paintShuffleRemoval(table, deck, layers, stage);
+		paintShuffleRemoval({ table, deck, layers, stage });
 	}
 }
 

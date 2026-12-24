@@ -6,12 +6,17 @@ import {
 } from "../../../../shared/testing/fixtures/installed-record-values.mjs";
 import { join } from "node:path";
 
+const MISSING_FOREST_QUESTION_SOURCE_PATTERN =
+	/\$\[0\]\.thread: must supply an AWS page when there is no selected quote$/;
+const MISSING_CARD_IDENTITY_EVIDENCE_PATTERN =
+	/deck\/cards\.json: \$\[0\]\.id: no identity evidence in the Soup card for amazon-api-gateway\/missing-statement$/m;
+
 const forest = "data/cloudforest/";
 
 test("the staged deck accepts version 2 with two named right choices", () => {
 	const values = buildInstalledRecordValues();
 	values.checkWithEditedRecord(
-		forest + "deck/cards.json",
+		`${forest}deck/cards.json`,
 		([card]) => {
 			const [first, second] = card.wrong;
 			const labels = card.choiceLabels;
@@ -34,7 +39,7 @@ test("the staged deck accepts version 2 with two named right choices", () => {
 test("version 1 allows an explicitly named single answer", () => {
 	const values = buildInstalledRecordValues();
 	values.checkWithEditedRecord(
-		forest + "deck/cards.json",
+		`${forest}deck/cards.json`,
 		([first]) => {
 			first.right = ["api-gateway"];
 			const { answer, ...choiceLabels } = first.choiceLabels;
@@ -49,7 +54,7 @@ test("a Forest face may cite thread pages when there is no selected quote", () =
 	const values = buildInstalledRecordValues();
 
 	values.checkWithEditedRecord(
-		forest + "deck/pages.json",
+		`${forest}deck/pages.json`,
 		(pages) => {
 			pages[0].quote = null;
 		},
@@ -61,7 +66,7 @@ test("a Forest face may cite its selected quote alone", () => {
 	const values = buildInstalledRecordValues();
 
 	values.checkWithEditedRecord(
-		forest + "deck/pages.json",
+		`${forest}deck/pages.json`,
 		(pages) => {
 			for (const line of pages[0].thread) line.pages = [];
 		},
@@ -73,14 +78,13 @@ test("a Forest face with no selected quote needs thread pages", () => {
 	const values = buildInstalledRecordValues();
 
 	values.checkRecordPlant(
-		forest + "deck/pages.json",
+		`${forest}deck/pages.json`,
 		(pages) => {
 			pages[0].quote = null;
 			for (const line of pages[0].thread) line.pages = [];
 		},
 		{
-			diagnostic:
-				/\$\[0\]\.thread: must supply an AWS page when there is no selected quote$/,
+			diagnostic: new RegExp(MISSING_FOREST_QUESTION_SOURCE_PATTERN),
 		},
 	);
 });
@@ -95,7 +99,7 @@ test("a consistently renamed face still needs an evidence identity in its Soup c
 
 	try {
 		for (const name of ["cards", "pages", "places", "areas", "review"]) {
-			const file = join(staged, forest, "deck", name + ".json");
+			const file = join(staged, forest, "deck", `${name}.json`);
 			const bytes = values.readBytes(file);
 			originals.set(file, bytes);
 			values.writeBytes(
@@ -105,10 +109,7 @@ test("a consistently renamed face still needs an evidence identity in its Soup c
 		}
 		const result = values.check();
 		assert.equal(result.status, 1, result.stdout + result.stderr);
-		assert.match(
-			result.stdout,
-			/deck\/cards\.json: \$\[0\]\.id: no identity evidence in the Soup card for amazon-api-gateway\/missing-statement$/m,
-		);
+		assert.match(result.stdout, MISSING_CARD_IDENTITY_EVIDENCE_PATTERN);
 	} finally {
 		for (const [file, bytes] of originals) values.writeBytes(file, bytes);
 	}

@@ -23,7 +23,7 @@ export const formatPseudoWords = (value, form = "", reorder = true) => {
 
 	// A slot needs its own delimiter where adjacent words share one.
 	return form && !hasPseudoMark
-		? text + `⟦${form}⟧`
+		? `${text}⟦${form}⟧`
 		: text.replaceAll("⟧⟦", "");
 };
 
@@ -55,12 +55,16 @@ export const resolvePseudoLocale = (
 				)
 					return [key, child];
 
-				const suffix =
-					plural && key === "one"
-						? "One"
-						: plural && key === "many"
-							? "Many"
-							: "";
+				let suffix;
+				if (plural && key === "one") {
+					suffix = "One";
+				} else {
+					if (plural && key === "many") {
+						suffix = "Many";
+					} else {
+						suffix = "";
+					}
+				}
 
 				return [key, readBranch(child, [...path, key], suffix)];
 			}),

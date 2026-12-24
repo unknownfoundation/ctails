@@ -23,9 +23,9 @@ const TEST_GUIDE = "docs/development/tests.md";
 const NODE_GUARD = "scripts/shared/node/require-node-version.mjs";
 const MUTATION_COMMAND = "run:mutation-tests";
 const GATE_SETTINGS = "scripts/run/gates/settings.mjs";
-const ADDRESS_CHECK = "tests/e2e/addresses/run.mjs";
-const ACCEPTANCE = "tests/runners/accept.mjs";
-const BROWSER_ADDRESSES = "tests/browser/shared/addresses/run.mjs";
+const ADDRESS_CHECK = "tests/browser/shared/support/addresses/run.mjs";
+const ACCEPTANCE = "scripts/run/site-acceptance/site-acceptance.mjs";
+const BROWSER_ADDRESSES = "tests/browser/shared/support/addresses/run.mjs";
 const FORMATTER = "node_modules/.bin/biome";
 const FORMAT_STAGED =
 	FORMATTER +
@@ -54,7 +54,7 @@ const TEST_SYNOPSIS =
 	/^\s*(?:\/\/|\*)|\busage:|\bassert\..*not built|\b(?:console\.(?:log|error)|throw new Error)\(/;
 const REQUIRED_COMMANDS = [
 	"scripts/build/stylesheets/stylesheets.mjs",
-	"tests/e2e/addresses/run.mjs",
+	"tests/browser/shared/support/addresses/run.mjs",
 	"tests/unit/cloudforest/features/table/engine/layout/table-layout.test.mjs",
 ];
 const NODE_ENTRIES = [
@@ -84,10 +84,10 @@ const importsNodeGuard = (entry, source) =>
 
 const checkPackage = (manifest, sources, findings) => {
 	if (Object.keys(manifest).join("/") !== PACKAGE_FIELDS.join("/"))
-		findings.push(PACKAGE + ": keep package fields in their declared order");
+		findings.push(`${PACKAGE}: keep package fields in their declared order`);
 	const commands = Object.keys(manifest.scripts ?? {});
 	if (commands.join("/") !== commands.toSorted(calculateTextOrder).join("/"))
-		findings.push(PACKAGE + ": sort command names alphabetically");
+		findings.push(`${PACKAGE}: sort command names alphabetically`);
 	for (const name of commands)
 		if (!COMMAND_NAMES.test(name))
 			findings.push(`${PACKAGE}: ${name} is not a supported command name`);
@@ -95,18 +95,18 @@ const checkPackage = (manifest, sources, findings) => {
 		manifest.scripts?.[MUTATION_COMMAND] !==
 		"node scripts/run/mutation-tests/mutation-tests.mjs"
 	)
-		findings.push(PACKAGE + ": declare the manual mutation command");
+		findings.push(`${PACKAGE}: declare the manual mutation command`);
 
 	const packageMajor = NODE_PIN.exec(manifest.engines?.node ?? "")?.[1];
 	const nodeMajor = readNodeMajor(sources.get(NODE_GUARD) ?? "");
 	if (!packageMajor || packageMajor !== nodeMajor)
 		findings.push(
-			PACKAGE + ": pin the exact Node version required by " + NODE_GUARD,
+			`${PACKAGE}: pin the exact Node version required by ${NODE_GUARD}`,
 		);
 	for (const entry of NODE_ENTRIES)
 		if (!importsNodeGuard(entry, sources.get(entry) ?? ""))
 			findings.push(
-				entry + ": import the Node version guard before command work",
+				`${entry}: import the Node version guard before command work`,
 			);
 };
 
@@ -121,10 +121,10 @@ const checkGuides = (commandGuide, testGuide, findings) => {
 		)
 	)
 		findings.push(
-			COMMAND_GUIDE + ": document version increments and the commit hook",
+			`${COMMAND_GUIDE}: document version increments and the commit hook`,
 		);
 	for (const kind of ["checks", "tests", "acceptance"])
-		if (!testGuide.includes("| `" + REPORT_FOLDERS[kind] + "/` |"))
+		if (!testGuide.includes(`| \`${REPORT_FOLDERS[kind]}/\` |`))
 			findings.push(
 				TEST_GUIDE +
 					": give the transcript destination " +
@@ -132,7 +132,7 @@ const checkGuides = (commandGuide, testGuide, findings) => {
 			);
 	if (!GUIDE_CHECK.test(testGuide))
 		findings.push(
-			TEST_GUIDE + ": document check discovery, its plant and the package rule",
+			`${TEST_GUIDE}: document check discovery, its plant and the package rule`,
 		);
 };
 
@@ -153,15 +153,15 @@ export const checkToolingContract = ({
 		jobs[1]?.run !== "npm run check" ||
 		jobs[1]?.stage_fixed !== undefined
 	)
-		findings.push(HOOK + ": format and restage before the check wall");
+		findings.push(`${HOOK}: format and restage before the check wall`);
 	if (!formatterExists)
-		findings.push(HOOK + ": missing staged formatter " + FORMATTER);
+		findings.push(`${HOOK}: missing staged formatter ${FORMATTER}`);
 	for (const [path, source] of [
 		[HOOK, hookSource],
 		[WORKFLOW, workflow],
 	])
 		if (source.includes(MUTATION_COMMAND))
-			findings.push(path + ": keep mutation tests manual");
+			findings.push(`${path}: keep mutation tests manual`);
 	checkPackage(manifest, sources, findings);
 	checkGuides(
 		sources.get(COMMAND_GUIDE) ?? "",
@@ -177,16 +177,16 @@ const checkCommandReferenceLine = (
 	{ commands, findings, hasPath },
 ) => {
 	if (RETIRED_SOURCE_PATH.test(line))
-		findings.push(location + ": retired workspace path");
+		findings.push(`${location}: retired workspace path`);
 	for (const [, address] of line.matchAll(COMMAND_PATH)) {
 		commands.add(address);
 		if (!hasPath(address))
-			findings.push(location + ": missing command " + address);
+			findings.push(`${location}: missing command ${address}`);
 	}
 	for (const [, usage, command] of line.matchAll(BARE_COMMAND_PATH)) {
 		const address = usage ?? command;
 		if (!hasPath(address))
-			findings.push(location + ": missing command " + address);
+			findings.push(`${location}: missing command ${address}`);
 	}
 };
 
@@ -201,13 +201,14 @@ export const checkCommandReferences = (files, hasPath) => {
 			commands.add(path);
 		const isTest =
 			path.startsWith(REPOSITORY_LAYOUT.siteUnitPrefix) ||
-			path.startsWith(REPOSITORY_LAYOUT.siteToolTests + "/") ||
-			path.startsWith(REPOSITORY_LAYOUT.siteTestSupport + "/") ||
+			(path.startsWith(REPOSITORY_LAYOUT.siteTestPrefix) &&
+				path.endsWith(".test.mjs")) ||
+			path.startsWith(`${REPOSITORY_LAYOUT.siteTestSupport}/`) ||
 			(path.startsWith("scripts/") && path.endsWith(".test.mjs"));
 		for (const [index, line] of source.split("\n").entries()) {
 			// A fixture string may name a command in the fixture’s own tree.
 			if (isTest && !TEST_SYNOPSIS.test(line)) continue;
-			checkCommandReferenceLine(line, path + ":" + (index + 1), {
+			checkCommandReferenceLine(line, `${path}:${index + 1}`, {
 				commands,
 				findings,
 				hasPath,
@@ -215,7 +216,7 @@ export const checkCommandReferences = (files, hasPath) => {
 		}
 	}
 	for (const path of REQUIRED_COMMANDS)
-		if (!commands.has(path)) findings.push(path + ": missing command synopsis");
+		if (!commands.has(path)) findings.push(`${path}: missing command synopsis`);
 	return findings.sort(calculateTextOrder);
 };
 
@@ -264,7 +265,7 @@ export const checkAcceptanceRoutes = ({ sources, registered, routes }) => {
 		)
 	)
 		findings.push(
-			GATE_SETTINGS + ": keep browser address visits in acceptance",
+			`${GATE_SETTINGS}: keep browser address visits in acceptance`,
 		);
 	const browser = readGateEntries(gates, "test").find(
 		(step) => readString(readProperty(step, "name")) === "browser",
@@ -300,10 +301,10 @@ export const checkAcceptanceRoutes = ({ sources, registered, routes }) => {
 			)
 		)
 			findings.push(
-				ACCEPTANCE + ": no interface-word address plan for " + product,
+				`${ACCEPTANCE}: no interface-word address plan for ${product}`,
 			);
 	if (!routes.length)
-		findings.push(ACCEPTANCE + ": no public site has an acceptance plan");
+		findings.push(`${ACCEPTANCE}: no public site has an acceptance plan`);
 	return findings;
 };
 
@@ -352,13 +353,13 @@ export const checkInlineReaderInventory = (
 			parseScript(source, path),
 			path,
 		)) {
-			const reader = path + "#" + owner;
+			const reader = `${path}#${owner}`;
 			if (!expected.delete(reader))
-				findings.push(reader + ": undeclared inline script reader");
+				findings.push(`${reader}: undeclared inline script reader`);
 		}
 	}
 	for (const reader of expected)
-		findings.push(reader + ": inline script reader not found");
+		findings.push(`${reader}: inline script reader not found`);
 	return findings.sort(calculateTextOrder);
 };
 

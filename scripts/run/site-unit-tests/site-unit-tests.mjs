@@ -7,12 +7,15 @@ import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
 import { writeProblemLine } from "../../shared/repository/output-lines.mjs";
 import {
-	TEST_CONCURRENCY_FLAG,
-	discoverTests,
 	requireTrackedTests,
 	runSiteSuite,
 	runSuiteCommand,
-} from "../../../tests/runners/suites.mjs";
+} from "../site-test-suites/site-test-suites.mjs";
+
+import {
+	TEST_CONCURRENCY_FLAG,
+	discoverTests,
+} from "../../shared/repository/test-discovery.mjs";
 
 export const runSiteUnitTests = async (
 	[site, extra],
@@ -29,12 +32,9 @@ export const runSiteUnitTests = async (
 	if (site === undefined) return await runAll(["unit"]);
 	const products = readProducts();
 	if (extra !== undefined || ![...products, "shared"].includes(site))
-		throw new Error("choose shared or a site from " + products.join(", "));
+		throw new Error(`choose shared or a site from ${products.join(", ")}`);
 
 	const folders = [REPOSITORY_LAYOUT.siteUnitPrefix + site];
-
-	if (site === "cloudforest")
-		folders.push(REPOSITORY_LAYOUT.forestSimulatorTests);
 
 	const suffixes = [SHARED_PATHS.unitTestSuffix];
 
@@ -42,7 +42,7 @@ export const runSiteUnitTests = async (
 
 	const files = folders.flatMap((folder) => readFiles(root, folder, suffixes));
 
-	if (!files.length) throw new Error(site + ": no unit tests selected");
+	if (!files.length) throw new Error(`${site}: no unit tests selected`);
 
 	return runSuite(
 		process.execPath,
@@ -55,7 +55,7 @@ if (import.meta.main) {
 	try {
 		process.exitCode = await runSiteUnitTests(process.argv.slice(2));
 	} catch (error) {
-		writeProblemLine("site-unit-tests: " + error.message);
+		writeProblemLine(`site-unit-tests: ${error.message}`);
 		process.exitCode = 1;
 	}
 }

@@ -14,7 +14,7 @@ const resolveSourceType = (root, file) => {
 	const manifest = findPackageJSON(pathToFileURL(file));
 	const path = manifest && resolveRelativePath(root, manifest);
 
-	if (!path) throw new Error("Cannot determine the package scope of " + file);
+	if (!path) throw new Error(`Cannot determine the package scope of ${file}`);
 
 	const { type } = readRootRecord(root, path);
 
@@ -63,7 +63,7 @@ export const checkGrammar = (
 		} catch (error) {
 			if (!(error instanceof SyntaxError)) throw error;
 			problems.push(
-				name + ": invalid source syntax in " + source + ": " + error.message,
+				`${name}: invalid source syntax in ${source}: ${error.message}`,
 			);
 			invalidFiles.add(source);
 		}

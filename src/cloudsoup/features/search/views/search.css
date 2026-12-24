@@ -33,10 +33,12 @@
 	min-width: 0;
 }
 
+/* Keep the label available to screen readers while the search field uses the softer ink. */
 .find {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: start;
+	gap: var(--space-1) var(--space-2);
 }
 .find-label {
 	grid-column: 1 / -1;
@@ -62,10 +64,7 @@
 .search-slot:empty {
 	display: none;
 }
-/* Keep the label available to screen readers while the search field uses the softer ink. */
-.find {
-	gap: var(--space-1) var(--space-2);
-}
+
 /* Draw the rim inside the field so the field and its neighbouring Close share one outer height. */
 .find .field {
 	position: relative;
@@ -184,6 +183,7 @@
 	padding: var(--space-3) var(--gutter);
 	padding-block-end: calc(var(--space-3) + var(--notice-room));
 	gap: var(--space-3);
+	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
 @media (--condition-desktop) {
 	.find {
@@ -216,10 +216,6 @@
 	flex: none;
 	font-family: var(--face-text);
 	font-size: var(--type-1);
-}
-
-.soup-search.open {
-	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
 
 .close.press-control {

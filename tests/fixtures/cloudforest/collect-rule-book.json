@@ -1,0 +1,165 @@
+{
+	"shared": {
+		"timer": {
+			"choices": [60, 120, 180],
+			"chosen": 120,
+			"signals": [30],
+			"lastTicks": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+		},
+		"wrongChoiceCount": 2,
+		"starterAdvance": 1,
+		"firstPlace": 1,
+		"handSize": 6,
+		"seatNames": {
+			"minimumSuggestions": 20,
+			"maximumSuggestions": 30,
+			"maximumWords": 2,
+			"maximumCharacters": 14
+		},
+		"owl": {
+			"minimumVariants": 3
+		},
+		"awards": {
+			"durationMs": 4500
+		},
+		"deck": {
+			"suits": ["what", "when", "which", "how"],
+			"ranks": [
+				{
+					"rank": "2",
+					"print": "light"
+				},
+				{
+					"rank": "3",
+					"print": "light"
+				},
+				{
+					"rank": "4",
+					"print": "light"
+				},
+				{
+					"rank": "5",
+					"print": "light"
+				},
+				{
+					"rank": "6",
+					"print": "light"
+				},
+				{
+					"rank": "7",
+					"print": "light"
+				},
+				{
+					"rank": "8",
+					"print": "light"
+				},
+				{
+					"rank": "9",
+					"print": "light"
+				},
+				{
+					"rank": "10",
+					"print": "light"
+				},
+				{
+					"rank": "J",
+					"print": "half"
+				},
+				{
+					"rank": "Q",
+					"print": "half"
+				},
+				{
+					"rank": "K",
+					"print": "half"
+				},
+				{
+					"rank": "A",
+					"print": "solid"
+				}
+			],
+			"creatures": [
+				{
+					"creature": "mushroom",
+					"art": "mushrooms"
+				},
+				{
+					"creature": "bird",
+					"art": "raven"
+				},
+				{
+					"creature": "beast",
+					"art": "fox-head"
+				},
+				{
+					"creature": "tree",
+					"art": "oak"
+				}
+			],
+			"playSuits": ["cone", "leaf", "acorn", "mushroom"],
+			"rankKinds": {
+				"number": ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
+				"jack": ["J"],
+				"queen": ["Q"],
+				"king": ["K"],
+				"ace": ["A"],
+				"joker": ["joker"]
+			},
+			"difficultyByKind": {
+				"number": "simple",
+				"jack": "middle",
+				"queen": "middle",
+				"king": "middle",
+				"ace": "hard",
+				"joker": "hard"
+			},
+			"jokerPictureIds": ["moth", "firefly", "ladybird", "crow"],
+			"numberPrintBands": {
+				"low": ["2", "3", "4", "5", "6", "7"],
+				"middle": ["8", "9", "10"]
+			}
+		},
+		"rankBands": [
+			{
+				"band": "low",
+				"ranks": ["2", "3", "4", "5"]
+			},
+			{
+				"band": "middle",
+				"ranks": ["6", "7", "8", "9", "10"]
+			},
+			{
+				"band": "court",
+				"ranks": ["J", "Q", "K"]
+			},
+			{
+				"band": "ace",
+				"ranks": ["A"]
+			}
+		]
+	},
+	"game": {
+		"seats": [2, 3, 4],
+		"ways": ["pick", "aloud"],
+		"deckChoices": [1, 2, 3],
+		"deckRebuildLimit": 2,
+		"restrictOpeningHand": true,
+		"fixedListEntries": 3,
+		"targetKitByType": {
+			"simple": 1,
+			"middle": 1,
+			"hard": 1
+		},
+		"entryCopies": 2,
+		"spareCardsPerSeat": 5,
+		"jokerCount": 4,
+		"answerBandsByType": {
+			"simple": ["low", "middle"],
+			"middle": ["court"],
+			"hard": ["ace"]
+		},
+		"handSize": 6,
+		"id": "collect",
+		"enabled": true
+	}
+}

@@ -25,7 +25,7 @@ export function loadBoardViews(
 			};
 			script.onerror = () => {
 				script.remove();
-				reject(new ForestPartError(address + " did not load"));
+				reject(new ForestPartError(`${address} did not load`));
 			};
 			page.head.append(script);
 		}).catch((error) => {

@@ -55,7 +55,6 @@ Run these commands from the repository root. Start with `npm run build` to build
 - [check/ui-catalogue](check/ui-catalogue/) — Checks family element coverage and the generated catalogue's bytes. `npm run check -- ui-catalogue`
 - [check/unused-exports](check/unused-exports/) — Compares unused files and exports reported by Knip with the held baseline. `node scripts/check/unused-exports/unused-exports.mjs`
 - [check/web-search-links](check/web-search-links/) — Checks the placement, wording and address of Search the web links. `npm run check -- web-search-links`
-- [check/web-search-rules](check/web-search-rules/) — Checks the family search catalogue and the generated address length. `npm run check -- web-search-rules`
 - [check/weight](check/weight/) — Checks each built page and loader part against its byte budget. `npm run check -- weight`
 
 ## Build
@@ -74,10 +73,14 @@ Run these commands from the repository root. Start with `npm run build` to build
 
 ## Run
 
+- [run/build-freshness](run/build-freshness/) — Checks whether a product build is current. Imported by acceptance.
 - [run/build-golden](run/build-golden/) — Saves or compares accepted build file hashes. `node scripts/run/build-golden/build-golden.mjs report`
 - [run/gates](run/gates/) — Runs build, check and test steps and records their results. `npm run check`
 - [run/mutation-tests](run/mutation-tests/) — Measures whether a test catches small changes to its module. `npm run run:mutation-tests -- <module> <test file>`
 - [run/script-tests](run/script-tests/) — Runs the tools' unit or integration tests. `npm run test:scripts`
+- [run/site-acceptance](run/site-acceptance/) — Runs product acceptance. `node scripts/run/site-acceptance/site-acceptance.mjs all`
+- [run/site-test-levels](run/site-test-levels/) — Selects the site test level. `npm test`
+- [run/site-test-suites](run/site-test-suites/) — Runs the site unit and build suites. `node scripts/run/site-test-suites/site-test-suites.mjs all`
 - [run/site-unit-tests](run/site-unit-tests/) — Runs site or shared unit tests. `npm run run:site-unit-tests`
 
 ## Report
@@ -85,6 +88,7 @@ Run these commands from the repository root. Start with `npm run build` to build
 - [report/capture-frames](report/capture-frames/) — Takes settled page screenshots or combines an existing pair. `node scripts/report/capture-frames/capture-frames.mjs --out <folder> name=<page>`
 - [report/changed-pages](report/changed-pages/) — Lists pages changed or removed since a reference build. `node scripts/report/changed-pages/changed-pages.mjs <site> --against=<reference>`
 - [report/dump-pages](report/dump-pages/) — Captures the live markup and an image of each page. `node scripts/report/dump-pages/dump-pages.mjs --out <folder> name=<page>`
+- [report/played-games](report/played-games/) — Plays seeded Forest games and reports measured outcomes. `node scripts/report/played-games/played-games.mjs --matrix`
 - [report/name-census](report/name-census/) — Lists authored names and naming candidates by site as TSV. `npm run --silent run:name-census`
 - [report/node-inventory](report/node-inventory/) — Lists source nodes, imports, shared state and reached concerns as TSV. `npm run --silent run:node-inventory`
 - [report/review-page](report/review-page/) — Turns screenshots and their index into an offline review page. `node scripts/report/review-page/review-page.mjs <run folder>`

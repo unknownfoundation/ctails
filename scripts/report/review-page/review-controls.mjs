@@ -1,6 +1,6 @@
 // Inlined by the offline review page. Verdicts belong to a run and a stable group, including after regeneration.
 export const reviewVerdicts = ({ run, groups, storage, report }) => {
-	const key = "frame-review/" + run;
+	const key = `frame-review/${run}`;
 	let saved = {};
 	try {
 		saved = JSON.parse(storage().getItem(key) || "{}") ?? {};
@@ -40,7 +40,7 @@ export const reviewVerdicts = ({ run, groups, storage, report }) => {
 			}
 		},
 		json() {
-			return JSON.stringify({ run, groups: entries }, null, 2) + "\n";
+			return `${JSON.stringify({ run, groups: entries }, null, 2)}\n`;
 		},
 	};
 };
@@ -53,7 +53,7 @@ export const matchingPairs = (pairs, filters, anchor) => {
 	);
 	return {
 		matches,
-		selected: matches.find((pair) => "#" + pair.id === anchor) ?? matches[0],
+		selected: matches.find((pair) => `#${pair.id}` === anchor) ?? matches[0],
 	};
 };
 
@@ -105,7 +105,7 @@ export const startReview = () => {
 			}
 		}
 		document.querySelector("#count").textContent =
-			visible + " of " + articles.length + " groups shown";
+			`${visible} of ${articles.length} groups shown`;
 	};
 	for (const filter of filters) filter.addEventListener("change", show);
 	window.addEventListener("hashchange", () => {

@@ -5,7 +5,7 @@ import {
 	showCurrentScore,
 	resolveReportFlightScreen,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/quiz-flight.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 import { applySitting } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
 
 it("publishes only the scene projection and reads the report screen from the current sitting", (test) => {

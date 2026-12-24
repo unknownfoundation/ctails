@@ -7,6 +7,8 @@ import { renderSourceLinks } from "../../../../src/shared/sources/source-links.m
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
 import { readSiteWord } from "../../../../src/cloudforest/build/content/locales.mjs";
 
+const AMAZON_S3_EBS_AWS_PATTERN = />Amazon S3<.*>Amazon EBS<.*>AWS page</;
+
 startPageInputs();
 
 it("names each distinct service in a comparison and links the deciding AWS page", () => {
@@ -28,7 +30,7 @@ it("names each distinct service in a comparison and links the deciding AWS page"
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	});
-	assert.match(markup, />Amazon S3<.*>Amazon EBS<.*>AWS page</);
+	assert.match(markup, AMAZON_S3_EBS_AWS_PATTERN);
 	assert.equal(
 		[...markup.matchAll(/target="_blank" rel="noopener"/g)].length,
 		3,

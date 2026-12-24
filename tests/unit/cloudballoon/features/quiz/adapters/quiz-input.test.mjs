@@ -5,7 +5,7 @@ import {
 	buildQuizElement,
 	readSittingSeed,
 } from "../../../../../../src/cloudballoon/features/quiz/adapters/quiz-input.mjs";
-import { supplyGlobals } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyGlobals } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("delivers the platform-generated seed and performs the supplied navigation and element creation", (test) => {
 	const location = { href: "index.html" };

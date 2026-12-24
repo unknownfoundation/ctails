@@ -5,6 +5,8 @@ import {
 	SITE_GATES,
 } from "../../../../run/gates/settings.mjs";
 
+const BROWSER_SERVE_FETCH_GENERATE_PATTERN = /browser|serve|fetch|generate/;
+
 it("runs static checks before building and checks the published files last", () => {
 	assert.deepEqual(
 		SITE_GATES.check.map(({ name }) => name),
@@ -13,7 +15,7 @@ it("runs static checks before building and checks the published files last", () 
 	assert.ok(
 		SITE_GATES.check.every(
 			({ args }) =>
-				!args.some((arg) => /browser|serve|fetch|generate/.test(arg)),
+				!args.some((arg) => BROWSER_SERVE_FETCH_GENERATE_PATTERN.test(arg)),
 		),
 	);
 });

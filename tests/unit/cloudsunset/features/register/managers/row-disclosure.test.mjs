@@ -5,7 +5,7 @@ import {
 	applyEntryOpen,
 } from "../../../../../../src/cloudsunset/features/register/managers/row-disclosure.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("opening one entry changes only its own disclosure", (t) => {
 	const page = registerFixture(t);

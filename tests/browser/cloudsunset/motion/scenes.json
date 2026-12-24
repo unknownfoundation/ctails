@@ -11,9 +11,23 @@
 		"page": "cloudsunset/index.html",
 		"state": "",
 		"steps": [
-			{ "wait": 5000, "instruction": "Wait for the heron to come to rest." },
-			{ "press": ".hero-heron", "instruction": "Press the heron." }
+			{
+				"wait": 5000,
+				"instruction": "Wait for the heron to come to rest."
+			},
+			{
+				"press": ".hero-heron",
+				"instruction": "Press the heron."
+			}
 		],
 		"at": [600, 5000]
+	},
+	{
+		"name": "the walk",
+		"page": "cloudsunset/index.html",
+		"state": "?walk=2027-06",
+		"steps": [],
+		"at": [0, 900, "settled"],
+		"settledDay": "2027-06-01"
 	}
 ]

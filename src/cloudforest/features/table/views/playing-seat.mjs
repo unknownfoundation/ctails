@@ -11,13 +11,14 @@ import {
 	SEAT_NAME,
 } from "../consts/table-markup.mjs";
 
+/** @returns {{seat: Element | null, count: number} | undefined} */
 export function paintSettledHandArrival(
 	table,
 	id,
 	escapeSelector = globalThis.CSS?.escape,
 ) {
 	const row = table.querySelector(
-		'.hand li[data-arriving][data-card="' + escapeSelector(id) + '"]',
+		`.hand li[data-arriving][data-card="${escapeSelector(id)}"]`,
 	);
 	if (row) {
 		row.removeAttribute("data-arriving");
@@ -29,7 +30,7 @@ export function paintSettledHandArrival(
 	}
 }
 
-export function buildHandCard(page, existing, id, tilt) {
+export function buildHandCard({ page, existing, id, tilt }) {
 	const row = existing ?? page.createElement("li");
 	row.removeAttribute("class");
 	row.dataset.card = row.dataset.recordId = id;
@@ -37,13 +38,13 @@ export function buildHandCard(page, existing, id, tilt) {
 	return row;
 }
 
-export function paintHandCardAction(
+export function paintHandCardAction({
 	page,
 	row,
 	findElement,
 	action,
 	formatCardName,
-) {
+}) {
 	const button = page.createElement("button");
 	button.type = "button";
 	button.className = "pick";
@@ -62,20 +63,19 @@ export function paintPlayableCard(row, findElement) {
 	findElement(CARD, row).dataset.playable = "";
 }
 
-export function paintSeatIdentity(
+export function paintSeatIdentity({
 	seat,
 	selectElements,
 	names,
 	animals,
 	nameSeat,
 	signals,
-) {
+}) {
 	selectElements(SEAT_NAME, seat).forEach((label, index) => {
 		if (names[index]) nameSeat(label, names[index]);
 	});
 	selectElements(PORTRAIT_IMAGE, seat).forEach((image, index) => {
-		if (animals[index])
-			image.src = "../shared/animals/" + animals[index] + ".svg";
+		if (animals[index]) image.src = `../shared/animals/${animals[index]}.svg`;
 	});
 	seat.classList.toggle("is-turn", signals.turn);
 	seat.classList.toggle("is-asked", signals.asked);
@@ -109,7 +109,7 @@ export function paintAnswerCounts(
 	counts.dataset.missed = missed;
 }
 
-export function paintRungProgress(bar, shown, value, target) {
+export function paintRungProgress({ bar, shown, value, target }) {
 	bar.hidden = !shown;
 	if (shown) {
 		const progress = bar.querySelector("progress");
@@ -125,12 +125,12 @@ export function paintHandCount(seat, findElement, label) {
 	findElement(".hand-count", seat).textContent = label;
 }
 
-export function paintSeatHand(
+export function paintSeatHand({
 	seat,
 	findElement,
 	selectElements,
-	{ ids, hidden, renderCard },
-) {
+	handState: { ids, hidden, renderCard },
+}) {
 	const hand = findElement(HAND, seat);
 	const scroll = hand.scrollLeft;
 	const standing = new Map(
@@ -153,12 +153,12 @@ export function paintSeatHand(
 	return hand;
 }
 
-export function paintHandAccess(
+export function paintHandAccess({
 	seat,
 	hand,
 	findElement,
-	{ reset, inert, label },
-) {
+	access: { reset, inert, label },
+}) {
 	if (reset) {
 		seat.removeAttribute("data-hand-open");
 		findElement(HAND_TOGGLE, seat).setAttribute("aria-expanded", "false");

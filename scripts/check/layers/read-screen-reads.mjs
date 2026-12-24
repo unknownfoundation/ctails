@@ -25,7 +25,7 @@ const SCREEN_VALUES = new Set([
 ]);
 const RESIZE_LISTENERS = new Set(["addEventListener", "removeEventListener"]);
 const SCREEN_READ_TOKENS = new RegExp(
-	"\\b(?:" + [...VIEWPORT_VALUES, "screen", "resize"].join("|") + ")\\b",
+	`\\b(?:${[...VIEWPORT_VALUES, "screen", "resize"].join("|")})\\b`,
 );
 
 const isWindow = (node) =>
@@ -38,7 +38,7 @@ const readViewportMember = (node, parent) => {
 		if (VIEWPORT_VALUES.has(name)) return name;
 		if (name === "screen" && isWindow(node.object)) return name;
 		if (node.object.name === "screen" && SCREEN_VALUES.has(name))
-			return "screen." + name;
+			return `screen.${name}`;
 	}
 	if (
 		node.type === "Identifier" &&

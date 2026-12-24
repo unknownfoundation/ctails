@@ -27,8 +27,8 @@ export function writeQuietRulesReturn() {
 
 export function startSoundCues() {
 	soundPlayer = window.CTales?.forestSound || {
-		play: () => {},
-		applySoundPreference: () => {},
+		play: () => undefined,
+		applySoundPreference: () => undefined,
 		isOn: () => true,
 		wake: () => null,
 		isAudioReady: () => false,
@@ -41,16 +41,12 @@ export function startSoundCues() {
 		window.addEventListener("pagehide", () => {
 			isPressedSinceShown = false;
 		});
-		["pointerdown", "keydown"].forEach((type) => {
-			window.addEventListener(
-				type,
-				() => {
-					isPressedSinceShown = true;
-					quietRulesReturn = false;
-				},
-				true,
-			);
-		});
+		const onPagePress = () => {
+			isPressedSinceShown = true;
+			quietRulesReturn = false;
+		};
+		for (const type of ["pointerdown", "keydown"])
+			window.addEventListener(type, onPagePress, true);
 	}
 	soundToggle = readSiteSoundSwitch(findElement);
 	if (soundToggle)
@@ -59,11 +55,11 @@ export function startSoundCues() {
 			soundPlayer.applySoundPreference(soundOn);
 			if (soundOn) play("sheet"); // it speaks as it is turned on
 		});
-	selectElements("[data-sound]").forEach((button) => {
+	for (const button of selectElements("[data-sound]")) {
 		button.addEventListener("click", () => {
 			play(button.dataset.sound);
 		});
-	});
+	}
 }
 
 function isQuietReturn() {

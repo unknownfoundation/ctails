@@ -2,6 +2,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
+const UNKNOWN_FAMILY_KEYBOARD_ACTION_PATTERN =
+	/Unknown family keyboard action "wrongLayer"/;
+const UNREGISTERED_PRODUCT_KEYBOARD_ACTION_PATTERN =
+	/Unregistered product keyboard action "missingAction"/;
+const UNKNOWN_FAMILY_KEYBOARD_ACTION_EXPRESSION =
+	/Unknown family keyboard action "unheard"/;
+const UNREGISTERED_PRODUCT_KEYBOARD_ACTION_EXPRESSION =
+	/Unregistered product keyboard action "silent"/;
+
 const pageKeys = [
 	{ keys: ["Escape"], action: "closeTopLayer" },
 	{ keys: [" "], action: "pressMainAction" },
@@ -74,7 +83,7 @@ describe("Family keyboard dispatcher", () => {
 			assert.equal(
 				press(" ", { target }),
 				true,
-				control + " keeps native Space",
+				`${control} keeps native Space`,
 			);
 		}
 		assert.deepEqual(calls, ["first", "second", "close layer", "main action"]);
@@ -88,7 +97,7 @@ describe("Family keyboard dispatcher", () => {
 				assert.equal(
 					press(key, { target: field, [modifier]: true }),
 					true,
-					modifier + " " + key,
+					`${modifier} ${key}`,
 				);
 			}
 		}
@@ -108,13 +117,13 @@ describe("Family keyboard dispatcher", () => {
 		["leaves a disabled visible main action alone", true, false, true, []],
 		["leaves Space on a focused native Back button", false, true, true, []],
 	]) {
-		it("Space " + label, async (test) => {
+		it(`Space ${label}`, async (test) => {
 			const { calls, press, keyboard } = await bindTestKeyboard(test);
-			const control = (label, visible, disabled) => ({
-				matches: (selector) => disabled && selector.includes(":disabled"),
+			const control = (controlLabel, visible, isDisabled) => ({
+				matches: (selector) => isDisabled && selector.includes(":disabled"),
 				checkVisibility: ({ visibilityProperty }) =>
 					visibilityProperty && visible,
-				click: () => calls.push(label),
+				click: () => calls.push(controlLabel),
 			});
 			const back = control("Back", true, false);
 			const hidden = control("Hidden main action", false, false);
@@ -190,14 +199,14 @@ it("refuses an unknown family action or an unregistered product action at bindin
 	const { keyboard, press } = await openKeyboard(test);
 	assert.throws(
 		() => keyboard.bindKeyboard([{ keys: ["x"], action: "wrongLayer" }], []),
-		/Unknown family keyboard action "wrongLayer"/,
+		new RegExp(UNKNOWN_FAMILY_KEYBOARD_ACTION_PATTERN),
 	);
 	assert.throws(
 		() =>
 			keyboard.bindKeyboard(pageKeys, [
 				{ keys: ["x"], action: "missingAction" },
 			]),
-		/Unregistered product keyboard action "missingAction"/,
+		new RegExp(UNREGISTERED_PRODUCT_KEYBOARD_ACTION_PATTERN),
 	);
 	assert.equal(press("x"), true);
 });
@@ -210,4 +219,56 @@ it("uses the supplied registration step before validating and running product bi
 
 	assert.equal(press("g"), true);
 	assert.deepEqual(calls, ["guide"]);
+});
+
+const loadKeyboardForBinding = async (test) => {
+	const listeners = [];
+	installBrowserGlobals(test, {
+		document: {
+			addEventListener: (type, listener) => listeners.push([type, listener]),
+		},
+	});
+	const entry = new URL(
+		"../../../../src/shared/keyboard/keyboard.mjs",
+		import.meta.url,
+	);
+	entry.searchParams.set("case", test.name);
+	return { keyboard: await import(entry.href), listeners };
+};
+
+it("refuses a family action the page does not know and listens to no key", async (test) => {
+	const { keyboard, listeners } = await loadKeyboardForBinding(test);
+	assert.throws(
+		() => keyboard.bindKeyboard([{ keys: ["a"], action: "unheard" }], []),
+		new RegExp(UNKNOWN_FAMILY_KEYBOARD_ACTION_EXPRESSION),
+	);
+	assert.deepEqual(listeners, []);
+});
+
+it("runs the product registration before it checks the product actions, then listens for keydown once", async (test) => {
+	const { keyboard, listeners } = await loadKeyboardForBinding(test);
+	const order = [];
+	keyboard.bindKeyboard([], [{ keys: ["x"], action: "shout" }], () => {
+		order.push("registered");
+		keyboard.bindKeyAction("shout", () => order.push("shouted"));
+	});
+	assert.deepEqual(order, ["registered"]);
+	assert.deepEqual(
+		listeners.map(([type]) => type),
+		["keydown"],
+	);
+});
+
+it("refuses a product action that its registration left unbound and listens to no key", async (test) => {
+	const { keyboard, listeners } = await loadKeyboardForBinding(test);
+	assert.throws(
+		() =>
+			keyboard.bindKeyboard(
+				[],
+				[{ keys: ["x"], action: "silent" }],
+				() => undefined,
+			),
+		new RegExp(UNREGISTERED_PRODUCT_KEYBOARD_ACTION_EXPRESSION),
+	);
+	assert.deepEqual(listeners, []);
 });

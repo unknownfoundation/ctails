@@ -7,16 +7,30 @@ import {
 	buildTreeWithRecords,
 } from "../../../../shared/testing/fixtures/text-marking-values.mjs";
 
+const TEXT_PLANT_FINDING_SUMMARY_PATTERN =
+	/^texts: \d+ planted pages read, 0 sites held, 0 pages read, 0 parts read, 0 text nodes read, 0 marked elements read, 0 computed dates read, 1 finding$/;
+const SOUP_CLEAN_TEXT_SUMMARY_PATTERN =
+	/^texts: \d+ planted pages read, 1 sites held, 1 pages read, 0 parts read, 3 text nodes read, 2 marked elements read, 0 computed dates read, 0 findings in cloudsoup$/;
+const TRAILING_2_FINDINGS_IN_CLOUDSOUP_PATTERN = /2 findings in cloudsoup$/;
+const UNMARKED_FOREST_DOT_PATTERN =
+	/cloudforest\/index\.html:1: the text "·" lies in no element marked/;
+const FOREST_TEXT_FINDING_SUMMARY_PATTERN =
+	/1 pages read, 0 parts read, 3 text nodes read, 1 marked elements read, 0 computed dates read, 1 finding in cloudforest$/;
+const EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN = /1 sites held, 1 pages read/;
+const TRAILING_0_FINDINGS_IN_CLOUDSOUP_PATTERN = /0 findings in cloudsoup$/;
+const CLOUDSUNSET_INDEX_HTML_OTHER_PRODUCT_PROSE_PATTERN =
+	/cloudsunset\/index\.html.*Other product prose/;
+const EXPECTED_1_SITES_HELD_2_PAGES_READ_PATTERN = /1 sites held, 2 pages read/;
+const REVIEW_CASES_HTML_UNMARKED_CASE_PATTERN =
+	/review-cases\.html:.*Unmarked review case/;
+
 describe("texts check", () => {
 	it("fails closed when no product is discovered even though its plants run", () => {
 		const result = inspect({});
 
 		assert.equal(result.code, 1);
 		assert.ok(result.lines.includes("texts: no products discovered"));
-		assert.match(
-			result.last,
-			/^texts: \d+ planted pages read, 0 sites held, 0 pages read, 0 parts read, 0 text nodes read, 0 marked elements read, 0 computed dates read, 1 finding$/,
-		);
+		assert.match(result.last, TEXT_PLANT_FINDING_SUMMARY_PATTERN);
 	});
 
 	it("reads a site by --dry and ends green where each text is marked and each field as the made site data holds it", () => {
@@ -26,21 +40,18 @@ describe("texts check", () => {
 		});
 
 		assert.equal(result.code, 0);
-		assert.match(
-			result.last,
-			/^texts: \d+ planted pages read, 1 sites held, 1 pages read, 0 parts read, 3 text nodes read, 2 marked elements read, 0 computed dates read, 0 findings in cloudsoup$/,
-		);
+		assert.match(result.last, SOUP_CLEAN_TEXT_SUMMARY_PATTERN);
 	});
 
 	it("reports the exact file whose exception went unused when another file still uses the mark", () => {
 		const body = '<h1 data-label="a.b">Title</h1>';
 		const other = "cloudsoup/other/index.html";
 		const result = inspect(
-			buildTreeWithRecords(body + '<i class="sep">·</i>', undefined, {
+			buildTreeWithRecords(`${body}<i class="sep">·</i>`, undefined, {
 				"scripts/check/texts/settings.mjs": [
 					{ ...soupRow, files: [...soupRow.files, other] },
 				],
-				[`dist/cloudsoup/${other}`]: body + "<p>·</p>",
+				[`dist/cloudsoup/${other}`]: `${body}<p>·</p>`,
 			}),
 			{ args: ["cloudsoup", "--dry"] },
 		);
@@ -56,7 +67,7 @@ describe("texts check", () => {
 				line.includes(`${other}:1: the text "·" lies in no element`),
 			),
 		);
-		assert.match(result.last, /2 findings in cloudsoup$/);
+		assert.match(result.last, TRAILING_2_FINDINGS_IN_CLOUDSOUP_PATTERN);
 	});
 
 	it("rejects a stray middle dot on a Forest page that also shows the dot from its locale", () => {
@@ -78,14 +89,8 @@ describe("texts check", () => {
 		const result = inspect(root, { args: ["cloudforest", "--dry"] });
 
 		assert.equal(result.code, 1, result.lines.join("\n"));
-		assert.match(
-			result.lines[0],
-			/cloudforest\/index\.html:1: the text "·" lies in no element marked/,
-		);
-		assert.match(
-			result.last,
-			/1 pages read, 0 parts read, 3 text nodes read, 1 marked elements read, 0 computed dates read, 1 finding in cloudforest$/,
-		);
+		assert.match(result.lines[0], UNMARKED_FOREST_DOT_PATTERN);
+		assert.match(result.last, FOREST_TEXT_FINDING_SUMMARY_PATTERN);
 	});
 
 	it("ends on its count line, red, where the tree it checks keeps no allowed separators", () => {
@@ -109,7 +114,7 @@ describe("texts check", () => {
 		const result = inspect(buildTreeWithRecords(pageText, undefined, {}));
 
 		assert.equal(result.code, 1);
-		assert.match(result.last, /1 sites held, 1 pages read/);
+		assert.match(result.last, EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN);
 	});
 
 	it("finds a site named that is no app, with or without --dry", () => {
@@ -170,12 +175,12 @@ it("ignores unmarked prose in another product when selecting one product", () =>
 	);
 	const scoped = inspect(root, { args: ["cloudsoup", "--dry"] });
 	assert.equal(scoped.code, 0, scoped.lines.join("\n"));
-	assert.match(scoped.last, /0 findings in cloudsoup$/);
+	assert.match(scoped.last, TRAILING_0_FINDINGS_IN_CLOUDSOUP_PATTERN);
 	const all = inspect(root, { args: ["--dry"] });
 	assert.equal(all.code, 1, all.stderr);
 	assert.match(
 		all.lines.join("\n"),
-		/cloudsunset\/index\.html.*Other product prose/,
+		CLOUDSUNSET_INDEX_HTML_OTHER_PRODUCT_PROSE_PATTERN,
 	);
 });
 
@@ -203,15 +208,15 @@ it("checks the reader's text and skips review cases in a dry review check", () =
 		const result = inspect(root, { args });
 
 		assert.equal(result.code, 0, result.lines.join("\n"));
-		assert.match(result.last, /1 sites held, 1 pages read/);
-		assert.ok(result.last.endsWith("0 findings" + selectedScope), result.last);
+		assert.match(result.last, EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN);
+		assert.ok(result.last.endsWith(`0 findings${selectedScope}`), result.last);
 	}
 
 	const published = inspect(root, { args: ["cloudsoup", "--dry"] });
 	assert.equal(published.code, 1, published.stderr);
-	assert.match(published.last, /1 sites held, 2 pages read/);
+	assert.match(published.last, EXPECTED_1_SITES_HELD_2_PAGES_READ_PATTERN);
 	assert.match(
 		published.lines.join("\n"),
-		/review-cases\.html:.*Unmarked review case/,
+		REVIEW_CASES_HTML_UNMARKED_CASE_PATTERN,
 	);
 });

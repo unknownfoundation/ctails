@@ -1,7 +1,7 @@
 import { it } from "node:test";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { combinations } from "../../../../../../browser/shared/combinations.mjs";
+import { combinations } from "../../../../../../support/cloudforest/combinations.mjs";
 import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 
@@ -28,7 +28,7 @@ it("places every seat anchor on the common ring for every game and seat count", 
 			);
 			assert.ok(
 				Math.abs(1 - radius) < 1e-9,
-				input.label + " " + at + " radius " + radius,
+				`${input.label} ${at} radius ${radius}`,
 			);
 		}
 	}

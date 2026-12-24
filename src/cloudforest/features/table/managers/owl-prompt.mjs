@@ -31,17 +31,24 @@ import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { soundOn, play } from "../../../adapters/sound-cues.mjs";
 import { startMotionAnimation } from "../../../../shared/motion/motion.mjs";
 
+const owlNameSlotPattern = /\{(?:name|answerer)\}/;
+
 let spokenPrompt;
 // a whole owl line with the seat's portrait where its name stands in the words, so every line shows the seat the same way: by its animal
-export function buildOwlLineParts(tablePosition, prompt, fields, actor) {
+export function buildOwlLineParts({ tablePosition, prompt, fields, actor }) {
 	const template = formatOwlTemplate(prompt, fields);
-	return drawOwlLine(buildTableElement, template, fields, {
-		name: () => readSpeakingAnimal(tablePosition, actor),
-		answerer: () =>
-			readSpeakingAnimal(
-				tablePosition,
-				tablePosition.question?.seats[0] ?? actor,
-			),
+	return drawOwlLine({
+		buildTableElement,
+		template,
+		fields,
+		animals: {
+			name: () => readSpeakingAnimal(tablePosition, actor),
+			answerer: () =>
+				readSpeakingAnimal(
+					tablePosition,
+					tablePosition.question?.seats[0] ?? actor,
+				),
+		},
 	});
 }
 export function paintTableOwl(tablePosition, actions, action) {
@@ -65,7 +72,7 @@ export function showTableSpeech() {
 	const speech = stopOwlSpeech(table, findElement);
 	const duration = readMilliseconds("--table-speech-time");
 	const hold = 1 - readMilliseconds("--dur-light") / duration;
-	paintOwlSpeech(speech, duration, hold, startMotionAnimation);
+	paintOwlSpeech({ speech, duration, hold, startMotionAnimation });
 	if (soundOn) play("critter");
 }
 export function paintDealOwl(tablePosition) {
@@ -73,9 +80,18 @@ export function paintDealOwl(tablePosition) {
 	spokenPrompt = formatOwlText(prompt, {
 		name: buildBoardNames(tablePosition)[tablePosition.starter],
 	});
-	paintDealOwlLine(table, findElement, spokenPrompt, () =>
-		buildOwlLineParts(tablePosition, prompt, {}, tablePosition.starter),
-	);
+	paintDealOwlLine({
+		table,
+		findElement,
+		spoken: spokenPrompt,
+		parts: () =>
+			buildOwlLineParts({
+				tablePosition,
+				prompt,
+				fields: {},
+				actor: tablePosition.starter,
+			}),
+	});
 	showTableSpeech();
 }
 
@@ -98,14 +114,12 @@ function readSpeakingAnimal(tablePosition, actor) {
 
 function paintShortOwl(tablePosition, prompt, { suit, actor, joker, fields }) {
 	const key = prompt.fields.shortKey;
-	const namesSeat = /\{(?:name|answerer)\}/.test(
-		formatOwlTemplate(prompt, fields),
-	);
-	const variants = namesSeat && key && gameData.owlBoardLines["table." + key];
+	const namesSeat = owlNameSlotPattern.test(formatOwlTemplate(prompt, fields));
+	const variants = namesSeat && key && gameData.owlBoardLines[`table.${key}`];
 	// a line with no short form of its own is shown whole, in the same line and with the same portrait, so every owl line reads alike
 	if (!variants) {
 		paintFullOwlLine(table, findElement, () =>
-			buildOwlLineParts(tablePosition, prompt, fields, actor),
+			buildOwlLineParts({ tablePosition, prompt, fields, actor }),
 		);
 		return;
 	}
@@ -150,7 +164,7 @@ function buildOwlPrompt(tablePosition, actions) {
 			: null;
 		if (result)
 			flashScore = formatWord("owl.detail.flashScore", {
-				change: result.delta > 0 ? "+" + result.delta : result.delta,
+				change: result.delta > 0 ? `+${result.delta}` : result.delta,
 			});
 		else
 			detail = formatWord("owl.detail.points", {
@@ -198,7 +212,7 @@ function buildLastCardOwlDetail(tablePosition, actions, suit) {
 	} else if (effect) {
 		extra.push(
 			formatWord(
-				"card.effect." + effect.kind,
+				`card.effect.${effect.kind}`,
 				{ count: effect.count },
 				effect.count,
 			),
@@ -223,8 +237,17 @@ function buildLadderOwlDetail(tablePosition, actions, standings) {
 		: null;
 	if (result) {
 		const count = Math.abs(result.delta);
-		const key = result.delta > 0 ? "up" : result.delta < 0 ? "down" : "stay";
-		detail = formatWord("ladder.verdict." + key, { count, rung }, count);
+		let key;
+		if (result.delta > 0) {
+			key = "up";
+		} else {
+			if (result.delta < 0) {
+				key = "down";
+			} else {
+				key = "stay";
+			}
+		}
+		detail = formatWord(`ladder.verdict.${key}`, { count, rung }, count);
 	} else if (tablePosition.question) {
 		const count = readScheduledGames().ladderWeight(
 			tablePosition.cardPlaces[tablePosition.question.placeId],

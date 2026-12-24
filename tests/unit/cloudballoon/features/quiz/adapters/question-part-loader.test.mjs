@@ -7,7 +7,9 @@ import {
 import {
 	supplyQuizDocument,
 	gzip,
-} from "../../../../../support/cloudballoon/browser-values.mjs";
+} from "../../../../../fixtures/cloudballoon/browser-values.mjs";
+
+const MISSING_PART_PATTERN = /missing part/;
 
 it("passes through the first failure, retries the same ID and caches only a checked part", async (test) => {
 	const calls = [];
@@ -26,9 +28,12 @@ it("passes through the first failure, retries the same ID and caches only a chec
 					start(config) {
 						calls.push(config);
 						return {
-							async load(id) {
+							load(id) {
 								calls.push(["load", id]);
-								return { state: "failed", reason: "missing part" };
+								return Promise.resolve({
+									state: "failed",
+									reason: "missing part",
+								});
 							},
 							async retry(id) {
 								calls.push(["retry", id]);
@@ -41,7 +46,10 @@ it("passes through the first failure, retries the same ID and caches only a chec
 		},
 	});
 	startQuestionPartLoader();
-	await assert.rejects(() => readArea("storage"), /missing part/);
+	await assert.rejects(
+		() => readArea("storage"),
+		new RegExp(MISSING_PART_PATTERN),
+	);
 	assert.deepEqual(await readArea("storage", true), area);
 	assert.deepEqual(await readArea("storage"), area);
 	assert.deepEqual(calls, [

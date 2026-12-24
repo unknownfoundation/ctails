@@ -13,12 +13,12 @@ import {
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 
 const entry = (group, name, source = "// Usage: [--root=<folder>]") => {
-	const file = group ? group + "/" + name : name;
+	const file = group ? `${group}/${name}` : name;
 	return {
 		file,
 		group,
 		name,
-		address: "/example/" + file,
+		address: `/example/${file}`,
 		source,
 		regular: true,
 	};
@@ -27,7 +27,7 @@ const entry = (group, name, source = "// Usage: [--root=<folder>]") => {
 it("discovers standalone source checks", () => {
 	const records = [
 		...["file-length", "source-json", "test-place", "class-names"].map((name) =>
-			entry(name, name + ".mjs"),
+			entry(name, `${name}.mjs`),
 		),
 		entry("legacy", "script-kinds.mjs", "// A non-entry module"),
 		entry("legacy", "unimported-exports.mjs", "// A non-entry module"),

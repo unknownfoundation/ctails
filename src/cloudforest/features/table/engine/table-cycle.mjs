@@ -57,11 +57,11 @@ export function listCycleActions(table, rule, access) {
 		case PHASE_SHOWN:
 			return [];
 		default:
-			throw new Error("Unknown resting phase " + table.phase);
+			throw new Error(`Unknown resting phase ${table.phase}`);
 	}
 }
 
-export function applyCycleOpening(table, rule, play, prepared) {
+export function applyCycleOpening({ table, rule, play, prepared }) {
 	table.owed = Object.fromEntries(table.seats.map(({ id }) => [id, []]));
 	table.rebuilds = 0;
 	table.cardQuestions = {};
@@ -74,7 +74,7 @@ export function applyCycleOpening(table, rule, play, prepared) {
 	applyOpenedCycleTurn(table, rule, play);
 }
 
-export function applyCycleAction(table, action, rule, play) {
+export function applyCycleAction({ table, action, rule, play }) {
 	const { seat, id } = action;
 	switch (action.type) {
 		case "draw":
@@ -88,7 +88,7 @@ export function applyCycleAction(table, action, rule, play) {
 				});
 			}
 			const questionId = table.cardQuestions[id];
-			play.applyCardMove(id, formatHandZone(seat), "pile");
+			play.applyCardMove({ id, from: formatHandZone(seat), to: "pile" });
 			delete table.cardQuestions[id];
 			table.askedThisTurn = true;
 			if (table.lastCard) table.lastCard.pending = { id, dropsLeft: 0 };
@@ -105,10 +105,10 @@ export function applyCycleAction(table, action, rule, play) {
 		case "nameSuit":
 		case ACTION_REMOVE:
 			if (rule.applyAfterVerdictChoice(table, action, play))
-				return applyClosedCycleTurn(table, rule, play);
+				return applyClosedCycleTurn({ table, rule, play });
 			return;
 		default:
-			throw new Error("Unknown table action " + action.type);
+			throw new Error(`Unknown table action ${action.type}`);
 	}
 }
 
@@ -120,11 +120,16 @@ function applyDueSupply(table, rule, play) {
 function applyOpenedCycleTurn(table, rule, play) {
 	table.takenThisTurn = 0;
 	table.askedThisTurn = false;
-	table.phase = table.owed[table.turnSeat].length
-		? PHASE_OWING
-		: table.collect
-			? PHASE_READY
-			: PHASE_CHOOSE;
+	const resolveTurnPhase = () => {
+		if (table.owed[table.turnSeat].length) {
+			return PHASE_OWING;
+		}
+		if (table.collect) {
+			return PHASE_READY;
+		}
+		return PHASE_CHOOSE;
+	};
+	table.phase = resolveTurnPhase();
 	applyDueSupply(table, rule, play);
 	if (!table.endReason) play.applyEvent("turnOpened", { seat: table.turnSeat });
 }
@@ -149,7 +154,7 @@ function applyFinishers(table, rule, play) {
 	play.applyEvent("roundFinishing", structuredClone(round));
 }
 
-function applyClosedCycleTurn(table, rule, play, next) {
+function applyClosedCycleTurn({ table, rule, play, next }) {
 	table.completedTurns++;
 	const seat = table.turnSeat;
 	if (table.lastCard) table.lastCard.pending = null;
@@ -187,7 +192,7 @@ function drawOwedCard(table, rule, play) {
 	applyEmptyDeckEvent(table, play);
 	if (debt && --debt.count === 0) owed.shift();
 	if (!owed.length && table.askedThisTurn)
-		return applyClosedCycleTurn(table, rule, play);
+		return applyClosedCycleTurn({ table, rule, play });
 	table.phase = owed.length ? PHASE_OWING : PHASE_CHOOSE;
 	applyDueSupply(table, rule, play);
 }
@@ -208,5 +213,5 @@ function advanceCycle(table, rule, play) {
 		table.phase = PHASE_OWING;
 		return applyDueSupply(table, rule, play);
 	}
-	return applyClosedCycleTurn(table, rule, play, next);
+	return applyClosedCycleTurn({ table, rule, play, next });
 }

@@ -1,3 +1,4 @@
+import { compareText } from "../../shared/compare-text.mjs";
 import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Forest renders its pages from the locale words, review records and gameplay settings. The build uses no clock.
 import {
@@ -51,7 +52,12 @@ import {
 // The system’s choice specimen reads these words from Forest’s locale.
 const notInSight = ["hint.none", "question.owner"];
 
-export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
+export function* renderPages({
+	settings: manifest,
+	argumentsList: _argumentsList,
+	readStamp,
+	pageAssets,
+}) {
 	const buildStamp = readStamp();
 	const reviewAddresses = isReviewAddressMode(process.env);
 	startPageInputs();
@@ -77,7 +83,10 @@ export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 		manifest.parts,
 		manifest.distributionFolder,
 	).files.map((file) => file.name);
-	if (Object.keys(contents).sort().join() !== partFiles.sort().join())
+	if (
+		Object.keys(contents).sort(compareText).join() !==
+		partFiles.sort(compareText).join()
+	)
 		writeBuildProblem("The built parts differ from the manifest");
 
 	mkdirSync(PAGE_DIR, { recursive: true });
@@ -95,7 +104,7 @@ export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 		},
 	};
 
-	if (!readBuildProblemCount()) {
+	if (readBuildProblemCount() === 0) {
 		if (!reviewAddresses)
 			rmSync(join(PAGE_DIR, REVIEW_CASES_FILE), { force: true });
 		writeDeferredIcons(contents, manifest, pageAssets.awsIcons);
@@ -122,14 +131,14 @@ export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 		writeFileSync(join(PAGE_DIR, SOUND_FILE), sound);
 	}
 	const formatKibibytes = (html) => (Buffer.byteLength(html) / 1024).toFixed(1);
-	console.log(
+	process.stdout.write(
 		`cloudforest: ${Object.entries(built)
 			.map(([pageName, html]) => `${pageName} ${formatKibibytes(html)} KB`)
 			.join(
 				", ",
-			)} written, ${labels.size} words in sight, ${readBuildProblemCount()} problems`,
+			)} written, ${labels.size} words in sight, ${readBuildProblemCount()} problems\n`,
 	);
-	return readBuildProblemCount() ? 1 : 0;
+	return Number(readBuildProblemCount() > 0);
 }
 
 function buildPageParts(pageAssets, reviewAddresses) {
@@ -170,7 +179,7 @@ function writeDeferredIcons(contents, manifest, iconFolder) {
 	}
 	listDeferredIcons(contents);
 	for (const { id, icon, iconFile, iconLetter } of services) {
-		const path = "shared/icons/" + icon + ".svg";
+		const path = `shared/icons/${icon}.svg`;
 		if (!deferredIcons.has(path)) continue;
 		if (iconFile !== null)
 			requireServiceIconAsset(
@@ -186,7 +195,7 @@ function writeDeferredIcons(contents, manifest, iconFolder) {
 	}
 	writeFileSync(
 		join(PAGE_DIR, manifest.dist.deferredFiles),
-		JSON.stringify([...deferredIcons].sort()) + "\n",
+		`${JSON.stringify([...deferredIcons].sort(compareText))}\n`,
 	);
 }
 
@@ -195,7 +204,7 @@ function writePageParts(contents) {
 	mkdirSync(folder, { recursive: true });
 	for (const [name, content] of Object.entries(contents)) {
 		const registration = formatPartRegistration(name, content);
-		writeFileSync(join(folder, name + ".js"), registration);
+		writeFileSync(join(folder, `${name}.js`), registration);
 	}
 }
 
@@ -218,7 +227,7 @@ function checkRenderedWords(built, contents) {
 				contents.table.art +
 				contents.table.board +
 				contents.table.cover +
-				contents["rules-" + game],
+				contents[`rules-${game}`],
 		);
 	}
 	checkPageMarkup(

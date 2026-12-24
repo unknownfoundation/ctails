@@ -23,7 +23,7 @@ export function readEndingFigures(drawing, animals) {
 			if (part)
 				isIncluded =
 					crossProductParts.has(part) ||
-					animals.some((animal) => part.startsWith("podium-" + animal + "-"));
+					animals.some((animal) => part.startsWith(`podium-${animal}-`));
 			return isIncluded && line.trim();
 		})
 		.join("\n");

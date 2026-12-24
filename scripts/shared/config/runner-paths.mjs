@@ -8,15 +8,19 @@ export const COMMAND_PATHS = Object.freeze({
 	duplicateDetectorEntry: "../../../node_modules/jscpd/run-jscpd.js",
 	duplicateRulesFile: ".jscpd.json",
 	familyFolderExport: "src/sites.mjs:FAMILY_FOLDER",
-	fixtureBrowserExport: "tests/support/review-browser.mjs:browser",
-	fixtureBrowserViewsExport: "tests/support/review-browser.mjs:viewsOf",
-	fixtureBrowserWaitExport: "tests/support/review-browser.mjs:sleep",
+	fixtureBrowserExport:
+		"tests/browser/shared/support/fixtures/review-browser.mjs:browser",
+	fixtureBrowserViewsExport:
+		"tests/browser/shared/support/fixtures/review-browser.mjs:viewsOf",
+	fixtureBrowserWaitExport:
+		"tests/browser/shared/support/fixtures/review-browser.mjs:sleep",
 	pressEntryExport: "src/shared/sound/bind-press.mjs:bindPress",
 	productBundleModule:
 		"scripts/shared/browser-bundles/build-product-page-bundle.mjs",
 	relativeDuplicateRulesFile: "../../../.jscpd.json",
 	relativeExportRulesFile: "../../../knip.mjs",
-	relativeToolBaselineFile: "../../../tool-baselines.json",
+	reviewRunnerFixtureModule:
+		"tests/browser/shared/support/fixtures/plant-review-runner.mjs",
 	runnersMutateDefaultExport:
 		"scripts/run/mutation-tests/format-mutation-test-events.mjs:default",
 	runnersMutateModule:
@@ -28,7 +32,5 @@ export const COMMAND_PATHS = Object.freeze({
 	sourceFolderExport: "src/sites.mjs:SOURCE_FOLDER",
 	sourceRegistryExport: "src/sites.mjs:SITES",
 	tableBrowserEntryExport: "src/cloudforest/deferred-table.mjs:startBoardViews",
-	unitTestsLibReviewRunnersTestModule:
-		"tests/tools/runners/review-runners.test.mjs",
 	unusedExportDetectorEntry: "../../../node_modules/knip/bin/knip.js",
 });

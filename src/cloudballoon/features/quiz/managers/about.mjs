@@ -2,7 +2,12 @@
 import { ABOUT_DIALOG } from "../consts/quiz-selectors.mjs";
 import { readQuizElement } from "../../../adapters/core.mjs";
 import { bindReadingSheet } from "../../../../shared/windows/bind-reading-sheet.mjs";
-import { applyDialog, dialogState, stopDialog } from "./dialog-state.mjs";
+import {
+	applyDialog,
+	dialogState,
+	hasOpenDialog,
+	stopDialog,
+} from "./dialog-state.mjs";
 import { applyClockState } from "./answer-timer.mjs";
 import { focusDialogOrigin } from "./dialogs.mjs";
 let about;
@@ -25,7 +30,7 @@ export function bindQuizAbout() {
 			applyClockState();
 		},
 		focusOpener() {
-			if (!dialogState.dialog) focusDialogOrigin(dialogState.dialogFrom);
+			if (!hasOpenDialog()) focusDialogOrigin(dialogState.dialogFrom);
 		},
 	});
 	document.documentElement.classList.add("controls-ready");

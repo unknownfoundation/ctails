@@ -18,6 +18,9 @@ import {
 } from "../../../shared/build/select-held-records.mjs";
 import { selectHeldForestRecords } from "./select-held-forest-records.mjs";
 
+const serviceNamePrefixPattern = /^(?:Amazon|AWS) /;
+const whitespacePattern = /\s+/;
+
 const SERVICE_NOUN = "service";
 export const leftOutReport = buildLeftOutReport("cloudforest");
 let fieldOrder,
@@ -44,11 +47,11 @@ export function startPageContent() {
 	// The display order reads first: it orders the records the others hold.
 	fieldOrder = readHeldData(
 		"display/fields",
-		{ "": ({ file, path }) => file + "#" + path.join(".") },
+		{ "": ({ file, path }) => `${file}#${path.join(".")}` },
 		readData,
 	);
 	exportedRuleBook = readData("rules/book");
-	const read = (name, lists) => readHeldData("review/" + name, lists);
+	const read = (name, lists) => readHeldData(`review/${name}`, lists);
 	aboutCredits = readHeldData("about/credits", { assets: ({ id }) => id });
 	services = read("services", { "": ({ id }) => id });
 	cards = read("cards", {
@@ -90,10 +93,10 @@ export function startPageContent() {
 }
 
 export const formatShortServiceName = (name) =>
-	name.replace(/^(?:Amazon|AWS) /, "");
+	name.replace(serviceNamePrefixPattern, "");
 
 export const resolvePlayerWordKey = (playerRecord) =>
-	"review.players." + players.indexOf(playerRecord);
+	`review.players.${players.indexOf(playerRecord)}`;
 
 export function readReviewCases() {
 	const catalogue = JSON.parse(
@@ -132,15 +135,15 @@ export function readReviewCases() {
 			.map((row) => row.state),
 	]);
 	const productHomes = new Set(
-		listProductsInBarOrder().map((product) => "../" + product + "/index.html"),
+		listProductsInBarOrder().map((product) => `../${product}/index.html`),
 	);
 	const ids = new Set();
 	for (const row of catalogue.cases) {
 		if (
 			ids.has(row.id) ||
-			(!registered.has(row.state) && !productHomes.has(row.state.split("?")[0]))
+			!(registered.has(row.state) || productHomes.has(row.state.split("?")[0]))
 		) {
-			throw new Error("Invalid Forest review case " + row.id);
+			throw new Error(`Invalid Forest review case ${row.id}`);
 		}
 		ids.add(row.id);
 	}
@@ -188,8 +191,8 @@ export function readForest(readExported = readOrderedRecord) {
 		report: leftOutReport,
 	});
 	const pages = buildDeckPageIndex(held.pages);
-	const cards = buildDealtCards(held.cards, pages);
-	const parts = buildAreaDecks(held.areas, cards);
+	const dealtCards = buildDealtCards(held.cards, pages);
+	const parts = buildAreaDecks(held.areas, dealtCards);
 	const nameSuggestions = buildFrozenRecord(held.names);
 	const names = requireValidNameSuggestions(nameSuggestions);
 	const asks = buildFrozenRecord(held.asks);
@@ -206,7 +209,7 @@ export function readForest(readExported = readOrderedRecord) {
 	return {
 		fingerprint,
 		parts,
-		cards,
+		cards: dealtCards,
 		pages,
 		areaNames: Object.fromEntries(held.areas.map(({ id, name }) => [id, name])),
 		places: held.places,
@@ -222,7 +225,7 @@ export function readForest(readExported = readOrderedRecord) {
 const readData = (name) =>
 	JSON.parse(
 		buildSourceFileReader(REPOSITORY_ROOT).read(
-			join(REPOSITORY_ROOT, readDataFolder(), "cloudforest", name + ".json"),
+			join(REPOSITORY_ROOT, readDataFolder(), "cloudforest", `${name}.json`),
 			"utf8",
 		),
 	);
@@ -230,13 +233,11 @@ const readData = (name) =>
 // A file the page reads whole: each record of its lists is checked against its schema, and one that fails is left out and named.
 function readHeldData(name, lists, read = readOrderedRecord) {
 	return selectHeldFile({
-		file: name + ".json",
+		file: `${name}.json`,
 		ignore: ["$comment"],
 		report: leftOutReport,
 		schema: readData(
-			name.startsWith("content/")
-				? name + ".schema"
-				: "schemas/" + name + ".schema",
+			name.startsWith("content/") ? `${name}.schema` : `schemas/${name}.schema`,
 		),
 		value: read(name),
 		lists,
@@ -257,13 +258,13 @@ function buildOwlVariants(record, minimum, prefix = "") {
 		Object.entries(record).flatMap(([key, value]) => {
 			const path = prefix + key;
 			if (!Array.isArray(value))
-				return Object.entries(buildOwlVariants(value, minimum, path + "."));
+				return Object.entries(buildOwlVariants(value, minimum, `${path}.`));
 			if (
 				value.length < minimum ||
 				new Set(value).size !== value.length ||
 				value.some((line) => typeof line !== "string" || !line.trim())
 			)
-				throw new Error("locales/owl.mjs: " + path);
+				throw new Error(`locales/owl.mjs: ${path}`);
 			return [[path, Object.freeze(value)]];
 		}),
 	);
@@ -276,7 +277,7 @@ function readOrderedRecord(name) {
 		if (file !== name) continue;
 		const parent = path
 			.slice(0, -1)
-			.reduce((record, key) => record[key], value);
+			.reduce((currentRecord, fieldKey) => currentRecord[fieldKey], value);
 		const key = path.at(-1);
 		const record = parent[key];
 		if (
@@ -284,7 +285,7 @@ function readOrderedRecord(name) {
 			fields.some((field) => !Object.hasOwn(record, field))
 		) {
 			throw new Error(
-				"Invalid Forest display order for " + name + "#" + path.join("."),
+				`Invalid Forest display order for ${name}#${path.join(".")}`,
 			);
 		}
 		parent[key] = Object.fromEntries(
@@ -307,7 +308,7 @@ export function buildFrozenRecord(value) {
 function calculateGameFingerprint(records) {
 	const hash = createHash("sha256");
 	for (const [name, record] of records)
-		hash.update(name + "\n" + JSON.stringify(record) + "\n");
+		hash.update(`${name}\n${JSON.stringify(record)}\n`);
 	return hash.digest("hex");
 }
 
@@ -333,21 +334,21 @@ function buildDealtCards(records, pages) {
 		records.map((card) => {
 			const service = pages[card.id]?.service;
 			if (service?.id !== card.service)
-				throw new Error("deck/pages.json: service differs for card " + card.id);
+				throw new Error(`deck/pages.json: service differs for card ${card.id}`);
 			return service.icon ? { ...card, hasServiceIcon: true } : card;
 		}),
 	);
 }
 
-function buildAreaDecks(areas, cards) {
-	const byCard = new Map(cards.map((card) => [card.id, card]));
+function buildAreaDecks(areas, sectionCards) {
+	const byCard = new Map(sectionCards.map((card) => [card.id, card]));
 	return areas
 		.filter((area) => area.cards.length)
 		.map(({ id, cards: ids }) => ({
 			id,
 			cards: ids.map((key) => {
 				if (!byCard.has(key))
-					throw new Error("Missing Forest card " + key + " in area " + id);
+					throw new Error(`Missing Forest card ${key} in area ${id}`);
 				return byCard.get(key);
 			}),
 		}));
@@ -376,7 +377,7 @@ function requireValidNameSuggestions(nameSuggestions) {
 				!name ||
 				name.trim() !== name ||
 				[...name].length > maximumCharacters ||
-				name.split(/\s+/).length > maximumWords,
+				name.split(whitespacePattern).length > maximumWords,
 		)
 	) {
 		throw new Error(

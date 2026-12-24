@@ -22,16 +22,16 @@ export const runRobots = (context, loadAgents = readRobotsAgents) => {
 	} = context;
 	const findings = [];
 	const files = findBuiltDocuments(findings);
-	let metasRead = 0;
+	let metadataEntriesRead = 0;
 
 	try {
 		const agents = loadAgents(root);
 		for (const file of files) {
 			const html = readFileText(file);
-			const metas = findRobotsMetadata(parseHtml(html), agents);
-			metasRead += metas.length;
+			const metadataEntries = findRobotsMetadata(parseHtml(html), agents);
+			metadataEntriesRead += metadataEntries.length;
 			const namedPaths = new Set(
-				metas
+				metadataEntries
 					.filter((node) => node.parent.name === "head")
 					.map((node) => node.attributes.name.toLowerCase()),
 			);
@@ -42,10 +42,10 @@ export const runRobots = (context, loadAgents = readRobotsAgents) => {
 					);
 			}
 			if (
-				metas.length &&
-				(metas.length !== agents.length + 1 ||
+				metadataEntries.length &&
+				(metadataEntries.length !== agents.length + 1 ||
 					namedPaths.size !== agents.length + 1 ||
-					!hasRobotsTemplate(html, { metas, agents }))
+					!hasRobotsTemplate(html, { metadataEntries, agents }))
 			) {
 				findings.push(
 					`${resolveRelativePath(file)}: crawler metadata outside the family template`,
@@ -57,7 +57,7 @@ export const runRobots = (context, loadAgents = readRobotsAgents) => {
 	}
 	return buildCheckReport(CHECK, findings, [
 		[files.length, "built pages", "build the sites first"],
-		[metasRead, "robots metas"],
+		[metadataEntriesRead, "robots metadata entries"],
 	]);
 };
 

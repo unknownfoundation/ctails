@@ -58,12 +58,12 @@ function renderMonthRange(first, last) {
 	const [firstYear, firstMonth] = parseDateParts(first),
 		[lastYear, lastMonth] = parseDateParts(last);
 	const end = renderMonthTime(formatIsoMonth(last));
-	const shape = resolveMonthRangeShape(
+	const shape = resolveMonthRangeShape({
 		firstYear,
 		firstMonth,
 		lastYear,
 		lastMonth,
-	);
+	});
 	if (shape === "same-month") return end;
 	return renderWord("date.range", undefined, {
 		first: renderMonthTime(formatIsoMonth(first), shape === "same-year"),

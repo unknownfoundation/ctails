@@ -62,7 +62,7 @@ const readConditionTokens = (sources, { $conditions, $group }) => {
 	const record = readSourceRecord(sources.read($conditions, "utf8"));
 	if (!$group)
 		return record.map(({ name, predicate }) => ({
-			name: "--" + name,
+			name: `--${name}`,
 			$value: predicate,
 		}));
 

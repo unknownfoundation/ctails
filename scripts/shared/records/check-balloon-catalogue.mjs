@@ -52,7 +52,7 @@ export const checkBalloonCatalogue = (
 		if (typeof shouldOfferTwoAnswerQuestions !== "boolean")
 			throw new Error("shouldOfferTwoAnswerQuestions must be true or false");
 		const counts = checkCatalogueQuestions(areas, catalogue.areas, (area) =>
-			read(join(settings.areaFolder, area + ".json")).questions.filter(
+			read(join(settings.areaFolder, `${area}.json`)).questions.filter(
 				(question) =>
 					!leftOut.has(question.id) &&
 					(shouldOfferTwoAnswerQuestions ||

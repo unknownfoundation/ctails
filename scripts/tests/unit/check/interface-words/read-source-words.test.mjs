@@ -8,6 +8,20 @@ import {
 
 import { readInterfaceSourceFindings } from "../../../../check/interface-words/read-source-words.mjs";
 
+const SEVEN_WORD_FINDINGS_PATTERN =
+	/^interface-words:.*7 findings, 2 source files$/m;
+const NOTICE_HTML_1_TITLE_RETURN_TO_CARDS_PATTERN =
+	/notice\.html:1: title "Return to cards"/;
+const ONE_SOURCE_WORD_FINDING_PATTERN =
+	/^interface-words:.*1 finding, 2 source files$/m;
+const EXPECTED_1_FINDING_BOUNDARY_PATTERN = /1 finding\b/;
+const INTERFACE_WORDS_0_FINDINGS_PATTERN = /interface-words: .*0 findings/;
+const EXPECTED_2_FINDINGS_BOUNDARY_PATTERN = /2 findings\b/;
+const UNREGISTERED_NOTICE_TEXT_PATTERN =
+	/notice\.html:2: markup text "Continue here"/;
+const WORD_SOURCE_FINDING_SUMMARY_PATTERN =
+	/^interface-words: 1 shared sources read, 1 site sources read, 1 build sources read, 1 finding, 2 source files$/m;
+
 const runWithSources = (files, examine) => {
 	const { sharedSources, productSources, buildSources } =
 		prepareInterfaceSources(files);
@@ -97,7 +111,7 @@ for (const attribute of ["type", "TYPE"]) {
 						.includes(`interface-words: ${readerScript}:4: type "radio"`),
 					stdout,
 				);
-				assert.match(stdout, /1 finding\b/);
+				assert.match(stdout, EXPECTED_1_FINDING_BOUNDARY_PATTERN);
 				assert.equal(status, 1, stdout);
 			},
 		);
@@ -132,7 +146,7 @@ for (const [property, value] of [
 						[`${prefix}2: ${property} "${value}"`],
 						stdout,
 					);
-					assert.match(stdout, /1 finding\b/);
+					assert.match(stdout, EXPECTED_1_FINDING_BOUNDARY_PATTERN);
 					assert.equal(status, 1, stdout);
 				},
 			);
@@ -168,7 +182,7 @@ for (const [property, name, value] of [
 						[`${prefix}1: ${property} "${value}"`],
 						stdout,
 					);
-					assert.match(stdout, /1 finding\b/);
+					assert.match(stdout, EXPECTED_1_FINDING_BOUNDARY_PATTERN);
 					assert.equal(status, 1, stdout);
 				},
 			);
@@ -200,7 +214,7 @@ for (const attribute of [
 					`${prefix}${attribute.toLowerCase()} "Open card"`,
 					stdout,
 				);
-				assert.match(stdout, /1 finding\b/);
+				assert.match(stdout, EXPECTED_1_FINDING_BOUNDARY_PATTERN);
 				assert.equal(status, 1, stdout);
 			},
 		);
@@ -225,7 +239,7 @@ for (const [cssName, markupName] of [
 					),
 					stdout,
 				);
-				assert.match(stdout, /1 finding\b/);
+				assert.match(stdout, EXPECTED_1_FINDING_BOUNDARY_PATTERN);
 				assert.equal(status, 1, stdout);
 			},
 		);
@@ -245,7 +259,7 @@ test("keeps JavaScript reader properties and methods case-sensitive", () => {
 		},
 		({ status, stdout }) => {
 			assert.equal(status, 0, stdout);
-			assert.match(stdout, /interface-words: .*0 findings/);
+			assert.match(stdout, INTERFACE_WORDS_0_FINDINGS_PATTERN);
 		},
 	);
 });
@@ -278,7 +292,7 @@ for (const attribute of ["data-caption", "DATA-CAPTION"]) {
 					],
 					stdout,
 				);
-				assert.match(stdout, /2 findings\b/);
+				assert.match(stdout, EXPECTED_2_FINDINGS_BOUNDARY_PATTERN);
 				assert.equal(status, 1, stdout);
 			},
 		);
@@ -297,11 +311,8 @@ test("a non-executable script data block preserves the button finding and termin
 		},
 		({ status, stdout }) => {
 			assert.equal(status, 1, stdout);
-			assert.match(stdout, /notice\.html:2: markup text "Continue here"/);
-			assert.match(
-				stdout,
-				/^interface-words: 1 shared sources read, 1 site sources read, 1 build sources read, 1 finding, 2 source files$/m,
-			);
+			assert.match(stdout, UNREGISTERED_NOTICE_TEXT_PATTERN);
+			assert.match(stdout, WORD_SOURCE_FINDING_SUMMARY_PATTERN);
 		},
 	);
 });
@@ -338,7 +349,7 @@ test("scripts supply interface words unless the type contains lowercase json", (
 					"Plain data label",
 				],
 			);
-			assert.match(stdout, /^interface-words:.*7 findings, 2 source files$/m);
+			assert.match(stdout, SEVEN_WORD_FINDINGS_PATTERN);
 		},
 	);
 });
@@ -352,8 +363,8 @@ test("a space-padded executable script type supplies its title finding", () => {
 		},
 		({ status, stdout }) => {
 			assert.equal(status, 1, stdout);
-			assert.match(stdout, /notice\.html:1: title "Return to cards"/);
-			assert.match(stdout, /^interface-words:.*1 finding, 2 source files$/m);
+			assert.match(stdout, NOTICE_HTML_1_TITLE_RETURN_TO_CARDS_PATTERN);
+			assert.match(stdout, ONE_SOURCE_WORD_FINDING_PATTERN);
 		},
 	);
 });

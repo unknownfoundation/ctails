@@ -59,7 +59,7 @@ export function readRemountedFocus(table, selectElements, { card, move }) {
 	);
 }
 
-export function bindHandoverListeners(table, card, release, options) {
+export function bindHandoverListeners({ table, card, release, options }) {
 	for (const input of ["keydown", "pointermove", "pointerdown"])
 		table.ownerDocument.addEventListener(input, release, options);
 	card.addEventListener("blur", release, options);

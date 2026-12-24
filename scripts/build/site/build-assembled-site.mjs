@@ -435,17 +435,18 @@ export const buildAssembledSite = (
 	const { delivery } = settings;
 	const { files, readRegistry, foldersOverlap } = assembly;
 
-	root = resolve(root);
+	const resolvedRoot = resolve(root);
 
 	const { SITES: registrationsByProduct, SOURCE_FOLDER: sourceFolder } =
-		readRegistry(root);
+		readRegistry(resolvedRoot);
 	const products = Object.keys(registrationsByProduct);
 	const out = resolve(output);
-	const dist = join(root, delivery.folder);
+	const dist = join(resolvedRoot, delivery.folder);
 
 	if (
 		out !== dist &&
-		(foldersOverlap(out, dist) || foldersOverlap(out, join(root, sourceFolder)))
+		(foldersOverlap(out, dist) ||
+			foldersOverlap(out, join(resolvedRoot, sourceFolder)))
 	) {
 		throw new Error(`output overlaps a product build or source: ${output}`);
 	}
@@ -463,7 +464,7 @@ export const buildAssembledSite = (
 					},
 				});
 			if (out === dist)
-				return writeCompleteSite(root, registrationsByProduct, {
+				return writeCompleteSite(resolvedRoot, registrationsByProduct, {
 					settings,
 					assembly,
 				});
@@ -472,7 +473,7 @@ export const buildAssembledSite = (
 				out,
 				{ lockSuffix: delivery.lockSuffix, files },
 				() =>
-					buildOutput(root, out, {
+					buildOutput(resolvedRoot, out, {
 						output,
 						registrations: registrationsByProduct,
 						settings,
@@ -573,14 +574,14 @@ export const buildProductWithOwnership = (
 			if (needsFullBuild)
 				files.writeFileSync(
 					join(dist, delivery.inventoryFile),
-					JSON.stringify({
+					`${JSON.stringify({
 						hashes: buildOwnershipInventory(
 							dist,
 							delivery.inventoryFile,
 							files,
 						),
 						stale: true,
-					}) + "\n",
+					})}\n`,
 				);
 		},
 	);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindSearch } from "../../../../../src/cloudsoup/features/search/search.mjs";
-import { mountReference } from "../../../../support/cloudsoup/mount-reference.mjs";
+import { mountReference } from "../../../../fixtures/cloudsoup/mount-reference.mjs";
 
 it("uses the supplied phone intents from its controls", (context) => {
 	const { document, page } = mountReference(context);

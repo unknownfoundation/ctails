@@ -5,6 +5,11 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { paintQuestionPanel } from "../../../../../../src/cloudforest/features/table/views/question-panel.mjs";
 
+const DATA_REVEALED_H2_ASK_PATTERN =
+	/\[data-revealed\][^{]*h2\.ask[^}]+background:\s*transparent/;
+const QUESTION_WINDOW_ACTIONS_PADDING_PATTERN =
+	/\.question-window \.question-actions\s*\{[^}]*padding-block-start:\s*var\(--window-row-gap\)/;
+
 it("clears a stale suit and supplies the timer markup for a timed question", () => {
 	const changed = new Map();
 	const dialog = {
@@ -23,15 +28,21 @@ it("clears a stale suit and supplies the timer markup for a timed question", () 
 		".question-actions": actions,
 		".question-context": context,
 	};
-	paintQuestionPanel(dialog, (name) => nodes[name], "ladder", "clock", {
-		revealed: false,
-		timed: true,
-		card: "q",
-		suit: null,
-		band: "low",
-		header: "source",
-		body: "prompt",
-		actions: "pick",
+	paintQuestionPanel({
+		dialog,
+		findElement: (name) => nodes[name],
+		game: "ladder",
+		timerMarkup: "clock",
+		view: {
+			revealed: false,
+			timed: true,
+			card: "q",
+			suit: null,
+			band: "low",
+			header: "source",
+			body: "prompt",
+			actions: "pick",
+		},
 	});
 	assert.deepEqual(panel.dataset, { band: "low", card: "q" });
 	assert.deepEqual(
@@ -45,13 +56,7 @@ it("clears a stale suit and supplies the timer markup for a timed question", () 
 
 	it("the revealed answer keeps the highlight and the footer gap", () => {
 		const css = read("features/table/views/question.css");
-		assert.doesNotMatch(
-			css,
-			/\[data-revealed\][^{]*h2\.ask[^}]+background:\s*transparent/,
-		);
-		assert.match(
-			css,
-			/\.question-window \.question-actions\s*\{[^}]*padding-block-start:\s*var\(--window-row-gap\)/,
-		);
+		assert.doesNotMatch(css, DATA_REVEALED_H2_ASK_PATTERN);
+		assert.match(css, QUESTION_WINDOW_ACTIONS_PADDING_PATTERN);
 	});
 }

@@ -9,6 +9,8 @@ import {
 } from "../../../../src/shared/build/words.mjs";
 import { LOCALE_NAMESPACE_ALIASES } from "../../../../src/sites.mjs";
 
+const BROKEN_PATTERN = /broken/;
+
 const root = "/word-values";
 const localeInputs = (files) => ({
 	aliases: LOCALE_NAMESPACE_ALIASES,
@@ -84,12 +86,12 @@ it("maps a named locale file to its established word namespace", () => {
 it("the build word reader rejects a malformed locale in the physical locale folder", () => {
 	const folder = "src/cloudsunset/locales";
 	const inputs = localeInputs({
-		[folder + "/register.json"]: '{"title":"Register"}',
-		[folder + "/discovery.json"]: '{ "discovery": broken }',
+		[`${folder}/register.json`]: '{"title":"Register"}',
+		[`${folder}/discovery.json`]: '{ "discovery": broken }',
 	});
 
 	assert.throws(() => buildWordReader(folder, root, inputs), {
 		name: "SyntaxError",
-		message: /broken/,
+		message: new RegExp(BROKEN_PATTERN),
 	});
 });

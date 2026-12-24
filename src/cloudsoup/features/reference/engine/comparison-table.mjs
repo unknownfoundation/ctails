@@ -33,7 +33,7 @@ export function buildComparisonTable(
 	// Service identifiers also name the article. Its comparison rows need table-scoped addresses.
 	const rows = table.rows.map((row) => {
 		const type = detailsById.get(row.type);
-		if (items && !type) reportProblem("no type " + row.type);
+		if (items && !type) reportProblem(`no type ${row.type}`);
 		const rowId = rowPrefix + row.type;
 		// A cell beyond the columns has no heading to belong to, and a missing cell leaves its column empty: the build refuses both.
 		if (row.cells.length !== table.columns.length)
@@ -52,7 +52,7 @@ export function buildComparisonTable(
 						column,
 						figureColumnsByIndex[index],
 					),
-					pointer: rowId + ":" + column.attribute,
+					pointer: `${rowId}:${column.attribute}`,
 				};
 			});
 		return { row, type, rowId, cells };

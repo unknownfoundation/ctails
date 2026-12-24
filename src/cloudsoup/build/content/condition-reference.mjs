@@ -3,7 +3,7 @@
 const VALUE_TEXT = "text";
 const CONDITION = "condition";
 export const resolveConditionReference = (text) => {
-	if (!text.ref.endsWith("." + VALUE_TEXT))
+	if (!text.ref.endsWith(`.${VALUE_TEXT}`))
 		throw new Error(
 			`a condition beside ${text.ref}: the value's field does not end in .${VALUE_TEXT}`,
 		);

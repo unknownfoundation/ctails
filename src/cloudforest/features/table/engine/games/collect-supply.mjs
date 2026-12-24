@@ -21,7 +21,7 @@ export function buildCollectSupply({
 	answered,
 	replaying,
 }) {
-	const selected = selectIndependentQuestions(questions, random, answered);
+	const selected = selectIndependentQuestions({ questions, random, answered });
 	const icons = buildShuffledCards(listCollectIcons(questions), random);
 	const supply = buildCollectOpeningSupply({
 		icons,
@@ -89,7 +89,7 @@ function buildCollectStock({ lists, spares, spareCount, rule, deck, random }) {
 		([kind]) => kind !== JOKER_KIND_ID,
 	);
 	function buildStockCard({ service, type, artId }, index) {
-		const id = "place-" + index;
+		const id = `place-${index}`;
 		if (artId)
 			return buildCardPlace({ id, rank: deck.rankKinds.joker[0], artId }, deck);
 		const choices = ranks

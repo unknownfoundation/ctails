@@ -8,7 +8,7 @@ import { showRegisterGroups } from "../../../../../../src/cloudsunset/features/r
 import {
 	registerFixture,
 	setupRegister,
-} from "../../../../../support/cloudsunset/register-fixture.mjs";
+} from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("settling a deadline moves that existing row while leaving a later row in place", (t) => {
 	const page = setupRegister(t);

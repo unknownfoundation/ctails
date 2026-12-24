@@ -24,37 +24,37 @@ const checkCardDisplay = (row, match, { path, context }) => {
 			: null;
 
 	equal(row.href, href, {
-		path: path + ".href",
-		meaning: "must lead to the registered page of " + row.key,
+		path: `${path}.href`,
+		meaning: `must lead to the registered page of ${row.key}`,
 	});
 	equal(row.name, (term?.name ?? card?.shortName ?? card.name).text, {
-		path: path + ".name",
-		meaning: "name must belong to " + row.key,
+		path: `${path}.name`,
+		meaning: `name must belong to ${row.key}`,
 	});
 
 	const reference = term
-		? resolveTermFieldReference(soup.product, area, id) + ".name"
+		? `${resolveTermFieldReference(soup.product, area, id)}.name`
 		: resolveServiceFieldReference(soup.product, area, id) +
 			(card.shortName ? ".short_name" : ".name");
 
 	equal(row.field, reference, {
-		path: path + ".field",
-		meaning: "field must belong to " + row.key,
+		path: `${path}.field`,
+		meaning: `field must belong to ${row.key}`,
 	});
 	if (card) {
 		if (row.reportField !== undefined)
 			equal(row.reportName, card.name.text, {
-				path: path + ".reportName",
-				meaning: "report name must belong to " + row.key,
+				path: `${path}.reportName`,
+				meaning: `report name must belong to ${row.key}`,
 			});
 		equal(row.icon, card.icon, {
-			path: path + ".icon",
-			meaning: "icon must be the artwork of " + row.key,
+			path: `${path}.icon`,
+			meaning: `icon must be the artwork of ${row.key}`,
 		});
 	} else
 		expect(
 			!Object.hasOwn(row, "icon"),
-			path + ".icon",
+			`${path}.icon`,
 			"term variant has no service artwork fields",
 		);
 };
@@ -67,18 +67,18 @@ const checkCardRow = (row, path, context) => {
 	const isTerm = parts.length === TERM_KEY_LENGTH && parts[0] === "terms";
 	const [area, id] = isTerm ? parts.slice(1) : parts;
 	const card = isTerm ? undefined : soup.readCard(area, id)?.card;
-	const term = isTerm ? soup.terms.get(area + "/" + id) : undefined;
+	const term = isTerm ? soup.terms.get(`${area}/${id}`) : undefined;
 
 	if (soup.index)
 		expect(
 			card || term,
-			path + ".key",
-			"must name an actual Soup " + (isTerm ? "term" : "service"),
+			`${path}.key`,
+			`must name an actual Soup ${isTerm ? "term" : "service"}`,
 		);
 	if (term || card) {
 		checkCardDisplay(row, { area, id, card, term, isTerm }, { path, context });
 	}
-	if (typeof row.icon === "string") icon(row.icon, path + ".icon");
+	if (typeof row.icon === "string") icon(row.icon, `${path}.icon`);
 };
 
 const checkCards = (reader, soup) => {
@@ -94,7 +94,7 @@ const checkCards = (reader, soup) => {
 	if (soup.index) {
 		const keys = [
 			...soup.cards.keys(),
-			...[...soup.terms.keys()].map((key) => "terms/" + key),
+			...[...soup.terms.keys()].map((key) => `terms/${key}`),
 		];
 		equal(
 			[...cards.keys()].sort(calculateTextOrder),
@@ -103,7 +103,7 @@ const checkCards = (reader, soup) => {
 		);
 	}
 	for (const [i, row] of rows.entries()) {
-		checkCardRow(row, "$[" + i + "]", { soup, reader, judge });
+		checkCardRow(row, `$[${i}]`, { soup, reader, judge });
 	}
 
 	return cards;
@@ -117,7 +117,7 @@ const checkQuestionServices = (question, path, context) => {
 
 	expect(
 		rightChoices.length === 1 || rightChoices.length === 2,
-		path + ".choices",
+		`${path}.choices`,
 		"question must have one or two right choices",
 	);
 	if (soup.index) {
@@ -129,16 +129,16 @@ const checkQuestionServices = (question, path, context) => {
 			),
 		].sort(calculateTextOrder);
 		equal(question.services, expectedEvidence, {
-			path: path + ".services",
+			path: `${path}.services`,
 			meaning: "question services must match its right choices",
 		});
 	}
-	index(question.services, (id) => id, { path: path + ".services", field: "" });
+	index(question.services, (id) => id, { path: `${path}.services`, field: "" });
 	for (const [j, service] of question.services.entries()) {
 		expect(
-			services.has(area + "/" + service),
-			path + ".services[" + j + "]",
-			service + " must name a service of " + area,
+			services.has(`${area}/${service}`),
+			`${path}.services[${j}]`,
+			`${service} must name a service of ${area}`,
 		);
 	}
 };
@@ -156,43 +156,38 @@ const checkQuestionPosition = (question, path, context) => {
 	} = context;
 	const { equal, expect } = judge;
 
-	const isTerm = question.group === "terms/" + area + ".json";
+	const isTerm = question.group === `terms/${area}.json`;
 	const group = groups.get(question.group);
 
 	if (!isTerm) groupsUsed.add(question.group);
 	expect(
 		!ids.has(question.id),
-		path + ".id",
-		"duplicate question " + question.id,
+		`${path}.id`,
+		`duplicate question ${question.id}`,
 	);
 	ids.add(question.id);
 	equal(question.area, area, {
-		path: path + ".area",
-		meaning: "question must belong to " + area,
+		path: `${path}.area`,
+		meaning: `question must belong to ${area}`,
 	});
 
-	const source = isTerm ? question.group : "groups/" + question.group + ".json";
+	const source = isTerm ? question.group : `groups/${question.group}.json`;
 	const position = positions.get(question.group) ?? 0;
 
-	equal(
-		question.field,
-		product + "/" + source + "#questions[" + position + "]",
-		{
-			path: path + ".field",
-			meaning:
-				"question source must agree with its group position in " + source,
-		},
-	);
+	equal(question.field, `${product}/${source}#questions[${position}]`, {
+		path: `${path}.field`,
+		meaning: `question source must agree with its group position in ${source}`,
+	});
 	positions.set(question.group, position + 1);
 	expect(
 		question.groupPosition >= previousGroupPosition,
-		path + ".groupPosition",
+		`${path}.groupPosition`,
 		"questions must stay in indexed group order",
 	);
 	if (!isTerm)
 		equal(group?.area, area, {
-			path: path + ".group",
-			meaning: "group must be indexed for " + area,
+			path: `${path}.group`,
+			meaning: `group must be indexed for ${area}`,
 		});
 };
 
@@ -203,7 +198,7 @@ const checkQuestions = (reader, soup, { catalogue, services, groups }) => {
 	const terms = new Set([...soup.terms.values()].map((term) => term.id));
 
 	for (const area of new Set(catalogue.areas)) {
-		const file = "areas/" + area + ".json";
+		const file = `areas/${area}.json`;
 		const part = reader.record(reader.settings.roles.quiz, file);
 		if (!part) continue;
 		const judge = reader.judge(reader.settings.roles.quiz, file);
@@ -222,7 +217,7 @@ const checkQuestions = (reader, soup, { catalogue, services, groups }) => {
 		const positions = new Map();
 		let previousGroupPosition = 0;
 		for (const [i, question] of part.questions.entries()) {
-			const path = "$.questions[" + i + "]";
+			const path = `$.questions[${i}]`;
 			checkQuestionPosition(question, path, {
 				product: reader.settings.roles.quiz,
 				area,
@@ -234,7 +229,7 @@ const checkQuestions = (reader, soup, { catalogue, services, groups }) => {
 				previousGroupPosition,
 			});
 			previousGroupPosition = question.groupPosition;
-			index(question.choices, (row) => row.id, { path: path + ".choices" });
+			index(question.choices, (row) => row.id, { path: `${path}.choices` });
 			checkQuestionServices(question, path, {
 				area,
 				soup,
@@ -245,7 +240,7 @@ const checkQuestions = (reader, soup, { catalogue, services, groups }) => {
 			checkThread(judge, soup, { relationship: question, path });
 			expect(
 				question.thread.some((line) => line.pages.some(Boolean)),
-				path + ".thread",
+				`${path}.thread`,
 				"must supply an AWS page for the answer",
 			);
 		}
@@ -262,7 +257,7 @@ const checkQuizIconSetting = (siteSettings, { expect }, activeRows) => {
 	if (!isMapping) return false;
 
 	const validRows = Object.entries(mapping).map(([area, ids]) => {
-		const path = "$.quizIcons." + area;
+		const path = `$.quizIcons.${area}`;
 		const isKnownArea = activeRows.includes(area);
 		const isList =
 			Array.isArray(ids) &&
@@ -337,7 +332,7 @@ const checkQuizzes = (
 					)
 					.slice(0, ICON_COUNT);
 
-			return [area, ids.map((id) => area + "/" + id)];
+			return [area, ids.map((id) => `${area}/${id}`)];
 		}),
 	);
 	const largestAreas = activeAreas
@@ -349,10 +344,10 @@ const checkQuizzes = (
 	const all =
 		configuredIcons.get("all")?.map((service) => {
 			const area = catalogue.areas.find((id) =>
-				services.has(id + "/" + service),
+				services.has(`${id}/${service}`),
 			);
 
-			return area + "/" + service;
+			return `${area}/${service}`;
 		}) ??
 		activeAreas
 			.filter((row) => largestAreas.includes(row))
@@ -360,7 +355,7 @@ const checkQuizzes = (
 
 	quizIcons.set("all", all);
 	for (const [i, row] of catalogue.quizzes.entries()) {
-		const path = "$.quizzes[" + i + "].icons";
+		const path = `$.quizzes[${i}].icons`;
 		equal(row.icons, quizIcons.get(row.id), {
 			path,
 			meaning:
@@ -370,8 +365,8 @@ const checkQuizzes = (
 		for (const [position, key] of row.icons.entries())
 			expect(
 				services.has(key),
-				path + "[" + position + "]",
-				"no service card for quiz icon " + key,
+				`${path}[${position}]`,
+				`no service card for quiz icon ${key}`,
 			);
 	}
 };
@@ -398,7 +393,7 @@ export const checkBalloon = (reader, soup) => {
 
 	index(catalogue.labels, (row) => row.key, { path: "$.labels", field: "key" });
 	for (const [i, group] of catalogue.groups.entries()) {
-		const path = "$.groups[" + i + "]";
+		const path = `$.groups[${i}]`;
 		equal(
 			group.field,
 			reader.settings.roles.quiz +
@@ -407,19 +402,19 @@ export const checkBalloon = (reader, soup) => {
 				group.id +
 				"].name",
 			{
-				path: path + ".field",
+				path: `${path}.field`,
 				meaning: "group field must refer to its own indexed ID",
 			},
 		);
 		if (soup.index) {
 			const source = soupGroups.get(group.id);
 			equal(group.area, source?.area, {
-				path: path + ".area",
+				path: `${path}.area`,
 				meaning: "group must belong to its Soup group area",
 			});
 			if (source)
 				equal(group.name, source.name, {
-					path: path + ".name",
+					path: `${path}.name`,
 					meaning: "group name must match its Soup group",
 				});
 		}

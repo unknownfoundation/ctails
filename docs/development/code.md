@@ -25,7 +25,7 @@ These rules govern callable responsibilities and control flow.
 - `function-switch-refusal` — Throw an error for an unknown switch variant in the default branch. [tool for the default branch; review for the refusal]
 - `function-exception` — Preserve special function forms needed by render/reporter/method/generator/initialization/foreign contracts; scope and prove why conversion changes the contract. (review)
 - `function-size` — Keep an authored script function within 134 lines and a cognitive complexity of 20. Name distinct steps where a function exceeds a limit. A suite registration callback may use a reasoned per-line exception. Each individual test case still has the function limit. [Biome]
-- `function-arguments` — Group related inputs as a named options object when a callable needs more than four positional inputs. Preserve the argument protocol of supplied callbacks. [Biome]
+- `function-arguments` — Group more than three positional inputs in a named options object. Preserve the argument protocol of supplied callbacks. [Biome `useMaxParams`]
 - `function-flow` — Use a loop for ordered side effects and an array operation for the result it names, such as a match, a membership test or a mapping. Remove dead branches, redundant conversions and unneeded control flow. Keep asynchronous work awaited at the caller that needs its result. [Biome]
 
 ## Values

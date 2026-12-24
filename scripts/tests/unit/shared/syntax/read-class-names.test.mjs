@@ -12,7 +12,7 @@ it("decodes the Unicode limit and replaces out-of-range and surrogate CSS escape
 		".beyond-\\110000 {}",
 		".zero-\\0 {}",
 		".first-surrogate-\\d800 {}",
-		".last-surrogate-\\" + (0xdfff).toString(16) + " {}",
+		`.last-surrogate-\\${(0xdfff).toString(16)} {}`,
 		".after-surrogate-\\e000 {}",
 	].join("\n");
 

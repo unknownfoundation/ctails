@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildDrawerAndSearchLayerView } from "../../../../../src/cloudsoup/features/drawer-and-search-layer/layer-view.mjs";
-import { mountReference } from "../../../../support/cloudsoup/mount-reference.mjs";
+import { mountReference } from "../../../../fixtures/cloudsoup/mount-reference.mjs";
 
 it("leaves the drawer's controls available and releases the rest of the page on close", (context) => {
 	const { document, page } = mountReference(context);
@@ -20,7 +20,7 @@ it("leaves the drawer's controls available and releases the rest of the page on 
 		drawerSide: page.drawerSide,
 		servicesButton,
 		searchLayer: page.searchLayer,
-		topbar: get("topbar"),
+		topBar: get("topBar"),
 		openSearchButton: get("search-open"),
 	});
 	view.paintDrawerOpen({ height: 36, inert: [main], isInstant: true });
@@ -66,7 +66,7 @@ it("exposes only the search layer and restores the supplied side state on close"
 		drawerSide: page.drawerSide,
 		searchLayer: page.searchLayer,
 		servicesButton: get("services"),
-		topbar: get("topbar"),
+		topBar: get("topBar"),
 		openSearchButton: button,
 	});
 	view.paintSideInert(true);

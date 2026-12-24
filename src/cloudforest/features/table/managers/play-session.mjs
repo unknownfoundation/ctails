@@ -17,6 +17,21 @@ export const answerPresses = new Set([
 	ACTION_MARK,
 ]);
 
+function isCurrentPress(
+	action,
+	token,
+	{ position, actionRevision, isRevisionRequired },
+) {
+	if (!token || token.tableId !== position?.tableId) return false;
+	return (
+		!isRevisionRequired ||
+		token.revision === position.revision ||
+		(answerPresses.has(action.type) &&
+			token.revision >= actionRevision &&
+			token.revision < position.revision)
+	);
+}
+
 export function buildPlaySession({
 	engine,
 	keeper,
@@ -34,7 +49,7 @@ export function buildPlaySession({
 
 	function run(operation) {
 		const result = pending.then(operation);
-		pending = result.catch(() => {});
+		pending = result.catch(() => undefined);
 		return result;
 	}
 
@@ -74,7 +89,12 @@ export function buildPlaySession({
 			};
 			const saveSettings = (table) =>
 				preferences?.save({ ...draft, areas: table.areas }, table.tableId);
-			const result = await keeper.start(engine, draft, inputs, saveSettings);
+			const result = await keeper.start({
+				engine,
+				draft,
+				inputs,
+				accepted: saveSettings,
+			});
 			return show(result);
 		});
 	}
@@ -99,17 +119,6 @@ export function buildPlaySession({
 		}
 	}
 
-	function isCurrentPress(action, token, isRevisionRequired) {
-		if (!token || token.tableId !== position?.tableId) return false;
-		return (
-			!isRevisionRequired ||
-			token.revision === position.revision ||
-			(answerPresses.has(action.type) &&
-				token.revision >= actionRevision &&
-				token.revision < position.revision)
-		);
-	}
-
 	function applyAction(action, token, isRevisionRequired) {
 		if (
 			action.type === ACTION_CLOCK &&
@@ -120,7 +129,14 @@ export function buildPlaySession({
 			return Promise.resolve();
 		const instant = now();
 		return run(async () => {
-			if (!isCurrentPress(action, token, isRevisionRequired)) return;
+			if (
+				!isCurrentPress(action, token, {
+					position,
+					actionRevision,
+					isRevisionRequired,
+				})
+			)
+				return;
 			const result = await keeper.saveCheckpointTransition(position, () => {
 				const next = engine.applyTableAction(
 					position,

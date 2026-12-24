@@ -17,7 +17,7 @@ export const read = (name, base = dist) =>
 	);
 export function part(name) {
 	let data;
-	runInNewContext(read("parts/" + name + ".js"), {
+	runInNewContext(read(`parts/${name}.js`), {
 		window: {
 			CTales: {
 				parts: {

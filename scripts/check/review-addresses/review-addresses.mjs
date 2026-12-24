@@ -79,12 +79,16 @@ const readProjectedParameters = (nodes) => {
 	const projectedParameters = new Set();
 
 	for (const node of nodes) {
-		const binding =
-			node.type === "VariableDeclarator"
-				? node.id
-				: node.type === "AssignmentExpression" && node.operator === "="
-					? node.left
-					: undefined;
+		let binding;
+		if (node.type === "VariableDeclarator") {
+			binding = node.id;
+		} else {
+			if (node.type === "AssignmentExpression" && node.operator === "=") {
+				binding = node.left;
+			} else {
+				binding = undefined;
+			}
+		}
 		const value = node.type === "VariableDeclarator" ? node.init : node.right;
 		if (binding?.type === "Identifier" && readMemberName(value) === "params")
 			projectedParameters.add(binding.name);
@@ -156,7 +160,7 @@ const resolveLocalDestination = (destination, { base, build, origin }) => {
 	if (address.protocol === "file:") {
 		const path = relative(build, fileURLToPath(address));
 
-		return path !== ".." && !path.startsWith(".." + sep) ? address : null;
+		return path !== ".." && !path.startsWith(`..${sep}`) ? address : null;
 	}
 
 	return origin && address.origin === origin ? address : null;
@@ -166,7 +170,7 @@ const checkReader = (source, where, { publicDate, readerFindings }) => {
 	try {
 		return hasReviewQueryReader(source, { publicDate });
 	} catch (error) {
-		readerFindings.push(where + ": " + error.message);
+		readerFindings.push(`${where}: ${error.message}`);
 
 		return false;
 	}
@@ -186,7 +190,7 @@ const checkPageDestinations = (
 		});
 		for (const param of new Set(address?.searchParams.keys())) {
 			if (pageReviewParams.has(param))
-				pageFindings.push(where + ": review link uses " + param);
+				pageFindings.push(`${where}: review link uses ${param}`);
 		}
 	}
 };
@@ -207,14 +211,14 @@ const checkPageScripts = (
 			}),
 		)
 	) {
-		pageFindings.push(where + ": reads a review query");
+		pageFindings.push(`${where}: reads a review query`);
 	}
 	for (const [attribute, value] of Object.entries(attributes)) {
 		if (
 			EVENT_ATTRIBUTE_PREFIX.test(attribute) &&
 			checkReader(value, where, { publicDate, readerFindings: pageFindings })
 		) {
-			pageFindings.push(where + ": reads a review query");
+			pageFindings.push(`${where}: reads a review query`);
 		}
 	}
 };
@@ -248,7 +252,7 @@ const checkPage = (
 	};
 
 	for (const node of nodes) {
-		const where = file + ":" + node.line;
+		const where = `${file}:${node.line}`;
 
 		checkPageDestinations(node.attributes, where, evidence);
 		checkPageScripts(node, where, evidence);
@@ -303,7 +307,7 @@ const findPublicationScopes = (
 	for (const product of products) {
 		const folder = join(build, product);
 		if (!hasPath(folder)) {
-			findings.push(folder + ": missing published product");
+			findings.push(`${folder}: missing published product`);
 			continue;
 		}
 		const registered = registeredProducts.get(product);
@@ -315,7 +319,7 @@ const findPublicationScopes = (
 			])) {
 				const file = join(build, page);
 				if (!hasBuiltFile(file))
-					findings.push(file + ": missing published page");
+					findings.push(`${file}: missing published page`);
 			}
 			scopes.push({ folder, publicDate: registered.publicDate });
 		} catch (error) {
@@ -344,7 +348,7 @@ const checkScopeScripts = (
 					readerFindings: findings,
 				})
 			) {
-				findings.push(file + ": reads a review query");
+				findings.push(`${file}: reads a review query`);
 			}
 		}
 	}

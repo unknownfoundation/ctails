@@ -6,6 +6,9 @@ import { REPOSITORY_SCRATCH } from "../../../../shared/config/repository-scratch
 import { buildSettingsReader } from "../../../../shared/testing/fixtures/build-settings-reader.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const TWO_LINKS_CLEAN_PATTERN = /2 links to pages read, 0 findings$/;
+const ONE_LINK_CLEAN_PATTERN = /1 links to pages read, 0 findings$/;
+
 const inspectLinks = (
 	files,
 	{ args = [], includeSourceCounts = false } = {},
@@ -49,7 +52,7 @@ const checkLinkAttributeDecoys = () => {
 					"../cloudsoup/storage/index.html",
 				]).replace(
 					"</body>",
-					markup(`${attribute}="missing.html"`) + "</body>",
+					`${markup(`${attribute}="missing.html"`)}</body>`,
 				);
 				const result = inspectLinks({ [SUNSET]: source, [SOUP]: SOUP_PAGE });
 
@@ -68,7 +71,7 @@ const checkLinkAttributeDecoys = () => {
 				]);
 				const target = SOUP_PAGE.replace(
 					"</body>",
-					markup(`${attribute}="Amazon-EBS"`) + "</body>",
+					`${markup(`${attribute}="Amazon-EBS"`)}</body>`,
 				);
 				const result = inspectLinks({ [SUNSET]: source, [SOUP]: target });
 
@@ -84,7 +87,7 @@ const checkLinkAttributeDecoys = () => {
 
 it("reports malformed fragment encoding and still checks the other links", () => {
 	const destination = "../cloudsoup/storage/index.html";
-	const valid = destination + "#amazon%2Debs";
+	const valid = `${destination}#amazon%2Debs`;
 	const lawful = inspectLinks({
 		[SUNSET]: buildPageMarkup([valid]),
 		[SOUP]: SOUP_PAGE,
@@ -92,7 +95,7 @@ it("reports malformed fragment encoding and still checks the other links", () =>
 	assert.equal(lawful.code, 0);
 
 	const result = inspectLinks({
-		[SUNSET]: buildPageMarkup([destination + "#%", valid, "absent.html"]),
+		[SUNSET]: buildPageMarkup([`${destination}#%`, valid, "absent.html"]),
 		[SOUP]: SOUP_PAGE,
 	});
 	assert.equal(result.code, 1);
@@ -183,7 +186,7 @@ describe("links check", () => {
 
 	it("finds a missing fragment in an assembly beneath ignored repository scratch", () => {
 		const scratchFolder = REPOSITORY_SCRATCH.folder;
-		const assembly = scratchFolder + "/assembly";
+		const assembly = `${scratchFolder}/assembly`;
 		const root = {
 			".gitignore": `/${scratchFolder}/\n`,
 			[SUNSET]: buildPageMarkup(["../cloudsoup/storage/index.html#amazon-ebs"]),
@@ -334,7 +337,7 @@ describe("links check", () => {
 		const result = inspectLinks(files);
 
 		assert.equal(result.code, 0, result.lines.join("\n"));
-		assert.match(result.last, /2 links to pages read, 0 findings$/);
+		assert.match(result.last, TWO_LINKS_CLEAN_PATTERN);
 	});
 
 	it("ignores an invalid page link in the other site's build when a site is selected", () => {
@@ -365,7 +368,7 @@ describe("links check", () => {
 		});
 
 		assert.equal(result.code, 0, result.lines.join("\n"));
-		assert.match(result.last, /1 links to pages read, 0 findings$/);
+		assert.match(result.last, ONE_LINK_CLEAN_PATTERN);
 	});
 
 	it("ends red, with the reason, on a tree with no built page", () => {

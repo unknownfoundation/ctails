@@ -17,7 +17,6 @@ import {
 	parseHtml,
 	listMarkupNodes as walkMarkup,
 } from "../../../src/shared/build/html.mjs";
-import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
@@ -254,13 +253,7 @@ export const runLeftovers = (checkContext) => {
 		filesRead += report.filesRead;
 		copiedStrings.push(...report.copiedStrings);
 	}
-	checkHeldSourceFindings("leftovers", copiedStrings, {
-		findings,
-		baseline: {
-			context: checkContext,
-			baselineFile: CHECK_CONTEXT.baselineFile,
-		},
-	});
+	findings.push(...copiedStrings.map(({ message }) => message));
 	return buildCheckReport("leftovers", findings, [
 		[
 			filesRead,

@@ -34,7 +34,7 @@ export const checkPagesWorkflow = (source, distributionFolder) => {
 	const workflow = parseDocument(source);
 	if (workflow.errors.length)
 		return workflow.errors.map(
-			({ message }) => PAGES_WORKFLOW + ": " + message,
+			({ message }) => `${PAGES_WORKFLOW}: ${message}`,
 		);
 	const { jobs } = workflow.toJS() ?? {};
 	const findings = [];

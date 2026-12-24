@@ -3,7 +3,7 @@ import {
 	envelope,
 	gzip,
 	madePage,
-} from "../../../../../support/cloudballoon/startup-fixture.mjs";
+} from "../../../../../fixtures/cloudballoon/startup-fixture.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
@@ -11,7 +11,7 @@ import {
 	readReviewAddress,
 	requestedSeconds,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/review-address.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("takes the dialog and time from the supplied review address", (test) => {
 	supplyQuizDocument(test, { query: "state=question&dialog=away&time=120" });
@@ -149,6 +149,35 @@ it("the thirty-second review opens with thirty seconds on the timer", async () =
 		page.select(".signal-log span").dataset.label,
 		"timer.thirtySecondsLeft",
 	);
+});
+
+it("an ending review answers every question right except the positions the catalogue lists as missed, and a summit review misses none", async () => {
+	const catalogue = JSON.stringify({
+		...envelope,
+		review: { length: 4, misses: [1] },
+	});
+	for (const [state, report] of [
+		["end", "3 right. 1 missed."],
+		["summit", "4 right. 0 missed."],
+	]) {
+		const page = madePage(`?state=${state}&area=storage`, { catalogue });
+		await page.ready;
+
+		assert.equal(page.select(".world").dataset.state, state);
+		assert.ok(page.select(".end").textContent.includes(report), state);
+	}
+});
+
+it("a review address opens the away or the leave dialog over the question", async () => {
+	for (const dialog of ["away", "leave"]) {
+		const page = madePage(`?state=question&area=storage&dialog=${dialog}`, {
+			catalogue: configuredCatalogue,
+		});
+		await page.ready;
+
+		assert.equal(page.select(`#dialog-${dialog}`).open, true, dialog);
+		assert.equal(page.select(".world").dataset.state, "question");
+	}
 });
 
 it("opening an ordinary review holds the question clock without scheduling an interval", async () => {

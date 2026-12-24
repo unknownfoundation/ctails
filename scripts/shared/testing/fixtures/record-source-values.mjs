@@ -21,7 +21,7 @@ export const buildRecordSourceValues = (
 		const path = relativePath(file);
 		if (!exists(path))
 			throw Object.assign(
-				new Error("ENOENT: no such file or directory, open " + file),
+				new Error(`ENOENT: no such file or directory, open ${file}`),
 				{ code: "ENOENT" },
 			);
 		reads.add(path);

@@ -50,11 +50,16 @@ const writeGateOutcome = (
 	}
 
 	const terminalLine = output.trimEnd().split("\n").at(-1);
-	const problem = testSummary
-		? findTestSummaryProblem(output)
-		: count.test(terminalLine)
-			? null
-			: "missing required terminal count or no work";
+	let problem;
+	if (testSummary) {
+		problem = findTestSummaryProblem(output);
+	} else {
+		if (count.test(terminalLine)) {
+			problem = null;
+		} else {
+			problem = "missing required terminal count or no work";
+		}
+	}
 
 	if (result.status === 0 && !problem) {
 		results.passed.push(name);
@@ -86,7 +91,7 @@ const runGateCommand = (
 	const output = readChildOutput();
 
 	process.stdout.write(output);
-	if (result.error) writeRecord(result.error.message + "\n");
+	if (result.error) writeRecord(`${result.error.message}\n`);
 	writeRecord(
 		`${name}: exit ${result.status ?? result.signal ?? "error"}, ${Date.now() - started} ms\n`,
 	);
@@ -143,11 +148,11 @@ export const runGates = (label, gates, { filename, root = ROOT }) => {
 		site: root,
 		folder: REPORT_FOLDERS[kind],
 	});
-	const relativeLog = reportFolder + "/" + filename;
+	const relativeLog = `${reportFolder}/${filename}`;
 
 	mkdirSync(folder, { recursive: true });
 
-	const temporary = join(folder, filename + "." + process.pid);
+	const temporary = join(folder, `${filename}.${process.pid}`);
 	const file = openSync(temporary, "wx");
 	let results;
 	let offset = 0;
@@ -176,7 +181,7 @@ export const runGates = (label, gates, { filename, root = ROOT }) => {
 		const names =
 			["failed", "blocked", "due"]
 				.filter((status) => results[status].length)
-				.map((status) => status + ": " + results[status].join(", "))
+				.map((status) => `${status}: ${results[status].join(", ")}`)
 				.join(" / ") || "none";
 		writeRecord(
 			`${label} | ${passed.length} groups passed, ${failed.length} failed, ${blocked.length} blocked, ${due.length} due | ${names} | log ${relativeLog}\n`,
@@ -205,10 +210,10 @@ export const runSiteGate = (
 	} = {},
 ) => {
 	if (label === "check" && selected !== undefined) {
-		const selector = "--check=" + selected;
+		const selector = `--check=${selected}`;
 		const isKnownCheck = readChecks(root).includes(selected);
 		const filename = isKnownCheck
-			? "check-" + selected + ".log"
+			? `check-${selected}.log`
 			: "check-selection.log";
 
 		return run(
@@ -237,7 +242,7 @@ export const runSiteGate = (
 	}
 
 	return run(label, gates[label], {
-		filename: label + ".log",
+		filename: `${label}.log`,
 		root,
 	});
 };

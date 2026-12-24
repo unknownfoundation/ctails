@@ -207,19 +207,24 @@ export function buildRowIdentity(registerEntry, checkedOn) {
 	};
 }
 
-export function resolveSearchReplacement(
+export function resolveSearchReplacement({
 	status,
 	name,
 	arrow,
 	noReplacement,
 	missingDestination,
-) {
+}) {
+	const resolveDestinationLabel = () => {
+		if (name) {
+			return `${arrow} ${name}`;
+		}
+		if (status === REPLACEMENT_NONE) {
+			return noReplacement;
+		}
+		return missingDestination;
+	};
 	return {
 		replacement: status,
-		destination: name
-			? arrow + " " + name
-			: status === REPLACEMENT_NONE
-				? noReplacement
-				: missingDestination,
+		destination: resolveDestinationLabel(),
 	};
 }

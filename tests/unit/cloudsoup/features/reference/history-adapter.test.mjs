@@ -21,12 +21,12 @@ it("stores the scroll for the current entry and restores it after fonts and a fr
 			this.state = state;
 		},
 	};
-	bindReadingPosition(
+	bindReadingPosition({
 		window,
 		history,
-		{ fonts: { ready: Promise.resolve() } },
-		{ type: "navigate" },
-	);
+		pageDocument: { fonts: { ready: Promise.resolve() } },
+		navigation: { type: "navigate" },
+	});
 	events.get("pagehide")();
 	assert.deepEqual(history.state, { prior: true, soupReadingPosition: 235 });
 	events.get("pageshow")({ persisted: true });
@@ -56,18 +56,18 @@ for (const [type, persisted, position, shouldRestore] of [
 	it(`restores a reading position only when valid on ${type}, persisted=${persisted}, at ${position}`, async () => {
 		let show;
 		const scrolls = [];
-		bindReadingPosition(
-			{
+		bindReadingPosition({
+			window: {
 				addEventListener: (event, callback) => {
 					if (event === "pageshow") show = callback;
 				},
 				requestAnimationFrame: (callback) => callback(),
 				scrollTo: (options) => scrolls.push(options),
 			},
-			{ state: { soupReadingPosition: position } },
-			{},
-			{ type },
-		);
+			history: { state: { soupReadingPosition: position } },
+			pageDocument: {},
+			navigation: { type },
+		});
 		show({ persisted });
 		await Promise.resolve();
 		assert.deepEqual(

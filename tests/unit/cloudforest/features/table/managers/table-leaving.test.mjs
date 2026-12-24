@@ -9,28 +9,28 @@ describe("The playing table at the page boundary", () => {
 		const warnings = [],
 			requests = [];
 		const refusal = new Error("Wake lock unavailable");
-		const paint = runForestModules(
-			[
+		const paint = runForestModules({
+			paths: [
 				"features/table/managers/pause.mjs",
 				"features/table/managers/table-leaving.mjs",
 			],
-			"\npaintPlayCover",
-			{
-				bindKeyboardInput() {},
+			source: "\npaintPlayCover",
+			sandbox: {
+				bindKeyboardInput: () => undefined,
 				PAUSE_END: "[data-paused-tool=end]",
 				findElement: () => ({}),
-				bindKeyAction() {},
+				bindKeyAction: () => undefined,
 				playing: { table: { covers: [] }, actions: () => [] },
 				table: { dataset: {} },
-				paintLanternPressed: () => {},
-				applyTableHold: () => {},
+				paintLanternPressed: () => undefined,
+				applyTableHold: () => undefined,
 				rulesEl: { open: false },
 				GAME: { ladder: "ladder" },
 				reviewing: false,
 				isSetupReviewActive: false,
 				isTableLost: false,
 				pageDocument: { hidden: false },
-				window: { history: { state: null }, addEventListener() {} },
+				window: { history: { state: null }, addEventListener: () => undefined },
 				COVER_PAUSED: "paused",
 				backCover: null,
 				RULES_DEPARTURE: "forestRulesTable",
@@ -47,7 +47,7 @@ describe("The playing table at the page boundary", () => {
 				},
 				showGameProblem: (error) => warnings.push(error),
 			},
-		);
+		});
 		const position = { game: "last-card", covers: [] };
 		await Promise.all([paint(position), paint(position)]);
 		await new Promise((resolve) => setImmediate(resolve));

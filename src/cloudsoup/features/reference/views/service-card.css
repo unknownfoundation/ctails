@@ -2,10 +2,14 @@
 .soup-service {
 	scroll-margin-top: 100vh;
 	padding: 0 var(--gutter) var(--space-7);
+	--card-body-size: var(--type-1);
+	max-width: var(--sheet-max);
+	font-size: var(--card-body-size);
+	padding-block-end: var(--gap-lead-section);
 }
 @media (--condition-desktop) {
 	.soup-service {
-		padding: 0 var(--gutter-wide) var(--space-7);
+		padding-inline: var(--gutter-wide);
 	}
 }
 
@@ -22,6 +26,7 @@
 	container-type: inline-size;
 	display: grid;
 	align-content: start;
+	gap: var(--section-gap);
 }
 .column-main,
 .head,
@@ -29,9 +34,7 @@
 .pictures-text {
 	grid-template-columns: minmax(0, 1fr);
 }
-.column-main {
-	gap: var(--section-gap);
-}
+
 .definitions {
 	position: relative;
 	display: grid;
@@ -78,12 +81,6 @@
 	display: none;
 }
 
-.soup-service {
-	--card-body-size: var(--type-1);
-	max-width: var(--sheet-max);
-	font-size: var(--card-body-size);
-	padding-block-end: var(--gap-lead-section);
-}
 .soup-service .column-main {
 	gap: var(--gap-lead-section);
 }
@@ -297,9 +294,12 @@ a.step:hover {
 	line-height: var(--line-height-wrap);
 }
 @container (--condition-card-multiple-tracks) {
+	/* the picture stands beside the name and spans the rows of the left column: the name, the note of a retiring service,
+     the meaning and the lead (the meaning is the last row where there is no lead) */
 	.service-head {
 		grid-template-columns: minmax(0, 1fr) var(--bowl-drawing-width);
 		column-gap: var(--space-6);
+		--bowl-rows: 3;
 	}
 	.service-head > .masthead,
 	.service-head > .definitions,
@@ -310,11 +310,7 @@ a.step:hover {
 	.service-head > .retire {
 		width: auto;
 	}
-	/* the picture stands beside the name and spans the rows of the left column: the name, the note of a retiring service,
-     the meaning and the lead (the meaning is the last row where there is no lead) */
-	.service-head {
-		--bowl-rows: 3;
-	}
+
 	.service-head:not(:has(> .pictures)) {
 		--bowl-rows: 2;
 	}

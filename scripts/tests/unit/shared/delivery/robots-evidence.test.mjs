@@ -13,27 +13,34 @@ import {
 import { join } from "node:path";
 import { buildSiteFixture } from "../../build/site/fixtures/assembly-values.mjs";
 
+const META_NAME_SECOND_BOT_CONTENT_INDEX_FOLLOW_PATTERN =
+	/<meta name="SecondBot" content="index, follow">/;
+const REVIEW_ROBOTS_META_PATTERN =
+	/<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">/;
+const META_NAME_FIRST_BOT_CONTENT_INDEX_FOLLOW_PATTERN =
+	/<meta name="FirstBot" content="index, follow">/;
+
 it("recognizes the exact family crawler block under one head", () => {
 	const agents = ["ExampleBot"];
-	const valid = HEAD_START + renderRobotsMetadata(agents) + "</head>";
+	const valid = `${HEAD_START + renderRobotsMetadata(agents)}</head>`;
 	const changed = valid.replace(agents[0], agents[0].toLowerCase());
 
 	assert.equal(
 		hasRobotsTemplate(valid, {
 			agents,
-			metas: findRobotsMetadata(parseHtml(valid), agents),
+			metadataEntries: findRobotsMetadata(parseHtml(valid), agents),
 		}),
 		true,
 	);
 	assert.equal(
 		hasRobotsTemplate(changed, {
 			agents,
-			metas: findRobotsMetadata(parseHtml(changed), agents),
+			metadataEntries: findRobotsMetadata(parseHtml(changed), agents),
 		}),
 		false,
 	);
 	assert.equal(
-		hasRobotsTemplate("<head></head>", { agents, metas: [] }),
+		hasRobotsTemplate("<head></head>", { agents, metadataEntries: [] }),
 		false,
 	);
 });
@@ -49,15 +56,12 @@ it("writes the crawler rules at the root with the same bytes on repeat assembly"
 		assert.equal(
 			readFileSync(join(out, "robots.txt"), "utf8"),
 			expected,
-			"assembly " + attempt,
+			`assembly ${attempt}`,
 		);
 	}
 
 	const html = readFileSync(join(out, "index.html"), "utf8");
-	assert.match(
-		html,
-		/<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">/,
-	);
-	assert.match(html, /<meta name="FirstBot" content="index, follow">/);
-	assert.match(html, /<meta name="SecondBot" content="index, follow">/);
+	assert.match(html, REVIEW_ROBOTS_META_PATTERN);
+	assert.match(html, META_NAME_FIRST_BOT_CONTENT_INDEX_FOLLOW_PATTERN);
+	assert.match(html, META_NAME_SECOND_BOT_CONTENT_INDEX_FOLLOW_PATTERN);
 });

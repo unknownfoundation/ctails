@@ -45,6 +45,8 @@ it("the burner rises higher on the next press and returns to its score when the 
 	let translate = "none";
 	let sounds = 0;
 	let finishBurn;
+	let preference = "full";
+	const documentElement = {};
 	const { text } = buildBrowserBundle(
 		ROOT,
 		{
@@ -60,7 +62,11 @@ it("the burner rises higher on the next press and returns to its score when the 
 		aero,
 		css: { getPropertyValue: (name) => tokens[name] },
 		ms: () => 1,
-		getComputedStyle: () => ({ translate }),
+		document: { documentElement },
+		getComputedStyle: (element) =>
+			element === documentElement
+				? { getPropertyValue: () => preference }
+				: { translate },
 		sound: {
 			play: (cue) => {
 				assert.equal(cue, "puff");
@@ -71,7 +77,7 @@ it("the burner rises higher on the next press and returns to its score when the 
 			finishBurn = callback;
 			return 1;
 		},
-		clearTimeout() {},
+		clearTimeout: () => undefined,
 	};
 	runInNewContext(text, context);
 	const { startBurn } = context;
@@ -95,4 +101,10 @@ it("the burner rises higher on the next press and returns to its score when the 
 	endTransition({ propertyName: "translate" });
 	assert.equal(lift.classList.contains("is-up"), false);
 	assert.equal(lift.classList.contains("is-falling"), false);
+	preference = "reduce";
+	startBurn(height);
+	assert.equal(sounds, 3);
+	assert.equal(aero.classList.contains("is-puff"), false);
+	assert.equal(lift.classList.contains("is-up"), false);
+	assert.equal(properties.get("--up"), "0.0px");
 });

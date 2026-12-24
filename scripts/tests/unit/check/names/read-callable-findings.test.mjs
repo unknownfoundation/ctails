@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readFileSync } from "node:fs";
 import { readCallableFindings } from "../../../../check/names/read-callable-findings.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
@@ -144,4 +145,31 @@ it("reports clipped words in bindings and methods and keeps full words and proto
 		),
 		[],
 	);
+});
+
+it("admits the designated logging verb and still refuses an unlisted verb", () => {
+	const loggerPath = "src/shared/logger.mjs";
+	const installedNames = readFileSync(
+		new URL("../../../../../docs/development/names.md", import.meta.url),
+		"utf8",
+	);
+	assert.deepEqual(
+		readCallableFindings(
+			buildCheckValues({
+				"docs/development/names.md": installedNames,
+				"docs/development/glossary.md": glossary,
+				[loggerPath]:
+					"export function logError() {}\nexport function inventError() {}",
+			}),
+		),
+		[
+			`${loggerPath}:2: name-verb inventError — named callable starts with invent`,
+		],
+	);
+});
+
+it("leaves method case to Biome and retains method verb checks", () => {
+	assert.deepEqual(inspect("const view = { CREATE_CARD() {} };"), [
+		`${path}:1: name-verb CREATE_CARD — named callable starts with create`,
+	]);
 });

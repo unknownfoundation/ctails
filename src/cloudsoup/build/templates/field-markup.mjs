@@ -24,7 +24,7 @@ const months = [
 	"oct",
 	"nov",
 	"dec",
-].map((key) => renderWord("month." + key));
+].map((key) => renderWord(`month.${key}`));
 
 const renderReason = (reason) =>
 	renderLabelledWord("service.reason", {

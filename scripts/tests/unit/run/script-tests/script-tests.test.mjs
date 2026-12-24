@@ -1,17 +1,26 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { planSteps } from "../../../../../tests/runners/accept.mjs";
 import { REPOSITORY_LAYOUT } from "../../../../shared/config/repository-layout.mjs";
 import {
 	runScriptTests,
 	selectScriptTests,
 } from "../../../../run/script-tests/script-tests.mjs";
 
+const NO_TEST_MJS_FILES_SELECTED_PATTERN = /no .test.mjs files selected/;
+const BROWSER_TEST_SELECTION_REFUSAL_PATTERN =
+	/capture-frames\.browser\.test\.mjs: not an eligible test file/;
+const RETIRED_TEST_MJS_NOT_AN_ELIGIBLE_FILE_PATTERN =
+	/retired\.test\.mjs: not an eligible test file/;
+const REPEATED_TEST_FILE_PATTERN = /repeated test file/;
+const UNIT_INTEGRATION_PATTERN = /\[unit\|integration\]/;
+
 const ROOT = "/script-selection";
 const unit = "scripts/tests/unit/run/ordinary.test.mjs";
 const integration = "scripts/tests/integration/publish.test.mjs";
-const capture = "tests/browser/tools/capture-frames.test.mjs";
-const dump = "tests/browser/tools/dump-pages.test.mjs";
+const capture =
+	"scripts/tests/integration/report/capture-frames/capture-frames.browser.test.mjs";
+const dump =
+	"scripts/tests/integration/report/dump-pages/dump-pages.browser.test.mjs";
 const { toolUnitPrefix, toolIntegrationPrefix } = REPOSITORY_LAYOUT;
 
 const prepareRun = (inventories, exits = []) => {
@@ -51,14 +60,15 @@ const expectLevelSelections = ({ commands, requests }) => {
 };
 
 it("reports the exact nested tooling tests from the requested level", async () => {
-	const nestedUnit = toolUnitPrefix + "probes/nested/tool.test.mjs";
-	const nestedIntegration =
-		toolIntegrationPrefix + "probes/nested/tool.test.mjs";
-	const fixture = toolUnitPrefix + "probes/fixtures/decoy.test.mjs";
+	const nestedUnit = `${toolUnitPrefix}probes/nested/tool.test.mjs`;
+	const nestedIntegration = `${toolIntegrationPrefix}probes/nested/tool.test.mjs`;
+	const fixture = `${toolUnitPrefix}probes/fixtures/decoy.test.mjs`;
+	const retiredGit = `${toolUnitPrefix}probes/retired.git.test.mjs`;
+	const retiredBuild = `${toolIntegrationPrefix}probes/retired.build.test.mjs`;
 	const { commands, effects } = prepareRun(
 		new Map([
-			[toolUnitPrefix, [nestedUnit, fixture]],
-			[toolIntegrationPrefix, [nestedIntegration]],
+			[toolUnitPrefix, [nestedUnit, fixture, retiredGit]],
+			[toolIntegrationPrefix, [nestedIntegration, retiredBuild]],
 		]),
 	);
 
@@ -90,10 +100,7 @@ it("runs capture and dump only through the explicit browser-tool group", async (
 	await expectBothLevelsToRun(effects);
 	expectLevelSelections({ commands, requests });
 	assert.equal(await runScriptTests(["unit", capture], effects), 1);
-	assert.match(
-		problems[0],
-		/capture-frames\.test\.mjs: not an eligible test file/,
-	);
+	assert.match(problems[0], BROWSER_TEST_SELECTION_REFUSAL_PATTERN);
 });
 
 it("runs the later test groups after an earlier failure and retains the greatest exit", async () => {
@@ -113,23 +120,6 @@ it("runs the later test groups after an earlier failure and retains the greatest
 	}
 });
 
-it("the acceptance plan includes an indexed rename and omits a staged deletion", () => {
-	const files = [ROOT + "/tests/unit/cloudsoup/kept.test.mjs"];
-	const groupFiles = [ROOT + "/tests/unit/shared/moved.test.mjs"];
-	const commands = planSteps("cloudsoup", { files, groupFiles });
-	const selected = commands.filter(({ name }) =>
-		["unit", "shared"].includes(name),
-	);
-	assert.deepEqual(
-		selected.map(({ args }) => args.slice(3)),
-		[files, groupFiles],
-	);
-	assert.doesNotMatch(
-		JSON.stringify(selected),
-		/(?:retired|shared\/kept)\.test\.mjs/,
-	);
-});
-
 it("selects only paths supplied by the script test inventory", async () => {
 	const moved = "scripts/tests/unit/run/moved.test.mjs";
 	const retired = "scripts/tests/unit/run/retired.test.mjs";
@@ -137,26 +127,26 @@ it("selects only paths supplied by the script test inventory", async () => {
 		new Map([[toolUnitPrefix, [moved]]]),
 	);
 
-	assert.equal(await runScriptTests(["unit", ROOT + "/" + moved], effects), 0);
+	assert.equal(await runScriptTests(["unit", `${ROOT}/${moved}`], effects), 0);
 	assert.deepEqual(commands[0].args.slice(3), [moved]);
 	assert.equal(await runScriptTests(["unit", retired], effects), 1);
-	assert.match(problems[0], /retired\.test\.mjs: not an eligible test file/);
+	assert.match(problems[0], RETIRED_TEST_MJS_NOT_AN_ELIGIBLE_FILE_PATTERN);
 	assert.equal(commands.length, 1);
 });
 
 it("refuses duplicate and empty selections and an unknown level before starting a command", async () => {
 	const directory = { folder: toolUnitPrefix, inventory: [unit] };
 	assert.throws(
-		() => selectScriptTests(ROOT, [unit, ROOT + "/" + unit], directory),
-		/repeated test file/,
+		() => selectScriptTests(ROOT, [unit, `${ROOT}/${unit}`], directory),
+		REPEATED_TEST_FILE_PATTERN,
 	);
 	assert.throws(
 		() => selectScriptTests(ROOT, [], { ...directory, inventory: [] }),
-		/no .test.mjs files selected/,
+		NO_TEST_MJS_FILES_SELECTED_PATTERN,
 	);
 	const { commands, requests, problems, effects } = prepareRun(new Map());
 	assert.equal(await runScriptTests(["browser"], effects), 2);
 	assert.deepEqual(commands, []);
 	assert.deepEqual(requests, []);
-	assert.match(problems[0], /\[unit\|integration\]/);
+	assert.match(problems[0], UNIT_INTEGRATION_PATTERN);
 });

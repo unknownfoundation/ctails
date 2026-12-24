@@ -10,7 +10,7 @@ it("keeps the home alias for the current area and expands only that area's servi
 		{ area: storage, kind: "area", at: "home" },
 		[storage, other],
 		{
-			buildAreaPagePath: (area) => "areas/" + area,
+			buildAreaPagePath: (area) => `areas/${area}`,
 			buildCardPagePath: (area, card) => [area, card].join("/"),
 			resolveAreaCycle: (area) => (area === "storage" ? 1 : 2),
 		},

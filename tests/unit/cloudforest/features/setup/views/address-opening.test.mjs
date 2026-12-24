@@ -11,7 +11,10 @@ it("sets the selected answer way on both review table and mounted control", () =
 		selector === 'input[name="answers"][value="aloud"]' && scope === dialog
 			? input
 			: undefined;
-	assert.equal(paintReviewAnswer(table, dialog, select, "aloud"), input);
+	assert.equal(
+		paintReviewAnswer({ table, dialog, findElement: select, way: "aloud" }),
+		input,
+	);
 	assert.equal(table.dataset.answers, "aloud");
 	assert.equal(input.checked, true);
 });

@@ -98,19 +98,19 @@ export async function showPlayReport(
 			return;
 		}
 	}
-	const timing = paintEndReport(
+	const timing = paintEndReport({
 		end,
 		tablePosition,
 		result,
-		(groups) => {
-			const timing = animateEnd ? calculateEndAwardTiming(groups) : null;
+		readTiming: (groups) => {
+			const awardTiming = animateEnd ? calculateEndAwardTiming(groups) : null;
 			const beats = groups.map((_value, index) =>
-				selectAwardBeat(timing, groups.length - index - 1),
+				selectAwardBeat(awardTiming, groups.length - index - 1),
 			);
-			return { timing, beats };
+			return { timing: awardTiming, beats };
 		},
-		endingPresentation,
-	);
+		presentation: endingPresentation,
+	});
 	bindEndingActionListeners(
 		pageDocument,
 		() =>
@@ -123,12 +123,12 @@ export async function showPlayReport(
 	stopEndCeremony();
 	paintEndingScreen(main);
 	if (timing)
-		startEndCeremony(
+		startEndCeremony({
 			timing,
-			result.groups.length,
-			result.winners.length > 0,
+			placeCount: result.groups.length,
+			hasWinner: result.winners.length > 0,
 			stopEndCeremony,
-		);
+		});
 	scrollToPageTop();
 	focusPlay(readEndingHeading(pageDocument));
 }

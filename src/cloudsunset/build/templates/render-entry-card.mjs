@@ -29,10 +29,10 @@ export function renderEntryCard(registerEntry, state) {
 		: record[FIELD_REPLACEMENT_STATUS];
 	const name = isRename ? record.new_name : record[FIELD_REPLACEMENT];
 	const [day, kind] = resolveKeyDay(registerEntry);
-	return renderEntryCardView(
+	return renderEntryCardView({
 		registerEntry,
 		state,
-		{
+		details: {
 			facts: buildCardFacts(registerEntry),
 			days: buildCardDays(registerEntry),
 			citations: buildCitations(registerEntry, resolveSourcePageAddress),
@@ -40,16 +40,17 @@ export function renderEntryCard(registerEntry, state) {
 				day && kind !== DAY_ANNOUNCED
 					? { day, key: resolveDateWordKey(kind, state) }
 					: null,
-			replacement: resolveSearchReplacement(
-				replacement,
+			replacement: resolveSearchReplacement({
+				status: replacement,
 				name,
-				name ? readRawWord("row.arrow") : "",
-				replacement === REPLACEMENT_NONE
-					? readRawWord("row.noReplacement")
-					: "",
-				"",
-			),
+				arrow: name ? readRawWord("row.arrow") : "",
+				noReplacement:
+					replacement === REPLACEMENT_NONE
+						? readRawWord("row.noReplacement")
+						: "",
+				missingDestination: "",
+			}),
 		},
-		registerRenderers,
-	);
+		words: registerRenderers,
+	});
 }

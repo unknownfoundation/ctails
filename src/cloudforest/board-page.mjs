@@ -55,7 +55,7 @@ export function startBoardPage(settings) {
 		);
 	main = pageDocument.getElementById("main");
 	table = pageDocument.getElementById(TABLE_ID);
-	if (!main || !table) return false;
+	if (!(main && table)) return false;
 	setup = pageDocument.getElementById(SETUP_ID);
 	end = pageDocument.getElementById(ENDING_ID);
 	address = settings.reviewQuery;

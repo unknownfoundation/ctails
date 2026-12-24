@@ -11,6 +11,11 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+const AGAINST_DESIGN_PATTERN = /--against.*--design/;
+const NO_DESIGN_FOLDER_PATTERN = /no design folder: \/design/;
+const MISSING_BUILT_PAGE_PATTERN = /Missing built page/;
+const EXAMPLE_MISSING_HTML_PATTERN = /example\/missing\.html/;
+
 const page = "example/path/index.html";
 
 const resolvedRoots = (...args) => {
@@ -59,10 +64,10 @@ it("takes the page a whole address names, with its query and its anchor", () => 
 });
 
 it("requires an explicit comparison build or design", () => {
-	assert.throws(() => roots("example", []), /--against.*--design/);
+	assert.throws(() => roots("example", []), AGAINST_DESIGN_PATTERN);
 	assert.throws(
 		() => roots("example", ["--design=/design"], { hasPath: () => false }),
-		/no design folder: \/design/,
+		NO_DESIGN_FOLDER_PATTERN,
 	);
 });
 
@@ -96,7 +101,7 @@ it("opens a registered state at its original address and an absent state at its 
 			},
 			buildRoot: (root, site) => `${root}/src/apps/${site}/dist`,
 			checkBuilt: (path) => calls.push(path),
-			readAddresses: () => new Set([page + "#known"]),
+			readAddresses: () => new Set([`${page}#known`]),
 		},
 	);
 	const registered = {
@@ -105,7 +110,7 @@ it("opens a registered state at its original address and an absent state at its 
 		design: "example/index.html#previous",
 	};
 	const absent = { ...registered, state: "#absent" };
-	assert.deepEqual(known, [page + "#known"]);
+	assert.deepEqual(known, [`${page}#known`]);
 	assert.equal(
 		resolvedUrl(a, page, a.address(registered)),
 		"file:///reference/src/apps/example/dist/example/path/index.html#known",
@@ -141,7 +146,7 @@ it("closes a rejected reference and opens a design folder without reading a regi
 				},
 				readAddresses: () => assert.fail("Unexpected registry"),
 			}),
-		/Missing built page/,
+		MISSING_BUILT_PAGE_PATTERN,
 	);
 	assert.deepEqual(calls, ["closed"]);
 	const { a, known } = resolvedRoots("example", ["--design=/design"], {
@@ -174,7 +179,7 @@ it("sweeps the sample the site names, in its order", () => {
 it("refuses a sample page the registry does not hold, naming it", () => {
 	assert.throws(
 		() => sweepOf(registry, ["example/missing.html"]),
-		/example\/missing\.html/,
+		EXAMPLE_MISSING_HTML_PATTERN,
 	);
 });
 

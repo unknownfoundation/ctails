@@ -65,12 +65,10 @@ export const prepareSoundCompiler = (settingsByPath = {}, environment = {}) => {
 						return "";
 					}
 					assert.equal(name, "settings", line);
-					const resolved = root + "/" + path;
+					const resolved = `${root}/${path}`;
 					assert.ok(Object.hasOwn(settingsByPath, resolved), resolved);
 					importedSettings.push(resolved);
-					return (
-						"const settings = " + JSON.stringify(settingsByPath[resolved]) + ";"
-					);
+					return `const settings = ${JSON.stringify(settingsByPath[resolved])};`;
 				},
 			);
 			programs.push(body);

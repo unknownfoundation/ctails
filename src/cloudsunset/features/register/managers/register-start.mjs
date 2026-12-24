@@ -24,7 +24,7 @@ import { buildRetirementQuestionIndex } from "./web-search.mjs";
 
 export function startRegisterPage(
 	settings,
-	showSceneDay = () => {},
+	showSceneDay = () => undefined,
 	browser = globalThis,
 ) {
 	const { document } = browser;

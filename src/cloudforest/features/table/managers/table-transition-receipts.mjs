@@ -11,7 +11,12 @@ import {
 import { measureHandsBeforeDraw } from "./table-motion.mjs";
 import { playing } from "./table-opening.mjs";
 
-export function buildTransitionReceipts(events, moves, draws, previousView) {
+export function buildTransitionReceipts({
+	events,
+	moves,
+	draws,
+	previousView,
+}) {
 	const started = events.some((event) => event.type === "started");
 	const handover =
 		!started && events.some((event) => event.type === "turnOpened");

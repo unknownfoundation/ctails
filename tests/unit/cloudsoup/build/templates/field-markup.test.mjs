@@ -5,6 +5,9 @@ import {
 	renderFieldDay,
 } from "../../../../../src/cloudsoup/build/templates/field-markup.mjs";
 
+const DATA_FIELD_MADE_FACTS_PATTERN =
+	/<p data-field="made#facts\[0\]\.condition" class="condition fig-cond">per request<\/p>/;
+
 it("marks a condition as the condition field beside the supplied value", () => {
 	assert.equal(
 		renderConditionField({ ref: "card.figures[0].text" }, "for reads"),
@@ -28,8 +31,5 @@ it("draws a supplied figure condition as field text carrying its own source", ()
 			attrs: ' class="condition fig-cond"',
 		},
 	);
-	assert.match(
-		condition,
-		/<p data-field="made#facts\[0\]\.condition" class="condition fig-cond">per request<\/p>/,
-	);
+	assert.match(condition, DATA_FIELD_MADE_FACTS_PATTERN);
 });

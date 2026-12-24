@@ -71,7 +71,7 @@ export function paintTableEntry(
 		const selected =
 			count === gameData.offers[GAME.collect].defaultListEntries
 				? ""
-				: "services-" + count;
+				: `services-${count}`;
 		paintCollectRulesAddress(pageDocument, selected);
 	}
 	if (started) {
@@ -102,16 +102,16 @@ export async function paintOpenPosition(
 	},
 ) {
 	if (readTableScene().questionWindow === "closed")
-		hideQuestionWindow(!!tablePosition.covers.length);
+		hideQuestionWindow(Boolean(tablePosition.covers.length));
 	if (!tablePosition.question) clearQuestionPhase();
 	const toPile = moves.find((move) => move.to === "pile");
 	const origin = toPile && readPileMoveOrigin(toPile);
-	paintPlayingHeading(
-		pageDocument,
+	paintPlayingHeading({
+		page: pageDocument,
 		table,
-		formatGameName(tablePosition.game),
-		tablePosition.way === ANSWERS_ALOUD ? ANSWERS_ALOUD : "",
-	);
+		title: formatGameName(tablePosition.game),
+		answers: tablePosition.way === ANSWERS_ALOUD ? ANSWERS_ALOUD : "",
+	});
 	paintPlaySeats(tablePosition, receivingSeat, [...draws, ...receipts]);
 	const actions = readTableScene().controls.map((control) => control.action);
 	const canDraw = actions.some(({ type }) => type === "draw");

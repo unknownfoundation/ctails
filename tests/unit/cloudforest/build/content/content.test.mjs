@@ -10,13 +10,15 @@ import { siteSourceFolder } from "../../../../../src/cloudforest/build/paths.mjs
 import { readForest } from "../../../../../src/cloudforest/build/content/content.mjs";
 import { resolveSourcePath } from "../../../../../scripts/shared/testing/roots.mjs";
 
+const UNCHANGED_PATTERN = /^[0-9a-f]{64}$/;
+
 startPageInputs();
 
 const readRecord = (name) =>
 	JSON.parse(
 		readFileSync(
 			resolveSourcePath(
-				join(siteSourceFolder, "../../data/cloudforest", name + ".json"),
+				join(siteSourceFolder, "../../data/cloudforest", `${name}.json`),
 			),
 			"utf8",
 		),
@@ -48,7 +50,7 @@ describe("the fingerprint a saved Forest game carries", () => {
 					index === 0
 						? {
 								...page,
-								prompt: { ...page.prompt, ask: page.prompt.ask + " Again." },
+								prompt: { ...page.prompt, ask: `${page.prompt.ask} Again.` },
 							}
 						: page,
 				),
@@ -81,6 +83,6 @@ describe("the fingerprint a saved Forest game carries", () => {
 
 	it("is the same on every build of the same data", () => {
 		assert.equal(fingerprintWith(), unchanged);
-		assert.match(unchanged, /^[0-9a-f]{64}$/);
+		assert.match(unchanged, UNCHANGED_PATTERN);
 	});
 });

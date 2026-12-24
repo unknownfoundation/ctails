@@ -110,7 +110,7 @@ const writePartReferences = (
 	const name = attributes["data-part"];
 
 	if (base && name) {
-		const part = base + (partFiles.get(name) ?? name + ".js");
+		const part = base + (partFiles.get(name) ?? `${name}.js`);
 		urls.push(
 			part,
 			index || base + resources.partDelivery.scriptIndex,
@@ -141,7 +141,7 @@ const buildRuntimeResourceLookup = (
 			? JSON.parse(files.readText(partIndex)).parts
 			: (manifest.parts?.files ?? []).map(({ name }) => ({
 					name,
-					file: name + ".js",
+					file: `${name}.js`,
 				}));
 	const partFiles = new Map(parts.map(({ name, file }) => [name, file]));
 	const searchResources = buildListedImageLookup(dist, listSearchImages, files);
@@ -166,7 +166,7 @@ const buildRuntimeResourceLookup = (
 			node.name === "html" &&
 			attributes["data-product"] === resources.packedQuizProduct
 		) {
-			const folder = "/" + partRoot + "/";
+			const folder = `/${partRoot}/`;
 			urls.push(
 				attributes["data-part-list"] ||
 					folder + resources.partDelivery.scriptIndex,
@@ -192,7 +192,7 @@ const buildRuntimeResourceLookup = (
 			urls.push(
 				...(manifest.dist?.files ?? [])
 					.filter((file) => file.startsWith(assets.portraits.delivered))
-					.map((file) => "/" + file),
+					.map((file) => `/${file}`),
 			);
 		}
 

@@ -1,0 +1,92 @@
+[
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=home",
+		"reasons": ["home"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=home&dialog=about",
+		"reasons": ["About"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=home&notice=unavailable",
+		"reasons": ["notice: questions unavailable"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=setup",
+		"reasons": ["setup"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=setup&area=identity",
+		"reasons": ["setup with disabled lengths"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=setup&load=failed",
+		"reasons": ["setup, load failed"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=question",
+		"reasons": ["question"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&signal=10",
+		"reasons": ["last ten seconds"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&dialog=away",
+		"reasons": ["return window"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&dialog=leave",
+		"reasons": ["leave window"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=picktwo&picked=1",
+		"reasons": ["pick two, one picked"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=right&q=6",
+		"reasons": ["right verdict with source chips"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=wrong",
+		"reasons": ["wrong verdict"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=late",
+		"reasons": ["time up"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=end",
+		"reasons": ["end"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=summit",
+		"reasons": ["summit"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=noscript",
+		"reasons": ["no script"]
+	},
+	{
+		"page": "cloudballoon/index.html",
+		"state": "?state=longstem&area=analytics",
+		"reasons": ["longest question stem"]
+	}
+]

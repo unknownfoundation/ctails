@@ -6,6 +6,8 @@ import { describe, it } from "node:test";
 import { selectHeldForestRecords } from "../../../../../src/cloudforest/build/content/select-held-forest-records.mjs";
 import { ROOT } from "../../../../../scripts/shared/testing/roots.mjs";
 
+const RULES_BOOK_JSON_PATTERN = /rules\/book\.json/;
+
 const DATA = join(ROOT, "data/cloudforest");
 const readData = (name) =>
 	JSON.parse(readFileSync(join(DATA, `${name}.json`), "utf8"));
@@ -101,7 +103,7 @@ describe("the records Forest holds", () => {
 	it("stops at a rule book that fails its schema, which no record of a list can stand for", () => {
 		assert.throws(
 			() => select({ "rules/book": ({ games, ...book }) => book }),
-			/rules\/book\.json/,
+			new RegExp(RULES_BOOK_JSON_PATTERN),
 		);
 	});
 });

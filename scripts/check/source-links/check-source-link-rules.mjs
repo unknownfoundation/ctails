@@ -68,7 +68,7 @@ const hasCrossProductSource = ({
 }) => {
 	const label = resolveNormalizedText(anchor.attributes["aria-label"]);
 
-	if (target !== "_blank" || !safe || !label.endsWith(" " + newTab))
+	if (target !== "_blank" || !safe || !label.endsWith(` ${newTab}`))
 		return false;
 
 	const name = resolveNormalizedText(label.slice(0, -newTab.length));
@@ -81,7 +81,7 @@ const hasCrossProductSource = ({
 		name.length >= minimumNameLength &&
 		!EXPRESSION.test(name) &&
 		(listLink || !RAW_ADDRESS.test(name)) &&
-		(!text || name === text || name.startsWith(text + " — ")) &&
+		(!text || name === text || name.startsWith(`${text} — `)) &&
 		(!(
 			visible &&
 			[
@@ -92,7 +92,7 @@ const hasCrossProductSource = ({
 				"source.lifecycleList",
 			].includes(words.attributes["data-label"])
 		) ||
-			name.startsWith(visible + " — ")) &&
+			name.startsWith(`${visible} — `)) &&
 		anchor.children?.some((node) => hasSameGlyph(node, GLYPH))
 	);
 };
@@ -165,7 +165,7 @@ const isRawAddressText = (text, address, { url, dynamic }) => {
 		url?.hostname &&
 		url.origin !== WEB_ORIGIN &&
 		(text.toLowerCase() === url.host ||
-			text.toLowerCase().includes(url.host + "/"));
+			text.toLowerCase().includes(`${url.host}/`));
 	const sameRelativeAddress =
 		text === address && ADDRESS_LIKE_TEXT.test(address);
 

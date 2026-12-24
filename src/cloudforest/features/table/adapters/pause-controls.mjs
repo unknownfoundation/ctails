@@ -12,7 +12,7 @@ import {
 const PAUSE_OWL = ".pause-owl";
 
 export const readPausePointer = (event) =>
-	event.target.closest?.(PAUSE_CONTROL + "," + LAMP_CONTROL + ",#" + END_GAME);
+	event.target.closest?.(`${PAUSE_CONTROL},${LAMP_CONTROL},#${END_GAME}`);
 
 export const readEndControl = (page) => page.getElementById(END_GAME);
 
@@ -45,7 +45,7 @@ export function bindPauseCoverListeners(cover, leave, { resume, wake }) {
 	});
 	cover.addEventListener("click", (event) => {
 		if (event.target.closest(PAUSE_OWL)) wake();
-		else if (!event.target.closest(PAUSE_ART + ", .pause-actions")) resume();
+		else if (!event.target.closest(`${PAUSE_ART}, .pause-actions`)) resume();
 	});
 }
 

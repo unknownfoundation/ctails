@@ -5,6 +5,15 @@ import { buildCheckValues } from "../../../../shared/testing/fixtures/check-valu
 import { LOCALE_NAMESPACE_ALIASES } from "../../../../../src/sites.mjs";
 import { resolveLocaleNamespace } from "../../../../../src/shared/build/words.mjs";
 
+const THREE_NAME_FINDINGS_PATTERN =
+	/2 banned words read, 0 word keys read, 0 icon manifests read, 3 findings$/;
+const ONE_WORD_NAME_FINDING_PATTERN =
+	/2 banned words read, 2 word keys read, 0 icon manifests read, 1 finding$/;
+const THREE_WORD_NAME_FINDINGS_PATTERN =
+	/2 banned words read, 4 word keys read, 0 icon manifests read, 3 findings$/;
+const EXACT_INVALID_JSON_PATTERN = /^invalid JSON \(.+\)$/;
+const EXACT_FILES_MUST_BE_AN_OBJECT_PATTERN = /^files must be an object$/;
+
 const inspectNames = (files, { args = [] } = {}) => {
 	const report = runNames(buildCheckValues(files, args[0]), (file) =>
 		resolveLocaleNamespace(file, LOCALE_NAMESPACE_ALIASES),
@@ -41,7 +50,7 @@ const ICON_MANIFEST = "src/shared/config/aws-icon-files.json";
 it("reports the same malformed locale key from a module and a JSON record", () => {
 	const malformedKey = "bad_key";
 	for (const extension of ["json", "mjs"]) {
-		const path = "src/soup/locales/side." + extension;
+		const path = `src/soup/locales/side.${extension}`;
 		const result = inspectNames(
 			buildTree({ [path]: { [malformedKey]: "Shown", goodKey: "Also shown" } }),
 		);
@@ -92,12 +101,12 @@ describe("names check", () => {
 	});
 
 	for (const [name, source, problem] of [
-		["invalid JSON", "{", /^invalid JSON \(.+\)$/],
-		["no files map", {}, /^files must be an object$/],
+		["invalid JSON", "{", new RegExp(EXACT_INVALID_JSON_PATTERN)],
+		["no files map", {}, new RegExp(EXACT_FILES_MUST_BE_AN_OBJECT_PATTERN)],
 		[
 			"an array in place of the files map",
 			{ files: [] },
-			/^files must be an object$/,
+			new RegExp(EXACT_FILES_MUST_BE_AN_OBJECT_PATTERN),
 		],
 	]) {
 		it(`reports a present icon manifest with ${name}`, () => {
@@ -133,10 +142,7 @@ describe("names check", () => {
 			'names: src/soup/features/example.css: class ".old" names its history, its place in a row or a stop word',
 			'names: src/soup/lib/example.css: class ".tile" says "tile", which the glossary calls "card"',
 		]);
-		assert.match(
-			result.last,
-			/2 banned words read, 0 word keys read, 0 icon manifests read, 3 findings$/,
-		);
+		assert.match(result.last, THREE_NAME_FINDINGS_PATTERN);
 	});
 
 	it("uses the glossary for names of locale words", () => {
@@ -156,23 +162,20 @@ describe("names check", () => {
 		assert.deepEqual(result.lines.slice(0, -1), [
 			'names: src/soup/locales/side.json: key "side.tile" says "tile", which the glossary calls "card"',
 		]);
-		assert.match(
-			result.last,
-			/2 banned words read, 2 word keys read, 0 icon manifests read, 1 finding$/,
-		);
+		assert.match(result.last, ONE_WORD_NAME_FINDING_PATTERN);
 	});
 
 	it("allows a registered Forest game spelling only in its locale key position", () => {
 		const root = "src/cloudforest";
 		const result = inspectNames(
 			buildTree({
-				[root + "/config/site.json"]: { games: ["last-card"] },
-				[root + "/locales/rules.json"]: {
+				[`${root}/config/site.json`]: { games: ["last-card"] },
+				[`${root}/locales/rules.json`]: {
 					"last-card": { ready: "Ready" },
 					"absent-game": "Absent",
 					ready: { "last-card": "A misplaced name" },
 				},
-				[root + "/locales/side.json"]: { "last-card": "A different namespace" },
+				[`${root}/locales/side.json`]: { "last-card": "A different namespace" },
 			}),
 		);
 
@@ -182,10 +185,7 @@ describe("names check", () => {
 			`names: ${root}/locales/rules.json: key "rules.ready.last-card" is not lowerCamel segments`,
 			`names: ${root}/locales/side.json: key "side.last-card" is not lowerCamel segments`,
 		]);
-		assert.match(
-			result.last,
-			/2 banned words read, 4 word keys read, 0 icon manifests read, 3 findings$/,
-		);
+		assert.match(result.last, THREE_WORD_NAME_FINDINGS_PATTERN);
 	});
 
 	it("allows a registered Forest game spelling only in table-layout configuration", () => {
@@ -193,10 +193,10 @@ describe("names check", () => {
 		const result = inspectNames(
 			buildTree({
 				"docs/development/names.md": NAME_GRAMMAR,
-				[root + "/site.json"]: { games: ["last-card"] },
-				[root + "/table-layout/table.mjs"]:
+				[`${root}/site.json`]: { games: ["last-card"] },
+				[`${root}/table-layout/table.mjs`]:
 					'export default {"last-card": {}, "unlisted-game": {}};',
-				[root + "/labels.json"]: { "last-card": {} },
+				[`${root}/labels.json`]: { "last-card": {} },
 				"src/soup/config/example.json": [
 					// biome-ignore lint/style/useNamingConvention: The check receives a malformed configuration key.
 					{ tile: 1, fields: { Invalid_key: 2 } },
@@ -215,9 +215,9 @@ describe("names check", () => {
 
 	it("allows registered screen IDs only at the class layer and refuses unregistered IDs there", () => {
 		const root = "src/cloudforest/config";
-		const table = root + "/table-layout/table.mjs";
+		const table = `${root}/table-layout/table.mjs`;
 		const registry = {
-			[root + "/screen-classes.mjs"]:
+			[`${root}/screen-classes.mjs`]:
 				'export default [{name: "small-desktop"}];',
 		};
 		const lawful = inspectNames(
@@ -378,7 +378,7 @@ it("reports history and position in CSS classes and authored file names", () => 
 	];
 	const result = inspectNames(
 		buildTree({
-			...Object.fromEntries(paths.map((path) => ["src/soup/lib/" + path, ""])),
+			...Object.fromEntries(paths.map((path) => [`src/soup/lib/${path}`, ""])),
 			"src/soup/card.css": ".card-v-2, .card-p-note, .deck-2, .strip-3 {}",
 		}),
 	);

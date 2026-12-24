@@ -12,7 +12,7 @@ it("draws the current rung out of the model's target", () => {
 		hidden: true,
 		querySelector: (selector) => (selector === "progress" ? progress : null),
 	};
-	paintRungProgress(bar, true, 3, 10);
+	paintRungProgress({ bar, shown: true, value: 3, target: 10 });
 	assert.equal(bar.hidden, false);
 	assert.deepEqual(progress, { max: 10, value: 3 });
 });
@@ -35,18 +35,18 @@ it("paints the cards of a hand without writing a card count that no stylesheet r
 	const renderCard = (id) => ({
 		row: {
 			id,
-			style: { setProperty() {} },
-			toggleAttribute() {},
-			remove() {},
+			style: { setProperty: () => undefined },
+			toggleAttribute: () => undefined,
+			remove: () => undefined,
 		},
 		arriving: false,
 	});
-	paintSeatHand(
-		{},
-		() => hand,
-		() => [],
-		{ ids: ["a", "b"], hidden: false, renderCard },
-	);
+	paintSeatHand({
+		seat: {},
+		findElement: () => hand,
+		selectElements: () => [],
+		handState: { ids: ["a", "b"], hidden: false, renderCard },
+	});
 	assert.deepEqual(
 		children.map((row) => row.id),
 		["a", "b"],

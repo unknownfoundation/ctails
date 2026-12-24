@@ -87,7 +87,7 @@ export function bindEntryPress(press) {
 	const { document } = browser;
 	document.addEventListener("click", (event) => {
 		const row = event.target.closest(ROW);
-		if (!row || !event.target.closest(".row-head")) return;
+		if (!(row && event.target.closest(".row-head"))) return;
 		if (
 			!event.target.closest(ROW_KNOB) &&
 			(event.target.closest("a, button") || String(browser.getSelection()))

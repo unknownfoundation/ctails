@@ -21,6 +21,14 @@ import {
 	buildDomId,
 } from "../../../../src/shared/addresses/addresses.mjs";
 
+const PART_PATTERN = /part/;
+const PAGE_PATTERN = /page/;
+const TEXT_PATTERN = /from/;
+const BASE_PATTERN = /base/;
+const PARAMETER_PATTERN = /parameter/;
+const ANCHOR_PATTERN = /anchor/;
+const ID_PATTERN = /id/;
+
 const SOUP_PAGE = "cloudsoup/storage/index.html";
 const SUNSET_PAGE = "cloudsunset/index.html";
 const BALLOON_PAGE = "cloudballoon/index.html";
@@ -198,7 +206,7 @@ it("a page that is empty, absolute, or holds ? # .. or a double slash is refused
 	]) {
 		assert.throws(
 			() => buildAddress({ page, from: SOUP_PAGE }),
-			{ message: /page/ },
+			{ message: new RegExp(PAGE_PATTERN) },
 			`the page ${JSON.stringify(page)}`,
 		);
 	}
@@ -206,23 +214,23 @@ it("a page that is empty, absolute, or holds ? # .. or a double slash is refused
 
 it("with no base, a missing or malformed from is refused, naming from", () => {
 	assert.throws(() => buildAddress({ page: SUNSET_PAGE }), {
-		message: /from/,
+		message: new RegExp(TEXT_PATTERN),
 	});
 	assert.throws(() => buildAddress({ page: SUNSET_PAGE, from: "" }), {
-		message: /from/,
+		message: new RegExp(TEXT_PATTERN),
 	});
 	assert.throws(
 		() => buildAddress({ page: SUNSET_PAGE, from: "../x/index.html" }),
-		{ message: /from/ },
+		{ message: new RegExp(TEXT_PATTERN) },
 	);
 });
 
 it("a base that is empty or not a string is refused, naming the base", () => {
 	assert.throws(() => buildAddress({ page: SUNSET_PAGE, base: "" }), {
-		message: /base/,
+		message: new RegExp(BASE_PATTERN),
 	});
 	assert.throws(() => buildAddress({ page: SUNSET_PAGE, base: 7 }), {
-		message: /base/,
+		message: new RegExp(BASE_PATTERN),
 	});
 });
 
@@ -235,7 +243,7 @@ it("a parameter whose name cannot be written is refused, naming the parameter", 
 					from: SOUP_PAGE,
 					params: { [name]: "x" },
 				}),
-			{ message: /parameter/ },
+			{ message: new RegExp(PARAMETER_PATTERN) },
 			`the name ${JSON.stringify(name)}`,
 		);
 	}
@@ -250,7 +258,7 @@ it("a parameter whose value is not a string or a finite number is refused, namin
 					from: SOUP_PAGE,
 					params: { q: value },
 				}),
-			{ message: /parameter/ },
+			{ message: new RegExp(PARAMETER_PATTERN) },
 			`the value ${String(value)}`,
 		);
 	}
@@ -259,18 +267,18 @@ it("a parameter whose value is not a string or a finite number is refused, namin
 it("an anchor that is empty or not a string is refused, naming the anchor", () => {
 	assert.throws(
 		() => buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, anchor: "" }),
-		{ message: /anchor/ },
+		{ message: new RegExp(ANCHOR_PATTERN) },
 	);
 	assert.throws(
 		() => buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, anchor: 7 }),
-		{ message: /anchor/ },
+		{ message: new RegExp(ANCHOR_PATTERN) },
 	);
 });
 
 it("a part with no anchor is refused, naming the part", () => {
 	assert.throws(
 		() => buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, part: "name" }),
-		{ message: /part/ },
+		{ message: new RegExp(PART_PATTERN) },
 	);
 });
 
@@ -413,17 +421,19 @@ describe("buildDomId", () => {
 	});
 
 	it("an id that is empty or not a string is refused, naming the id", () => {
-		assert.throws(() => buildDomId(""), { message: /id/ });
-		assert.throws(() => buildDomId(undefined), { message: /id/ });
-		assert.throws(() => buildDomId(null), { message: /id/ });
-		assert.throws(() => buildDomId(7), { message: /id/ });
+		assert.throws(() => buildDomId(""), { message: new RegExp(ID_PATTERN) });
+		assert.throws(() => buildDomId(undefined), {
+			message: new RegExp(ID_PATTERN),
+		});
+		assert.throws(() => buildDomId(null), { message: new RegExp(ID_PATTERN) });
+		assert.throws(() => buildDomId(7), { message: new RegExp(ID_PATTERN) });
 	});
 
 	it("a part that is empty, uppercase, spaced or with a double hyphen is refused, naming the part", () => {
 		for (const part of ["", "Name", "a b", "a--b", "-a", "a-", "a/b", 7]) {
 			assert.throws(
 				() => buildDomId("amazon-s3", part),
-				{ message: /part/ },
+				{ message: new RegExp(PART_PATTERN) },
 				`the part ${JSON.stringify(part)}`,
 			);
 		}

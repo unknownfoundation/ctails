@@ -20,7 +20,7 @@ const PROMPT_HASH_MULTIPLIER = 31;
 
 // The heading already names the winners, so the line under it says only how the game ended.
 export function buildEndPrompt(table, variants) {
-	return buildPrompt(table, "ended." + table.report.reason, variants);
+	return buildPrompt({ table, key: `ended.${table.report.reason}`, variants });
 }
 
 export function findSeatSignals(table, actions) {
@@ -50,7 +50,7 @@ export function buildBoardScene({
 	buildCollectStandings,
 	buildRankedReportRows,
 	buildPlaces,
-	STATE_QUESTION: stateQuestion,
+	stateQuestion,
 	findOwlPromptKey,
 }) {
 	function buildSceneStandings(table, rule, signals) {
@@ -127,6 +127,15 @@ export function buildBoardScene({
 			cover,
 			signals,
 		});
+		const resolveQuestionWindow = () => {
+			if (cover || !table.question) {
+				return "closed";
+			}
+			if (table.question.revealed) {
+				return "verdict";
+			}
+			return stateQuestion;
+		};
 		return {
 			controls,
 			lit,
@@ -140,24 +149,26 @@ export function buildBoardScene({
 			pile: table.zones.pile?.slice(-pileLayers) ?? [],
 			pileShown: Boolean(table.lastCard || table.collect || table.ladder),
 			followMark,
-			questionWindow:
-				cover || !table.question
-					? "closed"
-					: table.question.revealed
-						? "verdict"
-						: stateQuestion,
+			questionWindow: resolveQuestionWindow(),
 			handsInert: Boolean(
 				cover || table.question || table.phase === PHASE_SUIT,
 			),
 			dealOwl: moves.some(
 				(move) => move.kind === "deal" || move.kind === "board-deal",
 			)
-				? buildPrompt(table, "dealing", variants, { seat: table.starter })
+				? buildPrompt({
+						table,
+						key: "dealing",
+						variants,
+						fields: { seat: table.starter },
+					})
 				: null,
 			standings,
 			plates,
-			owl: buildPrompt(table, key, variants, fields),
-			owlCover: cover ? buildPrompt(table, "cover." + cover, variants) : null,
+			owl: buildPrompt({ table, key, variants, fields }),
+			owlCover: cover
+				? buildPrompt({ table, key: `cover.${cover}`, variants })
+				: null,
 			endOwl: table.report ? buildEndPrompt(table, variants) : null,
 			captions,
 			moves,
@@ -167,7 +178,7 @@ export function buildBoardScene({
 	};
 }
 
-function buildPrompt(table, key, variants, fields = {}) {
+function buildPrompt({ table, key, variants, fields = {} }) {
 	let hash = table.seed;
 	for (const letter of key)
 		hash = Math.imul(hash ^ letter.charCodeAt(0), PROMPT_HASH_MULTIPLIER);
@@ -176,28 +187,73 @@ function buildPrompt(table, key, variants, fields = {}) {
 }
 
 function buildSceneMoves(_table, events) {
-	const buildSceneMove = (kind, card, from, to) => ({ kind, card, from, to });
+	const buildSceneMove = ({ kind, card, from, to }) => ({
+		kind,
+		card,
+		from,
+		to,
+	});
 	return events.flatMap((event) => {
 		const hand = formatHandZone(event.seat);
 		switch (event.type) {
 			case "boardLaid":
 				return event.ids.map((id) =>
-					buildSceneMove("board-deal", id, "deck", "board"),
+					buildSceneMove({
+						kind: "board-deal",
+						card: id,
+						from: "deck",
+						to: "board",
+					}),
 				);
 			case "cardDealt":
-				return buildSceneMove("deal", event.id, "deck", hand);
+				return buildSceneMove({
+					kind: "deal",
+					card: event.id,
+					from: "deck",
+					to: hand,
+				});
 			case "played":
-				return buildSceneMove("play", event.id, hand, "pile");
+				return buildSceneMove({
+					kind: "play",
+					card: event.id,
+					from: hand,
+					to: "pile",
+				});
 			case "discarded":
-				return buildSceneMove("discard", event.id, "deck", "pile");
+				return buildSceneMove({
+					kind: "discard",
+					card: event.id,
+					from: "deck",
+					to: "pile",
+				});
 			case "drew":
-				return buildSceneMove("take", event.id, "deck", hand);
+				return buildSceneMove({
+					kind: "take",
+					card: event.id,
+					from: "deck",
+					to: hand,
+				});
 			case "shed":
-				return buildSceneMove("drop", event.id, hand, "pile");
+				return buildSceneMove({
+					kind: "drop",
+					card: event.id,
+					from: hand,
+					to: "pile",
+				});
 			case "rebuilt":
 				return [
-					buildSceneMove("gather", event.ids, "pile", "shuffle"),
-					buildSceneMove("lay", event.ids, "shuffle", "deck"),
+					buildSceneMove({
+						kind: "gather",
+						card: event.ids,
+						from: "pile",
+						to: "shuffle",
+					}),
+					buildSceneMove({
+						kind: "lay",
+						card: event.ids,
+						from: "shuffle",
+						to: "deck",
+					}),
 				];
 			default:
 				return [];
@@ -211,7 +267,7 @@ function buildSceneCues(table, events, previous) {
 	return events.flatMap((event) => {
 		switch (event.type) {
 			case "signal":
-				return buildCue("sig" + event.seconds);
+				return buildCue(`sig${event.seconds}`);
 			case "picksChanged":
 				return buildCue(previous?.question?.picks.length ? "change" : "choose");
 			case "answerShown":
@@ -256,9 +312,13 @@ function buildOwlPromptFields(
 		portrait: table.seats.find((row) => row.id === actor)?.animals[0],
 		taken: table.takenThisTurn ?? 0,
 	};
-	const short = "table." + fields.shortKey;
+	const short = `table.${fields.shortKey}`;
 	if (boardLines[short])
-		fields.shortVariant = buildPrompt(table, short, boardLines).variant;
+		fields.shortVariant = buildPrompt({
+			table,
+			key: short,
+			variants: boardLines,
+		}).variant;
 	return fields;
 }
 
@@ -326,13 +386,16 @@ function findScenePromptKey(
 	events,
 	{ debt, actions, findOwlPromptKey },
 ) {
-	return events.some((event) => event.type === "rebuilt")
-		? "rebuilt"
-		: table.phase === PHASE_OWING && debt
-			? "take." + debt.reason
-			: table.finishingRound && !table.question
-				? "round.finishing"
-				: findOwlPromptKey(table, actions);
+	if (events.some((event) => event.type === "rebuilt")) {
+		return "rebuilt";
+	}
+	if (table.phase === PHASE_OWING && debt) {
+		return `take.${debt.reason}`;
+	}
+	if (table.finishingRound && !table.question) {
+		return "round.finishing";
+	}
+	return findOwlPromptKey(table, actions);
 }
 
 function buildSceneLights(table, controls, { cover, signals }) {
@@ -354,23 +417,28 @@ function buildSceneLights(table, controls, { cover, signals }) {
 		seats: cover ? [] : [...new Set(lit.map(findCardSeat).filter(Boolean))],
 		deck: !cover && lit.includes("deck"),
 	};
-	if (signals.gold) lit.push("plate:" + signals.gold);
+	if (signals.gold) lit.push(`plate:${signals.gold}`);
 	return { lit, lights, focus };
 }
 
 function buildVerdictCues(table, event, previous) {
 	return event.seatOutcomes
 		.filter((row) => row.outcome !== VERDICT_LATE)
-		.map((row) =>
-			buildCue(
-				row.outcome === VERDICT_RIGHT
-					? table.ladder
-						? "climb"
-						: VERDICT_RIGHT
-					: VERDICT_WRONG,
+		.map((row) => {
+			const resolveVerdictCue = () => {
+				if (row.outcome === VERDICT_RIGHT) {
+					if (table.ladder) {
+						return "climb";
+					}
+					return VERDICT_RIGHT;
+				}
+				return VERDICT_WRONG;
+			};
+			return buildCue(
+				resolveVerdictCue(),
 				table.lastCard && !previous?.question?.revealed ? "verdict" : undefined,
-			),
-		);
+			);
+		});
 }
 
 const buildCue = (name, after) => ({ name, after });

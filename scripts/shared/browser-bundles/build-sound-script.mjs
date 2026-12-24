@@ -23,13 +23,12 @@ export const buildSoundScript = (
 	])
 		readGraph(root, entry);
 
-	const start =
-		'import { startSound } from "./' + support.soundPreference + '";';
+	const start = `import { startSound } from "./${support.soundPreference}";`;
 	const settingSource = settingsFile
 		? 'import settings from "./' +
 			relative(root, resolve(root, settingsFile)).split(sep).join("/") +
 			'";'
-		: "const settings = " + JSON.stringify(settings) + ";";
+		: `const settings = ${JSON.stringify(settings)};`;
 	const call =
 		"startSound(settings, " +
 		JSON.stringify(api) +
@@ -39,8 +38,8 @@ export const buildSoundScript = (
 	const contents = [
 		start,
 		settingSource,
-		press ? 'import { bindPress } from "./' + support.press.feature + '";' : "",
-		press ? "bindPress(" + call + ");" : call + ";",
+		press ? `import { bindPress } from "./${support.press.feature}";` : "",
+		press ? `bindPress(${call});` : `${call};`,
 	].join("\n");
 	const { text } = bundleScript(
 		root,
@@ -52,7 +51,7 @@ export const buildSoundScript = (
 		bundle,
 	);
 
-	return "// " + title + ", built sound; nobody edits it by hand.\n" + text;
+	return `// ${title}, built sound; nobody edits it by hand.\n${text}`;
 };
 
 export const buildPressScript = (root, bundle, { support, ...inputs }) => {
@@ -83,8 +82,7 @@ const listBundledPages = (
 			entries.flatMap(([entry, start]) => {
 				readGraph(root, entry);
 
-				const contents =
-					"import { " + start + ' } from "./' + entry + '"; ' + start + "();";
+				const contents = `import { ${start} } from "./${entry}"; ${start}();`;
 
 				return bundleScript(
 					root,

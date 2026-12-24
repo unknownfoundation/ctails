@@ -25,10 +25,10 @@ export function paintQuestionBeforeTableTools(table, findElement, question) {
 	findElement(TABLE_TOOLS, table).before(question);
 }
 
-export function paintBoardPanelMount(page, table, findElement, game) {
+export function paintBoardPanelMount({ page, table, findElement, game }) {
 	const centre = findElement(TABLE_CENTRE, table);
 	const panel = page.createElement("section");
-	panel.className = "game-panel " + GAME_PANEL_PREFIX + game;
+	panel.className = `game-panel ${GAME_PANEL_PREFIX}${game}`;
 	panel.dataset.gamePanel = game;
 	centre.append(panel);
 }

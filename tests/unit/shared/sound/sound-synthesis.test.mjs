@@ -29,12 +29,12 @@ it("a sliding tone uses the gain envelope and a flat tone leaves the frequency f
 		createOscillator: () => oscillator,
 		destination: {},
 	};
-	const { startTone } = buildSoundSynthesis(
-		{ silenceShare: 0.001, glideShare: 0.5 },
-		(name) => durations.get(name),
-		() => master,
-		{ drawNoise: () => 0.75, readClock: () => 1000 },
-	);
+	const { startTone } = buildSoundSynthesis({
+		settings: { silenceShare: 0.001, glideShare: 0.5 },
+		calculateDurationSeconds: (name) => durations.get(name),
+		readMasterGain: () => master,
+		sources: { drawNoise: () => 0.75, readClock: () => 1000 },
+	});
 	const note = { from: 220, peak: 0.5, decay: 0.5 };
 	startTone(context, 1, { ...note, to: 440 });
 	assert.equal(oscillator.type, "sine");
@@ -208,12 +208,12 @@ const SYNTHESIS_SETTINGS = {
 };
 
 const openSynthesis = (readClock = () => 1000) => {
-	const synthesis = buildSoundSynthesis(
-		SYNTHESIS_SETTINGS,
-		(name) => CUE_DURATIONS[name],
-		() => undefined,
-		{ drawNoise: () => 0.75, readClock },
-	);
+	const synthesis = buildSoundSynthesis({
+		settings: SYNTHESIS_SETTINGS,
+		calculateDurationSeconds: (name) => CUE_DURATIONS[name],
+		readMasterGain: () => undefined,
+		sources: { drawNoise: () => 0.75, readClock },
+	});
 	return { synthesis, ...openSynthesisContext() };
 };
 

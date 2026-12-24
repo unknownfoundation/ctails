@@ -1,0 +1,187 @@
+[
+	{
+		"page": "cloudforest/index.html",
+		"state": "",
+		"reasons": ["game catalogue"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?dialog=about",
+		"reasons": ["About"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?notice=1",
+		"reasons": ["storage notice"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?notice=unavailable",
+		"reasons": ["notice: unavailable"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?notice=tabs",
+		"reasons": ["notice: tabs"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?step=1",
+		"reasons": ["setup step 1"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?step=2",
+		"reasons": ["setup step 2"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?step=3",
+		"reasons": ["setup step 3"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?step=3&game=collect",
+		"reasons": ["setup step 3, Collect"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?step=3&game=flash",
+		"reasons": ["setup step 3, Flash"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?step=3&game=ladder&seats=4",
+		"reasons": ["setup step 3, Ladder"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?state=choose",
+		"reasons": ["Last card table in turn"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=collect&state=ready",
+		"reasons": ["Collect table in turn"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=ladder&state=choose",
+		"reasons": ["Ladder table in turn"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=flash&state=pick&seats=4",
+		"reasons": ["Flash table in turn"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?state=suit",
+		"reasons": ["suit choice"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?state=must-take",
+		"reasons": ["must take"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?state=shuffle",
+		"reasons": ["shuffle"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=collect&state=question",
+		"reasons": ["Collect question"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=collect&state=right",
+		"reasons": ["Collect right"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=collect&state=wrong",
+		"reasons": ["Collect wrong"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=ladder&state=question",
+		"reasons": ["Ladder question"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=flash&state=question",
+		"reasons": ["Flash question"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=flash&state=pick",
+		"reasons": ["Flash pick"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=flash&state=shown",
+		"reasons": ["Flash answer shown"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?game=flash&state=late",
+		"reasons": ["Flash late"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?state=paused",
+		"reasons": ["paused"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?state=away",
+		"reasons": ["away"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?screen=end",
+		"reasons": ["Last card end"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?screen=end&game=collect",
+		"reasons": ["Collect end"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?screen=end&game=ladder",
+		"reasons": ["Ladder end"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?screen=end&game=flash",
+		"reasons": ["Flash end"]
+	},
+	{
+		"page": "cloudforest/index.html",
+		"state": "?screen=end&ceremony=1",
+		"reasons": ["ceremony"]
+	},
+	{
+		"page": "cloudforest/rules-last-card.html",
+		"state": "",
+		"reasons": ["rules page"]
+	},
+	{
+		"page": "cloudforest/rules-ladder.html",
+		"state": "",
+		"reasons": ["rules page"]
+	},
+	{
+		"page": "cloudforest/rules-collect.html",
+		"state": "",
+		"reasons": ["rules page"]
+	},
+	{
+		"page": "cloudforest/rules-flash.html",
+		"state": "",
+		"reasons": ["rules page"]
+	}
+]

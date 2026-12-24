@@ -18,12 +18,12 @@ it("clears the previous seat and marks only the acting seat as current", () => {
 		},
 	}));
 	const marks = [];
-	paintSeatMarker(
-		{ toggleAttribute: (...args) => marks.push(args) },
+	paintSeatMarker({
+		table: { toggleAttribute: (...args) => marks.push(args) },
 		seats,
-		seats[1],
-		true,
-	);
+		current: seats[1],
+		isOutlined: true,
+	});
 	assert.deepEqual([...states.values()], [{}, { "aria-current": "true" }]);
 	assert.deepEqual(marks, [["data-current-seat", true]]);
 });

@@ -4,7 +4,7 @@ import {
 	scheduleAfterOpeningFonts,
 	bindOpeningSelection,
 } from "../../../../src/cloudsunset/adapters/opening-page.mjs";
-import { registerFixture } from "../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the opening callback waits for load, fonts and two frames", async (t) => {
 	const page = registerFixture(t, { globals: true, loaded: false });

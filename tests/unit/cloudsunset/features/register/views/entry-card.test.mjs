@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderEntryCardView } from "../../../../../../src/cloudsunset/features/register/views/entry-card.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const words = {
 	readRawWord: (key) => key,
@@ -14,10 +14,14 @@ const words = {
 };
 
 test("an announcement read-on date stays under the marked source chip", () => {
-	const html = renderEntryCardView(
-		{ ref: "register#sample", kind: "entry", record: { summary: null } },
-		"end-date-set",
-		{
+	const html = renderEntryCardView({
+		registerEntry: {
+			ref: "register#sample",
+			kind: "entry",
+			record: { summary: null },
+		},
+		state: "end-date-set",
+		details: {
 			facts: [],
 			days: [],
 			date: null,
@@ -36,7 +40,7 @@ test("an announcement read-on date stays under the marked source chip", () => {
 			replacement: { replacement: "not-recorded", destination: "" },
 		},
 		words,
-	);
+	});
 	const doc = builtDocument(html);
 	assert.equal(
 		doc.querySelector(".source-links li a").textContent,
@@ -50,15 +54,15 @@ test("an announcement read-on date stays under the marked source chip", () => {
 
 function renderSampleCard(item, details = {}) {
 	return builtDocument(
-		renderEntryCardView(
-			{
+		renderEntryCardView({
+			registerEntry: {
 				ref: "register#sample",
 				kind: "entry",
 				record: { summary: null },
 				...item,
 			},
-			"end-date-set",
-			{
+			state: "end-date-set",
+			details: {
 				facts: [],
 				days: [],
 				date: null,
@@ -71,7 +75,7 @@ function renderSampleCard(item, details = {}) {
 				...details,
 			},
 			words,
-		),
+		}),
 	);
 }
 

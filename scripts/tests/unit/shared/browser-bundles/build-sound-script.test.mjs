@@ -14,6 +14,11 @@ import {
 	SOUND_ROOT,
 } from "./fixtures/sound-values.mjs";
 
+const SOUND_SOURCE_PATH_LEAK_PATTERN =
+	/src\/shared\/features\/sound\.js|config\/sounds\.json|\bsound\.js\b|\bsounds\.json\b/;
+const SOUND_BUILD_SOURCE_LEAK_PATTERN =
+	/(?:src\/shared\/|config\/sounds\.json|\b(?:press-sound|sound)\.js\b|\bsounds\.json\b)/;
+
 const checkCue = (files, entry, name) => {
 	const findings = prepareCueWarnings(files, entry, { known: {} });
 
@@ -34,7 +39,7 @@ for (const [body, expected] of [
 	["{ const play = () => {}; play('missing'); }", "known"],
 	["const ring = play; ring('missing');", "known"],
 ])
-	it("checks the cue in " + body, () => {
+	it(`checks the cue in ${body}`, () => {
 		const entry = "src/cloudforest/page.mjs";
 		const files = {
 			[entry]: `import { play, sound } from './sound.mjs'; export function startPage() { ${body} }`,
@@ -76,17 +81,17 @@ for (const [product, call, binding] of [
 ])
 	for (const name of ["missing", "known"]) {
 		it(`${product} ${call} ${name === "missing" ? "refuses an unknown" : "accepts a configured"} cue`, () => {
-			const folder = "src/" + product + "/";
-			const entry = folder + "page.mjs";
+			const folder = `src/${product}/`;
+			const entry = `${folder}page.mjs`;
 			const sound =
 				call === "sound.play"
 					? 'import { sound } from "./sound.mjs";'
 					: `import { ${binding} } from './sound.mjs';`;
 			const files = {
 				[entry]: `${sound} export function startPage() { ${call}('${name}'); }`,
-				[folder + "sound.mjs"]:
+				[`${folder}sound.mjs`]:
 					"export function play() {} export const sound = { play };",
-				[folder + "unused.mjs"]:
+				[`${folder}unused.mjs`]:
 					"export function discarded() { play('unshipped'); }",
 			};
 
@@ -121,7 +126,7 @@ for (const [call, binding] of [
 			it(`${scope} constant ${name} in ${call}`, () => {
 				const entry = "src/cloudforest/page.mjs";
 				const files = {
-					[entry]: `import ${binding.startsWith("*") ? binding : "{ " + binding + " }"} from './sound.mjs'; ${scope === "imported" ? 'import { CUE_NAME as CUE } from "./sound.mjs";' : ""} ${body(name)}`,
+					[entry]: `import ${binding.startsWith("*") ? binding : `{ ${binding} }`} from './sound.mjs'; ${scope === "imported" ? 'import { CUE_NAME as CUE } from "./sound.mjs";' : ""} ${body(name)}`,
 					"src/cloudforest/sound.mjs": `export function play() {} export const CUE_NAME = '${name}';`,
 				};
 
@@ -190,18 +195,15 @@ it("the product sound script preserves its settings without naming source files"
 		Object.values(family.ProductSound.settings.limiter),
 		[-23, 25, 10],
 	);
-	assert.doesNotMatch(
-		text,
-		/src\/shared\/features\/sound\.js|config\/sounds\.json|\bsound\.js\b|\bsounds\.json\b/,
-	);
+	assert.doesNotMatch(text, SOUND_SOURCE_PATH_LEAK_PATTERN);
 });
 
 for (const [api, values] of [
 	["balloonSound", [-23, 25, 10]],
 	["forestSound", [-17, 4, 8]],
 ])
-	it(api + " reads the limiter from the supplied settings file", () => {
-		const settingsFile = SOUND_ROOT + "/sounds.json";
+	it(`${api} reads the limiter from the supplied settings file`, () => {
+		const settingsFile = `${SOUND_ROOT}/sounds.json`;
 		const compiler = prepareSoundCompiler({
 			[settingsFile]: limiterSettings(values),
 		});
@@ -225,7 +227,7 @@ for (const [api, values] of [
 
 const pressCompiler = (root, environment) =>
 	prepareSoundCompiler(
-		{ [root + "/" + DELIVERY_SUPPORT.press.settings]: pressSettings },
+		{ [`${root}/${DELIVERY_SUPPORT.press.settings}`]: pressSettings },
 		environment,
 	);
 
@@ -235,14 +237,11 @@ it("the shared press script names no source file", () => {
 	const { family } = compiler.observe();
 
 	assert.deepEqual(Object.keys(family), ["sound"]);
-	assert.doesNotMatch(
-		text,
-		/(?:src\/shared\/|config\/sounds\.json|\b(?:press-sound|sound)\.js\b|\bsounds\.json\b)/,
-	);
+	assert.doesNotMatch(text, SOUND_BUILD_SOURCE_LEAK_PATTERN);
 });
 
 it("builds the shared press script from the source tree when invoked from another folder", () => {
-	const root = SOUND_ROOT + "/product";
+	const root = `${SOUND_ROOT}/product`;
 	const compiler = pressCompiler(root);
 	buildPressScript(root, BUNDLE_SETTINGS, compiler.inputs);
 	const { family, pressed } = compiler.observe();
@@ -252,7 +251,7 @@ it("builds the shared press script from the source tree when invoked from anothe
 		[root, DELIVERY_SUPPORT.press.feature],
 	]);
 	assert.deepEqual(compiler.importedSettings, [
-		root + "/" + DELIVERY_SUPPORT.press.settings,
+		`${root}/${DELIVERY_SUPPORT.press.settings}`,
 	]);
 	assert.deepEqual(pressed, [family.sound]);
 	assert.ok(Object.hasOwn(family.sound.settings.sounds, "press"));

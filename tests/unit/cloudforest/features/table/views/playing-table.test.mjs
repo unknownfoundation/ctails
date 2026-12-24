@@ -7,7 +7,13 @@ it("marks the play screen, game, hands and seat count together", () => {
 	const main = { dataset: {} };
 	const attrs = [];
 	const table = { dataset: {}, toggleAttribute: (...args) => attrs.push(args) };
-	paintPlayingTable(main, table, "ladder", true, 4);
+	paintPlayingTable({
+		main,
+		table,
+		game: "ladder",
+		hasHand: true,
+		seatCount: 4,
+	});
 	assert.deepEqual(main.dataset, { screen: "play", seats: "4" });
 	assert.deepEqual(table.dataset, {
 		engine: "ladder",

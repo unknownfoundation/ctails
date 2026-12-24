@@ -9,16 +9,21 @@ import { startPageInputs } from "../../../../../../src/cloudforest/build/page-in
 import { readSourceRecord } from "../../../../../../src/shared/build/source-record.mjs";
 import "../../../../../../src/cloudforest/features/setup/managers/areas.mjs";
 
+const APPLY_SELECTED_GAME_GAME_SHOW_SETUP_OPENER_PATTERN =
+	/applySelectedGame\(game\);\s*showSetup\(1, opener\)/;
+const CLASS_GAME_RULES_PATTERN = /class="game-rules"/;
+const CLASS_ACTION_BUTTON_NEXT_PATTERN = /class="action-button r-next"/;
+
 it("limits a player's editable name to the current configuration", () => {
-	const cap = runForestModules(
-		["features/setup/managers/setup.mjs"],
-		"formatCappedSeatName",
-		{
+	const cap = runForestModules({
+		paths: ["features/setup/managers/setup.mjs"],
+		source: "formatCappedSeatName",
+		sandbox: {
 			gameData: { shared: { seatNames: { maximumCharacters: 7 } } },
 			formatSeatName: (name, maximum) => name.slice(0, maximum),
 		},
-		{ skipInitializers: ["features/setup/managers/setup.mjs"] },
-	);
+		options: { skipInitializers: ["features/setup/managers/setup.mjs"] },
+	});
 	assert.equal(cap("Rowan Birch"), "Rowan B");
 });
 
@@ -30,26 +35,26 @@ it("limits a player's editable name to the current configuration", () => {
 	it("the game button opens the first setting directly and keeps a separate Rules link", () => {
 		assert.match(
 			read("features/setup/managers/setup.mjs"),
-			/applySelectedGame\(game\);\s*showSetup\(1, opener\)/,
+			APPLY_SELECTED_GAME_GAME_SHOW_SETUP_OPENER_PATTERN,
 		);
 		// the rules are a page of their own, reached by a link on the game's card
 		assert.match(
 			read("features/setup/views/game-choice.mjs"),
-			/class="game-rules"/,
+			CLASS_GAME_RULES_PATTERN,
 		);
 		assert.doesNotMatch(
 			read("features/rules/views/rules.mjs"),
-			/class="action-button r-next"/,
+			CLASS_ACTION_BUTTON_NEXT_PATTERN,
 		);
 	});
 
 	it("setup opens on the configured two seats in every game that allows two, a replay and an address keeping theirs", () => {
-		const openingSeats = runForestModules(
-			["features/setup/managers/areas.mjs"],
-			"resolveOpeningSeats",
-			{},
-			{ skipInitializers: ["features/setup/managers/areas.mjs"] },
-		);
+		const openingSeats = runForestModules({
+			paths: ["features/setup/managers/areas.mjs"],
+			source: "resolveOpeningSeats",
+			sandbox: {},
+			options: { skipInitializers: ["features/setup/managers/areas.mjs"] },
+		});
 		const preferred = readSourceRecord(read("config/site.mjs")).seats.chosen;
 		assert.equal(preferred, "2");
 		for (const allow of [

@@ -198,6 +198,8 @@
 /* Four games form complete rows at each catalogue width. */
 .setup {
 	--games-width: 100%;
+	position: relative;
+	z-index: 1;
 }
 @scope (
 	:root:is(
@@ -228,10 +230,7 @@
 	margin-block-start: var(--space-2);
 	color: var(--paper-muted);
 }
-.setup {
-	position: relative;
-	z-index: 1;
-}
+
 @scope (
 	:root:is(
 		[data-screen-class="tablet"],

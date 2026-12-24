@@ -1,4 +1,4 @@
-export function paintSeatMarker(table, seats, current, isOutlined) {
+export function paintSeatMarker({ table, seats, current, isOutlined }) {
 	table.toggleAttribute("data-current-seat", isOutlined);
 	for (const seat of seats) {
 		if (isOutlined && seat === current)

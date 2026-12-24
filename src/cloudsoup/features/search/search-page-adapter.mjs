@@ -1,3 +1,4 @@
+import { logError } from "../../../shared/logger.mjs";
 import { SUNSET_LABEL } from "../../consts/source-words.mjs";
 import {
 	RESULTS,
@@ -70,7 +71,11 @@ export function buildSearchPlacement({
 	};
 }
 
-export function buildSearchPage(page, renderResultFragment) {
+export function buildSearchPage(
+	page,
+	renderResultFragment,
+	reportFailure = logError,
+) {
 	const { findElement, browser, pageDocument, find, drop, search, root } = page;
 	const controls = {
 		clearSearchButton: findElement(FIND_CLEAR),
@@ -97,7 +102,7 @@ export function buildSearchPage(page, renderResultFragment) {
 		readFailure: () => drop.dataset.failure,
 		isNarrow: page.layout.isNarrow,
 		notices: page.notices,
-		reportFailure: (error) => browser.console.error(error),
+		reportFailure,
 		readWords: () => ({
 			found: found.dataset.words,
 			empty: emptyWord.dataset.words,

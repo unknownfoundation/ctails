@@ -3,6 +3,15 @@ import { describe, it } from "node:test";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import { runMetadata } from "../../../../check/metadata/metadata.mjs";
 
+const NO_BUILT_PAGE_PATTERN = /no built page/;
+const CLEAN_METADATA_SUMMARY_PATTERN =
+	/1 built pages read, 1 meta tags read, 0 findings$/;
+const METADATA_FINDINGS_SUMMARY_PATTERN =
+	/3 built pages read, 3 meta tags read, 2 findings$/;
+const NO_SERVICE_NAMES_PATTERN = /no service names/;
+const METADATA_FINDING_SUMMARY_PATTERN =
+	/1 built pages read, 1 meta tags read, 1 finding$/;
+
 const inspectMetadata = (files, { args = [] } = {}) => {
 	const report = runMetadata(buildCheckValues(files, args[0]));
 	return { ...report, last: report.lines.at(-1) };
@@ -10,7 +19,7 @@ const inspectMetadata = (files, { args = [] } = {}) => {
 
 const SOUP_CARDS = "data/cloudsoup/cards/storage.json";
 const SUNSET_ENTRIES = "data/cloudsunset/register/entries.json";
-const HOME = "dist/cloudsoup/index.html";
+const BUILT_SOUP_PAGE = "dist/cloudsoup/index.html";
 
 const buildFixture = (html, files = {}) => {
 	return {
@@ -22,7 +31,7 @@ const buildFixture = (html, files = {}) => {
 			{ name: { text: "CloudFormation" }, shortName: null },
 		],
 		[SUNSET_ENTRIES]: [{ record: { name: "Amazon WorkDocs" } }],
-		[HOME]: html,
+		[BUILT_SOUP_PAGE]: html,
 		...files,
 	};
 };
@@ -37,7 +46,7 @@ const bindBuildAvailabilityCases = () => {
 		);
 
 		assert.equal(result.code, 1);
-		assert.match(result.lines.join("\n"), /no built page/);
+		assert.match(result.lines.join("\n"), NO_BUILT_PAGE_PATTERN);
 	});
 
 	it("reports a missing build in the default scope when the product has a build registration", () => {
@@ -66,10 +75,12 @@ const bindBuildAvailabilityCases = () => {
 	});
 
 	it("fails when the service catalogue is missing", () => {
-		const result = inspectMetadata({ [HOME]: '<meta charset="utf-8">' });
+		const result = inspectMetadata({
+			[BUILT_SOUP_PAGE]: '<meta charset="utf-8">',
+		});
 
 		assert.equal(result.code, 1);
-		assert.match(result.lines.join("\n"), /no service names/);
+		assert.match(result.lines.join("\n"), NO_SERVICE_NAMES_PATTERN);
 	});
 };
 
@@ -166,23 +177,20 @@ describe("built metadata", () => {
 	];
 
 	for (const [kind, markup, name] of forbiddenValues) {
-		it("refuses " + kind + " metadata containing a mark", () => {
+		it(`refuses ${kind} metadata containing a mark`, () => {
 			const result = inspectMetadata(
-				buildFixture("<head>\n" + markup + "\n</head>"),
+				buildFixture(`<head>\n${markup}\n</head>`),
 			);
 
 			assert.equal(result.code, 1);
 			assert.ok(
 				result.lines.some(
 					(line) =>
-						line.includes(HOME + ":2:") &&
+						line.includes(`${BUILT_SOUP_PAGE}:2:`) &&
 						line.toLowerCase().includes(name.toLowerCase()),
 				),
 			);
-			assert.match(
-				result.last,
-				/1 built pages read, 1 meta tags read, 1 finding$/,
-			);
+			assert.match(result.last, METADATA_FINDING_SUMMARY_PATTERN);
 		});
 	}
 
@@ -197,10 +205,7 @@ describe("built metadata", () => {
 		);
 
 		assert.equal(result.code, 0, result.lines.join("\n"));
-		assert.match(
-			result.last,
-			/1 built pages read, 1 meta tags read, 0 findings$/,
-		);
+		assert.match(result.last, CLEAN_METADATA_SUMMARY_PATTERN);
 	});
 
 	it("reads the assembled redirect and the separately built Sunset register", () => {
@@ -213,10 +218,7 @@ describe("built metadata", () => {
 		);
 
 		assert.equal(result.code, 1);
-		assert.match(
-			result.last,
-			/3 built pages read, 3 meta tags read, 2 findings$/,
-		);
+		assert.match(result.last, METADATA_FINDINGS_SUMMARY_PATTERN);
 	});
 
 	bindBuildAvailabilityCases();

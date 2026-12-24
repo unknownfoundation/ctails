@@ -64,7 +64,12 @@ export async function loadTable(gameId) {
 	// the window's controls come in the focus order before the table's three buttons
 	paintQuestionBeforeTableTools(table, findElement, readQuestionWindow());
 	if (gameId === GAME.collect || !gameData.offers[gameId].handSize)
-		paintBoardPanelMount(pageDocument, table, findElement, gameId);
+		paintBoardPanelMount({
+			page: pageDocument,
+			table,
+			findElement,
+			game: gameId,
+		});
 	bindTableSeats(paintMountedTableSeats(table, selectElements));
 	bindTableHands(tableSeats, findElement, bindHandRail);
 	bindPauseControls(...readTableControls(pageDocument, table, findElement));

@@ -32,13 +32,13 @@ it("reports an unreadable font and leaves the stylesheet in place", async () => 
 	);
 	const report = await runWordmarkCommand([root], {
 		readBytes: (path) => {
-			throw Error(path + ": missing font");
+			throw Error(`${path}: missing font`);
 		},
 		publish: () => assert.fail("published without readable fonts"),
 	});
 	assert.deepEqual(report, {
 		code: 1,
-		problem: join(root, missing) + ": missing font",
+		problem: `${join(root, missing)}: missing font`,
 		drawings: [],
 	});
 });

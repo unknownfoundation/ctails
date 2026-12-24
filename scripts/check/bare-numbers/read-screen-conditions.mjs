@@ -35,7 +35,7 @@ const readCssQueries = (path, source) => {
 const readConditions = (record) =>
 	Array.isArray(record)
 		? record.map(({ name, predicate, description }) => ({
-				name: "--" + name,
+				name: `--${name}`,
 				predicate,
 				description,
 			}))
@@ -56,7 +56,7 @@ const isContainerThreshold = (name, tokenPath, queries) => {
 	);
 	const stem = tokenPath.replace(TOKEN_FILE_EXTENSION, "");
 	return (
-		uses.some(({ path }) => path === stem + ".css") &&
+		uses.some(({ path }) => path === `${stem}.css`) &&
 		uses.every(
 			({ kind, path }) =>
 				kind === "container" && dirname(path) === dirname(stem),

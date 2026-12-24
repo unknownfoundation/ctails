@@ -4,6 +4,8 @@ import { dirname, join } from "node:path";
 import { checkRecord } from "./schema.mjs";
 import { ROOT } from "./source-files.mjs";
 
+const leadingPunctuationPattern = /^[.:\s]+/;
+
 export const LEFT_OUT_REPORT_FILE = "reports/build/left-out-records.json";
 
 /**
@@ -92,7 +94,7 @@ export const checkRecordLists = ({
 			continue;
 		}
 		const index = Number(matched[1]);
-		const reason = matched[2].replace(/^[.:\s]+/, "").trim();
+		const reason = matched[2].replace(leadingPunctuationPattern, "").trim();
 		const { failures } = lists[position];
 		failures.set(
 			index,
@@ -132,15 +134,17 @@ export const selectHeldLists = (lists, { knownIds = [], report } = {}) => {
 	while (changed) {
 		changed = false;
 		const held = new Set(outside);
-		settled.forEach(({ kept }, position) => {
+		for (const [position, { kept }] of settled.entries()) {
 			for (const record of kept) held.add(lists[position].identify(record));
-		});
-		settled.forEach((list, position) => {
+		}
+		for (const [position, list] of settled.entries()) {
 			const { identify, references = () => [], label } = lists[position];
 			const stillKept = [];
 			for (const record of list.kept) {
 				const followed = [
-					...new Set(references(record).filter((id) => !held.has(id))),
+					...new Set(
+						references(record).filter((referenceId) => !held.has(referenceId)),
+					),
 				];
 				if (followed.length === 0) {
 					stillKept.push(record);
@@ -155,7 +159,7 @@ export const selectHeldLists = (lists, { knownIds = [], report } = {}) => {
 				changed = true;
 			}
 			list.kept = stillKept;
-		});
+		}
 	}
 	return settled;
 };

@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { renderFoot } from "../../../../../src/cloudsunset/build/templates/foot-view.mjs";
 
+const SVG_ID_HERON_ASLEEP_PATTERN = /<svg id="heron-asleep">/;
+
 test("wraps the supplied sleeping heron and mark in the family foot model", () => {
 	const model = renderFoot({ buildVersion: "1.2.3" }, "family-foot", {
 		siteFoot: (options) => options,
-		drawing: (name) => '<svg id="' + name + '"></svg>',
+		drawing: (name) => `<svg id="${name}"></svg>`,
 		about: {},
 		used: new Set(),
 		readRawWord: (key) => key,
@@ -20,5 +22,5 @@ test("wraps the supplied sleeping heron and mark in the family foot model", () =
 			' aria-haspopup="dialog" aria-controls="about"',
 		],
 	);
-	assert.match(model.scene, /<svg id="heron-asleep">/);
+	assert.match(model.scene, SVG_ID_HERON_ASLEEP_PATTERN);
 });

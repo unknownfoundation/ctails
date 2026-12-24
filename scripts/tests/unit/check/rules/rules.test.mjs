@@ -3,6 +3,10 @@ import { describe, it } from "node:test";
 import { runRules } from "../../../../check/rules/rules.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const BALLOON_RULE_READ_FAILURE_PATTERN =
+	/^rules: 0 rule keys read, 0 rules files read, 1 finding in balloon$/;
+const SEATS_HAS_NO_CODE_CONSUMER_PATTERN = /"seats" has no code consumer/;
+
 const inspectRules = (files, { args = [] } = {}) => {
 	const report = runRules(buildCheckValues(files, args[0]));
 	return { ...report, last: report.lines.at(-1) };
@@ -181,7 +185,7 @@ describe("rules check", () => {
 
 	it("checks Ladder’s height choices and base against the rules words", () => {
 		const forestSourceFolder = "src/cloudforest";
-		const file = forestSourceFolder + "/config/rules/ladder.json";
+		const file = `${forestSourceFolder}/config/rules/ladder.json`;
 		const words = {
 			ladder: {
 				height:
@@ -192,15 +196,15 @@ describe("rules check", () => {
 		const run = (locale) =>
 			inspectRules({
 				[file]: { heights: [5, 10, 15], base: 0, note: null, mode: "open" },
-				[forestSourceFolder + "/config/rules/ladder.schema.json"]: {
+				[`${forestSourceFolder}/config/rules/ladder.schema.json`]: {
 					type: "object",
 				},
-				[forestSourceFolder + "/config/rules/notes.txt"]: "About the rules",
-				[forestSourceFolder + "/features/rules/engine/rule-sheet.mjs"]:
+				[`${forestSourceFolder}/config/rules/notes.txt`]: "About the rules",
+				[`${forestSourceFolder}/features/rules/engine/rule-sheet.mjs`]:
 					"export {};",
-				[forestSourceFolder + "/build/content/rules.mjs"]:
+				[`${forestSourceFolder}/build/content/rules.mjs`]:
 					"export const read = rules => [rules.heights, rules.base, rules.note, rules.mode];",
-				[forestSourceFolder + "/locales/rules.json"]: locale,
+				[`${forestSourceFolder}/locales/rules.json`]: locale,
 			});
 		const lawful = run(words);
 
@@ -258,12 +262,12 @@ describe("rules check", () => {
 		for (const ordinal of ["first", "third", "fifteenth"]) {
 			const result = inspectRules(
 				buildTree({
-					[path]: { turn: "Your " + ordinal + " card lays a set." },
+					[path]: { turn: `Your ${ordinal} card lays a set.` },
 				}),
 			);
 			assert.equal(result.code, 1);
 			assert.ok(
-				result.lines.some((line) => line.includes('spells "' + ordinal + '"')),
+				result.lines.some((line) => line.includes(`spells "${ordinal}"`)),
 			);
 		}
 		assert.equal(
@@ -286,7 +290,7 @@ describe("rules check", () => {
 		const path = "src/soup/config/rules";
 		const input = {
 			".gitignore": "local-[ab].json\n",
-			[path + "/local-a.json"]: { padding: 2 },
+			[`${path}/local-a.json`]: { padding: 2 },
 		};
 		const control = inspectRules(buildTree(input));
 
@@ -297,7 +301,7 @@ describe("rules check", () => {
 		);
 
 		const planted = inspectRules(
-			buildTree({ ...input, [path + "/local-c.json"]: { padding: 2 } }),
+			buildTree({ ...input, [`${path}/local-c.json`]: { padding: 2 } }),
 		);
 
 		assert.equal(planted.code, 1, planted.stderr);
@@ -323,10 +327,7 @@ describe("rules check", () => {
 		);
 
 		assert.equal(narrowed.code, 1);
-		assert.match(
-			narrowed.last,
-			/^rules: 0 rule keys read, 0 rules files read, 1 finding in balloon$/,
-		);
+		assert.match(narrowed.last, BALLOON_RULE_READ_FAILURE_PATTERN);
 	});
 
 	it("finds a key of a rules file that nothing reads", () => {
@@ -365,7 +366,7 @@ describe("rules check", () => {
 		);
 
 		assert.equal(result.code, 1);
-		assert.match(result.lines[0], /"seats" has no code consumer/);
+		assert.match(result.lines[0], SEATS_HAS_NO_CODE_CONSUMER_PATTERN);
 	});
 
 	it("recognizes a setting consumed by an indexed lookup", () => {

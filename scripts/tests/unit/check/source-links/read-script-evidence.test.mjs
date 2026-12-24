@@ -14,6 +14,10 @@ import {
 	readSourceScript as readScript,
 	checkNoScriptFindings,
 } from "../../../../shared/testing/fixtures/source-link-values.mjs";
+
+const CLEAN_SCRIPT_ANCHOR_SUMMARY_PATTERN =
+	/2 anchors read, 0 source-link exceptions used, 0 findings$/;
+
 const external = "https://example.org/guide";
 
 const sameTab = "leaves its product without a new tab";
@@ -68,7 +72,7 @@ it("finds an AWS destination stored in a script constant and assigned to a runti
 	assert.equal(result.code, 1, result.stderr);
 	assert.ok(
 		result.lines.some((line) =>
-			line.includes(SCRIPT + ":2: AWS link must use"),
+			line.includes(`${SCRIPT}:2: AWS link must use`),
 		),
 	);
 });
@@ -222,7 +226,7 @@ it("reports the write line when Object.assign sets an external destination", asy
 	assert.equal(result.code, 1, result.last);
 	assert.ok(
 		result.lines.some((line) =>
-			line.includes(SCRIPT + ":2: leaves its product"),
+			line.includes(`${SCRIPT}:2: leaves its product`),
 		),
 	);
 });
@@ -233,9 +237,9 @@ const oneAnchor =
 	/1 source-law pages read, 0 loader parts read, 0 scripts read, 1 anchors read, 0 source-link exceptions used, 0 findings$/;
 
 it("source links preserves the count beside an inert inline note", async () => {
-	const live = '<script type="  text/javascript  ">' + linkScript + "</script>";
+	const live = `<script type="  text/javascript  ">${linkScript}</script>`;
 	for (const firstLine of ["", INERT_INLINE_NOTE]) {
-		const result = await readPage(firstLine + "\n" + live);
+		const result = await readPage(`${firstLine}\n${live}`);
 		assert.equal(result.code, 0, result.stderr);
 		assert.match(result.last, oneAnchor);
 	}
@@ -252,24 +256,21 @@ it("source links reads both a linked body and a Unicode-padded type", async () =
 	const result = await readPage(body);
 
 	assert.equal(result.code, 0, result.stderr);
-	assert.match(
-		result.last,
-		/2 anchors read, 0 source-link exceptions used, 0 findings$/,
-	);
+	assert.match(result.last, CLEAN_SCRIPT_ANCHOR_SUMMARY_PATTERN);
 });
 
 it("source links keeps commented anchor markup out of a live script's count", async () => {
 	const body =
 		linkScript +
 		"\nnode.innerHTML = '<!-- <a href=\"https://example.test/guide\">Guide</a> -->';";
-	const result = await readPage("<script>" + body + "</script>");
+	const result = await readPage(`<script>${body}</script>`);
 
 	assert.equal(result.code, 0, result.stderr);
 	assert.match(result.last, oneAnchor);
 });
 
 for (const [envelope, html, anchors, pageAnchors = anchors] of [
-	["a closing tag with a space", "<script>" + linkScript + "</script >", 0],
+	["a closing tag with a space", `<script>${linkScript}</script >`, 0],
 	[
 		"markup following a greater-than sign in an attribute",
 		"<script data-example=\"> <a href='extra.html'>Extra</a>\">" +
@@ -279,17 +280,17 @@ for (const [envelope, html, anchors, pageAnchors = anchors] of [
 	],
 	[
 		"markup in a textarea",
-		"<textarea><script>" + linkScript + "</script></textarea>",
+		`<textarea><script>${linkScript}</script></textarea>`,
 		1,
 	],
 	[
 		"a spaced closing tag in a string",
-		"<script>const text = '</script >';\n" + linkScript + "</script>",
+		`<script>const text = '</script >';\n${linkScript}</script>`,
 		1,
 		2,
 	],
 ]) {
-	it("source links keeps the inline boundary for " + envelope, async () => {
+	it(`source links keeps the inline boundary for ${envelope}`, async () => {
 		const result = await readPage(html);
 
 		assert.equal(readInlineScriptAnchors(html).length, anchors);
@@ -312,7 +313,7 @@ for (const [envelope, html, anchors, pageAnchors = anchors] of [
 
 const checkSourceLinkScript = async (source) => {
 	const body = source + linkScript;
-	const result = await readPage("<script>" + body + "</script>");
+	const result = await readPage(`<script>${body}</script>`);
 
 	assert.equal(result.code, 0, result.stderr);
 	assert.match(result.last, oneAnchor);
@@ -331,9 +332,9 @@ it("source links masks a markup comment spanning a template expression", async (
 it("source links applies its script type and src policy", async () => {
 	for (const { attributes } of listScriptAttributes()) {
 		const result = await readPage(
-			"\n<script" + attributes + ">" + linkScript + "</script>",
+			`\n<script${attributes}>${linkScript}</script>`,
 		);
-		assert.equal(result.code, 0, attributes + " " + result.stderr);
+		assert.equal(result.code, 0, `${attributes} ${result.stderr}`);
 		assert.match(result.last, oneAnchor, attributes);
 	}
 });

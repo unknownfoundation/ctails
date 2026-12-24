@@ -46,7 +46,7 @@ const foundation = new URL(aboutWords.foot.makerAddress);
 const leftBehind = [
 	"Download this product",
 	"Credits",
-	foundation.host + foundation.pathname + "/",
+	`${foundation.host + foundation.pathname}/`,
 	"GitHub Pages",
 	"Open an issue",
 	"Star on GitHub",
@@ -61,7 +61,7 @@ const isoDayPattern = /^\d{4}-\d{2}-\d{2}$/;
 // --checked-on=YYYY-MM-DD (or --checked-on YYYY-MM-DD)
 function resolveRequestedDay(argumentsList) {
 	const at = argumentsList.findIndex(
-		(address) => address === CHECKED_ON || address.startsWith(CHECKED_ON + "="),
+		(address) => address === CHECKED_ON || address.startsWith(`${CHECKED_ON}=`),
 	);
 	if (at < 0) return checkedDay;
 	const day =
@@ -69,8 +69,8 @@ function resolveRequestedDay(argumentsList) {
 			? argumentsList[at + 1]
 			: argumentsList[at].slice(CHECKED_ON.length + 1);
 	if (!isoDayPattern.test(day ?? "")) {
-		console.error(
-			"usage: node scripts/build/render-pages/render-pages.mjs cloudsunset [--checked-on=YYYY-MM-DD]",
+		process.stderr.write(
+			"usage: node scripts/build/render-pages/render-pages.mjs cloudsunset [--checked-on=YYYY-MM-DD]\n",
 		);
 		return null;
 	}
@@ -82,7 +82,7 @@ function build(checkedOn, buildStamp, pageAssets) {
 	const { icons } = standing;
 	const html = renderPageWithRobotsMetadata(
 		renderPageWithContentPolicy(
-			renderPage(checkedOn, standing, icons, buildStamp, pageAssets),
+			renderPage({ checkedOn, standing, icons, buildStamp, pageAssets }),
 		),
 		robotsAgents,
 	);
@@ -117,25 +117,21 @@ function build(checkedOn, buildStamp, pageAssets) {
 	writeFileSync(out, html);
 	const rowCount = entries.length + versions.length + renames.length;
 	const quarters = [...standing.counts.values()].filter(Boolean).length;
-	console.log(
-		`wrote index.html: ${rowCount} rows (${standing.aheadCount} end date set in ${quarters} quarters, ` +
-			`${standing.goneCount} shut down in ${standing.years.length} years, ${standing.undatedCount} no new customers, ` +
-			`${standing.renamed.length} renamed, ${versions.length} versions: ${versionsAhead} ahead, ` +
-			`${versions.length - versionsAhead - versionsUndated} past, ${versionsUndated} undated), rows with an icon ${icons.size}, ` +
-			`without one ${rowCount - icons.size} (a letter's tile), ${usedWordKeys.size} words, ${readBuildProblemCount()} problems`,
+	process.stdout.write(
+		`wrote index.html: ${rowCount} rows (${standing.aheadCount} end date set in ${quarters} quarters, ${standing.goneCount} shut down in ${standing.years.length} years, ${standing.undatedCount} no new customers, ${standing.renamed.length} renamed, ${versions.length} versions: ${versionsAhead} ahead, ${versions.length - versionsAhead - versionsUndated} past, ${versionsUndated} undated), rows with an icon ${icons.size}, without one ${rowCount - icons.size} (a letter's tile), ${usedWordKeys.size} words, ${readBuildProblemCount()} problems\n`,
 	);
 }
 
-export function renderPages(
-	_settings,
+export function renderPages({
+	settings: _settings,
 	argumentsList = [],
 	readStamp,
 	pageAssets,
-) {
+}) {
 	const buildStamp = readStamp();
 	const checkedOn = resolveRequestedDay(argumentsList);
 	if (!checkedOn) return 2;
 	build(checkedOn, buildStamp, pageAssets);
 	writeLeftOutReport("cloudsunset");
-	return readBuildProblemCount() ? 1 : 0;
+	return Number(readBuildProblemCount() > 0);
 }

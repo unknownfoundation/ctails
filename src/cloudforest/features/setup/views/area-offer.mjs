@@ -20,25 +20,25 @@ export function paintAreaPress(chip, pressed) {
 	chip.setAttribute("aria-pressed", String(pressed));
 }
 
-export function paintChosenSeats(
+export function paintChosenSeats({
 	dialog,
 	selectElements,
 	seatParameter,
 	seatsValue,
-) {
-	selectElements('input[name="' + seatParameter + '"]', dialog).find(
+}) {
+	selectElements(`input[name="${seatParameter}"]`, dialog).find(
 		(input) => input.value === seatsValue,
 	).checked = true;
 }
 
-export function paintCaptionChoice(dialog, findElement, visible, checked) {
+export function paintCaptionChoice({ dialog, findElement, visible, checked }) {
 	const caption = findElement(CAPTION_SWITCH, dialog);
 	caption.closest(".caption-setting").hidden = !visible;
 	caption.checked = checked;
 	findElement(CAPTION_OFF, dialog).checked = !caption.checked;
 }
 
-export function paintDraftNames(dialog, selectElements, names, onName) {
+export function paintDraftNames({ dialog, selectElements, names, onName }) {
 	selectElements(NAME_INPUT, dialog).forEach((field, index) => {
 		field.value = names[index] || "";
 		onName(field);
@@ -51,17 +51,21 @@ export function paintDraftPortraits(dialog, selectElements, assignAnimal) {
 	});
 }
 
-export function paintDraftRules(dialog, selectElements, way, answerSeconds) {
-	selectElements('input[name="' + ANSWERS_INPUT + '"]', dialog).forEach(
-		(input) => {
-			input.checked = input.value === way;
-		},
-	);
-	selectElements('input[name="' + TIMER_INPUT + '"]', dialog).forEach(
-		(input) => {
-			input.checked = Number(input.value) === answerSeconds;
-		},
-	);
+export function paintDraftRules({
+	dialog,
+	selectElements,
+	way,
+	answerSeconds,
+}) {
+	for (const input of selectElements(
+		`input[name="${ANSWERS_INPUT}"]`,
+		dialog,
+	)) {
+		input.checked = input.value === way;
+	}
+	for (const input of selectElements(`input[name="${TIMER_INPUT}"]`, dialog)) {
+		input.checked = Number(input.value) === answerSeconds;
+	}
 }
 
 export function paintUnavailableStart(start, dialog, findElement) {
@@ -85,25 +89,25 @@ export function paintOfferReason(dialog, findElement, reason) {
 	line.hidden = !reason;
 }
 
-export function paintDeckChoices(
+export function paintDeckChoices({
 	dialog,
 	findElement,
 	selectElements,
 	page,
 	deckChoices,
 	wanted,
-) {
+}) {
 	const field = findElement(DECKS_FIELD, dialog);
 	field.hidden = !deckChoices;
 	if (field.hidden) return;
 	const choices = findElement(".deck-choices", field);
-	paintNumberChoices(choices, page, DECKS_INPUT, deckChoices);
-	selectElements("input", choices).forEach((input) => {
+	paintNumberChoices({ choices, page, name: DECKS_INPUT, values: deckChoices });
+	for (const input of selectElements("input", choices)) {
 		input.checked = Number(input.value) === wanted;
-	});
+	}
 }
 
-export function paintLengthChoices(
+export function paintLengthChoices({
 	dialog,
 	findElement,
 	selectElements,
@@ -113,31 +117,31 @@ export function paintLengthChoices(
 	unit,
 	selectable,
 	chosen,
-) {
+}) {
 	const field = findElement(LENGTH_FIELD, dialog);
 	field.hidden = !menu.length;
 	if (field.hidden) return;
 	const legend = findElement("legend", field);
 	legend.textContent = label;
-	legend.dataset.label = "setup." + unit;
+	legend.dataset.label = `setup.${unit}`;
 	const choices = findElement(".length-choices", field);
-	paintNumberChoices(choices, page, LENGTH_INPUT, menu, unit);
-	selectElements("input", choices).forEach((input) => {
+	paintNumberChoices({ choices, page, name: LENGTH_INPUT, values: menu, unit });
+	for (const input of selectElements("input", choices)) {
 		input.checked = Number(input.value) === chosen;
 		input.disabled = !selectable.includes(Number(input.value));
-	});
+	}
 }
 
 // Keep the checked control when a repaint offers the same choices.
-function paintNumberChoices(choices, page, name, values, unit = "") {
-	const signature = unit + "-" + values.join("-");
+function paintNumberChoices({ choices, page, name, values, unit = "" }) {
+	const signature = `${unit}-${values.join("-")}`;
 	if (choices.dataset.menu === signature) return;
 	choices.replaceChildren(
 		...values.map((value) => {
 			const label = page.createElement("label"),
 				input = page.createElement("input"),
 				number = page.createElement("span");
-			label.className = SET_CHOICE_CLASS + " press-control";
+			label.className = `${SET_CHOICE_CLASS} press-control`;
 			number.className = "press-face";
 			input.type = "radio";
 			input.name = name;

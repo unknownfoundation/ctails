@@ -13,17 +13,17 @@ const reviewIds = {
 	sources: "aws-verified-access-application-requests",
 };
 
-export function selectReviewCases(
+export function selectReviewCases({
 	areaFiles,
 	offeredAreas,
 	parts,
 	homePool,
 	length,
 	report = { leftOut: [] },
-) {
+}) {
 	const convertedQuestions = new Map(
 		areaFiles
-			.flatMap(({ questions }) => questions)
+			.flatMap(({ questions: areaQuestions }) => areaQuestions)
 			.map((question) => [question.id, question]),
 	);
 	const playableQuestions = new Map(
@@ -57,7 +57,8 @@ export function selectReviewCases(
 		["longstem", 2, calculateQuestionStemLength],
 	]) {
 		const candidates = [...playableQuestions.values()].filter(
-			(question) => countCorrectChoices(question) === required,
+			(candidateQuestion) =>
+				countCorrectChoices(candidateQuestion) === required,
 		);
 		if (!candidates.length) continue;
 		const question = candidates.reduce((longest, current) =>

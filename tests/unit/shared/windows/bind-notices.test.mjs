@@ -3,7 +3,7 @@ import { it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { bindNotices } from "../../../../src/shared/windows/bind-notices.mjs";
 
-import { openNoticePanel } from "../../../support/notice-panel.mjs";
+import { openNoticePanel } from "../../../fixtures/shared/notice-panel.mjs";
 
 it("an error keeps visual and spoken priority until dismissal restores the queued notice and outside focus", () => {
 	const panel = openNoticePanel();
@@ -34,7 +34,7 @@ it("an error keeps visual and spoken priority until dismissal restores the queue
 	notices.show({
 		owner: "load",
 		words: "Could not load",
-		retry: async () => {},
+		retry: () => Promise.resolve(),
 	});
 	notices.show({ ...info, words: "Next turn" });
 	assert.equal(document.activeElement, opener);
@@ -142,7 +142,7 @@ it("withdraws only the requested owner's notice, including while an error is sho
 	const error = {
 		owner: "load",
 		words: "Could not load",
-		retry: async () => {},
+		retry: () => Promise.resolve(),
 	};
 
 	notices.show(information);
@@ -193,7 +193,7 @@ it("announces a failed retry again and leaves its retry available", async (test)
 	const { document, retry, alert, drawFrame } = openNoticePanel();
 	const notices = bindNotices(document);
 	const failure = new Error("Network unavailable");
-	const warn = test.mock.method(console, "error", () => {});
+	const warn = test.mock.method(console, "error", () => undefined);
 	notices.show({
 		owner: "load",
 		words: "Try again",
@@ -216,7 +216,7 @@ it("announces a failed retry although its notice was closed while the retry was 
 	const { document, retry, close, alert, drawFrame } = openNoticePanel();
 	const notices = bindNotices(document);
 	const completion = Promise.withResolvers();
-	const warn = test.mock.method(console, "error", () => {});
+	const warn = test.mock.method(console, "error", () => undefined);
 	notices.show({
 		owner: "load",
 		words: "Try again",
@@ -237,7 +237,11 @@ it("tells whether a notice of an owner is still queued or showing", () => {
 	const { document, close } = openNoticePanel();
 	const notices = bindNotices(document);
 	assert.equal(notices.hasNoticeFrom("load"), false);
-	notices.show({ owner: "load", words: "Try again", retry: async () => {} });
+	notices.show({
+		owner: "load",
+		words: "Try again",
+		retry: () => Promise.resolve(),
+	});
 	notices.show({ owner: "table", words: "First turn" });
 	assert.equal(notices.hasNoticeFrom("load"), true);
 	assert.equal(notices.hasNoticeFrom("table"), true);
@@ -290,7 +294,7 @@ for (const replacement of [
 			retry: () => completion.promise,
 		});
 		retry.dispatchEvent(new Event("click"));
-		notices.show({ ...replacement, retry: async () => {} });
+		notices.show({ ...replacement, retry: () => Promise.resolve() });
 		assert.equal(retry.attributes.has("aria-disabled"), false);
 		completion.resolve();
 		await completion.promise;

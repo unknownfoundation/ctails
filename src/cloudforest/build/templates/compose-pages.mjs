@@ -75,7 +75,7 @@ const renderIndexPage = (buildStamp, pageAssets) =>
 	[
 		renderTableDocumentHead(),
 		renderBodyOpening("", "common.skip", pageAssets.bar),
-		sprite.replace(creatures, "") + "\n",
+		`${sprite.replace(creatures, "")}\n`,
 		renderTableShell(readTableMarkup(pageAssets.logos)),
 		renderGameChoice(readGameCatalogue(pageAssets.logos)),
 		renderTableSetup(readSetupMarkup()),
@@ -101,7 +101,7 @@ const renderRulesPage = (game, buildStamp, pageAssets) =>
 	[
 		renderRulesDocumentHead(game),
 		renderBodyOpening(DECK_BODY, "site.skipRules", pageAssets.bar),
-		rulesSprite + "\n",
+		`${rulesSprite}\n`,
 		renderRulesHeading(game, readRulesMarkup()),
 		`  <script>${renderRulesNavigationScript()}</script>\n\n`,
 		'  <section class="rules rules-page" aria-labelledby="rules-text-heading"><h2 id="rules-text-heading" class="visually-hidden" data-label="tool.rules">' +
@@ -110,12 +110,12 @@ const renderRulesPage = (game, buildStamp, pageAssets) =>
 			renderRulesReading(game, ruleBook, readRulesMarkup()) +
 			"</section>\n",
 		renderGameCards(game, ruleBook, readRulesMarkup()),
-		renderAboutNotices({
+		`${renderAboutNotices({
 			aboutCredits,
 			readSiteWord: readSiteWord,
 			renderWord,
 			use: renderDrawingUse,
-		}) + "\n",
+		})}\n`,
 		"</main>\n",
 		renderPageFoot({
 			isAboutLink: true,

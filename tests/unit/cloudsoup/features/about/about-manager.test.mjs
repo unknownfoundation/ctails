@@ -25,7 +25,7 @@ function setup() {
 			hide: () => close(),
 			readTarget: (id) => (id === "about-heading" ? heading : null),
 			scrollToTarget: (target) => effects.push(["scroll", target]),
-			paintOpen: (isOpen) => effects.push(["paint", isOpen]),
+			paintOpen: (shouldOpen) => effects.push(["paint", shouldOpen]),
 			showOpener: () => effects.push("show opener"),
 		},
 		() => effects.push("opening intent"),

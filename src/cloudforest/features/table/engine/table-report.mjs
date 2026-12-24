@@ -6,14 +6,14 @@ import {
 } from "./table-rank.mjs";
 import { buildMergedMisses } from "./questions/answer-counts.mjs";
 
-export function buildTableReport(
+export function buildTableReport({
 	table,
 	reason,
 	game,
 	card,
 	usesPlaces,
 	firstPlace,
-) {
+}) {
 	const misses = usesPlaces
 		? buildMergedMisses(table.earlierMisses, table.results)
 		: table.results.filter((row) => row.outcome !== VERDICT_RIGHT);

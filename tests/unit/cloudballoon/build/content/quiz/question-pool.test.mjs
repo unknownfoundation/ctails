@@ -11,7 +11,7 @@ it("excludes areas without eligible questions and preserves catalogue ordering f
 		name: id,
 		questions: [
 			{
-				id: id + "-one",
+				id: `${id}-one`,
 				choices: Array.from({ length: correctCount }, () => ({
 					is_right: true,
 				})),
@@ -19,14 +19,24 @@ it("excludes areas without eligible questions and preserves catalogue ordering f
 		],
 	});
 	const areas = [area("storage", 2), area("compute", 1)];
-	const single = buildQuestionPool(catalogue, areas, false, "storage");
+	const single = buildQuestionPool({
+		catalogue,
+		areaFiles: areas,
+		shouldOfferTwoAnswerQuestions: false,
+		defaultArea: "storage",
+	});
 	assert.deepEqual(single.pool.rows, ["compute"]);
 	assert.deepEqual(
 		single.unlistedFields.map(({ id }) => id),
 		["storage"],
 	);
 	assert.equal(single.quiz.id, "compute");
-	const both = buildQuestionPool(catalogue, areas, true, "storage");
+	const both = buildQuestionPool({
+		catalogue,
+		areaFiles: areas,
+		shouldOfferTwoAnswerQuestions: true,
+		defaultArea: "storage",
+	});
 	assert.deepEqual(both.pool.rows, ["all", "compute", "storage"]);
 	assert.deepEqual(
 		both.quizzes.map(({ questionCount }) => questionCount),

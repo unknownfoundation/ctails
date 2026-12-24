@@ -32,7 +32,7 @@ const SERVICES_PARAM = "services";
 
 export const coverStates = [COVER_PAUSED, "away", "back", COVER_SLEPT];
 
-export function advanceReviewTable(engine, table, action, now) {
+export function advanceReviewTable({ engine, table, action, now }) {
 	return engine.applyTableAction(table, {
 		...action,
 		tableId: table.tableId,
@@ -49,7 +49,7 @@ export function findReviewAction(readLegalActions, type, fields) {
 	);
 }
 
-export function pickReviewAnswer(table, source, outcome, move) {
+export function pickReviewAnswer({ table, source, outcome, move }) {
 	if (outcome !== VERDICT_RIGHT)
 		move(ACTION_PICK, {
 			choice: table().question.choices.find(
@@ -106,10 +106,9 @@ export function buildReviewPosition(game, parameters, options = {}) {
 		}),
 	};
 	let now = 0;
-	const inputs = { seed: options.seed ?? 0, tableId: "review-" + game.id, now };
+	const inputs = { seed: options.seed ?? 0, tableId: `review-${game.id}`, now };
 	let { table } = engine.start(draft, inputs);
-	if (!table)
-		throw new Error("Unavailable review " + game.id + " " + parameters);
+	if (!table) throw new Error(`Unavailable review ${game.id} ${parameters}`);
 	const readLegalActions = (type) =>
 		engine.listLegalActions(table).filter((action) => action.type === type);
 	function applyReviewMove(type, fields = {}, elapsed = 0) {
@@ -130,8 +129,8 @@ export function buildReviewPosition(game, parameters, options = {}) {
 					table.phase,
 			);
 		now += elapsed;
-		const next = advanceReviewTable(engine, table, action, now);
-		if (next.table === table) throw new Error("Rejected review move " + type);
+		const next = advanceReviewTable({ engine, table, action, now });
+		if (next.table === table) throw new Error(`Rejected review move ${type}`);
 		table = next.table;
 		return next.events;
 	}
@@ -145,7 +144,12 @@ export function buildReviewPosition(game, parameters, options = {}) {
 		const source = (options.cards ?? forest.cards).find(
 			(card) => card.id === table.question.id,
 		);
-		pickReviewAnswer(() => table, source, outcome, applyReviewMove);
+		pickReviewAnswer({
+			table: () => table,
+			source,
+			outcome,
+			move: applyReviewMove,
+		});
 		return applyReviewMove(ACTION_CONFIRM);
 	}
 	function applyReviewCover(state) {

@@ -39,7 +39,7 @@ it("names an invalid registry, page definition or state address", () => {
 	]) {
 		assert.throws(
 			() => readRegisteredQueries(registryPath, () => JSON.stringify(registry)),
-			{ message: registryPath + ": " + message },
+			{ message: `${registryPath}: ${message}` },
 		);
 	}
 });

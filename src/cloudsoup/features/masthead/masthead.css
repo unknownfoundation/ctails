@@ -41,22 +41,18 @@
 	font: var(--weight-head) var(--type-2) / 1 var(--face-head);
 	color: var(--blue);
 	white-space: nowrap;
-}
-.soup-bits b {
 	animation: soup-bit calc(var(--duration-6) * var(--motion-share))
 		var(--easing-in-out) both;
 }
+
 /* the three start along the bowl's rim (37 to 79 % of the logo's width) */
 .soup-bits b:nth-child(2) {
 	inset-inline-start: 60%;
-}
-.soup-bits b:nth-child(3) {
-	inset-inline-start: 74%;
-}
-.soup-bits b:nth-child(2) {
 	animation-delay: calc(var(--duration-3) * var(--motion-share));
 }
+
 .soup-bits b:nth-child(3) {
+	inset-inline-start: 74%;
 	animation-delay: calc((var(--duration-3) * 2) * var(--motion-share));
 }
 

@@ -8,7 +8,7 @@ const PATH = "docs.aws.amazon.com/…/features.html";
 describe("address path", () => {
 	it("is the address without its scheme, its query and its fragment, shortened between the host and the tail", () => {
 		assert.equal(sourceAddressLabel(ADDRESS), PATH);
-		assert.equal(sourceAddressLabel(ADDRESS + "?view=full#billing"), PATH);
+		assert.equal(sourceAddressLabel(`${ADDRESS}?view=full#billing`), PATH);
 		assert.equal(
 			sourceAddressLabel("https://aws.amazon.com/efs/pricing/"),
 			"aws.amazon.com/…/pricing/",
@@ -38,15 +38,15 @@ describe("address path", () => {
 
 it("adds the shortest distinguishing prefix or suffix for peers with the same filename", () => {
 	const base = "https://docs.example/";
-	const prefix = base + "alpha/stable/index/Start.html";
-	const suffix = base + "common/deep/alpha/Start.html";
+	const prefix = `${base}alpha/stable/index/Start.html`;
+	const suffix = `${base}common/deep/alpha/Start.html`;
 
 	assert.equal(
-		sourceAddressLabel(prefix, [base + "beta/stable/index/Start.html"]),
+		sourceAddressLabel(prefix, [`${base}beta/stable/index/Start.html`]),
 		"docs.example/alpha/…/Start.html",
 	);
 	assert.equal(
-		sourceAddressLabel(suffix, [base + "common/deep/beta/Start.html"]),
+		sourceAddressLabel(suffix, [`${base}common/deep/beta/Start.html`]),
 		"docs.example/…/alpha/Start.html",
 	);
 	assert.equal(
@@ -81,7 +81,7 @@ it("keeps the query when it distinguishes two otherwise identical paths", () => 
 	const address = "https://docs.example/common/path/Start.html";
 
 	assert.equal(
-		sourceAddressLabel(address + "?mode=one", [address + "?mode=two"]),
+		sourceAddressLabel(`${address}?mode=one`, [`${address}?mode=two`]),
 		"docs.example/…/Start.html?mode=one",
 	);
 });

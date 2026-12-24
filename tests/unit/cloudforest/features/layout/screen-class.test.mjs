@@ -7,8 +7,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { checkRecord } from "../../../../../src/shared/build/schema.mjs";
 import { runInNewContext } from "node:vm";
-import { findScreenClass } from "../../../../../src/cloudforest/features/layout/screen-class.mjs";
+import {
+	findScreenClass,
+	findPhoneDialogClass,
+} from "../../../../../src/cloudforest/features/layout/screen-class.mjs";
 import { renderTableDocumentHead as tableHead } from "../../../../../src/cloudforest/build/templates/document-head.mjs";
+
+const SCRIPT_PATTERN = /<script>([\s\S]*?)<\/script>/;
 
 startPageInputs();
 
@@ -16,14 +21,18 @@ it("sets the class before styles on the table, and updates it across every bound
 	for (const head of [tableHead()]) {
 		const script = head
 			.split('<link rel="stylesheet"')[0]
-			.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+			.match(SCRIPT_PATTERN)?.[1];
 		assert.ok(script);
 		const dataset = {},
 			listeners = {};
 		const context = {
 			document: { documentElement: { dataset } },
 			innerWidth: 1440,
-			addEventListener: (name, fn) => (listeners[name] = fn),
+			addEventListener: (name, fn) => {
+				const assignedValue = fn;
+				listeners[name] = assignedValue;
+				return assignedValue;
+			},
 		};
 		runInNewContext(script, context);
 		assert.equal(dataset.screenClass, "desktop");
@@ -47,7 +56,7 @@ it("sets the class before styles on the table, and updates it across every bound
 it("accepts the ordered screen classes and refuses a missing or misplaced class at build time", () => {
 	const read = (file) =>
 		readSourceRecord(
-			readFileSync(resolveSourceUrl("src/cloudforest/config/" + file), "utf8"),
+			readFileSync(resolveSourceUrl(`src/cloudforest/config/${file}`), "utf8"),
 		);
 	const schema = read("screen-classes.schema.json"),
 		classes = read("screen-classes.mjs");
@@ -76,4 +85,14 @@ it("chooses the narrowest matching named bound even when the desktop comes first
 	]) {
 		assert.equal(findScreenClass(width, classes), name);
 	}
+});
+
+it("names a dialog narrow only below the narrow width, never at it", () => {
+	const narrowBelow = 600;
+	assert.equal(
+		findPhoneDialogClass(narrowBelow - 1, { narrowBelow }),
+		"narrow",
+	);
+	assert.equal(findPhoneDialogClass(narrowBelow, { narrowBelow }), null);
+	assert.equal(findPhoneDialogClass(narrowBelow + 1, { narrowBelow }), null);
 });

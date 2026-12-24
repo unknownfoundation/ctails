@@ -19,7 +19,7 @@ const readLines = (value, key = "") => {
 	if (typeof value === "string") return [[key, value]];
 
 	return Object.entries(value).flatMap(([part, line]) =>
-		readLines(line, key ? key + "." + part : part),
+		readLines(line, key ? `${key}.${part}` : part),
 	);
 };
 
@@ -34,9 +34,9 @@ export const checkOwlLines = (records, selectedProducts) => {
 			linesRead += lines.length;
 			for (const [key, line] of lines)
 				if (PORTRAIT_COMMA.test(line))
-					findings.push(path + ":" + key + ": comma after portrait");
+					findings.push(`${path}:${key}: comma after portrait`);
 		} catch (error) {
-			findings.push(path + ": " + error.message);
+			findings.push(`${path}: ${error.message}`);
 		}
 	}
 	return { findings, linesRead };

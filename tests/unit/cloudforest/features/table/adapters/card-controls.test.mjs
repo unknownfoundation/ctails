@@ -8,7 +8,7 @@ import {
 	readQuestionMainAction,
 	bindOutsideCardPressListener,
 } from "../../../../../../src/cloudforest/features/table/adapters/card-controls.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const visible = (control) => !control.hidden;
 const selectAll = (selector, scope) => scope.querySelectorAll(selector);

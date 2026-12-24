@@ -24,7 +24,7 @@ const sharedLanes = new WeakMap();
 // Plain and barred plates both set the lane, regardless of which one is drawn.
 export const plateBarVariants = [false, true];
 
-function calculateAxisSeat(config, scene, place, bar, minimumBottom = 0) {
+function calculateAxisSeat({ config, scene, place, bar, minimumBottom = 0 }) {
 	const { ring, plate, head, share } = scene;
 	const { at } = place,
 		isTopSeat = at === "top";
@@ -92,16 +92,16 @@ function calculateAxisSeat(config, scene, place, bar, minimumBottom = 0) {
 		outerLine,
 		lane,
 		bar,
-		plate: buildRectangle(
-			lane[0] - plate.gapBeside - width,
+		plate: buildRectangle({
+			x: lane[0] - plate.gapBeside - width,
 			y,
 			width,
-			plate.height,
-		),
+			height: plate.height,
+		}),
 	};
 }
 
-function calculateSideRowTop(config, scene, place, top, barRoom) {
+function calculateSideRowTop({ config, scene, place, top, barRoom }) {
 	const { ring, plate, cardHeight } = scene;
 	const obstacles = [
 		scene.head.title,
@@ -135,7 +135,7 @@ function calculateSideRowTop(config, scene, place, top, barRoom) {
 	return restTop + (target - restTop) * config.seats.ring.sideApproach;
 }
 
-function calculateSideSeat(config, scene, place, axes, bar, rowTop) {
+function calculateSideSeat({ config, scene, place, axes, bar, rowTop }) {
 	const { ring, plate, cardHeight } = scene,
 		{ at } = place,
 		isLeftSeat = at === "left";
@@ -182,22 +182,22 @@ function calculateSideSeat(config, scene, place, axes, bar, rowTop) {
 		outerLine: rowTop,
 		bar,
 		lane: isLeftSeat ? [edge, inner] : [inner, edge],
-		plate: buildRectangle(
-			isLeftSeat ? edge : edge - plate.sideWidth,
-			plateTop,
-			plate.sideWidth,
-			plate.height,
-		),
+		plate: buildRectangle({
+			x: isLeftSeat ? edge : edge - plate.sideWidth,
+			y: plateTop,
+			width: plate.sideWidth,
+			height: plate.height,
+		}),
 	};
 }
 
-export function buildTableFurniture(
+export function buildTableFurniture({
 	config,
 	frame,
 	input,
 	cardWidth,
-	{ isLaneShared = true, hasPlateBar = config.hasPlateBar } = {},
-) {
+	options: { isLaneShared = true, hasPlateBar = config.hasPlateBar } = {},
+}) {
 	const scene = {
 		...frame,
 		cardWidth,
@@ -219,13 +219,18 @@ export function buildTableFurniture(
 		...config.seats.seatShifts[key]?.[at],
 	}));
 	const topPlace = places.find((place) => place.at === "top");
-	const top = calculateAxisSeat(config, scene, topPlace ?? { at: "top" }, bar);
+	const top = calculateAxisSeat({
+		config,
+		scene,
+		place: topPlace ?? { at: "top" },
+		bar,
+	});
 	const sideTops = new Map(
 		places
 			.filter((place) => place.at === "left" || place.at === RIGHT_SIDE)
 			.map((place) => [
 				place.at,
-				calculateSideRowTop(config, scene, place, top, barRoom),
+				calculateSideRowTop({ config, scene, place, top, barRoom }),
 			]),
 	);
 	// The foot plate and its bar sit to the left of the foot hand, below the left hand's tilted edge.
@@ -237,37 +242,37 @@ export function buildTableFurniture(
 			frame.plate.height +
 			barRoom
 		: 0;
-	const foot = calculateAxisSeat(
+	const foot = calculateAxisSeat({
 		config,
 		scene,
-		places.find((place) => place.at === "foot"),
+		place: places.find((place) => place.at === "foot"),
 		bar,
 		minimumBottom,
-	);
+	});
 	const axes = topPlace ? [top, foot] : [foot];
-	scene.centre = calculateMiddlePlacement(
+	scene.centre = calculateMiddlePlacement({
 		config,
 		scene,
 		top,
 		foot,
-		Boolean(topPlace),
-	);
+		hasTopHand: Boolean(topPlace),
+	});
 	const seats = places.map((place, index) => {
 		const seat =
 			axes.find((axis) => axis.at === place.at) ??
-			calculateSideSeat(
+			calculateSideSeat({
 				config,
 				scene,
 				place,
 				axes,
 				bar,
-				sideTops.get(place.at),
-			);
+				rowTop: sideTops.get(place.at),
+			});
 		const angle = calculateSurfaceAngle(scene.ring, seat.anchor);
 		return { ...seat, index, angle, rotate: 0 };
 	});
 	if (!isLaneShared) return { ...scene, board: null, seats };
-	const lane = calculateSharedLaneWidth(config, frame, input, cardWidth);
+	const lane = calculateSharedLaneWidth({ config, frame, input, cardWidth });
 	return {
 		...scene,
 		board: null,
@@ -277,7 +282,7 @@ export function buildTableFurniture(
 	};
 }
 
-function calculateSharedLaneWidth(config, frame, input, cardWidth) {
+function calculateSharedLaneWidth({ config, frame, input, cardWidth }) {
 	let byScreen = sharedLanes.get(config);
 	if (!byScreen) {
 		byScreen = new Map();
@@ -293,13 +298,13 @@ function calculateSharedLaneWidth(config, frame, input, cardWidth) {
 	if (!byScreen.has(key)) {
 		const fullest = findFullestSeatCount(config.seats.seatPlaces);
 		const widths = plateBarVariants.flatMap((hasPlateBar) =>
-			buildTableFurniture(
+			buildTableFurniture({
 				config,
 				frame,
-				{ ...input, seatCount: fullest },
+				input: { ...input, seatCount: fullest },
 				cardWidth,
-				{ isLaneShared: false, hasPlateBar },
-			).seats.map((seat) => seat.lane[1] - seat.lane[0]),
+				options: { isLaneShared: false, hasPlateBar },
+			}).seats.map((seat) => seat.lane[1] - seat.lane[0]),
 		);
 		byScreen.set(key, Math.min(...widths));
 	}

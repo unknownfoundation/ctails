@@ -47,14 +47,14 @@ export function dealRankedDeck(table, play, { questions }) {
 	const deck = shared.deck;
 	const ranks = Object.entries(deck.rankKinds)
 		.filter(([kind]) => kind !== JOKER_KIND_ID)
-		.flatMap(([, ranks]) => ranks);
+		.flatMap(([, bandRanks]) => bandRanks);
 	const faces = deck.playSuits.flatMap((suit) =>
 		ranks.map((rank) => ({ rank, suit })),
 	);
 	for (const artId of deck.jokerPictureIds.slice(0, game.jokerCount ?? 0))
 		faces.push({ rank: deck.rankKinds.joker[0], artId });
 	const places = faces.map((face, index) =>
-		buildCardPlace({ id: "place-" + index, ...face }, deck),
+		buildCardPlace({ id: `place-${index}`, ...face }, deck),
 	);
 	table.cardPlaces = Object.fromEntries(
 		places.map((place) => [place.id, place]),
@@ -107,7 +107,7 @@ export function requireDeckSupply(table, game, play) {
 	if (table.zones.deck.length) return;
 	const kept = new Set(game.keepsOnRebuild(table));
 	const gathered = table.zones.pile.filter((id) => !kept.has(id));
-	if (!countDecksLeft(table) || !gathered.length)
+	if (!(countDecksLeft(table) && gathered.length))
 		return play.applyGameEnd(
 			table.finishingRound ? game.endReasons[0] : END_DECKS_SPENT,
 		);

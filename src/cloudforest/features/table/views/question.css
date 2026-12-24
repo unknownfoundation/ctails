@@ -232,8 +232,16 @@
 	display: grid;
 	gap: var(--list-gap);
 }
+/* Keeping the choice text outside its button lets a reader select and copy it. */
 .question-window .choice-item {
 	min-inline-size: 0;
+	--local-well: var(--paper-dark);
+	--local-ink: var(--paper-ink);
+	--local-edge: var(--paper-edge);
+	--picked: var(--paper-ink);
+	--picked-ink: var(--paper);
+	--picked-edge: var(--paper-ink);
+	--choice-height: var(--target);
 }
 .question-window .question-verdict {
 	padding-block: var(--space-1);
@@ -266,16 +274,6 @@
 	margin-inline-end: var(--space-2);
 }
 
-/* Keeping the choice text outside its button lets a reader select and copy it. */
-.question-window .choice-item {
-	--local-well: var(--paper-dark);
-	--local-ink: var(--paper-ink);
-	--local-edge: var(--paper-edge);
-	--picked: var(--paper-ink);
-	--picked-ink: var(--paper);
-	--picked-edge: var(--paper-ink);
-	--choice-height: var(--target);
-}
 .choice-item .choice-face {
 	padding: var(--space-2) var(--space-3);
 }

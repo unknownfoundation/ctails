@@ -37,7 +37,7 @@ export function paintTurnLight({ table, findElement }, glow, bounds) {
 export function paintActionLights({ table, findElement, pageDocument }, pools) {
 	const layer = findElement(".action-lights", table);
 	const holes = findElement(".shade-actions", table);
-	if (!layer || !holes) return;
+	if (!(layer && holes)) return;
 	const kept = new Set(pools.map((row) => row.key));
 	for (const old of [...layer.children])
 		if (!kept.has(old.dataset.key)) old.remove();

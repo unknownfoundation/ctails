@@ -10,6 +10,25 @@ import {
 	buildWord,
 } from "../../../../shared/testing/fixtures/notice-values.mjs";
 
+const THE_NOTICE_CODE_LICENCE_SHOWS_NO_TEXT_PATTERN =
+	/the notice code-licence shows no text/;
+const MISSING_ICON_NOTICE_PATTERN =
+	/shows an AWS icon \(line 1\) and holds no element marked data-notice="icons"/;
+const MISSING_ICON_NOTICE_LINK_PATTERN =
+	/holds no link to https:\/\/aws\.test\/icons \(site\.aws\.architecture_icons\)/;
+const DATA_NOTICE_TRUST_US_NAMES_NO_OF_THE_CONTRACT_PATTERN =
+	/data-notice="trust-us" names no notice of the contract/;
+const MISSING_TRADEMARK_FIELD_PATTERN =
+	/needs site\.aws\.trademark_guidelines, which the index of soup does not hold/;
+const MISSING_TRADEMARK_NOTICE_LINK_PATTERN =
+	/holds no link to https:\/\/aws\.test\/marks \(site\.aws\.trademark_guidelines\)/;
+const HOLDS_NO_LINK_TO_HTTPS_LICENCE_TEST_BY_SA_PATTERN =
+	/holds no link to https:\/\/licence\.test\/by-sa /;
+const HOLDS_NO_LINK_TO_HTTPS_AWS_TEST_MARKS_PATTERN =
+	/holds no link to https:\/\/aws\.test\/marks/;
+const HOLDS_NO_ELEMENT_MARKED_DATA_NOTICE_CODE_LICENCE_PATTERN =
+	/holds no element marked data-notice="code-licence"/;
+
 const run = (
 	body,
 	aws = AWS,
@@ -76,7 +95,7 @@ it("requires the exact licensing words and ignores template and hidden icons", (
 	const icon = '<img src="icons/aws/example.svg">';
 	assert.deepEqual(
 		readFindings(
-			FOUR + "<template>" + icon + "</template><div hidden>" + icon + "</div>",
+			`${FOUR}<template>${icon}</template><div hidden>${icon}</div>`,
 		),
 		[],
 	);
@@ -92,7 +111,7 @@ const bindIconCreditCases = () => {
 
 		assert.match(
 			readFindings(`${FOUR}${image}`)[0],
-			/shows an AWS icon \(line 1\) and holds no element marked data-notice="icons"/,
+			MISSING_ICON_NOTICE_PATTERN,
 		);
 		assert.deepEqual(readFindings(`${FOUR}${NOTICES.icons}${image}`), []);
 		assert.deepEqual(
@@ -106,10 +125,7 @@ const bindIconCreditCases = () => {
 			`${FOUR}<p data-notice="icons">Icons</p><svg data-aws-icon="a.svg"></svg>`,
 		);
 
-		assert.match(
-			findings[0],
-			/holds no link to https:\/\/aws\.test\/icons \(site\.aws\.architecture_icons\)/,
-		);
+		assert.match(findings[0], MISSING_ICON_NOTICE_LINK_PATTERN);
 	});
 
 	it("does not take an image of another path for an AWS icon, and asks no credit of a page with no icon", () => {
@@ -123,15 +139,12 @@ const bindIconCreditCases = () => {
 	it("finds a notice the contract does not know, and an address the index does not hold", () => {
 		assert.match(
 			readFindings(`${FOUR}<p data-notice="trust-us">x</p>`)[0],
-			/data-notice="trust-us" names no notice of the contract/,
+			DATA_NOTICE_TRUST_US_NAMES_NO_OF_THE_CONTRACT_PATTERN,
 		);
 
 		const { trademark_guidelines: omitted, ...rest } = AWS;
 
-		assert.match(
-			readFindings(FOUR, rest)[0],
-			/needs site\.aws\.trademark_guidelines, which the index of soup does not hold/,
-		);
+		assert.match(readFindings(FOUR, rest)[0], MISSING_TRADEMARK_FIELD_PATTERN);
 	});
 };
 
@@ -162,7 +175,7 @@ describe("notices judge", () => {
 	it("finds a notice that shows no text", () => {
 		assert.match(
 			readFindings(FOUR.replace("MIT", " "))[0],
-			/the notice code-licence shows no text/,
+			THE_NOTICE_CODE_LICENCE_SHOWS_NO_TEXT_PATTERN,
 		);
 	});
 
@@ -194,13 +207,13 @@ describe("notices judge", () => {
 					'<p data-notice="marks">AWS’s marks: Marks</p>',
 				),
 			)[0],
-			/holds no link to https:\/\/aws\.test\/marks \(site\.aws\.trademark_guidelines\)/,
+			MISSING_TRADEMARK_NOTICE_LINK_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				FOUR.replace(AWS.documentation_licence, "https://licence.test/by-sa/"),
 			)[0],
-			/holds no link to https:\/\/licence\.test\/by-sa /,
+			HOLDS_NO_LINK_TO_HTTPS_LICENCE_TEST_BY_SA_PATTERN,
 		);
 	});
 
@@ -212,7 +225,7 @@ describe("notices judge", () => {
 
 		assert.match(
 			readFindings(noAnchor)[0],
-			/holds no link to https:\/\/aws\.test\/marks/,
+			HOLDS_NO_LINK_TO_HTTPS_AWS_TEST_MARKS_PATTERN,
 		);
 
 		const noHref = FOUR.replace(
@@ -222,7 +235,7 @@ describe("notices judge", () => {
 
 		assert.match(
 			readFindings(noHref)[0],
-			/holds no link to https:\/\/aws\.test\/marks/,
+			HOLDS_NO_LINK_TO_HTTPS_AWS_TEST_MARKS_PATTERN,
 		);
 	});
 
@@ -231,13 +244,13 @@ describe("notices judge", () => {
 
 		assert.match(
 			readFindings(FOUR.replace(NOTICES.code, hidden))[0],
-			/holds no element marked data-notice="code-licence"/,
+			HOLDS_NO_ELEMENT_MARKED_DATA_NOTICE_CODE_LICENCE_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				FOUR.replace(NOTICES.code, `<div hidden>${NOTICES.code}</div>`),
 			)[0],
-			/holds no element marked data-notice="code-licence"/,
+			HOLDS_NO_ELEMENT_MARKED_DATA_NOTICE_CODE_LICENCE_PATTERN,
 		);
 	});
 
@@ -264,7 +277,7 @@ it("refuses nonempty notice text that omits the proposition despite its correct 
 	]) {
 		assert.match(
 			readFindings(FOUR.replace(original, replacement)).join("\n"),
-			new RegExp("the notice " + kind + ".*must state"),
+			new RegExp(`the notice ${kind}.*must state`),
 		);
 	}
 });
@@ -363,7 +376,7 @@ it("refuses negated or unrelated notices even when their marks and links are cor
 		assert.equal(check(kind, replacement).length, 1, kind);
 		assert.match(
 			check(kind, replacement)[0],
-			new RegExp("notice " + kind + ".*must state"),
+			new RegExp(`notice ${kind}.*must state`),
 		);
 	}
 });

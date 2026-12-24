@@ -11,7 +11,7 @@ const renderBodyOpening = (
 	pageClass,
 	skipLabelKey,
 	templatePath,
-) => `<body class="${pageClass ? pageClass + " " : ""}foot-page">
+) => `<body class="${pageClass ? `${pageClass} ` : ""}foot-page">
 <a class="skip" href="#main" data-label="${skipLabelKey}">${renderWord(skipLabelKey)}</a>
 ${siteBar(PAGE, { banner: true, used, templatePath })}
 

@@ -8,6 +8,10 @@ import {
 import { buildPageResourceGraph } from "../../../../shared/delivery/build-page-resource-graph.mjs";
 import { prepareDeliveryBytes } from "../../../../shared/testing/fixtures/delivery-byte-values.mjs";
 
+const REFERENCE_REVISION_CASE_INSENSITIVE_PATTERN = /reference|revision/i;
+const HAS_NO_BUILT_HTML_PATTERN = /has no built HTML/;
+const LOCAL_SVG_FIXTURE_INDEX_HTML_PATTERN = /local\.svg.+fixture\/index\.html/;
+
 const reference = "/prepared-reference";
 const candidate = "/prepared-candidate";
 const output = "/prepared-addresses/changed.txt";
@@ -46,7 +50,7 @@ const prepareComparison = (before, after) => {
 		openReference: (selection, root) => {
 			opened.push({ selection, root });
 			const prepared = references.get(selection);
-			if (!prepared) throw Error("unknown reference " + selection);
+			if (!prepared) throw Error(`unknown reference ${selection}`);
 			return { root: prepared, close: () => closed.push(prepared) };
 		},
 		readSites: (root) => [builds.get(root).product],
@@ -94,7 +98,7 @@ const prepareComparison = (before, after) => {
 		run: (args) => runChangedPages(args, effects),
 		compare: (selection, product, flags = []) =>
 			runChangedPages(
-				[product, "--root=" + after.root, "--against=" + selection, ...flags],
+				[product, `--root=${after.root}`, `--against=${selection}`, ...flags],
 				effects,
 			),
 	};
@@ -136,7 +140,7 @@ it("lists exactly the consumers of changed and removed resources, changed HTML a
 	);
 	const ready = prepareComparison(before, after);
 
-	assert.equal(ready.compare(reference, "cloud", ["--list=" + output]), 0);
+	assert.equal(ready.compare(reference, "cloud", [`--list=${output}`]), 0);
 	assert.equal(
 		ready.lists.get(output),
 		"cloud/a.html\ncloud/b.html\ncloud/d.html\ncloud/new.html\ncloud/same.html\n",
@@ -216,15 +220,18 @@ it("reads a Git build tree at the site root and fails for an unbuilt reference",
 	);
 	assert.equal(ready.compare(revision, "fixture"), 0);
 	assert.deepEqual(ready.opened, [{ selection: revision, root: candidate }]);
-	assert.deepEqual(ready.lines, [fixturePage + "\n"]);
+	assert.deepEqual(ready.lines, [`${fixturePage}\n`]);
 
 	assert.equal(ready.compare(join(candidate, "unknown"), "fixture"), 2);
-	assert.match(ready.problems.at(-1), /reference|revision/i);
+	assert.match(
+		ready.problems.at(-1),
+		REFERENCE_REVISION_CASE_INSENSITIVE_PATTERN,
+	);
 	const unbuilt = build("/unbuilt-reference", {});
 	ready.builds.set(unbuilt.root, unbuilt);
 	ready.references.set("unbuilt", unbuilt.root);
 	assert.equal(ready.compare("unbuilt", "fixture"), 2);
-	assert.match(ready.problems.at(-1), /has no built HTML/);
+	assert.match(ready.problems.at(-1), HAS_NO_BUILT_HTML_PATTERN);
 	assert.deepEqual(ready.closed, [reference, unbuilt.root]);
 });
 
@@ -251,15 +258,15 @@ it("refuses an empty change list when both builds miss the same local resource",
 	const ready = prepareComparison(before, after);
 	ready.lists.set(output, "prior receipt\n");
 	const compare = () =>
-		ready.compare(reference, "fixture", ["--list=" + output]);
+		ready.compare(reference, "fixture", [`--list=${output}`]);
 
 	assert.equal(compare(), 2);
 	assert.deepEqual(ready.lines, []);
-	assert.match(ready.problems[0], /local\.svg.+fixture\/index\.html/);
+	assert.match(ready.problems[0], LOCAL_SVG_FIXTURE_INDEX_HTML_PATTERN);
 	assert.equal(ready.lists.get(output), "prior receipt\n");
 	before.put("fixture/local.svg", "<svg/>");
 	assert.equal(compare(), 0);
-	assert.equal(ready.lists.get(output), fixturePage + "\n");
+	assert.equal(ready.lists.get(output), `${fixturePage}\n`);
 	after.put("fixture/local.svg", "<svg/>");
 	assert.equal(compare(), 0);
 	assert.equal(ready.lists.get(output), "");

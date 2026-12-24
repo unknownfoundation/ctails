@@ -1,10 +1,10 @@
 // A question supply keeps questions with overlapping evidence apart.
-export function selectIndependentQuestions(
+export function selectIndependentQuestions({
 	questions,
 	random,
 	answered,
 	preferred,
-) {
+}) {
 	return selectIndependentStock(
 		questions.toSorted((first, second) => first.id.localeCompare(second.id)),
 		random,
@@ -91,7 +91,7 @@ function selectIndependentStock(
 				ids,
 				memo,
 			);
-			if (take && (!skip || !random || random() * count < take)) {
+			if (take && (!(skip && random) || random() * count < take)) {
 				stock.push(cards[ids[0]]);
 				ids = compatible;
 			} else ids = ids.slice(1);

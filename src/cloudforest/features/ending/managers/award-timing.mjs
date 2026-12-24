@@ -41,12 +41,12 @@ export function selectAwardBeat(timing, index) {
 		timing && { at: timing[index], length: timing[index + 1] - timing[index] }
 	);
 }
-export function startEndCeremony(
+export function startEndCeremony({
 	timing,
 	placeCount,
 	hasWinner,
 	stopEndCeremony,
-) {
+}) {
 	if (readReducedMotion()) {
 		if (hasWinner && isEndingScreenShown(main)) play("win");
 		stopEndCeremony();

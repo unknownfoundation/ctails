@@ -18,12 +18,12 @@ it("flushes the stepped board before selecting the first playable control", () =
 	const first = { disabled: true },
 		second = { disabled: false };
 	assert.equal(
-		findSteppingBoardFocus(
+		findSteppingBoardFocus({
 			table,
-			{},
-			() => [first, second],
-			(button) => !button.disabled,
-		),
+			panel: {},
+			selectElements: () => [first, second],
+			playable: (button) => !button.disabled,
+		}),
 		second,
 	);
 	assert.deepEqual(changes, [

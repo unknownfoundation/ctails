@@ -32,7 +32,7 @@ function setup({ narrow = true, currentLink = null } = {}) {
 		},
 	};
 	const view = {
-		showTopbar: () => effects.push("show topbar"),
+		showTopBar: () => effects.push("show top bar"),
 		paintDrawerOpen: (model) => effects.push(["open drawer", model]),
 		paintDrawerClosed: (inert) => effects.push(["close drawer", inert]),
 		paintSearchOpen: (inert) => effects.push(["open search", inert]),
@@ -41,18 +41,18 @@ function setup({ narrow = true, currentLink = null } = {}) {
 		paintDrawerTransition: () => effects.push("enable drawer motion"),
 	};
 	const placement = {
-		paintResultsInSearch() {},
-		paintResultsInMain() {},
-		paintPhoneMastheadAndSearch() {},
-		paintDesktopMastheadAndSearch() {},
+		paintResultsInSearch: () => undefined,
+		paintResultsInMain: () => undefined,
+		paintPhoneMastheadAndSearch: () => undefined,
+		paintDesktopMastheadAndSearch: () => undefined,
 	};
 	return {
-		...buildLayerState(
+		...buildLayerState({
 			page,
 			view,
-			(isNarrow) => paintResponsivePlacement(isNarrow, placement),
-			() => effects.push("dismiss search"),
-		),
+			placeLayout: (isNarrow) => paintResponsivePlacement(isNarrow, placement),
+			dismissSearchResults: () => effects.push("dismiss search"),
+		}),
 		drawer,
 		search,
 		side,
@@ -68,7 +68,7 @@ function setup({ narrow = true, currentLink = null } = {}) {
 }
 
 it("makes the phone bar visible when its feature binds", () => {
-	assert.deepEqual(setup().effects, ["show topbar"]);
+	assert.deepEqual(setup().effects, ["show top bar"]);
 });
 
 it("makes only the background inert when the drawer opens", () => {

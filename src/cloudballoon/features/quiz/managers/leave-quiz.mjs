@@ -23,7 +23,7 @@ export function bindQuizLeave(isMastheadLink) {
 		"click",
 		(event) => {
 			const link = event.target.closest(LINK_WITH_ADDRESS);
-			if (!link || !isPlaying() || link.getAttribute("aria-current")) return;
+			if (!(link && isPlaying()) || link.getAttribute("aria-current")) return;
 			if (
 				!(isMastheadLink(link) || isInSiteBar(link)) ||
 				link.target === "_blank" ||

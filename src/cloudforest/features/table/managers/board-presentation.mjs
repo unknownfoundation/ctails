@@ -37,19 +37,19 @@ export function buildBoardPresentation({ table, actions, cards }) {
 		portrait: readSeatAnimal,
 		control: findControl,
 		readQuestion: () =>
-			buildQuestionPresentation(
+			buildQuestionPresentation({
 				table,
 				question,
 				card,
 				result,
 				physical,
 				actions,
-				findControl,
-			),
+				control: findControl,
+			}),
 	};
 }
 
-function buildQuestionPresentation(
+function buildQuestionPresentation({
 	table,
 	question,
 	card,
@@ -57,7 +57,7 @@ function buildQuestionPresentation(
 	physical,
 	actions,
 	control,
-) {
+}) {
 	const spoken = question.mode === ANSWERS_ALOUD;
 	const several = question.required > 1;
 	const late = result?.outcome === VERDICT_LATE;
@@ -72,8 +72,16 @@ function buildQuestionPresentation(
 	const nextLabel =
 		question.placeId || table.game === GAME.flash ? "act.continue" : "act.next";
 	const openingLabel = spoken ? "setup.aloud" : "common.choose";
+	const resolveVerdictLabel = () => {
+		if (late) {
+			return "verdict.noAnswer";
+		}
+		if (result?.outcome === VERDICT_WRONG) {
+			return missLabel;
+		}
+	};
 	return {
-		phase: card.id + ":" + table.phase,
+		phase: `${card.id}:${table.phase}`,
 		timed: !question.revealed && table.answerLeftMs > 0,
 		shownSuit: () =>
 			physical ? (physical.suit ?? JOKER_KIND_ID) : readCardSuit(card),
@@ -96,7 +104,7 @@ function buildQuestionPresentation(
 				label:
 					action.outcome === VERDICT_WRONG
 						? missLabel
-						: "verdict." + action.outcome,
+						: `verdict.${action.outcome}`,
 				missed: action.outcome === VERDICT_WRONG,
 			})),
 		choiceList: () => ({
@@ -105,7 +113,9 @@ function buildQuestionPresentation(
 			rows: question.choices.map((id) => {
 				const picked = question.picks.includes(id);
 				const action = actions.find(
-					(action) => action.type === ACTION_PICK && action.choice === id,
+					(candidateAction) =>
+						candidateAction.type === ACTION_PICK &&
+						candidateAction.choice === id,
 				);
 				return {
 					action,
@@ -116,11 +126,7 @@ function buildQuestionPresentation(
 				};
 			}),
 		}),
-		verdictLabel: late
-			? "verdict.noAnswer"
-			: result?.outcome === VERDICT_WRONG
-				? missLabel
-				: undefined,
+		verdictLabel: resolveVerdictLabel(),
 		right: listRightNames,
 		recordedPicks: question.picks.length && !late ? listPickedNames : null,
 		searchSubject: () => ({

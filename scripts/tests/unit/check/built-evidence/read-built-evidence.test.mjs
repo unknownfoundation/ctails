@@ -13,6 +13,16 @@ import { CHECK_POLICIES } from "../../../../check/check-policies/read-check-poli
 import { runTexts } from "../../../../check/texts/texts.mjs";
 import { buildBuiltCheckValues } from "../../../../shared/testing/fixtures/built-check-values.mjs";
 
+const UNREADABLE_SOUP_SCRIPT_PATTERN =
+	/^NOREAD dist\/cloudsoup\/later\/invalid\.js:/;
+const EXPECTED_1_PAGES_READ_PARTS_2_ENTRIES_PATTERN =
+	/1 pages read, 1 parts read, 2 entries read/;
+const EMPTY_BUILT_EVIDENCE_FINDING_PATTERN =
+	/0 sites held, 0 pages read, 0 entries read, 1 finding/;
+const SOUP_DELIVERY_FINDINGS_PATTERN =
+	/2 delivery files read, 3 findings in cloudsoup/;
+const EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN = /1 sites held, 1 pages read/;
+
 const inspectReviewText = (files, { args }) => {
 	const { context, readers } = buildBuiltCheckValues(files, { args });
 	const report = runTexts(context, readers);
@@ -206,14 +216,14 @@ it("reads declared part registrations and reports missing, invalid and empty par
 	};
 	const assets = [
 		{
-			path: "dist/" + out + "/rows.js",
+			path: `dist/${out}/rows.js`,
 			text: 'window.CTales.parts.register("rows", "<p>Storage</p>");',
 		},
 		{
-			path: "dist/" + out + "/blank.js",
+			path: `dist/${out}/blank.js`,
 			text: 'window.CTales.parts.register("blank", " ");',
 		},
-		{ path: "dist/" + out + "/invalid.js", text: "const unattached = true;" },
+		{ path: `dist/${out}/invalid.js`, text: "const unattached = true;" },
 	];
 	const result = readParts("cloudsoup", assets, {
 		markup: ({ content }) => [{ at: "caption", html: content }],
@@ -222,19 +232,16 @@ it("reads declared part registrations and reports missing, invalid and empty par
 	});
 
 	assert.equal(result.count, 1);
-	assert.deepEqual(
-		[...result.registrations.keys()],
-		["dist/" + out + "/rows.js"],
-	);
+	assert.deepEqual([...result.registrations.keys()], [`dist/${out}/rows.js`]);
 	assert.deepEqual(
 		result.documents.map(({ path, file }) => [path, file]),
-		[["dist/" + out + "/rows.js#caption", "dist/" + out + "/rows.js"]],
+		[[`dist/${out}/rows.js#caption`, `dist/${out}/rows.js`]],
 	);
 	assert.deepEqual(findings.slice(0, 2), [
-		"NOREAD dist/" + out + "/missing.js: missing built registration",
-		"NOREAD dist/" + out + "/blank.js: part holds missing or empty markup",
+		`NOREAD dist/${out}/missing.js: missing built registration`,
+		`NOREAD dist/${out}/blank.js: part holds missing or empty markup`,
 	]);
-	assert.match(findings[2], /^NOREAD dist\/cloudsoup\/later\/invalid\.js:/);
+	assert.match(findings[2], UNREADABLE_SOUP_SCRIPT_PATTERN);
 });
 
 it("uses the part declaration's source address for an invalid list and permits absence", () => {
@@ -262,7 +269,7 @@ it("uses the part declaration's source address for an invalid list and permits a
 
 const checkFixturePages = ({ pages }) => ({
 	findings: pages.flatMap(({ path, text }) =>
-		text?.includes("Unmarked") ? [path + ": unmarked text"] : [],
+		text?.includes("Unmarked") ? [`${path}: unmarked text`] : [],
 	),
 	counts: { entries: pages.length },
 });
@@ -292,11 +299,11 @@ it("reports malformed scope, unknown sites and repeated sites from the owning po
 
 	assert.equal(
 		check({}).lines[0],
-		"evidence: " + path + ": the list of the sites the check holds is missing",
+		`evidence: ${path}: the list of the sites the check holds is missing`,
 	);
 	assert.equal(
 		check({ [path]: [42] }).lines[0],
-		"evidence: " + path + ": is not a list of site names",
+		`evidence: ${path}: is not a list of site names`,
 	);
 	assert.equal(check({ [path]: ["cloudsoup"] }).code, 0);
 	assert.deepEqual(check({ [path]: ["absent", "absent"] }).lines.slice(0, -1), [
@@ -304,9 +311,9 @@ it("reports malformed scope, unknown sites and repeated sites from the owning po
 		"evidence: absent: no built page (build the site)",
 		"evidence: read no entries: no page or part to check",
 		"evidence: read no pages: a held site has no built page (build the site)",
-		"evidence: " + path + ': lists "absent" twice',
-		"evidence: " + path + ': lists "absent", which is no app of the repository',
-		"evidence: " + path + ': lists "absent", which is no app of the repository',
+		`evidence: ${path}: lists "absent" twice`,
+		`evidence: ${path}: lists "absent", which is no app of the repository`,
+		`evidence: ${path}: lists "absent", which is no app of the repository`,
 	]);
 });
 
@@ -349,7 +356,7 @@ it("reports the pages and registrations a single held site passes to its judge",
 	const result = runEvidence(checkContext, {
 		partMarkup: ({ content }) => [{ at: "caption", html: content }],
 		checkResults: ([product]) => [
-			"entries in Cloud Soup: " + product.counts.entries,
+			`entries in Cloud Soup: ${product.counts.entries}`,
 		],
 	});
 
@@ -359,7 +366,7 @@ it("reports the pages and registrations a single held site passes to its judge",
 	]);
 	assert.match(
 		result.lines.at(-1),
-		/1 pages read, 1 parts read, 2 entries read/,
+		EXPECTED_1_PAGES_READ_PARTS_2_ENTRIES_PATTERN,
 	);
 });
 
@@ -402,10 +409,7 @@ it("reports an explicitly empty scope and distinguishes a missing site from empt
 	assert.deepEqual(absent.lines.slice(0, -1), [
 		"evidence: absent: the site named is no app of the repository",
 	]);
-	assert.match(
-		empty.lines.at(-1),
-		/0 sites held, 0 pages read, 0 entries read, 1 finding/,
-	);
+	assert.match(empty.lines.at(-1), EMPTY_BUILT_EVIDENCE_FINDING_PATTERN);
 });
 
 it("checks a selected product's nested delivery and the shared files", () => {
@@ -427,7 +431,7 @@ it("checks a selected product's nested delivery and the shared files", () => {
 			plants: [],
 			checkPages: ({ pages, assets }) => {
 				const paths = [...pages, ...assets].map(
-					({ path, kind }) => path + " (" + kind + ")",
+					({ path, kind }) => `${path} (${kind})`,
 				);
 
 				return { findings: paths, counts: { "delivery files": paths.length } };
@@ -440,17 +444,14 @@ it("checks a selected product's nested delivery and the shared files", () => {
 		"evidence: dist/cloudsoup/nested/index.html (html)",
 		"evidence: dist/shared/style.css (css)",
 	]);
-	assert.match(
-		result.lines.at(-1),
-		/2 delivery files read, 3 findings in cloudsoup/,
-	);
+	assert.match(result.lines.at(-1), SOUP_DELIVERY_FINDINGS_PATTERN);
 });
 
 const soup = "dist/cloudsoup/index.html";
 
 it("skips review-case text in a review build and still checks the reader's page", () => {
 	const text = "Untranslated sample word";
-	const review = "dist/cloudsoup/" + REVIEW_CASES_FILE;
+	const review = `dist/cloudsoup/${REVIEW_CASES_FILE}`;
 	const local = '<p data-label="sample.heading">A reader heading</p>';
 	const buildPageMarkup = (body) => `<html><body>${body}</body></html>`;
 	const check = (readerPage, flags) =>
@@ -460,7 +461,7 @@ it("skips review-case text in a review build and still checks the reader's page"
 				"src/cloudsoup/locales/sample.json": { heading: "A reader heading" },
 				"scripts/check/texts/settings.mjs": [],
 				[soup]: buildPageMarkup(readerPage),
-				[review]: buildPageMarkup("<p>" + text + "</p>"),
+				[review]: buildPageMarkup(`<p>${text}</p>`),
 			},
 			{ args: ["cloudsoup", "--check=texts", ...flags] },
 		);
@@ -469,12 +470,12 @@ it("skips review-case text in a review build and still checks the reader's page"
 	assert.equal(clean.code, 0, clean.lines.join("\n"));
 	assert.equal(clean.last, "all: 1 checks run, 0 failed");
 	assert.ok(
-		clean.lines.some((line) => /1 sites held, 1 pages read/.test(line)),
+		clean.lines.some((line) =>
+			EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN.test(line),
+		),
 	);
 
-	const readerFinding = check(local + "<p>" + text + "</p>", [
-		"--review-build",
-	]);
+	const readerFinding = check(`${local}<p>${text}</p>`, ["--review-build"]);
 
 	assert.equal(readerFinding.code, 1, readerFinding.lines.join("\n"));
 	assert.equal(readerFinding.last, "all: 1 checks run, 1 failed");

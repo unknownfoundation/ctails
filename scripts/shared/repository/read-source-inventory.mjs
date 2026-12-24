@@ -12,7 +12,7 @@ export const readSourceRole = (path) => {
 	const folder = ROLE_FOLDER.exec(path)?.[1];
 	if (folder) return folder;
 	const single = ROLE_FILE.exec(path)?.[1];
-	return single ? single + "s" : "module";
+	return single ? `${single}s` : "module";
 };
 
 export const readSourceInventory = (args, readContext = buildCheckContext) => {

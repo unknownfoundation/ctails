@@ -13,10 +13,15 @@ import {
 import { applyClockReturn, isClockAway } from "./answer-timer.mjs";
 import { readQuizElement, listQuizElements } from "../../../adapters/core.mjs";
 import { applyFocusReturn } from "../../../../shared/keyboard/focus-ring.mjs";
-import { applyDialog, dialogState, stopDialog } from "./dialog-state.mjs";
+import {
+	applyDialog,
+	dialogState,
+	hasOpenDialog,
+	stopDialog,
+} from "./dialog-state.mjs";
 export function showDialog(id, from) {
-	if (dialogState.dialog) hideDialog();
-	applyDialog(readQuizElement("#" + id), from || null);
+	if (hasOpenDialog()) hideDialog();
+	applyDialog(readQuizElement(`#${id}`), from || null);
 	dialogState.dialog.showModal();
 	if (!readQuizElement("[autofocus]", dialogState.dialog))
 		readQuizElement("h2", dialogState.dialog).focus({ preventScroll: true });
@@ -36,7 +41,7 @@ export function focusDialogOrigin(target) {
 }
 export function hideOpenDialog(back = true) {
 	if (
-		!dialogState.dialog ||
+		!hasOpenDialog() ||
 		(dialogState.dialog.id === AWAY_DIALOG_ID && isClockAway())
 	)
 		return;
@@ -62,29 +67,29 @@ export function bindQuizDialogs(
 		"click",
 		startClockAfterReturn,
 	);
-	listQuizElements(`${SETUP_DIALOG}, ${LEAVE_DIALOG}, ${AWAY_DIALOG}`).forEach(
-		(box) => {
-			box.addEventListener("cancel", (event) => {
-				event.preventDefault();
-				if (box.id === AWAY_DIALOG_ID) startClockAfterReturn();
-				else hideOpenDialog();
-			});
-			box.addEventListener("click", (event) => {
-				if (event.target !== box) return;
-				const { left, right, top, bottom } = box.getBoundingClientRect();
-				if (
-					event.clientX < left ||
-					event.clientX > right ||
-					event.clientY < top ||
-					event.clientY > bottom
-				)
-					hideOpenDialog();
-			});
-		},
-	);
-	listQuizElements(`${BACK_CONTROL}, ${KEEP_CONTROL}, ${STAY_CONTROL}`).forEach(
-		(button) => {
-			button.addEventListener("click", () => hideOpenDialog());
-		},
-	);
+	for (const box of listQuizElements(
+		`${SETUP_DIALOG}, ${LEAVE_DIALOG}, ${AWAY_DIALOG}`,
+	)) {
+		box.addEventListener("cancel", (event) => {
+			event.preventDefault();
+			if (box.id === AWAY_DIALOG_ID) startClockAfterReturn();
+			else hideOpenDialog();
+		});
+		box.addEventListener("click", (event) => {
+			if (event.target !== box) return;
+			const { left, right, top, bottom } = box.getBoundingClientRect();
+			if (
+				event.clientX < left ||
+				event.clientX > right ||
+				event.clientY < top ||
+				event.clientY > bottom
+			)
+				hideOpenDialog();
+		});
+	}
+	for (const button of listQuizElements(
+		`${BACK_CONTROL}, ${KEEP_CONTROL}, ${STAY_CONTROL}`,
+	)) {
+		button.addEventListener("click", () => hideOpenDialog());
+	}
 }

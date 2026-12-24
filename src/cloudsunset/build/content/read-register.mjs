@@ -67,7 +67,7 @@ function readJsonFile(file) {
 }
 
 function resolveSchemaFile(file) {
-	return join("schemas", basename(file, ".json") + ".schema.json");
+	return join("schemas", `${basename(file, ".json")}.schema.json`);
 }
 
 export {

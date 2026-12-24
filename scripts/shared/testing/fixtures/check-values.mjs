@@ -92,7 +92,7 @@ export const buildCheckValues = (
 		const source = files[pathFromRoot(path)];
 		if (typeof source === "string") return source;
 		if (path.endsWith(".mjs")) return renderSourceRecord(source, 2);
-		return JSON.stringify(source, null, 2) + "\n";
+		return `${JSON.stringify(source, null, 2)}\n`;
 	};
 	const hasFile = (path) => Object.hasOwn(files, pathFromRoot(path));
 	const isDirectory = (path) => directories.has(pathFromRoot(path));

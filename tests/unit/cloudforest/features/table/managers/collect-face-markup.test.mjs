@@ -7,6 +7,11 @@ import { formatSuitWord } from "../../../../../../src/cloudforest/shared/suit-wo
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
 
+const EBS_DATA_SERVICE_EBS_PATTERN = /EBS|data-service="ebs"/;
+const ARIA_LABEL_CONE_S3_PATTERN = /aria-label="4 Cone, S3"/;
+const DATA_CAPTION_SERVICE_SVG_PATTERN =
+	/data-caption="service"><svg data-service="s3"\/>/;
+
 it("gives a live face the icon and spoken name of its selected service", () => {
 	const place = {
 		id: "place-1",
@@ -19,10 +24,10 @@ it("gives a live face the icon and spoken name of its selected service", () => {
 		["s3", { service: "S3", tile: '<svg data-service="s3"/>' }],
 		["ebs", { service: "EBS", tile: '<svg data-service="ebs"/>' }],
 	]);
-	const buildMarkup = runForestModules(
-		["features/table/managers/collect-face-markup.mjs"],
-		"buildCollectFaceMarkup",
-		{
+	const buildMarkup = runForestModules({
+		paths: ["features/table/managers/collect-face-markup.mjs"],
+		source: "buildCollectFaceMarkup",
+		sandbox: {
 			readBoardViews: () => ({ renderCollectFace }),
 			collectServices: services,
 			formatWord: (key, values) =>
@@ -32,9 +37,9 @@ it("gives a live face the icon and spoken name of its selected service", () => {
 			formatSuitWord,
 			formatHtmlText,
 		},
-	);
+	});
 	const face = buildMarkup(place);
-	assert.match(face, /aria-label="4 Cone, S3"/);
-	assert.match(face, /data-caption="service"><svg data-service="s3"\/>/);
-	assert.doesNotMatch(face, /EBS|data-service="ebs"/);
+	assert.match(face, ARIA_LABEL_CONE_S3_PATTERN);
+	assert.match(face, DATA_CAPTION_SERVICE_SVG_PATTERN);
+	assert.doesNotMatch(face, EBS_DATA_SERVICE_EBS_PATTERN);
 });

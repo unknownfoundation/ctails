@@ -24,9 +24,7 @@ function hasValidRetainedAnswers(table, isWholeNumber) {
 	} = table;
 	const current = buildSeatAnswerCounts(seats, results);
 	if (
-		!earlierAnswers ||
-		!Array.isArray(earlierMisses) ||
-		!answerCounts ||
+		!(earlierAnswers && Array.isArray(earlierMisses) && answerCounts) ||
 		[earlierAnswers, answerCounts].some(
 			(summary) => Object.keys(summary).length !== seats.length,
 		)
@@ -39,9 +37,11 @@ function hasValidRetainedAnswers(table, isWholeNumber) {
 		const { seat, id, count } = row;
 		const pair = JSON.stringify([seat, id]);
 		if (
-			!missedBySeat.has(seat) ||
-			!Object.hasOwn(ledger.questions, id) ||
-			!isWholeNumber(count) ||
+			!(
+				missedBySeat.has(seat) &&
+				Object.hasOwn(ledger.questions, id) &&
+				isWholeNumber(count)
+			) ||
 			count === 0 ||
 			missedPairs.has(pair)
 		)
@@ -70,13 +70,13 @@ function hasValidRetainedAnswers(table, isWholeNumber) {
 	return discarded === ledger.discarded;
 }
 
-function hasValidPlaceSources(
+function hasValidPlaceSources({
 	tablePosition,
 	deck,
 	collect,
 	records,
 	buildOpeningReplay,
-) {
+}) {
 	const { cardPlaces, ledger } = tablePosition;
 	try {
 		for (const [id, physical] of Object.entries(cardPlaces)) {
@@ -143,14 +143,14 @@ function hasValidPlaceSources(
 	return true;
 }
 
-function isPlaceQuestionValid(
+function isPlaceQuestionValid({
 	tablePosition,
 	ledger,
 	activeQuestion,
 	requireCard,
 	isUniqueList,
 	shared,
-) {
+}) {
 	if (!activeQuestion) {
 		if (
 			tablePosition.answerLeftMs !== null ||
@@ -195,6 +195,26 @@ function isPlaceQuestionValid(
 	return true;
 }
 
+function hasValidPlaceCheckpointShape(
+	tablePosition,
+	{ collect, owned, offer, records, isValidSetup, isUniqueList },
+) {
+	const { cardPlaces, ledger, results, previouslyAnswered } = tablePosition;
+	return Boolean(
+		(collect || isValidSetup({ height: tablePosition.height, offer })) &&
+			cardPlaces &&
+			hasConservedPlaceCount(owned, Object.keys(cardPlaces).length) &&
+			owned.every((id) => Object.hasOwn(cardPlaces, id)) &&
+			ledger?.questions &&
+			Array.isArray(ledger.attempts) &&
+			Array.isArray(results) &&
+			isUniqueList(previouslyAnswered) &&
+			previouslyAnswered.every((id) =>
+				tablePosition.areas.includes(records.get(id)?.area),
+			),
+	);
+}
+
 export function isValidPlaceCheckpoint(
 	tablePosition,
 	{
@@ -221,34 +241,31 @@ export function isValidPlaceCheckpoint(
 	const { deck } = shared;
 	const collect = Boolean(game.acceptsQuestion);
 	const owned = Object.values(tablePosition.zones).flat();
-	const offer = resolveTableOffer(
-		tablePosition.areas,
-		tablePosition.seats.length,
-		{},
-	);
+	const offer = resolveTableOffer({
+		areas: tablePosition.areas,
+		seats: tablePosition.seats.length,
+		histories: {},
+	});
 	if (
-		(!collect && !isValidSetup(tablePosition.height, offer)) ||
-		!cardPlaces ||
-		!hasConservedPlaceCount(owned, Object.keys(cardPlaces).length) ||
-		!owned.every((id) => Object.hasOwn(cardPlaces, id)) ||
-		!ledger?.questions ||
-		!Array.isArray(ledger.attempts) ||
-		!Array.isArray(results) ||
-		!isUniqueList(tablePosition.previouslyAnswered) ||
-		!tablePosition.previouslyAnswered.every((id) =>
-			tablePosition.areas.includes(records.get(id)?.area),
-		)
+		!hasValidPlaceCheckpointShape(tablePosition, {
+			collect,
+			owned,
+			offer,
+			records,
+			isValidSetup,
+			isUniqueList,
+		})
 	)
 		return false;
 
 	if (
-		!hasValidPlaceSources(
+		!hasValidPlaceSources({
 			tablePosition,
 			deck,
 			collect,
 			records,
 			buildOpeningReplay,
-		)
+		})
 	)
 		return false;
 	const jokers = Object.values(cardPlaces).filter(
@@ -263,7 +280,7 @@ export function isValidPlaceCheckpoint(
 	const seats = tablePosition.seats.map(({ id }) => id);
 	if (
 		settled.length !== results.length ||
-		results.some((row) => !row || !seats.includes(row.seat)) ||
+		results.some((row) => !(row && seats.includes(row.seat))) ||
 		!hasValidRetainedAnswers(tablePosition, isWholeNumber) ||
 		!isWholeNumber(tablePosition.completedTurns) ||
 		tablePosition.completedTurns !==
@@ -279,7 +296,7 @@ export function isValidPlaceCheckpoint(
 	for (const attempt of ledger.attempts) {
 		const physical = cardPlaces[attempt.placeId],
 			source = records.get(attempt.questionId);
-		if (!physical || !source || !seats.includes(attempt.seat)) return false;
+		if (!(physical && source && seats.includes(attempt.seat))) return false;
 	}
 	if (
 		results.some((row, index) => {
@@ -296,24 +313,24 @@ export function isValidPlaceCheckpoint(
 				row.picks.some((value) => !attempt.choices.includes(value))
 			)
 				return true;
-			return !isVerdictConsistentWithPicks(
-				tablePosition.way,
+			return !isVerdictConsistentWithPicks({
+				way: tablePosition.way,
 				row,
-				requireCard,
-				VERDICT_RIGHT,
-			);
+				card: requireCard,
+				rightVerdict: VERDICT_RIGHT,
+			});
 		})
 	)
 		return false;
 	if (
-		!isPlaceQuestionValid(
+		!isPlaceQuestionValid({
 			tablePosition,
 			ledger,
 			activeQuestion,
 			requireCard,
 			isUniqueList,
 			shared,
-		)
+		})
 	)
 		return false;
 	return game.isGamePositionValid(tablePosition, {

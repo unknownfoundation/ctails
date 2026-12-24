@@ -6,6 +6,8 @@ import "../../../../../../src/cloudforest/features/table/managers/creature-motio
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+const DRAWING_WAS_HIDDEN_PATTERN = /The drawing was hidden/;
+
 function creatureTable({ motion = true, soundOn = true } = {}) {
 	class DrawingAnimation {
 		constructor() {
@@ -19,16 +21,16 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
 	function drawingOf(name, animatedPart) {
 		const creature = new EventTarget();
 		const drawing = new EventTarget();
-		const classes = new Set(["creature-" + name]);
+		const classes = new Set([`creature-${name}`]);
 		let animation;
 		creature.classList = {
-			contains: (name) => classes.has(name),
-			add(name) {
-				if (name === "acting" && !classes.has(name) && motion)
+			contains: (matchedName) => classes.has(matchedName),
+			add(matchedName) {
+				if (matchedName === "acting" && !classes.has(matchedName) && motion)
 					animation = new DrawingAnimation();
-				classes.add(name);
+				classes.add(matchedName);
 			},
-			remove: (name) => classes.delete(name),
+			remove: (matchedName) => classes.delete(matchedName),
 		};
 		drawing.getAnimations = () =>
 			classes.has("acting") && animation ? [animation] : [];
@@ -44,20 +46,20 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
 	let spoken = 0;
 	const table = {};
 	const creatures = Object.values(drawings);
-	runForestModules(
-		[
+	runForestModules({
+		paths: [
 			resolveSourceUrl(
 				"src/cloudforest/features/table/managers/creature-motion.mjs",
 			),
 		],
-		"\nbindCreatures();",
-		{
+		source: "\nbindCreatures();",
+		sandbox: {
 			table,
 			playing: null,
 			GAME: { ladder: "ladder" },
 			soundOn,
-			bindPageLayerCloser() {},
-			bindPageMainAction() {},
+			bindPageLayerCloser: () => undefined,
+			bindPageMainAction: () => undefined,
 			pageDocument: new EventTarget(),
 			CREATURE_SELECTOR: ".critter",
 			CSSAnimation: DrawingAnimation,
@@ -77,7 +79,7 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
 				if (soundOn) sounds.push("critter");
 			},
 		},
-	);
+	});
 	return {
 		sounds,
 		spoken: () => spoken,
@@ -92,7 +94,10 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
 			const animation = drawings[name].animation();
 			animation.cancel(new Error("The drawing was hidden"));
 			drawings[name].drawing.dispatchEvent(new Event("animationcancel"));
-			await assert.rejects(animation.finished, /The drawing was hidden/);
+			await assert.rejects(
+				animation.finished,
+				new RegExp(DRAWING_WAS_HIDDEN_PATTERN),
+			);
 		},
 	};
 }

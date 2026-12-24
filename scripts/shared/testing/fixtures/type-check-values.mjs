@@ -25,19 +25,18 @@ const TYPE_CONFIGURATION_VALUE = {
 
 const DEVELOPMENT_PINS = { typescript: "7.0.2", "@types/node": "24.19.5" };
 const LOCKED_VERSIONS = { ...DEVELOPMENT_PINS, "undici-types": "7.24.6" };
-const NATIVE_COMPILER =
-	"@typescript/typescript-" + process.platform + "-" + process.arch;
-const LIBRARY = "node_modules/" + NATIVE_COMPILER + "/lib/";
+const NATIVE_COMPILER = `@typescript/typescript-${process.platform}-${process.arch}`;
+const LIBRARY = `node_modules/${NATIVE_COMPILER}/lib/`;
 const declarations = {
 	node: [
-		LIBRARY + "lib.es2025.d.ts",
+		`${LIBRARY}lib.es2025.d.ts`,
 		"node_modules/@types/node/index.d.ts",
 		"node_modules/undici-types/index.d.ts",
 	],
 	dom: [
-		LIBRARY + "lib.es2025.d.ts",
-		LIBRARY + "lib.dom.d.ts",
-		LIBRARY + "lib.dom.iterable.d.ts",
+		`${LIBRARY}lib.es2025.d.ts`,
+		`${LIBRARY}lib.dom.d.ts`,
+		`${LIBRARY}lib.dom.iterable.d.ts`,
 	],
 };
 
@@ -49,7 +48,7 @@ const buildPackageRecords = (developmentPins, absentPackage) => ({
 			"": { devDependencies: developmentPins },
 			...Object.fromEntries(
 				Object.entries(LOCKED_VERSIONS).map(([name, version]) => [
-					"node_modules/" + name,
+					`node_modules/${name}`,
 					{ version, dev: true },
 				]),
 			),
@@ -59,7 +58,7 @@ const buildPackageRecords = (developmentPins, absentPackage) => ({
 		Object.entries(LOCKED_VERSIONS)
 			.filter(([name]) => name !== absentPackage)
 			.map(([name, version]) => [
-				"node_modules/" + name + "/package.json",
+				`node_modules/${name}/package.json`,
 				{ version },
 			]),
 	),
@@ -68,14 +67,14 @@ const buildPackageRecords = (developmentPins, absentPackage) => ({
 			.flat()
 			.map((file) => [file, ""]),
 	),
-	[LIBRARY + "lib.webworker.d.ts"]: "",
+	[`${LIBRARY}lib.webworker.d.ts`]: "",
 });
 
 const buildScopeFileSystem = (values, { members, aliases }) => {
 	const { root } = values;
 	const memberName = (path) => relative(root, path);
 	const missingPath = (path) =>
-		new Error("ENOENT: missing prepared input " + memberName(path));
+		new Error(`ENOENT: missing prepared input ${memberName(path)}`);
 	const status = (path) => {
 		if (!values.hasPath(path)) return;
 		const linked = Object.hasOwn(aliases, memberName(path));
@@ -164,10 +163,10 @@ export const buildTypeCheckValues = ({
 			...new Set([
 				...declarations[environment],
 				...additionalLibraries.map(
-					(name) => LIBRARY + "lib." + name.toLowerCase() + ".d.ts",
+					(name) => `${LIBRARY}lib.${name.toLowerCase()}.d.ts`,
 				),
 				...additionalTypes.map(
-					(name) => "node_modules/@types/" + name + "/index.d.ts",
+					(name) => `node_modules/@types/${name}/index.d.ts`,
 				),
 				...compilerRoot.files,
 				...imported,
@@ -176,14 +175,14 @@ export const buildTypeCheckValues = ({
 		].map((path) => join(root, path));
 		return {
 			status: status ?? Number(diagnostics.length > 0),
-			stdout: stdout ?? [...diagnostics, ...listed].join("\n") + "\n",
+			stdout: stdout ?? `${[...diagnostics, ...listed].join("\n")}\n`,
 			stderr: "",
 			signal: null,
 		};
 	};
 	const version = {
 		status: 0,
-		stdout: "Version " + DEVELOPMENT_PINS.typescript + "\n",
+		stdout: `Version ${DEVELOPMENT_PINS.typescript}\n`,
 		stderr: "",
 		signal: null,
 	};
@@ -198,7 +197,7 @@ export const buildTypeCheckValues = ({
 		const problems = [];
 		const removed = [];
 		const compilerArguments = [];
-		const status = runTypes(["--root=" + root], {
+		const status = runTypes([`--root=${root}`], {
 			scopeInputs,
 			inputFiles,
 			realPath,
@@ -216,8 +215,8 @@ export const buildTypeCheckValues = ({
 			},
 			openScratch: () => scratch,
 			closeScratch: (path) => removed.push(path),
-			writeLine: (line) => output.push(line + "\n"),
-			writeProblem: (line) => problems.push(line + "\n"),
+			writeLine: (line) => output.push(`${line}\n`),
+			writeProblem: (line) => problems.push(`${line}\n`),
 			writeStreams: ({ stdout, stderr }) => {
 				output.push(stdout);
 				problems.push(stderr);

@@ -46,7 +46,7 @@ const applyReducedAnimation = (animation) => {
  */
 export const bindMotionPreference = (
 	view = /** @type {Window & typeof globalThis} */ (globalThis),
-	onReduced = () => {},
+	onReduced = () => undefined,
 ) => {
 	const preference = readScreenCondition("--condition-reduced-motion", view);
 	preference.addEventListener("change", () => {
@@ -69,17 +69,14 @@ export const bindMotionPreference = (
 };
 
 /**
- * @param {Element} element
- * @param {Keyframe[] | PropertyIndexedKeyframes | null} frames
- * @param {number | KeyframeAnimationOptions} timing
- * @param {Window} [view]
+ * @param {{element: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, timing: number | KeyframeAnimationOptions, view?: Window}} options
  */
-export const startMotionAnimation = (
+export const startMotionAnimation = ({
 	element,
 	frames,
 	timing,
 	view = /** @type {Window} */ (element.ownerDocument.defaultView),
-) => {
+}) => {
 	const animation = element.animate(frames, timing);
 	if (readReducedMotion(view)) applyReducedAnimation(animation);
 	return animation;

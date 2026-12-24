@@ -19,7 +19,7 @@ export function readSetupControls(page, selectElements) {
 }
 
 export function readCheckedSetupValue(findElement, name) {
-	const selected = findElement('input[name="' + name + '"]:checked');
+	const selected = findElement(`input[name="${name}"]:checked`);
 	return selected ? selected.value : "";
 }
 
@@ -41,10 +41,10 @@ export const readSetupPortraits = (dialog, selectElements) =>
 export const readAssignedAnimal = (image) => image.dataset.animal;
 
 export const readGameCard = (setup, findElement, game) =>
-	findElement('.game[data-game="' + game + '"] ' + GAME_OPEN, setup);
+	findElement(`.game[data-game="${game}"] ${GAME_OPEN}`, setup);
 
 export const readSetupDialogHeading = (page, section = "set") =>
-	page.getElementById(section + "-heading");
+	page.getElementById(`${section}-heading`);
 
 export const readSetupOpener = (page) => page.activeElement;
 
@@ -64,28 +64,28 @@ export function bindGameChoiceListener(setup, choose) {
 export const readSuggestedNames = (dialog) =>
 	(dialog.dataset.names || "").split("|").filter(Boolean);
 
-export function bindSetupFieldListeners(
+export function bindSetupFieldListeners({
 	dialog,
 	selectElements,
 	seatsParameter,
-	{ onChange, onNames, onSeats, onCancel, onPointer },
-) {
-	readSetupPortraits(dialog, selectElements).forEach((image) => {
+	listeners: { onChange, onNames, onSeats, onCancel, onPointer },
+}) {
+	for (const image of readSetupPortraits(dialog, selectElements)) {
 		image.dataset.defaultAnimal = readAssignedAnimal(image);
-	});
+	}
 	dialog.addEventListener("change", (event) => {
 		onChange();
 		if (event.target.matches(NAME_INPUT))
 			onNames(selectElements(NAME_INPUT, dialog).map((field) => field.value));
 	});
-	selectElements(
+	for (const input of selectElements(
 		'input[name="' +
 			seatsParameter +
 			'"], input[name="timer"], input[name="answers"]',
 		dialog,
-	).forEach((input) => {
+	)) {
 		input.addEventListener("change", onSeats);
-	});
+	}
 	dialog.addEventListener("cancel", (event) => {
 		event.preventDefault();
 		onCancel();
@@ -99,13 +99,13 @@ export function bindSetupFieldListeners(
 	});
 }
 
-export function bindPortraitChoiceListeners(
+export function bindPortraitChoiceListeners({
 	dialog,
 	choices,
 	selectElements,
 	onOpen,
 	onSelect,
-) {
+}) {
 	for (const opener of selectElements(".draw-animal", dialog))
 		opener.addEventListener("click", () => onOpen(opener));
 	choices?.addEventListener("click", (event) => {
@@ -124,13 +124,13 @@ export const readNameSuggestions = (dialog, selectElements, field) => ({
 		.map(readNameOfField),
 });
 
-export function bindPlayerNameListeners(
+export function bindPlayerNameListeners({
 	dialog,
 	findElement,
 	selectElements,
-	{ onName, onDraw, onDrawn, cappedName },
-) {
-	selectElements(NAME_INPUT, dialog).forEach((input) => {
+	listeners: { onName, onDraw, onDrawn, cappedName },
+}) {
+	for (const input of selectElements(NAME_INPUT, dialog)) {
 		input.addEventListener("input", () => {
 			input.value = input.value.replace(/[\r\n]+/g, " ");
 			onName(input);
@@ -139,8 +139,8 @@ export function bindPlayerNameListeners(
 			input.value = cappedName(input.value);
 			onName(input);
 		});
-	});
-	selectElements(".draw-name", dialog).forEach((button) => {
+	}
+	for (const button of selectElements(".draw-name", dialog)) {
 		button.addEventListener("click", () => {
 			const input = findElement(NAME_INPUT, button.parentElement);
 			onDraw(input);
@@ -148,5 +148,5 @@ export function bindPlayerNameListeners(
 			onName(input);
 			onDrawn();
 		});
-	});
+	}
 }

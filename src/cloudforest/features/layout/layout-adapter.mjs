@@ -7,7 +7,13 @@ import { findPhoneDialogClass, findScreenClass } from "./screen-class.mjs";
 export const readViewportClass = (root) => root.dataset.screenClass;
 
 // Keep the initial write before styles, so a saved table starts in its actual layout.
-function bindScreenClass(classes, classOf, dialogOf, readWidth, observeResize) {
+function bindScreenClass({
+	classes,
+	classOf,
+	dialogOf,
+	readWidth,
+	observeResize,
+}) {
 	const root = document.documentElement;
 	const { dialogs } = classes.phone;
 	const paintScreenClass = () => {
@@ -22,4 +28,4 @@ function bindScreenClass(classes, classOf, dialogOf, readWidth, observeResize) {
 }
 
 export const renderScreenClassScript = (classes) =>
-	`(${bindScreenClass})(${JSON.stringify(classes)},${findScreenClass},${findPhoneDialogClass},${readViewportWidth},${bindViewportResize})`;
+	`(${bindScreenClass})({classes:${JSON.stringify(classes)},classOf:${findScreenClass},dialogOf:${findPhoneDialogClass},readWidth:${readViewportWidth},observeResize:${bindViewportResize}})`;

@@ -32,10 +32,10 @@ it("restores quiet focus after a pointer press between two keyboard returns", (t
 	]) {
 		document.dispatchEvent(new Event(input));
 		applyFocusReturn(opener);
-		assert.equal(opener.attributes.has(marker), quiet, input + " restoration");
+		assert.equal(opener.attributes.has(marker), quiet, `${input} restoration`);
 		assert.equal(opener.preventScroll, true);
 		opener.dispatchEvent(new Event("blur"));
-		assert.equal(opener.attributes.has(marker), false, input + " after blur");
+		assert.equal(opener.attributes.has(marker), false, `${input} after blur`);
 	}
 });
 
@@ -44,7 +44,7 @@ it("leaves absent, detached and body targets alone, and skips controls that are 
 		Object.assign(new EventTarget(), {
 			isConnected: true,
 			focus: test.mock.fn(),
-			toggleAttribute() {},
+			toggleAttribute: () => undefined,
 		});
 	const body = focusable();
 	const detached = focusable();

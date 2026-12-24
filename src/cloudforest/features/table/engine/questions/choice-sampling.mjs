@@ -21,14 +21,14 @@ export function listAnsweredIds(cards, areas, histories) {
 export function selectSampledChoices(card, random, count) {
 	requireWrongChoices(card, count);
 	if (card.right.length !== 1 && card.choiceVersion !== 2)
-		throw new Error("Unsupported choice version for " + card.id);
+		throw new Error(`Unsupported choice version for ${card.id}`);
 	const ids = [...card.right, ...card.wrong];
 	if (
 		!card.right.length ||
 		ids.some((id) => typeof id !== "string" || !id) ||
 		new Set(ids).size !== ids.length
 	) {
-		throw new Error("Invalid choice IDs for " + card.id);
+		throw new Error(`Invalid choice IDs for ${card.id}`);
 	}
 	const remaining = [...card.wrong];
 	const wrong = [];
@@ -43,7 +43,7 @@ export function hasExactPicks(picks, right) {
 	);
 }
 
-export function isVerdictConsistentWithPicks(way, row, card, rightVerdict) {
+export function isVerdictConsistentWithPicks({ way, row, card, rightVerdict }) {
 	if (way !== ANSWERS_PICK || row.outcome === VERDICT_LATE)
 		return row.picks.length === 0;
 	const { right } = card(row.id);

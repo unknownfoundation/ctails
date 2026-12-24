@@ -6,7 +6,7 @@ import {
 	readHeroHeron,
 	readSunDisc,
 } from "../../../../../src/cloudsunset/features/scene/scene-page-adapter.mjs";
-import { registerFixture } from "../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("observes the selected scene targets at the supplied threshold", (t) => {
 	const page = registerFixture(t, {
@@ -16,7 +16,11 @@ test("observes the selected scene targets at the supplied threshold", (t) => {
 	});
 	const sun = readSunDisc();
 	const bird = readHeroHeron();
-	bindSceneVisibility([sun, bird], () => {}, { threshold: 0.6 });
+	bindSceneVisibility({
+		targets: [sun, bird],
+		onEntries: () => undefined,
+		settings: { threshold: 0.6 },
+	});
 	assert.deepEqual(page.observers[0].targets, [
 		page.find(".sun-disc"),
 		page.find(".hero-heron"),

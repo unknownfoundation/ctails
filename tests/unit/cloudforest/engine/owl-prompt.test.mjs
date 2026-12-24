@@ -1,4 +1,4 @@
-import { startLiveTable } from "../../../support/cloudforest/live-table-fixture.mjs";
+import { startLiveTable } from "../../../fixtures/cloudforest/live-table-fixture.mjs";
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import {
@@ -7,7 +7,10 @@ import {
 	resolveOwlPrompt as constellateOwl,
 } from "../../../../src/cloudforest/engine/owl-prompt.mjs";
 import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { tableSceneFor } from "../../../support/cloudforest/scene-fixture.mjs";
+import { tableSceneFor } from "../../../fixtures/cloudforest/scene-fixture.mjs";
+
+const MISSING_OWL_VARIANTS_CHOOSE_PATTERN = /Missing owl variants for choose/;
+const ADA_LOUD_SAY_PATTERN = /Ada.*(loud|say)/;
 
 it("draws a different line when woken again even if the next random value repeats", () => {
 	const lines = ["Stop it", "What do you want?", "I was asleep"];
@@ -68,7 +71,7 @@ it("names an owl prompt that has no authored line", () => {
 				variants: { choose: [] },
 				random: () => 0,
 			}),
-		/Missing owl variants for choose/,
+		new RegExp(MISSING_OWL_VARIANTS_CHOOSE_PATTERN),
 	);
 });
 
@@ -134,7 +137,7 @@ it("names an owl prompt that has no authored line", () => {
 					"{name}",
 					returned.fields.name,
 				),
-				/Ada.*(loud|say)/,
+				ADA_LOUD_SAY_PATTERN,
 			);
 		});
 

@@ -20,12 +20,8 @@ export const CHECK_POLICIES = Object.freeze({
 	typeDirectories: Object.freeze([
 		"scripts",
 		"src",
-		"tests/runners",
-		"tests/browser/shared/addresses/visibility",
-		"tests/e2e/frames",
-		"tests/browser/shared/frames",
-		"tests/e2e/look",
-		"tests/browser/shared/look",
+		"tests/support",
+		"tests/browser",
 	]),
 	typeRoots: "types/type-roots.mjs",
 });
@@ -43,7 +39,7 @@ export const readCheckPolicy = (
 	const name = relative(join(ROOT, CHECK_POLICIES.folder), file);
 	const local = !name.startsWith("../");
 
-	if (file.endsWith("/" + CHECK_POLICIES.scopes.areas)) {
+	if (file.endsWith(`/${CHECK_POLICIES.scopes.areas}`)) {
 		const roles = local || !hasPath(file) ? AREA_ROLES : load(file).AREA_ROLES;
 
 		return readAreaPolicy(roles);
@@ -71,7 +67,7 @@ export const readCheckPolicy = (
 export const readCheckScope = (root, check, readers = {}) => {
 	const scope =
 		CHECK_POLICIES.scopes[check] ??
-		check + "/" + check + CHECK_POLICIES.scopeSuffix;
+		`${check}/${check}${CHECK_POLICIES.scopeSuffix}`;
 	const file = join(root, CHECK_POLICIES.folder, scope);
 
 	const { hasPath = existsSync } = readers;

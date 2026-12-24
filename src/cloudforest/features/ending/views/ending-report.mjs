@@ -57,7 +57,7 @@ function renderEndFigure(animal, place, first) {
 		id
 			? renderFilledDrawing("place-use", {
 					id,
-					cls: className ? ' class="' + className + '"' : "",
+					cls: className ? ` class="${className}"` : "",
 				})
 			: "";
 	const stump = renderFilledDrawing("place-stump", {
@@ -78,9 +78,9 @@ function renderEndFigure(animal, place, first) {
 	const head = renderFilledDrawing("place-head", {
 		x,
 		y,
-		head: renderFigurePart("podium-" + animal + "-head"),
+		head: renderFigurePart(`podium-${animal}-head`),
 		arms: figure.body ? "" : arms,
-		eyes: renderFigurePart("podium-" + animal + "-eyes"),
+		eyes: renderFigurePart(`podium-${animal}-eyes`),
 	});
 	const star = first
 		? renderFilledDrawing("place-star", {
@@ -113,18 +113,23 @@ function renderEndFigure(animal, place, first) {
 
 function buildEndPortrait(animal, buildTableElement) {
 	const image = buildTableElement("img", "end-portrait");
-	image.src = "../shared/animals/" + animal + ".svg";
+	image.src = `../shared/animals/${animal}.svg`;
 	image.alt = "";
 	return image;
 }
 
-function paintEndSeat(
+function paintEndSeat({
 	seat,
 	group,
 	unit,
 	beat,
-	{ buildTableElement, formatPlaceLabel, readTableScene, formatWord },
-) {
+	presentation: {
+		buildTableElement,
+		formatPlaceLabel,
+		readTableScene,
+		formatWord,
+	},
+}) {
 	const item = buildTableElement("li", "end-seat");
 	Object.assign(item.dataset, {
 		seat: seat.id,
@@ -174,7 +179,7 @@ function paintEndSeat(
 		buildTableElement(
 			"span",
 			"end-seat-score",
-			formatWord("score." + unit, { count: seat.score }, seat.score),
+			formatWord(`score.${unit}`, { count: seat.score }, seat.score),
 		),
 		totals,
 	);
@@ -182,7 +187,7 @@ function paintEndSeat(
 	return item;
 }
 
-function paintEndGroup(group, unit, split, beat, slots, presentation) {
+function paintEndGroup({ group, unit, split, beat, slots, presentation }) {
 	const { buildTableElement, formatPlaceLabel } = presentation;
 	const item = buildTableElement("div", "end-place");
 	item.dataset.place = group.place;
@@ -206,7 +211,7 @@ function paintEndGroup(group, unit, split, beat, slots, presentation) {
 	if (!split && slots.length) item.style.setProperty("--award-slot", slots[0]);
 	seats.replaceChildren(
 		...group.seats.map((seat, index) => {
-			const entry = paintEndSeat(seat, group, unit, beat, presentation);
+			const entry = paintEndSeat({ seat, group, unit, beat, presentation });
 			if (split) entry.style.setProperty("--award-slot", slots[index]);
 			return entry;
 		}),
@@ -229,7 +234,7 @@ function paintEndMiss(
 	{ buildTableElement, readMissedCard, formatWord, hasWord },
 ) {
 	const card = readMissedCard(miss.id);
-	if (!card) throw new Error("No missed card " + miss.id);
+	if (!card) throw new Error(`No missed card ${miss.id}`);
 	const item = buildTableElement("li", "end-miss");
 	Object.assign(item.dataset, { card: miss.id, seat: miss.seat });
 	const heading = buildTableElement("header", "end-miss-head");
@@ -246,7 +251,7 @@ function paintEndMiss(
 		buildTableElement(
 			"span",
 			"visually-hidden",
-			formatWord("kind." + card.kind),
+			formatWord(`kind.${card.kind}`),
 		),
 	);
 	heading.append(rank);
@@ -293,13 +298,13 @@ function paintEndMiss(
 	return item;
 }
 
-export function paintEndReport(
+export function paintEndReport({
 	end,
 	tablePosition,
 	result,
 	readTiming,
 	presentation,
-) {
+}) {
 	const {
 		groups,
 		unit,
@@ -330,12 +335,12 @@ export function paintEndReport(
 	const endingPrompt = readTableScene().endOwl;
 	const { name, score } = leaders[0];
 	findElement(".end-owl", end).replaceChildren(
-		...buildOwlLineParts(
+		...buildOwlLineParts({
 			tablePosition,
-			endingPrompt,
-			{ name, score },
-			leaders[0].id,
-		),
+			prompt: endingPrompt,
+			fields: { name, score },
+			actor: leaders[0].id,
+		}),
 	);
 	const winner = findElement(".end-winner", end);
 	winner.textContent = formatWord(heading.key, heading.fields);
@@ -350,14 +355,14 @@ export function paintEndReport(
 	places.replaceChildren(
 		...groups.map((group, index) => {
 			const beat = beats[index];
-			return paintEndGroup(
+			return paintEndGroup({
 				group,
 				unit,
-				group.split,
+				split: group.split,
 				beat,
-				group.slots,
+				slots: group.slots,
 				presentation,
-			);
+			});
 		}),
 	);
 	findElement(".end-misses", end).hidden = misses.length === 0;

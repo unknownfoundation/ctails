@@ -33,7 +33,7 @@ const isInsideDistribution = (dist, file) => {
 	const within = relative(dist, file);
 
 	return (
-		!isAbsolute(within) && within !== ".." && !within.startsWith(".." + sep)
+		!isAbsolute(within) && within !== ".." && !within.startsWith(`..${sep}`)
 	);
 };
 
@@ -73,7 +73,7 @@ const writePreviewResponse = (
 
 	try {
 		pathname = decodeURIComponent(
-			new URL(request.url, "http://" + HOST).pathname,
+			new URL(request.url, `http://${HOST}`).pathname,
 		);
 	} catch {
 		return writePreviewFailure(response, BAD_REQUEST, "Invalid address");
@@ -91,10 +91,10 @@ const writePreviewResponse = (
 		!(pathname.endsWith("/") || extname(pathname)) &&
 		file.endsWith(sep + REPOSITORY_LAYOUT.landingPage)
 	) {
-		const url = new URL(request.url, "http://" + HOST);
+		const url = new URL(request.url, `http://${HOST}`);
 		response
 			.writeHead(PERMANENT_REDIRECT, {
-				Location: url.pathname + "/" + url.search,
+				Location: `${url.pathname}/${url.search}`,
 			})
 			.end();
 
@@ -143,18 +143,18 @@ export const startLocalPreview = (
 			writePreviewResponse(request, response, { dist, files, readStream }),
 		);
 		server.on("error", (error) => {
-			writeProblem("serve: " + error.message);
+			writeProblem(`serve: ${error.message}`);
 			setExit(1);
 		});
 		server.listen(port, HOST, () =>
-			writeLine("serve: http://" + HOST + ":" + server.address().port + "/"),
+			writeLine(`serve: http://${HOST}:${server.address().port}/`),
 		);
 		return 0;
 	} catch (error) {
 		writeProblem(
 			"serve: " +
 				(error.code === "ENOENT"
-					? "Run npm run build to create " + REPOSITORY_LAYOUT.assembledLanding
+					? `Run npm run build to create ${REPOSITORY_LAYOUT.assembledLanding}`
 					: error.message),
 		);
 		return 1;

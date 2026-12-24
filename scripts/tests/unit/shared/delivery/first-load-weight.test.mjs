@@ -5,6 +5,9 @@ import { calculateFirstLoadWeight } from "../../../../shared/delivery/first-load
 import { checkFirstLoadWeights } from "../../../../shared/delivery/write-parts.mjs";
 import { distributionValues } from "../../build/distribution/fixtures/distribution-values.mjs";
 
+const DEMO_DISTRIBUTION_SUMMARY_PATTERN =
+	/dist demo: 2 pages, \d+ files, 1 part, 0 pruned, 0 faults/;
+
 it("weighs a self-referencing stylesheet once and never reads resources beyond the distribution", () => {
 	const dist = "/ready-output";
 	const page = join(dist, "index.html");
@@ -83,7 +86,7 @@ const prepareLoad = (resources, files, budget = 512000) =>
 			[firstPage]: fixturePage(text),
 			"dist/demo/two.html": fixturePage(text),
 			[partSource]: "window.CTales.parts.register('alpha', { q: [1] });\n",
-			"src/demo/shared.css": "@font-face { src: url(" + resources + "); }",
+			"src/demo/shared.css": `@font-face { src: url(${resources}); }`,
 			"src/demo/big.png": heavy,
 			"src/shared/assets/fonts/face.woff2": heavy,
 			"src/shared/assets/fonts/ofl.txt": "Font copyright and licence",
@@ -101,7 +104,7 @@ const prepareLoad = (resources, files, budget = 512000) =>
 	);
 
 it("ships lazy images but weighs the same first-load bytes as the inventory", () => {
-	const html = fixturePage('<img loading="lazy" src="big.png">' + text);
+	const html = fixturePage(`<img loading="lazy" src="big.png">${text}`);
 	const font = "../shared/fonts/face.woff2";
 	const load = prepareLoad(font, { [firstPage]: html });
 	const result = load.run();
@@ -146,10 +149,7 @@ it("the fonts a shared stylesheet names are not in the weight of either page", (
 	const load = prepareLoad("../shared/fonts/face.woff2");
 	const result = load.run();
 	assert.equal(result.code, 0, load.problems.join("\n"));
-	assert.match(
-		result.line,
-		/dist demo: 2 pages, \d+ files, 1 part, 0 pruned, 0 faults/,
-	);
+	assert.match(result.line, DEMO_DISTRIBUTION_SUMMARY_PATTERN);
 });
 
 it("holds measured bytes including a stylesheet beside fonts but excluding font files", () => {

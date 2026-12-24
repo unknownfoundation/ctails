@@ -22,7 +22,7 @@ const adapter = (stops) =>
 			selector.includes(":not([disabled])")
 				? stops.filter((node) => !node.disabled)
 				: stops,
-		topbar: { children: [] },
+		topBar: { children: [] },
 	});
 
 it("leaves unrendered, inert and disabled stops out of the desktop result sequence", () => {

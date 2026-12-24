@@ -128,12 +128,12 @@ export function buildAnswerHistory({
 		}
 		// Read every old group before a write can remove the only copy of a surviving answer.
 		for (const [area, available] of current) {
-			const ids = buildMigratedAnsweredIds(
+			const ids = buildMigratedAnsweredIds({
 				available,
-				memory.get(area),
+				retained: memory.get(area),
 				moved,
-				previous.has(area),
-			);
+				hasPrevious: previous.has(area),
+			});
 			if (ids) {
 				memory.set(area, ids);
 				write(area, ids);
@@ -143,7 +143,7 @@ export function buildAnswerHistory({
 	}
 
 	function readAnsweredIds(area) {
-		if (!current.has(area)) throw new Error("Unknown answered area " + area);
+		if (!current.has(area)) throw new Error(`Unknown answered area ${area}`);
 		const progress = readAreaProgress(area);
 		if (progress?.state === "changed") loadPreviousProgress();
 		else if (progress?.state === "missing") memory.delete(area);
@@ -154,7 +154,7 @@ export function buildAnswerHistory({
 
 	function saveAnsweredId(area, id) {
 		if (!current.get(area)?.has(id))
-			throw new Error("Unknown question " + id + " in " + area);
+			throw new Error(`Unknown question ${id} in ${area}`);
 		const ids = readAnsweredIds(area).filter((previous) => previous !== id);
 		ids.push(id);
 		memory.set(area, ids);

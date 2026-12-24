@@ -59,14 +59,19 @@ export const listSeatCounts = (id) =>
 export function buildEffectiveRules(exported, options) {
 	startRuleSettings();
 	// A caller's rules folder is independent of the site's logical source locations.
-	const readRule = options?.sources
-		? (path) => readRulesRecord(path, options.sources)
-		: options?.rulesFolder == null
-			? read
-			: (path) =>
-					readSourceRecord(
-						readFileSync(resolveSourceRecordPath(path, existsSync), "utf8"),
-					);
+	let readRule;
+	if (options?.sources) {
+		readRule = (path) => readRulesRecord(path, options.sources);
+	} else {
+		if ((options?.rulesFolder ?? null) === null) {
+			readRule = read;
+		} else {
+			readRule = (path) =>
+				readSourceRecord(
+					readFileSync(resolveSourceRecordPath(path, existsSync), "utf8"),
+				);
+		}
+	}
 	const site = options
 		? readRules(
 				options.rulesFolder ?? RULES_FOLDER,
@@ -78,7 +83,7 @@ export function buildEffectiveRules(exported, options) {
 	for (const row of exported.games) {
 		const id = Object.hasOwn(GAME_IDS, row.game) && GAME_IDS[row.game];
 		if (!id || Object.hasOwn(games, id))
-			throw new Error("Game catalogue: unknown or duplicate game " + row.game);
+			throw new Error(`Game catalogue: unknown or duplicate game ${row.game}`);
 		games[id] = {
 			id,
 			...site.games[id],
@@ -102,7 +107,7 @@ export function buildEffectiveRules(exported, options) {
 	});
 }
 
-function requireValidSharedRules(config) {
+function requireValidSharedRules(sharedSettings) {
 	const {
 		timer,
 		wrongChoiceCount,
@@ -114,23 +119,25 @@ function requireValidSharedRules(config) {
 		seatNames,
 		owl,
 		awards,
-	} = config;
+	} = sharedSettings;
 	const requireValidSetting = (path) => {
-		throw new Error("config/site.mjs: invalid " + path);
+		throw new Error(`config/site.mjs: invalid ${path}`);
 	};
 	if (!hasExactKeys(timer, ["choices", "chosen", "signals", "lastTicks"]))
 		requireValidSetting("timer");
 	if (
-		!Array.isArray(timer.choices) ||
-		!hasUniqueValues(timer.choices) ||
-		!timer.choices.length ||
-		!hasIncreasingValues(timer.choices) ||
-		!timer.choices.every(
-			(seconds) =>
-				isPositiveInteger(seconds) &&
-				seconds >= TIMER_MINIMUM &&
-				seconds <= TIMER_MAXIMUM &&
-				(seconds - TIMER_MINIMUM) % TIMER_STEP === 0,
+		!(
+			Array.isArray(timer.choices) &&
+			hasUniqueValues(timer.choices) &&
+			timer.choices.length &&
+			hasIncreasingValues(timer.choices) &&
+			timer.choices.every(
+				(seconds) =>
+					isPositiveInteger(seconds) &&
+					seconds >= TIMER_MINIMUM &&
+					seconds <= TIMER_MAXIMUM &&
+					(seconds - TIMER_MINIMUM) % TIMER_STEP === 0,
+			)
 		)
 	)
 		requireValidSetting("timer.choices");
@@ -138,23 +145,27 @@ function requireValidSharedRules(config) {
 		requireValidSetting("timer.chosen");
 	// a signal sounds only under the time chosen, so it must be under the longest choice to sound for any
 	if (
-		!Array.isArray(timer.signals) ||
-		!timer.signals.length ||
-		!timer.signals.every(
-			(seconds, index) =>
-				isPositiveInteger(seconds) &&
-				seconds < timer.choices.at(-1) &&
-				(index === 0 || seconds < timer.signals[index - 1]),
+		!(
+			Array.isArray(timer.signals) &&
+			timer.signals.length &&
+			timer.signals.every(
+				(seconds, index) =>
+					isPositiveInteger(seconds) &&
+					seconds < timer.choices.at(-1) &&
+					(index === 0 || seconds < timer.signals[index - 1]),
+			)
 		)
 	)
 		requireValidSetting("timer.signals");
 	if (
-		!Array.isArray(timer.lastTicks) ||
-		!timer.lastTicks.length ||
-		!hasUniqueValues(timer.lastTicks) ||
-		!timer.lastTicks.every(
-			(seconds) =>
-				isPositiveInteger(seconds) && seconds <= timer.signals.at(-1),
+		!(
+			Array.isArray(timer.lastTicks) &&
+			timer.lastTicks.length &&
+			hasUniqueValues(timer.lastTicks) &&
+			timer.lastTicks.every(
+				(seconds) =>
+					isPositiveInteger(seconds) && seconds <= timer.signals.at(-1),
+			)
 		)
 	)
 		requireValidSetting("timer.lastTicks");
@@ -175,8 +186,10 @@ function requireValidSharedRules(config) {
 		["awards", awards, ["durationMs"]],
 	]) {
 		if (
-			!hasExactKeys(group, keys) ||
-			!keys.every((key) => isPositiveInteger(group[key]))
+			!(
+				hasExactKeys(group, keys) &&
+				keys.every((key) => isPositiveInteger(group[key]))
+			)
 		)
 			requireValidSetting(name);
 	}
@@ -204,7 +217,7 @@ function requireValidSharedRules(config) {
 
 function requireValidFlashRules(game, requireValidSetting) {
 	const boards = game.seats.map(
-		(seats) => game.boardSizeBySeats["forSeats" + seats],
+		(seats) => game.boardSizeBySeats[`forSeats${seats}`],
 	);
 	if (
 		boards.some(
@@ -215,7 +228,7 @@ function requireValidFlashRules(game, requireValidSetting) {
 		requireValidSetting("boardSizeBySeats");
 	if (
 		game.seats.some(
-			(seats) => !isPositiveInteger(game.boardCountBySeats["forSeats" + seats]),
+			(seats) => !isPositiveInteger(game.boardCountBySeats[`forSeats${seats}`]),
 		)
 	)
 		requireValidSetting("boardCountBySeats");
@@ -237,7 +250,9 @@ function requireValidFlashRules(game, requireValidSetting) {
 
 function requireValidCollectRules(game, handSize, requireValidSetting) {
 	const counts = game.listKits.map(({ services }) => services);
-	if (!hasIncreasingValues(counts) || !counts.includes(game.defaultListEntries))
+	if (
+		!(hasIncreasingValues(counts) && counts.includes(game.defaultListEntries))
+	)
 		requireValidSetting("defaultListEntries");
 	if (
 		!isPositiveInteger(handSize) ||
@@ -249,7 +264,7 @@ function requireValidCollectRules(game, handSize, requireValidSetting) {
 			![simple, middle, hard].every(isPositiveInteger) ||
 			simple + middle + hard !== services
 		)
-			requireValidSetting("listKits for " + services + " services");
+			requireValidSetting(`listKits for ${services} services`);
 	}
 	if (!isPositiveInteger(game.entryCopies)) requireValidSetting("entryCopies");
 	if (!Number.isInteger(game.spareCardsPerSeat) || game.spareCardsPerSeat < 0)
@@ -265,9 +280,11 @@ function requireValidDeckChoices(id, game, requireValidSetting) {
 	)
 		requireValidSetting("deckSize");
 	if (
-		!Array.isArray(game.deckChoices) ||
-		!game.deckChoices.length ||
-		!game.deckChoices.every(isPositiveInteger) ||
+		!(
+			Array.isArray(game.deckChoices) &&
+			game.deckChoices.length &&
+			game.deckChoices.every(isPositiveInteger)
+		) ||
 		new Set(game.deckChoices).size !== game.deckChoices.length
 	)
 		requireValidSetting("deckChoices");
@@ -303,8 +320,9 @@ function requireValidLadderRules(game, requireValidSetting) {
 	)
 		requireValidSetting("answerBandsByType");
 	if (
-		!game.heights.every(isPositiveInteger) ||
-		!hasIncreasingValues(game.heights)
+		!(
+			game.heights.every(isPositiveInteger) && hasIncreasingValues(game.heights)
+		)
 	)
 		requireValidSetting("heights");
 	if (
@@ -315,11 +333,11 @@ function requireValidLadderRules(game, requireValidSetting) {
 		requireValidSetting("base");
 }
 
-function requireValidGameRules(id, folder, sharedConfig, read) {
-	const path = join(folder, id + ".mjs");
-	const record = read(path);
+function requireValidGameRules({ id, folder, sharedConfig, read: readRule }) {
+	const path = join(folder, `${id}.mjs`);
+	const record = readRule(path);
 	const findings = checkRecord(
-		read(join(folder, id + ".schema.json")),
+		readRule(join(folder, `${id}.schema.json`)),
 		record,
 		{
 			root: path,
@@ -327,19 +345,18 @@ function requireValidGameRules(id, folder, sharedConfig, read) {
 	);
 	if (findings.length) throw new Error(findings.join("\n"));
 	const requireValidSetting = (key) => {
-		throw new Error(path + ": invalid " + key);
+		throw new Error(`${path}: invalid ${key}`);
 	};
 	const { handSize, ...game } = record;
 	if (
-		!hasUniqueValues(game.seats) ||
-		!game.seats.length ||
+		!(hasUniqueValues(game.seats) && game.seats.length) ||
 		game.seats.some((seat) => !sharedConfig.seats.choices.includes(seat))
 	)
 		requireValidSetting(SEATS_PATH);
 	if (!hasUniqueValues(game.ways)) requireValidSetting("ways");
 	for (const [type, bands] of Object.entries(game.answerBandsByType)) {
 		if (!hasUniqueValues(bands))
-			requireValidSetting("answerBandsByType." + type);
+			requireValidSetting(`answerBandsByType.${type}`);
 	}
 	if (id === GAME.flash) requireValidFlashRules(game, requireValidSetting);
 	if (id === GAME.collect)
@@ -369,7 +386,12 @@ function readRules(rulesFolder, sharedConfig, readRule = read) {
 	const games = Object.fromEntries(
 		sharedConfig.games.map((id) => [
 			id,
-			requireValidGameRules(id, rulesFolder, sharedConfig, readRule),
+			requireValidGameRules({
+				id,
+				folder: rulesFolder,
+				sharedConfig,
+				read: readRule,
+			}),
 		]),
 	);
 	return buildFrozenRecord({ shared, games });

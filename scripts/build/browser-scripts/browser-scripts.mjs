@@ -54,7 +54,7 @@ export const runBrowserBuild = (
 			line: `js ${product}: ${inputs.length} modules → dist/${list.out}, 0 faults`,
 		};
 	} catch (error) {
-		return { code: 1, line: "js: " + error.message };
+		return { code: 1, line: `js: ${error.message}` };
 	}
 };
 

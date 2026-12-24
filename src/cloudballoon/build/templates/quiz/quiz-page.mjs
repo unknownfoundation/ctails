@@ -26,7 +26,7 @@ export function renderQuizHome({
 		const isAll = quiz.id === ALL_AREAS_SCOPE;
 		const name = isAll ? formatWord("areas.all") : quiz.name;
 		const iconAddresses = (quiz.icons ?? []).flatMap((id) =>
-			services[id]?.icon ? [iconAddress + "aws/" + services[id].icon] : [],
+			services[id]?.icon ? [`${iconAddress}aws/${services[id].icon}`] : [],
 		);
 		const initial = iconAddresses.length ? "" : name.trim()[0].toUpperCase();
 		return { ...quiz, isAll, name, iconAddresses, initial };

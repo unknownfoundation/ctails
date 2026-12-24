@@ -1,8 +1,14 @@
 // Cloud Forest contract cases for table-time.
 
-import { startLiveTable } from "../../../../../support/cloudforest/live-table-fixture.mjs";
-import { moveLiveClock } from "../../../../../support/cloudforest/live-table-fixture.mjs";
-import * as ruleBookFixture from "../../../../../support/cloudforest/rule-book-fixture.mjs";
+import { startLiveTable } from "../../../../../fixtures/cloudforest/live-table-fixture.mjs";
+import { moveLiveClock } from "../../../../../fixtures/cloudforest/live-table-fixture.mjs";
+import {
+	inputs as ruleBookFixtureInputs,
+	ruleBook as ruleBookFixtureRuleBook,
+	tableFor as ruleBookFixtureTableFor,
+	draft as ruleBookFixtureDraft,
+	doAction as ruleBookFixtureDoAction,
+} from "../../../../../fixtures/cloudforest/rule-book-fixture.mjs";
 import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -18,18 +24,25 @@ import {
 	ladderGame as ladder,
 	flashGame as flash,
 } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
+import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
 import { config } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import {
 	startTable,
 	act,
-} from "../../../../../support/cloudforest/last-card-table-fixture.mjs";
-import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
+} from "../../../../../fixtures/cloudforest/last-card-table-fixture.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 import { formatTableClock } from "../../../../../../src/cloudforest/features/ending/views/ending-clock.mjs";
 import {
 	tableSetup,
 	questionPart,
 } from "../../../../../support/cloudforest/build-markup.mjs";
+
+const INSTANT_PATTERN = /instant/;
+const CLASS_S60_PATTERN = /class="s60"/;
+const ANSWER_START_PATTERN = /answer start/;
+const NAME_TIMER_VALUE_CHECKED_PATTERN = /name="timer" value="180" checked/;
+const NAME_TIMER_VALUE_CHECKED_EXPRESSION = /name="timer" value="120" checked/;
+const CLASS_TIMER_CHOSEN_PATTERN = /class="timer-chosen"[^>]*>3:00/;
 
 startPageInputs();
 const clock = () => ({
@@ -61,7 +74,10 @@ describe("table time", () => {
 
 	it("refuses a non-finite answer start before changing either clock", () => {
 		const t = clock();
-		assert.throws(() => applyElapsedTime(t, 1900, NaN), /answer start/);
+		assert.throws(
+			() => applyElapsedTime(t, 1900, NaN),
+			new RegExp(ANSWER_START_PATTERN),
+		);
 		assert.equal(t.activeMs, 0);
 		assert.equal(t.answerLeftMs, 180000);
 	});
@@ -118,8 +134,11 @@ describe("table time", () => {
 		assert.deepEqual(t.covers, []);
 		assert.deepEqual(applyElapsedTime(t, 121004), []);
 		assert.equal(t.answerLeftMs, 59999);
-		assert.throws(() => applyElapsedTime(t, 121003), /instant/);
-		assert.throws(() => applyElapsedTime(t, NaN), /instant/);
+		assert.throws(
+			() => applyElapsedTime(t, 121003),
+			new RegExp(INSTANT_PATTERN),
+		);
+		assert.throws(() => applyElapsedTime(t, NaN), new RegExp(INSTANT_PATTERN));
 	});
 	it("gives the one horn exactly at zero, after the final millisecond", () => {
 		const t = clock();
@@ -140,26 +159,23 @@ describe("table time", () => {
 	});
 });
 
-for (const game of [collect, lastCardGame, ladder, flash]) {
-	it(
-		game.id + " reopens behind Pause when saved with the Leave sheet open",
-		async () => {
-			const position = startBoardGame(game, { count: 10 });
-			const { table } = await position.loadPlayCheckpoint({
-				...position.table,
-				v: 18,
-				covers: ["leave"],
-				runningSince: null,
-			});
+for (const currentGame of [collect, lastCardGame, ladder, flash]) {
+	it(`${currentGame.id} reopens behind Pause when saved with the Leave sheet open`, async () => {
+		const position = startBoardGame(currentGame, { count: 10 });
+		const { table } = await position.loadPlayCheckpoint({
+			...position.table,
+			v: 18,
+			covers: ["leave"],
+			runningSince: null,
+		});
 
-			assert.deepEqual(table?.covers, ["pause"]);
-			assert.ok(
-				position.engine
-					.listLegalActions(table)
-					.some((action) => action.type === "resume"),
-			);
-		},
-	);
+		assert.deepEqual(table?.covers, ["pause"]);
+		assert.ok(
+			position.engine
+				.listLegalActions(table)
+				.some((action) => action.type === "resume"),
+		);
+	});
 }
 
 // The answer clock warns once at thirty seconds and counts the last ten aloud, so a player does not lose a turn unawares.
@@ -177,7 +193,9 @@ function clockEvents(position, seconds, { pauseAt } = {}) {
 		seen.push(
 			...position.events
 				.filter(({ type }) => type === "signal" || type === "tick")
-				.map(({ type, seconds }) => type + ":" + seconds),
+				.map(
+					({ type, seconds: elapsedSeconds }) => `${type}:${elapsedSeconds}`,
+				),
 		);
 	}
 	return seen;
@@ -193,7 +211,7 @@ it("the answer clock warns once at thirty seconds and then counts down from ten 
 	);
 	assert.deepEqual(
 		seen.filter((event) => event.startsWith("tick")),
-		[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((second) => "tick:" + second),
+		[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((second) => `tick:${second}`),
 	);
 });
 
@@ -213,9 +231,21 @@ it("a pause around the warning neither repeats nor loses it", () => {
 it("Pause stops both clocks until play resumes", () => {
 	for (const [open, close] of [["pause", "resume"]]) {
 		const { engine, table } = startTable();
-		const question = act(engine, table, "play").table;
-		const covered = act(engine, question, open, {}, 1000).table;
-		const resumed = act(engine, covered, close, {}, 4000).table;
+		const question = act({ engine, table, type: "play" }).table;
+		const covered = act({
+			engine,
+			table: question,
+			type: open,
+			fields: {},
+			now: 1000,
+		}).table;
+		const resumed = act({
+			engine,
+			table: covered,
+			type: close,
+			fields: {},
+			now: 4000,
+		}).table;
 		assert.deepEqual(
 			[resumed.activeMs, resumed.answerLeftMs],
 			[covered.activeMs, covered.answerLeftMs],
@@ -223,7 +253,13 @@ it("Pause stops both clocks until play resumes", () => {
 		);
 		assert.equal(covered.runningSince, null, open);
 		assert.deepEqual(resumed.covers, [], open);
-		const ticking = act(engine, resumed, "clock", {}, 5000).table;
+		const ticking = act({
+			engine,
+			table: resumed,
+			type: "clock",
+			fields: {},
+			now: 5000,
+		}).table;
 		assert.deepEqual(
 			[ticking.activeMs, ticking.answerLeftMs],
 			[resumed.activeMs + 1000, resumed.answerLeftMs - 1000],
@@ -236,8 +272,8 @@ it("Pause stops both clocks until play resumes", () => {
 
 describe("Answer clock during takes", () => {
 	for (const id of ["last-card", "ladder", "collect"])
-		it(id + " keeps the clock clear across a rebuild and a draw", () => {
-			const match = game(id, id === "ladder" ? 1 : 2, 5);
+		it(`${id} keeps the clock clear across a rebuild and a draw`, () => {
+			const match = game({ id, seats: id === "ladder" ? 1 : 2, length: 5 });
 			const t = match.table;
 			const available = t.zones.deck.splice(1);
 			t.zones.pile.push(...available);
@@ -254,7 +290,7 @@ describe("Answer clock during takes", () => {
 				match.answer("wrong");
 				match.choose("next");
 			} else {
-				const hand = t.zones["hand:" + t.turnSeat];
+				const hand = t.zones[`hand:${t.turnSeat}`];
 				for (const card of hand.splice(1)) {
 					delete t.cardQuestions[card];
 					t.zones.pile.push(card);
@@ -291,16 +327,26 @@ describe("Answer clock during takes", () => {
 			position.act("choose");
 			const { engine, table } = position;
 			const prior = engine.listLegalActions(table);
-			const active = clockAction(
+			const active = clockAction({
 				engine,
 				table,
-				"clock",
-				table.runningSince + 1200,
-			);
+				type: "clock",
+				now: table.runningSince + 1200,
+			});
 			assert.equal(active.activeMs, table.activeMs + 1200);
 			assert.deepEqual(engine.listLegalActions(active), prior);
-			const covered = clockAction(engine, active, "pause", active.runningSince);
-			const resumed = clockAction(engine, covered, "resume", 8000000);
+			const covered = clockAction({
+				engine,
+				table: active,
+				type: "pause",
+				now: active.runningSince,
+			});
+			const resumed = clockAction({
+				engine,
+				table: covered,
+				type: "resume",
+				now: 8000000,
+			});
 			assert.deepEqual(resumed.seatTimes, covered.seatTimes);
 			assert.equal(
 				Object.values(resumed.seatTimes).reduce((sum, time) => sum + time, 0),
@@ -332,7 +378,11 @@ describe("Answer clock during takes", () => {
 }
 
 {
-	const { inputs, ruleBook, tableFor, draft, doAction } = ruleBookFixture;
+	const inputs = ruleBookFixtureInputs,
+		ruleBook = ruleBookFixtureRuleBook,
+		tableFor = ruleBookFixtureTableFor,
+		draft = ruleBookFixtureDraft,
+		doAction = ruleBookFixtureDoAction;
 
 	describe("site rule book", () => {
 		it("Timer choices and signals come from site seconds", () => {
@@ -344,32 +394,38 @@ describe("Answer clock during takes", () => {
 				},
 			);
 			assert.equal(book.shared.timer.chosen, 180);
-			assert.match(tableSetup(book), /name="timer" value="180" checked/);
-			assert.doesNotMatch(tableSetup(book), /name="timer" value="120" checked/);
+			assert.match(tableSetup(book), NAME_TIMER_VALUE_CHECKED_PATTERN);
+			assert.doesNotMatch(
+				tableSetup(book),
+				NAME_TIMER_VALUE_CHECKED_EXPRESSION,
+			);
 			const {
 				pieces: { timer },
 			} = questionPart(book);
-			assert.match(timer, /class="timer-chosen"[^>]*>3:00/);
-			assert.doesNotMatch(timer, /class="s60"/);
+			assert.match(timer, CLASS_TIMER_CHOSEN_PATTERN);
+			assert.doesNotMatch(timer, CLASS_S60_PATTERN);
 			const engine = tableFor(book, "ladder");
 			for (const refused of [240, null])
 				assert.equal(
 					engine.start(
-						{ ...draft(book, "ladder", 1), answerSeconds: refused },
+						{
+							...draft({ book, id: "ladder", seats: 1 }),
+							answerSeconds: refused,
+						},
 						inputs,
 					).table,
 					null,
 					String(refused),
 				);
 			const opening = engine.start(
-				{ ...draft(book, "ladder", 1), answerSeconds: 180 },
+				{ ...draft({ book, id: "ladder", seats: 1 }), answerSeconds: 180 },
 				inputs,
 			).table;
 			assert.equal(opening.answerMs, 180000);
-			const table = doAction(engine, opening, "play").table;
+			const table = doAction({ engine, table: opening, type: "play" }).table;
 			assert.equal(table.answerLeftMs, 180000);
 			assert.deepEqual(
-				doAction(engine, table, "clock", {}, 150000)
+				doAction({ engine, table, type: "clock", fields: {}, now: 150000 })
 					.events.filter((event) => event.type === "signal")
 					.map((event) => event.seconds),
 				[30],

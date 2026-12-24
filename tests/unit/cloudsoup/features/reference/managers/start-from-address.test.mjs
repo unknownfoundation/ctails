@@ -24,12 +24,12 @@ function scenario({
 		scrollTo: (element, options) => calls.push(["scroll", element, options]),
 	};
 	const start = () =>
-		showFromAddress(
+		showFromAddress({
 			layout,
-			{
+			view: {
 				showControls: () => calls.push("controls"),
 			},
-			{
+			presentation: {
 				showAddressedView: (element) => calls.push(["view", element]),
 				headers: {
 					bindHeaderSizes: () => calls.push("observe sizes"),
@@ -42,13 +42,13 @@ function scenario({
 				},
 				applyCurrentPanel: () => calls.push("panel"),
 			},
-			{
+			openingActions: {
 				isLayerOpen: () => hasLayer,
 				onInitialLayout: () => calls.push("initial layout"),
 				onResponsiveChange: () => calls.push("changed layout"),
 				onAddress: () => calls.push("address"),
 			},
-		);
+		});
 	return {
 		start,
 		calls,
@@ -98,7 +98,7 @@ for (const [condition, options] of [
 	["after the reader moves", { isOpening: false }],
 	["while the browser restores the page", { isReturning: true }],
 ]) {
-	it("does not scroll the page on load " + condition, () => {
+	it(`does not scroll the page on load ${condition}`, () => {
 		const { start, calls, load } = scenario(options);
 		start();
 		calls.length = 0;

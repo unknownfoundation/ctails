@@ -26,26 +26,33 @@ export const GOLDEN_RECEIPT_FILES = Object.freeze({
 	writeFileSync,
 });
 
-export const resolvePathOrder = (left, right) =>
-	left < right ? -1 : left > right ? 1 : 0;
-const buildMemberKey = ({ distribution, path }) => distribution + "/" + path;
+export const resolvePathOrder = (left, right) => {
+	if (left < right) {
+		return -1;
+	}
+	if (left > right) {
+		return 1;
+	}
+	return 0;
+};
+const buildMemberKey = ({ distribution, path }) => `${distribution}/${path}`;
 
 const checkFile = (path, { root, distribution, files }) => {
 	const absolute = join(root, path);
 	const fileStatus = files.lstatSync(absolute);
 
 	if (fileStatus.isSymbolicLink())
-		throw new Error(path + ": symbolic link in build output");
+		throw new Error(`${path}: symbolic link in build output`);
 	if (fileStatus.isDirectory()) {
 		return files.readdirSync(absolute).flatMap((name) =>
-			checkFile(path ? path + "/" + name : name, {
+			checkFile(path ? `${path}/${name}` : name, {
 				root,
 				distribution,
 				files,
 			}),
 		);
 	}
-	if (!fileStatus.isFile()) throw new Error(path + ": expected a regular file");
+	if (!fileStatus.isFile()) throw new Error(`${path}: expected a regular file`);
 
 	return [
 		{
@@ -77,16 +84,16 @@ export const readBuiltFiles = (
 
 			if (!physical.startsWith(physicalRoot + sep) || path !== physical) {
 				throw new Error(
-					folder + ": symbolic link or path outside the build root",
+					`${folder}: symbolic link or path outside the build root`,
 				);
 			}
 			if (!files.lstatSync(path).isDirectory())
-				throw new Error(folder + ": expected a distribution directory");
+				throw new Error(`${folder}: expected a distribution directory`);
 
 			const members = checkFile("", { root: physical, distribution, files });
 
 			if (saving && !members.length)
-				throw new Error(folder + ": empty distribution");
+				throw new Error(`${folder}: empty distribution`);
 
 			return members;
 		})
@@ -130,7 +137,7 @@ export const checkGoldenManifest = (
 			type !== "file" ||
 			!SHA256_DIGEST.test(sha256)
 		) {
-			throw new Error("invalid build golden entry: " + path);
+			throw new Error(`invalid build golden entry: ${path}`);
 		}
 		coveredMembers.add(distribution);
 		previous = buildMemberKey({ distribution, path });
@@ -164,7 +171,7 @@ export const saveGolden = (
 
 	try {
 		const next = join(scratch, settings.inventoryFile);
-		files.writeFileSync(next, JSON.stringify(golden, null, 2) + "\n");
+		files.writeFileSync(next, `${JSON.stringify(golden, null, 2)}\n`);
 		files.renameSync(next, output);
 	} finally {
 		files.rmSync(scratch, { recursive: true });

@@ -1,18 +1,107 @@
 import { describe, it } from "node:test";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import {
+	TALL as desktopLayoutTall,
+	SEAT_COUNTS as desktopLayoutSeatCounts,
+	MOST_OFFSET_DEGREES as desktopLayoutMostOffsetDegrees,
+	turnLayout as desktopLayoutTurnLayout,
+	barkOf as desktopLayoutBarkOf,
+	gap as desktopLayoutGap,
+	AXIS_PLACES as desktopLayoutAxisPlaces,
+	near as desktopLayoutNear,
+	lay as desktopLayoutLay,
+	stumpEdgeAt as desktopLayoutStumpEdgeAt,
+	eachTable as desktopLayoutEachTable,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import assert from "node:assert/strict";
 
+const checkXYWidthHeightSeat = ({ seat, layout, label, axisPlaces }) => {
+	const { x, y, width, height } = seat.plate;
+	for (const edge of [x, x + width])
+		for (const level of [y, y + height + seat.bar]) {
+			assert.ok(
+				edge >= 0 &&
+					edge <= layout.box.width &&
+					level >= 0 &&
+					level <= layout.box.height,
+				`${label} ${seat.at}`,
+			);
+			if (!axisPlaces.includes(seat.at)) {
+				const { bark } = layout;
+				assert.ok(
+					Math.hypot(
+						(edge - bark.x) / bark.radiusX,
+						(level - bark.y) / bark.radiusY,
+					) <= 1,
+					`${label} ${seat.at}`,
+				);
+			}
+		}
+};
+
+const checkIsLeft = ({ seat, layout, stumpEdgeAt, near, label, count }) => {
+	const isLeft = seat.at === "left";
+	const plateEdge = isLeft ? seat.plate.x : seat.plate.x + seat.plate.width;
+	const rowEdge = isLeft ? seat.row.x : seat.row.x + seat.row.width;
+	const cardsBottom = seat.outerLine + layout.cardHeight;
+	const farthest =
+		Math.abs(seat.plate.y - layout.ring.y) >
+		Math.abs(cardsBottom - layout.ring.y)
+			? seat.plate.y
+			: cardsBottom;
+	const stump = stumpEdgeAt(layout.ring, farthest, isLeft);
+	assert.ok(
+		near(plateEdge, rowEdge),
+		`${label}, ${count} cards: ${seat.at} plate edge ${plateEdge} against cards ${rowEdge}`,
+	);
+	assert.ok(
+		near(plateEdge, stump),
+		`${label}: ${seat.at} edge ${plateEdge} against the stump's ${stump}`,
+	);
+};
+
+const checkSeatTopAssertDeepequalSeat = ({
+	seat,
+	four,
+	label,
+	axisPlaces,
+	layout,
+}) => {
+	if (seat.at === "top")
+		assert.deepEqual(
+			seat.anchor,
+			four.anchor,
+			`${label}: top away from its four-seat place`,
+		);
+	else if (axisPlaces.includes(seat.at))
+		assert.ok(
+			seat.anchor.x === layout.bark.x,
+			`${label}: ${seat.at} off the vertical axis`,
+		);
+	else
+		assert.ok(
+			seat.anchor.y === layout.bark.y,
+			`${label}: ${seat.at} off the horizontal axis`,
+		);
+};
+
 {
-	const { TALL, SEAT_COUNTS, MOST_OFFSET_DEGREES, turnLayout, barkOf } =
-		desktopLayout;
+	const TALL = desktopLayoutTall,
+		SEAT_COUNTS = desktopLayoutSeatCounts,
+		MOST_OFFSET_DEGREES = desktopLayoutMostOffsetDegrees,
+		turnLayout = desktopLayoutTurnLayout,
+		barkOf = desktopLayoutBarkOf;
 
 	describe("The seats round the stump", () => {
 		it("keep each seat within the small offset of its even place, measured from where the seat stands", () => {
 			let measured = 0;
 			for (const count of SEAT_COUNTS)
-				for (const seat of turnLayout("ladder", count, TALL).seats) {
+				for (const seat of turnLayout({
+					game: "ladder",
+					seatCount: count,
+					box: TALL,
+				}).seats) {
 					const bark = barkOf(TALL);
 					const angle =
 						((Math.atan2(
@@ -44,7 +133,7 @@ import assert from "node:assert/strict";
 }
 
 {
-	const { gap } = desktopLayout;
+	const gap = desktopLayoutGap;
 
 	it("raises the aligned top unit and takes both side units to their widest shared position at 1440", () => {
 		const base = structuredClone(config);
@@ -79,7 +168,11 @@ import assert from "node:assert/strict";
 }
 
 {
-	const { AXIS_PLACES, near, lay, stumpEdgeAt, eachTable } = desktopLayout;
+	const AXIS_PLACES = desktopLayoutAxisPlaces,
+		near = desktopLayoutNear,
+		lay = desktopLayoutLay,
+		stumpEdgeAt = desktopLayoutStumpEdgeAt,
+		eachTable = desktopLayoutEachTable;
 
 	describe("The desktop table", () => {
 		it("seats one at the foot, two at the foot and top, three at the foot, left and top, four on all four axes", () =>
@@ -101,27 +194,22 @@ import assert from "node:assert/strict";
 		it("puts the foot and side seats of one to three seats exactly on their axes, and the top seat where four seats put it", () =>
 			eachTable(({ game, box, seatCount, label, tables }) => {
 				if (seatCount === 4) return;
-				const four = lay(game, 4, box, -1, 6).seats.find(
-					(seat) => seat.at === "top",
-				);
+				const four = lay({
+					game,
+					seatCount: 4,
+					box,
+					turn: -1,
+					count: 6,
+				}).seats.find((seat) => seat.at === "top");
 				for (const { layout } of tables)
 					for (const seat of layout.seats) {
-						if (seat.at === "top")
-							assert.deepEqual(
-								seat.anchor,
-								four.anchor,
-								`${label}: top away from its four-seat place`,
-							);
-						else if (AXIS_PLACES.includes(seat.at))
-							assert.ok(
-								seat.anchor.x === layout.bark.x,
-								`${label}: ${seat.at} off the vertical axis`,
-							);
-						else
-							assert.ok(
-								seat.anchor.y === layout.bark.y,
-								`${label}: ${seat.at} off the horizontal axis`,
-							);
+						checkSeatTopAssertDeepequalSeat({
+							seat,
+							four,
+							label,
+							axisPlaces: AXIS_PLACES,
+							layout,
+						});
 					}
 			}));
 
@@ -129,28 +217,9 @@ import assert from "node:assert/strict";
 			eachTable(({ game: _game, label, tables }) => {
 				for (const { count, layout } of tables)
 					for (const seat of layout.seats.filter(
-						(seat) => !AXIS_PLACES.includes(seat.at),
+						(targetSeat) => !AXIS_PLACES.includes(targetSeat.at),
 					)) {
-						const isLeft = seat.at === "left";
-						const plateEdge = isLeft
-							? seat.plate.x
-							: seat.plate.x + seat.plate.width;
-						const rowEdge = isLeft ? seat.row.x : seat.row.x + seat.row.width;
-						const cardsBottom = seat.outerLine + layout.cardHeight;
-						const farthest =
-							Math.abs(seat.plate.y - layout.ring.y) >
-							Math.abs(cardsBottom - layout.ring.y)
-								? seat.plate.y
-								: cardsBottom;
-						const stump = stumpEdgeAt(layout.ring, farthest, isLeft);
-						assert.ok(
-							near(plateEdge, rowEdge),
-							`${label}, ${count} cards: ${seat.at} plate edge ${plateEdge} against cards ${rowEdge}`,
-						);
-						assert.ok(
-							near(plateEdge, stump),
-							`${label}: ${seat.at} edge ${plateEdge} against the stump's ${stump}`,
-						);
+						checkIsLeft({ seat, layout, stumpEdgeAt, near, label, count });
 					}
 			}));
 
@@ -178,27 +247,12 @@ import assert from "node:assert/strict";
 			eachTable(({ label, tables }) => {
 				for (const { layout } of tables)
 					for (const seat of layout.seats) {
-						const { x, y, width, height } = seat.plate;
-						for (const edge of [x, x + width])
-							for (const level of [y, y + height + seat.bar]) {
-								assert.ok(
-									edge >= 0 &&
-										edge <= layout.box.width &&
-										level >= 0 &&
-										level <= layout.box.height,
-									label + " " + seat.at,
-								);
-								if (!AXIS_PLACES.includes(seat.at)) {
-									const { bark } = layout;
-									assert.ok(
-										Math.hypot(
-											(edge - bark.x) / bark.radiusX,
-											(level - bark.y) / bark.radiusY,
-										) <= 1,
-										label + " " + seat.at,
-									);
-								}
-							}
+						checkXYWidthHeightSeat({
+							seat,
+							layout,
+							label,
+							axisPlaces: AXIS_PLACES,
+						});
 					}
 			}));
 	});

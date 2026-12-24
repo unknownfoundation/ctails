@@ -30,7 +30,7 @@ export const resolveDistSource = (
 			delivered,
 			join(familyRoot, source),
 		]),
-		[familyOutput + "/", familyRoot],
+		[`${familyOutput}/`, familyRoot],
 		[`${product}/`, join(root, SOURCE_FOLDER, product)],
 		...publicProducts
 			.filter(

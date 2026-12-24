@@ -83,12 +83,12 @@ export const buildProductFeatureReader = (root, settings, checkContext) => {
 					readSiteRegistry(root).SITES[product]?.config?.parts?.areaRecords,
 				)
 			);
-		throw new Error("unknown product feature " + feature);
+		throw new Error(`unknown product feature ${feature}`);
 	};
 
 	/** @param {string} product @param {string} feature @returns {boolean} */
 	const hasFeature = (product, feature) => {
-		const key = product + " " + feature;
+		const key = `${product} ${feature}`;
 
 		if (!cache.has(key)) cache.set(key, readDeclaredFeature(product, feature));
 

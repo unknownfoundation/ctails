@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { bindHeronVisibility } from "../../../../../../src/cloudsunset/features/scene/managers/heron-visibility.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("an addressed peck waits for visibility when an observer exists", (t) => {
 	const page = registerFixture(t, { observes: true });

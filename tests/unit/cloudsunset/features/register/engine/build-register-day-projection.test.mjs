@@ -53,22 +53,26 @@ test("a deadline gives Next to go to the following entry", () => {
 	const before = project(2);
 	const on = project(3);
 	assert.deepEqual(
-		before.annotations.map(({ daysText, labelKey, isVisible }) => [
-			daysText,
-			labelKey,
-			isVisible,
-		]),
+		before.annotations.map(
+			({ daysText: annotationDaysText, labelKey, isVisible }) => [
+				annotationDaysText,
+				labelKey,
+				isVisible,
+			],
+		),
 		[
 			["1 day", "row.ends", true],
 			["4 days", "row.ends", false],
 		],
 	);
 	assert.deepEqual(
-		on.annotations.map(({ daysText, labelKey, isVisible }) => [
-			daysText,
-			labelKey,
-			isVisible,
-		]),
+		on.annotations.map(
+			({ daysText: annotationDaysText, labelKey, isVisible }) => [
+				annotationDaysText,
+				labelKey,
+				isVisible,
+			],
+		),
 		[
 			["", "status.ended", false],
 			["3 days", "row.ends", true],

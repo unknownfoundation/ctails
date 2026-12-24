@@ -10,30 +10,39 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots.mjs";
 
+const GAP_VAR_SPACE_PATTERN = /\bgap:\s*var\(--space-1\)/;
+const MARGIN_INLINE_START_LEFT_PATTERN = /\bmargin(?:-inline-start|-left)\s*:/;
+const CLASS_QUIZ_NONE_PATTERN = /<p class="quiz-none"[^>]*>[\s\S]*?<\/p>/;
+const DATA_LABEL_HOME_NO_QUESTIONS_PATTERN = /data-label="home.noQuestions"/;
+const DATA_LABEL_FILL_PATTERN = /data-label-fill="([^"]+)"/;
+const DATA_LABEL_HOME_QUESTION_COUNT_PATTERN =
+	/data-label="home.questionCount"[^>]*>12 questions<\/span>/;
+const DATA_LABEL_FILL_QUOT_PATTERN = /data-label-fill="\{&quot;n&quot;:12\}"/;
+
 const sheets = [
 	["quiz selection", "src/cloudballoon/features/quiz/views/home.css"],
 ];
 
 describe("Quiz service icons", () => {
 	for (const [screen, path] of sheets) {
-		it("separates adjacent service icons on the " + screen, () => {
+		it(`separates adjacent service icons on the ${screen}`, () => {
 			const css = readFileSync(resolveSourceUrl(path), "utf8");
 			const rules = [...css.matchAll(/\.quiz-icons\s*([^{}]*)\{([^{}]*)\}/g)];
 			const row = rules.find(([, suffix]) => suffix.trim() === "");
 			assert.ok(row, "the icon row has no layout rule");
-			assert.match(row[2], /\bgap:\s*var\(--space-1\)/);
+			assert.match(row[2], GAP_VAR_SPACE_PATTERN);
 			assert.ok(
 				!rules.some(
 					([, suffix, declarations]) =>
 						suffix.includes("+") &&
-						/\bmargin(?:-inline-start|-left)\s*:/.test(declarations),
+						MARGIN_INLINE_START_LEFT_PATTERN.test(declarations),
 				),
 			);
 		});
 	}
 });
 
-it("Home names the empty areas in one sentence from one template, without a comma before or", async () => {
+it("Home names the empty areas in one sentence from one template, without a comma before or", () => {
 	const emptyAreas = ["Migration", "Cost", "Business applications"].map(
 		(name, index) => ({
 			field: `fixture#areas[${index}].name`,
@@ -46,15 +55,15 @@ it("Home names the empty areas in one sentence from one template, without a comm
 		renderMasthead: () => "",
 		renderLabelledWord,
 		renderWord,
-	}).match(/<p class="quiz-none"[^>]*>[\s\S]*?<\/p>/)[0];
+	}).match(CLASS_QUIZ_NONE_PATTERN)[0];
 	assert.equal(home.noQuestions, "No questions on {areas} yet.");
 	assert.equal(
 		html.replace(/<[^>]*>/g, ""),
 		"No questions on Migration, Cost or Business applications yet.",
 	);
-	assert.match(html, /data-label="home.noQuestions"/);
+	assert.match(html, DATA_LABEL_HOME_NO_QUESTIONS_PATTERN);
 	const fields = JSON.parse(
-		html.match(/data-label-fill="([^"]+)"/)[1].replaceAll("&quot;", '"'),
+		html.match(DATA_LABEL_FILL_PATTERN)[1].replaceAll("&quot;", '"'),
 	).areas.disjunction;
 	const marked = [
 		...html.matchAll(/<span data-field="([^"]+)">([^<]+)<\/span>/g),
@@ -88,9 +97,6 @@ it("shows the area count with its translated label and the original count value"
 		renderWord,
 	});
 
-	assert.match(
-		html,
-		/data-label="home.questionCount"[^>]*>12 questions<\/span>/,
-	);
-	assert.match(html, /data-label-fill="\{&quot;n&quot;:12\}"/);
+	assert.match(html, DATA_LABEL_HOME_QUESTION_COUNT_PATTERN);
+	assert.match(html, DATA_LABEL_FILL_QUOT_PATTERN);
 });

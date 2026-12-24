@@ -4,6 +4,9 @@ import { it } from "node:test";
 
 import { compareSite } from "../../../../shared/build-comparison/compare-pages.mjs";
 
+const NO_BUILT_HTML_IN_BEFORE_EXAMPLE_PATTERN =
+	/No built HTML in \/before\/example/;
+
 it("reports matching bytes, normalized text, different bytes, additions and removals", () => {
 	const site = "example";
 	const before = {
@@ -68,6 +71,6 @@ it("refuses a prepared inventory without built HTML", () => {
 	const after = { dist: "/after", files: ["example/index.html"] };
 	assert.throws(
 		() => compareSite({ before, after, site: "example" }),
-		/No built HTML in \/before\/example/,
+		NO_BUILT_HTML_IN_BEFORE_EXAMPLE_PATTERN,
 	);
 });

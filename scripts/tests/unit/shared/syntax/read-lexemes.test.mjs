@@ -7,9 +7,11 @@ import {
 } from "../../../../shared/syntax/read-lexemes.mjs";
 import { parseScript } from "../../../../shared/syntax/read-program.mjs";
 
+const DECIMAL_DIGITS_PATTERN = /^\d+$/;
+
 it("reads a lexer pattern with escaped delimiters and finds the raw number on the next line", () => {
 	const pattern = String.raw`const pattern = /source\/[\/\\]\d{37}/;`;
-	const source = pattern + "\nconst wait = delay * 40;\n";
+	const source = `${pattern}\nconst wait = delay * 40;\n`;
 	const tokens = parseLexemes(source);
 	assert.deepEqual(
 		tokens.filter(({ kind }) => kind === "regexp"),
@@ -22,11 +24,13 @@ it("reads a lexer pattern with escaped delimiters and finds the raw number on th
 		],
 	);
 	assert.deepEqual(
-		tokens.filter(({ value }) => /^\d+$/.test(value)),
+		tokens.filter(({ value }) => DECIMAL_DIGITS_PATTERN.test(value)),
 		[{ kind: "code", value: "40", line: 2 }],
 	);
 	assert.equal(
-		parseLexemes(pattern).some(({ value }) => /^\d+$/.test(value)),
+		parseLexemes(pattern).some(({ value }) =>
+			DECIMAL_DIGITS_PATTERN.test(value),
+		),
 		false,
 	);
 	assert.doesNotThrow(() => parseScript(source, "source.mjs"));
@@ -84,7 +88,7 @@ it("still recognizes a regexp statement after a control condition", () => {
 });
 
 it("decodes escaped source words and drops a continued line", () => {
-	const text = String.raw`\u{1f331}\u0041\x42\103` + "\\\n" + String.raw`\t\X`;
+	const text = `${String.raw`\u{1f331}\u0041\x42\103`}\\\n${String.raw`\t\X`}`;
 	assert.equal(parseLiteralValue(text), "🌱ABC\tX");
 });
 

@@ -5,10 +5,12 @@ import {
 	renderWord,
 } from "../../../../../src/cloudsunset/build/content/locales.mjs";
 
+const NO_VALUE_DAY_PATTERN = /no value for \{day\}/;
+
 test("rejects an absent slot in a declared word", () => {
 	assert.throws(
 		() => renderWord("date.day", undefined, { month: "Jun", year: 2027 }),
-		/no value for \{day\}/,
+		new RegExp(NO_VALUE_DAY_PATTERN),
 	);
 });
 

@@ -31,19 +31,19 @@ const marks = {
 	empty: ["rule-empty-card", "rule-empty-card"],
 };
 
-export function renderPlayFace(
-	{ renderWord, renderFillMark, findRankFieldPath },
+export function renderPlayFace({
+	markup: { renderWord, renderFillMark, findRankFieldPath },
 	book,
 	suit,
 	rank,
-	{
+	options: {
 		kind = "number",
 		shouldShowEffects = false,
 		followMark = null,
 		jokerPicture = book.shared.deck.jokerPictureIds[0],
 		area = null,
 	} = {},
-) {
+}) {
 	const { deck } = book.shared;
 	const rule = book.games[GAME.lastCard];
 	const artId = kind === JOKER_KIND_ID ? jokerPicture : undefined;
@@ -68,16 +68,16 @@ export function renderPlayFace(
 							renderFillMark({
 								count: buildGameRuleSource(GAME.lastCard, field),
 							});
-				return ' data-label="' + key + '"' + source;
+				return ` data-label="${key}"${source}`;
 			},
 			markRank: (value) =>
-				' data-field="' + formatHtmlText(findRankFieldPath(value)) + '"',
+				` data-field="${formatHtmlText(findRankFieldPath(value))}"`,
 		},
 	);
 }
 
 // Collect's card as its table draws it: the service's icon at its foot; the first card with an icon stands for every service
-export function renderCollectCardFace(markup, suit, rank, kind) {
+export function renderCollectCardFace({ markup, suit, rank, kind }) {
 	const {
 		renderWord,
 		findCollectCardExample,
@@ -99,7 +99,7 @@ export function renderCollectCardFace(markup, suit, rank, kind) {
 			formatSuitWord,
 			escape: formatHtmlText,
 			markRank: (value) =>
-				' data-field="' + formatHtmlText(findRankFieldPath(value)) + '"',
+				` data-field="${formatHtmlText(findRankFieldPath(value))}"`,
 		},
 	).replace(spokenName, "");
 }
@@ -124,41 +124,43 @@ export function renderRulesFlashCard(
 ) {
 	const setting = buildGameRuleSource(
 		GAME.flash,
-		"pointsByPrintedBand." + band,
+		`pointsByPrintedBand.${band}`,
 	).setting;
 	const attributes = ` data-label="deck.worth" data-label-fill='${JSON.stringify({ n: { setting } })}'`;
-	return renderFlashFace(
-		card(buildPrintedCard(record.id), { isCaptioned }),
-		formatHtmlText(renderWord("deck.worth", { n: worth })),
+	return renderFlashFace({
+		face: card(buildPrintedCard(record.id), { isCaptioned }),
+		worth: formatHtmlText(renderWord("deck.worth", { n: worth })),
 		attributes,
-	);
+	});
 }
 
-export function renderRulePicture(markup, picture, game, book) {
+export function renderRulePicture({ markup, picture, game, book }) {
 	const { use } = markup;
 	const { deck } = book.shared;
 	if (Object.hasOwn(backCountByPicture, picture))
 		return renderBacks(backCountByPicture[picture](game, book));
-	if (Object.hasOwn(faces, picture))
-		return renderPlayFace(markup, book, ...faces[picture]);
+	if (Object.hasOwn(faces, picture)) {
+		const [suit, rank] = faces[picture];
+		return renderPlayFace({ markup, book, suit, rank });
+	}
 	if (Object.hasOwn(marks, picture)) return use(...marks[picture]);
 	if (picture === "pile") {
-		return renderPlayFace(
+		return renderPlayFace({
 			markup,
 			book,
-			JOKER_KIND_ID,
-			deck.rankKinds.joker[0],
-			{
+			suit: JOKER_KIND_ID,
+			rank: deck.rankKinds.joker[0],
+			options: {
 				kind: JOKER_KIND_ID,
 				followMark: deck.playSuits[0],
 			},
-		);
+		});
 	}
 	if (picture === SERVICE_LIST) return renderServiceList(markup);
 	if (picture === FLASH_CARD) return renderFlashCardFace(book, markup);
 	if (picture === RUNG_BAR)
 		return '<span class="rule-rungs"><span></span></span>';
-	throw new Error("Unknown rules picture " + picture);
+	throw new Error(`Unknown rules picture ${picture}`);
 }
 
 function readOpeningHandSize(game, book) {
@@ -178,7 +180,7 @@ function renderServiceList({
 			record.area,
 		),
 	);
-	return '<span class="rule-service-list">' + tiles.join("") + "</span>";
+	return `<span class="rule-service-list">${tiles.join("")}</span>`;
 }
 
 function renderFlashCardFace(book, markup) {

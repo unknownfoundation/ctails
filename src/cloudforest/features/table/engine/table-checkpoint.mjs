@@ -20,19 +20,20 @@ const retiredSetupFields = [
 ];
 const HEXADECIMAL = 16;
 const FINGERPRINT_WIDTH = 8;
-export function resolveCheckpointRules(
+export function resolveCheckpointRules({
 	game,
 	rule,
 	gamePlay,
 	playRules,
 	fixedBoard,
-) {
+}) {
 	const ruleFingerprint = calculateRuleFingerprint(playRules);
 	// Existing Collect positions already hold their opening hands and can keep the rules they were dealt under.
 	const legacyCollectRules =
 		game.id === GAME.collect && Object.hasOwn(gamePlay, "restrictOpeningHand")
 			? structuredClone(playRules)
 			: null;
+	// biome-ignore lint/performance/noDelete: the own property must be absent in the persisted and fingerprinted record; undefined leaves the key
 	if (legacyCollectRules) delete legacyCollectRules.game.restrictOpeningHand;
 	const legacyCollectFingerprint =
 		legacyCollectRules && calculateRuleFingerprint(legacyCollectRules);
@@ -101,16 +102,24 @@ export function isTableCheckpointValid(
 	const services = tablePosition.rules?.game?.fixedListEntries;
 	if (rule.listKits && !rule.listKits.some((kit) => kit.services === services))
 		return false;
-	const expectedRules =
-		tablePosition.ruleFingerprint === ruleFingerprint
-			? rule.listKits
-				? buildConfiguredRules(services)
-				: playRules
-			: tablePosition.ruleFingerprint === legacyCollectFingerprint
-				? legacyCollectRules
-				: tablePosition.ruleFingerprint === legacyFlashFingerprint
-					? legacyFlashRules
-					: null;
+	let expectedRules;
+	if (tablePosition.ruleFingerprint === ruleFingerprint) {
+		if (rule.listKits) {
+			expectedRules = buildConfiguredRules(services);
+		} else {
+			expectedRules = playRules;
+		}
+	} else {
+		if (tablePosition.ruleFingerprint === legacyCollectFingerprint) {
+			expectedRules = legacyCollectRules;
+		} else {
+			if (tablePosition.ruleFingerprint === legacyFlashFingerprint) {
+				expectedRules = legacyFlashRules;
+			} else {
+				expectedRules = null;
+			}
+		}
+	}
 	if (!expectedRules) return false;
 	if (retiredSetupFields.some((field) => Object.hasOwn(tablePosition, field)))
 		return false;
@@ -211,7 +220,7 @@ function isCheckpointIdentityValid(
 		tablePosition.seats.some(
 			(seat) => seat.animals.length !== 1 || seat.slots.length !== 1,
 		) ||
-		(!requirePlace && !Array.isArray(tablePosition.stock))
+		!(requirePlace || Array.isArray(tablePosition.stock))
 	)
 		return false;
 	return true;
@@ -258,8 +267,7 @@ function hasValidCheckpointSettings(
 	)
 		return false;
 	if (
-		!isUniqueList(tablePosition.areas) ||
-		!tablePosition.areas.length ||
+		!(isUniqueList(tablePosition.areas) && tablePosition.areas.length) ||
 		tablePosition.areas.some((id) => !areaOrder.includes(id)) ||
 		!Object.values(tablePosition.zones).every(Array.isArray) ||
 		tablePosition.covers.some(
@@ -318,18 +326,20 @@ function isFlashCheckpointValid(
 		buildReplayChoices,
 	},
 ) {
-	const offer = resolveTableOffer(
-		tablePosition.areas,
-		tablePosition.seats.length,
-		{},
-	);
+	const offer = resolveTableOffer({
+		areas: tablePosition.areas,
+		seats: tablePosition.seats.length,
+		histories: {},
+	});
 	const allowed = new Set(offer.pool.map((record) => record.id));
 	if (
-		!isValidSetup(tablePosition.height, offer) ||
-		!isUniqueList(tablePosition.previouslyAnswered) ||
-		!tablePosition.previouslyAnswered.every((id) => allowed.has(id)) ||
-		!isUniqueList(tablePosition.pool) ||
-		!tablePosition.pool.length ||
+		!(
+			isValidSetup({ height: tablePosition.height, offer }) &&
+			isUniqueList(tablePosition.previouslyAnswered) &&
+			tablePosition.previouslyAnswered.every((id) => allowed.has(id)) &&
+			isUniqueList(tablePosition.pool) &&
+			tablePosition.pool.length
+		) ||
 		tablePosition.pool.some((id) => !allowed.has(id)) ||
 		!isUniqueList(tablePosition.asked) ||
 		!isWholeNumber(tablePosition.completedTurns) ||
@@ -348,12 +358,14 @@ function isFlashCheckpointValid(
 		return false;
 	if (
 		activeQuestion !== null &&
-		(!activeQuestion ||
-			!tablePosition.pool.includes(activeQuestion.id) ||
-			!isActiveQuestionValid(tablePosition, activeQuestion, {
+		(!(
+			activeQuestion &&
+			tablePosition.pool.includes(activeQuestion.id) &&
+			isActiveQuestionValid(tablePosition, activeQuestion, {
 				requireCard,
 				isUniqueList,
-			}) ||
+			})
+		) ||
 			(activeQuestion.judged && !activeQuestion.revealed) ||
 			!Array.isArray(activeQuestion.seats))
 	)
@@ -361,9 +373,7 @@ function isFlashCheckpointValid(
 	if (
 		tablePosition.results.some(
 			(row) =>
-				!row ||
-				!allowed.has(row.id) ||
-				!outcomes.includes(row.outcome) ||
+				!(row && allowed.has(row.id) && outcomes.includes(row.outcome)) ||
 				row.suit !== readCardSuit(requireCard(row.id)) ||
 				row.kind !== requireCard(row.id).kind ||
 				!isUniqueList(row.picks),

@@ -54,7 +54,7 @@ const ANCHOR_ADDRESS = /(<a\b[^>]*?\shref=)"[^"]*"/g;
 const renderState = (markup, state, pattern) => {
 	const mark = STATE_MARKS[state.toLowerCase()];
 	if (!mark) return markup;
-	return markup.replace(pattern, (match) => match + mark + " ");
+	return markup.replace(pattern, (match) => `${match + mark} `);
 };
 
 const renderStates = (render, names = STATES) =>
@@ -126,7 +126,7 @@ const renderPress = (state, isRow = false) => {
 };
 
 const renderMasthead = ({ product, logo }, isLarge, state) => {
-	const name = readFamilyWord("bar.products." + product);
+	const name = readFamilyWord(`bar.products.${product}`);
 	const content = `<img class="masthead-logo" src="${logo}" alt=""><span class="masthead-name"><span class="masthead-cloud">Cloud</span> <span class="masthead-wordmark">${name}</span></span>`;
 	const heading = isLarge
 		? `<h1 class="masthead-content">${content}</h1>`
@@ -200,7 +200,7 @@ const buildRow = (name, files, states) => ({
 });
 const one = (markup) => [{ name: "Normal", markup }];
 const renderElement = (tag, className, body) =>
-	`<${tag}${className ? ' class="' + className + '"' : ""}>${body}</${tag}>`;
+	`<${tag}${className ? ` class="${className}"` : ""}>${body}</${tag}>`;
 
 const buildButtonRows = (read) => [
 	buildRow(
@@ -640,7 +640,7 @@ export const buildSpecimens = ({ product, read, embedAsset }) => {
 	const logo = embedAsset(ASSET_FOLDER + logoPath);
 	const icon = renderServiceIcon(
 		embedAsset(
-			ASSET_FOLDER + "icons/aws/Arch_Amazon-Simple-Storage-Service_64.svg",
+			`${ASSET_FOLDER}icons/aws/Arch_Amazon-Simple-Storage-Service_64.svg`,
 		),
 	);
 	const buildVersion = JSON.parse(read("package.json")).version;
@@ -667,11 +667,11 @@ export const buildSpecimens = ({ product, read, embedAsset }) => {
 					template: read("src/shared/navigation/foot.html"),
 					links: [{ href: "index.html", word: "Home" }],
 				});
-	const bar = renderBar(product + "/index.html", {
+	const bar = renderBar(`${product}/index.html`, {
 		templatePath: "src/shared/navigation/site-bar.html",
 	}).replace(
 		SITE_LOGO,
-		(_match, name) => `src="${embedAsset(ASSET_FOLDER + "logos/" + name)}"`,
+		(_match, name) => `src="${embedAsset(`${ASSET_FOLDER}logos/${name}`)}"`,
 	);
 	const skipClass = product === "cloudsunset" ? "skip-link" : "skip";
 	return [

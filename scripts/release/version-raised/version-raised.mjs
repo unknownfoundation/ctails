@@ -36,7 +36,7 @@ export const runVersionRaised = (
 		"rev-parse",
 		"--verify",
 		"--end-of-options",
-		revision + "^{commit}",
+		`${revision}^{commit}`,
 	).trim();
 	const path = readGit("rev-parse", "--show-prefix").trim() + MANIFEST;
 	const previous = readGit(
@@ -44,9 +44,9 @@ export const runVersionRaised = (
 		"--full-tree",
 		commit,
 		"--",
-		":(top,literal)" + path,
+		`:(top,literal)${path}`,
 	)
-		? readGit("show", commit + ":" + path)
+		? readGit("show", `${commit}:${path}`)
 		: null;
 	const { version } = JSON.parse(readManifest(join(ROOT, MANIFEST)));
 

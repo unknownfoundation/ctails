@@ -4,6 +4,9 @@ import { runProductCommand } from "../../../../build/product/product.mjs";
 import { runProductBuild } from "../../../../build/product/run-product-build.mjs";
 import { BUILD_STAGES } from "../../../../build/site/list-build-stages.mjs";
 
+const CLOUDSOUP_BUILD_STAGE_FAILED_RENDER_PAGES_PATTERN =
+	/cloudsoup: build stage failed: .*render-pages/;
+
 it("publishes the known product and refuses invalid requests before publication", () => {
 	const calls = [];
 	const effects = {
@@ -24,7 +27,7 @@ it("publishes the known product and refuses invalid requests before publication"
 it("leaves publication untouched when the product's first build stage fails", () => {
 	const root = "/product-build";
 	const product = "cloudsoup";
-	const renderer = root + "/" + BUILD_STAGES.pages;
+	const renderer = `${root}/${BUILD_STAGES.pages}`;
 	const publication = [];
 	const actions = [];
 	const diagnostic = "render fixture refused";
@@ -44,7 +47,10 @@ it("leaves publication untouched when the product's first build stage fails", ()
 	});
 
 	assert.equal(report.code, 1);
-	assert.match(report.problem, /cloudsoup: build stage failed: .*render-pages/);
+	assert.match(
+		report.problem,
+		CLOUDSOUP_BUILD_STAGE_FAILED_RENDER_PAGES_PATTERN,
+	);
 	assert.deepEqual(actions, [[renderer, product]]);
 	assert.deepEqual(publication, []);
 });

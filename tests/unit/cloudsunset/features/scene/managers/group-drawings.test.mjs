@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readGroupDrawings } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { bindGroupDrawings } from "../../../../../../src/cloudsunset/features/scene/managers/group-drawings.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("a group plays at its threshold and resets only once fully out of sight", (t) => {
 	const page = registerFixture(t, { observes: true });

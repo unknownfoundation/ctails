@@ -8,22 +8,22 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 it("routes Escape to Pause while the question is open", () => {
 	let close;
 	const sends = [];
-	const initialize = runForestModules(
-		["features/table/managers/card-presses.mjs"],
-		"startCardPresses",
-		{
+	const initialize = runForestModules({
+		paths: ["features/table/managers/card-presses.mjs"],
+		source: "startCardPresses",
+		sandbox: {
 			questionWindow: {},
 			isQuestionShowing: () => true,
 			pageDocument: {},
 			bindPageLayerCloser: (handler) => {
 				close = handler;
 			},
-			bindPageMainAction: () => {},
-			bindOutsideCardPressListener() {},
+			bindPageMainAction: () => undefined,
+			bindOutsideCardPressListener: () => undefined,
 			applyPlayIntent: (type) => sends.push(type),
 		},
-		{ skipInitializers: ["features/table/managers/card-presses.mjs"] },
-	);
+		options: { skipInitializers: ["features/table/managers/card-presses.mjs"] },
+	});
 	initialize(() => null);
 	assert.equal(close(), true);
 	assert.deepEqual(sends, ["pause"]);
@@ -36,19 +36,21 @@ it("Escape with nothing open over the table pauses it and from the pause plays o
 		{ endReason = null, hidden = false, phase = "choose" } = {},
 	) => {
 		sent.length = 0;
-		const toggle = runForestModules(
-			["features/table/managers/card-presses.mjs"],
-			"applyTablePause",
-			{
+		const toggle = runForestModules({
+			paths: ["features/table/managers/card-presses.mjs"],
+			source: "applyTablePause",
+			sandbox: {
 				playing: { table: { covers, endReason, phase } },
 				table: { hidden },
 				tablePauseButton: {},
-				applyStoredTableFocus() {},
+				applyStoredTableFocus: () => undefined,
 				applyPlayIntent: (type) => sent.push(type),
 				startPlayingAgain: () => sent.push("resume"),
 			},
-			{ skipInitializers: ["features/table/managers/card-presses.mjs"] },
-		);
+			options: {
+				skipInitializers: ["features/table/managers/card-presses.mjs"],
+			},
+		});
 		return [toggle(), [...sent]];
 	};
 	assert.deepEqual(run([]), [true, ["pause"]]);

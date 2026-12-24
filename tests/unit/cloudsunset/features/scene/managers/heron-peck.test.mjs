@@ -22,9 +22,9 @@ function scene(options = {}) {
 	});
 	assert.equal(typeof visible, "function");
 	function advanceTo(time) {
-		for (const timer of timers.splice(0).filter((timer) => {
-			if (timer.at <= time) return true;
-			timers.push(timer);
+		for (const timer of timers.splice(0).filter((pendingTimer) => {
+			if (pendingTimer.at <= time) return true;
+			timers.push(pendingTimer);
 			return false;
 		})) {
 			now = timer.at;

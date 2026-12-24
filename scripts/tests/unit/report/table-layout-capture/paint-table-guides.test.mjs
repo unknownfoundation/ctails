@@ -6,6 +6,10 @@ import {
 } from "../../../../report/table-layout-capture/paint-table-guides.mjs";
 import { prepareGuideDocument } from "./fixtures/table-guide-values.mjs";
 
+const SUPPLY_STATE_AND_SIZE_PATTERN = /Supply --state and --size/;
+const REPEATED_CAPTURE_PATTERN = /Repeated capture/;
+const INVALID_WIDTH_PATTERN = /invalid width/;
+
 it("outlines the occupied bar under a Ladder plate", () => {
 	const bar = {
 		getBoundingClientRect: () => ({ left: 30, top: 60, width: 96, height: 12 }),
@@ -40,14 +44,14 @@ it("refuses missing, invalid and repeated viewport selections", () => {
 	const states = [{ state: query }];
 	assert.throws(
 		() => readJobs({ state: [query] }, states),
-		/Supply --state and --size/,
+		SUPPLY_STATE_AND_SIZE_PATTERN,
 	);
 	assert.throws(
 		() => readJobs({ state: [query], size: ["0x610"] }, states),
-		/invalid width/,
+		INVALID_WIDTH_PATTERN,
 	);
 	assert.throws(
 		() => readJobs({ state: [query], size: ["810x610", "810x610"] }, states),
-		/Repeated capture/,
+		REPEATED_CAPTURE_PATTERN,
 	);
 });

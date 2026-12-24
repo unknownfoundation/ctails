@@ -35,7 +35,7 @@ export function showAddressedEntry() {
 	scrollToEntry(entry);
 }
 
-export function bindRegisterAddress(onAddressChange = () => {}) {
+export function bindRegisterAddress(onAddressChange = () => undefined) {
 	const { checkedDayIndex } = readRegister();
 	writeDialDay(resolveAddressDay(readAddressDay()) ?? checkedDayIndex);
 	bindHashChange(() => {

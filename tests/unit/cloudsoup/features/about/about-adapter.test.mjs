@@ -28,7 +28,7 @@ it("closes the open sheet for an address without taking focus back to its opener
 		querySelector: (selector) =>
 			selector === "h2"
 				? { focus: () => focused.push("heading") }
-				: { addEventListener() {} },
+				: { addEventListener: () => undefined },
 		addEventListener: (type, listener) => {
 			if (type === "close") closers.push(listener);
 		},
@@ -43,7 +43,7 @@ it("closes the open sheet for an address without taking focus back to its opener
 		},
 	};
 	const trigger = {
-		addEventListener() {},
+		addEventListener: () => undefined,
 		focus: () => focused.push("opener"),
 	};
 	const about = buildAboutSheetControls(
@@ -51,8 +51,8 @@ it("closes the open sheet for an address without taking focus back to its opener
 		trigger,
 	);
 	const open = about.bind(
-		() => {},
-		() => {},
+		() => undefined,
+		() => undefined,
 	);
 	open();
 	assert.equal(dialog.open, true);

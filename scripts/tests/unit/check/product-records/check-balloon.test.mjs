@@ -6,6 +6,19 @@ import {
 } from "../../../../shared/testing/fixtures/installed-record-values.mjs";
 import { join } from "node:path";
 
+const QUIZ_ARTWORK_MISMATCH_PATTERN =
+	/quiz artwork must match the configured services or the question count of storage .*"storage\/amazon-efs"/;
+const CHOICE_SUBJECT_OWNERSHIP_PATTERN =
+	/\$\.questions\[56\]\.choices\[0\]\.subject: subject must own statement terms\/application-integration\/amqp \(expected "amqp"\)$/;
+const MISSING_ANSWER_SOURCE_PATTERN =
+	/\$\.questions\[0\]\.thread: must supply an AWS page for the answer$/;
+const RECORD_FINDING_SUMMARY_PATTERN =
+	/^product-records: .* [1-9]\d* findings?, [1-9]\d* source files$/m;
+const TRAILING_ALL_1_CHECKS_RUN_FAILED_PATTERN = /all: 1 checks run, 1 failed$/;
+const PRODUCT_RECORDS_SRC_CLOUDBALLOON_CONFIG_SITE_JSON_PATTERN =
+	/product-records: src\/cloudballoon\/config\/site\.json:/;
+const ICON_AMAZON_S3_PATTERN = /\.icon:.*amazon-s3/;
+
 const soup = "data/cloudsoup/";
 const balloon = "data/cloudballoon/";
 
@@ -33,7 +46,7 @@ for (const [position, label, subject, pointer] of [
 		const values = buildInstalledRecordValues();
 
 		values.checkRecordPlant(
-			balloon + "areas/storage.json",
+			`${balloon}areas/storage.json`,
 			(area) => {
 				area.questions[1].choices[position].subject = subject;
 			},
@@ -57,7 +70,7 @@ const writeTermQuestion = (area, values) => {
 	const terms = ["amqp", "fifo", "stomp"].map((id) =>
 		source.terms.find((term) => term.id === id),
 	);
-	const resolveTermAddress = (id) => "terms/application-integration/" + id;
+	const resolveTermAddress = (id) => `terms/application-integration/${id}`;
 
 	Object.assign(question, {
 		id: "broker-messaging-term",
@@ -67,7 +80,7 @@ const writeTermQuestion = (area, values) => {
 		services: [],
 		rests_on: [resolveTermAddress("amqp")],
 		choices: terms.map(({ id, name, definition }, position) => ({
-			id: "broker-messaging-term-" + id,
+			id: `broker-messaging-term-${id}`,
 			is_right: position === 0,
 			text: name.text,
 			subject: id,
@@ -91,7 +104,7 @@ test("a term choice may cite its own definition", () => {
 	const values = buildInstalledRecordValues();
 
 	values.checkWithEditedRecord(
-		balloon + "areas/application-integration.json",
+		`${balloon}areas/application-integration.json`,
 		(area) => writeTermQuestion(area, values),
 		expectRecordsPass,
 	);
@@ -101,13 +114,12 @@ test("a term choice cannot take the subject of another existing term", () => {
 	const values = buildInstalledRecordValues();
 
 	values.checkRecordPlant(
-		balloon + "areas/application-integration.json",
+		`${balloon}areas/application-integration.json`,
 		(area) => {
 			writeTermQuestion(area, values).choices[0].subject = "fifo";
 		},
 		{
-			diagnostic:
-				/\$\.questions\[56\]\.choices\[0\]\.subject: subject must own statement terms\/application-integration\/amqp \(expected "amqp"\)$/,
+			diagnostic: new RegExp(CHOICE_SUBJECT_OWNERSHIP_PATTERN),
 		},
 	);
 });
@@ -116,7 +128,7 @@ test("a Balloon answer may cite another thread line when its own has no pages", 
 	const values = buildInstalledRecordValues();
 
 	values.checkWithEditedRecord(
-		balloon + "areas/storage.json",
+		`${balloon}areas/storage.json`,
 		(area) => {
 			area.questions[0].thread[0].pages = [];
 		},
@@ -128,13 +140,12 @@ test("a Balloon answer needs at least one page in its thread", () => {
 	const values = buildInstalledRecordValues();
 
 	values.checkRecordPlant(
-		balloon + "areas/storage.json",
+		`${balloon}areas/storage.json`,
 		(area) => {
 			for (const line of area.questions[0].thread) line.pages = [];
 		},
 		{
-			diagnostic:
-				/\$\.questions\[0\]\.thread: must supply an AWS page for the answer$/,
+			diagnostic: new RegExp(MISSING_ANSWER_SOURCE_PATTERN),
 		},
 	);
 });
@@ -177,7 +188,7 @@ for (const [label, bytes, diagnostic] of [
 		/config\/site\.json: \$\.quizIcons\.unknown: must name an active quiz row$/m,
 	],
 ]) {
-	test("quiz icon configuration reports " + label, () => {
+	test(`quiz icon configuration reports ${label}`, () => {
 		const values = buildInstalledRecordValues();
 
 		runWithLegacyQuizConfiguration(
@@ -186,11 +197,11 @@ for (const [label, bytes, diagnostic] of [
 			(result) => {
 				assert.equal(result.status, 1, result.stdout + result.stderr);
 				assert.match(result.stdout, diagnostic);
+				assert.match(result.stdout, RECORD_FINDING_SUMMARY_PATTERN);
 				assert.match(
-					result.stdout,
-					/^product-records: .* [1-9]\d* findings?, [1-9]\d* source files$/m,
+					result.stdout.trimEnd(),
+					TRAILING_ALL_1_CHECKS_RUN_FAILED_PATTERN,
 				);
-				assert.match(result.stdout.trimEnd(), /all: 1 checks run, 1 failed$/);
 			},
 		);
 	});
@@ -204,13 +215,10 @@ test("an empty mapping uses computed quiz artwork", () => {
 		() => '{"quizIcons":{}}',
 		(result) => {
 			assert.equal(result.status, 1, result.stdout + result.stderr);
-			assert.match(
-				result.stdout,
-				/quiz artwork must match the configured services or the question count of storage .*"storage\/amazon-efs"/,
-			);
+			assert.match(result.stdout, QUIZ_ARTWORK_MISMATCH_PATTERN);
 			assert.doesNotMatch(
 				result.stdout,
-				/product-records: src\/cloudballoon\/config\/site\.json:/,
+				PRODUCT_RECORDS_SRC_CLOUDBALLOON_CONFIG_SITE_JSON_PATTERN,
 			);
 		},
 	);
@@ -219,7 +227,7 @@ test("an empty mapping uses computed quiz artwork", () => {
 test("the exported icon address does not decide the named card artwork", () => {
 	const values = buildInstalledRecordValues();
 
-	const file = balloon + "cards/services.json";
+	const file = `${balloon}cards/services.json`;
 	const key = "storage/amazon-s3";
 	const selectCard = (rows) => rows.find((row) => row.key === key);
 
@@ -227,7 +235,7 @@ test("the exported icon address does not decide the named card artwork", () => {
 		const writeAddress = (rows) => {
 			const card = selectCard(rows);
 
-			card.iconSrc = "../" + folder + "/icons/aws/" + card.icon;
+			card.iconSrc = `../${folder}/icons/aws/${card.icon}`;
 		};
 		values.checkWithEditedRecord(file, writeAddress, expectRecordsPass);
 		values.checkRecordPlant(
@@ -238,7 +246,7 @@ test("the exported icon address does not decide the named card artwork", () => {
 					(row) => row.key === "storage/amazon-ebs",
 				).icon;
 			},
-			{ diagnostic: /\.icon:.*amazon-s3/ },
+			{ diagnostic: new RegExp(ICON_AMAZON_S3_PATTERN) },
 		);
 	}
 });

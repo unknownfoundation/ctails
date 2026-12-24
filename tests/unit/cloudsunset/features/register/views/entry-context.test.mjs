@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderEntryContext } from "../../../../../../src/cloudsunset/features/register/views/entry-context.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 test("the static address context is hidden and offers its supplied Back label", () => {
 	const doc = builtDocument(

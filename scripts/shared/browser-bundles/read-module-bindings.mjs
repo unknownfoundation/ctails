@@ -46,11 +46,14 @@ const listBindingNames = (pattern) => {
 };
 
 const writeDeclarationBindings = (node, scope) => {
+	let functionScope = scope;
+
 	if (node.kind === "var")
-		while (scope.parent && !scope.isFunction) scope = scope.parent;
+		while (functionScope.parent && !functionScope.isFunction)
+			functionScope = functionScope.parent;
 	for (const { id, init: initializer } of node.declarations) {
 		for (const name of listBindingNames(id))
-			scope.names.set(
+			functionScope.names.set(
 				name,
 				node.kind === "const" && id.type === "Identifier" ? initializer : null,
 			);
@@ -136,11 +139,12 @@ export const buildModuleBindings = (module, file) => {
 };
 
 export const readMemberProperty = (node) => {
-	return node?.type === "MemberExpression"
-		? node.computed
-			? node.property.value
-			: node.property.name
-		: undefined;
+	if (node?.type === "MemberExpression") {
+		if (node.computed) {
+			return node.property.value;
+		}
+		return node.property.name;
+	}
 };
 
 export const findImportedBinding = (identifier, bindings) => {
@@ -326,14 +330,19 @@ const resolveCalledReaderSite = (node, owner, constants) => {
 };
 
 const readLiteralConstant = (node, constants) => {
+	let constantNode = node;
+
 	const visitedNodes = new Set();
 
-	while (node?.type === "Identifier" && !visitedNodes.has(node)) {
-		visitedNodes.add(node);
-		node = constants.readLocalConstant(node);
+	while (
+		constantNode?.type === "Identifier" &&
+		!visitedNodes.has(constantNode)
+	) {
+		visitedNodes.add(constantNode);
+		constantNode = constants.readLocalConstant(constantNode);
 	}
 
-	return node;
+	return constantNode;
 };
 
 const isCollection = (node, name, constants) => {

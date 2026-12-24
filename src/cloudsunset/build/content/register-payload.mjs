@@ -52,13 +52,13 @@ function formatScriptJson(value) {
 	if (typeof value === "number" || typeof value === "boolean")
 		return String(value);
 	if (Array.isArray(value))
-		return "[" + value.map(formatScriptJson).join(", ") + "]";
+		return `[${value.map(formatScriptJson).join(", ")}]`;
 	return (
 		"{" +
 		Object.entries(value)
 			.map(
-				([key, value]) =>
-					`${formatJsonString(key)}: ${formatScriptJson(value)}`,
+				([key, fieldValue]) =>
+					`${formatJsonString(key)}: ${formatScriptJson(fieldValue)}`,
 			)
 			.join(", ") +
 		"}"
@@ -88,7 +88,8 @@ export function formatRegisterPayload(checkedOn, standing) {
 	};
 	for (const [name, key, form] of scriptWords)
 		registerPayload[name] = readRawWord(key, form);
-	if (WEB_SEARCH_ENABLED) {
+	const includesWebSearch = Boolean(WEB_SEARCH_ENABLED);
+	if (includesWebSearch) {
 		registerPayload.webSearch = Object.fromEntries(
 			listWebSearchDatedEntryWords().map((key) => [key, readRawWord(key)]),
 		);

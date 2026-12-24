@@ -56,7 +56,7 @@ const checkRules = (reader, config) => {
 				nullable: false,
 				values: [...games.keys()],
 			},
-			gameSet < 0 ? "$" : "$[" + gameSet + "]",
+			gameSet < 0 ? "$" : `$[${gameSet}]`,
 			"game set must match the ordered rule games",
 		);
 	}
@@ -77,7 +77,7 @@ const resolveExpectedPlaces = (cards, ranks, areaOrder) => {
 	);
 
 	for (const card of ordered) {
-		const key = card.suit + "/" + card.rank;
+		const key = `${card.suit}/${card.rank}`;
 		const place = cardsByPlace.get(key);
 		if (place) place.count++;
 		else cardsByPlace.set(key, { count: 1, first: card.id });
@@ -88,7 +88,7 @@ const resolveExpectedPlaces = (cards, ranks, areaOrder) => {
 			suit,
 			rank,
 			creature: ranks.get(rank).creature,
-			...(cardsByPlace.get(suit + "/" + rank) ?? { count: 0, first: null }),
+			...(cardsByPlace.get(`${suit}/${rank}`) ?? { count: 0, first: null }),
 		})),
 	);
 };
@@ -104,7 +104,7 @@ const checkPlaces = (reader, file, { places, expected, path }) => {
 		if (i >= expected.length) break;
 		for (const field of Object.keys(expected[i]))
 			equal(place[field], expected[i][field], {
-				path: path + "[" + i + "]." + field,
+				path: `${path}[${i}].${field}`,
 				meaning:
 					"deck place " +
 					expected[i].suit +
@@ -139,18 +139,18 @@ const checkDeckIndex = (reader, soup, { cards, ranks, config }) => {
 				meaning: "deck areas must match Soup’s indexed order and membership",
 			});
 		for (const [i, row] of areas.entries()) {
-			const path = "$[" + i + "]";
+			const path = `$[${i}]`;
 			const area = soup.areas.get(row.id);
 			if (area)
 				equal(row.name, area.name.text, {
-					path: path + ".name",
+					path: `${path}.name`,
 					meaning: "deck area name must agree with Soup",
 				});
 			equal(
 				row.cards,
 				cards.filter((card) => card.area === row.id).map((card) => card.id),
 				{
-					path: path + ".cards",
+					path: `${path}.cards`,
 					meaning:
 						"must list the dealt card IDs in their owning area and deal order",
 				},
@@ -160,7 +160,7 @@ const checkDeckIndex = (reader, soup, { cards, ranks, config }) => {
 			expect(
 				byArea.has(card.area),
 				"$",
-				"deck does not index owning area " + card.area + " for " + card.id,
+				`deck does not index owning area ${card.area} for ${card.id}`,
 			);
 	}
 	if (places && ranks && areas) {
@@ -200,57 +200,57 @@ const checkDeckIndex = (reader, soup, { cards, ranks, config }) => {
 const checkChoices = (card, page, { judge, path }) => {
 	const { equal, expect, index } = judge;
 	const { choiceVersion: version, right, wrong, choiceLabels: labels } = card;
-	const at = path + ".choiceVersion";
+	const at = `${path}.choiceVersion`;
 
 	expect(version === 1 || version === 2, at, "choice version must be 1 or 2");
 	if (version === 1)
 		expect(
 			right.length === 1,
-			path + ".right",
+			`${path}.right`,
 			"version 1 needs exactly one right choice",
 		);
 	if (version === 2)
 		expect(
 			right.length > 0,
-			path + ".right",
+			`${path}.right`,
 			"version 2 needs at least one right choice",
 		);
 	expect(
 		wrong.length >= 2,
-		path + ".wrong",
+		`${path}.wrong`,
 		"each card needs at least two wrong choices",
 	);
 
 	const choices = [...right, ...wrong];
 
-	index(choices, (id) => id, { path: path + ".right/wrong", field: "" });
+	index(choices, (id) => id, { path: `${path}.right/wrong`, field: "" });
 	equal(
 		Object.keys(labels).sort(calculateTextOrder),
 		[...choices].sort(calculateTextOrder),
 		{
-			path: path + ".choiceLabels",
+			path: `${path}.choiceLabels`,
 			meaning: "label keys must match the right and wrong choice IDs",
 		},
 	);
 	for (const id of choices)
 		expect(
 			id && typeof labels[id] === "string" && labels[id].length > 0,
-			path + ".choiceLabels",
-			"choice " + id + " must have a nonempty string label",
+			`${path}.choiceLabels`,
+			`choice ${id} must have a nonempty string label`,
 		);
 	if (!page || version !== 1) return;
 	equal(labels[right[0]], page.answer.text, {
-		path: path + ".choiceLabels",
+		path: `${path}.choiceLabels`,
 		meaning: "answer must match the card page",
 	});
 	equal(wrong.length, page.wrong_choices.length, {
-		path: path + ".wrong",
+		path: `${path}.wrong`,
 		meaning: "wrong choice count must match the card page",
 	});
 	for (const [i, choice] of page.wrong_choices.entries()) {
 		equal(labels[wrong[i]], choice.text, {
-			path: path + ".choiceLabels",
-			meaning: "wrong choice " + wrong[i] + " must match its card page",
+			path: `${path}.choiceLabels`,
+			meaning: `wrong choice ${wrong[i]} must match its card page`,
 		});
 	}
 };
@@ -262,17 +262,17 @@ const checkDeckPageQuote = (
 ) => {
 	if (page.quote) {
 		const quote = entry.quotes.get(page.quote.id);
-		expect(quote, path + ".quote.id", "must name a quote of " + entry.card.id);
+		expect(quote, `${path}.quote.id`, `must name a quote of ${entry.card.id}`);
 		if (quote) {
 			equal(page.quote.text, quote.text, {
-				path: path + ".quote.text",
+				path: `${path}.quote.text`,
 				meaning: "must match the service quote",
 			});
 			const href =
 				page.quote.page_address +
-				(page.quote.section_id === null ? "" : "#" + page.quote.section_id);
+				(page.quote.section_id === null ? "" : `#${page.quote.section_id}`);
 			equal(href, quote.href, {
-				path: path + ".quote.page_address",
+				path: `${path}.quote.page_address`,
 				meaning: "must match the cited quote address",
 			});
 		}
@@ -296,44 +296,44 @@ const checkDeckPages = (reader, soup, cards) => {
 			{ path: "$", meaning: "page IDs must match all dealt card IDs" },
 		);
 	for (const [i, page] of pages.entries()) {
-		const path = "$[" + i + "]";
+		const path = `$[${i}]`;
 		const card = cards?.get(page.id);
 		const entry = card && soup.readCard(card.area, card.service);
 		if (card) {
 			equal(page.service.id, card.service, {
-				path: path + ".service.id",
+				path: `${path}.service.id`,
 				meaning: "page must name its dealt card’s service",
 			});
 			equal(page.rests_on, card.rests_on, {
-				path: path + ".rests_on",
+				path: `${path}.rests_on`,
 				meaning: "page evidence must match its dealt card",
 			});
 			equal(page.prompt.clue !== null, card.hasClue, {
-				path: path + ".prompt.clue",
+				path: `${path}.prompt.clue`,
 				meaning: "clue presence must match its dealt card",
 			});
 		}
 		if (entry) {
 			equal(page.service.name, entry.card.name.text, {
-				path: path + ".service.name",
-				meaning: "page name must belong to " + entry.card.id,
+				path: `${path}.service.name`,
+				meaning: `page name must belong to ${entry.card.id}`,
 			});
 			equal(page.service.short_name, entry.card.shortName?.text ?? null, {
-				path: path + ".service.short_name",
-				meaning: "short name must belong to " + entry.card.id,
+				path: `${path}.service.short_name`,
+				meaning: `short name must belong to ${entry.card.id}`,
 			});
 			equal(page.service.icon, entry.card.icon, {
-				path: path + ".service.icon",
-				meaning: "artwork must belong to " + entry.card.id,
+				path: `${path}.service.icon`,
+				meaning: `artwork must belong to ${entry.card.id}`,
 			});
 			checkDeckPageQuote(page, entry, { path, quoteChecks: judge });
 		}
-		icon(page.service.icon, path + ".service.icon");
+		icon(page.service.icon, `${path}.service.icon`);
 		checkThread(judge, soup, { relationship: page, path });
 		expect(
 			page.quote?.page_address ||
 				page.thread.some((line) => line.pages.some(Boolean)),
-			path + ".thread",
+			`${path}.thread`,
 			"must supply an AWS page when there is no selected quote",
 		);
 	}
@@ -350,13 +350,13 @@ const checkSetup = (reader, config) => {
 		index(asks, (row) => row.kind, { path: "$", field: "kind" });
 		for (const [i, row] of asks.entries()) {
 			index(row.wordings, (text) => text, {
-				path: "$[" + i + "].wordings",
+				path: `$[${i}].wordings`,
 				field: "",
 			});
 			for (const [j, text] of row.wordings.entries())
 				expect(
 					text.trim().length > 0,
-					"$[" + i + "].wordings[" + j + "]",
+					`$[${i}].wordings[${j}]`,
 					"wording must hold text",
 				);
 		}
@@ -378,12 +378,12 @@ const checkSetup = (reader, config) => {
 	);
 	index(names, (row) => row.name, { path: "$", field: "name" });
 	for (const [i, row] of names.entries()) {
-		const path = "$[" + i + "]";
+		const path = `$[${i}]`;
 		expect(
 			Number.isSafeInteger(row.sourceIndex) &&
 				row.sourceIndex >= 0 &&
 				(i === 0 || row.sourceIndex > names[i - 1].sourceIndex),
-			path + ".sourceIndex",
+			`${path}.sourceIndex`,
 			"source positions must be nonnegative and strictly increasing",
 		);
 		expect(
@@ -391,7 +391,7 @@ const checkSetup = (reader, config) => {
 				row.name.trim() === row.name &&
 				[...row.name].length <= bounds.maximumCharacters &&
 				row.name.split(WHITESPACE_SEPARATOR).length <= bounds.maximumWords,
-			path + ".name",
+			`${path}.name`,
 			"name must be trimmed and meet configured bounds",
 		);
 	}
@@ -413,12 +413,12 @@ const checkFaceIdentity = (card, entry, { expect, path }) => {
 	// Pick-type IDs may name the part shared by the comparison cells.
 	const comparedPart =
 		entry.parts.has(pointer) &&
-		card.rests_on.some((reference) => reference.startsWith(pointer + ":"));
+		card.rests_on.some((reference) => reference.startsWith(`${pointer}:`));
 
 	expect(
 		statement || hasComparison || comparedPart,
 		path,
-		"no identity evidence in the Soup card for " + pointer,
+		`no identity evidence in the Soup card for ${pointer}`,
 	);
 };
 
@@ -470,21 +470,21 @@ export const checkForest = (reader, soup) => {
 	if (cards) {
 		checkDeckIndex(reader, soup, { cards, ranks, config });
 		for (const [i, card] of cards.entries()) {
-			const path = "$[" + i + "]";
+			const path = `$[${i}]`;
 			const entry = soup.readCard(card.area, card.service);
 			if (soup.index)
 				expect(
 					entry,
-					path + ".service",
-					"must name a Soup card in " + card.area,
+					`${path}.service`,
+					`must name a Soup card in ${card.area}`,
 				);
-			checkFaceIdentity(card, entry, { expect, path: path + ".id" });
+			checkFaceIdentity(card, entry, { expect, path: `${path}.id` });
 			const rank = ranks?.get(card.rank);
 			if (rank)
 				for (const field of Object.keys(rank))
 					equal(card[field], rank[field], {
-						path: path + "." + field,
-						meaning: "field must agree with the rank band of " + card.rank,
+						path: `${path}.${field}`,
+						meaning: `field must agree with the rank band of ${card.rank}`,
 					});
 			checkChoices(card, pages?.get(card.id), { judge, path });
 		}

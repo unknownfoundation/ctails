@@ -20,7 +20,7 @@ export const buildBuiltCheckValues = (
 	const readPolicy = (path) => {
 		const file = context.resolveRelativePath(path);
 		if (!Object.hasOwn(files, file))
-			throw Object.assign(Error("Could not load " + file), {
+			throw Object.assign(Error(`Could not load ${file}`), {
 				code: "MODULE_NOT_FOUND",
 			});
 		const value = files[file];

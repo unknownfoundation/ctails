@@ -3,13 +3,15 @@ import { it } from "node:test";
 import assert from "node:assert/strict";
 import { loadAreas } from "../../../../../../src/cloudballoon/features/quiz/adapters/load-areas.mjs";
 
+const LOAD_AREAS_PATTERN = /B/;
+
 it("A single area or all areas load sequentially, with cancellation, supersession and failure", async () => {
 	const rows = ["A", "B"];
 	const calls = [];
 	async function load(id) {
 		calls.push(id);
 		await Promise.resolve();
-		calls.push("done " + id);
+		calls.push(`done ${id}`);
 		return { id };
 	}
 	assert.deepEqual(await loadAreas({ ids: rows, load, current: () => true }), [
@@ -28,9 +30,9 @@ it("A single area or all areas load sequentially, with cancellation, supersessio
 	assert.equal(
 		await loadAreas({
 			ids: rows,
-			load: async () => {
+			load: () => {
 				current = false;
-				return {};
+				return Promise.resolve({});
 			},
 			current: () => current,
 		}),
@@ -39,12 +41,12 @@ it("A single area or all areas load sequentially, with cancellation, supersessio
 	await assert.rejects(
 		loadAreas({
 			ids: rows,
-			load: async (id) => {
-				if (id === "B") throw Error(id);
-				return { id };
+			load: (id) => {
+				if (id === "B") return Promise.reject(Error(id));
+				return Promise.resolve({ id });
 			},
 			current: () => true,
 		}),
-		/B/,
+		new RegExp(LOAD_AREAS_PATTERN),
 	);
 });

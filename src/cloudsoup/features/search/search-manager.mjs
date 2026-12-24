@@ -43,12 +43,12 @@ export function bindSearchManager(
 		const retirements =
 			matches?.uncovered.map(({ html }) => page.readRetirement(html)) ?? [];
 		const resultWords = matches
-			? buildSearchAnnouncement(
+			? buildSearchAnnouncement({
 					words,
-					displayedQuery,
-					matches.total,
+					query: displayedQuery,
+					cardCount: matches.total,
 					retirements,
-				)
+				})
 			: null;
 		view.paintResults({
 			hasQuery,

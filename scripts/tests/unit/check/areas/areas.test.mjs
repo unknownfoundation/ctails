@@ -7,6 +7,10 @@ import { AREA_ROLES } from "../../../../check/areas/settings.mjs";
 import { readAreaPolicy } from "../../../../check/check-policies/read-check-policy.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const TRAILING_1_TOGGLE_READ_0_FINDINGS_PATTERN =
+	/1 toggle[s]? read, 0 findings$/;
+const AREAS_CLOUD_SOUP_BALLOON_PATTERN = /areas: cloud(?:soup|balloon):/;
+
 const inspectAreas = (files, roles = AREA_ROLES) => {
 	const report = runAreas(buildCheckValues(files), roles);
 	return { ...report, last: report.lines.at(-1) };
@@ -36,7 +40,7 @@ for (const [deckArea, soupCards, diagnostic] of [
 	["networking", [{}], "deck area networking is no area of Cloud Soup"],
 	["storage", [], "deck area storage holds no Soup cards"],
 ]) {
-	it("checks the deck against Soup's populated areas: " + diagnostic, () => {
+	it(`checks the deck against Soup's populated areas: ${diagnostic}`, () => {
 		const result = inspectAreas({
 			"data/cloudsoup/index.json": { areas: [area] },
 			"data/cloudsoup/areas/storage.json": { name: { text: "Storage" } },
@@ -50,7 +54,7 @@ for (const [deckArea, soupCards, diagnostic] of [
 
 		assert.equal(result.code, 1, result.stderr);
 		assert.ok(
-			result.lines.includes("areas: cloudforest: " + diagnostic),
+			result.lines.includes(`areas: cloudforest: ${diagnostic}`),
 			result.lines.join("\n"),
 		);
 	});
@@ -135,7 +139,7 @@ describe("Forest area toggles", () => {
 		const result = checkToggle(" Storage  ");
 
 		assert.equal(result.code, 0, result.lines.join("\n"));
-		assert.match(result.last, /1 toggle[s]? read, 0 findings$/);
+		assert.match(result.last, TRAILING_1_TOGGLE_READ_0_FINDINGS_PATTERN);
 	});
 
 	it("rejects a visible badge or a different area name", () => {
@@ -176,7 +180,7 @@ it("reports missing reference evidence and unrelated or mismatched quiz areas", 
 	});
 	assert.equal(result.code, 1);
 	assert.deepEqual(
-		result.lines.filter((line) => /areas: cloud(?:soup|balloon):/.test(line)),
+		result.lines.filter((line) => AREAS_CLOUD_SOUP_BALLOON_PATTERN.test(line)),
 		[
 			"areas: cloudballoon: missing or mismatched area record for storage",
 			"areas: cloudballoon: the quiz compute names no area of Cloud Soup",

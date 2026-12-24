@@ -15,6 +15,11 @@ import {
 	writeLeftOutReport,
 } from "../../../../src/shared/build/select-held-records.mjs";
 
+const SIZE_STRING_SCHEMA_SAYS_PATTERN =
+	/size: is string, the schema says number/;
+const THINGS_JSON_PATTERN = /things\.json/;
+const FAMILY_JSON_PATTERN = /family\.json/;
+
 const schema = {
 	type: "array",
 	items: {
@@ -55,7 +60,7 @@ it("leaves out a record whose field has the wrong type and names the field", () 
 	const { kept, leftOut } = filter([{ id: "typed", size: "large" }]);
 	assert.deepEqual(kept, []);
 	assert.equal(leftOut.length, 1);
-	assert.match(leftOut[0].reason, /size: is string, the schema says number/);
+	assert.match(leftOut[0].reason, SIZE_STRING_SCHEMA_SAYS_PATTERN);
 });
 
 it("leaves out a record that refers to one that failed, and every record that refers to that one, and keeps an unrelated record", () => {
@@ -114,7 +119,10 @@ it("reads a record list that stands inside the file", () => {
 });
 
 it("still refuses a fault that belongs to the whole file", () => {
-	assert.throws(() => filter({ not: "a list" }), /things\.json/);
+	assert.throws(
+		() => filter({ not: "a list" }),
+		new RegExp(THINGS_JSON_PATTERN),
+	);
 });
 
 it("reports nothing when every record holds", () => {
@@ -210,7 +218,7 @@ it("leaves out a broken credit and every record that refers to it, without stopp
 				value: { parents: [] },
 				lists: {},
 			}),
-		/family\.json/,
+		new RegExp(FAMILY_JSON_PATTERN),
 	);
 });
 

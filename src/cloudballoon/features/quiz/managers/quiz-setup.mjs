@@ -1,4 +1,5 @@
 // Setup keeps the loaded area parts tied to the current quiz request.
+import { logError } from "../../../../shared/logger.mjs";
 import {
 	readQuizElement,
 	rules,
@@ -79,23 +80,27 @@ function showSetupOptions(total, offer) {
 
 export function showLoadState(state, { n: loadedCount, m: totalCount } = {}) {
 	const status = readQuizElement('span[role="status"]', loadLine);
-	const statusKey =
-		state === "loading"
-			? totalCount > 1
-				? "setup.loadingAll"
-				: "setup.loading"
-			: null;
-	paintSetupLoad(
-		startButton,
+	let statusKey;
+	if (state === "loading") {
+		if (totalCount > 1) {
+			statusKey = "setup.loadingAll";
+		} else {
+			statusKey = "setup.loading";
+		}
+	} else {
+		statusKey = null;
+	}
+	paintSetupLoad({
+		start: startButton,
 		status,
-		{
+		load: {
 			isReady: state === "ready",
 			word: statusKey,
 			n: loadedCount,
 			m: totalCount,
 		},
 		writeWord,
-	);
+	});
 }
 export function selectSetRow(button) {
 	selectQuizRow(button);
@@ -149,14 +154,14 @@ export async function loadQuizSet(
 				return part;
 			},
 		});
-		if (!parts || !isCurrent()) return;
+		if (!(parts && isCurrent())) return;
 		applyQuizParts(parts);
 		showLoadState("ready");
 	} catch (error) {
 		if (isCurrent()) {
 			showLoadState("failed");
 			if (retry) throw error;
-			console.error(error);
+			logError(error);
 			showQuestionLoadFailure(loadQuizSet, loadAgain);
 		}
 		return;
@@ -193,7 +198,7 @@ export function bindQuizSetupControls(beginCallback, startVisitCallback) {
 	readQuizElement(TIME_CHOICES, set).addEventListener("change", (event) => {
 		applyQuizTime(Number(event.target.value));
 	});
-	rows.forEach((button) => {
+	function bindQuizRow(button) {
 		button.addEventListener("click", (event) => {
 			if (
 				event.detail &&
@@ -209,6 +214,7 @@ export function bindQuizSetupControls(beginCallback, startVisitCallback) {
 				showQuestionLoadFailure(startVisit, () => startVisit({ retry: true }));
 			}
 		});
-	});
+	}
+	for (const button of rows) bindQuizRow(button);
 	startButton.addEventListener("click", () => begin());
 }

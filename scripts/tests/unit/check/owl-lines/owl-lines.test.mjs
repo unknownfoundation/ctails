@@ -26,12 +26,12 @@ it("refuses a comma immediately after a portrait and reads all the owl’s lines
 		linesRead: 2,
 	});
 	assert.deepEqual(readVerdict("{name}, Choose a card."), {
-		findings: [forestFile + ":choose.0: comma after portrait"],
+		findings: [`${forestFile}:choose.0: comma after portrait`],
 		linesRead: 2,
 	});
 	for (const portrait of ["{actor}", "{answerer}{flashScore}", "{seat} "]) {
-		assert.deepEqual(readVerdict(portrait + ", Choose a card."), {
-			findings: [forestFile + ":choose.0: comma after portrait"],
+		assert.deepEqual(readVerdict(`${portrait}, Choose a card.`), {
+			findings: [`${forestFile}:choose.0: comma after portrait`],
 			linesRead: 2,
 		});
 	}
@@ -54,5 +54,5 @@ it("reads only the selected product and names an unreadable owl record", () => {
 	const unreadable = checkOwlLines(locales, ["cloudballoon"]);
 	assert.equal(unreadable.linesRead, 0);
 	assert.equal(unreadable.findings.length, 1);
-	assert.ok(unreadable.findings[0].startsWith(balloonFile + ": "));
+	assert.ok(unreadable.findings[0].startsWith(`${balloonFile}: `));
 });

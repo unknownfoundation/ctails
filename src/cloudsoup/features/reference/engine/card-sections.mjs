@@ -41,19 +41,27 @@ export function buildServicePanels(
 		...partGroups.filter((record) => record.form === RECORD_FORM_TYPES),
 	];
 	return kinds
-		.map((panelKind) => ({
-			panelKind,
-			id: buildSectionId(card, panelId[panelKind]),
-			label: panelLabel[panelKind],
-			records:
-				panelKind === PANEL_CHOOSE
-					? choosing
-					: panelKind === PANEL_PARTS
-						? partGroups.filter((record) => record.form !== RECORD_FORM_TYPES)
-						: card.panels[panelKind],
-			comparison: panelKind === PANEL_CHOOSE ? comparison : null,
-			pricing: panelKind === PANEL_COST ? card.pricingPage : null,
-		}))
+		.map((panelKind) => {
+			const listPanelRecords = () => {
+				if (panelKind === PANEL_CHOOSE) {
+					return choosing;
+				}
+				if (panelKind === PANEL_PARTS) {
+					return partGroups.filter(
+						(record) => record.form !== RECORD_FORM_TYPES,
+					);
+				}
+				return card.panels[panelKind];
+			};
+			return {
+				panelKind,
+				id: buildSectionId(card, panelId[panelKind]),
+				label: panelLabel[panelKind],
+				records: listPanelRecords(),
+				comparison: panelKind === PANEL_CHOOSE ? comparison : null,
+				pricing: panelKind === PANEL_COST ? card.pricingPage : null,
+			};
+		})
 		.filter(
 			(entry) => entry.records.length || entry.comparison || entry.pricing,
 		);
@@ -98,13 +106,15 @@ function selectSearchSubjects(record) {
 	return (
 		record.table?.rows.map((row) => row.name.text) ??
 		record.items?.map((item) => item.name.text) ??
-		record.lines.flatMap((line) =>
-			line.target?.name
-				? [line.target.name.text]
-				: line.kind === LINE_KIND_COST_VS
-					? [line.claim.text]
-					: [],
-		)
+		record.lines.flatMap((line) => {
+			if (line.target?.name) {
+				return [line.target.name.text];
+			}
+			if (line.kind === LINE_KIND_COST_VS) {
+				return [line.claim.text];
+			}
+			return [];
+		})
 	);
 }
 
@@ -112,7 +122,7 @@ export function selectLeadingUses(card, choosing, choosingId) {
 	const oldChoosing = buildSectionId(card, choosingId);
 	return listUseRecords(card).map((record, index) => ({
 		record,
-		aliases: index === 0 && !choosing ? [oldChoosing, oldChoosing + "--h"] : [],
+		aliases: index === 0 && !choosing ? [oldChoosing, `${oldChoosing}--h`] : [],
 	}));
 }
 
@@ -149,7 +159,7 @@ export function buildPartsSection(record, isNested) {
 	};
 }
 
-export function buildSectionHeading(record, card, isNested, owned) {
+export function buildSectionHeading({ record, card, isNested, owned }) {
 	const sectionsByComponent = new Map();
 	for (const section of owned) {
 		const children = sectionsByComponent.get(section.component) ?? [];
@@ -157,10 +167,19 @@ export function buildSectionHeading(record, card, isNested, owned) {
 		sectionsByComponent.set(section.component, children);
 	}
 	const isUse = record.form === RECORD_FORM_USE;
+	const resolveHeadingTag = () => {
+		if (isUse) {
+			return "h2";
+		}
+		if (isNested) {
+			return "h5";
+		}
+		return "h3";
+	};
 	return {
 		id: buildSectionId(card, record.id),
 		isUse,
-		heading: isUse ? "h2" : isNested ? "h5" : "h3",
+		heading: resolveHeadingTag(),
 		partHeading: isNested ? "h6" : "h4",
 		sectionsByComponent,
 		searchKind: record.form === RECORD_FORM_RULES ? record.id : record.form,

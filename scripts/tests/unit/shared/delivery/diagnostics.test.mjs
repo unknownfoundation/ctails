@@ -9,7 +9,7 @@ it("retains forty characters and appends an ellipsis only to a longer excerpt", 
 	const forty = "0123456789012345678901234567890123456789";
 
 	assert.equal(formatDiagnosticText(forty), forty);
-	assert.equal(formatDiagnosticText(forty + "x"), forty + "...");
+	assert.equal(formatDiagnosticText(`${forty}x`), `${forty}...`);
 });
 
 it("counts a source offset from line one across line breaks", () => {

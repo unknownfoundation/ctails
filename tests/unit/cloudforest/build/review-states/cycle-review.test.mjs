@@ -13,6 +13,7 @@ import {
 	ruleBook,
 } from "../../../../../src/cloudforest/build/content/page-data.mjs";
 import { buildSeededRandom } from "../../../../../src/shared/adapters/build-seeded-random.mjs";
+import { compareAsText } from "../../../../support/compare-as-text.mjs";
 
 startPageInputs();
 
@@ -42,7 +43,7 @@ describe("Review addresses for the cycle", () => {
 				(game === "collect" && state === "no-deck")
 			)
 				continue;
-			it(game + " " + state + " opens a playable engine position", () => {
+			it(`${game} ${state} opens a playable engine position`, () => {
 				const table = frozenTable(game, new URLSearchParams({ game, state }));
 				assert.ok(!table.endReason && predicate(table));
 				const module = [lastCardGame, ladder, collect].find(
@@ -62,10 +63,10 @@ describe("Review addresses for the cycle", () => {
 					"addressed save must pass the page-entry validator",
 				);
 				const handCards = table.seats.flatMap(
-					({ id }) => table.zones["hand:" + id],
+					({ id }) => table.zones[`hand:${id}`],
 				);
 				assert.deepEqual(
-					Object.keys(table.cardQuestions).sort(),
+					Object.keys(table.cardQuestions).sort(compareAsText),
 					table.collect ? [] : handCards.sort(),
 				);
 				for (const question of Object.values(table.cardQuestions))

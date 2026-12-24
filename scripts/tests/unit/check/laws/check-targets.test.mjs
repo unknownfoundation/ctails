@@ -8,6 +8,13 @@ import { BUILT_EVIDENCE } from "../../../../check/built-evidence/settings.mjs";
 
 import { checkTargets } from "../../../../check/laws/check-targets.mjs";
 
+const BELOW_44_PX_PATTERN = /below 44px/;
+const RUNNING_TEXT_LINK_PATTERN = /running-text link/;
+const ROW_BUTTON_TARGET_PATTERN = /\.row-button .*target/;
+const TARGET_PATTERN = /--target/;
+const BUTTON_BLOCK_TARGET_PATTERN = /button block target/;
+const LI_BLOCK_TARGET_PATTERN = /li > a block target/;
+
 const readFindings = (body, head = "", assets = []) => {
 	const pages = [
 		{
@@ -23,28 +30,28 @@ const readFindings = (body, head = "", assets = []) => {
 	return findings;
 };
 
+const checkInput = (text) =>
+	readFindings(
+		'<p class="aws"><q>A passage</q> <a class="src" href="#q">source</a></p>' +
+			'<p class="no-card"><span>A result</span><a class="src" href="#q">Source page</a></p><button class="row-button">Open</button>',
+		"",
+		[{ path: "app.css", kind: "css", text }],
+	);
+
+const checkSelector = (selector, size = 43) =>
+	readFindings(
+		'<section><button class="Row" id="Choice">Open</button></section>',
+		"",
+		[
+			{
+				path: "app.css",
+				kind: "css",
+				text: `${selector} { min-height: ${size}px }`,
+			},
+		],
+	);
+
 describe("laws judge: the family target", () => {
-	const checkInput = (text) =>
-		readFindings(
-			'<p class="aws"><q>A passage</q> <a class="src" href="#q">source</a></p>' +
-				'<p class="no-card"><span>A result</span><a class="src" href="#q">Source page</a></p><button class="row-button">Open</button>',
-			"",
-			[{ path: "app.css", kind: "css", text }],
-		);
-
-	const checkSelector = (selector, size = 43) =>
-		readFindings(
-			'<section><button class="Row" id="Choice">Open</button></section>',
-			"",
-			[
-				{
-					path: "app.css",
-					kind: "css",
-					text: `${selector} { min-height: ${size}px }`,
-				},
-			],
-		);
-
 	for (const selector of [
 		"button",
 		"BUTTON",
@@ -88,7 +95,7 @@ describe("laws judge: the family target", () => {
 		assert.deepEqual(readFindings(body, "", css), []);
 		assert.match(
 			readFindings(body.replace("retire-summary", "sentence"), "", css)[0],
-			/running-text link/,
+			RUNNING_TEXT_LINK_PATTERN,
 		);
 	});
 	it("rejects a citation target that interrupts the line, including inside a media query", () => {
@@ -96,7 +103,7 @@ describe("laws judge: the family target", () => {
 			checkInput(
 				"@media (max-width: 40rem) { .aws .src { display: inline-block; min-height: var(--target) } }",
 			)[0],
-			/running-text link/,
+			RUNNING_TEXT_LINK_PATTERN,
 		);
 	});
 	it("checks both dimensions of a row button, including the exact boundary and a later override", () => {
@@ -105,13 +112,16 @@ describe("laws judge: the family target", () => {
 		assert.deepEqual(checkInput(full), []);
 		for (const property of ["min-width", "min-height"]) {
 			assert.match(
-				checkInput(full + " .row-button { " + property + ": 43px }")[0],
-				/\.row-button .*target/,
+				checkInput(`${full} .row-button { ${property}: 43px }`)[0],
+				ROW_BUTTON_TARGET_PATTERN,
 			);
 		}
 	});
 	it("rejects a family target token below 44 CSS pixels", () => {
-		assert.match(checkInput(":root { --target: 2.6875rem }")[0], /--target/);
+		assert.match(
+			checkInput(":root { --target: 2.6875rem }")[0],
+			TARGET_PATTERN,
+		);
 	});
 	it("allows a responsive control to shrink into an allocated grid column", () => {
 		assert.deepEqual(
@@ -126,14 +136,14 @@ describe("laws judge: the family target", () => {
 		);
 		assert.match(
 			readFindings('<button style="block-size: 43px">Go</button>')[0],
-			/button block target/,
+			BUTTON_BLOCK_TARGET_PATTERN,
 		);
 		assert.match(
 			readFindings(
 				'<ul><li><a href="#x">Go</a></li></ul>',
 				"<style>li > a { min-height: 40px }</style>",
 			)[0],
-			/li > a block target/,
+			LI_BLOCK_TARGET_PATTERN,
 		);
 	});
 	it("distinguishes a link in a definition from a linked list item, using the markup", () => {
@@ -155,7 +165,7 @@ describe("laws judge: the family target", () => {
 				"",
 				css,
 			)[0],
-			/below 44px/,
+			BELOW_44_PX_PATTERN,
 		);
 		assert.match(
 			readFindings(
@@ -163,7 +173,7 @@ describe("laws judge: the family target", () => {
 				"",
 				css,
 			)[0],
-			/below 44px/,
+			BELOW_44_PX_PATTERN,
 		);
 		assert.match(
 			readFindings(
@@ -171,7 +181,7 @@ describe("laws judge: the family target", () => {
 				"",
 				css,
 			)[0],
-			/below 44px/,
+			BELOW_44_PX_PATTERN,
 		);
 	});
 });

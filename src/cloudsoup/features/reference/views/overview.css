@@ -1,13 +1,7 @@
-.group-question {
-	max-width: var(--measure);
-}
 .overview-group .well {
 	background: var(--backing-on-plate);
 }
 
-.overview {
-	max-width: var(--overview-max);
-}
 .overview [id] {
 	scroll-margin-top: 0;
 }
@@ -101,6 +95,7 @@
 	line-height: var(--line-height-head);
 }
 .group-question {
+	max-width: var(--measure);
 	font-family: var(--face-question);
 	font-style: italic;
 	font-size: var(--type-1);
@@ -228,6 +223,7 @@
 
 /* The page starts at the top even when its own heading is addressed. */
 .overview {
+	max-width: var(--overview-max);
 	scroll-margin-top: 100vh;
 	padding: 0 var(--gutter) var(--space-7);
 }

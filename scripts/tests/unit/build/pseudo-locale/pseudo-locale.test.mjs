@@ -17,6 +17,8 @@ import {
 import { buildSourceFileReader } from "../../../../../src/shared/build/source-files.mjs";
 import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
 
+const PSEUDO_OPEN_MARK_PATTERN = /⟦/;
+
 it("keeps generated site reports out of scratch builds and preserves nested source", () => {
 	const root = "/source-values";
 	const scratch = "/pseudo-values";
@@ -45,7 +47,7 @@ it("keeps generated site reports out of scratch builds and preserves nested sour
 		{
 			copy: (source, destination, { filter }) => {
 				for (const [file, contents] of Object.entries(sources))
-					if (file.startsWith(source + "/") && filter(file))
+					if (file.startsWith(`${source}/`) && filter(file))
 						written.set(destination + file.slice(source.length), contents);
 			},
 		},
@@ -110,8 +112,8 @@ const root = "/source-values";
 const locale = "/locales/words.json";
 const product = "demo";
 const fixtureLocales = [
-	join(scratch, "src/shared" + locale),
-	join(scratch, "src/" + product + locale),
+	join(scratch, `src/shared${locale}`),
+	join(scratch, `src/${product}${locale}`),
 ];
 
 for (const [problem, inputs, outcome] of [
@@ -129,7 +131,7 @@ for (const [problem, inputs, outcome] of [
 	],
 	["the build wrote no dist", fixtureLocales, { status: 0 }],
 ]) {
-	it("reports " + problem + " and closes the scratch tree", () => {
+	it(`reports ${problem} and closes the scratch tree`, () => {
 		const closed = [];
 		const builds = [];
 		assert.throws(
@@ -148,7 +150,7 @@ for (const [problem, inputs, outcome] of [
 						closeScratch: (path) => closed.push(path),
 						readSources: () => ({
 							list: (folder) =>
-								inputs.filter((path) => path.startsWith(folder + "/")),
+								inputs.filter((path) => path.startsWith(`${folder}/`)),
 							readFile: () => '{"heading":"Example"}',
 							locate: (path) => path,
 							recordRead: () => undefined,
@@ -190,7 +192,7 @@ it("builds pseudo-marked words without relaxing the actual product weight check"
 		[partPath]: part,
 		[siteLocale]: JSON.stringify({ title: word }),
 		"src/shared/locales/site.json": '{"name":"Cloud"}',
-		[budgetPath]: "export default " + JSON.stringify(budget) + ";\n",
+		[budgetPath]: `export default ${JSON.stringify(budget)};\n`,
 	};
 	const context = buildCheckValues(sourceFiles, site);
 	const check = () =>
@@ -228,7 +230,7 @@ it("builds pseudo-marked words without relaxing the actual product weight check"
 					: {
 							list: (path) =>
 								[...staged.keys()].filter((file) =>
-									file.startsWith(path + "/"),
+									file.startsWith(`${path}/`),
 								),
 							readFile: (file) => staged.get(file),
 							locate: (file) => file,
@@ -257,7 +259,7 @@ it("builds pseudo-marked words without relaxing the actual product weight check"
 	try {
 		assert.equal(result.dist, stagedPath("dist"));
 		const html = staged.get(stagedPath(published));
-		assert.match(html, /⟦/);
+		assert.match(html, PSEUDO_OPEN_MARK_PATTERN);
 		assert.ok(Buffer.byteLength(html) > budget.default);
 		assert.equal(staged.get(stagedPath(partPath)), part);
 		assert.ok(readPaths.includes(configPath));

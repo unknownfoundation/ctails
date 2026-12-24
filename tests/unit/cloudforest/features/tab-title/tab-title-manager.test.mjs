@@ -13,15 +13,15 @@ it("updates the tab to the supplied game when the observed state changes", () =>
 		constructor(listener) {
 			update = listener;
 		}
-		observe() {}
+		observe = () => undefined;
 	}
-	const init = runForestModules(
-		[
+	const init = runForestModules({
+		paths: [
 			"features/tab-title/tab-title-manager.mjs",
 			"features/tab-title/tab-title-adapter.mjs",
 		],
-		"startTabTitle",
-		{
+		source: "startTabTitle",
+		sandbox: {
 			main,
 			pageDocument: page,
 			table: { dataset: { game: "ladder" } },
@@ -29,8 +29,8 @@ it("updates the tab to the supplied game when the observed state changes", () =>
 			formatGameName: (game) => game,
 			formatWord: (key, values) => values?.title ?? values?.game ?? key,
 		},
-		{ skipInitializers: ["features/tab-title/tab-title-manager.mjs"] },
-	);
+		options: { skipInitializers: ["features/tab-title/tab-title-manager.mjs"] },
+	});
 	init(() => "flash");
 	assert.equal(page.title, "setup.stepGame");
 	main.dataset.screen = "play";

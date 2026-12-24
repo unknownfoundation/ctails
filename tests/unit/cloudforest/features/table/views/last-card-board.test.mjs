@@ -9,7 +9,7 @@ it("prints a counted effect with the supplied count", () => {
 		effects: [
 			{ className: "effect", key: "card.effect.queen", values: { count: 2 } },
 		],
-		words: (key, { count }) => key + " " + count,
+		words: (key, { count }) => `${key} ${count}`,
 		question: ({ effect }) => effect,
 	});
 	assert.equal(result.question, '<p class="effect">card.effect.queen 2</p>');

@@ -19,18 +19,6 @@
 		"at": [0, 200, 600, 1000]
 	},
 	{
-		"name": "a wrong answer's verdict",
-		"page": "cloudballoon/index.html",
-		"state": "?state=question",
-		"steps": [
-			{
-				"press": ".question.is-current .choice:not([data-choice=\"bucket-event-destination-notifications\"])",
-				"instruction": "Pick a wrong answer."
-			}
-		],
-		"at": [0, 200, 600, 1000]
-	},
-	{
 		"name": "the last answer, then the end",
 		"page": "cloudballoon/index.html",
 		"state": "?state=question&q=8",

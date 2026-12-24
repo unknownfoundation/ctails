@@ -1,7 +1,7 @@
 import { it } from "node:test";
 import { findLayoutProblems } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
 import { resolveLayoutSettings } from "../../../../../../../src/cloudforest/engine/layout-settings.mjs";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";

@@ -8,15 +8,15 @@ it("leaves a twinkling logo alone and starts a quiet logo", () => {
 	const quiet = {};
 	const moving = {};
 	const starts = [];
-	const twinkle = runForestModules(
-		["features/setup/managers/entrance.mjs"],
-		"startLogoPressTwinkle",
-		{
+	const twinkle = runForestModules({
+		paths: ["features/setup/managers/entrance.mjs"],
+		source: "startLogoPressTwinkle",
+		sandbox: {
 			findElement: () => null,
 			isTwinkling: (logo) => logo === moving,
 			startLogoTwinkle: (logo) => starts.push(logo),
 		},
-	);
+	});
 	twinkle(moving);
 	twinkle(quiet);
 	assert.deepEqual(starts, [quiet]);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderTimeRuler } from "../../../../../../src/cloudsunset/features/register/views/time-ruler.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 test("shows the supplied tick positions and labels only the year tick", () => {
 	const doc = builtDocument(

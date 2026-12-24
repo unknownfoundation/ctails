@@ -14,7 +14,7 @@ export function bindBowlLetters(
 	},
 	paint,
 ) {
-	if (!logo || !readNames()) return;
+	if (!(logo && readNames())) return;
 	function showBowlLetters() {
 		if (!readWidth() || hasLetters()) return;
 		paint({

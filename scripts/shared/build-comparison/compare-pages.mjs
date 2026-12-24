@@ -193,7 +193,7 @@ if (import.meta.main) {
 	try {
 		run(process.argv.slice(2));
 	} catch (error) {
-		writeProblemLine("pages: " + error.message);
+		writeProblemLine(`pages: ${error.message}`);
 		process.exitCode = 2;
 	}
 }

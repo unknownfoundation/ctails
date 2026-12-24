@@ -40,7 +40,7 @@ export function bindSearchResultsView({
 
 		for (const { area, hits, total } of groups) {
 			results.appendChild(
-				renderSearchGroup(area, hits, total, pageDocument, drop),
+				renderSearchGroup({ area, hits, hitCount: total, pageDocument, drop }),
 			);
 		}
 		for (const { fragment } of retirements) noCards.appendChild(fragment);

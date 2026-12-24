@@ -14,6 +14,17 @@ import {
 	renderSunsetSource,
 } from "../../../../../src/cloudsoup/build/content/sources.mjs";
 
+const DATA_FIELD_ARIA_SERVICE_PATTERN = /data-field-aria="service.guide_name"/;
+const DATA_LABEL_SOURCE_CLOUD_SUNSET_PATTERN =
+	/data-label="source.cloudSunset" data-label-fill="/;
+const ARIA_LABEL_CLOUD_SUNSET_PATTERN =
+	/aria-label="Cloud Sunset — Service \(opens a new tab\)"/;
+const DATA_LINK_ADDRESS_FIELD_PATTERN =
+	/data-link-address-field="service.guide_url"/;
+const HREF_HTTPS_DOCS_AWS_PATTERN =
+	/href="https:\/\/docs.aws.amazon.com\/example\/latest\/guide\/guide.html"/;
+const DATA_FIELD_ARIA_SERVICE_EXPRESSION = /data-field-aria="service.name"/;
+
 const GUIDE = "https://docs.aws.amazon.com/example/latest/guide/guide.html";
 const LIMITS = "https://docs.aws.amazon.com/example/latest/guide/limits.html";
 const PRICING = "https://docs.aws.amazon.com/example/latest/guide/pricing.html";
@@ -24,9 +35,9 @@ describe("mainAddress", () => {
 	});
 
 	it("counts the same page under two fragments as one page, and gives the first address recorded for it", () => {
-		const inLimits = LIMITS + "#quotas";
+		const inLimits = `${LIMITS}#quotas`;
 		assert.equal(
-			mainAddress([GUIDE, inLimits, LIMITS + "#sizes", LIMITS]),
+			mainAddress([GUIDE, inLimits, `${LIMITS}#sizes`, LIMITS]),
 			inLimits,
 		);
 	});
@@ -66,14 +77,14 @@ it("keeps nested quote evidence in source order without turning empty cells into
 it("keeps pricing at its first address and supplies the Cost target only on that row", () => {
 	assert.deepEqual(
 		buildSourceList(
-			[GUIDE, PRICING + "#details"],
+			[GUIDE, `${PRICING}#details`],
 			{ text: PRICING, ref: "service.pricing_page" },
 			"cost",
 		),
 		[
 			{ address: GUIDE, costId: null, hrefRef: null },
 			{
-				address: PRICING + "#details",
+				address: `${PRICING}#details`,
 				costId: "cost",
 				hrefRef: "service.pricing_page",
 			},
@@ -87,27 +98,21 @@ it("marks both the provenance of a named source and the field supplying its href
 		name,
 		hrefRef: "service.guide_url",
 	});
-	assert.match(markup, /data-link-address-field="service.guide_url"/);
-	assert.match(markup, /data-field-aria="service.guide_name"/);
-	assert.match(
-		markup,
-		/href="https:\/\/docs.aws.amazon.com\/example\/latest\/guide\/guide.html"/,
-	);
+	assert.match(markup, DATA_LINK_ADDRESS_FIELD_PATTERN);
+	assert.match(markup, DATA_FIELD_ARIA_SERVICE_PATTERN);
+	assert.match(markup, HREF_HTTPS_DOCS_AWS_PATTERN);
 	assert.match(
 		renderSourceNamedByField(GUIDE, name),
-		/data-field-aria="service.guide_name"/,
+		DATA_FIELD_ARIA_SERVICE_PATTERN,
 	);
 });
 
 it("supplies the two family words and the service field to a Sunset chip", () => {
 	const name = { text: "Service", ref: "service.name" };
 	const markup = renderSunsetSource("../cloudsunset/index.html#service", name);
-	assert.match(markup, /data-label="source.cloudSunset" data-label-fill="/);
-	assert.match(
-		markup,
-		/aria-label="Cloud Sunset — Service \(opens a new tab\)"/,
-	);
-	assert.match(markup, /data-field-aria="service.name"/);
+	assert.match(markup, DATA_LABEL_SOURCE_CLOUD_SUNSET_PATTERN);
+	assert.match(markup, ARIA_LABEL_CLOUD_SUNSET_PATTERN);
+	assert.match(markup, DATA_FIELD_ARIA_SERVICE_EXPRESSION);
 });
 
 describe("pagesInOrder", () => {
@@ -119,9 +124,9 @@ describe("pagesInOrder", () => {
 	});
 
 	it("counts the same page under two fragments as one page, and gives the first address recorded for it", () => {
-		const inLimits = LIMITS + "#quotas";
+		const inLimits = `${LIMITS}#quotas`;
 		assert.deepEqual(
-			pagesInOrder([GUIDE, inLimits, LIMITS + "#sizes", LIMITS, PRICING]),
+			pagesInOrder([GUIDE, inLimits, `${LIMITS}#sizes`, LIMITS, PRICING]),
 			[GUIDE, inLimits, PRICING],
 		);
 	});

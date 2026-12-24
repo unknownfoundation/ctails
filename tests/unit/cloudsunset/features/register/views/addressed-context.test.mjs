@@ -7,8 +7,8 @@ import {
 	paintEntryContextPlacement,
 	readSectionContext,
 } from "../../../../../../src/cloudsunset/features/register/views/addressed-context.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("moves the prepared group content into the addressed card", (t) => {
 	const page = registerFixture(t);

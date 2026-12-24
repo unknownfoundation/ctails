@@ -31,22 +31,19 @@ for (const [expression, expected, declaration = ""] of [
 		'const headers = new Map([["title", "script"]]);',
 	],
 ]) {
-	it(
-		"the script body reader inventory classifies " + declaration + expression,
-		() => {
-			const source =
-				declaration +
-				"function read(node) { if (" +
-				expression +
-				") return node.text; }";
-			const program = parseScript(source, "reader.mjs");
+	it(`the script body reader inventory classifies ${declaration}${expression}`, () => {
+		const source =
+			declaration +
+			"function read(node) { if (" +
+			expression +
+			") return node.text; }";
+		const program = parseScript(source, "reader.mjs");
 
-			assert.equal(
-				listInlineReaderSites(program, "reader.mjs").has("read"),
-				expected,
-			);
-		},
-	);
+		assert.equal(
+			listInlineReaderSites(program, "reader.mjs").has("read"),
+			expected,
+		);
+	});
 }
 
 const bindModule = (source, path) => {

@@ -11,7 +11,7 @@ import {
 	readStartButton,
 	bindAreaSettingListeners,
 } from "../../../../../../src/cloudforest/features/setup/adapters/area-controls.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const offerPage = () =>
 	builtDocument(`
@@ -58,18 +58,18 @@ it("routes area clicks, length and timer changes, and the seat change to their r
 
 	for (const input of dialog.querySelectorAll("input"))
 		input.name = input.getAttribute("name");
-	bindAreaSettingListeners(
+	bindAreaSettingListeners({
 		dialog,
-		selectAll,
-		dialog.querySelectorAll(".areas .chip"),
-		"seats",
-		{
+		selectElements: selectAll,
+		chips: dialog.querySelectorAll(".areas .chip"),
+		seatsParameter: "seats",
+		listeners: {
 			onLength: (length) => calls.push(["length", length]),
 			onOffer: () => calls.push(["offer"]),
 			onArea: (id) => calls.push(["area", id]),
 			onSeats: () => calls.push(["seats"]),
 		},
-	);
+	});
 	await page.querySelector('[data-area="compute"]').click();
 	await dialog.querySelector('[data-area="storage"]').click();
 	await dialog.querySelector('[data-area="databases"]').click();

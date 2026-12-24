@@ -21,6 +21,7 @@ export const rolesByFile = new Map([
 	["src/cloudballoon/features/quiz/adapters/question-parts.mjs", "lib"],
 	["src/cloudforest/features/table/managers/play-session.mjs", "lib"],
 	["src/shared/addresses/addresses.mjs", "lib"],
+	["src/shared/compare-text.mjs", "lib"],
 	["src/shared/windows/bundled-credits.mjs", "lib"],
 	["src/shared/controls/clock-figure.mjs", "lib"],
 	["src/shared/markup/escape.mjs", "lib"],

@@ -30,7 +30,9 @@ import {
 	PRODUCT,
 	checkFinding,
 	root,
-} from "../../../support/build-settings-gate.mjs";
+} from "../../../support/shared/build-settings-gate.mjs";
+
+const NO_SITE_NAMED_MISSING_PATTERN = /no site named missing/;
 
 const readSettings = (inputs, distributionFolder, requirements = {}) =>
 	resolveSiteBuildSettings(asRegistry(inputs), {
@@ -75,7 +77,7 @@ it("rejects a browser entry that is outside the source folder or lacks the modul
 
 		checkFinding(checkSettings(inputs), {
 			field,
-			reason: "must be a " + browserModule,
+			reason: `must be a ${browserModule}`,
 		});
 	}
 });
@@ -106,7 +108,7 @@ for (const [
 		const reason =
 			"must be " +
 			(form
-				? "a " + form
+				? `a ${form}`
 				: (type === "array" || type === "object" ? "an " : "a ") + type);
 
 		assert.equal(valid.code, 0, valid.lines.join("\n"));
@@ -131,9 +133,9 @@ for (const [
 }
 
 for (const [section, field, reason = "must be a relative source path"] of [
-	["scripts", "scripts.entry", "must be a " + browserModule],
-	["styles", "styles.entry", "must be a " + repositorySource],
-	["deferred", "scripts.deferred.entry", "must be a " + browserModule],
+	["scripts", "scripts.entry", `must be a ${browserModule}`],
+	["styles", "styles.entry", `must be a ${repositorySource}`],
+	["deferred", "scripts.deferred.entry", `must be a ${browserModule}`],
 	["renderPages", "renderPages", "must be a function"],
 	["pageRegistry", "pageRegistry"],
 ]) {
@@ -177,7 +179,7 @@ it("validates the screen stylesheet output path key", () => {
 		});
 
 		checkFinding(checkSettings(inputs), {
-			field: "screenStyles." + String(key),
+			field: `screenStyles.${String(key)}`,
 			reason: "must be a relative output path",
 		});
 	}
@@ -196,7 +198,7 @@ it("requires a distribution folder inside the repository when it derives a part 
 		join(root, "dist/cloudforest/parts/example.js"),
 	);
 	assert.equal(
-		read("./" + DIST).settings.parts.files[0].source,
+		read(`./${DIST}`).settings.parts.files[0].source,
 		"dist/cloudforest/parts/example.js",
 	);
 	for (const value of [
@@ -208,7 +210,7 @@ it("requires a distribution folder inside the repository when it derives a part 
 		assert.ok("failure" in refusal);
 		checkFinding(buildSettingsFailureReport("laws", refusal.failure), {
 			field: "distributionFolder",
-			reason: "must be a " + repositorySource,
+			reason: `must be a ${repositorySource}`,
 		});
 	}
 	assert.ok(readSettings(buildValidInputs(), undefined).settings);
@@ -255,18 +257,18 @@ it("reports malformed script registration before a configured deferred script", 
 });
 
 const writeRegistry = (test, declarations) => {
-	const root = buildTestScratch("site-registry-");
-	test.after(() => rmSync(root, { force: true, recursive: true }));
-	mkdirSync(join(root, "src"));
+	const buildRoot = buildTestScratch("site-registry-");
+	test.after(() => rmSync(buildRoot, { force: true, recursive: true }));
+	mkdirSync(join(buildRoot, "src"));
 	writeFileSync(
-		join(root, "src/sites.mjs"),
+		join(buildRoot, "src/sites.mjs"),
 		Object.entries(declarations)
 			.map(
 				([name, value]) => `export const ${name} = ${JSON.stringify(value)};\n`,
 			)
 			.join(""),
 	);
-	return root;
+	return buildRoot;
 };
 
 const validRegistry = {
@@ -300,7 +302,7 @@ it("reads the registered source folders and resolves a page through its product 
 				join(checkout, "src/missing/pages/index.html"),
 				checkout,
 			),
-		/no site named missing/,
+		new RegExp(NO_SITE_NAMED_MISSING_PATTERN),
 	);
 });
 
@@ -318,7 +320,7 @@ it("names an empty folder or non-record registration in the site registry", (tes
 	]) {
 		const checkout = writeRegistry(test, { ...validRegistry, [key]: value });
 		assert.throws(() => readSiteRegistry(checkout), {
-			message: join(checkout, "src/sites.mjs") + ": " + reason,
+			message: `${join(checkout, "src/sites.mjs")}: ${reason}`,
 		});
 	}
 });
@@ -388,7 +390,7 @@ it("requires pages and a renderer when only one browser entry is present", () =>
 
 it("preserves configured style details alongside the registered paths", () => {
 	const inputs = buildValidInputs();
-	delete inputs.registration.styles.layer;
+	Reflect.deleteProperty(inputs.registration.styles, "layer");
 	inputs.registration.config.styles = { layer: "screen" };
 	const { settings } = readSettings(inputs, DIST);
 

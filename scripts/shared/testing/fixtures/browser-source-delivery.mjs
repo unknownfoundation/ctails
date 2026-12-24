@@ -22,16 +22,16 @@ export const buildSourceDeliveryCase = (
 	{ assembled = false, includeDeferred = false } = {},
 ) => {
 	const root = "/check-values";
-	const source = "src/" + site + "/";
+	const source = `src/${site}/`;
 	const folder = assembled ? "assembly" : "dist";
 	const scripts = {
-		entry: source + "entry.mjs",
-		out: site + "/page.js",
+		entry: `${source}entry.mjs`,
+		out: `${site}/page.js`,
 		...(includeDeferred
 			? {
 					deferred: {
-						entry: source + "deferred.mjs",
-						out: site + "/deferred.js",
+						entry: `${source}deferred.mjs`,
+						out: `${site}/deferred.js`,
 					},
 				}
 			: {}),
@@ -39,35 +39,35 @@ export const buildSourceDeliveryCase = (
 	const { assets, pages } = buildBrowserEvidence(site);
 	const files = Object.fromEntries(
 		[...assets, ...pages].map(({ file, text }) => [
-			file.replace(BUILT_FOLDER, folder + "/"),
+			file.replace(BUILT_FOLDER, `${folder}/`),
 			text,
 		]),
 	);
 	files[EXCEPTIONS] = [];
-	files[source + "build/config.mjs"] = {
+	files[`${source}build/config.mjs`] = {
 		scripts,
 		...(includeDeferred
 			? {
 					dist: {
 						files: [scripts.out],
-						deferredFiles: site + "/deferred.json",
+						deferredFiles: `${site}/deferred.json`,
 					},
 				}
 			: {}),
 	};
 	files[scripts.entry] = "export const entry = true;";
-	files[folder + "/" + scripts.out] = NORMAL_BUNDLE;
+	files[`${folder}/${scripts.out}`] = NORMAL_BUNDLE;
 	if (includeDeferred) {
 		files[scripts.deferred.entry] = "export const deferred = true;";
-		files[folder + "/" + scripts.deferred.out] = DEFERRED_BUNDLE;
+		files[`${folder}/${scripts.deferred.out}`] = DEFERRED_BUNDLE;
 	}
-	const inventory = folder + "/" + BUILT_EVIDENCE.layout.buildInventoryFile;
+	const inventory = `${folder}/${BUILT_EVIDENCE.layout.buildInventoryFile}`;
 	const writeInventory = () => {
 		files[inventory] = JSON.stringify({
 			hashes: Object.fromEntries(
 				Object.entries(files)
 					.filter(
-						([file]) => file.startsWith(folder + "/") && file !== inventory,
+						([file]) => file.startsWith(`${folder}/`) && file !== inventory,
 					)
 					.map(([file, text]) => [
 						file.slice(folder.length + 1),
@@ -96,7 +96,7 @@ export const buildSourceDeliveryCase = (
 					sourceFolder: context.sourceFolder,
 					readSource: (file) => {
 						if (!Object.hasOwn(files, file))
-							throw Error("missing browser module " + file);
+							throw Error(`missing browser module ${file}`);
 						return files[file];
 					},
 				}),

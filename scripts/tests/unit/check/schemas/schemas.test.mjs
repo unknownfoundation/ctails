@@ -4,6 +4,13 @@ import { runSchemas } from "../../../../check/schemas/schemas.mjs";
 
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const BALLOON_SCHEMA_READ_FAILURE_PATTERN =
+	/^schemas: 0 content files read, 1 finding in balloon$/;
+const SERVICES_JSON_DIGIT_PATTERN = /services\.json\[\d+\]/;
+const UNKNOWN_AREA_SCHEMA_RULE_PATTERN =
+	/^schemas: data\/soup\/content\/areas\.schema\.json: .*unknownRule/;
+const AREAS_JSON_DIGIT_PATTERN = /areas\.json\[\d+\]/;
+
 const inspect = (files, { args = [] } = {}) => {
 	const context = buildCheckValues(files, args[0]);
 	const report = runSchemas(context, () => undefined);
@@ -39,7 +46,7 @@ it("allows an annotation in the schema and names the content count", () => {
 for (const file of ["areas.json", "areas.schema.json"]) {
 	it(`raises a parse error for invalid JSON in ${file}`, () => {
 		assert.throws(
-			() => inspect(buildTree({ ["data/soup/content/" + file]: "{" })),
+			() => inspect(buildTree({ [`data/soup/content/${file}`]: "{" })),
 			SyntaxError,
 		);
 	});
@@ -86,10 +93,7 @@ describe("schemas check", () => {
 			args: ["balloon"],
 		});
 
-		assert.match(
-			narrowed.last,
-			/^schemas: 0 content files read, 1 finding in balloon$/,
-		);
+		assert.match(narrowed.last, BALLOON_SCHEMA_READ_FAILURE_PATTERN);
 	});
 
 	it("finds a content file with no schema beside it", () => {
@@ -126,17 +130,14 @@ describe("schemas check", () => {
 		);
 
 		assert.equal(result.code, 1, result.stderr);
-		assert.match(
-			result.lines[0],
-			/^schemas: data\/soup\/content\/areas\.schema\.json: .*unknownRule/,
-		);
+		assert.match(result.lines[0], UNKNOWN_AREA_SCHEMA_RULE_PATTERN);
 		assert.equal(result.last, "schemas: 1 content files read, 1 finding");
 	});
 
 	const content = "data/soup/content/";
 	const buildInvalidRecords = (name, count) => ({
-		[content + name + ".json"]: Array.from({ length: count }, () => ({})),
-		[content + name + ".schema.json"]: { type: "array", items: SCHEMA },
+		[`${content + name}.json`]: Array.from({ length: count }, () => ({})),
+		[`${content + name}.schema.json`]: { type: "array", items: SCHEMA },
 	});
 
 	for (const [total, excess] of [
@@ -149,7 +150,8 @@ describe("schemas check", () => {
 
 			assert.equal(result.code, 1, result.stderr);
 			assert.equal(
-				result.lines.filter((line) => /areas\.json\[\d+\]/.test(line)).length,
+				result.lines.filter((line) => AREAS_JSON_DIGIT_PATTERN.test(line))
+					.length,
 				20,
 			);
 			assert.deepEqual(
@@ -171,11 +173,12 @@ describe("schemas check", () => {
 
 		assert.equal(result.code, 1, result.stderr);
 		assert.equal(
-			result.lines.filter((line) => /areas\.json\[\d+\]/.test(line)).length,
+			result.lines.filter((line) => AREAS_JSON_DIGIT_PATTERN.test(line)).length,
 			20,
 		);
 		assert.equal(
-			result.lines.filter((line) => /services\.json\[\d+\]/.test(line)).length,
+			result.lines.filter((line) => SERVICES_JSON_DIGIT_PATTERN.test(line))
+				.length,
 			20,
 		);
 		assert.ok(

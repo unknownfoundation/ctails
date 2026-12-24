@@ -36,13 +36,13 @@ if (import.meta.main) {
 			result,
 			existsSync(file) ? readFileSync(file, "utf8") : undefined,
 		);
-		for (const finding of findings) writeOutputLine("ui-catalogue: " + finding);
+		for (const finding of findings) writeOutputLine(`ui-catalogue: ${finding}`);
 		writeOutputLine(
 			`ui-catalogue: ${result.count} family styles read, ${findings.length} finding${findings.length === 1 ? "" : "s"}`,
 		);
 		process.exitCode = findings.length ? 1 : 0;
 	} catch (error) {
-		writeProblemLine("ui-catalogue: " + error.message);
+		writeProblemLine(`ui-catalogue: ${error.message}`);
 		process.exitCode = 2;
 	}
 }

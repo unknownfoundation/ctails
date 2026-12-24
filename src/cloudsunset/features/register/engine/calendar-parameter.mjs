@@ -11,7 +11,7 @@ const registerDayParameter = /^\d{4}-\d{2}(?:-\d{2})?$/;
 export function parseDayParameter(value, { start, span }) {
 	if (typeof value !== "string" || !registerDayParameter.test(value))
 		return null;
-	const date = value.length === YEAR_MONTH_LENGTH ? value + "-01" : value;
+	const date = value.length === YEAR_MONTH_LENGTH ? `${value}-01` : value;
 	const time = readIsoDayTime(date);
 	if (
 		!Number.isFinite(time) ||

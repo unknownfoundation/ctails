@@ -1,7 +1,7 @@
 // merges misses within the same seat without borrowing another seat's result.
 
-import { startLiveTable } from "../../../../../../support/cloudforest/live-table-fixture.mjs";
-import { moveLiveClock } from "../../../../../../support/cloudforest/live-table-fixture.mjs";
+import { startLiveTable } from "../../../../../../fixtures/cloudforest/live-table-fixture.mjs";
+import { moveLiveClock } from "../../../../../../fixtures/cloudforest/live-table-fixture.mjs";
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { buildMergedMisses } from "../../../../../../../src/cloudforest/features/table/engine/questions/answer-counts.mjs";
@@ -14,7 +14,7 @@ import { collectGame as collect } from "../../../../../../../src/cloudforest/fea
 import {
 	lastCardCards,
 	game as startSheetGame,
-} from "../../../../../../support/cloudforest/sheet-table.mjs";
+} from "../../../../../../fixtures/cloudforest/sheet-table.mjs";
 
 it("merges misses within the same seat without borrowing another seat's result", () => {
 	const earlier = [{ seat: "b", id: "card", count: 2 }];
@@ -42,12 +42,12 @@ it("merges misses within the same seat without borrowing another seat's result",
 
 	describe("Shared live table", () => {
 		it("each game records verdicts by answering seat before Continue and refuses false counts", () => {
-			const last = startSheetGame(
-				"last-card",
-				2,
-				6,
-				lastCardCards.map((row) => ({ ...row, rank: "J" })),
-			);
+			const last = startSheetGame({
+				id: "last-card",
+				seats: 2,
+				length: 6,
+				records: lastCardCards.map((row) => ({ ...row, rank: "J" })),
+			});
 			for (const position of [
 				{
 					engine: last.engine,
@@ -59,18 +59,18 @@ it("merges misses within the same seat without borrowing another seat's result",
 					next: () => last.choose("next"),
 				},
 				...[ladder, collect, flash].map((game) => {
-					const position = start(game);
+					const gamePosition = start(game);
 					return {
-						engine: position.engine,
+						engine: gamePosition.engine,
 						get table() {
-							return position.table;
+							return gamePosition.table;
 						},
-						play: () => position.act(game === flash ? "choose" : "play"),
+						play: () => gamePosition.act(game === flash ? "choose" : "play"),
 						answer: () => {
-							position.act("show");
-							position.act("mark", { outcome: "right" });
+							gamePosition.act("show");
+							gamePosition.act("mark", { outcome: "right" });
 						},
-						next: () => position.act("next"),
+						next: () => gamePosition.act("next"),
 					};
 				}),
 			]) {
@@ -90,10 +90,16 @@ it("merges misses within the same seat without borrowing another seat's result",
 				falseCount.answerCounts[seat].rightAnswers++;
 				assert.equal(engine.isCheckpointValid(falseCount), false, table.game);
 				assert.equal(
-					clockAction(engine, table, "mark", table.runningSince, {
-						id: table.question.id,
-						seat,
-						outcome: "right",
+					clockAction({
+						engine,
+						table,
+						type: "mark",
+						now: table.runningSince,
+						fields: {
+							id: table.question.id,
+							seat,
+							outcome: "right",
+						},
 					}),
 					table,
 				);

@@ -19,7 +19,7 @@ import {
 import { SIGNAL_LOG } from "../consts/quiz-selectors.mjs";
 import { paintQuestionRestart } from "../views/live-question.mjs";
 import { paintEmptyClockSignals } from "../views/timer-bar.mjs";
-import { dialogState } from "./dialog-state.mjs";
+import { hasOpenDialog } from "./dialog-state.mjs";
 import { hideOpenDialog } from "./dialogs.mjs";
 import { isClockAvailable, clearPendingSignals } from "./answer-timer.mjs";
 import { buildSittingOpening } from "../engine/sitting.mjs";
@@ -32,7 +32,7 @@ export function startQuizSitting(requestedLength) {
 	const offer = readQuizOffer(capacity);
 	const length = requestedLength ?? offer.length;
 	const parts = readActiveQuizParts();
-	if (!parts.length || !length) return;
+	if (!(parts.length && length)) return;
 	applySittingRandom(buildSeededRandom(readSittingSeed()));
 	const areaOrder = listAreaIds(visitSelection.row.dataset.area);
 	const histories = Object.fromEntries(
@@ -53,7 +53,7 @@ export function startQuizSitting(requestedLength) {
 	});
 	if (draw.areasRestarted.length)
 		paintQuestionRestart(readQuizElement(".restart-say"), writeWord);
-	if (dialogState.dialog) hideOpenDialog(false);
+	if (hasOpenDialog()) hideOpenDialog(false);
 	stopReviewClockHold();
 	clearPendingSignals();
 	paintEmptyClockSignals(readQuizElement(SIGNAL_LOG));

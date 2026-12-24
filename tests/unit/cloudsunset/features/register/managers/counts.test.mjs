@@ -9,7 +9,7 @@ import {
 import {
 	registerFixture,
 	setupRegister,
-} from "../../../../../support/cloudsunset/register-fixture.mjs";
+} from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("animates changed counts only after the opening count is marked live", (t) => {
 	const page = registerFixture(t);

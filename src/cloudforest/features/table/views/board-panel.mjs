@@ -13,28 +13,33 @@ export const readPreviousBoardState = (table, page) => ({
 	move: page.activeElement?.dataset?.move,
 });
 
-export function paintBoardMarkup(
+export function paintBoardMarkup({
 	panel,
 	findElement,
 	selectElements,
 	html,
 	tilt,
-) {
+}) {
 	panel.innerHTML = html;
 	// Flash uses the small tilt of an open hand. Last card alone uses seals.
-	selectElements(FLASH_PLACES, panel).forEach((place) => {
+	for (const place of selectElements(FLASH_PLACES, panel)) {
 		place.style.setProperty("--laid-share", tilt(place.dataset.card));
 		findElement(CARD_SEAL, place)?.remove();
-	});
+	}
 }
 
 export function paintBoardState(table, state) {
 	Object.assign(table.dataset, state);
 }
 
-export function findSteppingBoardFocus(table, panel, selectElements, playable) {
+export function findSteppingBoardFocus({
+	table,
+	panel,
+	selectElements,
+	playable,
+}) {
 	table.classList.remove("is-board-stepping");
-	void table.offsetWidth;
+	const _layoutWidth = table.offsetWidth;
 	table.classList.add("is-board-stepping");
 	return selectElements("button", panel).find(playable);
 }

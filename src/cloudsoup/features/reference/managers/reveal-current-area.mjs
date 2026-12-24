@@ -5,7 +5,7 @@ export function buildOpeningAreaControls(layout, applyTableFits) {
 	function showCurrentArea(isOpening) {
 		const list = layout.readAreaList();
 		const area = layout.readCurrentArea();
-		if (!list || !area || layout.isNarrow()) return;
+		if (!(list && area) || layout.isNarrow()) return;
 		if (isOpening) layout.resetAreaScroll(list);
 		const listBounds = layout.readBounds(list);
 		const areaBounds = layout.readBounds(layout.readAreaLink(area));

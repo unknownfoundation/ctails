@@ -10,7 +10,14 @@ import {
 import {
 	markupInputs,
 	signs,
-} from "../../../../../support/cloudsoup/reference-presentation.mjs";
+} from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
+
+const DATA_LETTER_INDEX_FIELD_PATTERN =
+	/data-letter-index="0" data-field="made#services\[0\].expansion_words\[2\].letters"[^>]*>SG<\/text>/;
+const CLASS_CHECKED_BASED_AWS_PATTERN =
+	/<p[^>]* class="checked-on"[^>]*>Based on AWS documentation of <time datetime="2026-11-20" data-field="cloudsoup\/areas\/storage.json#services\[id=amazon-ebs\].checked_on">20 Nov 2026<\/time><\/p>/;
+const GB_PATTERN = /5 GB/;
+const FIG_COND_PATTERN = /fig-cond/;
 
 {
 	const AT = "cloudsoup/storage/amazon-ebs/index.html";
@@ -52,7 +59,7 @@ import {
 		}),
 	});
 	const service = (card, area, at) =>
-		cardView.renderServiceCard(card, area, at, article);
+		cardView.renderServiceCard({ card, area, pagePath: at, article });
 
 	const text = (value, ref) => ({ text: value, ref });
 
@@ -97,7 +104,7 @@ import {
 			...retirement,
 			id,
 			entry,
-			name: text("Part " + id, `made#part-${id}.name`),
+			name: text(`Part ${id}`, `made#part-${id}.name`),
 		});
 		const linksOfCard = (card) =>
 			[...listMarkupNodes(parseHtml(service(card, STORAGE, AT)))].filter(
@@ -113,8 +120,11 @@ import {
 				links.map(readTextContent),
 				names.map(() => "Cloud Sunset"),
 			);
-			for (const [index, name] of names.entries())
-				assert.ok(links[index].attributes["aria-label"].includes(name), name);
+			for (const [index, matchedName] of names.entries())
+				assert.ok(
+					links[index].attributes["aria-label"].includes(matchedName),
+					matchedName,
+				);
 		};
 
 		it("names the part where only one part retires", () => {
@@ -141,7 +151,7 @@ import {
 		it("gives three entries three names, none of them twice", () => {
 			const links = linksFor(
 				["one", "two", "three"].map((id) =>
-					partOf(id, "https://made.test/entry-" + id),
+					partOf(id, `https://made.test/entry-${id}`),
 				),
 			);
 			const names = links.map((link) => link.attributes["aria-label"]);
@@ -179,25 +189,22 @@ import {
 				STORAGE,
 				AT,
 			);
-			assert.match(html, /5 GB/);
-			assert.doesNotMatch(html, /fig-cond/);
+			assert.match(html, GB_PATTERN);
+			assert.doesNotMatch(html, FIG_COND_PATTERN);
 		});
 		it("marks the bowl’s supplied glyph with its original word index", () => {
-			const name = text("Signal for Storage", "made#services[0].name");
+			const matchedName = text("Signal for Storage", "made#services[0].name");
 			const words = [
 				{ word: "Signal", letter: null },
 				{ word: "for", letter: null },
 				{ word: "Storage", letter: "SG" },
 			];
 			const html = service(
-				{ ...EBS, name, unfold: { words, lead: "", tail: "" } },
+				{ ...EBS, name: matchedName, unfold: { words, lead: "", tail: "" } },
 				STORAGE,
 				AT,
 			);
-			assert.match(
-				html,
-				/data-letter-index="0" data-field="made#services\[0\].expansion_words\[2\].letters"[^>]*>SG<\/text>/,
-			);
+			assert.match(html, DATA_LETTER_INDEX_FIELD_PATTERN);
 		});
 
 		it("marks the check day with its field in a time element", () => {
@@ -212,10 +219,7 @@ import {
 				STORAGE,
 				AT,
 			);
-			assert.match(
-				html,
-				/<p[^>]* class="checked-on"[^>]*>Based on AWS documentation of <time datetime="2026-11-20" data-field="cloudsoup\/areas\/storage.json#services\[id=amazon-ebs\].checked_on">20 Nov 2026<\/time><\/p>/,
-			);
+			assert.match(html, CLASS_CHECKED_BASED_AWS_PATTERN);
 		});
 
 		it("draws no line of the day where the data gives none", () => {

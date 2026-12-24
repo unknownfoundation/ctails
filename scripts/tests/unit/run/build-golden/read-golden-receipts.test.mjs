@@ -12,6 +12,12 @@ import {
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 import { prepareGoldenValues } from "./fixtures/golden-values.mjs";
 
+const SHA256_DIGEST_PATTERN = /^[a-f\d]{64}$/;
+const LINK_SYMBOLIC_PATTERN = /link.*symbolic link/;
+const INVALID_BUILD_GOLDEN_ENTRY_PATTERN = /invalid build golden entry/;
+const MISSING_DISTRIBUTION_FILES_PATTERN = /missing distribution files/;
+const EXPECTED_REVISION_AND_FILES_PATTERN = /expected a revision and files/;
+
 const delivered = [
 	".index",
 	"cloudballoon/.index",
@@ -54,7 +60,7 @@ it("refuses malformed and unordered receipt members or an incomplete inventory",
 					{ revision, files: [{ ...first, ...change }] },
 					roots,
 				),
-			/invalid build golden entry/,
+			INVALID_BUILD_GOLDEN_ENTRY_PATTERN,
 		);
 	}
 	for (const entries of [
@@ -63,17 +69,17 @@ it("refuses malformed and unordered receipt members or an incomplete inventory",
 	]) {
 		assert.throws(
 			() => checkGoldenManifest({ revision, files: entries }, roots),
-			/invalid build golden entry/,
+			INVALID_BUILD_GOLDEN_ENTRY_PATTERN,
 		);
 	}
 	assert.throws(
 		() =>
 			checkGoldenManifest({ revision, files }, { ...roots, other: "extra" }),
-		/missing distribution files/,
+		MISSING_DISTRIBUTION_FILES_PATTERN,
 	);
 	assert.throws(
 		() => checkGoldenManifest({ revision, files: [] }, roots),
-		/expected a revision and files/,
+		EXPECTED_REVISION_AND_FILES_PATTERN,
 	);
 });
 
@@ -104,12 +110,13 @@ it("compares a second build, then names added, changed and removed paths", () =>
 	const golden = save(ready);
 	assert.equal(golden.files.length, 5);
 	const members = golden.files.map(
-		({ distribution, path }) => distribution + "/" + path,
+		({ distribution, path }) => `${distribution}/${path}`,
 	);
 	assert.deepEqual(members, [...members].sort(calculateTextOrder));
 	assert.ok(
 		golden.files.every(
-			({ type, sha256 }) => type === "file" && /^[a-f\d]{64}$/.test(sha256),
+			({ type, sha256 }) =>
+				type === "file" && SHA256_DIGEST_PATTERN.test(sha256),
 		),
 	);
 	assert.deepEqual(compare(ready, [ready.candidate], golden), []);
@@ -131,7 +138,7 @@ it("refuses symlinks in a distribution", () => {
 	const ready = prepareGoldenValues();
 	build(ready);
 	ready.symlinkSync("../outside", join(ready.root, "dist/link"));
-	assert.throws(() => save(ready), /link.*symbolic link/);
+	assert.throws(() => save(ready), LINK_SYMBOLIC_PATTERN);
 	assert.equal(
 		ready.existsSync(join(ready.root, GOLDEN_SETTINGS.goldenPath)),
 		false,
@@ -184,13 +191,13 @@ it("refuses a receipt outside its distribution and reports an absent candidate d
 				},
 				roots,
 			),
-		/invalid build golden entry/,
+		INVALID_BUILD_GOLDEN_ENTRY_PATTERN,
 	);
 	assert.deepEqual(
 		checkFiles(
 			golden.files,
 			readBuiltFiles(ready.candidate, false, { roots, files }),
 		),
-		delivered.map((path) => ({ path: "site/" + path, change: "removed" })),
+		delivered.map((path) => ({ path: `site/${path}`, change: "removed" })),
 	);
 });

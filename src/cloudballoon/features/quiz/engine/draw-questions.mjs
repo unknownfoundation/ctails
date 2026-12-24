@@ -1,9 +1,9 @@
+import { compareText } from "../../../../shared/compare-text.mjs";
 import { ALL_AREAS_SCOPE } from "../../../consts/quiz-vocabulary.mjs";
 // Draws a sitting from area histories and shuffles its questions and choices with one random stream.
 
 const BANDS = Object.freeze(["low", "middle", "court", "ace"]);
 const DIFFICULTIES = Object.freeze(["recognise", "explain"]);
-const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 
 function buildShuffledValues(values, random) {
 	const result = [...values];
@@ -33,10 +33,10 @@ function buildAreaHistory(
 	const byId = new Map();
 	for (const question of area.questions) {
 		if (!BANDS.includes(question.band))
-			throw new Error(question.id + ": unknown band " + question.band);
+			throw new Error(`${question.id}: unknown band ${question.band}`);
 		if (!DIFFICULTIES.includes(question.difficulty))
 			throw new Error(
-				question.id + ": unknown difficulty " + question.difficulty,
+				`${question.id}: unknown difficulty ${question.difficulty}`,
 			);
 		byId.set(question.id, question);
 	}
@@ -45,8 +45,8 @@ function buildAreaHistory(
 	if (hasRestarted) answered.clear();
 	const recent = new Set(previousSittingIds.filter((id) => byId.has(id)));
 	const fresh = [...byId.keys()]
-		.filter((id) => !answered.has(id) && !recent.has(id))
-		.sort()
+		.filter((id) => !(answered.has(id) || recent.has(id)))
+		.sort(compareText)
 		.map((id) => ({ question: byId.get(id), key: random() }));
 	const oldestQuestions = [...answered]
 		.filter((id) => !recent.has(id))
@@ -98,7 +98,7 @@ function selectAreaQuestions(area, length, random) {
 }
 
 // The first eligible area with the fewest slots wins. The caller supplies them in seeded tie order.
-function applyAreaAllocation(areas, length, available, award) {
+function applyAreaAllocation({ areas, length, available, award }) {
 	for (let slot = 0; slot < length; slot++) {
 		let next = null;
 		for (const area of areas) {
@@ -115,7 +115,7 @@ const countUse = (counts, id) => counts.set(id, countUses(counts, id) + 1);
 const countBusiestServiceUses = (counts, services) =>
 	Math.max(0, ...services.map((id) => countUses(counts, id)));
 
-function compareCandidates(left, right, deficits, groups, services) {
+function compareCandidates({ left, right, deficits, groups, services }) {
 	const first = left.question,
 		second = right.question;
 	return (
@@ -151,20 +151,20 @@ function selectStratifiedQuestions(areas, deficits, total) {
 		services = new Map();
 	const questions = [];
 	while (true) {
-		const area = areas.reduce((best, candidate) =>
-			candidate.quota > best.quota ? candidate : best,
+		const area = areas.reduce((bestArea, candidate) =>
+			candidate.quota > bestArea.quota ? candidate : bestArea,
 		);
 		if (!area.quota) break;
 		let best = 0;
 		for (let index = 1; index < area.fresh.length; index++) {
 			if (
-				compareCandidates(
-					area.fresh[index],
-					area.fresh[best],
+				compareCandidates({
+					left: area.fresh[index],
+					right: area.fresh[best],
 					deficits,
 					groups,
 					services,
-				) < 0
+				}) < 0
 			)
 				best = index;
 		}
@@ -183,26 +183,26 @@ function selectAllAreaQuestions(areas, length, areaTieBreaks) {
 	const priority = [...areas].sort(
 		(left, right) => areaTieBreaks.get(left.id) - areaTieBreaks.get(right.id),
 	);
-	applyAreaAllocation(
-		priority,
+	applyAreaAllocation({
+		areas: priority,
 		length,
-		(area) => area.quota < area.fresh.length,
-		(area) => area.quota++,
-	);
+		available: (area) => area.quota < area.fresh.length,
+		award: (area) => area.quota++,
+	});
 	const { deficits, total } = calculateBandDeficits(areas, length);
 	const questions = selectStratifiedQuestions(areas, deficits, total);
-	applyAreaAllocation(
-		priority,
-		length - questions.length,
-		(area) => area.oldestQuestions.length,
-		(area) => questions.push(area.oldestQuestions.shift()),
-	);
-	applyAreaAllocation(
-		priority,
-		length - questions.length,
-		(area) => area.previousSittingQuestions.length,
-		(area) => questions.push(area.previousSittingQuestions.shift()),
-	);
+	applyAreaAllocation({
+		areas: priority,
+		length: length - questions.length,
+		available: (area) => area.oldestQuestions.length,
+		award: (area) => questions.push(area.oldestQuestions.shift()),
+	});
+	applyAreaAllocation({
+		areas: priority,
+		length: length - questions.length,
+		available: (area) => area.previousSittingQuestions.length,
+		award: (area) => questions.push(area.previousSittingQuestions.shift()),
+	});
 	return questions;
 }
 
@@ -221,7 +221,7 @@ export function drawQuestions({
 	const requested = scope === ALL_AREAS_SCOPE ? areaOrder : [scope];
 	const selected = requested.map((id) => {
 		const area = byArea.get(id);
-		if (!area) throw new Error("Missing area part " + id);
+		if (!area) throw new Error(`Missing area part ${id}`);
 		return area;
 	});
 	const capacity = selected.reduce(
@@ -229,7 +229,7 @@ export function drawQuestions({
 		0,
 	);
 	if (!Number.isInteger(length) || length < 0 || length > capacity)
-		throw new Error("Invalid draw length " + length);
+		throw new Error(`Invalid draw length ${length}`);
 	if (!length) return { questions: [], choiceOrders: {}, areasRestarted: [] };
 	const areaTieBreaks = new Map();
 	if (scope === ALL_AREAS_SCOPE)

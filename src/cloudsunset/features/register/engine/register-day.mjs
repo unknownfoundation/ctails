@@ -39,20 +39,20 @@ function isInRegisterPeriod(end, period, index) {
 	return end <= period.last && (index === 0 || end >= period.first);
 }
 
-function buildRetirementGroups(
+function buildRetirementGroups({
 	entries,
 	dated,
 	ahead,
 	periods,
 	checkedDay,
 	day,
-) {
+}) {
 	const entriesByGroup = new Map(periods.map((period) => [period.id, []]));
 	entriesByGroup.set(GROUP_GONE_BY, []);
 
 	for (const record of ahead) {
-		const period = periods.find((period, index) =>
-			isInRegisterPeriod(record.end, period, index),
+		const period = periods.find((candidatePeriod, index) =>
+			isInRegisterPeriod(record.end, candidatePeriod, index),
 		);
 		if (period) applyRegisterId(entriesByGroup, period.id, record.id);
 	}
@@ -87,7 +87,7 @@ function buildVersionGroups(versions, day) {
 	]);
 	const versionDates = versions.filter((record) => record.end !== null);
 	for (const record of versionDates
-		.filter((record) => record.end > day)
+		.filter((candidateRecord) => candidateRecord.end > day)
 		.sort(compareSoonestRegisterEnd)) {
 		applyRegisterId(versionsByGroup, GROUP_VERSIONS_AHEAD, record.id);
 	}
@@ -103,11 +103,20 @@ function buildVersionGroups(versions, day) {
 	return versionsByGroup;
 }
 
-function countPeriodRetirements(periods, dated, checkedDay, day) {
+function countPeriodRetirements({ periods, dated, checkedDay, day }) {
 	return new Map(
 		periods.map((period, index) => {
 			// A passed period keeps its historical count. The first period's historical start is the checked day.
-			const after = period.last <= day ? (index === 0 ? checkedDay : -1) : day;
+			let after;
+			if (period.last <= day) {
+				if (index === 0) {
+					after = checkedDay;
+				} else {
+					after = -1;
+				}
+			} else {
+				after = day;
+			}
 			const count = dated.filter(
 				(record) =>
 					record.end > after && isInRegisterPeriod(record.end, period, index),
@@ -130,16 +139,16 @@ export function resolveRegisterOnDay({
 		.sort(compareSoonestRegisterEnd);
 	const ahead = dated.filter((record) => record.end > day);
 	return {
-		entriesByGroup: buildRetirementGroups(
+		entriesByGroup: buildRetirementGroups({
 			entries,
 			dated,
 			ahead,
 			periods,
 			checkedDay,
 			day,
-		),
+		}),
 		versionsByGroup: buildVersionGroups(versions, day),
-		periodCounts: countPeriodRetirements(periods, dated, checkedDay, day),
+		periodCounts: countPeriodRetirements({ periods, dated, checkedDay, day }),
 		datedIds: dated.map((record) => record.id),
 		nextIds: ahead.slice(0, nextLimit).map((record) => record.id),
 	};

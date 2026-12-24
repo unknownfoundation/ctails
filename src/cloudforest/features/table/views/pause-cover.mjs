@@ -6,7 +6,7 @@ export function paintEndControl(cover, findElement, disabled) {
 	findElement(PAUSE_END, cover).disabled = disabled;
 }
 
-export function paintPauseReason(cover, findElement, message, readWord) {
+export function paintPauseReason({ cover, findElement, message, readWord }) {
 	const context = findElement(".pause-reason", cover);
 	context.hidden = !message;
 	if (message) {
@@ -31,7 +31,7 @@ export function paintClearedPauseOwl(cover, findElement) {
 	findElement(PAUSE_BUBBLE, art).textContent = "";
 }
 
-export function paintPauseOwl(art, findElement, mood, line) {
+export function paintPauseOwl({ art, findElement, mood, line }) {
 	art.dataset.owlMood = mood;
 	findElement(PAUSE_BUBBLE, art).textContent = line;
 }

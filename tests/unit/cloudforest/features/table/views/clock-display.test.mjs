@@ -7,15 +7,15 @@ it("writes the same duration to the title clock and the pause clock", () => {
 	const title = {},
 		pause = {};
 	const table = {};
-	paintElapsedClocks(
+	paintElapsedClocks({
 		table,
-		(selector, scope) => {
+		findElement: (selector, scope) => {
 			assert.equal(scope, table);
 			return selector.startsWith(".title") ? title : pause;
 		},
-		"01:03:07",
-		"PT1H3M7S",
-	);
+		reading: "01:03:07",
+		duration: "PT1H3M7S",
+	});
 	assert.deepEqual(
 		[title, pause],
 		[

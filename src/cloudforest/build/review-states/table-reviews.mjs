@@ -114,10 +114,8 @@ function buildLastCardReviewTable(gameId, parameters, { state, screen }) {
 	const applyReviewMove = (type, fields = {}) => {
 		const action = findReviewAction(readLegalActions(), type, fields);
 		if (!action)
-			throw new Error(
-				"Review " + parameters + " has no " + type + " in " + table.phase,
-			);
-		table = advanceReviewTable(engine, table, action, now).table;
+			throw new Error(`Review ${parameters} has no ${type} in ${table.phase}`);
+		table = advanceReviewTable({ engine, table, action, now }).table;
 	};
 	const needsQuestion = state && !["choose", "joker-ready"].includes(state);
 	table = findReviewOpening({
@@ -135,13 +133,13 @@ function buildLastCardReviewTable(gameId, parameters, { state, screen }) {
 		state === VERDICT_WRONG || state === "special-miss"
 			? VERDICT_WRONG
 			: VERDICT_RIGHT;
-	const pickAnswer = (outcome) =>
-		pickReviewAnswer(
-			() => table,
-			findCard(table.question.id),
-			outcome,
-			applyReviewMove,
-		);
+	const pickAnswer = (answerOutcome) =>
+		pickReviewAnswer({
+			table: () => table,
+			source: findCard(table.question.id),
+			outcome: answerOutcome,
+			move: applyReviewMove,
+		});
 	if (screen === PAGE_SCREEN.end)
 		return buildScriptedEnd(table, reviewGameRules[gameId], {
 			cards,
@@ -183,7 +181,7 @@ export function buildPackedReviewPosition(table, fields) {
 	return Object.fromEntries(
 		Object.entries(table).map(([key, value]) => {
 			let choices = fields[key];
-			if (choices == null) {
+			if (choices === null || choices === undefined) {
 				choices = [];
 				fields[key] = choices;
 			}
@@ -211,14 +209,14 @@ export function buildReviewTables(rows) {
 			!Object.hasOwn(reviewGameRules, gameId) ||
 			parameters.has("step") ||
 			parameters.get("screen") === PAGE_SCREEN.setup ||
-			!["state", "screen", "turn", "critter", SEATS_QUERY].some((key) =>
-				parameters.has(key),
+			!["state", "screen", "turn", "critter", SEATS_QUERY].some((reviewKey) =>
+				parameters.has(reviewKey),
 			)
 		)
 			continue;
 		const table = buildReviewTable(gameId, parameters);
 		let group = groups[gameId];
-		if (group == null) {
+		if (group === null || group === undefined) {
 			group = { fields: {}, positions: {} };
 			groups[gameId] = group;
 		}
@@ -228,7 +226,7 @@ export function buildReviewTables(rows) {
 	}
 	return Object.fromEntries(
 		Object.entries(groups).map(([gameId, group]) => [
-			"review-" + gameId,
+			`review-${gameId}`,
 			formatPackedJson(group),
 		]),
 	);
@@ -303,23 +301,23 @@ function findReviewOpening({
 	let table;
 	const readLegalActions = () => engine.listLegalActions(table);
 	const advance = (action) =>
-		advanceReviewTable(engine, table, action, now).table;
+		advanceReviewTable({ engine, table, action, now }).table;
 	for (let seed = 0; seed < SEED_SEARCH_LIMIT; seed++) {
 		table = engine.start(draft, {
 			now,
 			seed,
-			tableId: "review-" + gameId,
+			tableId: `review-${gameId}`,
 		}).table;
-		if (!table)
-			throw new Error("Unavailable review " + gameId + " " + parameters);
+		if (!table) throw new Error(`Unavailable review ${gameId} ${parameters}`);
 		if (parameters.has("turn") && table.turnSeat !== parameters.get("turn"))
 			continue;
+		const openingTable = table;
 		if (
 			state === "joker-ready" &&
 			!readLegalActions().some(
 				(action) =>
 					action.type === ACTION_PLAY &&
-					table.cardPlaces[action.id].kind === JOKER_KIND_ID,
+					openingTable.cardPlaces[action.id].kind === JOKER_KIND_ID,
 			)
 		)
 			continue;
@@ -327,10 +325,10 @@ function findReviewOpening({
 		const previews = readLegalActions()
 			.filter((action) => action.type === ACTION_PLAY)
 			.filter((action) => {
-				const place = table.cardPlaces[action.id];
+				const place = openingTable.cardPlaces[action.id];
 				return (
 					(!effectState || place.kind === effectState) &&
-					(!wanted || table.cardQuestions[action.id] === wanted)
+					(!wanted || openingTable.cardQuestions[action.id] === wanted)
 				);
 			});
 		const opened = previews
@@ -341,7 +339,7 @@ function findReviewOpening({
 			break;
 		}
 		if (seed === SEED_SEARCH_LIMIT - 1)
-			throw new Error("No review question for " + parameters);
+			throw new Error(`No review question for ${parameters}`);
 	}
 	return table;
 }
@@ -420,5 +418,4 @@ function applyReviewPickState(state, { outcome, pickAnswer, applyReviewMove }) {
 	if (cover) applyReviewMove(cover);
 	if (state === "back") applyReviewMove(ACTION_VISIBLE);
 	if (state === RESUMED_STATE) applyReviewMove(ACTION_RESUME);
-	return;
 }

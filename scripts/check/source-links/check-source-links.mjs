@@ -63,7 +63,7 @@ const readDeliveryIdentity = (
 	{ findings, distributionEvidence: { hasPath, evidence }, readInventory },
 ) => {
 	const markers = listProductsInBarOrder().map(
-		(product) => product + "/" + REVIEW_CASES_FILE,
+		(product) => `${product}/${REVIEW_CASES_FILE}`,
 	);
 	const file = join(folder, evidence.layout.buildInventoryFile);
 
@@ -92,12 +92,10 @@ const readDeliveryIdentity = (
 				modes: [markers.some((marker) => Object.hasOwn(hashes, marker))],
 			};
 		} catch (error) {
-			findings.push(
-				file + ": cannot read build inventory (" + error.message + ")",
-			);
+			findings.push(`${file}: cannot read build inventory (${error.message})`);
 		}
 	} else if (assembled)
-		findings.push(file + ": missing build inventory; assemble the site");
+		findings.push(`${file}: missing build inventory; assemble the site`);
 
 	const isReviewBuild = markers.some((marker) => hasPath(join(folder, marker)));
 	const isCompleteBuild = listProductsInBarOrder().every((product) =>
@@ -396,7 +394,7 @@ const listSourceLinkProblems = async ({
 	for (const product of products) {
 		const dist = readDist(product, checkContext, { assembled, reviewBuild });
 		const owners = listScriptOwners(dist.pages, evidence);
-		const home = product + "/" + evidence.layout.landingPage;
+		const home = `${product}/${evidence.layout.landingPage}`;
 		if (!dist.pages.length)
 			findings.push(`dist/${product}: read no built pages (build the site)`);
 		measures.pages += dist.pages.length;

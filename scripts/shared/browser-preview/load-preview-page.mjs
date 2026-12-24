@@ -1,7 +1,7 @@
 // Keep browser loading and capture arguments consistent across the review tools.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { browser } from "../../../tests/e2e/lib/browser.mjs";
+import { browser } from "./chrome-devtools-session.mjs";
 import { resolveReportPath, writeReport } from "../repository/report-run.mjs";
 
 const DECIMAL_DIGITS = /^\d+$/;
@@ -16,7 +16,7 @@ export const requirePositiveInteger = (value, label) => {
 		!(DECIMAL_DIGITS.test(value) && Number.isSafeInteger(Number(value))) ||
 		Number(value) < 1
 	)
-		throw new Error("invalid " + label + ": " + value);
+		throw new Error(`invalid ${label}: ${value}`);
 
 	return Number(value);
 };
@@ -35,7 +35,7 @@ export const parsePageJobs = (args) => {
 			match[1] === ".." ||
 			jobNames.has(match[1])
 		)
-			throw new Error("invalid or repeated page name in " + arg);
+			throw new Error(`invalid or repeated page name in ${arg}`);
 		jobNames.add(match[1]);
 
 		return { name: match[1], address: match[2] };
@@ -87,9 +87,9 @@ export const loadPage = async (
 			? !frameTree.frame.url.startsWith("file:")
 			: new URL(frameTree.frame.url).origin !== origin)
 	) {
-		throw new Error("could not load " + address);
+		throw new Error(`could not load ${address}`);
 	}
-	if (!loaded) throw new Error("page load incomplete: " + address);
+	if (!loaded) throw new Error(`page load incomplete: ${address}`);
 };
 
 export const loadPreviewPage = (
@@ -99,7 +99,7 @@ export const loadPreviewPage = (
 ) => {
 	const port = requirePositiveInteger(portOption ?? settings.port, "port");
 
-	if (port > settings.lastPort) throw new Error("port out of range: " + port);
+	if (port > settings.lastPort) throw new Error(`port out of range: ${port}`);
 
 	return openBrowser(port, { steady: true });
 };

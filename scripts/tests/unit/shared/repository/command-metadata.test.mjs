@@ -155,7 +155,7 @@ it("all accepts a count with a separate source-files trailer", () => {
 		reportOptions: { sourceFiles: 1 },
 	});
 
-	const result = readCheckCount("b", report.lines.join("\n") + "\n");
+	const result = readCheckCount("b", `${report.lines.join("\n")}\n`);
 	assert.equal(report.code, 0);
 	assert.deepEqual(result, {
 		count:
@@ -184,5 +184,5 @@ it("reads the terminal count for the named check and requires evidence of work",
 
 it("reports ten findings as a failed check", () => {
 	const count = "b: 1 file read, 10 findings";
-	assert.deepEqual(readCheckCount("b", count + "\n"), { count, clean: false });
+	assert.deepEqual(readCheckCount("b", `${count}\n`), { count, clean: false });
 });

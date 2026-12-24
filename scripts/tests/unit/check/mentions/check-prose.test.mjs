@@ -9,6 +9,9 @@ import {
 	TOOL,
 } from "../../../../shared/testing/fixtures/mention-values.mjs";
 
+const LEADING_MENTIONS_SRC_SOUP_README_MD_2_PATTERN =
+	/^mentions: src\/soup\/README.md:2:/;
+
 const inspectMentions = buildMentionInspector(runMentions);
 
 it("resolves a stylesheet's generator reference from the repository root", () => {
@@ -187,7 +190,7 @@ it("refuses working and absolute paths at prose and source opening boundaries", 
 	const absolute = posix.join("/", "srv", "records", "file");
 	const openings = ["", "[", "{", "<", "(", '"', "'", "`", "="];
 	const lines = openings.flatMap((opening) => [
-		opening + folder + "/session-log",
+		`${opening + folder}/session-log`,
 		opening + absolute,
 	]);
 	const result = inspectMentions(
@@ -195,8 +198,7 @@ it("refuses working and absolute paths at prose and source opening boundaries", 
 			"src/soup/README.md": lines.join("\n"),
 			"src/soup/x.mjs": openings
 				.map(
-					(opening) =>
-						"const example = " + JSON.stringify(opening + machine) + ";",
+					(opening) => `const example = ${JSON.stringify(opening + machine)};`,
 				)
 				.join("\n"),
 		}),
@@ -236,10 +238,7 @@ it("refuses working and absolute paths at prose and source opening boundaries", 
 
 	const lawful = inspectMentions(
 		buildTree({
-			"src/soup/README.md": [
-				"[" + folder + "]",
-				"[" + folder + "/scratch]",
-			].join("\n"),
+			"src/soup/README.md": [`[${folder}]`, `[${folder}/scratch]`].join("\n"),
 		}),
 	);
 
@@ -252,7 +251,7 @@ it("refuses a checkout subfolder beside other punctuation", () => {
 	const result = inspectMentions(
 		buildTree({
 			"src/soup/README.md": openings
-				.map((opening) => opening + folder + "/session-log")
+				.map((opening) => `${opening + folder}/session-log`)
 				.join("\n"),
 		}),
 	);
@@ -332,9 +331,9 @@ it("passes an id joined by hyphens in a code span, and finds the same word in pr
 
 it("passes a registered state query and still finds the same term in prose", () => {
 	const term = ["a", "i"].join("");
-	const address = "`?step=4&game=ladder&seats=1&areas=generative-" + term + "`";
+	const address = `\`?step=4&game=ladder&seats=1&areas=generative-${term}\``;
 	const root = buildTree({
-		"src/soup/README.md": address + "\nWritten by " + term + ".\n",
+		"src/soup/README.md": `${address}\nWritten by ${term}.\n`,
 	});
 	const result = inspectMentions(root);
 	const findings = result.lines.filter((line) =>
@@ -342,7 +341,7 @@ it("passes a registered state query and still finds the same term in prose", () 
 	);
 
 	assert.equal(findings.length, 1, result.lines.join("\n"));
-	assert.match(findings[0], /^mentions: src\/soup\/README.md:2:/);
+	assert.match(findings[0], LEADING_MENTIONS_SRC_SOUP_README_MD_2_PATTERN);
 });
 
 it("passes an address of ids joined by slashes in a code span, and an area's or a service's AWS name from the generated records", () => {
@@ -402,8 +401,7 @@ it("finds a tool, a model or a project named in a code span that is no built pag
 	];
 	const result = inspectMentions(
 		buildTree({
-			"src/soup/README.md":
-				spans.map((span) => `See ${span}.`).join("\n") + "\n",
+			"src/soup/README.md": `${spans.map((span) => `See ${span}.`).join("\n")}\n`,
 		}),
 	);
 

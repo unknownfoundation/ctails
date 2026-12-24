@@ -11,6 +11,29 @@ import {
 	listScriptAttributes,
 } from "../../../../shared/testing/fixtures/inline-script-values.mjs";
 
+const INDEX_HTML_READS_REVIEW_QUERY_PATTERN =
+	/index\.html.*reads a review query/;
+const INDEX_HTML_REVIEW_LINK_USES_PATTERN = /index\.html.*review link uses /;
+const INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN =
+	/index\.html.*review link uses peck/;
+const APP_JS_READS_REVIEW_QUERY_PATTERN = /app\.js.*reads a review query/;
+const PUBLIC_DATE_READER_PATTERN =
+	/(new URLSearchParams\(location.search\)\.get\([\w$]+\.)at\)/;
+const MISSING_PUBLISHED_PRODUCT_PATTERN = /missing published product/;
+const MISSING_PUBLISHED_PAGE_PATTERN = /missing published page/;
+const INDEX_HTML_4_REVIEW_LINK_USES_PECK_PATTERN =
+	/index\.html:4: review link uses peck/;
+const JSON_PROPERTY_NAME_PATTERN = /JSON|property name/;
+const ELOOP_PATTERN = /ELOOP/;
+const BALLOON_REVIEW_LINK_FINDING_PATTERN =
+	/cloudballoon\/index\.html:1: review link uses search/;
+const EXPECTED_1_SCRIPTS_READ_FINDING_PATTERN = /1 scripts read, 1 finding/;
+const TRAILING_0_FINDINGS_IN_CLOUDBALLOON_PATTERN =
+	/0 findings in cloudballoon$/;
+const INDEX_HTML_1_REVIEW_LINK_USES_PECK_PATTERN =
+	/index\.html:1: review link uses peck/;
+const INDEX_HTML_UNEXPECTED_TOKEN_PATTERN = /index\.html.*Unexpected token/;
+
 const readInlineReviewAddress = (html) => {
 	const context = buildCheckValues(
 		{
@@ -34,9 +57,9 @@ const inlineCount =
 	/1 published pages read, 0 scripts read, 1 finding in cloudballoon$/;
 
 it("published review addresses preserves the count beside an inert inline note", () => {
-	const live = '<script type="  text/javascript  ">' + script + "</script>";
+	const live = `<script type="  text/javascript  ">${script}</script>`;
 	for (const firstLine of ["", INERT_INLINE_NOTE]) {
-		const result = readInlineReviewAddress(firstLine + "\n" + live);
+		const result = readInlineReviewAddress(`${firstLine}\n${live}`);
 		expectInlineFinding(result, inlineCount, inlineFinding);
 	}
 });
@@ -59,12 +82,14 @@ it("publication skips a linked script body and checks a Unicode-padded type", ()
 it("published review addresses applies its script type and src policy", () => {
 	for (const { attributes, publicationReads } of listScriptAttributes()) {
 		const result = readInlineReviewAddress(
-			"\n<script" + attributes + ">" + script + "</script>",
+			`\n<script${attributes}>${script}</script>`,
 		);
 		assert.equal(result.code, Number(publicationReads), attributes);
 		assert.match(
 			result.last,
-			publicationReads ? inlineCount : /0 findings in cloudballoon$/,
+			publicationReads
+				? inlineCount
+				: new RegExp(TRAILING_0_FINDINGS_IN_CLOUDBALLOON_PATTERN),
 			attributes,
 		);
 		if (publicationReads)
@@ -92,19 +117,19 @@ const inspectPublication = (
 		: report;
 	return {
 		status: receipt.code,
-		stdout: receipt.lines.join("\n") + "\n",
+		stdout: `${receipt.lines.join("\n")}\n`,
 		stderr: "",
 	};
 };
 
 const buildPublication = (product = "cloudsunset", param = "peck") => {
-	const page = product + "/index.html";
-	const registry = "src/" + product + "/page-registry.json";
+	const page = `${product}/index.html`;
+	const registry = `src/${product}/page-registry.json`;
 	const files = {
 		[registry]: {
 			pages: { [page]: { params: { [param]: "Review fixture" } } },
 			states: [
-				{ writePage: page, state: "?" + param },
+				{ writePage: page, state: `?${param}` },
 				...(product === "cloudsunset"
 					? [{ page, state: "?at=2026-03", dateDial: "Earlier month" }]
 					: []),
@@ -117,15 +142,15 @@ const buildPublication = (product = "cloudsunset", param = "peck") => {
 	return {
 		output: join(context.root, "dist", page),
 		writePage: (body) => {
-			files["dist/" + page] = "<!doctype html><title>Home</title>" + body;
+			files[`dist/${page}`] = `<!doctype html><title>Home</title>${body}`;
 		},
 		writeScript: (body) => {
-			files["dist/" + product + "/app.js"] = body;
+			files[`dist/${product}/app.js`] = body;
 		},
 		writeRegistry: (body) => {
 			files[registry] = body;
 		},
-		emptyProduct: () => emptyFolders.push("dist/" + product),
+		emptyProduct: () => emptyFolders.push(`dist/${product}`),
 		setPageReadFailure: (failure) => {
 			pageReadFailure = failure;
 		},
@@ -143,7 +168,7 @@ const REVIEW_READER = 'new URLSearchParams(location.search).has("peck");';
 
 const checkFindingCount = (result, count, diagnostic) => {
 	assert.equal(result.status, Number(count > 0), result.stdout + result.stderr);
-	assert.match(result.stdout, new RegExp("\\b" + count + " finding"));
+	assert.match(result.stdout, new RegExp(`\\b${count} finding`));
 	if (diagnostic) assert.match(result.stdout, diagnostic);
 };
 
@@ -157,7 +182,11 @@ it("checks a button's form destination against the resolved page base", () => {
 			'<button formaction="index.html?at=2027-01">Public date</button>',
 	);
 	const result = ready.run();
-	checkFindingCount(result, 1, /index\.html:1: review link uses peck/);
+	checkFindingCount(
+		result,
+		1,
+		new RegExp(INDEX_HTML_1_REVIEW_LINK_USES_PECK_PATTERN),
+	);
 });
 
 describe("review-addresses", () => {
@@ -178,14 +207,22 @@ describe("review-addresses", () => {
 		const build = buildPublication();
 		build.writePage("<script>const expression = ;</script>");
 
-		checkFindingCount(build.run(), 1, /index\.html.*Unexpected token/);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(INDEX_HTML_UNEXPECTED_TOKEN_PATTERN),
+		);
 	});
 
 	it("reports a review query read in an inline event handler", () => {
 		const build = buildPublication();
 		build.writePage(`<button onclick='${REVIEW_READER}'>Look</button>`);
 
-		checkFindingCount(build.run(), 1, /index\.html.*reads a review query/);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(INDEX_HTML_READS_REVIEW_QUERY_PATTERN),
+		);
 	});
 
 	it("rejects relative review links in each public scope through the aggregate", () => {
@@ -196,11 +233,11 @@ describe("review-addresses", () => {
 			["cloudsunset", "peck"],
 		]) {
 			const build = buildPublication(product, param);
-			build.writePage('<a href="index.html?' + param + '">Review</a>');
+			build.writePage(`<a href="index.html?${param}">Review</a>`);
 			checkFindingCount(
 				build.run({ aggregate: true }),
 				1,
-				/index\.html.*review link uses /,
+				new RegExp(INDEX_HTML_REVIEW_LINK_USES_PATTERN),
 			);
 		}
 	});
@@ -208,10 +245,12 @@ describe("review-addresses", () => {
 	it("rejects a same-site absolute file link and admits an external query and the public date", () => {
 		const build = buildPublication();
 
-		build.writePage(
-			'<a href="' + pathToFileURL(build.output) + '?peck">Review</a>',
+		build.writePage(`<a href="${pathToFileURL(build.output)}?peck">Review</a>`);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN),
 		);
-		checkFindingCount(build.run(), 1, /index\.html.*review link uses peck/);
 		build.writePage(
 			'<a href="https://example.org/cloudsunset/index.html?peck">External</a><a href="?at=2027-01">Date</a>',
 		);
@@ -226,14 +265,24 @@ describe("review-addresses", () => {
 			'<link rel="canonical" href="https://beans.example/cloudsunset/index.html">' +
 				'<a href="//beans.example/cloudsunset/index.html?peck">Review</a>',
 		);
-		checkFindingCount(build.run(), 1, /index\.html.*review link uses peck/);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN),
+		);
 	});
+});
 
+describe("review-addresses: query readers and published products", () => {
 	it("rejects a live inline query reader and ignores an inert data script", () => {
 		const build = buildPublication();
 
-		build.writePage("<script>" + REVIEW_READER + "</script>");
-		checkFindingCount(build.run(), 1, /index\.html.*reads a review query/);
+		build.writePage(`<script>${REVIEW_READER}</script>`);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(INDEX_HTML_READS_REVIEW_QUERY_PATTERN),
+		);
 		build.writePage(
 			'<script type="application/json">{"text":"location.search"}</script>',
 		);
@@ -245,7 +294,11 @@ describe("review-addresses", () => {
 
 		build.writePage('<script src="app.js"></script>');
 		build.writeScript(REVIEW_READER);
-		checkFindingCount(build.run(), 1, /app\.js.*reads a review query/);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(APP_JS_READS_REVIEW_QUERY_PATTERN),
+		);
 		build.writeScript(
 			'// location.search\n/* new URLSearchParams(location.search) */\nconst example = "location.search";\n' +
 				PUBLIC_DATE,
@@ -263,22 +316,31 @@ describe("review-addresses", () => {
 		build.writeScript(text);
 		checkFindingCount(build.run(), 0);
 
-		const planted = text.replace(
-			/(new URLSearchParams\(location.search\)\.get\([\w$]+\.)at\)/,
-			"$1peck)",
-		);
+		const planted = text.replace(PUBLIC_DATE_READER_PATTERN, "$1peck)");
 
 		assert.notEqual(planted, text, "the public date read must be present");
 		build.writeScript(planted);
-		checkFindingCount(build.run(), 1, /app\.js.*reads a review query/);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(APP_JS_READS_REVIEW_QUERY_PATTERN),
+		);
 	});
 
 	it("refuses an absent or empty product even when another product has pages", () => {
 		const build = buildPublication("cloudforest", "state");
 
-		checkFindingCount(build.run(), 1, /missing published product/);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(MISSING_PUBLISHED_PRODUCT_PATTERN),
+		);
 		build.emptyProduct();
-		checkFindingCount(build.run(), 1, /missing published page/);
+		checkFindingCount(
+			build.run(),
+			1,
+			new RegExp(MISSING_PUBLISHED_PAGE_PATTERN),
+		);
 		build.writePage("<p>Home</p>");
 		checkFindingCount(build.run(), 0);
 	});
@@ -343,14 +405,14 @@ for (const [label, source] of [
 		"history.replaceState(null, 'Title', location.pathname + location.search);",
 	],
 ]) {
-	it("reports " + label, () => {
+	it(`reports ${label}`, () => {
 		const publication = buildPublication();
-		publication.writePage("<script>" + source + "</script>");
+		publication.writePage(`<script>${source}</script>`);
 
 		checkFindingCount(
 			publication.run(),
 			1,
-			/index\.html.*reads a review query/,
+			new RegExp(INDEX_HTML_READS_REVIEW_QUERY_PATTERN),
 		);
 	});
 }
@@ -362,14 +424,22 @@ it("resolves root-relative destinations in a file build and ignores paths outsid
 			'<a href="../../outside.html?peck">Outside</a>',
 	);
 
-	checkFindingCount(publication.run(), 1, /index\.html.*review link uses peck/);
+	checkFindingCount(
+		publication.run(),
+		1,
+		new RegExp(INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN),
+	);
 });
 
 it("reports a review key after resolving dot segments at the site root", () => {
 	const publication = buildPublication();
 	publication.writePage('<a href="/../cloudsunset/index.html?peck">Review</a>');
 
-	checkFindingCount(publication.run(), 1, /index\.html.*review link uses peck/);
+	checkFindingCount(
+		publication.run(),
+		1,
+		new RegExp(INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN),
+	);
 });
 
 it("uses the canonical link to distinguish an external URL from a local form action", () => {
@@ -386,7 +456,7 @@ it("uses the canonical link to distinguish an external URL from a local form act
 	checkFindingCount(
 		publication.run(),
 		1,
-		/index\.html:4: review link uses peck/,
+		new RegExp(INDEX_HTML_4_REVIEW_LINK_USES_PECK_PATTERN),
 	);
 });
 
@@ -395,24 +465,24 @@ it("reports an unreadable page registry and a published page whose address canno
 	first.writePage("<p>Public page</p>");
 	first.writeRegistry("{");
 
-	checkFindingCount(first.run(), 1, /JSON|property name/);
+	checkFindingCount(first.run(), 1, new RegExp(JSON_PROPERTY_NAME_PATTERN));
 
 	const second = buildPublication();
 	second.emptyProduct();
 	second.setPageReadFailure(new Error("ELOOP: too many symbolic links"));
 
-	checkFindingCount(second.run(), 1, /ELOOP/);
+	checkFindingCount(second.run(), 1, new RegExp(ELOOP_PATTERN));
 });
 
 it("judges a sibling product query consistently in full and focused publication checks", () => {
 	const products = ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset"];
 	const files = Object.fromEntries(
 		products.flatMap((product) => {
-			const page = product + "/index.html";
+			const page = `${product}/index.html`;
 
 			return [
 				[
-					"src/" + product + "/page-registry.json",
+					`src/${product}/page-registry.json`,
 					{
 						pages: {
 							[page]: {
@@ -423,7 +493,7 @@ it("judges a sibling product query consistently in full and focused publication 
 					},
 				],
 				[
-					"dist/" + page,
+					`dist/${page}`,
 					product === "cloudballoon"
 						? '<a href="../cloudsoup/index.html?search=x">Review</a>'
 						: "<p>Home</p>",
@@ -438,8 +508,8 @@ it("judges a sibling product query consistently in full and focused publication 
 		checkFindingCount(
 			result,
 			1,
-			/cloudballoon\/index\.html:1: review link uses search/,
+			new RegExp(BALLOON_REVIEW_LINK_FINDING_PATTERN),
 		);
-		assert.match(result.stdout, /1 scripts read, 1 finding/);
+		assert.match(result.stdout, EXPECTED_1_SCRIPTS_READ_FINDING_PATTERN);
 	}
 });

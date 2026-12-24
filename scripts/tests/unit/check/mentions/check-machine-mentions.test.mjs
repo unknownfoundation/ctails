@@ -4,6 +4,13 @@ import { it } from "node:test";
 import { runMentions } from "../../../../check/mentions/mentions.mjs";
 import { buildMentionInspector } from "../../../../shared/testing/fixtures/mention-values.mjs";
 
+const EXAMPLE_MJS_1_AN_ABSOLUTE_PATH_PATTERN =
+	/example\.mjs:1: an absolute path/;
+const TRAILING_1_FINDING_PATTERN = /1 finding$/;
+const MACHINE_MENTION_FINDINGS_PATTERN =
+	/6 docs and code files read, 6 findings$/;
+const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
+
 const inspectMentions = buildMentionInspector(runMentions);
 
 const machineRoots = [
@@ -54,8 +61,8 @@ for (const [description, path] of [
 		});
 
 		assert.equal(result.code, 1, result.lines.join("\n"));
-		assert.match(result.lines[0], /example\.mjs:1: an absolute path/);
-		assert.match(result.last, /1 finding$/);
+		assert.match(result.lines[0], EXAMPLE_MJS_1_AN_ABSOLUTE_PATH_PATTERN);
+		assert.match(result.last, TRAILING_1_FINDING_PATTERN);
 	});
 }
 
@@ -84,7 +91,7 @@ it("finds machine paths in settings, generated data, markup, styles and text", (
 			"mentions: src/soup/style.css:2",
 		],
 	);
-	assert.match(result.last, /6 docs and code files read, 6 findings$/);
+	assert.match(result.last, MACHINE_MENTION_FINDINGS_PATTERN);
 });
 
 it("allows a site address, a web URL and the null device in source strings", () => {
@@ -102,7 +109,7 @@ it("allows a site address, a web URL and the null device in source strings", () 
 	});
 
 	assert.equal(result.code, 0, result.lines.join("\n"));
-	assert.match(result.last, /0 findings$/);
+	assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
 });
 
 it("ignores escaped regular expressions, closing tags and CSS function names", () => {
@@ -114,7 +121,7 @@ it("ignores escaped regular expressions, closing tags and CSS function names", (
 	});
 
 	assert.equal(result.code, 0, result.lines.join("\n"));
-	assert.match(result.last, /0 findings$/);
+	assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
 });
 
 it("locates whole user and host names read at run time", (test) => {
@@ -147,6 +154,6 @@ for (const [username, hostname, text] of [
 		const result = inspectMentions({ "src/soup/README.md": text });
 
 		assert.equal(result.code, 0, result.lines.join("\n"));
-		assert.match(result.last, /0 findings$/);
+		assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
 	});
 }

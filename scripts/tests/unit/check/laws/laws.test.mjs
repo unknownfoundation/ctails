@@ -6,17 +6,51 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { checkPagesWorkflow, runLaws } from "../../../../check/laws/laws.mjs";
 
+const SOUP_TARGET_FINDING_SUMMARY_PATTERN =
+	/2 targets read, 1 delivery files read, 1 finding in cloudsoup$/;
+const MALFORMED_PAGES_WORKFLOW_PATTERN =
+	/^\.github\/workflows\/pages\.yml: Flow sequence .* end with a \] at line 1/;
+const CLEAN_LAW_PLANT_SUMMARY_PATTERN =
+	/^laws: \d+ planted pages read, 0 sites held, 0 pages read, 0 scanned files read, 0 scanned texts read, 0 targets read, 0 delivery files read, 0 findings$/;
+const SOUP_CLEAN_LAW_SUMMARY_PATTERN =
+	/1 sites held, 1 pages read, 2 scanned files read, 1 scanned texts read, 0 targets read, 2 delivery files read, 0 findings in cloudsoup$/;
+const LAW_TEXT_FINDING_SUMMARY_PATTERN =
+	/1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 targets read, 1 delivery files read, 1 finding$/;
+const LEADING_LAWS_CLOUDFOREST_FAMILY_PATTERN =
+	/^laws: (?:cloudforest|family):/;
+const CLEAN_FIVE_DELIVERY_FILES_PATTERN =
+	/1 sites held, 1 pages read, .*5 delivery files read, 0 findings$/;
+const LEADING_LAWS_CLOUDFOREST_FAMILY_SHARED_PATTERN =
+	/^laws: (?:cloudforest|family|shared):/;
+const FOREST_LAW_FINDING_SUMMARY_PATTERN =
+	/1 sites held, 1 pages read, .*1 delivery files read, 1 finding in cloudforest$/;
+const DIST_CLOUDFOREST_INDEX_HTML_1_PRICE_PATTERN =
+	/dist\/cloudforest\/index\.html:1:.*price/;
+const CLEAN_TEXT_LAW_SUMMARY_PATTERN =
+	/1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 targets read, 1 delivery files read, 0 findings$/;
+const SOUP_CLEAN_TARGET_SUMMARY_PATTERN =
+	/2 targets read, 1 delivery files read, 0 findings in cloudsoup$/;
+const FOREST_DELIVERY_ONLY_SUMMARY_PATTERN =
+	/0 sites held, 0 pages read, .*1 delivery files read, 0 findings in cloudforest$/;
+const ROOT_PATH_PATTERN = /root path/;
+const OUTSIDE_THE_DELIVERY_PREFIX_PATTERN = /outside the delivery prefix/;
+const MISSING_DATA_PART_LIST_PATTERN = /missing data-part-list/;
+const MISSING_DATA_BOARD_VIEWS_PATTERN = /missing data-board-views/;
+const DATA_BOARD_VIEWS_MUST_NAME_PATTERN = /data-board-views must name/;
+const CLEAN_DELIVERY_ONLY_SUMMARY_PATTERN =
+	/0 sites held, 0 pages read, .*2 delivery files read, 0 findings/;
+
 const workflow = [
 	"jobs:",
 	"  build:",
 	"    steps:",
-	"      - uses: actions/checkout@" + "a".repeat(40) + " # v4.4.0",
+	`      - uses: actions/checkout@${"a".repeat(40)} # v4.4.0`,
 	"      - run: npm test",
 	"      - run: npm run check",
 	"      - run: npm run test:scripts",
 	"      - run: npm run release:remove-build-inventory",
 	"        if: github.event_name != 'pull_request'",
-	"      - uses: actions/upload-pages-artifact@" + "b".repeat(40) + " # v3.0.1",
+	`      - uses: actions/upload-pages-artifact@${"b".repeat(40)} # v3.0.1`,
 	"        with:",
 	"          path: dist",
 ].join("\n");
@@ -36,10 +70,7 @@ it("reports YAML syntax errors before inspecting jobs", () => {
 	const findings = checkPagesWorkflow("jobs: [", "dist");
 	assert.ok(Array.isArray(findings));
 	assert.equal(findings.length, 1);
-	assert.match(
-		findings[0],
-		/^\.github\/workflows\/pages\.yml: Flow sequence .* end with a \] at line 1/,
-	);
+	assert.match(findings[0], MALFORMED_PAGES_WORKFLOW_PATTERN);
 });
 
 const ACTION_FINDING =
@@ -55,7 +86,7 @@ for (const [title, source, finding] of [
 	],
 	[
 		"a job without steps",
-		workflow + "\n  probe: {}",
+		`${workflow}\n  probe: {}`,
 		"probe needs a list of steps",
 	],
 	[
@@ -77,9 +108,9 @@ for (const [title, source, finding] of [
 		"upload the checked distribution folder dist",
 	],
 ]) {
-	it("reports " + title, () => {
+	it(`reports ${title}`, () => {
 		assert.deepEqual(checkPagesWorkflow(source, "dist"), [
-			".github/workflows/pages.yml: " + finding,
+			`.github/workflows/pages.yml: ${finding}`,
 		]);
 	});
 }
@@ -92,7 +123,7 @@ for (const [thrown, reason] of [
 	["build failure", "build failure"],
 	[Object.create(null), "the thrown value could not be formatted"],
 ]) {
-	it("reports a judge failure as " + reason, () => {
+	it(`reports a judge failure as ${reason}`, () => {
 		const { context, readers } = buildBuiltCheckValues({});
 		assert.deepEqual(
 			runLaws([], {
@@ -104,7 +135,7 @@ for (const [thrown, reason] of [
 			}),
 			{
 				code: 1,
-				lines: ["laws: check could not finish: " + reason, "laws: 1 finding"],
+				lines: [`laws: check could not finish: ${reason}`, "laws: 1 finding"],
 			},
 		);
 	});
@@ -135,26 +166,19 @@ describe("laws check", () => {
 		const check = (height) =>
 			inspectLaws(
 				{
-					"dist/cloudsoup/index.html":
-						"<style>button { min-height: " + height + "px }</style>" + page,
+					"dist/cloudsoup/index.html": `<style>button { min-height: ${height}px }</style>${page}`,
 				},
 				{ args: ["cloudsoup", "--dry"] },
 			);
 		const full = check(44);
 
 		assert.equal(full.code, 0);
-		assert.match(
-			full.last,
-			/2 targets read, 1 delivery files read, 0 findings in cloudsoup$/,
-		);
+		assert.match(full.last, SOUP_CLEAN_TARGET_SUMMARY_PATTERN);
 
 		const short = check(43);
 
 		assert.equal(short.code, 1);
-		assert.match(
-			short.last,
-			/2 targets read, 1 delivery files read, 1 finding in cloudsoup$/,
-		);
+		assert.match(short.last, SOUP_TARGET_FINDING_SUMMARY_PATTERN);
 		assert.ok(
 			short.lines.some((line) =>
 				line.includes("button block target is below 44px"),
@@ -166,10 +190,7 @@ describe("laws check", () => {
 		const result = inspectLaws({});
 
 		assert.equal(result.code, 0);
-		assert.match(
-			result.last,
-			/^laws: \d+ planted pages read, 0 sites held, 0 pages read, 0 scanned files read, 0 scanned texts read, 0 targets read, 0 delivery files read, 0 findings$/,
-		);
+		assert.match(result.last, CLEAN_LAW_PLANT_SUMMARY_PATTERN);
 	});
 
 	it("counts the files and texts it scanned on a site read by --dry, and finds a price", () => {
@@ -184,10 +205,7 @@ describe("laws check", () => {
 		});
 
 		assert.equal(green.code, 0);
-		assert.match(
-			green.last,
-			/1 sites held, 1 pages read, 2 scanned files read, 1 scanned texts read, 0 targets read, 2 delivery files read, 0 findings in cloudsoup$/,
-		);
+		assert.match(green.last, SOUP_CLEAN_LAW_SUMMARY_PATTERN);
 
 		const red = inspectLaws(
 			{
@@ -215,18 +233,14 @@ describe("laws check", () => {
 		const green = inspectAggregateLaws(
 			{
 				...held,
-				[path]: '<p data-supplement="total">25 units</p>\n' + neighbours,
+				[path]: `<p data-supplement="total">25 units</p>\n${neighbours}`,
 			},
 			{ args: ["--check=laws"] },
 		);
 
 		assert.equal(green.code, 0);
 		assert.ok(
-			green.lines.some((line) =>
-				/1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 targets read, 1 delivery files read, 0 findings$/.test(
-					line,
-				),
-			),
+			green.lines.some((line) => CLEAN_TEXT_LAW_SUMMARY_PATTERN.test(line)),
 		);
 		assert.equal(green.last, "all: 1 checks run, 0 failed");
 	});
@@ -235,7 +249,7 @@ describe("laws check", () => {
 		const red = inspectAggregateLaws(
 			{
 				...held,
-				[path]: `<p data-supplement="total">${reveal}</p>\n` + neighbours,
+				[path]: `<p data-supplement="total">${reveal}</p>\n${neighbours}`,
 			},
 			{ args: ["--check=laws"] },
 		);
@@ -246,11 +260,7 @@ describe("laws check", () => {
 			[`laws: ${path}:1: the text "$25" holds a price`],
 		);
 		assert.ok(
-			red.lines.some((line) =>
-				/1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 targets read, 1 delivery files read, 1 finding$/.test(
-					line,
-				),
-			),
+			red.lines.some((line) => LAW_TEXT_FINDING_SUMMARY_PATTERN.test(line)),
 		);
 		assert.equal(red.last, "all: 1 checks run, 1 failed");
 	});
@@ -289,7 +299,7 @@ describe("laws check", () => {
 		assert.equal(result.code, 1);
 		assert.deepEqual(
 			result.lines.filter((line) =>
-				/^laws: (?:cloudforest|family):/.test(line),
+				LEADING_LAWS_CLOUDFOREST_FAMILY_PATTERN.test(line),
 			),
 			[
 				"laws: family: dist/review-root.html:1: root path /root-page; use a relative address",
@@ -318,7 +328,7 @@ describe("laws check", () => {
 				(line) =>
 					line.startsWith("laws: ") && line.includes("delivery files read"),
 			),
-			/1 sites held, 1 pages read, .*5 delivery files read, 0 findings$/,
+			CLEAN_FIVE_DELIVERY_FILES_PATTERN,
 		);
 
 		const red = inspectAggregateLaws(
@@ -334,7 +344,7 @@ describe("laws check", () => {
 		assert.equal(red.code, 1, red.lines.join("\n"));
 		assert.deepEqual(
 			red.lines.filter((line) =>
-				/^laws: (?:cloudforest|family|shared):/.test(line),
+				LEADING_LAWS_CLOUDFOREST_FAMILY_SHARED_PATTERN.test(line),
 			),
 			[
 				"laws: cloudforest: dist/cloudforest/deferred.js:1: bare package specifier example; keep packages out of delivered files",
@@ -380,28 +390,28 @@ describe("delivery addresses for deferred scripts", () => {
 			"cloudsoup",
 			"index.html",
 			renderSearch(`data-part-list="/cloudsoup/parts/${list}"`),
-			/root path/,
+			new RegExp(ROOT_PATH_PATTERN),
 		],
 		[
 			"rejects a part list outside the project prefix",
 			"cloudsoup",
 			"index.html",
 			renderSearch(`data-part-list="../../cloudsoup/parts/${list}"`),
-			/outside the delivery prefix/,
+			new RegExp(OUTSIDE_THE_DELIVERY_PREFIX_PATTERN),
 		],
 		[
 			"requires the part list on Soup's landing page",
 			"cloudsoup",
 			"index.html",
 			renderSearch(),
-			/missing data-part-list/,
+			new RegExp(MISSING_DATA_PART_LIST_PATTERN),
 		],
 		[
 			"requires the part list on a Balloon quiz page",
 			"cloudballoon",
 			"index.html",
 			renderBalloon(),
-			/missing data-part-list/,
+			new RegExp(MISSING_DATA_PART_LIST_PATTERN),
 		],
 		[
 			"rejects a root-relative board script",
@@ -410,14 +420,14 @@ describe("delivery addresses for deferred scripts", () => {
 			renderTable(
 				`data-part-list="parts/${list}" data-board-views="/cloudforest/${views}"`,
 			),
-			/root path/,
+			new RegExp(ROOT_PATH_PATTERN),
 		],
 		[
 			"requires the board script on a table page",
 			"cloudforest",
 			"index.html",
 			renderTable(`data-part-list="parts/${list}"`),
-			/missing data-board-views/,
+			new RegExp(MISSING_DATA_BOARD_VIEWS_PATTERN),
 		],
 		[
 			"requires the published board script",
@@ -426,7 +436,7 @@ describe("delivery addresses for deferred scripts", () => {
 			renderTable(
 				`data-part-list="parts/${list}" data-board-views="parts/${list}"`,
 			),
-			/data-board-views must name/,
+			new RegExp(DATA_BOARD_VIEWS_MUST_NAME_PATTERN),
 		],
 		[
 			"accepts a Forest rules page without deferred scripts",
@@ -455,7 +465,7 @@ describe("delivery addresses for deferred scripts", () => {
 });
 
 for (const product of ["cloudballoon", "cloudforest"]) {
-	it("runs delivery laws for " + product + " in a focused check", () => {
+	it(`runs delivery laws for ${product} in a focused check`, () => {
 		const page = `dist/${product}/index.html`;
 		const sibling = product === "cloudballoon" ? "cloudforest" : "cloudballoon";
 		const check = (markup) =>
@@ -474,13 +484,10 @@ for (const product of ["cloudballoon", "cloudforest"]) {
 		const green = check(lawful);
 
 		assert.equal(green.code, 0, green.lines.join("\n") + green.stderr);
-		assert.match(
-			green.lines.join("\n"),
-			/0 sites held, 0 pages read, .*2 delivery files read, 0 findings/,
-		);
+		assert.match(green.lines.join("\n"), CLEAN_DELIVERY_ONLY_SUMMARY_PATTERN);
 		assert.equal(green.last, "all: 1 checks run, 0 failed");
 
-		const red = check(lawful + '<img src="/picture.svg">');
+		const red = check(`${lawful}<img src="/picture.svg">`);
 
 		assert.equal(red.code, 1, red.lines.join("\n") + red.stderr);
 		assert.deepEqual(
@@ -500,21 +507,15 @@ it("runs delivery for a directly selected unheld product and adds static laws wi
 	const delivery = inspectLaws(root, { args: ["cloudforest"] });
 
 	assert.equal(delivery.code, 0, delivery.lines.join("\n") + delivery.stderr);
-	assert.match(
-		delivery.last,
-		/0 sites held, 0 pages read, .*1 delivery files read, 0 findings in cloudforest$/,
-	);
+	assert.match(delivery.last, FOREST_DELIVERY_ONLY_SUMMARY_PATTERN);
 
 	const audit = inspectLaws(root, { args: ["cloudforest", "--dry"] });
 
 	assert.equal(audit.code, 1, audit.lines.join("\n") + audit.stderr);
-	assert.match(
-		audit.last,
-		/1 sites held, 1 pages read, .*1 delivery files read, 1 finding in cloudforest$/,
-	);
+	assert.match(audit.last, FOREST_LAW_FINDING_SUMMARY_PATTERN);
 	assert.match(
 		audit.lines.join("\n"),
-		/dist\/cloudforest\/index\.html:1:.*price/,
+		DIST_CLOUDFOREST_INDEX_HTML_1_PRICE_PATTERN,
 	);
 });
 

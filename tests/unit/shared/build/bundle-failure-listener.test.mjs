@@ -6,6 +6,8 @@ import {
 } from "../../../../src/shared/build/bundle-failure-listener.mjs";
 import { probeBundleFallback } from "../../../support/shared/probe-bundle-fallback.mjs";
 
+const ONERROR_PATTERN = /onerror=/;
+
 it("runs the fallback when a script that carries the mark fails to load, and not when another does", () => {
 	const root = { fell: 0 };
 	const probe = probeBundleFallback(
@@ -20,5 +22,5 @@ it("runs the fallback when a script that carries the mark fails to load, and not
 });
 
 it("carries no inline event handler, which a content policy of hashes refuses", () => {
-	assert.doesNotMatch(buildBundleFailureListener("noop()"), /onerror=/);
+	assert.doesNotMatch(buildBundleFailureListener("noop()"), ONERROR_PATTERN);
 });

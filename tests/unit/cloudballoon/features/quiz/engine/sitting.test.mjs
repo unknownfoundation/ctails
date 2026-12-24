@@ -1,493 +1,428 @@
 // Sitting transitions and ordered events from tagged player and clock inputs.
-import { describe, it } from "node:test";
+import { it } from "node:test";
 import assert from "node:assert/strict";
-import {
-	question,
-	rules,
-	resolveCountdownSignal,
-} from "../../../../../support/cloudballoon/fixtures.mjs";
-import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
-import {
-	registerVisibilityCases,
-	registerDeadlineCases,
-	registerClockInstantCases,
-} from "../../../../../support/cloudballoon/features/quiz/engine/sitting-clock-cases.mjs";
-import {
-	buildSittingOpening as buildOpening,
-	applySittingInput as step,
-} from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
-const subject = () =>
-	import("../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs");
-const orders = (questions) =>
-	Object.fromEntries(questions.map((q) => [q.id, q.choices.map((c) => c.id)]));
-function open(buildOpening, count, changes = {}) {
-	const questions = Array.from({ length: count }, (_, i) => question("q" + i));
-	return buildOpening({
-		sittingId: "s",
-		scope: "A",
-		rules,
-		signalAt: resolveCountdownSignal,
-		questions,
-		choiceOrders: orders(questions),
-		at: 0,
-		...changes,
-	});
-}
-function act(step, state, type, changes = {}) {
-	return step(state, {
-		type,
-		sittingId: state.sittingId,
-		round: state.round,
-		id: state.order[state.index],
-		at: state.lastAt,
-		...changes,
-	});
-}
-const types = (result) => result.events.map((e) => e.type);
-const pair = () => {
-	const q = question("two");
-	q.choices[0].is_right = true;
-	return q;
-};
-async function pairedSitting() {
-	const question = pair();
-	const draw = { questions: [question], choiceOrders: orders([question]) };
-	const begin = () => open(buildOpening, 1, draw).state;
-	return { step, begin };
-}
-describe("The sitting", () => {
-	it("Start opens a complete distinct draw with the supplied choice orders", async () => {
-		const result = open(buildOpening, 2);
-		assert.deepEqual(result.events, [
-			{
-				type: "started",
-				scope: "A",
-				n: 2,
-				ids: ["q0", "q1"],
-				durationMs: 30000,
-			},
-			{
-				type: "questionOpened",
-				id: "q0",
-				position: 1,
-				roundLength: 2,
-				choiceOrder: ["a", "b", "c"],
-			},
-		]);
-		assert.equal(result.state.index, 0);
-		assert.equal(result.state.height, 0);
-		const { applySittingInput: _step } = await subject();
-		const twenty = open(buildOpening, 20, { seconds: 120 });
-		assert.equal(twenty.events[0].durationMs, 120000);
-		assert.throws(() => open(buildOpening, 1, { seconds: 15 }), /time/i);
-		const { readSittingDuration } = await subject();
-		assert.equal(readSittingDuration(result.state), 30000);
-		assert.equal(result.state.round, 1);
-		assert.ok(Object.isFrozen(result.state.questions[0].choices[0]));
-		const { buildSittingReport: report } = await import(
-			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
-		);
-		const reserved = question("constructor");
-		assert.deepEqual(
-			report(
-				open(buildOpening, 1, {
-					questions: [reserved],
-					choiceOrders: orders([reserved]),
-				}).state,
-			).missed,
-			[],
-		);
-		const q = question("q");
-		for (const choiceOrders of [
-			{},
-			{ q: "abc" },
-			{ q: ["a", "b"] },
-			{ q: ["a", "b", "c", "a"] },
-			{ q: ["a", "a", "c"] },
-			{ q: ["a", "b", "x"] },
-		]) {
-			assert.throws(
-				() => open(buildOpening, 1, { questions: [q], choiceOrders }),
-				/choice order.*q/,
-			);
-		}
-		for (const questions of [[], [q, q]])
-			assert.throws(
-				() => open(buildOpening, 1, { questions }),
-				/distinct questions/,
-			);
-	});
-	it("Picking one confirms immediately by ID and moves height once", async () => {
-		for (const [choice, right] of [
-			["c", true],
-			["a", false],
-		]) {
-			const result = act(step, open(buildOpening, 1).state, "pick", {
-				choice,
-			});
-			assert.deepEqual(result.events, [
-				{ type: "answered", area: "A", id: "q0", pickedIds: [choice], right },
-				{
-					type: "verdict",
-					id: "q0",
-					outcome: right ? "right" : "wrong",
-					correctIds: ["c"],
-					pickedIds: [choice],
-					height: right ? 1 : 0,
-				},
-			]);
-		}
-	});
-	it("Two picks toggle in order and Confirm requires exactly the right set", async () => {
-		const { step, begin } = await pairedSitting();
-		const pick = (s, choice) => act(step, s, "pick", { choice });
-		let state = pick(begin(), "b").state;
-		assert.deepEqual(pick(state, "b").state.picks, []);
-		assert.deepEqual(types(act(step, state, "confirm")), []);
-		state = pick(state, "a").state;
-		assert.deepEqual(pick(state, "c").state.picks, ["b", "a"]);
-		assert.deepEqual(types(pick(state, "c")), []);
-		assert.deepEqual(
-			act(step, state, "confirm").state.results.two.outcome,
-			"wrong",
-		);
-		const one = pick(state, "b");
-		assert.deepEqual(one.events, [
-			{ type: "picksChanged", id: "two", orderedPicks: ["a"], required: 2 },
-		]);
-		assert.deepEqual(
-			act(step, pick(one.state, "c").state, "confirm").state.results.two
-				.outcome,
-			"right",
-		);
-		assert.deepEqual(
-			act(step, pick(pick(begin(), "c").state, "a").state, "confirm").state
-				.results.two.outcome,
-			"right",
-		);
-	});
-	it("Every resolution clamps height and corrections count once per original ID", async () => {
-		const { buildSittingReport: report } = await import(
-			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
-		);
-		let state = open(buildOpening, 4).state;
-		const heights = [];
-		for (const choice of ["a", "c", "c", "a"]) {
-			state = act(step, state, "pick", { choice }).state;
-			heights.push(state.height);
-			state = act(step, state, "next").state;
-		}
-		assert.deepEqual(heights, [0, 1, 2, 1]);
-		assert.equal(report(state).right, 2);
-		state = act(step, state, "retry", {
-			choiceOrders: orders([state.questions[0], state.questions[3]]),
-		}).state;
-		for (const choice of ["c", "a"]) {
-			state = act(step, state, "pick", { choice }).state;
-			state = act(step, state, "next").state;
-		}
-		assert.equal(report(state).right, 3);
-		assert.equal(report(state).n, 4);
-		state = act(step, state, "retry", {
-			choiceOrders: orders([state.questions[3]]),
-		}).state;
-		state = act(step, state, "pick", { choice: "c" }).state;
-		assert.equal(report(state).right, 4);
-		const largeStep = { ...rules, climb: { ...rules.climb, right: 9 } };
-		assert.equal(
-			act(step, open(buildOpening, 1, { rules: largeStep }).state, "pick", {
-				choice: "c",
-			}).state.height,
-			1,
-		);
-	});
-	it("Stale tags leave the clock untouched and locked controls emit nothing", async () => {
-		const s = open(buildOpening, 1).state;
-		for (const stale of [{ sittingId: "x" }, { round: 2 }, { id: "q2" }]) {
-			const result = act(step, s, "tick", { at: 999999, ...stale });
-			assert.equal(result.state, s);
-			assert.deepEqual(result.events, []);
-		}
-		assert.deepEqual(
-			act(step, s, "pick", { choice: "unknown", at: 1 }).events,
-			[],
-		);
-		assert.equal(
-			act(step, s, "pick", { choice: "c", id: undefined, at: 99 }).state,
-			s,
-		);
-		assert.equal(
-			act(step, s, "visibility", { id: "old", visible: false, at: 99 }).state,
-			s,
-		);
-		assert.equal(
-			act(step, s, "visibility", { id: undefined, visible: false, at: 99 })
-				.state.visible,
-			false,
-		);
-		const locked = act(step, s, "pick", { choice: "c" }).state;
-		for (const type of ["pick", "confirm", "tick"])
-			assert.deepEqual(
-				act(step, locked, type, { choice: "a", at: 999999 }).events,
-				[],
-			);
-		const end = act(step, locked, "next").state;
-		assert.deepEqual(act(step, end, "tick", { at: 999999 }).events, []);
-		const { buildQuestionControls: controls } = await subject();
-		assert.equal(controls(end).required, 0);
-	});
-	registerVisibilityCases({ act, open, subject, types });
 
-	registerDeadlineCases({ act, open, orders, pair, subject, types });
-	registerClockInstantCases({ act, open, subject });
-	it("Confirmed Leave after expiry follows the late verdict to its destination", async () => {
-		for (const at of [30000, 300001]) {
-			const result = act(step, open(buildOpening, 1).state, "leave", {
-				destination: "home",
-				at,
-			});
-			assert.deepEqual(types(result), [
-				"timeSignal",
-				"timeUp",
-				"verdict",
-				"left",
-			]);
-			assert.equal(result.events[2].outcome, "late");
-			assert.deepEqual(result.events[3], { type: "left", destination: "home" });
-			assert.equal(result.state, null);
-		}
-	});
-	it("Expiry beats full or provisional picks at the deadline and emits one horn cue", async () => {
-		const { step, begin } = await pairedSitting();
-		const first = act(step, begin(), "pick", { choice: "c" }).state;
-		const full = act(step, first, "pick", { choice: "a" }).state;
-		assert.equal(
-			act(step, full, "confirm", { at: 29999.99 }).state.results.two.outcome,
-			"right",
-		);
-		assert.equal(
-			act(step, first, "visibility", { visible: false, at: 30000 }).state
-				.visible,
-			false,
-		);
-		assert.equal(act(step, first, "tick", { at: 30000 }).state.visible, true);
-		for (const state of [first, full]) {
-			const result = act(step, state, "confirm", { at: 30000 });
-			assert.deepEqual(types(result), ["timeSignal", "timeUp", "verdict"]);
-			assert.deepEqual(result.state.results.two, {
-				outcome: "late",
-				pickedIds: [],
-			});
-			assert.deepEqual(result.state.picks, []);
-			assert.deepEqual(
-				act(step, result.state, "tick", { at: 300001 }).events,
-				[],
-			);
-		}
-	});
-	it("Only the question that expires is late, Next opens a full clock, and Retry keeps the chosen time", async () => {
-		const { buildQuestionControls: controls } = await subject();
-		const { buildSittingReport: report } = await import(
-			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
-		);
-		let state = open(buildOpening, 3, { seconds: 60 }).state;
-		state = act(step, state, "pick", { choice: "c" }).state;
-		state = act(step, state, "next").state;
-		state = act(step, state, "tick", { at: 60000 }).state;
-		assert.equal(state.height, 0);
-		assert.equal(controls(state).endsRound, false);
-		state = act(step, state, "next", { at: 67000 }).state;
-		assert.equal(state.remainingMs, 60000);
-		assert.deepEqual(state.signalsSent, []);
-		state = act(step, state, "pick", { choice: "c" }).state;
-		state = act(step, state, "next").state;
-		assert.equal(state.phase, "report");
-		assert.equal(report(state).right, 2);
-		assert.deepEqual(report(state).timed, ["q1"]);
-		const retry = act(step, state, "retry", {
-			choiceOrders: state.choiceOrders,
-		});
-		assert.deepEqual(retry.state.order, ["q1"]);
-		assert.equal(retry.state.remainingMs, 60000);
-	});
-	it("A sitting opened with no time given runs each question on the time a new visit starts with", async () => {
-		const NEW_VISIT_SECONDS = 120;
-		const started = open(buildOpening, 2, {
-			rules: { ...rules, time: { ...rules.time, chosen: NEW_VISIT_SECONDS } },
-		});
-		assert.equal(started.events[0].durationMs, NEW_VISIT_SECONDS * 1000);
-		assert.equal(started.state.remainingMs, NEW_VISIT_SECONDS * 1000);
-	});
-	it("A question runs on the time the visitor set: an extend input at ten seconds left adds nothing and says nothing", async () => {
-		const state = open(buildOpening, 2).state;
-		const TEN_SECONDS_LEFT_AT = 20000;
-		const result = act(step, state, "extend", { at: TEN_SECONDS_LEFT_AT });
-		assert.deepEqual(types(result), ["timeSignal"]);
-		assert.equal(result.state.remainingMs, 10000);
-		const { readSittingDuration } = await subject();
-		assert.equal(readSittingDuration(result.state), 30000);
-	});
-	it("Retry carries earned rights and height, and summit Retry is inert", async () => {
-		const { buildSittingReport: report } = await import(
-			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
-		);
-		let s = open(buildOpening, 4).state;
-		for (const choice of ["c", "a", "c"]) {
-			s = act(step, s, "pick", { choice }).state;
-			s = act(step, s, "next").state;
-		}
-		s = act(step, s, "tick", { at: 30000 }).state;
-		s = act(step, s, "next").state;
-		const choiceOrders = { q1: ["c", "b", "a"], q3: ["b", "a", "c"] };
-		let retry = act(step, s, "retry", { choiceOrders, at: 400000 });
-		assert.deepEqual(retry.events, [
-			{
-				type: "retryStarted",
-				missedIds: ["q1", "q3"],
-				durationMs: 30000,
-			},
-			{
-				type: "questionOpened",
-				id: "q1",
-				position: 1,
-				roundLength: 2,
-				choiceOrder: choiceOrders.q1,
-			},
-		]);
-		s = retry.state;
-		assert.equal(s.height, 0);
-		assert.equal(report(s).right, 2);
-		assert.equal(s.round, 2);
-		assert.deepEqual(s.signalsSent, []);
-		assert.equal(s.remainingMs, 30000);
-		assert.equal(act(step, s, "next").events.length, 0);
-		for (let i = 0; i < 2; i++) {
-			s = act(step, s, "pick", { choice: "c" }).state;
-			s = act(step, s, "next").state;
-		}
-		assert.equal(report(s).right, 4);
-		assert.equal(report(s).summit, true);
-		assert.equal(report(s).height, 2);
-		retry = act(step, s, "retry");
-		assert.equal(retry.state, s);
-		assert.deepEqual(retry.events, []);
-	});
-	it("Again requests the original scope and length, Continue preserves play and Leave discards it", async () => {
-		let s = open(buildOpening, 2).state;
-		assert.deepEqual(act(step, s, "continue", { at: 2 }).events, []);
-		assert.equal(act(step, s, "continue", { at: 2 }).state.remainingMs, 29998);
-		assert.deepEqual(act(step, s, "leave", { destination: "home" }), {
-			state: null,
-			events: [{ type: "left", destination: "home" }],
-		});
-		for (const choice of ["a", "c"]) {
-			s = act(step, s, "pick", { choice }).state;
-			s = act(step, s, "next").state;
-		}
-		s = act(step, s, "retry", { choiceOrders: orders([s.questions[0]]) }).state;
-		s = act(step, s, "pick", { choice: "a" }).state;
-		s = act(step, s, "next").state;
-		assert.deepEqual(act(step, s, "again").events, [
-			{ type: "againAsked", scope: "A", n: 2 },
-		]);
-		const fresh = open(buildOpening, 2, { sittingId: "fresh" }).state;
-		assert.equal(fresh.height, 0);
-		assert.deepEqual(fresh.results, {});
-		const { buildAnswerHistory: answers } = await import(
-			"../../../../../../src/cloudballoon/adapters/answer-history.mjs"
-		);
-		const { drawQuestions } = await import(
-			"../../../../../../src/cloudballoon/features/quiz/engine/draw-questions.mjs"
-		);
-		const { storeOf, pool } = await import(
-			"../../../../../support/cloudballoon/fixtures.mjs"
-		);
-		const area = pool("A", 2),
-			areas = { A: area.questions.map((q) => q.id) },
-			store = storeOf();
-		const history = answers({
-			fingerprint: "fixture",
-			areas,
-			rows: ["A"],
-			store,
-		});
-		const draw = () =>
-			drawQuestions({
-				seeded: buildSeededRandom,
-				areas: [area],
-				scope: "A",
-				length: 1,
-				histories: { A: history.readAnsweredIds("A") },
-				seed: 0,
-			});
-		const initial = draw();
-		const playing = open(buildOpening, 1, initial).state;
-		const [event] = act(step, playing, "pick", { choice: "c" }).events;
-		history.saveAnsweredId(event.area, event.id);
-		assert.deepEqual(
-			answers({
-				fingerprint: "fixture",
-				areas,
-				rows: ["A"],
-				store,
-			}).readAnsweredIds("A"),
-			[event.id],
-		);
-		assert.notEqual(draw().questions[0].id, event.id);
-	});
-	it("Each distinct service counts its original questions and current rights", async () => {
-		const { buildSittingReport: report } = await import(
-			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
-		);
-		const questions = [
-			question("both", { services: ["A", "B", "B"] }),
-			question("single", { services: ["B"] }),
-			question("term", { services: [] }),
-		];
-		let s = open(buildOpening, 3, {
-			questions,
-			choiceOrders: orders(questions),
-		}).state;
-		for (const choice of ["c", "a", "c"]) {
-			s = act(step, s, "pick", { choice }).state;
-			s = act(step, s, "next").state;
-		}
-		assert.deepEqual(report(s).byService, {
-			A: { right: 1, n: 1 },
-			B: { right: 1, n: 2 },
-		});
-		assert.equal(report(s).n, 3);
-		assert.equal(report(s).right, 2);
-		s = act(step, s, "retry", { choiceOrders: orders([questions[1]]) }).state;
-		s = act(step, s, "pick", { choice: "c" }).state;
-		assert.deepEqual(report(s).byService.B, { right: 2, n: 2 });
-	});
-	it("Replaying the same inputs gives the same events with sound on or off", async () => {
-		function replay(sound) {
-			const options = {
-				sound,
-				store: new Proxy(
-					{},
-					{
-						get() {
-							throw Error("game touched persistence");
-						},
-					},
-				),
-			};
-			const opened = open(buildOpening, 1, options),
-				answered = act(step, opened.state, "pick", { choice: "c" });
-			return [
-				...opened.events,
-				...answered.events,
-				...act(step, answered.state, "next").events,
-			];
-		}
-		const events = replay("off");
-		assert.deepEqual(events, replay("on"));
-		assert.deepEqual(
-			events.map((e) => e.type),
-			["started", "questionOpened", "answered", "verdict", "ended"],
-		);
-	});
+import {
+	subject,
+	orders,
+	open,
+	act,
+	types,
+	pair,
+} from "../../../../../fixtures/cloudballoon/sitting-fixture.mjs";
+import { registerSittingChoiceCases } from "./register-sitting-choice-cases.mjs";
+import { registerSittingResolutionCases } from "./register-sitting-resolution-cases.mjs";
+import { registerSittingExpiryCases } from "./register-sitting-expiry-cases.mjs";
+
+const INSTANT_PATTERN = /instant/;
+const TIME_PATTERN = /time/i;
+const CHOICE_ORDER_PATTERN = /choice order.*q/;
+const DISTINCT_QUESTIONS_PATTERN = /distinct questions/;
+
+registerSittingChoiceCases({
+	timePattern: TIME_PATTERN,
+	choiceOrderPattern: CHOICE_ORDER_PATTERN,
+	distinctQuestionsPattern: DISTINCT_QUESTIONS_PATTERN,
 });
+
+registerSittingResolutionCases();
+
+it("Only visible question time is charged, including the instant a tab hides", async () => {
+	const {
+		buildSittingOpening,
+		applySittingInput: currentStep,
+		buildQuestionControls: controls,
+	} = await subject();
+	let state = open(buildSittingOpening, 2).state;
+	assert.equal(controls(state).endsRound, false);
+	assert.equal(controls(state).position, 1);
+	assert.equal(controls(state).secondsLeft, 30);
+	state = act({
+		currentStep,
+		state,
+		type: "visibility",
+		changes: {
+			visible: false,
+			at: 2400.125,
+		},
+	}).state;
+	assert.equal(state.remainingMs, 27599.875);
+	state = act({
+		currentStep,
+		state,
+		type: "visibility",
+		changes: {
+			visible: true,
+			at: 3602400.125,
+		},
+	}).state;
+	state = act({
+		currentStep,
+		state,
+		type: "pick",
+		changes: { choice: "c", at: 3603000 },
+	}).state;
+	assert.equal(state.remainingMs, 27000);
+	const second = act({
+		currentStep,
+		state,
+		type: "next",
+		changes: { at: 7203000 },
+	});
+	assert.deepEqual(types(second), ["questionOpened"]);
+	state = second.state;
+	assert.equal(controls(state).endsRound, true);
+	assert.equal(controls(state).position, 2);
+	assert.equal(controls({ ...state, remainingMs: 1000.5 }).secondsLeft, 2);
+	assert.equal(state.remainingMs, 30000);
+	assert.equal(state.lastAt, 7203000);
+	state = act({
+		currentStep,
+		state,
+		type: "tick",
+		changes: { at: 7203000.25 },
+	}).state;
+	assert.equal(state.remainingMs, 29999.75);
+	state = act({
+		currentStep,
+		state,
+		type: "tick",
+		changes: { at: 7500000 },
+	}).state;
+	assert.deepEqual(state.signalsSent, ["10"]);
+});
+
+it("hiding before two warnings preserves active time and each warning crosses once after return", async () => {
+	const { buildSittingOpening, applySittingInput: currentStep } =
+		await subject();
+	const initial = open(buildSittingOpening, 1, { seconds: 60 }).state;
+	const hidden = act({
+		currentStep,
+		state: initial,
+		type: "visibility",
+		changes: {
+			visible: false,
+			at: 29999,
+		},
+	});
+	const behind = act({
+		currentStep,
+		state: hidden.state,
+		type: "tick",
+		changes: { at: 90000 },
+	});
+	const shown = act({
+		currentStep,
+		state: behind.state,
+		type: "visibility",
+		changes: {
+			visible: true,
+			at: 120000,
+		},
+	});
+	assert.deepEqual(
+		[hidden, behind, shown].map((result) => result.state.remainingMs),
+		[30001, 30001, 30001],
+	);
+	assert.deepEqual(
+		[hidden, behind, shown].flatMap((result) => result.events),
+		[],
+	);
+
+	let state = shown.state;
+	for (const [at, remainingMs, signals] of [
+		[120001, 30000, ["30"]],
+		[120002, 29999, []],
+		[140000, 10001, []],
+		[140001, 10000, ["10"]],
+		[140002, 9999, []],
+	]) {
+		const result = act({ currentStep, state, type: "tick", changes: { at } });
+		assert.equal(result.state.remainingMs, remainingMs);
+		assert.deepEqual(
+			result.events.map((event) => event.signalId),
+			signals,
+		);
+		state = result.state;
+	}
+	assert.deepEqual(state.signalsSent, ["30", "10"]);
+});
+
+for (const [
+	title,
+	confirmAt,
+	tickAt,
+	inputs,
+	outcome,
+	scored,
+	pickedIds,
+	events,
+] of [
+	[
+		"Confirm just before zero wins before the expiry tick",
+		29999,
+		30000,
+		["confirm", "tick"],
+		"right",
+		1,
+		["a", "c"],
+		["answered", "verdict"],
+	],
+	[
+		"an expiry tick delivered first wins over an earlier Confirm",
+		29999,
+		30000,
+		["tick", "confirm"],
+		"late",
+		0,
+		[],
+		["timeUp", "verdict"],
+	],
+	[
+		"Confirm stays on time when it precedes the tick at the same active instant",
+		29999,
+		29999,
+		["confirm", "tick"],
+		"right",
+		1,
+		["a", "c"],
+		["answered", "verdict"],
+	],
+	[
+		"Confirm stays on time when it follows the tick at the same active instant",
+		29999,
+		29999,
+		["tick", "confirm"],
+		"right",
+		1,
+		["a", "c"],
+		["answered", "verdict"],
+	],
+	[
+		"at zero the clock expires when Confirm arrives first",
+		30000,
+		30000,
+		["confirm", "tick"],
+		"late",
+		0,
+		[],
+		["timeUp", "verdict"],
+	],
+	[
+		"at zero the clock expires when the tick arrives first",
+		30000,
+		30000,
+		["tick", "confirm"],
+		"late",
+		0,
+		[],
+		["timeUp", "verdict"],
+	],
+]) {
+	it(`${title} and the terminal result occurs once`, async () => {
+		const { buildSittingOpening, applySittingInput: currentStep } =
+			await subject();
+		const { buildSittingReport: report } = await import(
+			"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
+		);
+		const currentQuestion = pair();
+		const initial = open(buildSittingOpening, 1, {
+			questions: [currentQuestion],
+			choiceOrders: orders([currentQuestion]),
+		}).state;
+		const firstPick = act({
+			currentStep,
+			state: initial,
+			type: "pick",
+			changes: { choice: "a" },
+		}).state;
+		const secondPick = act({
+			currentStep,
+			state: firstPick,
+			type: "pick",
+			changes: { choice: "c" },
+		}).state;
+		const ready = act({
+			currentStep,
+			state: secondPick,
+			type: "tick",
+			changes: { at: 29998 },
+		}).state;
+		const at = { confirm: confirmAt, tick: tickAt };
+		const first = act({
+			currentStep,
+			state: ready,
+			type: inputs[0],
+			changes: { at: at[inputs[0]] },
+		});
+		const second = act({
+			currentStep,
+			state: first.state,
+			type: inputs[1],
+			changes: { at: at[inputs[1]] },
+		});
+		assert.deepEqual([...types(first), ...types(second)], events);
+		const laterExpiry = act({
+			currentStep,
+			state: second.state,
+			type: "tick",
+			changes: { at: 30000 },
+		});
+		const laterPick = act({
+			currentStep,
+			state: laterExpiry.state,
+			type: "pick",
+			changes: {
+				choice: "a",
+				at: 30000,
+			},
+		});
+		assert.deepEqual(laterExpiry.events, []);
+		assert.deepEqual(laterPick.events, []);
+		assert.deepEqual(laterPick.state.results, {
+			two: { outcome, pickedIds },
+		});
+		assert.equal(laterPick.state.height, scored);
+		assert.equal(report(laterPick.state).right, scored);
+	});
+}
+
+it("Start and Next while hidden open a paused question", async () => {
+	const { buildSittingOpening, applySittingInput: currentStep } =
+		await subject();
+	const hidden = open(buildSittingOpening, 2, { visible: false }).state;
+	assert.equal(hidden.isRunning, false);
+	const verdict = act({
+		currentStep,
+		state: hidden,
+		type: "pick",
+		changes: { choice: "c", at: 100 },
+	}).state;
+	const next = act({
+		currentStep,
+		state: verdict,
+		type: "next",
+		changes: { at: 500 },
+	}).state;
+	assert.equal(next.isRunning, false);
+	assert.equal(
+		act({ currentStep, state: next, type: "tick", changes: { at: 1000000 } })
+			.state.remainingMs,
+		30000,
+	);
+});
+
+it("A current input requires a finite instant and an older instant cannot rewind the clock", async () => {
+	const { buildSittingOpening, applySittingInput: currentStep } =
+		await subject();
+	const state = open(buildSittingOpening, 2, { at: 20 }).state;
+	const verdict = act({
+		currentStep,
+		state,
+		type: "pick",
+		changes: { choice: "a", at: 30 },
+	}).state;
+	for (const at of [undefined, NaN, Infinity, null]) {
+		assert.throws(
+			() => open(buildSittingOpening, 2, { at, visible: false }),
+			new RegExp(INSTANT_PATTERN),
+		);
+		assert.throws(
+			() => act({ currentStep, state: verdict, type: "next", changes: { at } }),
+			new RegExp(INSTANT_PATTERN),
+		);
+	}
+	const last = act({
+		currentStep,
+		state: verdict,
+		type: "next",
+		changes: { at: 40 },
+	}).state;
+	const finalVerdict = act({
+		currentStep,
+		state: last,
+		type: "pick",
+		changes: { choice: "c", at: 45 },
+	}).state;
+	const ended = act({
+		currentStep,
+		state: finalVerdict,
+		type: "next",
+		changes: { at: 50 },
+	}).state;
+	assert.throws(
+		() =>
+			act({
+				currentStep,
+				state: ended,
+				type: "retry",
+				changes: {
+					at: undefined,
+					choiceOrders: ended.choiceOrders,
+				},
+			}),
+		new RegExp(INSTANT_PATTERN),
+	);
+	assert.equal(ended.phase, "report");
+	assert.equal(ended.round, 1);
+	assert.equal(
+		act({
+			currentStep,
+			state: ended,
+			type: "retry",
+			changes: { at: 49.5, choiceOrders: ended.choiceOrders },
+		}).state.lastAt,
+		50,
+	);
+	assert.equal(
+		act({
+			currentStep,
+			state,
+			type: "tick",
+			changes: { sittingId: "old", at: undefined },
+		}).state,
+		state,
+	);
+	const resumed = act({
+		currentStep,
+		state: verdict,
+		type: "next",
+		changes: { at: 29.5 },
+	}).state;
+	assert.equal(resumed.lastAt, 30);
+	const older = act({
+		currentStep,
+		state: resumed,
+		type: "tick",
+		changes: { at: 29.5 },
+	}).state;
+	assert.equal(older.remainingMs, 30000);
+	assert.equal(
+		act({ currentStep, state: older, type: "tick", changes: { at: 31 } }).state
+			.remainingMs,
+		29999,
+	);
+	const hidden = act({
+		currentStep,
+		state: older,
+		type: "visibility",
+		changes: {
+			visible: false,
+			at: 32,
+		},
+	}).state;
+	const shown = act({
+		currentStep,
+		state: hidden,
+		type: "visibility",
+		changes: {
+			visible: true,
+			at: 31,
+		},
+	}).state;
+	assert.equal(shown.lastAt, 32);
+	assert.equal(verdict.isRunning, false);
+	assert.equal(verdict.remainingMs, 29990);
+});
+
+registerSittingExpiryCases();

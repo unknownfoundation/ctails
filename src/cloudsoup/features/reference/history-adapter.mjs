@@ -2,7 +2,12 @@ import { BACK_FORWARD } from "../../adapters/reference-page.mjs";
 
 const READING_POSITION = "soupReadingPosition";
 
-export function bindReadingPosition(window, history, pageDocument, navigation) {
+export function bindReadingPosition({
+	window,
+	history,
+	pageDocument,
+	navigation,
+}) {
 	window.addEventListener("pagehide", () => {
 		history.replaceState(
 			{ ...history.state, [READING_POSITION]: window.scrollY },

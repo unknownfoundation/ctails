@@ -26,7 +26,7 @@ export const readLeftOutBlock = (stdout) =>
  * @param {string} name the file's path inside the product's data folder
  * @param {(value: any) => void} edit
  */
-export const editDataRecord = (scratch, product, name, edit) => {
+export const editDataRecord = ({ scratch, product, name, edit }) => {
 	const file = join(scratch, "data", product, name);
 	const value = JSON.parse(readFileSync(file, "utf8"));
 	edit(value);

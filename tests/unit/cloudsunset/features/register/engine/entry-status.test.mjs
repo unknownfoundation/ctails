@@ -8,6 +8,12 @@ import {
 	resolveStatusOnDay,
 } from "../../../../../../src/cloudsunset/features/register/engine/entry-status.mjs";
 
+const NO_GROUP_PATTERN = /has no group/;
+const SERVICE_KEY_DAY_NOT_PATTERN =
+	/service: key_day 2027-02-01 is not the ends day 2027-03-01/;
+const SERVICE_END_DAY_BUT_PATTERN =
+	/service: has an end day but shows its closed-to-new day/;
+
 test("moves a retirement into Ended on its deadline", () => {
 	const retirement = { ends: "2027-01-04", status: "ending" };
 	assert.deepEqual(
@@ -35,7 +41,7 @@ test("refuses a status with no group", () => {
 				{ kind: "entry", record: { ends: null, status: "unrecognized" } },
 				"2027-01-01",
 			),
-		/has no group/,
+		new RegExp(NO_GROUP_PATTERN),
 	);
 });
 
@@ -90,7 +96,7 @@ test("a retirement shows the day its kind names and refuses a key day from anoth
 					key_day_kind: "ends",
 				}),
 			),
-		/service: key_day 2027-02-01 is not the ends day 2027-03-01/,
+		new RegExp(SERVICE_KEY_DAY_NOT_PATTERN),
 	);
 });
 
@@ -107,6 +113,6 @@ test("refuses a retirement that has an end day but shows another kind of day, si
 					key_day_kind: "closed-to-new",
 				},
 			}),
-		/service: has an end day but shows its closed-to-new day/,
+		new RegExp(SERVICE_END_DAY_BUT_PATTERN),
 	);
 });

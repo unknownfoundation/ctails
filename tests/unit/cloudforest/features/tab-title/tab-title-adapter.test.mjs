@@ -9,12 +9,12 @@ import {
 	writeTabTitle,
 	bindTabTitleObserver,
 } from "../../../../../src/cloudforest/features/tab-title/tab-title-adapter.mjs";
-import { builtDocument } from "../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../fixtures/shared/built-document.mjs";
 
 it("observes only the main element's screen attribute", (t) => {
 	const page = boardPage();
 	const observations = [];
-	const update = () => {};
+	const update = () => undefined;
 	class Observer {
 		constructor(listener) {
 			this.listener = listener;

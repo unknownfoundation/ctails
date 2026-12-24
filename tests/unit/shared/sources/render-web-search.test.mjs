@@ -11,7 +11,9 @@ import {
 	answer,
 	entry,
 	section,
-} from "../../../support/web-search-subjects.mjs";
+} from "../../../fixtures/shared/web-search-subjects.mjs";
+
+const SEARCH_WEB_PATTERN = />Search the web</;
 
 it("names the displayed subject and new tab on a native link", () => {
 	for (const [subject, expected] of [
@@ -25,9 +27,9 @@ it("names the displayed subject and new tab on a native link", () => {
 		assert.equal(link.attributes.rel, "noopener noreferrer");
 		assert.equal(
 			link.attributes["aria-label"],
-			expected + " (opens a new tab)",
+			`${expected} (opens a new tab)`,
 		);
 		assert.equal(link.attributes.tabindex, undefined);
-		assert.match(html, />Search the web</);
+		assert.match(html, SEARCH_WEB_PATTERN);
 	}
 });

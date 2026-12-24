@@ -90,8 +90,7 @@ export const buildSiteFixture = () => {
 	Object.assign(packaged, {
 		"dist/shared/fonts/shared.woff2": "same",
 		"dist/cloudforest/deck.html": "deck",
-		[`${balloon}/index.html`]:
-			"cloudballoon" + renderInlineCatalogue({ storage: ["one", "two"] }),
+		[`${balloon}/index.html`]: `cloudballoon${renderInlineCatalogue({ storage: ["one", "two"] })}`,
 		[`${balloon}/parts/${partFile}`]: part,
 		[`${balloon}/parts/parts.json`]: JSON.stringify({ parts }),
 		[`${balloon}/parts/${partIndex}`]: renderListScript(parts),

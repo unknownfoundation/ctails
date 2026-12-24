@@ -14,7 +14,7 @@ import {
 	makeSeats,
 	storeFixture,
 	storeSnapshot,
-} from "../../support/cloudforest/fixtures.mjs";
+} from "../../fixtures/cloudforest/table-fixtures.mjs";
 
 const REVIEW_DECK_SIZE = 15;
 const FINGERPRINT_BITS = 32;

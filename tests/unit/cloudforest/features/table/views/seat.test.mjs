@@ -8,6 +8,18 @@ import { startPageInputs } from "../../../../../../src/cloudforest/build/page-in
 import { PAGE_ASSETS } from "../../../../../../scripts/build/render-pages/settings.mjs";
 import { readTableMarkup } from "../../../../../../src/cloudforest/build/templates/markup-inputs.mjs";
 
+const FOCUS_WITHIN_RAISE_PATTERN = /[^{}]*:focus-within[^{}]*\{[^}]*--raise/;
+const HOVER_PICK_FOCUS_VISIBLE_PATTERN =
+	/:hover,\s*:has\(\.pick:focus-visible\)\)[^{]*\{[^}]*--raise/;
+const DRAW_CARD_PATTERN = /#draw-card\b/;
+const DRAW_CARD_FOCUS_VISIBLE_PATTERN = /#draw-card:focus-visible/;
+const DRAW_CARD_ENABLED_EDGE_PATTERN =
+	/#draw-card:enabled[^{}]*\{[^}]*--edge-play/;
+const PICK_ENABLED_LAST_CARD_PATTERN =
+	/\.pick:enabled > \.last-card-face:has\(\.effect-corner\)::before \{ inset: var\(--edge-play\); \}/;
+const TABLE_DATA_GAME_FLASH_PATTERN =
+	/\.table\[data-game="flash"\] \.card \{ outline: none; \}/;
+
 it("connects a waiting seat's toggle and hand through its matching ID", () => {
 	startPageInputs();
 	const html = renderSeats(readTableMarkup(PAGE_ASSETS.logos));
@@ -22,22 +34,19 @@ it("connects a waiting seat's toggle and hand through its matching ID", () => {
 		const css =
 			read("features/table/views/seat.css") +
 			read("features/table/views/seat-arrangement.css");
-		assert.doesNotMatch(css, /[^{}]*:focus-within[^{}]*\{[^}]*--raise/);
-		assert.match(
-			css,
-			/:hover,\s*:has\(\.pick:focus-visible\)\)[^{]*\{[^}]*--raise/,
-		);
+		assert.doesNotMatch(css, FOCUS_WITHIN_RAISE_PATTERN);
+		assert.match(css, HOVER_PICK_FOCUS_VISIBLE_PATTERN);
 	});
 
 	it("the shared seat stylesheet leaves the deck controls to their owning stylesheet", () => {
 		assert.doesNotMatch(
 			read("features/table/views/seat.css") +
 				read("features/table/views/seat-arrangement.css"),
-			/#draw-card\b/,
+			DRAW_CARD_PATTERN,
 		);
 		const deckControls = read("features/table/views/collect.css");
-		assert.match(deckControls, /#draw-card:focus-visible/);
-		assert.match(deckControls, /#draw-card:enabled[^{}]*\{[^}]*--edge-play/);
+		assert.match(deckControls, DRAW_CARD_FOCUS_VISIBLE_PATTERN);
+		assert.match(deckControls, DRAW_CARD_ENABLED_EDGE_PATTERN);
 	});
 
 	it("enabled faces in a hand and the current plate use the playable edge; an action card's rim steps inside it; Flash's board carries none", () => {
@@ -57,13 +66,10 @@ it("connects a waiting seat's toggle and hand through its matching ID", () => {
 				selector,
 			);
 		}
-		assert.match(
-			css,
-			/\.pick:enabled > \.last-card-face:has\(\.effect-corner\)::before \{ inset: var\(--edge-play\); \}/,
-		);
+		assert.match(css, PICK_ENABLED_LAST_CARD_PATTERN);
 		assert.match(
 			read("features/table/views/flash.css"),
-			/\.table\[data-game="flash"\] \.card \{ outline: none; \}/,
+			TABLE_DATA_GAME_FLASH_PATTERN,
 		);
 	});
 }

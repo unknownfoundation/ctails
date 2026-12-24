@@ -10,6 +10,10 @@ import {
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 import { writeFixtureSiteRegistry } from "../../../../shared/testing/site-registry.mjs";
 
+const NO_MATCHING_EXPORT_QUADRUPLE_PATTERN = /No matching export.*quadruple/s;
+const BROWSER_ENTRY_PATH_REFUSAL_PATTERN =
+	/demo: scripts\.entry must be a relative path to an \.mjs module under the source folder/;
+
 const product = "demo";
 const entry = "src/demo/page.mjs";
 const feature = "src/demo/feature.mjs";
@@ -108,7 +112,7 @@ it("a failed rebuild keeps the previous browser bundle byte for byte", (t) => {
 	);
 	const failed = values.build();
 	assert.equal(failed.code, 1, failed.line);
-	assert.match(failed.line, /No matching export.*quadruple/s);
+	assert.match(failed.line, NO_MATCHING_EXPORT_QUADRUPLE_PATTERN);
 	assert.deepEqual(readFileSync(values.path), before);
 });
 
@@ -116,10 +120,7 @@ it("rejects a retired classic part list through the real manifest reader", (t) =
 	const values = prepareBrowserValues(t, {
 		scripts: { out: output, parts: [entry] },
 	});
-	assert.throws(
-		() => values.build(),
-		/demo: scripts\.entry must be a relative path to an \.mjs module under the source folder/,
-	);
+	assert.throws(() => values.build(), BROWSER_ENTRY_PATH_REFUSAL_PATTERN);
 	assert.throws(() => readFileSync(values.path), { code: "ENOENT" });
 });
 

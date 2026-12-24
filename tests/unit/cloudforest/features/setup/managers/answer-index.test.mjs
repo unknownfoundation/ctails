@@ -11,7 +11,7 @@ import {
 	loadAnswerIndex,
 	startAnswerIndex,
 } from "../../../../../../src/cloudforest/features/setup/managers/answer-index.mjs";
-import { storeFixture } from "../../../../../support/cloudforest/fixtures.mjs";
+import { storeFixture } from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
 
 it("shares an in-flight decode, retains its error cause, and publishes history on retry", async (t) => {
 	const requests = [];

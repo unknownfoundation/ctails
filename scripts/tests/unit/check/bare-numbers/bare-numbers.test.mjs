@@ -5,6 +5,11 @@ import { describe, it } from "node:test";
 
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 
+const SIGNED_BARE_NUMBER_FINDING_PATTERN = /number -?7135$/;
+const PLANTED_BARE_NUMBER_PATTERN = /-?7135/;
+const UNSIGNED_BARE_NUMBER_FINDING_PATTERN = /number 7135$/;
+const TRAILING_1_FINDING_PATTERN = /1 finding$/;
+
 const buildTree = (changes = {}) => ({
 	"src/soup/x.mjs": "// x\nconst LIMIT = 40;\nconst half = LIMIT / 2;\n",
 	"src/soup/components/bar/bar.css":
@@ -45,7 +50,7 @@ it("allows a hexadecimal structural constant and a named numeric fallback", () =
 	assert.equal(inspectNumbers(buildTree({ [path]: source })).code, 0);
 	const result = inspectNumbers(
 		buildTree({
-			[path]: source + "\nconst retry = Number(value ?? 30);",
+			[path]: `${source}\nconst retry = Number(value ?? 30);`,
 		}),
 	);
 	assert.equal(result.code, 1);
@@ -286,10 +291,14 @@ describe("bare number formatting", () => {
 		]) {
 			const plant = inspectNumbers(buildTree({ [path]: source }));
 			assert.equal(plant.code, 1, plant.stderr);
-			assert.ok(plant.lines.some((line) => /number -?7135$/.test(line)));
+			assert.ok(
+				plant.lines.some((line) =>
+					SIGNED_BARE_NUMBER_FINDING_PATTERN.test(line),
+				),
+			);
 			const lawful = inspectNumbers(
 				buildTree({
-					[path]: "const DELAY = 7135;\n" + source.replace(/-?7135/, "DELAY"),
+					[path]: `const DELAY = 7135;\n${source.replace(PLANTED_BARE_NUMBER_PATTERN, "DELAY")}`,
 				}),
 			);
 			assert.equal(lawful.code, 0, lawful.lines.join("\n"));
@@ -324,7 +333,11 @@ describe("bare number formatting", () => {
 		]) {
 			const planted = inspectNumbers(buildTree({ [path]: source }));
 			assert.equal(planted.code, 1, planted.lines.join("\n"));
-			assert.ok(planted.lines.some((line) => /number 7135$/.test(line)));
+			assert.ok(
+				planted.lines.some((line) =>
+					UNSIGNED_BARE_NUMBER_FINDING_PATTERN.test(line),
+				),
+			);
 		}
 	});
 	it("finds a raw value in a wrapped media body, not the condition", () => {
@@ -355,7 +368,7 @@ it("requires a tool's named duration to be supplied by command settings", () => 
 			"bare-numbers: scripts/run/example/example.mjs:1: supply WAIT_MS from tool settings",
 		),
 	);
-	assert.match(result.last, /1 finding$/);
+	assert.match(result.last, TRAILING_1_FINDING_PATTERN);
 });
 
 it("accepts named nested values and keeps family CSS outside a product request", () => {

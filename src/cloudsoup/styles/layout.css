@@ -14,9 +14,7 @@
 html:not(.script-ready) .fam-sound {
 	display: none;
 }
-html {
-	-webkit-text-size-adjust: 100%;
-}
+
 body {
 	margin: 0;
 }
@@ -72,6 +70,7 @@ button:disabled {
 	flex: 1 0 auto;
 	display: flex;
 	flex-direction: column;
+	overflow-x: clip;
 }
 @media (--condition-desktop) {
 	.application {
@@ -88,6 +87,7 @@ button:disabled {
 /* Cloud Soup, the skin: white paper printed in a yellow and a blue at full strength, the section colours and one text ink. Pressable controls use the ink block.
    The token registry supplies the measured values. */
 html {
+	-webkit-text-size-adjust: 100%;
 	background: var(--paper);
 	color: var(--ink);
 	font: var(--type-body);
@@ -132,9 +132,7 @@ a:hover {
 .visually-hidden + .out {
 	margin-inline-start: 0;
 }
-.main {
-	overflow-x: clip;
-}
+
 /* the first stop, under the bar, in sight only while it holds the keyboard's focus */
 .skip {
 	top: var(--space-8);

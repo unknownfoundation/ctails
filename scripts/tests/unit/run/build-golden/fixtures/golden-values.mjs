@@ -100,18 +100,18 @@ const prepareGoldenGit = ({
 }) => {
 	const revisionByLabel = (label) => {
 		const key = [...revisions.keys()].find((value) => value.startsWith(label));
-		if (!key) throw Error("missing revision " + label);
+		if (!key) throw Error(`missing revision ${label}`);
 		return key;
 	};
 	const readGit = (args, folder) => {
 		gitCalls.push({ args, folder });
 		switch (args[0]) {
 			case "rev-parse":
-				if (args[1] === "HEAD") return readHead() + "\n";
-				if (args[1] === "--show-prefix") return sourcePrefix + "\n";
-				if (args[1] === "--show-toplevel") return repository + "\n";
+				if (args[1] === "HEAD") return `${readHead()}\n`;
+				if (args[1] === "--show-prefix") return `${sourcePrefix}\n`;
+				if (args[1] === "--show-toplevel") return `${repository}\n`;
 				assert.equal(args[2], "--end-of-options");
-				return revisionByLabel(args[3].replace(COMMIT_SUFFIX, "")) + "\n";
+				return `${revisionByLabel(args[3].replace(COMMIT_SUFFIX, ""))}\n`;
 			case "archive": {
 				assert.equal(folder, repository);
 				const [revision, prefix = ""] = args[2].split(":");
@@ -146,12 +146,12 @@ const prepareGoldenGit = ({
 				return [...known, ...untracked].join("\0");
 			}
 			default:
-				throw Error("Unexpected Git request " + args[0]);
+				throw Error(`Unexpected Git request ${args[0]}`);
 		}
 	};
 	const readGitTree = (folder) => {
 		if (!candidates.has(folder))
-			throw Error(folder + ": requires a Git working tree");
+			throw Error(`${folder}: requires a Git working tree`);
 		return candidates.get(folder);
 	};
 	const isIgnored = (checkout, location, settings) => {
@@ -180,7 +180,7 @@ const prepareGoldenGit = ({
 const prepareGoldenBuild = ({ files, builds, archives, put, names }) => {
 	const checkManifest = (folder, packageName) => {
 		if (!files.existsSync(join(folder, packageName)))
-			throw Error(folder + ": missing " + packageName);
+			throw Error(`${folder}: missing ${packageName}`);
 	};
 	const build = (cwd, env) => {
 		const { name, delivery, fails } = JSON.parse(
@@ -342,16 +342,16 @@ export const prepareGoldenValues = ({
 	const compare = (base, revision, folder = scratch) =>
 		run([
 			"compare",
-			"--base=" + base,
-			"--candidate=" + revision,
-			"--scratch=" + folder,
+			`--base=${base}`,
+			`--candidate=${revision}`,
+			`--scratch=${folder}`,
 		]);
 	const compareTree = (base, { tree = candidate, folder = scratch } = {}) =>
 		run([
 			"compare",
-			"--base=" + base,
-			"--candidate-tree=" + tree,
-			"--scratch=" + folder,
+			`--base=${base}`,
+			`--candidate-tree=${tree}`,
+			`--scratch=${folder}`,
 		]);
 	const cache = (revision, folder = scratch) =>
 		JSON.parse(

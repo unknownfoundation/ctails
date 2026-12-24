@@ -60,6 +60,7 @@ export function buildTablePlayContext({
 			const pointers = [...new Set([...cardRecord.rests_on, ...extraPointers])];
 			activeQuestion.revealed = true;
 			tablePosition.answerLeftMs = null;
+			// biome-ignore lint/performance/noDelete: the own property must be absent in the persisted and fingerprinted record; undefined leaves the key
 			delete tablePosition.answerDeadline;
 			tablePosition.phase = PHASE_SHOWN;
 			applyEvent("answerShown", {
@@ -78,13 +79,13 @@ export function buildTablePlayContext({
 					rows.some((row) => row.seat === seatId),
 				)
 			) {
-				throw new Error("Invalid verdict for " + activeQuestion.id);
+				throw new Error(`Invalid verdict for ${activeQuestion.id}`);
 			}
 			const cardRecord = requireCard(activeQuestion.id);
 			activeQuestion.judged = true;
 			const accepted = rows.map((row) => {
 				if (!outcomes.includes(row.outcome))
-					throw new Error("Unknown outcome " + row.outcome);
+					throw new Error(`Unknown outcome ${row.outcome}`);
 				const physical = usesPlaces
 					? requirePlace(tablePosition, activeQuestion.placeId)
 					: null;
@@ -120,16 +121,16 @@ export function buildTablePlayContext({
 		function applyGameEnd(reason) {
 			if (tablePosition.endReason) throw new Error("Table has ended");
 			if (!game.endReasons.includes(reason))
-				throw new Error("Unknown end reason " + reason);
+				throw new Error(`Unknown end reason ${reason}`);
 			tablePosition.endReason = reason;
-			tablePosition.report = buildTableReport(
-				tablePosition,
+			tablePosition.report = buildTableReport({
+				table: tablePosition,
 				reason,
 				game,
-				requireCard,
+				card: requireCard,
 				usesPlaces,
-				shared.firstPlace,
-			);
+				firstPlace: shared.firstPlace,
+			});
 			tablePosition.runningSince = null;
 			applyEvent("ended", { reason, report: tablePosition.report });
 		}
@@ -189,7 +190,7 @@ function buildQuestionOpening({
 			choices = opened.attempt.choices;
 		} else {
 			if (!boundQuestion)
-				throw new Error("No matching Flash question for " + id);
+				throw new Error(`No matching Flash question for ${id}`);
 			questionId = tablePosition.flash.slots[id] = boundQuestion;
 			choices = selectQuestionChoices(requireCard(questionId));
 			tablePosition.asked.push(id);
@@ -202,9 +203,7 @@ function buildQuestionOpening({
 		{ zone: owner, mode = tablePosition.way, questionId: boundQuestion } = {},
 	) {
 		if (
-			!questionModes.includes(mode) ||
-			!isUniqueList(seats) ||
-			!seats.length ||
+			!(questionModes.includes(mode) && isUniqueList(seats) && seats.length) ||
 			seats.some(
 				(seatId) => !tablePosition.seats.some((row) => row.id === seatId),
 			)
@@ -213,9 +212,9 @@ function buildQuestionOpening({
 		if (
 			tablePosition.question ||
 			!requireZone(owner).includes(id) ||
-			((!usesPlaces || !boundQuestion) && !isCardAskable(id))
+			!((usesPlaces && boundQuestion) || isCardAskable(id))
 		)
-			throw new Error("Cannot open " + id);
+			throw new Error(`Cannot open ${id}`);
 		const selectQuestionChoices = (question) =>
 			mode === ANSWERS_PICK
 				? selectSampledChoices(question, random, shared.wrongChoiceCount)
@@ -257,13 +256,11 @@ function buildZoneOperations(tablePosition) {
 			tablePosition.zones[name] = [];
 		return tablePosition.zones[name];
 	};
-	const applyCardMove = (id, from, to, { index } = {}) => {
+	const applyCardMove = ({ id, from, to, options: { index } = {} }) => {
 		const source = requireZone(from);
 		const i = source.indexOf(id);
 		if (i < 0 || from === to || to === "stock")
-			throw new Error(
-				"Invalid card move " + id + " from " + from + " to " + to,
-			);
+			throw new Error(`Invalid card move ${id} from ${from} to ${to}`);
 		source.splice(i, 1);
 		const destination = requireZone(to);
 		destination.splice(index ?? destination.length, 0, id);

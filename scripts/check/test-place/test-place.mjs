@@ -11,22 +11,39 @@ import {
 	readToolTestSubjects,
 } from "./find-test-subjects.mjs";
 import {
+	BROWSER_RUNNER_FIXTURES,
 	SITE_UNIT_FOLDERS,
 	TEST_MIRRORS,
 	TEST_PRACTICE,
-	TOOL_TEST_EXCLUSIONS,
 } from "./settings.mjs";
 
 const RULE = "test-place";
 const UNIT_TEST = /\.test\.mjs$/;
 const MODULE = /\.m?js$/;
-const isUnder = (path, folder) => path.startsWith(folder + "/");
+const isUnder = (path, folder) => path.startsWith(`${folder}/`);
 export const checkTestPlace = (mirrors) => ({
 	mirrorCount: mirrors.reduce((count, { tests }) => count + tests.length, 0),
 	mirrorFindings: mirrors.flatMap(({ modules, tests, settings }) =>
 		listUnitMirrorFindings(modules, tests, settings),
 	),
 });
+
+const readBoundaryProofs = (context, settings, modules) => {
+	const prefix = settings.boundaryProofPrefix;
+	if (!prefix) return [];
+	const { root, listCheckFiles, resolveRelativePath } = context;
+	const stems = new Set(modules.map(({ path }) => path.replace(MODULE, "")));
+	return listCheckFiles(join(root, prefix), (name) => UNIT_TEST.test(name))
+		.map(resolveRelativePath)
+		.filter(
+			(path) =>
+				!path.includes("/fixtures/") &&
+				stems.has(
+					settings.sourcePrefix +
+						path.slice(prefix.length).replace(UNIT_TEST, ""),
+				),
+		);
+};
 
 const readMirror = (context, settings) => {
 	const { root, listCheckFiles, readFileText, resolveRelativePath } = context;
@@ -47,40 +64,71 @@ const readMirror = (context, settings) => {
 				continue;
 			modules.push({ path, source: readFileText(file) });
 		}
-		for (const file of listCheckFiles(
-			join(root, settings.unitPrefix, folder),
-			(name) => UNIT_TEST.test(name),
-		)) {
-			const path = resolveRelativePath(file);
-			if (!path.includes("/fixtures/")) tests.push(path);
+		for (const prefix of [
+			settings.unitPrefix,
+			...(settings.additionalUnitPrefixes ?? []),
+		]) {
+			for (const file of listCheckFiles(join(root, prefix, folder), (name) =>
+				UNIT_TEST.test(name),
+			)) {
+				const path = resolveRelativePath(file);
+				if (!path.includes("/fixtures/")) tests.push(path);
+			}
 		}
 	}
+	tests.push(...readBoundaryProofs(context, settings, modules));
 	return { modules, tests, settings };
 };
 
 const readProofLayout = (context) => {
 	const { root, listCheckFiles, readFileText, hasPath, resolveRelativePath } =
 		context;
-	const { siteUnitPrefix, siteToolTests, siteTestSupport, siteTestPrefix } =
-		REPOSITORY_LAYOUT;
+	const {
+		siteUnitPrefix,
+		siteRunnerShelf,
+		siteBrowserTests,
+		siteBrowserSupport,
+		siteTestSupport,
+		siteTestPrefix,
+		toolFolder,
+		toolTestDirectory,
+	} = REPOSITORY_LAYOUT;
 	const paths = (folder) =>
 		listCheckFiles(join(root, folder)).map(resolveRelativePath);
 	const unit = paths(siteUnitPrefix);
-	const tools = paths(siteToolTests);
-	const support = paths(siteTestSupport);
+	// Browser and site support proofs remain beside their tools.
+	const tools = [
+		...paths(siteTestSupport),
+		...paths(siteBrowserTests).filter((path) => siteBrowserSupport.test(path)),
+	].filter((path) => TEST_PRACTICE.testFile.test(path));
+	const support = paths(siteTestSupport).filter(
+		(path) => !TEST_PRACTICE.testFile.test(path),
+	);
 	const subjectsOf = (path) =>
 		readToolTestSubjects(
 			path,
 			readFileText(join(root, path)),
 			siteTestPrefix,
 		).filter((subject) => hasPath(join(root, subject)));
+	const misplacedRunners = paths(siteTestPrefix).filter((path) =>
+		siteRunnerShelf.test(path),
+	);
+	const fixtures = paths(siteTestPrefix).filter((path) =>
+		path.includes("/fixtures/"),
+	);
+	const misplacedToolTests = paths(toolFolder).filter(
+		(path) =>
+			TEST_PRACTICE.testFile.test(path) &&
+			!isUnder(path, toolTestDirectory) &&
+			!path.includes("/fixtures/"),
+	);
 	const findings = listProofLayoutFindings(
-		{ unit, tools, support, subjectsOf },
+		{ unit, tools, subjectsOf, fixtures, misplacedToolTests, misplacedRunners },
 		{
 			layout: REPOSITORY_LAYOUT,
 			unitFolders: SITE_UNIT_FOLDERS,
-			exclusions: TOOL_TEST_EXCLUSIONS,
-			testFile: TEST_PRACTICE.testFile,
+			siteFolders: SITE_UNIT_FOLDERS,
+			browserRunnerFixtures: BROWSER_RUNNER_FIXTURES,
 		},
 	);
 	return { unit, tools, support, findings };
@@ -94,7 +142,7 @@ const runTestPlace = (args) => {
 	const findings = [...mirrorFindings, ...layout.findings];
 	return writeOutputReport(
 		context.buildCheckReport(RULE, findings, [
-			[mirrorCount, "mirrored unit tests"],
+			[mirrorCount, "mirrored tests"],
 			[layout.tools.length, "tool proof files"],
 			[layout.support.length, "test support files"],
 		]),

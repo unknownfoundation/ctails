@@ -15,21 +15,21 @@ export function calculateLeastHandStep(config, cardWidth) {
 }
 
 // The hand in turn grows around the same edge or centre as a waiting hand.
-export function calculateHandRow(
+export function calculateHandRow({
 	config,
 	scene,
 	seat,
 	count,
 	isTurn,
 	markStep = 0,
-) {
-	return calculateFittedRow(
+}) {
+	return calculateFittedRow({
 		config,
 		seat,
 		count,
-		scene.waitingWidth * (isTurn ? config.turnCardShare : 1),
+		cardWidth: scene.waitingWidth * (isTurn ? config.turnCardShare : 1),
 		markStep,
-	);
+	});
 }
 
 export function isHandOnBark(bark, seat) {
@@ -58,36 +58,38 @@ export function isHandOnBark(bark, seat) {
 	});
 }
 
-export function calculateHandRows(
+export function calculateHandRows({
 	config,
 	table,
-	{ turn, counts, hands, marks },
+	handState: { turn, counts, hands, marks },
 	shouldReserveTilt = false,
-) {
+}) {
 	const seats = table.seats.map((seat) => {
 		const isTurn = turn === seat.index,
 			count = counts[seat.index] ?? 0;
 		if (!seat.lane) return { ...seat, isTurn };
 		const tabs = marks?.[seat.index];
-		let row = calculateHandRow(
+		let row = calculateHandRow({
 			config,
-			table,
+			scene: table,
 			seat,
 			count,
 			isTurn,
-			tabs && Math.max(0, ...tabs.slice(0, -1).flat().map(calculateRightEdge)),
-		);
+			markStep:
+				tabs &&
+				Math.max(0, ...tabs.slice(0, -1).flat().map(calculateRightEdge)),
+		});
 		if (shouldReserveTilt && count > 1 && !row.isScrolling) {
 			const { across, down } = table.tilt;
 			const endReach = Math.max(0, across - row.step);
 			const left = seat.side === RIGHT_SIDE ? across : endReach,
 				right = seat.side === RIGHT_SIDE ? endReach : across;
-			row.painted = buildRectangle(
-				row.x - left,
-				row.y - down,
-				row.width + left + right,
-				row.height + 2 * down,
-			);
+			row.painted = buildRectangle({
+				x: row.x - left,
+				y: row.y - down,
+				width: row.width + left + right,
+				height: row.height + 2 * down,
+			});
 		}
 		if (hands)
 			row = buildPaintedHandRow(
@@ -102,7 +104,7 @@ export function calculateHandRows(
 
 // A hand lies at the resting step, closes towards the least step past its lane, and then scrolls at the least step, so a
 // card drawn into a full hand neither resizes nor spreads the others.
-function calculateFittedRow(config, seat, count, cardWidth, markStep) {
+function calculateFittedRow({ config, seat, count, cardWidth, markStep }) {
 	const [start, end] = seat.lane,
 		available = Math.max(0, end - start);
 	const gaps = Math.max(0, count - 1);
@@ -113,18 +115,36 @@ function calculateFittedRow(config, seat, count, cardWidth, markStep) {
 	const restingStep = Math.max(cardWidth * config.waitingStepShare, leastStep);
 	const fittingStep = gaps ? (available - cardWidth) / gaps : 0;
 	const isScrolling = gaps > 0 && fittingStep < leastStep;
-	const step = !gaps
-		? 0
-		: isScrolling
-			? leastStep
-			: Math.min(fittingStep, restingStep);
-	const width = isScrolling ? available : count ? cardWidth + gaps * step : 0;
-	const x =
-		seat.side === "left"
-			? start
-			: seat.side === RIGHT_SIDE
-				? end - width
-				: seat.anchor.x - width / 2;
+	let step;
+	if (!gaps) {
+		step = 0;
+	} else {
+		if (isScrolling) {
+			step = leastStep;
+		} else {
+			step = Math.min(fittingStep, restingStep);
+		}
+	}
+	let width;
+	if (isScrolling) {
+		width = available;
+	} else {
+		if (count) {
+			width = cardWidth + gaps * step;
+		} else {
+			width = 0;
+		}
+	}
+	let x;
+	if (seat.side === "left") {
+		x = start;
+	} else {
+		if (seat.side === RIGHT_SIDE) {
+			x = end - width;
+		} else {
+			x = seat.anchor.x - width / 2;
+		}
+	}
 	const y = seat.at === "foot" ? seat.outerLine - height : seat.outerLine;
 	return { x, y, width, height, cardWidth, step, exposedWidth, isScrolling };
 }
@@ -141,7 +161,7 @@ function calculateHandCardPose(tilt, { id, outer }) {
 
 // Compare the painted mark with the next card's leading edge at the mark's height.
 // The service icon also keeps clear of the full horizontal reach of the next face.
-function calculateMarkIntrusion(row, mark, held, covering) {
+function calculateMarkIntrusion({ row, mark, held, covering }) {
 	const angle = calculateRadians(held.rotate),
 		cos = Math.cos(angle),
 		sin = Math.sin(angle);
@@ -179,7 +199,9 @@ function applyCoveringCardEase(row, poses, marks) {
 			tabs = marks[index - 1];
 		const calculateIntrusion = (pose) =>
 			Math.max(
-				...tabs.map((mark) => calculateMarkIntrusion(row, mark, held, pose)),
+				...tabs.map((mark) =>
+					calculateMarkIntrusion({ row, mark, held, covering: pose }),
+				),
 			);
 		if (calculateIntrusion(covering) <= 0) continue;
 		const calculatePoseAt = (share) => ({
@@ -229,7 +251,12 @@ function measurePaintedHand(row, poses) {
 		top = Math.min(top, y - down);
 		foot = Math.max(foot, y + down);
 	}
-	return buildRectangle(left, top, end - left, foot - top);
+	return buildRectangle({
+		x: left,
+		y: top,
+		width: end - left,
+		height: foot - top,
+	});
 }
 
 function buildPaintedHandRow(
@@ -247,14 +274,14 @@ function buildPaintedHandRow(
 		row.poses = published.slice();
 		const extra = applyCoveringCardEase(row, row.poses, tabs);
 		if (extra > 0) {
-			row = calculateHandRow(
+			row = calculateHandRow({
 				config,
-				table,
+				scene: table,
 				seat,
 				count,
 				isTurn,
-				row.step + extra,
-			);
+				markStep: row.step + extra,
+			});
 			row.poses = published;
 			applyCoveringCardEase(row, row.poses, tabs);
 		}

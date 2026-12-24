@@ -34,9 +34,9 @@ export function listSceneObjects(scene) {
 		objects.push([MIDDLE, scene.centre.box], ["arrow", scene.centre.arrow]);
 	if (scene.board) objects.push(["board", scene.board]);
 	for (const seat of scene.seats) {
-		objects.push(["plate " + seat.index, buildPlateBlock(seat)]);
+		objects.push([`plate ${seat.index}`, buildPlateBlock(seat)]);
 		if (seat.count)
-			objects.push(["hand " + seat.index, seat.row.painted ?? seat.row]);
+			objects.push([`hand ${seat.index}`, seat.row.painted ?? seat.row]);
 	}
 	return objects;
 }
@@ -59,7 +59,7 @@ export function findTableLayoutProblems(config, scene) {
 		scene.board
 			? scene.seats
 					.filter((seat) => seat.at === "top" || seat.at === "foot")
-					.map((seat) => "plate " + seat.index)
+					.map((seat) => `plate ${seat.index}`)
 			: [],
 	);
 	let overlap = 0;
@@ -84,7 +84,7 @@ export function findTableLayoutProblems(config, scene) {
 			calculateRightEdge(firstBox) > scene.box.width ||
 			calculateBottomEdge(firstBox) > scene.box.height
 		)
-			problems.push(name + " leaves the table");
+			problems.push(`${name} leaves the table`);
 		const nearby = findCrowdedObjects(config, scene, { objects, endPlates, i });
 		problems.push(...nearby.problems);
 		// Preserve the left-to-right accumulation of individual overlaps.
@@ -96,9 +96,13 @@ export function findTableLayoutProblems(config, scene) {
 // The hand in turn lies a share larger in every game: a card size passes only where a dealt hand in turn, at any seat,
 // lies at that larger size, neither shrunk nor scrolled.
 export function findTurnSizeProblems(config, scene, turn) {
-	const laid = calculateHandRows(config, scene, {
-		turn,
-		counts: scene.seats.map(() => config.seats.ring.dealtHand),
+	const laid = calculateHandRows({
+		config,
+		table: scene,
+		handState: {
+			turn,
+			counts: scene.seats.map(() => config.seats.ring.dealtHand),
+		},
 	});
 	const seat = laid.seats.find((row) => row.index === turn);
 	if (!seat?.lane) return [];
@@ -107,7 +111,7 @@ export function findTurnSizeProblems(config, scene, turn) {
 	) >
 		scene.waitingWidth * Number.EPSILON * scene.box.width ||
 		seat.row.isScrolling
-		? ["small hand in turn " + seat.at]
+		? [`small hand in turn ${seat.at}`]
 		: [];
 }
 
@@ -115,18 +119,18 @@ function findSeatLayoutProblems(config, scene) {
 	const problems = [];
 	for (const seat of scene.seats) {
 		if (seat.lane && seat.lane[1] - seat.lane[0] < scene.waitingWidth)
-			problems.push("narrow lane " + seat.at);
+			problems.push(`narrow lane ${seat.at}`);
 		if (
 			seat.count > 1 &&
 			!seat.row.isScrolling &&
 			seat.row.step + Number.EPSILON * scene.box.width <
 				calculateLeastHandStep(config, seat.row.cardWidth)
 		)
-			problems.push("covered rank " + seat.at);
+			problems.push(`covered rank ${seat.at}`);
 		if (!isHandOnBark(scene.bark, seat))
-			problems.push("hand " + seat.index + " leaves the bark");
+			problems.push(`hand ${seat.index} leaves the bark`);
 		if (!isPlateOnBark(scene.bark, seat))
-			problems.push("plate " + seat.index + " leaves the bark");
+			problems.push(`plate ${seat.index} leaves the bark`);
 	}
 	return problems;
 }
@@ -142,15 +146,19 @@ function findCrowdedObjects(config, scene, { objects, endPlates, i }) {
 			(name === MIDDLE && other === "arrow")
 		)
 			continue;
-		const required =
-			name === MIDDLE && other.startsWith("hand ")
-				? config.airToMiddle
-				: name === "board" && endPlates.has(other)
-					? config.board.endPlateAir
-					: config.air;
+		let required;
+		if (name === MIDDLE && other.startsWith("hand ")) {
+			required = config.airToMiddle;
+		} else {
+			if (name === "board" && endPlates.has(other)) {
+				required = config.board.endPlateAir;
+			} else {
+				required = config.air;
+			}
+		}
 		const gap = calculateBoxDistance(firstBox, secondBox);
 		if (gap + Number.EPSILON * scene.box.width >= required) continue;
-		problems.push(name + " too close to " + other);
+		problems.push(`${name} too close to ${other}`);
 		overlaps.push(
 			(required - gap) ** 2 +
 				Math.max(

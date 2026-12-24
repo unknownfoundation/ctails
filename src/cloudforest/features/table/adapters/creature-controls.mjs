@@ -11,7 +11,7 @@ export const isOwlCreature = (creature) =>
 	creature.classList.contains(CREATURE_CLASS_PREFIX + CREATURE_OWL);
 
 export function bindCreaturePressListeners(table, selectElements, onPress) {
-	selectElements(CREATURE_SELECTOR, table).forEach((creature) => {
+	for (const creature of selectElements(CREATURE_SELECTOR, table)) {
 		creature.addEventListener("click", () => onPress(creature));
-	});
+	}
 }

@@ -9,9 +9,9 @@ import {
 const RADIO_ROLE = "radio",
 	CHECK_BOX_ROLE = "checkbox";
 
-export function renderQuestionField(question, path, formatHtmlText, field) {
+export function renderQuestionField({ question, path, formatHtmlText, field }) {
 	const source = buildQuestionSource(question, path, field);
-	return source ? ' data-field="' + formatHtmlText(source) + '"' : "";
+	return source ? ` data-field="${formatHtmlText(source)}"` : "";
 }
 
 export function renderQuestionView({
@@ -29,7 +29,7 @@ export function renderQuestionView({
 	reasons,
 }) {
 	const renderFieldReference = (path) =>
-		renderQuestionField(question, path, formatHtmlText, field);
+		renderQuestionField({ question, path, formatHtmlText, field });
 	const renderFieldText = (path, value) =>
 		"<span" +
 		renderFieldReference(path) +
@@ -43,11 +43,13 @@ export function renderQuestionView({
 	function renderChoiceRow(id) {
 		const index = positions.get(id);
 		const choice = question.choices[index];
-		const path = "choices[" + index + "]";
+		const path = `choices[${index}]`;
 		const sentence = question.choice_kind === "sentence";
 		const statement = choice.statement?.text;
-		const explanation = staticLinks?.has(index)
-			? '<div class="choice-explanation"' +
+		let explanation;
+		if (staticLinks?.has(index)) {
+			explanation =
+				'<div class="choice-explanation"' +
 				renderExplanationMark(index, "statement", formatHtmlText) +
 				">" +
 				renderFactLines({
@@ -60,7 +62,7 @@ export function renderQuestionView({
 				(!statement || statement === choice.text
 					? ""
 					: '<p class="choice-say"' +
-						renderFieldReference(path + ".statement.text") +
+						renderFieldReference(`${path}.statement.text`) +
 						">" +
 						formatHtmlText(statement) +
 						"</p>") +
@@ -71,17 +73,21 @@ export function renderQuestionView({
 					word: formatWord,
 					escape: formatHtmlText,
 				}) +
-				"</div>"
-			: reasons
-				? renderVerdictChoiceEvidence({
-						question,
-						index,
-						formatWord,
-						escape: formatHtmlText,
-						links: links.get(index),
-						reason: reasons[index],
-					})
-				: "";
+				"</div>";
+		} else {
+			if (reasons) {
+				explanation = renderVerdictChoiceEvidence({
+					question,
+					index,
+					formatWord,
+					escape: formatHtmlText,
+					links: links.get(index),
+					reason: reasons[index],
+				});
+			} else {
+				explanation = "";
+			}
+		}
 		return (
 			'<li role="none"><button type="button" class="choice' +
 			(sentence ? " is-sentence" : "") +
@@ -93,7 +99,7 @@ export function renderQuestionView({
 			(staticReading ? " disabled" : "") +
 			">" +
 			renderFace({
-				text: renderFieldText(path + ".text", choice.text),
+				text: renderFieldText(`${path}.text`, choice.text),
 			}) +
 			"</button>" +
 			explanation +
@@ -133,22 +139,22 @@ export function renderFactLines({
 	escape: formatHtmlText,
 	field,
 }) {
-	const path = "choices[" + index + "].facts[";
+	const path = `choices[${index}].facts[`;
 	return question.choices[index].facts
 		.map((fact, at) => {
-			const buildFactPart = (name, value) => {
+			const buildFactPart = (name, factValue) => {
 				const source = buildQuestionSource(
 					question,
-					path + at + "]." + name,
+					`${path + at}].${name}`,
 					field,
 				);
 				return {
 					source,
 					html:
 						"<span" +
-						(source ? ' data-field="' + formatHtmlText(source) + '"' : "") +
+						(source ? ` data-field="${formatHtmlText(source)}"` : "") +
 						">" +
-						formatHtmlText(value) +
+						formatHtmlText(factValue) +
 						"</span>",
 				};
 			};
@@ -173,8 +179,8 @@ export function renderFactLines({
 }
 
 export function renderExplanationMark(index, explanation, formatHtmlText) {
-	const path = "choices[" + index + "]." + explanation;
-	return ' data-explanation="' + formatHtmlText(path) + '"';
+	const path = `choices[${index}].${explanation}`;
+	return ` data-explanation="${formatHtmlText(path)}"`;
 }
 
 function renderVerdictChoiceEvidence({
@@ -194,11 +200,11 @@ function renderVerdictChoiceEvidence({
 	if (!isPresent) return "";
 	const reason = statement
 		? '<p class="choice-say"' +
-			renderQuestionField(
+			renderQuestionField({
 				question,
-				"choices[" + index + "]." + explanation + ".text",
+				path: `choices[${index}].${explanation}.text`,
 				formatHtmlText,
-			) +
+			}) +
 			">" +
 			formatHtmlText(statement) +
 			"</p>"
@@ -209,7 +215,7 @@ function renderVerdictChoiceEvidence({
 		">" +
 		facts +
 		reason +
-		(links ? '<div class="choice-sources">' + links + "</div>" : "") +
+		(links ? `<div class="choice-sources">${links}</div>` : "") +
 		"</div>"
 	);
 }

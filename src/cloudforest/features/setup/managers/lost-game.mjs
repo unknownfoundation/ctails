@@ -72,6 +72,6 @@ export function takeLostGame() {
 }
 
 export function showAnswerStorageNotice() {
-	if (!isSetupReview() && !gameStorageUnavailable)
+	if (!(isSetupReview() || gameStorageUnavailable))
 		showForestNotice("notice.history", showAnswerStorageNotice);
 }

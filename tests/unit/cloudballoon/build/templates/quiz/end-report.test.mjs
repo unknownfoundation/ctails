@@ -8,6 +8,14 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderEndReport } from "../../../../../../src/cloudballoon/build/templates/quiz/end-report.mjs";
 
+const ID_END_HEADING_RIGHT_PATTERN =
+	/id="end-heading"[^>]*>end.right=2 end.review=1/;
+const OL_CLASS_MISSED_LI_PATTERN =
+	/<ol class="missed">\s*<li id="miss">One<\/li>/;
+const ID_SUMMIT_HEADING_END_PATTERN =
+	/id="summit-heading"[^>]*>end.right=3 end.none/;
+const HREF_INDEX_PATTERN = /href="index.html"/;
+
 it("draws the ordinary miss list and the separate summit count from supplied values", () => {
 	const html = renderEndReport({
 		right: 2,
@@ -16,12 +24,12 @@ it("draws the ordinary miss list and the separate summit count from supplied val
 		total: 3,
 		renderMasthead: () => "<header></header>",
 		renderLabelledWord: (key) => key,
-		renderCountedWord: (key, count) => key + "=" + count,
+		renderCountedWord: (key, count) => `${key}=${count}`,
 	});
-	assert.match(html, /id="end-heading"[^>]*>end.right=2 end.review=1/);
-	assert.match(html, /<ol class="missed">\s*<li id="miss">One<\/li>/);
-	assert.match(html, /id="summit-heading"[^>]*>end.right=3 end.none/);
-	assert.match(html, /href="index.html"/);
+	assert.match(html, ID_END_HEADING_RIGHT_PATTERN);
+	assert.match(html, OL_CLASS_MISSED_LI_PATTERN);
+	assert.match(html, ID_SUMMIT_HEADING_END_PATTERN);
+	assert.match(html, HREF_INDEX_PATTERN);
 });
 
 const byClass = (root, name) =>

@@ -8,6 +8,9 @@ import {
 } from "../../../../shared/repository/product-discovery.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const CHOOSE_ONE_SITE_FROM_RECEIVED_LOCAL_PATTERN =
+	/choose one site from .*\(received local\)/;
+
 const sourceReaders = (prepared) => ({
 	sourceFolder: "src",
 	dataFolder: "data",
@@ -35,7 +38,7 @@ for (const [name, ignored] of [
 		});
 		const select = () =>
 			readRequestedChecks(
-				["local", "--root=" + context.root, "--check=pages"],
+				["local", `--root=${context.root}`, "--check=pages"],
 				{
 					readChecks: () => [
 						{
@@ -52,7 +55,7 @@ for (const [name, ignored] of [
 
 		if (ignored) {
 			assert.deepEqual(discovered, ["soup"]);
-			assert.throws(select, /choose one site from .*\(received local\)/);
+			assert.throws(select, CHOOSE_ONE_SITE_FROM_RECEIVED_LOCAL_PATTERN);
 		} else {
 			assert.deepEqual(discovered, ["local", "soup"]);
 			const request = select();

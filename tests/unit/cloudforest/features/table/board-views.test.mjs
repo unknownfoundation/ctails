@@ -3,12 +3,13 @@
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { buildScheduledGames } from "../../../../../src/cloudforest/deferred-table.mjs";
-import { game } from "../../../../support/cloudforest/sheet-table.mjs";
+import { game } from "../../../../fixtures/cloudforest/sheet-table.mjs";
 import {
 	lastCardGame,
 	ladderGame as ladder,
 } from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { collectGame as collect } from "../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { compareAsText } from "../../../../support/compare-as-text.mjs";
 
 it("supplies the scheduled game's real identities from the sole factory", () => {
 	const scheduled = buildScheduledGames();
@@ -23,12 +24,15 @@ it("supplies the scheduled game's real identities from the sole factory", () => 
 
 describe("Verdict and Continue", () => {
 	for (const rule of [lastCardGame, ladder, collect]) {
-		const kinds =
-			rule === lastCardGame
-				? ["number", "jack", "queen", "king", "ace", "joker"]
-				: rule === ladder
-					? ["number", "jack", "ace"]
-					: ["number"];
+		const kinds = (() => {
+			if (rule === lastCardGame) {
+				return ["number", "jack", "queen", "king", "ace", "joker"];
+			}
+			if (rule === ladder) {
+				return ["number", "jack", "ace"];
+			}
+			return ["number"];
+		})();
 		for (const kind of kinds)
 			for (const [hook, outcome] of [
 				["hit", "right"],
@@ -43,11 +47,19 @@ describe("Verdict and Continue", () => {
 						" keeps the same Continue steps after its verdict",
 					() => {
 						let match, play;
+						const createKeepsSameContinueStepsVerdictCase = () => (a) =>
+							match.table.cardPlaces[a.id].kind === kind;
 						for (let seed = 0; seed < 64 && !play; seed++) {
-							match = game(rule.id, 3, 5, undefined, seed);
+							match = game({
+								id: rule.id,
+								seats: 3,
+								length: 5,
+								records: undefined,
+								seed,
+							});
 							play = match
 								.actions("play")
-								.find((a) => match.table.cardPlaces[a.id].kind === kind);
+								.find(createKeepsSameContinueStepsVerdictCase());
 						}
 						assert.ok(play);
 						match.press(play);
@@ -68,7 +80,7 @@ describe("Verdict and Continue", () => {
 });
 
 it("Ladder accepts every suit and gives a rank the same verdict weight in each", () => {
-	const { table } = game("ladder", 2, 5);
+	const { table } = game({ id: "ladder", seats: 2, length: 5 });
 	for (const [rank, weight] of [
 		["2", 1],
 		["J", 2],
@@ -79,7 +91,7 @@ it("Ladder accepts every suit and gives a rank the same verdict weight in each",
 		);
 		assert.deepEqual(
 			faces.map((face) => face.suit).sort(),
-			table.rules.shared.deck.playSuits.toSorted(),
+			table.rules.shared.deck.playSuits.toSorted(compareAsText),
 		);
 		for (const face of faces) {
 			assert.equal(ladder.fits(table, face.id), true);

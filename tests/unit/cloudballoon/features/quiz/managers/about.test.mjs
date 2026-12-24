@@ -4,12 +4,12 @@ import {
 	bindQuizAbout,
 	openAbout,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/about.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 import { dialogState } from "../../../../../../src/cloudballoon/features/quiz/managers/dialog-state.mjs";
 
 it("sets the open reading as the blocking dialog and clears ownership when it closes", (test) => {
 	const calls = [];
-	const trigger = { addEventListener() {}, matches: () => false };
+	const trigger = { addEventListener: () => undefined, matches: () => false };
 	const heading = {
 		focus() {
 			calls.push("focus heading");
@@ -22,7 +22,7 @@ it("sets the open reading as the blocking dialog and clears ownership when it cl
 			this.open = true;
 		},
 		addEventListener(type, handler) {
-			this[type + "Listener"] = handler;
+			this[`${type}Listener`] = handler;
 		},
 		close() {
 			this.open = false;
@@ -35,10 +35,10 @@ it("sets the open reading as the blocking dialog and clears ownership when it cl
 	});
 	const home = {
 		matches: () => false,
-		focus() {},
-		setAttribute() {},
-		addEventListener() {},
-		removeAttribute() {},
+		focus: () => undefined,
+		setAttribute: () => undefined,
+		addEventListener: () => undefined,
+		removeAttribute: () => undefined,
 	};
 	bindQuizAbout();
 	openAbout(home);

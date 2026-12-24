@@ -27,8 +27,8 @@ export function buildComparisonView({
 					},
 				})
 			: formatHtmlText(column.heading.text);
-		const renderCell = (cellForm, body) =>
-			`<td role="cell" class="${cellForm}"${value ? ` id="${buildDomId(pointer)}"` : ""} data-heading="${heading}">${body}</td>`;
+		const renderCell = (form, body) =>
+			`<td role="cell" class="${form}"${value ? ` id="${buildDomId(pointer)}"` : ""} data-heading="${heading}">${body}</td>`;
 		if (cellForm === "nil")
 			return renderCell(
 				cellForm,

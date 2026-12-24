@@ -215,7 +215,7 @@ class ProductDistribution {
 			: this.findScript(staged);
 
 		if (
-			path.startsWith(this.product + "/") &&
+			path.startsWith(`${this.product}/`) &&
 			this.files.existsSync(sourcePath)
 		)
 			return this.writeHashedScript(path, this.files.readFileSync(sourcePath));
@@ -243,7 +243,7 @@ class ProductDistribution {
 		if (!(logical && this.sources.exists(logical))) {
 			// Earlier stages can deliver an asset directly at its public address.
 			const isAvailable =
-				(logical || at.startsWith(this.product + "/")) &&
+				(logical || at.startsWith(`${this.product}/`)) &&
 				this.files.statSync(abs, { throwIfNoEntry: false })?.isFile();
 
 			if (!isAvailable) {
@@ -395,7 +395,7 @@ class ProductDistribution {
 	}
 
 	retainOtherSharedAssets(pathsToKeep) {
-		const shared = FAMILY_OUTPUT_FOLDER + "/";
+		const shared = `${FAMILY_OUTPUT_FOLDER}/`;
 		const dependencies = new Map();
 		const retainResources = (path) => {
 			const { sizes } = this.readWeight(path, {
@@ -465,7 +465,7 @@ class ProductDistribution {
 		const result = this.buildParts(this.settings.parts, (scriptIndex) =>
 			this.readPageWeights(scriptIndex),
 		);
-		for (const problem of result.problems) this.noteProblem("dist: " + problem);
+		for (const problem of result.problems) this.noteProblem(`dist: ${problem}`);
 		if (result.scriptIndex)
 			for (const page of this.pages)
 				this.writePageAddresses(page, ["data-part-list"], () =>

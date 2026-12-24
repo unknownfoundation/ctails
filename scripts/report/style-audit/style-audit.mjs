@@ -33,11 +33,11 @@ const readBuiltStylesheet = (address) => {
 	const file = join(ROOT, address);
 	return existsSync(file) ? readFileSync(file, "utf8") : undefined;
 };
-const renderTableRow = (cells) => "| " + cells.join(" | ") + " |";
+const renderTableRow = (cells) => `| ${cells.join(" | ")} |`;
 const renderSpellings = (entry) =>
 	[...entry.spellings]
 		.slice(0, MAX_SPELLINGS)
-		.map((value) => "`" + value + "`")
+		.map((value) => `\`${value}\``)
 		.join(", ");
 
 const formatColourUsage = (css, tokens) => {
@@ -153,12 +153,12 @@ const buildStylesheetAudit = ({
 		lines.push(
 			renderTableRow([
 				value,
-				"`" + spelling + "`",
+				`\`${spelling}\``,
 				what,
 				tempo,
 				entry.count,
-				exact ? "`" + exact[0] + "`" : "no step",
-				take.startsWith("--") ? "`" + take + "`" : take,
+				exact ? `\`${exact[0]}\`` : "no step",
+				take.startsWith("--") ? `\`${take}\`` : take,
 				verdict,
 			]),
 		);
@@ -176,10 +176,10 @@ const buildStylesheetAudit = ({
 		if (isOffScale) off += entry.count;
 		lines.push(
 			renderTableRow([
-				"`" + value + "`",
+				`\`${value}\``,
 				renderSpellings(entry),
 				entry.count,
-				step.startsWith("--") ? "`" + step + "`" : step,
+				step.startsWith("--") ? `\`${step}\`` : step,
 				action,
 			]),
 		);

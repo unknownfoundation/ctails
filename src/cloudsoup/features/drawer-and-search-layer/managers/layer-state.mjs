@@ -1,5 +1,10 @@
 // The phone head and its navigation share a single modal boundary when open.
-export function buildLayerState(page, view, placeLayout, dismissSearchResults) {
+export function buildLayerState({
+	page,
+	view,
+	placeLayout,
+	dismissSearchResults,
+}) {
 	const { behind, drawer, search, servicesButton, side } = page;
 	let drawerOpen = false;
 	let searchOpen = false;
@@ -62,7 +67,7 @@ export function buildLayerState(page, view, placeLayout, dismissSearchResults) {
 		if (shouldReturnFocus) page.focusSearchOpener();
 	}
 
-	view.showTopbar();
+	view.showTopBar();
 	page.onDrawerPress(() => {
 		if (drawerOpen) hideDrawer(true);
 		else showDrawer(false);

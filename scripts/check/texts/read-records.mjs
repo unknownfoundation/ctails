@@ -36,7 +36,7 @@ export const readRecord = (
 	if (!schemaCache.has(schema))
 		schemaCache.set(schema, JSON.parse(sources.readFile(schema, "utf8")));
 
-	const path = join(folder, file + ".json");
+	const path = join(folder, `${file}.json`);
 	const value = JSON.parse(sources.readFile(path, "utf8"));
 	const findings = checkRecord(schemaCache.get(schema), value, {
 		root: path,
@@ -61,7 +61,7 @@ const readSoupTexts = (set, record, { product }) => {
 			const reference = value.text?.ref ?? value.value?.ref;
 			if (!reference?.endsWith(".text"))
 				throw new Error("Cloud Soup condition has no referenced value");
-			set(reference.slice(0, -"text".length) + "condition", value.condition);
+			set(`${reference.slice(0, -"text".length)}condition`, value.condition);
 		}
 		for (const child of Object.values(value)) readMarkedReferences(child);
 	};
@@ -69,13 +69,13 @@ const readSoupTexts = (set, record, { product }) => {
 	readMarkedReferences(index.site);
 	readMarkedReferences(index.assets);
 	for (const id of index.areas) {
-		const area = record(product, "areas/" + id, "area");
+		const area = record(product, `areas/${id}`, "area");
 		readMarkedReferences(area);
 		set(
-			product + "/index.json#areas[id=" + selectChoice(id) + "].name",
+			`${product}/index.json#areas[id=${selectChoice(id)}].name`,
 			area.name.text,
 		);
-		for (const card of record(product, "cards/" + id, "cards")) {
+		for (const card of record(product, `cards/${id}`, "cards")) {
 			readMarkedReferences(card);
 			set(card.name.ref.slice(0, -".name".length), {
 				unfold: card.unfold,
@@ -113,7 +113,7 @@ const readBalloonTexts = (set, record, { product }) => {
 	for (const group of catalogue.groups ?? []) set(group.field, group.name);
 	for (const label of catalogue.labels) set(label.field, label);
 	for (const id of catalogue.areas) {
-		const area = record(product, "areas/" + id, "area");
+		const area = record(product, `areas/${id}`, "area");
 		set(area.field, area.name);
 		for (const question of area.questions) set(question.field, question);
 	}
@@ -140,18 +140,18 @@ const readForestTexts = (set, record, { product, root, evidence, sources }) => {
 	});
 
 	set(ruleSource("").setting, ruleFields(book));
-	set(product + "/rules.json#", exported);
+	set(`${product}/rules.json#`, exported);
 
 	const nameSources = [];
 
 	for (const { name, sourceIndex } of record(product, "setup/names"))
 		nameSources[sourceIndex] = name;
-	set(product + "/names.json#names", nameSources);
-	set(product + "/asks.json#asks", record(product, "setup/asks"));
+	set(`${product}/names.json#names`, nameSources);
+	set(`${product}/asks.json#asks`, record(product, "setup/asks"));
 
 	const cards = record(product, "deck/cards");
 
-	set(product + "/deck.json#card_count", cards.length);
+	set(`${product}/deck.json#card_count`, cards.length);
 
 	const areasByCard = new Map(cards.map((card) => [card.id, card.area]));
 
@@ -164,7 +164,7 @@ const readForestTexts = (set, record, { product, root, evidence, sources }) => {
 			area.name,
 		);
 	for (const page of record(product, "deck/pages")) {
-		set(product + "/deck.json#cards[id=" + selectChoice(page.id) + "]", page);
+		set(`${product}/deck.json#cards[id=${selectChoice(page.id)}]`, page);
 		const service =
 			evidence.referenceProduct +
 			"/areas/" +
@@ -172,11 +172,11 @@ const readForestTexts = (set, record, { product, root, evidence, sources }) => {
 			".json#services[id=" +
 			selectChoice(page.service.id) +
 			"]";
-		set(service + ".name", page.service.name);
-		set(service + ".short_name", page.service.short_name);
+		set(`${service}.name`, page.service.name);
+		set(`${service}.short_name`, page.service.short_name);
 		if (page.quote)
 			set(
-				service + ".quotes[id=" + selectChoice(page.quote.id) + "].text",
+				`${service}.quotes[id=${selectChoice(page.quote.id)}].text`,
 				page.quote.text,
 			);
 	}
@@ -192,11 +192,11 @@ const readSunsetTexts = (set, record, { product }) => {
 
 	set(index.checkedField, index.checkedOn);
 	set(
-		product + "/register.json#schedules",
+		`${product}/register.json#schedules`,
 		record(product, "register/schedules"),
 	);
 	for (const kind of ["entries", "renames", "versions"]) {
-		for (const entry of record(product, "register/" + kind)) {
+		for (const entry of record(product, `register/${kind}`)) {
 			set(entry.ref, entry.record);
 			if (entry.oldNameNowNames)
 				set(entry.oldNameNowNames.field, entry.oldNameNowNames.name);
@@ -243,9 +243,9 @@ export const buildRecordReaderFromEvidence = (
 			recordsByKind[evidence.recordKinds[product]?.kind]?.(
 				(fieldName, value) => {
 					if (typeof fieldName !== "string")
-						throw new Error(product + ": missing reference in page record");
+						throw new Error(`${product}: missing reference in page record`);
 					if (fields.has(fieldName) && fields.get(fieldName) !== value)
-						throw new Error(product + ": conflicting records for " + fieldName);
+						throw new Error(`${product}: conflicting records for ${fieldName}`);
 					fields.set(fieldName, value);
 				},
 				writeRecord,
@@ -259,7 +259,7 @@ export const buildRecordReaderFromEvidence = (
 			const end = Math.max(key.lastIndexOf("."), key.lastIndexOf("["));
 			const hash = key.indexOf("#");
 			if (hash < 0 || key.length === hash + 1)
-				return { found: false, why: "no page record for " + reference };
+				return { found: false, why: `no page record for ${reference}` };
 			key = key.slice(0, Math.max(end, hash + 1));
 		}
 

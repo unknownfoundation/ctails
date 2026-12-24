@@ -11,6 +11,10 @@ import { startPageInputs } from "../../../../../../src/cloudforest/build/page-in
 import { readSiteWord } from "../../../../../../src/cloudforest/build/content/locales.mjs";
 import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
 
+const DATA_FIELD_CLOUDFOREST_DECK_PATTERN =
+	/data-field="cloudforest\/deck\/cards.json"/;
+const POINTS_PATTERN = /points/;
+
 it("names a Ladder timeout even when the timed attempt would move the rung down", () => {
 	const board = buildLadderBoardPresentation({
 		tablePosition: { phase: "question" },
@@ -27,7 +31,7 @@ it("uses the physical Collect card to decide who the question names", () => {
 		tablePosition: { phase: "answer", cardPlaces: places },
 		activeQuestion: { placeId: "slot" },
 		formatWord: (key) => key,
-		words: (key, values) => (values ? key + " " + values.service : key),
+		words: (key, values) => (values ? `${key} ${values.service}` : key),
 		question: ({ header }) => header,
 	});
 	assert.equal(
@@ -64,12 +68,12 @@ describe("The slots on the playing table", () => {
 			areaNames: { "business-applications": "Business applications" },
 			flashWorth: () => 200,
 		}).html;
-		assert.match(html, /data-field="cloudforest\/deck\/cards.json"/);
+		assert.match(html, DATA_FIELD_CLOUDFOREST_DECK_PATTERN);
 		assert.equal((html.match(/data-card=/g) ?? []).length, 2);
 		assert.equal(
 			(html.match(/<b class="rank worth">200<\/b>/g) ?? []).length,
 			2,
 		);
-		assert.doesNotMatch(html, /points/);
+		assert.doesNotMatch(html, POINTS_PATTERN);
 	});
 });

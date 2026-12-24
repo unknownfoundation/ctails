@@ -7,17 +7,22 @@ it("passes the pictured footer and native About control settings to the family r
 	const words = { foot: {} };
 	const template = "family-footer";
 	assert.equal(
-		renderFoot("cloudsoup/index.html", { buildVersion: "1.1.0" }, template, {
-			renderSiteFoot: (inputs) => {
-				supplied = inputs;
-				return "made footer";
+		renderFoot({
+			pagePath: "cloudsoup/index.html",
+			buildStamp: { buildVersion: "1.1.0" },
+			templatePath: template,
+			markup: {
+				renderSiteFoot: (inputs) => {
+					supplied = inputs;
+					return "made footer";
+				},
+				renderFootScene: (image) => `Scene ${image}`,
+				aboutWords: words,
+				readRawWord: () => "opens a new tab",
+				usedWordKeys: new Set(),
+				renderLeavingMark: () => "mark",
+				drawing: (name) => `Drawing ${name}`,
 			},
-			renderFootScene: (image) => "Scene " + image,
-			aboutWords: words,
-			readRawWord: () => "opens a new tab",
-			usedWordKeys: new Set(),
-			renderLeavingMark: () => "mark",
-			drawing: (name) => "Drawing " + name,
 		}),
 		"made footer",
 	);

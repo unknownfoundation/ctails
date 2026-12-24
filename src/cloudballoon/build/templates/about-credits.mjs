@@ -17,16 +17,19 @@ import {
 import { renderAboutBody } from "../../../shared/windows/render-about-body.mjs";
 import { renderNamedSourceLink } from "../../../shared/sources/source-links.mjs";
 
+const dataLabelPattern = /data-label="([^"]+)"/;
+const awsHostPattern = /(^|\.)aws\.amazon\.com$/;
+
 function renderOutsideLink(address, title) {
-	if (/(^|\.)aws\.amazon\.com$/.test(new URL(address).hostname)) {
-		const [, label] = title.match(/data-label="([^"]+)"/);
+	if (awsHostPattern.test(new URL(address).hostname)) {
+		const [, label] = title.match(dataLabelPattern);
 		return renderNamedSourceLink({
 			source: { address, label, name: formatWord(label) },
 			word: formatWord,
 			escape: formatHtmlText,
 		});
 	}
-	return `<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${title} ${renderLabelledWord("common.newTab", {}, "span", ' class="visually-hidden"')}</a>`;
+	return `<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${title} ${renderLabelledWord("common.newTab", {}, { tag: "span", attributes: ' class="visually-hidden"' })}</a>`;
 }
 
 const attribution = {
@@ -37,7 +40,7 @@ const attribution = {
 	outLink: renderOutsideLink,
 };
 const renderCreditRow = (term, content) =>
-	`${renderLabelledWord(term, {}, "dt")}<dd>${content}</dd>`;
+	`${renderLabelledWord(term, {}, { tag: "dt" })}<dd>${content}</dd>`;
 function renderCredits() {
 	return (
 		renderAwsLicences(attribution) +
@@ -63,7 +66,11 @@ export function renderQuizAboutBody() {
 			"<p>",
 			'<p class="source-links">',
 		),
-		privacy: renderLabelledWord("about.parts.privacy.cloudballoon", {}, "p"),
+		privacy: renderLabelledWord(
+			"about.parts.privacy.cloudballoon",
+			{},
+			{ tag: "p" },
+		),
 		credits: renderCredits(),
 		maker: renderMakerLink(
 			aboutWords.foot.makerAddress,

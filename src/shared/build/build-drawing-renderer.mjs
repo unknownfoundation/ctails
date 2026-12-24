@@ -21,9 +21,9 @@ const buildDrawingRenderer = (folder, root) => {
 		return cachedDrawings.get(name);
 	};
 	const renderDrawing = (name, slots = {}) =>
-		readDrawingFile(name).replace(slot, (match, slot) => {
-			if (slot in slots) return String(slots[slot]);
-			writeBuildProblem(`the drawing ${name} has no value for {{${slot}}}`);
+		readDrawingFile(name).replace(slot, (match, slotName) => {
+			if (slotName in slots) return String(slots[slotName]);
+			writeBuildProblem(`the drawing ${name} has no value for {{${slotName}}}`);
 
 			return match;
 		});

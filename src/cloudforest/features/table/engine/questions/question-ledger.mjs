@@ -14,13 +14,13 @@ export function requireAdmissibleQuestions(questions, attempts = []) {
 	const evidence = new Set();
 	for (const { id, rests_on: pointers } of questions) {
 		if (!id || ids.has(id))
-			throw new Error("Question ID is missing or repeated: " + id);
+			throw new Error(`Question ID is missing or repeated: ${id}`);
 		if (
 			!pointers?.length ||
 			pointers.some((pointer) => !pointer || evidence.has(pointer)) ||
 			new Set(pointers).size !== pointers.length
 		)
-			throw new Error("Question evidence is missing or shared: " + id);
+			throw new Error(`Question evidence is missing or shared: ${id}`);
 		ids.add(id);
 		for (const pointer of pointers) evidence.add(pointer);
 	}
@@ -48,7 +48,7 @@ export function findQuestionCandidates(
 export function applyQuestionBinding(table, id, random) {
 	const { ledger, cardQuestions, previouslyAnswered } = table;
 	const questions = Object.values(ledger.questions);
-	const uses = new Map(questions.map(({ id }) => [id, 0]));
+	const uses = new Map(questions.map(({ id: questionId }) => [questionId, 0]));
 	for (const attempt of ledger.attempts)
 		uses.set(attempt.questionId, uses.get(attempt.questionId) + 1);
 	for (const bound of Object.values(cardQuestions))
@@ -74,11 +74,16 @@ export function buildQuestionAttempt(ledger, place, options) {
 	const candidates =
 		options.candidates ?? findQuestionCandidates(ledger, place, options);
 	if (!candidates.length) return null;
-	const isFresh =
-		!(ledger.discarded > 0) &&
-		!ledger.attempts.some((attempt) => attempt.questionId === candidates[0].id);
+	const isFresh = !(
+		ledger.discarded > 0 ||
+		ledger.attempts.some(
+			(earlierAttempt) => earlierAttempt.questionId === candidates[0].id,
+		)
+	);
 	const unfamiliar = isFresh
-		? candidates.filter((question) => !answered.has(question.id))
+		? candidates.filter(
+				(candidateQuestion) => !answered.has(candidateQuestion.id),
+			)
 		: [];
 	const pool = unfamiliar.length ? unfamiliar : candidates;
 	const lastAsked = new Map(
@@ -86,9 +91,9 @@ export function buildQuestionAttempt(ledger, place, options) {
 	);
 	const question = isFresh
 		? pool[Math.floor(random() * pool.length)]
-		: pool.reduce((oldest, question) =>
-				lastAsked.get(question.id) < lastAsked.get(oldest.id)
-					? question
+		: pool.reduce((oldest, candidateQuestion) =>
+				lastAsked.get(candidateQuestion.id) < lastAsked.get(oldest.id)
+					? candidateQuestion
 					: oldest,
 			);
 	const attempt = {
@@ -116,7 +121,7 @@ export function buildQuestionAttempt(ledger, place, options) {
 export function applyQuestionVerdict(ledger, outcome) {
 	const attempt = ledger.attempts.at(-1);
 	if (!attempt || attempt.outcome !== null || !VERDICTS.includes(outcome))
-		throw new Error("No open attempt for verdict " + outcome);
+		throw new Error(`No open attempt for verdict ${outcome}`);
 	return {
 		...ledger,
 		attempts: [...ledger.attempts.slice(0, -1), { ...attempt, outcome }],

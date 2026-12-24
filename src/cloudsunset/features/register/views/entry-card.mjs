@@ -11,22 +11,22 @@ import {
 // the links of an entry, in the one order of every entry: its card, the page its fact stands on, what supports it (a
 // lifecycle list, a support policy or schedule), its guide, the announcement it is sourced from, and further reading
 // last; each under the name of what its page is, an address shown once under its first name, and no name twice
-function renderLinks(
+function renderLinks({
 	registerEntry,
 	state,
-	{
+	details: {
 		citations: { name, ref: fieldReference, isBasedOnAnnouncement, citations },
 		date,
 		replacement,
 	},
-	{
+	words: {
 		readRawWord,
 		renderNamedSource,
 		renderLabelledWord,
 		renderDay,
 		formatDayMonthYear,
 	},
-) {
+}) {
 	if (isBasedOnAnnouncement) readRawWord("card.announcementReadOn");
 	const chips = [];
 	for (const { address, label, standsOn: basis, readOn: day } of citations) {
@@ -60,7 +60,7 @@ function renderLinks(
 	}
 	const status = readRawWord(GROUP_WORDS[state]);
 	const shownState = date
-		? readRawWord(date.key) + " " + formatDayMonthYear(date.day)
+		? `${readRawWord(date.key)} ${formatDayMonthYear(date.day)}`
 		: status;
 	const { replacement: replacementStatus, destination } = replacement;
 	const webSearch = renderWebSearch({
@@ -78,9 +78,7 @@ function renderLinks(
 		nameRef: fieldReference,
 	});
 	if (webSearch) chips.push(`<li>${webSearch}</li>`);
-	return chips.length
-		? '<ul class="source-links">' + chips.join("") + "</ul>"
-		: "";
+	return chips.length ? `<ul class="source-links">${chips.join("")}</ul>` : "";
 }
 
 // the days the record holds that its row does not show: the row names one day, so the card never says it again, and a day
@@ -90,9 +88,7 @@ function renderDays(registerEntry, days, { renderLabelledWord, renderDay }) {
 		({ field, key, day }) =>
 			`<div>${renderLabelledWord(key, { tag: "dt" })}<dd>${renderDay(day, `${registerEntry.ref}.${field}`)}</dd></div>`,
 	);
-	return cells.length
-		? '<dl class="card-days">' + cells.join("") + "</dl>"
-		: "";
+	return cells.length ? `<dl class="card-days">${cells.join("")}</dl>` : "";
 }
 
 function renderFacts(facts, renderLabelledWord) {
@@ -101,11 +97,11 @@ function renderFacts(facts, renderLabelledWord) {
 			attrs: `${isScope ? ' class="scope-tag"' : ""} data-closed-set="${set}" data-closed-value="${formatHtmlText(value)}"`,
 		}),
 	);
-	return cells.length ? '<p class="card-facts">' + cells.join("") + "</p>" : "";
+	return cells.length ? `<p class="card-facts">${cells.join("")}</p>` : "";
 }
 
 // the card whole: the open card repeats neither the head's line Move to nor the state its group already names
-export function renderEntryCardView(registerEntry, state, details, words) {
+export function renderEntryCardView({ registerEntry, state, details, words }) {
 	const { renderLabelledWord } = words;
 	const { record } = registerEntry;
 	let body = renderFacts(details.facts, renderLabelledWord);
@@ -123,5 +119,5 @@ export function renderEntryCardView(registerEntry, state, details, words) {
 			sources: { name: { field } },
 		});
 	}
-	return body + renderLinks(registerEntry, state, details, words);
+	return body + renderLinks({ registerEntry, state, details, words });
 }

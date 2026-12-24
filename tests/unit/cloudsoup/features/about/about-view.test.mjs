@@ -19,6 +19,23 @@ import {
 } from "../../../../../src/cloudsoup/build/content/read-reference.mjs";
 import { renderNamedSource } from "../../../../../src/cloudsoup/build/content/sources.mjs";
 
+const DIALOG_ID_ABOUT_OPEN_PATTERN = /<dialog[^>]+id="about"[^>]+open/;
+const ID_ABOUT_PATTERN = /id="about-h"/;
+const ID_AB_LICENCES_PATTERN = /id="ab-licences"/;
+const DATA_LABEL_CREDITS_FACES_PATTERN = /data-label="credits.faces"/;
+const HREF_HTTPS_EXAMPLE_TEST_PATTERN =
+	/href="https:\/\/example.test\/source-a"[^>]*>.*data-label="credits.besley"/;
+const HREF_HTTPS_EXAMPLE_TEST_EXPRESSION =
+	/href="https:\/\/example.test\/source-b"[^>]*>.*data-label="credits.outfit"/;
+const DATA_LABEL_ATTRIBUTION_FONTS_PATTERN = /data-label="attribution.fonts"/;
+const DATA_LABEL_ATTRIBUTION_FONTS_EXPRESSION =
+	/data-label="attribution.fonts"|data-label="credits.faces"/;
+const HREF_HTTPS_EXAMPLE_TEST_TEXT_PATTERN =
+	/href="https:\/\/example.test\/icons"[^>]*>.*data-label="credits.iconsPackage"/;
+const HREF_HTTPS_EXAMPLE_TEST_MATCH =
+	/href="https:\/\/example.test\/other-licence"/;
+const DATA_NOTICE_ICONS_PATTERN = /data-notice="icons"/;
+
 function renderAbout(assets) {
 	const view = buildAboutView({
 		aboutWords,
@@ -38,9 +55,9 @@ function renderAbout(assets) {
 
 it("keeps the opening About heading and credit address inside the reading dialog", () => {
 	const markup = renderAbout(bundledAssets);
-	assert.match(markup, /<dialog[^>]+id="about"[^>]+open/);
-	assert.match(markup, /id="about-h"/);
-	assert.match(markup, /id="ab-licences"/);
+	assert.match(markup, DIALOG_ID_ABOUT_OPEN_PATTERN);
+	assert.match(markup, ID_ABOUT_PATTERN);
+	assert.match(markup, ID_AB_LICENCES_PATTERN);
 });
 
 const licence = "https://example.test/font-licence";
@@ -60,16 +77,10 @@ const secondFont = {
 
 it("lists two fonts under one shared licence while preserving each source", () => {
 	const markup = renderAbout([firstFont, secondFont]);
-	assert.match(markup, /data-label="credits.faces"/);
+	assert.match(markup, DATA_LABEL_CREDITS_FACES_PATTERN);
 	assert.equal(markup.split(`href="${licence}"`).length, 2);
-	assert.match(
-		markup,
-		/href="https:\/\/example.test\/source-a"[^>]*>.*data-label="credits.besley"/,
-	);
-	assert.match(
-		markup,
-		/href="https:\/\/example.test\/source-b"[^>]*>.*data-label="credits.outfit"/,
-	);
+	assert.match(markup, HREF_HTTPS_EXAMPLE_TEST_PATTERN);
+	assert.match(markup, HREF_HTTPS_EXAMPLE_TEST_EXPRESSION);
 });
 
 it("renders each font's own licence when either the word or address differs", () => {
@@ -78,8 +89,8 @@ it("renders each font's own licence when either the word or address differs", ()
 		{ ...secondFont, licence: "mit" },
 	]) {
 		const markup = renderAbout([firstFont, varied]);
-		assert.match(markup, /data-label="attribution.fonts"/);
-		assert.doesNotMatch(markup, /data-label="credits.faces"/);
+		assert.match(markup, DATA_LABEL_ATTRIBUTION_FONTS_PATTERN);
+		assert.doesNotMatch(markup, DATA_LABEL_CREDITS_FACES_PATTERN);
 		assert.equal(
 			(
 				markup.match(
@@ -99,15 +110,9 @@ it("keeps an icon package's distinct source and licence out of the font list", (
 		sourceAddress: "https://example.test/icons",
 	};
 	const markup = renderAbout([icon]);
-	assert.doesNotMatch(
-		markup,
-		/data-label="attribution.fonts"|data-label="credits.faces"/,
-	);
-	assert.match(
-		markup,
-		/href="https:\/\/example.test\/icons"[^>]*>.*data-label="credits.iconsPackage"/,
-	);
-	assert.match(markup, /href="https:\/\/example.test\/other-licence"/);
+	assert.doesNotMatch(markup, DATA_LABEL_ATTRIBUTION_FONTS_EXPRESSION);
+	assert.match(markup, HREF_HTTPS_EXAMPLE_TEST_TEXT_PATTERN);
+	assert.match(markup, HREF_HTTPS_EXAMPLE_TEST_MATCH);
 });
 
 it("counts the icon package address once when it is also its licence", () => {
@@ -120,5 +125,5 @@ it("counts the icon package address once when it is also its licence", () => {
 	};
 	const markup = renderAbout([icon]);
 	assert.equal(markup.split(`href="${address}"`).length, 2);
-	assert.match(markup, /data-notice="icons"/);
+	assert.match(markup, DATA_NOTICE_ICONS_PATTERN);
 });

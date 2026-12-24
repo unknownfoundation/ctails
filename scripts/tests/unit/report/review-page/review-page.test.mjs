@@ -18,8 +18,28 @@ import { ROOT } from "../../../../shared/testing/roots.mjs";
 import {
 	context,
 	frame,
-} from "../../../../../tests/support/review-fixture.mjs";
+} from "../../../../shared/testing/fixtures/review-fixture.mjs";
 import { reportFixture } from "../../../../shared/testing/fixtures/report-fixture.mjs";
+
+const EXACT_PAIR_DIGIT_DIFF_PNG_PATTERN = /^pair-\d+-(A|B|diff)\.png$/;
+const DATA_RUN_AMP_PATTERN = /data-run="a &amp; b"/;
+const DIFFERENCE_2_OCCURRENCES_PATTERN = /Difference · 2 occurrences/;
+const SECTION_ID_PAIR_1_PATTERN = /<section id="pair-1"/;
+const PAIR_2_TERMS_AMP_SOURCES_PATTERN = /#pair-2.+terms &amp; sources/;
+const PAIR_2_DIFF_PNG_PATTERN = /pair-2-diff\.png/;
+const STYLE_FRAME_DISPLAY_BLOCK_PATTERN =
+	/<style>\.frame \{ display: block; \}<\/style>/;
+const MISSING_FRAME_FILE_PATTERN =
+	/expected a frame in the run folder: pair-1-A\.png/;
+const EXPECTED_REVIEW_HTML_IN_THE_RUN_FOLDER_PATTERN =
+	/expected review\.html in the run folder/;
+const UNSTEADY_REFERENCE_PATTERN = /Unsteady reference/;
+const DIFFERENCE_PATTERN = /Difference/;
+const FIRST_TAKE_PATTERN = /A \(first take\)/;
+const SECOND_TAKE_PATTERN = /A \(second take\)/;
+const EXPECTED_0_PAIRS_GROUPS_OMITTED_PATTERN = /0 pairs, 0 groups, 0 omitted/;
+const INVALID_REVIEW_PAIR_1_PATTERN = /invalid review pair 1/;
+const EXPECTED_5_PAIRS_4_GROUPS_PATTERN = /5 pairs, 4 groups/;
 
 const root = "/prepared-review";
 const preparePage = (index = prepareReviewIndex()) => {
@@ -57,21 +77,21 @@ it("writes one offline group for matching frame differences and retains both pai
 		pairs.flatMap(({ a, b, highlight }) => [a, b, highlight]),
 	);
 	assert.equal(ready.writes.length, 1);
-	assert.equal(ready.writes[0].path, root + "/review.html");
+	assert.equal(ready.writes[0].path, `${root}/review.html`);
 	const { html } = ready.writes[0];
-	assert.match(html, /data-run="a &amp; b"/);
-	assert.match(html, /Difference · 2 occurrences/);
-	assert.match(html, /<section id="pair-1"/);
-	assert.match(html, /#pair-2.+terms &amp; sources/);
-	assert.match(html, /pair-2-diff\.png/);
-	assert.match(html, /<style>\.frame \{ display: block; \}<\/style>/);
+	assert.match(html, DATA_RUN_AMP_PATTERN);
+	assert.match(html, DIFFERENCE_2_OCCURRENCES_PATTERN);
+	assert.match(html, SECTION_ID_PAIR_1_PATTERN);
+	assert.match(html, PAIR_2_TERMS_AMP_SOURCES_PATTERN);
+	assert.match(html, PAIR_2_DIFF_PNG_PATTERN);
+	assert.match(html, STYLE_FRAME_DISPLAY_BLOCK_PATTERN);
 });
 
 it("refuses an unavailable frame or redirected output before writing the review", () => {
 	const ready = preparePage();
 	assert.throws(
 		() => writeReview(root, { ...ready.effects, isFrame: () => false }),
-		/expected a frame in the run folder: pair-1-A\.png/,
+		MISSING_FRAME_FILE_PATTERN,
 	);
 	assert.throws(
 		() =>
@@ -80,7 +100,7 @@ it("refuses an unavailable frame or redirected output before writing the review"
 				readOutputPath: (path) =>
 					path === root ? path : "/redirected/review.html",
 			}),
-		/expected review\.html in the run folder/,
+		EXPECTED_REVIEW_HTML_IN_THE_RUN_FOLDER_PATTERN,
 	);
 	assert.deepEqual(ready.writes, []);
 });
@@ -93,10 +113,10 @@ it("titles an unsteady reference separately from an ordinary difference", () => 
 		`review: 2 pairs, 2 groups, 0 omitted — ${root}/review.html`,
 	);
 	const html = ready.writes[0].html;
-	assert.match(html, /Unsteady reference/);
-	assert.match(html, /Difference/);
-	assert.match(html, /A \(first take\)/);
-	assert.match(html, /A \(second take\)/);
+	assert.match(html, UNSTEADY_REFERENCE_PATTERN);
+	assert.match(html, DIFFERENCE_PATTERN);
+	assert.match(html, FIRST_TAKE_PATTERN);
+	assert.match(html, SECOND_TAKE_PATTERN);
 });
 
 const reviewPage = join(ROOT, "scripts/report/review-page/review-page.mjs");
@@ -110,7 +130,7 @@ describe("review page", () => {
 		});
 		assert.equal(run.status, 0);
 		const html = readFileSync(join(dir, "review.html"), "utf8");
-		assert.match(html, /0 pairs, 0 groups, 0 omitted/);
+		assert.match(html, EXPECTED_0_PAIRS_GROUPS_OMITTED_PATTERN);
 		const script = [...listMarkupNodes(parseHtml(html))].find(
 			(node) => node.name === "script",
 		);
@@ -141,7 +161,7 @@ describe("review page", () => {
 			encoding: "utf8",
 		});
 		assert.equal(run.status, 2);
-		assert.match(run.stderr, /invalid review pair 1/);
+		assert.match(run.stderr, INVALID_REVIEW_PAIR_1_PATTERN);
 		assert.equal(existsSync(join(dir, "review.html")), false);
 	});
 
@@ -171,13 +191,13 @@ describe("review page", () => {
 			],
 		];
 		changes.forEach(([a, b], i) => {
-			writer.keep({ ...context, state: "<scene>&" + i }, frame(a), frame(b));
+			writer.keep({ ...context, state: `<scene>&${i}` }, frame(a), frame(b));
 		});
 		const run = spawnSync(process.execPath, [reviewPage, dir], {
 			encoding: "utf8",
 		});
 		assert.equal(run.status, 0, run.stderr);
-		assert.match(run.stdout, /5 pairs, 4 groups/);
+		assert.match(run.stdout, EXPECTED_5_PAIRS_4_GROUPS_PATTERN);
 		const nodes = [
 			...listMarkupNodes(
 				parseHtml(readFileSync(join(dir, "review.html"), "utf8")),
@@ -209,7 +229,7 @@ describe("review page", () => {
 		);
 		assert.ok(
 			tags("img").every((n) =>
-				/^pair-\d+-(A|B|diff)\.png$/.test(n.attributes.src),
+				EXACT_PAIR_DIGIT_DIFF_PNG_PATTERN.test(n.attributes.src),
 			),
 		);
 		assert.equal(tags("script").filter((n) => n.attributes.src).length, 0);

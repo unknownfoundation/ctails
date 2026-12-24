@@ -7,6 +7,7 @@ import {
 	readServicesInPlay,
 	shell,
 	sittingState,
+	isReviewClockHeld,
 } from "./sitting-state.mjs";
 import {
 	readQuizElement,
@@ -109,7 +110,7 @@ export function showQuestion(isQuiet) {
 		window.scrollTo({ top: 0 });
 		readQuizElement(STEM, sittingState.liveCard).focus({ preventScroll: true });
 	}
-	if (!sittingState.isReviewClockHeld) startAnswerClock();
+	if (!isReviewClockHeld()) startAnswerClock();
 }
 
 let applyQuizInput;

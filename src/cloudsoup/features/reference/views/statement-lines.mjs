@@ -51,7 +51,7 @@ export function buildStatementLines({
 		},
 	) {
 		const labelMarkup = selectLineLabels(lineRecord, sectionName, readLabelText)
-			.map((label) => renderStatementLabel(label) + " ")
+			.map((label) => `${renderStatementLabel(label)} `)
 			.join("");
 		const situation = lineRecord.situation
 			? `${renderField(lineRecord.situation, { attrs: ' class="situation"' })} `
@@ -65,7 +65,7 @@ export function buildStatementLines({
 				? renderTargetLink(lineRecord.target, pagePath)
 				: ` ${renderField(lineRecord.target.name)}`;
 		}
-		return `<${tag} class="statement-line${className ? " " + className : ""}"${id ? ` id="${id}"` : ""} data-level="${lineRecord.level}">${neighbour}<p class="ours">${labelMarkup}${situation}${renderField(lineRecord.claim, { attrs: ' class="claim"' })}${reason}${target}</p></${tag}>`;
+		return `<${tag} class="statement-line${className ? ` ${className}` : ""}"${id ? ` id="${id}"` : ""} data-level="${lineRecord.level}">${neighbour}<p class="ours">${labelMarkup}${situation}${renderField(lineRecord.claim, { attrs: ' class="claim"' })}${reason}${target}</p></${tag}>`;
 	}
 
 	const renderLegacyId = (item) =>

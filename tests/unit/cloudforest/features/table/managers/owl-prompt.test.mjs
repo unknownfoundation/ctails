@@ -4,20 +4,38 @@ import { readTableProofSource as readOwnedSource } from "../../../../../support/
 import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots.mjs";
 import { readSourceRecord } from "../../../../../../src/shared/build/source-record.mjs";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
+import {
+	LIGHT_MS,
+	probeOwlSpeech,
+	SPEECH_MS,
+} from "../../../../../fixtures/cloudforest/owl-speech-probe.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
 import { findShortOwlKey as shortOwlKey } from "../../../../../../src/cloudforest/features/table/engine/table-scene.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import * as owl from "../../../../../../src/cloudforest/features/table/engine/owl.mjs";
+import { calculateOwlPeekDelay as owlCalculateOwlPeekDelay } from "../../../../../../src/cloudforest/features/table/engine/owl.mjs";
 import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	parseScript,
 	readScriptNodes,
 	readString,
-	readMemberName,
 } from "../../../../../../scripts/shared/syntax/read-program.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/card-presses.mjs";
+
+const CONTINUE_PATTERN = /continue/i;
+const AL_BO_PATTERN = /Al|Bo/;
+const TEXT_PATTERN = /^ [A-Z]/;
+const ANY_CARD_PATTERN = /any card/i;
+const FOLLOW_MARK_PATTERN = /follow|\{mark\}/i;
+const DATA_ENGINE_LADDER_TABLE_PATTERN =
+	/data-engine="ladder"\] \.table-owl\s*\{/;
+const LADDER_PATTERN = /--ladder-w/;
+const LAST_DECK_PATTERN = /Last deck\.$/;
+const TABLE_SPEECH_PAUSE_BUBBLE_PATTERN =
+	/:is\(\.table-speech > p, \.pause-bubble\) \{[^}]*font: 700 /;
+const OWL_LINE_PROMPT_WORDS_PATTERN = /\.(owl-line|owl-prompt|owl-words)\b/;
+const FONT_WEIGHT_FAMILY_PATTERN = /font(-weight|-family)?:/;
 
 // The VM probes exercise these modules with browser doubles.
 
@@ -29,34 +47,12 @@ const read = (path) =>
 
 describe("The accepted owl presentation", () => {
 	it("schedules the next peek within the full 20 to 40 second interval", () => {
-		assert.equal(typeof owl.calculateOwlPeekDelay, "function");
+		assert.equal(typeof owlCalculateOwlPeekDelay, "function");
 		assert.equal(
-			owl.calculateOwlPeekDelay(() => 0, 20000, 40000),
+			owlCalculateOwlPeekDelay(() => 0, 20000, 40000),
 			20000,
 		);
-		assert.ok(owl.calculateOwlPeekDelay(() => 0.99999, 20000, 40000) >= 39999);
-	});
-
-	it("keeps approved prompts and both sets of wake lines in the locale", () => {
-		const { table, pause, verdict } = read("locales/owl.mjs");
-		for (const lines of Object.values(verdict))
-			for (const line of lines)
-				assert.match(line, /^\{answerer\}\{flashScore\} [A-Z].*Continue.*\.$/);
-		assert.deepEqual(table?.choose, [
-			"Prove it. Follow {mark}",
-			"No bluffing. Follow {mark}",
-		]);
-		assert.equal(pause?.peek.length, 6);
-		assert.equal(pause?.wake.length, 5);
-	});
-
-	it("uses Play on for the table action and keeps Resume out of the displayed pause and rules words", () => {
-		assert.equal(read("locales/action.mjs").resume, "Play on");
-		for (const path of ["owl", "cover", "rules"])
-			assert.doesNotMatch(
-				JSON.stringify(read("locales/" + path + ".mjs")),
-				/\bresume\b/i,
-			);
+		assert.ok(owlCalculateOwlPeekDelay(() => 0.99999, 20000, 40000) >= 39999);
 	});
 
 	it("names the fourth joker for the accepted crow", () => {
@@ -81,7 +77,7 @@ describe("The visible owl line", () => {
 	}) {
 		const words = read("locales/owl.mjs");
 		const line = {
-			classList: { add() {}, remove() {} },
+			classList: { add: () => undefined, remove: () => undefined },
 			replaceChildren(...parts) {
 				this.parts = parts;
 			},
@@ -92,25 +88,25 @@ describe("The visible owl line", () => {
 				setAttribute(name, value) {
 					this[name] = value;
 				},
-				removeAttribute() {},
+				removeAttribute: () => undefined,
 			}),
 		};
 		const quote = '"',
 			escapedQuote = '\\"';
 		const signs = new Map([
-			['.suits [data-suit="pine' + escapedQuote + 'cone"] .sign', sign],
+			[`.suits [data-suit="pine${escapedQuote}cone"] .sign`, sign],
 		]);
 		const prompt = key.split(".").reduce((value, part) => value[part], words);
-		const paint = runForestModules(
-			["features/table/managers/owl-prompt.mjs"],
-			"\npaintShortOwl",
-			{
+		const paint = runForestModules({
+			paths: ["features/table/managers/owl-prompt.mjs"],
+			source: "\npaintShortOwl",
+			sandbox: {
 				table: {},
 				findElement: (selector) =>
 					selector === ".owl-line" ? line : signs.get(selector),
 				CSS: { escape: (value) => value.replaceAll(quote, escapedQuote) },
-				formatSuitWord: (suit) => suit,
-				formatWord: (key) => key,
+				formatSuitWord: (cardSuit) => cardSuit,
+				formatWord: (storageKey) => storageKey,
 				GAME_LAST_CARD: "last-card",
 				GAME: { ladder: "ladder" },
 				isTurnLightHeld: false,
@@ -127,13 +123,13 @@ describe("The visible owl line", () => {
 					shared: { owlVariants: { [key]: prompt } },
 					owlBoardLines: Object.fromEntries(
 						Object.entries(words.table).map(([name, value]) => [
-							"table." + name,
+							`table.${name}`,
 							value,
 						]),
 					),
 				},
 			},
-		);
+		});
 		const seats = [
 			{ id: "one", animals: ["fox"] },
 			{ id: "two", animals: ["hare"] },
@@ -172,8 +168,11 @@ describe("The visible owl line", () => {
 			parts.filter((part) => part.tag === "img").map((part) => part.src),
 			["../shared/animals/hare.svg"],
 		);
-		assert.doesNotMatch(parts.map((part) => part.text).join(" "), /Al|Bo/);
-		assert.match(parts.map((part) => part.text).join(""), /continue/i);
+		assert.doesNotMatch(
+			parts.map((part) => part.text).join(" "),
+			AL_BO_PATTERN,
+		);
+		assert.match(parts.map((part) => part.text).join(""), CONTINUE_PATTERN);
 		assert.deepEqual(
 			(await draw({ key: "cover.away", game: "ladder" })).map(
 				(part) => part.tag,
@@ -185,7 +184,7 @@ describe("The visible owl line", () => {
 		for (const key of ["take.penalty", "round.finishing"]) {
 			const [seat, words] = await draw({ key });
 			assert.equal(seat.tag, "img", key);
-			assert.match(words.text, /^ [A-Z]/, key);
+			assert.match(words.text, TEXT_PATTERN, key);
 		}
 	});
 	it("the king draw prompt shows the owing seat and the two-card instruction", async () => {
@@ -195,54 +194,28 @@ describe("The visible owl line", () => {
 	});
 	it("the opening invites any card without asking for a suit", async () => {
 		const parts = await draw({ key: "choose" });
-		assert.match(parts.map((part) => part.text).join(" "), /any card/i);
+		assert.match(parts.map((part) => part.text).join(" "), ANY_CARD_PATTERN);
 		assert.doesNotMatch(
 			parts.map((part) => part.text).join(" "),
-			/follow|\{mark\}/i,
+			FOLLOW_MARK_PATTERN,
 		);
 	});
-});
-
-it("keeps bars out of owl lines, and under the end heading says only how the game ended", () => {
-	const words = read("locales/owl.mjs");
-	assert.doesNotMatch(JSON.stringify(words), /\|/);
-	const reasons = {
-		"empty-hand": /hand|last card/i,
-		top: /rung|top/i,
-		"decks-spent": /deck/i,
-		"list-met": /list/i,
-		"board-empty": /board|card/i,
-	};
-	assert.deepEqual(
-		Object.keys(words.ended).sort(),
-		Object.keys(reasons).sort(),
-	);
-	for (const [reason, pattern] of Object.entries(reasons))
-		for (const line of words.ended[reason]) {
-			assert.match(line, pattern, reason);
-			// the heading above already names the winners and the places
-			assert.doesNotMatch(
-				line,
-				/\{name\}|\{score\}|place|leader|first|wins?\b|tie/i,
-				line,
-			);
-		}
 });
 
 {
 	startPageInputs();
 
-	const read = readOwnedSource;
+	const readReview = readOwnedSource;
 
 	it("Ladder uses the owl’s table place, and on a wide screen its speech is placed as Last card’s", () => {
-		const css = read("features/table/views/table.css");
-		assert.doesNotMatch(css, /data-engine="ladder"\] \.table-owl\s*\{/);
-		assert.doesNotMatch(css, /--ladder-w/);
+		const css = readReview("features/table/views/table.css");
+		assert.doesNotMatch(css, DATA_ENGINE_LADDER_TABLE_PATTERN);
+		assert.doesNotMatch(css, LADDER_PATTERN);
 	});
 
 	it("every game can replay the timed speech by pressing the owl", () => {
 		const nodes = (path) =>
-			[...readScriptNodes(parseScript(read(path), path))].map(
+			[...readScriptNodes(parseScript(readReview(path), path))].map(
 				({ node }) => node,
 			);
 		const presses = [
@@ -269,13 +242,19 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 			nodes("features/table/views/owl-prompt.mjs").some(
 				(node) =>
 					node.type === "CallExpression" &&
-					readMemberName(node.callee) === "animate" &&
-					node.callee.object.name === "speech" &&
-					node.arguments[1]?.properties.some(
+					node.callee.name === "startMotionAnimation" &&
+					node.arguments[0]?.properties.some(
 						(property) =>
-							property.key.name === "fill" &&
-							readString(property.value) === "forwards",
-					),
+							property.key.name === "element" &&
+							property.value.name === "speech",
+					) &&
+					node.arguments[0]?.properties
+						.find((property) => property.key.name === "timing")
+						?.value.properties.some(
+							(property) =>
+								property.key.name === "fill" &&
+								readString(property.value) === "forwards",
+						),
 			),
 		);
 		// A branch click and the automatically shown speech share the cue.
@@ -306,10 +285,10 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 		};
 		const prompt = { parentElement: { classList: { contains: () => true } } };
 		const tableScene = { plates: { one: { keys: [2] } } };
-		const paint = runForestModules(
-			["features/table/managers/owl-prompt.mjs"],
-			"\npaintTableOwl",
-			{
+		const paint = runForestModules({
+			paths: ["features/table/managers/owl-prompt.mjs"],
+			source: "\npaintTableOwl",
+			sandbox: {
 				tableScene,
 				SHORT_OWL_LINE: ".owl-line",
 				table: {},
@@ -346,7 +325,7 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 					},
 				}),
 			},
-		);
+		});
 		for (const [game, key, words] of [
 			["last-card", "draw", "Draw a card."],
 			["last-card", "choose", "Choose a card."],
@@ -382,20 +361,17 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 					.filter((text) => text === words || text === "Last deck."),
 				[words],
 			);
-			assert.doesNotMatch(prompt.textContent, /Last deck\.$/);
+			assert.doesNotMatch(prompt.textContent, LAST_DECK_PATTERN);
 		}
 	});
 
 	it("every owl line is set in one face and weight: the cloud sets it, and no line inside sets its own", () => {
-		const css = read("features/table/views/table.css");
+		const css = readReview("features/table/views/table.css");
 		// the table's owl and the pause's owl speak in one bubble, set in one place
-		assert.match(
-			css,
-			/:is\(\.table-speech > p, \.pause-bubble\) \{[^}]*font: 700 /,
-		);
+		assert.match(css, TABLE_SPEECH_PAUSE_BUBBLE_PATTERN);
 		for (const [, selector, body] of css.matchAll(/([^{}]*)\{([^}]*)\}/g)) {
-			if (/\.(owl-line|owl-prompt|owl-words)\b/.test(selector))
-				assert.doesNotMatch(body, /font(-weight|-family)?:/, selector.trim());
+			if (OWL_LINE_PROMPT_WORDS_PATTERN.test(selector))
+				assert.doesNotMatch(body, FONT_WEIGHT_FAMILY_PATTERN, selector.trim());
 		}
 	});
 
@@ -414,10 +390,10 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 			],
 			question: { seats: ["b"] },
 		};
-		const page = runForestModules(
-			["features/table/managers/owl-prompt.mjs"],
-			"\nshowTableSpeech=()=>{};({paintDealOwl,paintShortOwl})",
-			{
+		const page = runForestModules({
+			paths: ["features/table/managers/owl-prompt.mjs"],
+			source: "\nshowTableSpeech=()=>{};({paintDealOwl,paintShortOwl})",
+			sandbox: {
 				table: {},
 				SHORT_OWL_LINE: ".owl-line",
 				findElement: (selector) =>
@@ -439,7 +415,7 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 					textContent,
 				}),
 			},
-		);
+		});
 		page.paintDealOwl(t);
 		assert.deepEqual(
 			visible.nodes.map((node) => node.src ?? node.textContent),
@@ -465,19 +441,19 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 
 	it("a showing of the owl speech plays the branch sound once while enabled", () => {
 		const heard = [];
-		const speech = { getAnimations: () => [], animate: () => {} };
+		const speech = { getAnimations: () => [], animate: () => undefined };
 		const makeShow = (soundOn) =>
-			runForestModules(
-				["features/table/managers/owl-prompt.mjs"],
-				"\nshowTableSpeech",
-				{
+			runForestModules({
+				paths: ["features/table/managers/owl-prompt.mjs"],
+				source: "\nshowTableSpeech",
+				sandbox: {
 					findElement: () => speech,
 					table: {},
 					readMilliseconds: () => sampleDuration,
 					soundOn,
 					play: (sound) => heard.push(sound),
 				},
-			);
+			});
 		const withSound = makeShow(true);
 		withSound();
 		withSound();
@@ -485,3 +461,38 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 		assert.deepEqual(heard, ["critter", "critter"]);
 	});
 }
+
+const speeches = (log) => log.filter(([kind]) => kind === "speech");
+
+it("lets the owl say a line aloud once, when play is uncovered and the line has changed, and never for a focus move", () => {
+	const { paintTableOwl, log, name, position } = probeOwlSpeech();
+
+	paintTableOwl(position(), [], "deal");
+	paintTableOwl(position(), [], "deal");
+	assert.equal(speeches(log).length, 1, "the same line is not said twice");
+
+	name.current = "Birch";
+	paintTableOwl(position(), [], "focus");
+	assert.equal(speeches(log).length, 1, "a focus move stays quiet");
+
+	paintTableOwl(position(["pause"]), [], "deal");
+	assert.equal(speeches(log).length, 1, "a covered table stays quiet");
+	assert.deepEqual(log.at(-1), ["line", "Birch may play."]);
+
+	paintTableOwl(position(), [], "deal");
+	assert.equal(
+		speeches(log).length,
+		2,
+		"the line is said once the cover lifts",
+	);
+});
+
+it("shows the speech for its time, held until the light time before its end", () => {
+	const { showTableSpeech, log } = probeOwlSpeech();
+
+	showTableSpeech();
+
+	assert.deepEqual(log, [
+		["speech", "speech", SPEECH_MS, 1 - LIGHT_MS / SPEECH_MS],
+	]);
+});

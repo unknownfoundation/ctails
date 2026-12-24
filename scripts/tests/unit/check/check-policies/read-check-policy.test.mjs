@@ -15,7 +15,7 @@ import {
 
 it("reads the alternate root's declared policy and treats a missing ordinary scope as absent", () => {
 	const root = "/alternate-root";
-	const expected = root + "/scripts/check/laws/settings.mjs";
+	const expected = `${root}/scripts/check/laws/settings.mjs`;
 	const policy = { default: ["cloudsoup"] };
 	const readers = {
 		hasPath: (path) => path === expected,
@@ -33,7 +33,7 @@ it("reads the alternate root's declared policy and treats a missing ordinary sco
 it("projects the alternate area roles through the area's scope boundary", () => {
 	const root = "/alternate-root";
 	const roles = { family: "cloudsoup", reference: "alternate" };
-	const path = root + "/scripts/check/areas/settings.mjs";
+	const path = `${root}/scripts/check/areas/settings.mjs`;
 	const readers = {
 		hasPath: (file) => file === path,
 		load: () => ({
@@ -57,7 +57,7 @@ it("uses the held area policy when the selected root has no replacement", () => 
 		Object.values(AREA_ROLES),
 	);
 	assert.equal(
-		readCheckPolicy(root + "/scripts/check/areas/settings.mjs", read).areaRoles,
+		readCheckPolicy(`${root}/scripts/check/areas/settings.mjs`, read).areaRoles,
 		AREA_ROLES,
 	);
 });

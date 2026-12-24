@@ -7,6 +7,8 @@ import {
 	resolveAdjacentCards as stepsOf,
 } from "../../../../../../src/cloudsoup/features/reference/engine/steps.mjs";
 
+const AMAZON_GONE_PATTERN = /amazon-gone/;
+
 const area = (id, cards = []) => ({
 	id,
 	services: cards.map((card) => ({ id: card })),
@@ -18,8 +20,15 @@ const AREAS = [
 	area("databases", ["amazon-rds"]),
 ];
 const VIEWS = listOrderedReferencePages(AREAS);
-const name = (view) =>
-	view === null ? null : view.kind === "area" ? view.area.id : view.card.id;
+const name = (view) => {
+	if (view === null) {
+		return null;
+	}
+	if (view.kind === "area") {
+		return view.area.id;
+	}
+	return view.card.id;
+};
 const steps = (key) => {
 	const { previous, next } = stepsOf(VIEWS, key);
 	return [name(previous), name(next)];
@@ -75,7 +84,7 @@ describe("stepsOf", () => {
 	it("refuses a view the order does not hold", () => {
 		assert.throws(
 			() => stepsOf(VIEWS, { kind: "card", id: "amazon-gone" }),
-			/amazon-gone/,
+			new RegExp(AMAZON_GONE_PATTERN),
 		);
 	});
 });

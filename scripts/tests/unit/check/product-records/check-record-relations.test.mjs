@@ -4,6 +4,11 @@ import { buildInstalledRecordValues } from "../../../../shared/testing/fixtures/
 import { join } from "node:path";
 import { renderSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
 
+const RECORD_FINDING_SUMMARY_PATTERN =
+	/^product-records: .* [1-9]\d* findings?, [1-9]\d* source files$/m;
+const MISSING_STORAGE_ICON_PATTERN =
+	/missing service icon Arch_Amazon-Simple-Storage-Service_64\.svg/;
+
 const soup = "data/cloudsoup/";
 const balloon = "data/cloudballoon/";
 const forest = "data/cloudforest/";
@@ -36,7 +41,7 @@ for (const [file, bytes, path] of [
 		".pages: must be an object of registered pages",
 	],
 ]) {
-	test("reports an invalid shape at " + file, () => {
+	test(`reports an invalid shape at ${file}`, () => {
 		const values = buildInstalledRecordValues();
 
 		const physical =
@@ -49,16 +54,13 @@ for (const [file, bytes, path] of [
 			(result) => {
 				assert.equal(result.status, 1, result.stdout + result.stderr);
 
-				const expected = "product-records: " + physical + ": $" + path;
+				const expected = `product-records: ${physical}: $${path}`;
 
 				assert.ok(
 					result.stdout.split("\n").includes(expected),
 					result.stdout + result.stderr,
 				);
-				assert.match(
-					result.stdout,
-					/^product-records: .* [1-9]\d* findings?, [1-9]\d* source files$/m,
-				);
+				assert.match(result.stdout, RECORD_FINDING_SUMMARY_PATTERN);
 			},
 		);
 	});
@@ -67,7 +69,7 @@ for (const [file, bytes, path] of [
 for (const [rule, file, edit, diagnostic, findingFile] of [
 	[
 		"a service key names that service page",
-		balloon + "cards/services.json",
+		`${balloon}cards/services.json`,
 		(rows) => {
 			rows.find((row) => row.key === "storage/amazon-s3").href = rows.find(
 				(row) => row.key === "storage/amazon-ebs",
@@ -77,7 +79,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a question stays in the area of its file",
-		balloon + "areas/storage.json",
+		`${balloon}areas/storage.json`,
 		(row) => {
 			row.questions[0].area = "compute";
 		},
@@ -85,7 +87,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a thread card agrees with its pointer",
-		balloon + "areas/storage.json",
+		`${balloon}areas/storage.json`,
 		(row) => {
 			const line = row.questions
 				.flatMap((question) => question.thread)
@@ -97,7 +99,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a choice pointer belongs to a question thread",
-		balloon + "areas/storage.json",
+		`${balloon}areas/storage.json`,
 		(row) => {
 			row.questions.find(
 				(question) => question.choices[0].statement,
@@ -107,7 +109,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a cited statement must exist even when both the pointer and thread agree",
-		forest + "deck/pages.json",
+		`${forest}deck/pages.json`,
 		(rows) => {
 			rows[0].rests_on[0] = "amazon-api-gateway/missing-statement";
 			rows[0].thread[0].pointer = rows[0].rests_on[0];
@@ -116,7 +118,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a cited fact must be the fact of its comparison row and column",
-		balloon + "areas/storage.json",
+		`${balloon}areas/storage.json`,
 		(part) => {
 			const pointer = "amazon-s3/s3-glacier-deep-archive:retrieval-time";
 			const question = part.questions.find((candidate) =>
@@ -130,7 +132,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a Soup claim names its own statement",
-		soup + "cards/storage.json",
+		`${soup}cards/storage.json`,
 		(rows) => {
 			rows[0].definitions[0].claim.ref = rows[1].definitions[0].claim.ref;
 		},
@@ -138,7 +140,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a retirement points at its own Sunset entry",
-		soup + "cards/business-applications.json",
+		`${soup}cards/business-applications.json`,
 		(rows) => {
 			const note = rows
 				.flatMap((card) => [...card.notes, ...card.partNotes])
@@ -152,7 +154,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a retirement link is required when its Sunset destination is registered",
-		soup + "cards/business-applications.json",
+		`${soup}cards/business-applications.json`,
 		(rows) => {
 			const note = rows
 				.flatMap((card) => [...card.notes, ...card.partNotes])
@@ -164,7 +166,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a Sunset alias points at a rename",
-		sunset + "register/index.json",
+		`${sunset}register/index.json`,
 		(row) => {
 			row.anchors[0].id = "workspaces-pool";
 		},
@@ -172,7 +174,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"an alias points at its configured rename even when the substitute is also a rename",
-		sunset + "register/index.json",
+		`${sunset}register/index.json`,
 		(row) => {
 			row.anchors[0].id = "chatbot-rename";
 		},
@@ -180,7 +182,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a gallery wrong pick cannot name a right choice",
-		forest + "review/questions.json",
+		`${forest}review/questions.json`,
 		(rows) => {
 			rows[0].wrongPick = 1;
 		},
@@ -188,7 +190,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a gallery wrong pick is below the number of choices",
-		forest + "review/questions.json",
+		`${forest}review/questions.json`,
 		(rows) => {
 			rows[0].wrongPick = AFTER_LAST_GALLERY_CHOICE;
 		},
@@ -196,7 +198,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a gallery wrong pick cannot be negative",
-		forest + "review/questions.json",
+		`${forest}review/questions.json`,
 		(rows) => {
 			rows[0].wrongPick = -1;
 		},
@@ -204,7 +206,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"only supported versions can label a Forest choice",
-		forest + "deck/cards.json",
+		`${forest}deck/cards.json`,
 		(rows) => {
 			rows[0].choiceVersion = UNSUPPORTED_CHOICE_VERSION;
 		},
@@ -212,7 +214,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a display-order permutation must keep the authored order",
-		forest + "display/fields.json",
+		`${forest}display/fields.json`,
 		(rows) => {
 			rows[0].fields.reverse();
 		},
@@ -220,7 +222,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"display order requires every authored file and path",
-		forest + "display/fields.json",
+		`${forest}display/fields.json`,
 		(rows) => {
 			rows.shift();
 		},
@@ -228,16 +230,16 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a deck place counts its own faces after a face is removed",
-		forest + "deck/cards.json",
+		`${forest}deck/cards.json`,
 		(rows) => {
 			rows.shift();
 		},
 		/\.count: deck place what\/J.*\(expected 17\)$/,
-		forest + "deck/places.json",
+		`${forest}deck/places.json`,
 	],
 	[
 		"a deck area can list only its own IDs even at the same count",
-		forest + "deck/areas.json",
+		`${forest}deck/areas.json`,
 		(rows) => {
 			[rows[0].cards[0], rows[1].cards[0]] = [
 				rows[1].cards[0],
@@ -251,15 +253,15 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"the intake fingerprint agrees with its sibling product",
-		forest + "source.json",
+		`${forest}source.json`,
 		(row) => {
-			row.fingerprint = "0" + row.fingerprint.slice(1);
+			row.fingerprint = `0${row.fingerprint.slice(1)}`;
 		},
 		/\.fingerprint: intake fingerprint/,
 	],
 	[
 		"a credit address belongs to the same family asset",
-		forest + "about/credits.json",
+		`${forest}about/credits.json`,
 		(row) => {
 			row.assets[1].source_address = row.assets[2].source_address;
 		},
@@ -267,7 +269,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a quiz row uses its configured artwork even when another card exists in the same area",
-		balloon + "catalogue.json",
+		`${balloon}catalogue.json`,
 		(row) => {
 			row.quizzes.find((quiz) => quiz.id === "storage").icons[0] =
 				"storage/amazon-ebs";
@@ -276,7 +278,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"following a choice pointer also checks the statement text",
-		balloon + "areas/storage.json",
+		`${balloon}areas/storage.json`,
 		(row) => {
 			const [first, second] = row.questions[0].choices;
 			const pointer = first.statement.pointer;
@@ -291,7 +293,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a dealt page keeps the service of its face",
-		forest + "deck/pages.json",
+		`${forest}deck/pages.json`,
 		(rows) => {
 			rows[0].service.id = "amazon-s3";
 		},
@@ -299,7 +301,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"the review area cannot use the full deck count",
-		forest + "deck/review.json",
+		`${forest}deck/review.json`,
 		(row) => {
 			row.count = FULL_DECK_COUNT;
 		},
@@ -307,7 +309,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"Soup page counts use distinct evidence addresses",
-		soup + "cards/storage.json",
+		`${soup}cards/storage.json`,
 		(rows) => {
 			rows[0].pageCount.count++;
 		},
@@ -315,7 +317,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"Soup quote counts use the service quote identities",
-		soup + "cards/storage.json",
+		`${soup}cards/storage.json`,
 		(rows) => {
 			rows[0].quoteCount.count++;
 		},
@@ -323,7 +325,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"an uncovered alias keeps its own Sunset summary",
-		soup + "search/uncovered.json",
+		`${soup}search/uncovered.json`,
 		(rows) => {
 			rows[0].refs.summary = rows[1].refs.summary;
 		},
@@ -331,7 +333,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a version projected into a register entry keeps its source scope",
-		sunset + "register/versions.json",
+		`${sunset}register/versions.json`,
 		(rows) => {
 			rows[0].record.scope = "service";
 		},
@@ -339,7 +341,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a card link belongs to the retirement even if the substituted card exists",
-		sunset + "register/entries.json",
+		`${sunset}register/entries.json`,
 		(rows) => {
 			rows[0].card = "../cloudsoup/storage/amazon-s3/index.html";
 		},
@@ -347,7 +349,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a canonical ID cannot occur in two Sunset partitions",
-		sunset + "register/renames.json",
+		`${sunset}register/renames.json`,
 		(rows) => {
 			rows[0].id = rows[0].record.id = "workspaces-pool";
 		},
@@ -355,7 +357,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a user-visible alias cannot shadow a canonical register ID",
-		sunset + "register/index.json",
+		`${sunset}register/index.json`,
 		(row) => {
 			row.anchors[0].anchor = "workspaces-pool";
 		},
@@ -363,7 +365,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a gallery question token stays with its authored face",
-		forest + "review/seats.json",
+		`${forest}review/seats.json`,
 		(rows) => {
 			rows[0].hand[2].question = "q-when8";
 		},
@@ -371,7 +373,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a gallery question owner must match its displayed face",
-		forest + "review/questions.json",
+		`${forest}review/questions.json`,
 		(rows) => {
 			rows[0].card = "ebs-when-4";
 		},
@@ -379,7 +381,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a played token must come from the gallery hands",
-		forest + "review/game-states.json",
+		`${forest}review/game-states.json`,
 		(row) => {
 			row["last-card"].states.played.played = "unplayed";
 		},
@@ -387,7 +389,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a name suggestion’s source index is strictly increasing",
-		forest + "setup/names.json",
+		`${forest}setup/names.json`,
 		(rows) => {
 			rows[1].sourceIndex = rows[0].sourceIndex;
 		},
@@ -395,7 +397,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a second closed set cannot overwrite the first",
-		forest + "closed-sets.json",
+		`${forest}closed-sets.json`,
 		(rows) => {
 			rows[1] = rows[0];
 		},
@@ -403,7 +405,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a group name must come from its own indexed area",
-		balloon + "catalogue.json",
+		`${balloon}catalogue.json`,
 		(row) => {
 			row.groups[0].name = row.groups[1].name;
 		},
@@ -411,7 +413,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a question’s field position identifies that question in its group",
-		balloon + "areas/storage.json",
+		`${balloon}areas/storage.json`,
 		(row) => {
 			const [first, second] = row.questions;
 			const field = first.field;
@@ -423,7 +425,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"an about record points to the index of its own site",
-		sunset + "about/site.json",
+		`${sunset}about/site.json`,
 		(row) => {
 			row.ref = "cloudballoon/index.json#site";
 		},
@@ -431,7 +433,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a former name must point to the related service",
-		sunset + "register/renames.json",
+		`${sunset}register/renames.json`,
 		(rows) => {
 			const row = rows.find((matchingRow) => matchingRow.oldNameNowNames);
 
@@ -444,7 +446,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"schedule IDs cannot overwrite an earlier schedule",
-		sunset + "register/schedules.json",
+		`${sunset}register/schedules.json`,
 		(rows) => {
 			rows[1].id = rows[0].id;
 		},
@@ -452,7 +454,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a player’s animal occurs in the gallery animal list",
-		forest + "review/players.json",
+		`${forest}review/players.json`,
 		(row) => {
 			row.players.find((player) => player.animal).animal = "penguin";
 		},
@@ -460,7 +462,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a gallery card refers to a service from its own gallery",
-		forest + "review/cards.json",
+		`${forest}review/cards.json`,
 		(row) => {
 			row.table[0].service = "no-gallery-service";
 		},
@@ -468,7 +470,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a gallery service retains its own checked artwork",
-		forest + "review/services.json",
+		`${forest}review/services.json`,
 		(rows) => {
 			rows[0].iconFile = rows[1].iconFile;
 		},
@@ -476,7 +478,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a gallery pile top must resolve to a table face",
-		forest + "review/table.json",
+		`${forest}review/table.json`,
 		(row) => {
 			row.pile.top = "missing-face";
 		},
@@ -484,7 +486,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"6.09 the converted rule book refuses retired game count fields",
-		forest + "rules/book.json",
+		`${forest}rules/book.json`,
 		(row) => {
 			row.games[0].games_without_repeat = 1;
 		},
@@ -492,7 +494,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a hole in the review deck cannot name an existing first card",
-		forest + "deck/review.json",
+		`${forest}deck/review.json`,
 		({ places }) => {
 			places.find((row) => row.count === 0).first = places.find(
 				(row) => row.count > 0,
@@ -502,7 +504,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a setup ask kind may appear only once",
-		forest + "setup/asks.json",
+		`${forest}setup/asks.json`,
 		(rows) => {
 			rows[1].kind = rows[0].kind;
 		},
@@ -510,7 +512,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 	],
 	[
 		"a deck page ID cannot overwrite another page",
-		forest + "deck/pages.json",
+		`${forest}deck/pages.json`,
 		(rows) => {
 			rows[1].id = rows[0].id;
 		},
@@ -537,10 +539,7 @@ test("packaged artwork must exist on disk", () => {
 		values.removeFile(file);
 		const result = values.check();
 		assert.equal(result.status, 1, result.stdout + result.stderr);
-		assert.match(
-			result.stdout,
-			/missing service icon Arch_Amazon-Simple-Storage-Service_64\.svg/,
-		);
+		assert.match(result.stdout, MISSING_STORAGE_ICON_PATTERN);
 	} finally {
 		values.writeBytes(file, original);
 	}

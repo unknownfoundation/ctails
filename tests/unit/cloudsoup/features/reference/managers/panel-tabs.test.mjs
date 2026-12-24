@@ -122,7 +122,7 @@ for (const [condition, options] of [
 	["have not stuck", { menuTop: 1 }],
 	["sit below the focused control", { targetBox: { top: -20, bottom: 0 } }],
 ]) {
-	it("leaves keyboard focus alone when the tabs " + condition, () => {
+	it(`leaves keyboard focus alone when the tabs ${condition}`, () => {
 		const { bindPanelTabs, tab, focus, scrolls } = setup(options);
 		bindPanelTabs();
 		tab();

@@ -1,9 +1,9 @@
 // The footer follows the main column because the side column stays fixed for the full window height.
-export const renderFoot = (
+export const renderFoot = ({
 	pagePath,
 	buildStamp,
 	templatePath,
-	{
+	markup: {
 		renderSiteFoot,
 		renderFootScene,
 		aboutWords,
@@ -12,7 +12,7 @@ export const renderFoot = (
 		renderLeavingMark,
 		drawing,
 	},
-) =>
+}) =>
 	renderSiteFoot({
 		templatePath,
 		...buildStamp,

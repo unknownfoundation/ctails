@@ -8,6 +8,33 @@ import {
 	TYPE_PILOT,
 } from "../../../../shared/testing/fixtures/type-check-values.mjs";
 
+const UNOWNED_SOURCE_SCRIPTS_EXTRA_MJS_PATTERN =
+	/Unowned source: scripts\/extra\.mjs/;
+const ONE_COMPILER_FINDING_PATTERN = /^types: 1 roots, 2 files, 1 findings$/m;
+const UNOWNED_SOURCE_SRC_SHARED_SPARE_MJS_PATTERN =
+	/Unowned source: src\/shared\/spare\.mjs/;
+const COMPILER_SHARED_DOM_EXIT_0_SIGNAL_NULL_PATTERN =
+	/"compiler":"shared-dom","exit":0,"signal":null/;
+const TWO_COMPILER_FINDINGS_PATTERN = /^types: 2 roots, 5 files, 2 findings$/m;
+const CLEAN_COMPILER_SUMMARY_PATTERN = /^types: 1 roots, 2 files, 0 findings$/m;
+const SCRIPT_COMPILER_SUCCESS_PATTERN =
+	/"compiler":"scripts-node","exit":0,"signal":null/;
+const MISSING_TYPE_ROOTS_CONFIG_PATTERN =
+	/Cannot read compiler configuration scripts\/check\/types\/type-roots\.mjs: ENOENT/;
+const UNASSESSED_COMPILER_EVIDENCE_PATTERN =
+	/Compiler roots, source ownership and diagnostics unassessed/;
+const INVALID_TYPE_ROOTS_CONFIG_PATTERN =
+	/Cannot read compiler configuration scripts\/check\/types\/type-roots\.mjs: Expected/;
+const SCRIPT_COMPILER_FAILURE_PATTERN =
+	/"compiler":"scripts-node","exit":1,"signal":null/;
+const FILE_SCRIPTS_AMOUNT_MJS_DISPOSITION_FUTURE_PATTERN =
+	/"file":"scripts\/amount\.mjs".*"disposition":"future"/;
+const BOUNDARY_ERROR_TS_2345_DIGIT_PATTERN = /\berror TS(?!2345:)\d+:/;
+const UNRECOGNIZED_COMPILER_EVIDENCE_PATTERN =
+	/Compiler evidence has an unrecognized line: scripts\/amount\.mjs\(3,32\): error TS2345:/;
+const COMPILER_NESTED_TYPE_DETAIL_PATTERN =
+	/scripts\/amount\.mjs\(4,30\): error TS2345:[^\n]+\n {2}Types of property 'label' are incompatible\.\n {4}Type 'boolean' is not assignable/;
+
 const pins = { typescript: "7.0.2", "@types/node": "24.19.5" };
 const lock = {
 	packages: {
@@ -37,11 +64,8 @@ it("the check runner executes the type gate on a clean rooted fixture", () => {
 	const result = values.run();
 
 	assert.equal(result.status, 0, result.output);
-	assert.match(result.stdout, /^types: 1 roots, 2 files, 0 findings$/m);
-	assert.match(
-		result.stdout,
-		/"compiler":"scripts-node","exit":0,"signal":null/,
-	);
+	assert.match(result.stdout, CLEAN_COMPILER_SUMMARY_PATTERN);
+	assert.match(result.stdout, SCRIPT_COMPILER_SUCCESS_PATTERN);
 	assert.deepEqual(result.compilerArguments, [
 		["--version"],
 		[
@@ -60,14 +84,8 @@ it("refuses a missing root configuration", () => {
 	const result = buildTypeCheckValues({ config: null }).run();
 
 	assert.equal(result.status, 2, result.output);
-	assert.match(
-		result.output,
-		/Cannot read compiler configuration scripts\/check\/types\/type-roots\.mjs: ENOENT/,
-	);
-	assert.match(
-		result.output,
-		/Compiler roots, source ownership and diagnostics unassessed/,
-	);
+	assert.match(result.output, MISSING_TYPE_ROOTS_CONFIG_PATTERN);
+	assert.match(result.output, UNASSESSED_COMPILER_EVIDENCE_PATTERN);
 	assert.deepEqual(result.compilerArguments, []);
 });
 
@@ -75,14 +93,8 @@ it("refuses a malformed root configuration", () => {
 	const result = buildTypeCheckValues({ config: "{" }).run();
 
 	assert.equal(result.status, 2, result.output);
-	assert.match(
-		result.output,
-		/Cannot read compiler configuration scripts\/check\/types\/type-roots\.mjs: Expected/,
-	);
-	assert.match(
-		result.output,
-		/Compiler roots, source ownership and diagnostics unassessed/,
-	);
+	assert.match(result.output, INVALID_TYPE_ROOTS_CONFIG_PATTERN);
+	assert.match(result.output, UNASSESSED_COMPILER_EVIDENCE_PATTERN);
 	assert.deepEqual(result.compilerArguments, []);
 });
 
@@ -111,8 +123,7 @@ const runEvidence = ({
 	location = "3,32",
 	explanation = ARGUMENT_EXPLANATION,
 } = {}) => {
-	const diagnostic =
-		EVIDENCE_FUTURE + "(" + location + "): " + ARGUMENT_CODE + explanation;
+	const diagnostic = `${EVIDENCE_FUTURE}(${location}): ${ARGUMENT_CODE}${explanation}`;
 	const values = buildTypeCheckValues({
 		config: { active: [EVIDENCE_PILOT], roots },
 		files: {
@@ -125,14 +136,11 @@ const runEvidence = ({
 	});
 	const result = values.run({ "scripts-node": { diagnostics: [diagnostic] } });
 
-	assert.match(
-		result.stdout,
-		/"compiler":"scripts-node","exit":1,"signal":null/,
-	);
+	assert.match(result.stdout, SCRIPT_COMPILER_FAILURE_PATTERN);
 	assert.ok(
-		result.stdout.split("\n").includes(values.root + "/" + EVIDENCE_FUTURE),
+		result.stdout.split("\n").includes(`${values.root}/${EVIDENCE_FUTURE}`),
 	);
-	assert.ok(result.stdout.includes(diagnostic + "\n"));
+	assert.ok(result.stdout.includes(`${diagnostic}\n`));
 	return result;
 };
 
@@ -142,29 +150,23 @@ it("retains a well-formed future diagnostic and the real compiler exit on succes
 	assert.equal(result.status, 0, result.output);
 	assert.match(
 		result.output,
-		/"file":"scripts\/amount\.mjs".*"disposition":"future"/,
+		FILE_SCRIPTS_AMOUNT_MJS_DISPOSITION_FUTURE_PATTERN,
 	);
-	assert.doesNotMatch(result.output, /\berror TS(?!2345:)\d+:/);
-	assert.match(result.stdout, /^types: 1 roots, 2 files, 0 findings$/m);
+	assert.doesNotMatch(result.output, BOUNDARY_ERROR_TS_2345_DIGIT_PATTERN);
+	assert.match(result.stdout, CLEAN_COMPILER_SUMMARY_PATTERN);
 });
 
 for (const [description, explanation] of [
 	["missing", ""],
 	["whitespace-only", " \t "],
 ]) {
-	it(
-		"refuses a future diagnostic with a " + description + " explanation",
-		() => {
-			const result = runEvidence({ explanation });
+	it(`refuses a future diagnostic with a ${description} explanation`, () => {
+		const result = runEvidence({ explanation });
 
-			assert.equal(result.status, 1, result.output);
-			assert.match(
-				result.output,
-				/Compiler evidence has an unrecognized line: scripts\/amount\.mjs\(3,32\): error TS2345:/,
-			);
-			assert.match(result.stdout, /^types: 1 roots, 2 files, 1 findings$/m);
-		},
-	);
+		assert.equal(result.status, 1, result.output);
+		assert.match(result.output, UNRECOGNIZED_COMPILER_EVIDENCE_PATTERN);
+		assert.match(result.stdout, ONE_COMPILER_FINDING_PATTERN);
+	});
 }
 
 it("retains the compiler's intact multiline explanation for a future diagnostic", () => {
@@ -179,18 +181,15 @@ it("retains the compiler's intact multiline explanation for a future diagnostic"
 	});
 
 	assert.equal(result.status, 0, result.output);
-	assert.match(
-		result.stdout,
-		/scripts\/amount\.mjs\(4,30\): error TS2345:[^\n]+\n {2}Types of property 'label' are incompatible\.\n {4}Type 'boolean' is not assignable/,
-	);
-	assert.match(result.stdout, /^types: 1 roots, 2 files, 0 findings$/m);
+	assert.match(result.stdout, COMPILER_NESTED_TYPE_DETAIL_PATTERN);
+	assert.match(result.stdout, CLEAN_COMPILER_SUMMARY_PATTERN);
 });
 
 for (const [description, location] of [
 	["zero line and column", "0,0"],
 	["line beyond the end of the source", "90,1"],
 ]) {
-	it("refuses a future diagnostic with a " + description, () => {
+	it(`refuses a future diagnostic with a ${description}`, () => {
 		const result = runEvidence({ location });
 
 		assert.equal(result.status, 1, result.output);
@@ -201,7 +200,7 @@ for (const [description, location] of [
 					"), TS2345",
 			),
 		);
-		assert.match(result.stdout, /^types: 1 roots, 2 files, 1 findings$/m);
+		assert.match(result.stdout, ONE_COMPILER_FINDING_PATTERN);
 	});
 }
 
@@ -216,11 +215,11 @@ it("names both unowned source files and continues checking the independently own
 	});
 
 	assert.equal(result.status, 1, result.output);
-	assert.match(result.output, /Unowned source: scripts\/extra\.mjs/);
-	assert.match(result.output, /Unowned source: src\/shared\/spare\.mjs/);
-	assert.match(result.stdout, /"compiler":"shared-dom","exit":0,"signal":null/);
-	assert.ok(result.stdout.includes("/check-values/" + BROWSER + "\n"));
-	assert.match(result.stdout, /^types: 2 roots, 5 files, 2 findings$/m);
+	assert.match(result.output, UNOWNED_SOURCE_SCRIPTS_EXTRA_MJS_PATTERN);
+	assert.match(result.output, UNOWNED_SOURCE_SRC_SHARED_SPARE_MJS_PATTERN);
+	assert.match(result.stdout, COMPILER_SHARED_DOM_EXIT_0_SIGNAL_NULL_PATTERN);
+	assert.ok(result.stdout.includes(`/check-values/${BROWSER}\n`));
+	assert.match(result.stdout, TWO_COMPILER_FINDINGS_PATTERN);
 });
 
 it("reports each inconsistent, runtime or direct transitive declaration", () => {

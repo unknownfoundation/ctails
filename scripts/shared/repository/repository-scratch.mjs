@@ -49,7 +49,7 @@ export const checkScratchPath = (
 	settings,
 	{ hasIndex, checkIgnore, listIndexed },
 ) => {
-	if (!path || path === ".." || path.startsWith(".." + sep) || isAbsolute(path))
+	if (!path || path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path))
 		return false;
 	// A source copy has no index of its own; its conventional scratch folder stays local.
 	if (!hasIndex())
@@ -113,7 +113,7 @@ export const isUnignoredSourceFolder = (
 
 	const result = runGit(
 		"git",
-		["-C", root, "check-ignore", "-q", "--", path + "/"],
+		["-C", root, "check-ignore", "-q", "--", `${path}/`],
 		{ encoding: "utf8" },
 	);
 

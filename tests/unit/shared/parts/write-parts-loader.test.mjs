@@ -3,6 +3,8 @@ import { it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
+const NAME_CONTENT_ARE_NEEDED_PATTERN = /a name and a content are needed/;
+
 const INDEX = "/example/parts.js";
 const SAMPLE = {
 	name: "sample",
@@ -22,7 +24,7 @@ const openLoader = async (test) => {
 	const requests = [];
 	const tags = new Map();
 	const document = {
-		createElement: () => ({ remove() {} }),
+		createElement: () => ({ remove: () => undefined }),
 		head: {
 			appendChild(tag) {
 				requests.push(tag.src);
@@ -207,7 +209,7 @@ for (const [description, name, content] of [
 		const { parts } = await openLoader(test);
 		assert.throws(
 			() => parts.register(name, content),
-			/a name and a content are needed/,
+			new RegExp(NAME_CONTENT_ARE_NEEDED_PATTERN),
 		);
 	});
 }

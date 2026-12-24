@@ -12,7 +12,16 @@ import {
 	answer,
 	entry,
 	section,
-} from "../../../support/web-search-subjects.mjs";
+} from "../../../fixtures/shared/web-search-subjects.mjs";
+
+const ANSWER_RULES_PICK_SINGLE_PATTERN = /answer._rules.pick.single.unlisted/;
+const WHICH_DETAIL_SETTLES_PATTERN = /Which detail settles it\?/;
+const CAF_C3_A9_PATTERN = /C%2B%2B%20%26%20caf%C3%A9%27s%20%231/;
+const PICK_COUNT_PATTERN = /pick count/;
+const FIELD_PICK_PATTERN = /field pick/;
+const SECTION_RULES_UNLISTED_PATTERN = /section._rules.unlisted/;
+const LENGTH_CAP_PATTERN = /length cap/;
+const WHICH_FITS_ANSWER_ONE_PATTERN = /^Which fits\? Answer: One\./;
 
 it("names a displayed subject separately from the query and omits the link for an omitted route", () => {
 	const result = buildWebSearchLink(
@@ -26,7 +35,7 @@ it("names a displayed subject separately from the query and omits the link for a
 		"Search the web about the question: Which storage service fits? (opens a new tab)",
 	);
 	assert.equal(result.visible, "Search the web");
-	assert.match(result.query, /^Which fits\? Answer: One\./);
+	assert.match(result.query, WHICH_FITS_ANSWER_ONE_PATTERN);
 	assert.equal(
 		buildWebSearchLink({ ...section, kind: "use" }, section, word),
 		null,
@@ -129,7 +138,7 @@ for (const [title, subject, expected] of [
 				"google.com/search?q=" +
 				encodeURIComponent(result.query).replace(
 					/[!'()*]/g,
-					(sign) => "%" + sign.charCodeAt(0).toString(16).toUpperCase(),
+					(sign) => `%${sign.charCodeAt(0).toString(16).toUpperCase()}`,
 				),
 		);
 		assert.ok(result.query.endsWith("?"));
@@ -166,22 +175,22 @@ it("uses only the question built for each subject", () => {
 it("refuses a picked miss with an empty pick slot", () => {
 	assert.throws(
 		() => buildWebSearch({ ...answer, moment: "wrong", pick: [] }, word),
-		/pick count/,
+		new RegExp(PICK_COUNT_PATTERN),
 	);
 	assert.throws(
 		() => buildWebSearch({ ...answer, moment: "wrong", pick: [" "] }, word),
-		/field pick/,
+		new RegExp(FIELD_PICK_PATTERN),
 	);
 });
 
 it("refuses a new kind and an unknown verdict without a rule", () => {
 	assert.throws(
 		() => buildWebSearch({ ...section, kind: "unlisted" }, word),
-		/section._rules.unlisted/,
+		new RegExp(SECTION_RULES_UNLISTED_PATTERN),
 	);
 	assert.throws(
 		() => buildWebSearch({ ...answer, moment: "unlisted" }, word),
-		/answer._rules.pick.single.unlisted/,
+		new RegExp(ANSWER_RULES_PICK_SINGLE_PATTERN),
 	);
 });
 
@@ -193,7 +202,7 @@ it("reads the ask chosen in the family data", () => {
 		})[key] ?? word(key);
 	assert.match(
 		buildWebSearch(answer, changed).query,
-		/Which detail settles it\?/,
+		WHICH_DETAIL_SETTLES_PATTERN,
 	);
 });
 
@@ -209,7 +218,7 @@ it("accepts the exact encoded cap and trims optional context at sentence boundar
 		word,
 	);
 	const minimum = buildWebSearch({ ...subject, situation: "" }, word);
-	assert.match(full.href, /C%2B%2B%20%26%20caf%C3%A9%27s%20%231/);
+	assert.match(full.href, CAF_C3_A9_PATTERN);
 	assert.deepEqual([...new URL(full.href).searchParams.keys()], ["q"]);
 	assert.equal(
 		buildWebSearch(subject, word, full.href.length + 1).href,
@@ -226,7 +235,7 @@ it("accepts the exact encoded cap and trims optional context at sentence boundar
 	);
 	assert.throws(
 		() => buildWebSearch(subject, word, minimum.href.length - 1),
-		/length cap/,
+		new RegExp(LENGTH_CAP_PATTERN),
 	);
 	assert.ok(full.href.length < WEB_SEARCH_MAX_LENGTH);
 });

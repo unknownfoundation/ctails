@@ -18,6 +18,15 @@ import { createHash } from "node:crypto";
 import { setImmediate } from "node:timers/promises";
 import { listParts } from "../../../../shared/delivery/write-parts.mjs";
 
+const CHECKSUM_MISMATCH_PATTERN =
+	/compute: its checksum [0-9a-f]{64} is not the list's [0-9a-f]{64}/;
+const REGISTERED_NOTHING_UNDER_THAT_NAME_PATTERN =
+	/registered nothing under that name/;
+const DECLARED_NO_LIST_PATTERN = /declared no list/;
+const STARTED_AT_PARTS_PATTERN = /started at parts\//;
+const BASE_IS_THE_PARTS_FOLDER_PATTERN = /base is the parts folder/;
+const NAME_AND_CONTENT_ARE_NEEDED_PATTERN = /a name and a content are needed/;
+
 const LOADER_SOURCE = buildPartsLoaderScript(
 	ROOT,
 	DELIVERY_SUPPORT.loader,
@@ -181,10 +190,7 @@ const registerFailedReadCases = () => {
 		const result = await loader.load("compute");
 
 		assert.equal(result.state, "failed");
-		assert.match(
-			result.reason,
-			/compute: its checksum [0-9a-f]{64} is not the list's [0-9a-f]{64}/,
-		);
+		assert.match(result.reason, CHECKSUM_MISMATCH_PATTERN);
 		assert.equal("content" in result, false);
 		assert.deepEqual(loader.stateOf("compute"), {
 			state: "failed",
@@ -244,7 +250,7 @@ const registerFailedReadCases = () => {
 		const result = await loader.load("compute");
 
 		assert.equal(result.state, "failed");
-		assert.match(result.reason, /registered nothing under that name/);
+		assert.match(result.reason, REGISTERED_NOTHING_UNDER_THAT_NAME_PATTERN);
 	});
 
 	it("a list that is missing fails the part, naming the list", async () => {
@@ -268,7 +274,7 @@ const registerFailedReadCases = () => {
 		const result = await loader.load("compute");
 
 		assert.equal(result.state, "failed");
-		assert.match(result.reason, /declared no list/);
+		assert.match(result.reason, DECLARED_NO_LIST_PATTERN);
 	});
 };
 
@@ -340,7 +346,7 @@ const registerStateAndRetryCases = () => {
 		assert.equal(requests.length, requestsBefore);
 	});
 
-	it("N113 concurrent waiters share one named failure and concurrent retries publish once", async () => {
+	it("concurrent waiters share one named failure and concurrent retries publish once", async () => {
 		const files = filesOf({ compute: [1] });
 		const url = "parts/compute.js";
 		const present = files[url];
@@ -422,7 +428,7 @@ const registerConfigurationCases = () => {
 		assert.equal(window.CTales.parts.start({ base: BASE }), loader);
 		assert.throws(
 			() => window.CTales.parts.start({ base: "other/" }),
-			/started at parts\//,
+			STARTED_AT_PARTS_PATTERN,
 		);
 	});
 
@@ -432,7 +438,7 @@ const registerConfigurationCases = () => {
 		for (const base of [undefined, NOT_A_BASE, "parts"]) {
 			assert.throws(
 				() => window.CTales.parts.start({ base }),
-				/base is the parts folder/,
+				BASE_IS_THE_PARTS_FOLDER_PATTERN,
 			);
 		}
 	});
@@ -442,7 +448,7 @@ const registerConfigurationCases = () => {
 
 		assert.throws(
 			() => window.CTales.parts.register("compute"),
-			/a name and a content are needed/,
+			NAME_AND_CONTENT_ARE_NEEDED_PATTERN,
 		);
 	});
 

@@ -8,7 +8,7 @@ function renderDetailSection({
 	aliases = [],
 	afterBody = "",
 }) {
-	const headId = id + "--h";
+	const headId = `${id}--h`;
 	const targets = aliases
 		.map((alias) => `<span id="${alias}" class="section-alias"></span>`)
 		.join("");

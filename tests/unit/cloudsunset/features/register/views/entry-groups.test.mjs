@@ -8,7 +8,7 @@ import {
 	renderVersions,
 	renderYears,
 } from "../../../../../../src/cloudsunset/features/register/views/entry-groups.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 test("an empty quarter stays in the page for a later day with its supplied urgency", () => {
 	const doc = builtDocument(
@@ -43,7 +43,7 @@ test("schedule destinations keep the input order and provenance", () => {
 			],
 			{
 				renderNamedSource: ({ address, name, ref }) =>
-					'<a href="' + address + '" data-field="' + ref + '">' + name + "</a>",
+					`<a href="${address}" data-field="${ref}">${name}</a>`,
 				renderLabelledWord: (key) => key,
 			},
 		),
@@ -68,13 +68,13 @@ const rows = (items) =>
 
 test("the section heading provides the name used by its parent group", () => {
 	const heading = builtDocument(
-		renderGroupHead(
-			words.renderLabelledWord,
-			"ends",
-			"Ends",
-			"When",
-			"<svg></svg>",
-		),
+		renderGroupHead({
+			renderLabelledWord: words.renderLabelledWord,
+			groupId: "ends",
+			titleKey: "Ends",
+			meaningKey: "When",
+			art: "<svg></svg>",
+		}),
 	);
 	assert.equal(heading.getElementById("ends-title").textContent, "Ends");
 });

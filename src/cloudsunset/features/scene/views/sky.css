@@ -73,10 +73,9 @@
 	transform: translateX(
 		calc(min(var(--now-position), var(--cloud-max)) * 100%)
 	);
-}
-.cloud-carrier {
 	--cloud-left: calc(var(--sun-diameter) / -2 + var(--cloud-displacement-x));
 }
+
 /* Keep the cloud's antialiased edge above the first fully painted pixel of the shared stripe. */
 .hero-cloud {
 	position: absolute;

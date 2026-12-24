@@ -1,3 +1,3 @@
-import { registerMotionComparisons } from "../../shared/register-comparisons.mjs";
+import { registerMotionComparisons } from "../../shared/support/register-comparisons.mjs";
 
 registerMotionComparisons("cloudsoup");

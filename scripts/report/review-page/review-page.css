@@ -89,6 +89,7 @@ a[aria-current] {
 	font-weight: bold;
 }
 [hidden] {
+	/* biome-ignore lint/complexity/noImportantStyles: the hidden attribute must beat author display rules */
 	display: none !important;
 }
 @media (max-width: 42rem) {

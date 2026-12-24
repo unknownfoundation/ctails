@@ -22,7 +22,7 @@ import {
 export const readFamilyPress = (event) => event.target.closest(".fam-forest");
 
 export const readRulesPress = (event) =>
-	event.target.closest("#" + RULES_OPEN + "," + PAUSE_RULES);
+	event.target.closest(`#${RULES_OPEN},${PAUSE_RULES}`);
 
 export const readControlAddress = (control) => control.href;
 
@@ -37,10 +37,10 @@ export function readTableControl(event) {
 	const target = event.target;
 	if (
 		target.closest("#page-notices") ||
-		!target.closest(TABLE_SELECTOR + "," + QUESTION_WINDOW_SELECTOR)
+		!target.closest(`${TABLE_SELECTOR},${QUESTION_WINDOW_SELECTOR}`)
 	)
 		return;
-	const control = target.closest("button,a," + CHOICE_ITEM);
+	const control = target.closest(`button,a,${CHOICE_ITEM}`);
 	if (
 		!control ||
 		control.closest(CREATURE_SELECTOR) ||

@@ -14,8 +14,6 @@ it("projects the configured deck-arrow size and travel into the heap", () => {
 	startPageSettings();
 	startTableDimensions();
 	const { size, travel } = tableLayout.centre.deckArrow;
-	assert.ok(heapDimensionsStyle.includes("--deck-arrow-size:" + size + "px"));
-	assert.ok(
-		heapDimensionsStyle.includes("--deck-arrow-travel:" + travel + "px"),
-	);
+	assert.ok(heapDimensionsStyle.includes(`--deck-arrow-size:${size}px`));
+	assert.ok(heapDimensionsStyle.includes(`--deck-arrow-travel:${travel}px`));
 });

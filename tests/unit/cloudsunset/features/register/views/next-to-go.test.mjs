@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderNextToGo } from "../../../../../../src/cloudsunset/features/register/views/next-to-go.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 test("the first supplied row is shown and the overflow row and empty line are hidden", () => {
 	const entry = {

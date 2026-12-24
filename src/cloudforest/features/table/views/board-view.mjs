@@ -49,16 +49,16 @@ export function buildBoardView(
 		'<img src="../shared/animals/' +
 		formatHtmlText(presentation.portrait(id)) +
 		'.svg" alt="">';
-	function renderButton(
+	function renderButton({
 		action,
 		label,
 		className = "action-button",
 		attributes = "",
-	) {
+	}) {
 		const intent =
 			typeof action === "string" ? presentation.control(action) : action;
 		const face = className.split(" ").includes("action-button")
-			? "<span>" + label + "</span>"
+			? `<span>${label}</span>`
 			: label;
 		return (
 			'<button type="button" class="' +
@@ -82,12 +82,12 @@ export function buildBoardView(
 	const renderNextButton = (
 		{ action, label: key } = presentation.readQuestion().next,
 	) => {
-		return renderButton(
+		return renderButton({
 			action,
-			renderWords(key),
-			"action-button",
-			'data-label="' + key + '"',
-		);
+			label: renderWords(key),
+			className: "action-button",
+			attributes: `data-label="${key}"`,
+		});
 	};
 	function renderSources(cardRecord, webSearch) {
 		return renderSourceRow(cardRecord, {
@@ -110,7 +110,7 @@ export function buildBoardView(
 	}
 	const choice = requireCardChoiceLabel;
 	const { question: activeQuestion, card: current, result } = presentation;
-	function renderVerdictStamp(outcome, label = "verdict." + outcome) {
+	function renderVerdictStamp(outcome, label = `verdict.${outcome}`) {
 		if (!Object.hasOwn(VERDICT_STAMP_CLASSES, outcome))
 			throw new Error(`No verdict stamp for the outcome ${outcome}`);
 		return (

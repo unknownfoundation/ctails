@@ -130,7 +130,7 @@ export function buildCheckpointStore({
 		memory = null;
 		try {
 			// A volatile visit may end its own earlier durable game, even after a refused write.
-			if (!keepsPosition && !isSamePosition(lastDurable, readHead().table))
+			if (!(keepsPosition || isSamePosition(lastDurable, readHead().table)))
 				return;
 			readStorage().removeItem(CURRENT_GAME_KEY);
 			lastDurable = null;
@@ -264,6 +264,7 @@ function buildCheckpointOperations({
 		const previousKey = readLastDurableKey();
 		const key = findCheckpointKey(table.game);
 		const memory = { ...table, runningSince: null };
+		// biome-ignore lint/performance/noDelete: the own property must be absent in the persisted and fingerprinted record; undefined leaves the key
 		delete memory.answerDeadline;
 		applyMemory(memory);
 		if (!hasDurablePosition()) return transition;
@@ -280,7 +281,7 @@ function buildCheckpointOperations({
 		return transition;
 	}
 
-	function start(engine, draft, inputs, accepted) {
+	function start({ engine, draft, inputs, accepted }) {
 		return lock(() => {
 			readCurrentCheckpoint();
 			const transition = saveTransition(engine.start(draft, inputs));

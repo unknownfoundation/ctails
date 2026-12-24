@@ -25,9 +25,16 @@ export function resolveLaterDate(first, second) {
 	if (first > second) return first;
 	return second;
 }
-export const compareOrdered = (first, second) =>
-	first < second ? -1 : first > second ? 1 : 0;
-export const readIsoDayTime = (iso) => Date.parse(iso + "T00:00:00Z");
+export const compareOrdered = (first, second) => {
+	if (first < second) {
+		return -1;
+	}
+	if (first > second) {
+		return 1;
+	}
+	return 0;
+};
+export const readIsoDayTime = (iso) => Date.parse(`${iso}T00:00:00Z`);
 export const calculateClampedLinePosition = (day, span) =>
 	Math.min(1, Math.max(0, day / span));
 
@@ -51,12 +58,12 @@ export function calculateRegisterWindow(checkedDay, ends, windowMonths) {
 	return { start, end, span: countDaysBetween(start, end) };
 }
 
-export function resolveMonthRangeShape(
+export function resolveMonthRangeShape({
 	firstYear,
 	firstMonth,
 	lastYear,
 	lastMonth,
-) {
+}) {
 	if (firstYear === lastYear && firstMonth === lastMonth) return "same-month";
 	return firstYear === lastYear ? "same-year" : "different-year";
 }

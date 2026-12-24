@@ -11,6 +11,9 @@ import {
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
 
+const STACK_CARD_BACK_NTH_PATTERN =
+	/\.stack :is\(\.card-back:nth-child\(3\), #draw-card\)\s*\{[^}]*translate/;
+
 it("draws the configured stack of deck backs", () => {
 	const pile = renderPile({
 		renderWord: String,
@@ -29,10 +32,7 @@ it("draws the configured stack of deck backs", () => {
 
 	it("the gold outline of the deck button and the front of the stack have the same transform", () => {
 		const css = read("features/table/views/card.css");
-		assert.match(
-			css,
-			/\.stack :is\(\.card-back:nth-child\(3\), #draw-card\)\s*\{[^}]*translate/,
-		);
+		assert.match(css, STACK_CARD_BACK_NTH_PATTERN);
 	});
 
 	it("the deck count stays inside the front back and the follow disc belongs to the pile", () => {

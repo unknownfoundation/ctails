@@ -6,10 +6,10 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 
 it("passes the printed rank, kind and caption to the spoken name", () => {
 	const card = { dataset: { kind: "what" }, matches: () => false };
-	const speak = runForestModules(
-		["features/table/managers/card-names.mjs"],
-		"formatCardName",
-		{
+	const speak = runForestModules({
+		paths: ["features/table/managers/card-names.mjs"],
+		source: "formatCardName",
+		sandbox: {
 			findElement: (selector) =>
 				new Map([
 					[".rank", { textContent: " 7 " }],
@@ -18,10 +18,10 @@ it("passes the printed rank, kind and caption to the spoken name", () => {
 			formatWord: (key, fields) =>
 				({
 					"kind.what": "What",
-					"announce.card": fields && fields.rank + " " + fields.kind,
-					"announce.cardCaption": fields && fields.card + ", " + fields.caption,
+					"announce.card": fields && `${fields.rank} ${fields.kind}`,
+					"announce.cardCaption": fields && `${fields.card}, ${fields.caption}`,
 				})[key],
 		},
-	);
+	});
 	assert.equal(speak(card), "7 What, Storage");
 });

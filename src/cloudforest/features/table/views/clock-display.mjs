@@ -1,6 +1,6 @@
 import { CLOCK_FIGURE } from "../consts/table-markup.mjs";
 
-export function paintElapsedClocks(table, findElement, reading, duration) {
+export function paintElapsedClocks({ table, findElement, reading, duration }) {
 	paintElapsed(findElement(".title .game-elapsed", table), reading, duration);
 	paintElapsed(
 		findElement(".pause-clock .game-elapsed", table),
@@ -27,20 +27,20 @@ export function paintQuestionSignal(
 	if (questionWindow) questionWindow.dataset.signal = signal;
 	if (lantern) lantern.dataset.look = look;
 	if (questionWindow)
-		selectElements(CLOCK_FIGURE, questionWindow).forEach((element) => {
+		for (const element of selectElements(CLOCK_FIGURE, questionWindow)) {
 			element.textContent = reading;
-		});
+		}
 }
 
-export function paintQuestionClockWords(
+export function paintQuestionClockWords({
 	questionWindow,
 	selectElements,
 	message,
 	isWarning,
-) {
-	selectElements(".timer-word", questionWindow).forEach((element) => {
+}) {
+	for (const element of selectElements(".timer-word", questionWindow)) {
 		element.removeAttribute("aria-live");
 		if (element.textContent !== message) element.textContent = message;
 		element.classList.toggle("signal-word", isWarning);
-	});
+	}
 }

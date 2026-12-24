@@ -25,7 +25,7 @@ function renderSeatPlate(
 	const place = seat.place[FOUR],
 		first = place === FIRST ? " first" : "";
 
-	const animalKey = "review.animals." + player?.animal;
+	const animalKey = `review.animals.${player?.animal}`;
 	const name = `<b id="name-${seatNumber}" data-label="${resolvePlayerWordKey(player)}">${renderWord(resolvePlayerWordKey(player))}</b>`;
 	const animal = `<span class="visually-hidden" data-label="seat.portrait" data-label-fill='{"animal":{"label":"${animalKey}"}}'>${renderWord("seat.portrait", { animal: renderWord(animalKey) })}</span>`;
 	return `    <div class="plate">

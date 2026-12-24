@@ -3,15 +3,20 @@ import {
 	renderRobotsMetadata,
 } from "../../../src/shared/build/robots.mjs";
 
-export const hasRobotsTemplate = (html, { metas, agents }) => {
-	const head = metas[0]?.parent;
+export const hasRobotsTemplate = (html, { metadataEntries, agents }) => {
+	const head = metadataEntries[0]?.parent;
 
-	if (head?.name !== "head" || !metas.every((meta) => meta.parent === head)) {
+	if (
+		head?.name !== "head" ||
+		!metadataEntries.every((meta) => meta.parent === head)
+	) {
 		return false;
 	}
 
 	const firstLine = head.line - 1;
-	const lines = html.split("\n").slice(firstLine, head.line + 1 + metas.length);
+	const lines = html
+		.split("\n")
+		.slice(firstLine, head.line + 1 + metadataEntries.length);
 
 	return lines
 		.join("\n")

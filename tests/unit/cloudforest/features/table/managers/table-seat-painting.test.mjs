@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
+import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/table-seat-painting.mjs";
 
 it("the first rung of a ladder starting at one leaves the progress bar empty", () => {
@@ -11,13 +11,17 @@ it("the first rung of a ladder starting at one leaves the progress bar empty", (
 	const bar = {
 		querySelector: (key) => (key === "progress" ? meter : label),
 	};
-	const paint = runForestModules(
-		["features/table/managers/table-seat-painting.mjs"],
-		"paintRungBar",
-		{},
-		{ skipInitializers: ["features/table/managers/table-seat-painting.mjs"] },
+	const paint = runForestModules({
+		paths: ["features/table/managers/table-seat-painting.mjs"],
+		source: "paintRungBar",
+		sandbox: {},
+		options: {
+			skipInitializers: ["features/table/managers/table-seat-painting.mjs"],
+		},
+	});
+	const table = structuredClone(
+		game({ id: "ladder", seats: 2, length: 5 }).table,
 	);
-	const table = structuredClone(game("ladder", 2, 5).table);
 	table.rules.game.base = 1;
 	for (const seat of table.seats) table.ladder.rungs[seat.id] = 1;
 	const actor = table.turnSeat;

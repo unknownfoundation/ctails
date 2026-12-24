@@ -91,18 +91,16 @@ const renderAxis = ({ label, key, options }) =>
 
 const formatProduct = (product) => {
 	const [first, ...rest] = product.slice("cloud".length);
-	return "Cloud " + first.toUpperCase() + rest.join("");
+	return `Cloud ${first.toUpperCase()}${rest.join("")}`;
 };
 const DIFFERENCES_ID = "differences";
 const renderColumns = (products) =>
 	"<tr><th>Element / state</th>" +
-	products
-		.map(({ product }) => "<th>" + formatProduct(product) + "</th>")
-		.join("") +
+	products.map(({ product }) => `<th>${formatProduct(product)}</th>`).join("") +
 	"</tr>";
 
 const renderGrid = (products, rows, differences) => {
-	const heading = "<thead>" + renderColumns(products) + "</thead>";
+	const heading = `<thead>${renderColumns(products)}</thead>`;
 	let frame = 0;
 	const content = rows
 		.map((row, rowIndex) => {
@@ -120,7 +118,7 @@ const renderGrid = (products, rows, differences) => {
 							.map((product, productIndex) =>
 								row.files.some((file) => product.missing.includes(file))
 									? '<td class="absent">Not used on this site</td>'
-									: `<td><iframe loading="lazy" sandbox="allow-scripts" tabindex="-1" title="${formatHtmlText(row.name + " · " + state.name + " · " + formatProduct(product.product))}" data-frame="${frame++}" data-product="${productIndex}" data-row="${rowIndex}" data-state="${stateIndex}" height="${row.height ?? DEFAULT_FRAME_HEIGHT}"></iframe></td>`,
+									: `<td><iframe loading="lazy" sandbox="allow-scripts" tabindex="-1" title="${formatHtmlText(`${row.name} · ${state.name} · ${formatProduct(product.product)}`)}" data-frame="${frame++}" data-product="${productIndex}" data-row="${rowIndex}" data-state="${stateIndex}" height="${row.height ?? DEFAULT_FRAME_HEIGHT}"></iframe></td>`,
 							)
 							.join("")}</tr>`,
 				)
@@ -190,7 +188,7 @@ const renderDifferences = (differences) =>
 							)
 							.join(
 								"",
-							)}</td><td><code>${formatHtmlText(path ?? "Site tokens")}${selector ? "<br>" + formatHtmlText(selector) : ""}</code></td></tr>`,
+							)}</td><td><code>${formatHtmlText(path ?? "Site tokens")}${selector ? `<br>${formatHtmlText(selector)}` : ""}</code></td></tr>`,
 				)
 				.join("") +
 			"</tbody></table>";
@@ -220,12 +218,16 @@ const bindCatalogue = () => {
 		const behavior = view.behavior ?? specimen.behavior;
 		const selector = behavior === "modal" ? "dialog" : ".page-notice";
 		const operation = behavior === "modal" ? "showModal" : "showPopover";
-		const open =
-			behavior === "selection"
-				? model.selectionScript
-				: ["modal", "notice"].includes(behavior)
-					? `document.querySelector("${selector}").${operation}();`
-					: "";
+		let open;
+		if (behavior === "selection") {
+			open = model.selectionScript;
+		} else {
+			if (["modal", "notice"].includes(behavior)) {
+				open = `document.querySelector("${selector}").${operation}();`;
+			} else {
+				open = "";
+			}
+		}
 		frame.srcdoc =
 			'<!doctype html><html lang="en" data-product="' +
 			site.product +
@@ -245,7 +247,7 @@ const bindCatalogue = () => {
 	const showWidth = () => {
 		document.documentElement.style.setProperty(
 			"--width",
-			readSelection("width") + "px",
+			`${readSelection("width")}px`,
 		);
 	};
 	const readFeatures = () => {

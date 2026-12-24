@@ -43,7 +43,14 @@ test("distinguishes a same-month range from a range across years", () => {
 			[2027, 0, 2027, 0],
 			[2027, 0, 2027, 3],
 			[2027, 0, 2028, 0],
-		].map((dates) => resolveMonthRangeShape(...dates)),
+		].map((dates) =>
+			resolveMonthRangeShape({
+				firstYear: dates[0],
+				firstMonth: dates[1],
+				lastYear: dates[2],
+				lastMonth: dates[3],
+			}),
+		),
 		["same-month", "same-year", "different-year"],
 	);
 });

@@ -9,6 +9,11 @@ import {
 	findAddressPathProblem,
 } from "../../../../check/texts/resolve-address-path.mjs";
 
+const ADDRESS_PATH_WITHOUT_HREF_PATTERN =
+	/carries data-address-path on an element with no href/;
+const HREF_TERMS_INDEX_HTML_IS_NO_WEB_ADDRESS_PATTERN =
+	/href "\.\.\/terms\/index\.html" is no web address/;
+
 const ADDRESS = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
 const PATH = "docs.aws.amazon.com/…/features.html";
 const buildLink = (attributes) => ({
@@ -58,7 +63,7 @@ describe("address path", () => {
 
 	it("accepts the text that equals the path of the link’s own href", () => {
 		assert.equal(
-			findAddressPathProblem(buildLink({ href: ADDRESS + "#billing" }), PATH),
+			findAddressPathProblem(buildLink({ href: `${ADDRESS}#billing` }), PATH),
 			null,
 		);
 	});
@@ -66,8 +71,8 @@ describe("address path", () => {
 	it("refuses a text that differs from the path, by a letter or by an addition", () => {
 		for (const seen of [
 			"/efs/latest/ug/feature.html",
-			PATH + " extra",
-			PATH + " (opens a new tab)",
+			`${PATH} extra`,
+			`${PATH} (opens a new tab)`,
 			"",
 			"AWS page",
 		]) {
@@ -83,7 +88,7 @@ describe("address path", () => {
 		for (const attributes of [{}, { href: "" }]) {
 			assert.match(
 				findAddressPathProblem(buildLink(attributes), PATH),
-				/carries data-address-path on an element with no href/,
+				ADDRESS_PATH_WITHOUT_HREF_PATTERN,
 			);
 		}
 	});
@@ -94,7 +99,7 @@ describe("address path", () => {
 				buildLink({ href: "../terms/index.html" }),
 				"/terms/index.html",
 			),
-			/href "\.\.\/terms\/index\.html" is no web address/,
+			HREF_TERMS_INDEX_HTML_IS_NO_WEB_ADDRESS_PATTERN,
 		);
 	});
 });

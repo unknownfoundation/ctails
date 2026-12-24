@@ -105,8 +105,8 @@ const buildRevision = (revision, { scratch, environment }, inputs) => {
 	readTrimmedGitOutput(
 		[
 			"archive",
-			"--output=" + archive,
-			prefix ? revision + ":" + prefix : revision,
+			`--output=${archive}`,
+			prefix ? `${revision}:${prefix}` : revision,
 		],
 		inputs,
 		repository,
@@ -160,7 +160,7 @@ const buildWorkingTree = (tree, { scratch, environment }, inputs) => {
 				files.readlinkSync(absolute),
 			);
 			if (target !== source && !target.startsWith(source + sep))
-				throw new Error(path + ": symbolic link outside the build copy");
+				throw new Error(`${path}: symbolic link outside the build copy`);
 		}
 		files.mkdirSync(dirname(destination), { recursive: true });
 		files.cpSync(absolute, destination, { verbatimSymlinks: true });
@@ -294,7 +294,7 @@ const readRevisionGolden = (
 	const { files, environment } = inputs;
 	try {
 		const commit = readTrimmedGitOutput(
-			["rev-parse", "--verify", "--end-of-options", revision + "^{commit}"],
+			["rev-parse", "--verify", "--end-of-options", `${revision}^{commit}`],
 			inputs,
 		);
 		const folder = join(scratch, commit);
@@ -329,7 +329,7 @@ const readRevisionGolden = (
 			golden.buildIdentity = identity;
 			files.writeFileSync(
 				join(completed, GOLDEN_SETTINGS.inventoryFile),
-				JSON.stringify(golden, null, 2) + "\n",
+				`${JSON.stringify(golden, null, 2)}\n`,
 			);
 			if (files.existsSync(folder))
 				files.renameSync(
@@ -343,7 +343,7 @@ const readRevisionGolden = (
 			files.rmSync(building, { recursive: true, force: true });
 		}
 	} catch (error) {
-		throw new Error(revision + ": " + error.message, { cause: error });
+		throw new Error(`${revision}: ${error.message}`, { cause: error });
 	}
 };
 
@@ -374,7 +374,7 @@ const checkBuilds = (options, inputs) => {
 			const repository = readGitTree(tree);
 			checkScratch(scratch, repository, inputs);
 		} catch (error) {
-			throw new Error(tree + ": " + error.message, { cause: error });
+			throw new Error(`${tree}: ${error.message}`, { cause: error });
 		}
 	}
 
@@ -409,7 +409,7 @@ const checkBuilds = (options, inputs) => {
 	const building = files.mkdtempSync(
 		join(scratch, GOLDEN_SETTINGS.buildScratchPrefix),
 	);
-	const treeLabel = "working tree " + tree;
+	const treeLabel = `working tree ${tree}`;
 
 	try {
 		const built = buildComparisonGolden(treeLabel, building, {
@@ -429,7 +429,7 @@ const checkBuilds = (options, inputs) => {
 			writeLine,
 		});
 	} catch (error) {
-		throw new Error(tree + ": " + error.message, { cause: error });
+		throw new Error(`${tree}: ${error.message}`, { cause: error });
 	} finally {
 		files.rmSync(building, { recursive: true, force: true });
 	}
@@ -462,7 +462,7 @@ export const runBuildGolden = (args, inputs = physicalGolden) => {
 		try {
 			return checkBuilds(options, inputs);
 		} catch (error) {
-			writeProblem("build golden: " + error.message);
+			writeProblem(`build golden: ${error.message}`);
 
 			return 1;
 		}
@@ -517,7 +517,7 @@ export const runBuildGolden = (args, inputs = physicalGolden) => {
 
 		return Number(action === "strict" && differences.length > 0);
 	} catch (error) {
-		writeProblem("build golden: " + error.message);
+		writeProblem(`build golden: ${error.message}`);
 
 		return 1;
 	}

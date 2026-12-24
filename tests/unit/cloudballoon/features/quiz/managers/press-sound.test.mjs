@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindQuizPressSound } from "../../../../../../src/cloudballoon/features/quiz/managers/press-sound.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("plays the choice and soft cues only for active quiz controls", (test) => {
 	const played = [];

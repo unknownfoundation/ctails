@@ -15,8 +15,13 @@ import {
 	clearClockInterval,
 } from "../../../adapters/browser-time.mjs";
 import { buildQuizElement } from "../adapters/quiz-input.mjs";
-import { dialogState } from "./dialog-state.mjs";
-import { buildInputTag, sittingState } from "./sitting-state.mjs";
+import { hasOpenDialog } from "./dialog-state.mjs";
+import {
+	buildInputTag,
+	sittingState,
+	hasActiveSitting,
+	isReviewClockHeld,
+} from "./sitting-state.mjs";
 import {
 	readQuizElement,
 	rules,
@@ -38,7 +43,7 @@ export function clearPendingSignals() {
 	pendingSignals.length = 0;
 }
 export function isClockAvailable() {
-	return !isTabHidden() && !isAway && !dialogState.dialog;
+	return !(isTabHidden() || isAway || hasOpenDialog());
 }
 export function isClockAway() {
 	return isAway;
@@ -65,7 +70,7 @@ export function startAnswerClock() {
 	if (
 		sittingState.sitting?.phase !== "question" ||
 		!isClockAvailable() ||
-		sittingState.isReviewClockHeld
+		isReviewClockHeld()
 	)
 		return;
 	const tag = buildInputTag();
@@ -84,20 +89,20 @@ function showPendingSignals() {
 		const word = rules.signals.find(
 			({ signal }) => signal === event.signalId,
 		)?.word;
-		paintClockSignal(
-			readQuizElement(SIGNAL_LOG),
-			{ word, figure: event.figure },
+		paintClockSignal({
+			log: readQuizElement(SIGNAL_LOG),
+			signal: { word, figure: event.figure },
 			writeWord,
-			buildQuizElement,
-		);
+			makeElement: buildQuizElement,
+		});
 	}
 }
 export function applyClockState() {
-	if (!sittingState.sitting) return;
+	if (!hasActiveSitting()) return;
 	if (
 		isAway &&
 		!isTabHidden() &&
-		!dialogState.dialog &&
+		!hasOpenDialog() &&
 		sittingState.sitting.phase === "question"
 	) {
 		showDialog(AWAY_DIALOG_ID, readQuizElement(STEM, sittingState.liveCard));

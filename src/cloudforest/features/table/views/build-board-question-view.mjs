@@ -48,12 +48,12 @@ export function buildBoardQuestionView({
 			},
 		);
 		const marks = model.marks.map(({ action, label, missed }) =>
-			renderButton(
+			renderButton({
 				action,
-				renderWords(label),
-				missed ? "action-button quiet-button" : "action-button",
-				'data-verdict-pick="' + formatHtmlText(action.outcome) + '"',
-			),
+				label: renderWords(label),
+				className: missed ? "action-button quiet-button" : "action-button",
+				attributes: `data-verdict-pick="${formatHtmlText(action.outcome)}"`,
+			}),
 		);
 		const verdictPrompt =
 			marks.length && controls === undefined
@@ -61,6 +61,22 @@ export function buildBoardQuestionView({
 					renderWords("verdict.ask") +
 					"</p>"
 				: "";
+		const renderQuestionControls = () => {
+			if (activeQuestion.judged) {
+				return renderNextButton(model.next);
+			}
+			if (activeQuestion.revealed) {
+				return marks.join("");
+			}
+			return renderButton({
+				action: model.opening.action,
+				label: renderWords(model.opening.label),
+				className: model.opening.spoken
+					? `action-button ${SHOW_ANSWER_CLASS}`
+					: `action-button ${CONFIRM_ANSWER_CLASS}`,
+				attributes: `data-label="${model.opening.label}"`,
+			});
+		};
 		return {
 			card: currentCard.id,
 			hiddenFace,
@@ -71,20 +87,7 @@ export function buildBoardQuestionView({
 			revealed: activeQuestion.revealed,
 			header,
 			body: body + instructions + verdictPrompt,
-			actions:
-				controls ??
-				(activeQuestion.judged
-					? renderNextButton(model.next)
-					: activeQuestion.revealed
-						? marks.join("")
-						: renderButton(
-								model.opening.action,
-								renderWords(model.opening.label),
-								model.opening.spoken
-									? "action-button " + SHOW_ANSWER_CLASS
-									: "action-button " + CONFIRM_ANSWER_CLASS,
-								'data-label="' + model.opening.label + '"',
-							)),
+			actions: controls ?? renderQuestionControls(),
 		};
 	};
 }
@@ -99,17 +102,15 @@ function renderQuestionPrompt(currentCard, model, formatHtmlText) {
 		formatHtmlText(currentCard.page.prompt.ask) +
 		"</h2>";
 	const clue = currentCard.page.prompt.clue
-		? '<p class="clue">' + formatHtmlText(currentCard.page.prompt.clue) + "</p>"
+		? `<p class="clue">${formatHtmlText(currentCard.page.prompt.clue)}</p>`
 		: "";
 	const service =
 		model.service !== null
-			? '<p class="named-service">' + formatHtmlText(model.service) + "</p>"
+			? `<p class="named-service">${formatHtmlText(model.service)}</p>`
 			: "";
 	return (
 		ask +
-		(service
-			? '<div class="question-statement">' + service + clue + "</div>"
-			: clue)
+		(service ? `<div class="question-statement">${service}${clue}</div>` : clue)
 	);
 }
 
@@ -139,7 +140,12 @@ function renderPicks(
 				'<div class="choice-item choice"' +
 				state +
 				'><div class="choice-face">' +
-				renderButton(action, "", "choice-mark", attributes) +
+				renderButton({
+					action,
+					label: "",
+					className: "choice-mark",
+					attributes,
+				}) +
 				'<span class="choice-text" id="board-choice-' +
 				i +
 				'">' +
@@ -172,8 +178,7 @@ function renderRecordedChoices(
 ) {
 	const said = recorded
 		.map(
-			(text) =>
-				'<span class="recorded-choice">' + formatHtmlText(text) + "</span>",
+			(text) => `<span class="recorded-choice">${formatHtmlText(text)}</span>`,
 		)
 		.join(renderWords("question.mark"));
 	const spokenAnswer =

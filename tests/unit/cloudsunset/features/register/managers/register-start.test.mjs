@@ -14,7 +14,7 @@ import {
 import {
 	registerFixture,
 	setupRegister,
-} from "../../../../../support/cloudsunset/register-fixture.mjs";
+} from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the entry freezes its walk day and moves the dial only when asked to apply it", (t) => {
 	const page = registerFixture(t);

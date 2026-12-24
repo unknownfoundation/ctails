@@ -9,6 +9,11 @@ import { buildPrintedCard as printedCard } from "../../../../../src/cloudforest/
 import { card as paintCard } from "../../../../support/cloudforest/build-markup.mjs";
 import { buildAreaCardRecords } from "../../../../../src/cloudforest/build/content/game-data.mjs";
 
+const RANK_BANDS_ASSIGNMENT_PATTERN = /rank.bands|rank assignment/i;
+const DATA_BAND_HALF_PATTERN = /data-band="half"/;
+const RANK_BANDS_MUST_ASSIGN_PATTERN =
+	/Rank bands must assign each known rank once/;
+
 startPageInputs();
 
 const DECK = readForest();
@@ -34,13 +39,13 @@ describe("Cloud Forest source ranks", () => {
 		const face = printedCard(queen.id);
 		assert.equal(face.band, "court");
 		assert.equal(face.print, "half");
-		assert.match(paintCard(face), /data-band="half"/);
+		assert.match(paintCard(face), DATA_BAND_HALF_PATTERN);
 	});
 
 	it("a missing or duplicate rank assignment is refused", () => {
 		assert.throws(
 			() => ranksFromBands([], deck),
-			/Rank bands must assign each known rank once/,
+			new RegExp(RANK_BANDS_MUST_ASSIGN_PATTERN),
 		);
 		for (const replacement of [
 			["J", "Q"],
@@ -53,7 +58,7 @@ describe("Cloud Forest source ranks", () => {
 			}));
 			assert.throws(
 				() => ranksFromBands(invalid, deck),
-				/rank.bands|rank assignment/i,
+				new RegExp(RANK_BANDS_ASSIGNMENT_PATTERN),
 			);
 		}
 	});

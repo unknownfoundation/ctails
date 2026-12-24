@@ -3,6 +3,11 @@ import { test } from "node:test";
 import { buildInstalledRecordValues } from "../../../../shared/testing/fixtures/installed-record-values.mjs";
 import { join } from "node:path";
 
+const MISSING_FOREST_CREDITS_PATTERN =
+	/product-records: data\/cloudforest\/about\/credits\.json: missing data file/;
+const MISSING_STORAGE_AREA_PATTERN =
+	/data\/cloudsoup\/areas\/storage\.json: missing indexed data file/;
+
 const soup = "data/cloudsoup/";
 const balloon = "data/cloudballoon/";
 const forest = "data/cloudforest/";
@@ -21,10 +26,7 @@ test("requires Forest credits at their declared record path", () => {
 	try {
 		const result = values.check();
 		assert.equal(result.status, 1, result.stdout + result.stderr);
-		assert.match(
-			result.stdout,
-			/product-records: data\/cloudforest\/about\/credits\.json: missing data file/,
-		);
+		assert.match(result.stdout, MISSING_FOREST_CREDITS_PATTERN);
 	} finally {
 		values.move(moved, path);
 	}
@@ -90,7 +92,7 @@ for (const [rule, edit, diagnostic] of [
 ]) {
 	test(String(rule), () => {
 		const values = buildInstalledRecordValues();
-		values.checkRecordPlant(balloon + "areas/storage.json", edit, {
+		values.checkRecordPlant(`${balloon}areas/storage.json`, edit, {
 			diagnostic,
 		});
 	});
@@ -98,9 +100,6 @@ for (const [rule, edit, diagnostic] of [
 
 test("an indexed area file is required even while its card file remains", () => {
 	const values = buildInstalledRecordValues();
-	const { stdout } = values.checkWithoutFile(soup + "areas/storage.json");
-	assert.match(
-		stdout,
-		/data\/cloudsoup\/areas\/storage\.json: missing indexed data file/,
-	);
+	const { stdout } = values.checkWithoutFile(`${soup}areas/storage.json`);
+	assert.match(stdout, MISSING_STORAGE_AREA_PATTERN);
 });

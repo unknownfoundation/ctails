@@ -14,7 +14,12 @@ import {
 import {
 	markupInputs,
 	signs,
-} from "../../../../../support/cloudsoup/reference-presentation.mjs";
+} from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
+
+const MOVE_MADE_SUCCESSOR_PATTERN = /Move to Made successor/;
+const MOVE_PATTERN = /Move to/;
+const MOVE_REPLACEMENT_PATTERN = /Move to|replacement/;
+const EXAMPLE_SERVICE_PATTERN = /Example service/;
 
 const { renderUncoveredService } = buildSearchMarkup({
 	loaderPath: "shared/features/loader.js",
@@ -65,14 +70,11 @@ for (const [title, fields, expected] of [
 		"AWS announcement",
 	],
 ]) {
-	it(
-		"labels a retirement's " + title + " by its recorded evidence role",
-		() => {
-			const [source] = links(draw(fields));
-			assert.equal(readTextContent(source), expected);
-			assert.equal(source.attributes.href, "https://example.test/page");
-		},
-	);
+	it(`labels a retirement's ${title} by its recorded evidence role`, () => {
+		const [source] = links(draw(fields));
+		assert.equal(readTextContent(source), expected);
+		assert.equal(source.attributes.href, "https://example.test/page");
+	});
 }
 
 it("lists only the Cloud Sunset entry when no AWS evidence address is supplied", () => {
@@ -87,7 +89,7 @@ it("shows the named replacement from its supplied field", () => {
 				replacement: "Made successor",
 			}),
 		),
-		/Move to Made successor/,
+		MOVE_MADE_SUCCESSOR_PATTERN,
 	);
 });
 
@@ -97,11 +99,11 @@ it("shows the family word when AWS names no replacement", () => {
 		(node) => node.attributes?.["data-label"] === "row.noReplacement",
 	);
 	assert.equal(readTextContent(labelled), "AWS names no replacement");
-	assert.doesNotMatch(readTextContent(fragment), /Move to/);
+	assert.doesNotMatch(readTextContent(fragment), MOVE_PATTERN);
 });
 
 it("omits a replacement message when the record gives no replacement status", () => {
-	assert.doesNotMatch(readTextContent(draw()), /Move to|replacement/);
+	assert.doesNotMatch(readTextContent(draw()), MOVE_REPLACEMENT_PATTERN);
 });
 
 it("links a retirement result directly to its Cloud Sunset entry in a new tab", () => {
@@ -112,7 +114,7 @@ it("links a retirement result directly to its Cloud Sunset entry in a new tab", 
 
 it("uses the retirement markup and supplied status for a service without a card", () => {
 	const fragment = draw();
-	assert.match(readTextContent(fragment), /Example service/);
+	assert.match(readTextContent(fragment), EXAMPLE_SERVICE_PATTERN);
 	const elements = [...listMarkupNodes(fragment)];
 	assert.ok(
 		elements.some((node) => node.attributes?.["data-closed-value"] === "ended"),

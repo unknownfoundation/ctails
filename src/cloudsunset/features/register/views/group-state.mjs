@@ -19,7 +19,7 @@ export function paintVersionsAhead(target, label, urgency) {
 
 export const paintPassedRows = (target, rows) => target.append(...rows);
 
-export function paintPassedGroup(target, label, visible, words) {
+export function paintPassedGroup({ target, label, visible, words }) {
 	target.hidden = !visible;
 	if (!visible) target.open = false;
 	label.textContent = words;

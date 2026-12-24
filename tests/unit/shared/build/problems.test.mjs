@@ -6,7 +6,7 @@ import {
 } from "../../../../src/shared/build/problems.mjs";
 
 it("counts each reported build problem and preserves its diagnostic text", (test) => {
-	const errors = test.mock.method(console, "error", () => {});
+	const errors = test.mock.method(process.stderr, "write", () => true);
 	assert.equal(readBuildProblemCount(), 0);
 	writeBuildProblem("Missing heading");
 	writeBuildProblem("Unknown slot");
@@ -14,6 +14,6 @@ it("counts each reported build problem and preserves its diagnostic text", (test
 	assert.equal(readBuildProblemCount(), 2);
 	assert.deepEqual(
 		errors.mock.calls.map(({ arguments: args }) => args),
-		[["build: Missing heading"], ["build: Unknown slot"]],
+		[["build: Missing heading\n"], ["build: Unknown slot\n"]],
 	);
 });

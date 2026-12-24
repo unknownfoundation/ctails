@@ -15,6 +15,9 @@ export const sittingState = {
 	reviewSittingId: null,
 };
 
+export const hasActiveSitting = () => Boolean(sittingState.sitting);
+export const isReviewClockHeld = () => Boolean(sittingState.isReviewClockHeld);
+
 export let list, shell;
 let lastAcceptedParts = [];
 let arePartsReady = false;

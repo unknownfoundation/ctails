@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { buildDrawingRenderer } from "../../../shared/build/build-drawing-renderer.mjs";
 import { REPOSITORY_ROOT, siteSourceFolder } from "../paths.mjs";
 
+const svgSuffixPattern = /\.svg$/;
+
 const DRAWINGS_FOLDER = join(siteSourceFolder, "assets", "drawings");
 const HIDDEN = ' aria-hidden="true"';
 const UNFOCUSED = ' focusable="false"';
@@ -38,7 +40,7 @@ function renderDrawingUse(symbolReference, className, extraAttributes = "") {
 function readScriptDrawings() {
 	return Object.fromEntries(
 		endDrawings
-			.map((filename) => filename.replace(/\.svg$/, ""))
+			.map((filename) => filename.replace(svgSuffixPattern, ""))
 			.map((name) => [name, file(name)]),
 	);
 }

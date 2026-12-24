@@ -1,8 +1,8 @@
 import { DECKS_LEFT, DECK_STACK, DECK_BADGE } from "../consts/table-markup.mjs";
 
-export function paintDeckStatus(table, findElement, counted, readLabels) {
+export function paintDeckStatus({ table, findElement, counted, readLabels }) {
 	const holder = findElement(DECKS_LEFT, table);
-	const badge = findElement(DECK_STACK + " " + DECK_BADGE, table);
+	const badge = findElement(`${DECK_STACK} ${DECK_BADGE}`, table);
 	holder.hidden = !counted;
 	if (badge) badge.hidden = !counted;
 	if (!counted) {

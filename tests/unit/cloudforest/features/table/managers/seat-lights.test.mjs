@@ -3,7 +3,7 @@ import { it } from "node:test";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/seat-lights.mjs";
 import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { calculateTableLayout } from "../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableLayout as layout } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { resolveLayoutSettings } from "../../../../../../src/cloudforest/engine/layout-settings.mjs";
 
@@ -12,10 +12,11 @@ it("keeps the previous hand light through a flight while refreshing the lantern"
 	const lantern = { left: 30, top: 20, width: 10, height: 8 };
 	const turn = { key: "hand:0", x: 25, y: 30, width: 20, height: 10 };
 	const deck = { key: "deck", x: 40, y: 15, width: 10, height: 8 };
-	const state = runForestModules(
-		["features/table/managers/seat-lights.mjs"],
-		"applySeatLightOrder(['3']); ({ applySeatLights, applyTurnLightHold, clearTurnLightHold })",
-		{
+	const state = runForestModules({
+		paths: ["features/table/managers/seat-lights.mjs"],
+		source:
+			"applySeatLightOrder(['3']); ({ applySeatLights, applyTurnLightHold, clearTurnLightHold })",
+		sandbox: {
 			table: {},
 			readTableTurnSeat: () => ({ id: "3" }),
 			readSeatId: (seat) => seat.id,
@@ -32,16 +33,16 @@ it("keeps the previous hand light through a flight while refreshing the lantern"
 			readBoardViews: () => ({
 				layout: {
 					resolveLayoutSettings,
-					tableLights: (_settings, _layout, state) => {
-						assert.equal(state.actor, 0);
-						assert.deepEqual([...state.seats], [0]);
-						assert.equal(state.deck, true);
+					tableLights: (_settings, _layout, targetState) => {
+						assert.equal(targetState.actor, 0);
+						assert.deepEqual([...targetState.seats], [0]);
+						assert.equal(targetState.deck, true);
 						return [turn, deck];
 					},
 				},
 			}),
 		},
-	);
+	});
 	state.applyTurnLightHold();
 	state.applySeatLights();
 	assert.deepEqual(JSON.parse(JSON.stringify(notices)), [

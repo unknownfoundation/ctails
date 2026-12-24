@@ -7,10 +7,10 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 it("announces a new acting seat just once at a settled turn", () => {
 	const calls = [];
 	const seat = { dataset: { seat: "b" } };
-	const paint = runForestModules(
-		["features/table/managers/acting-seat.mjs"],
-		"paintActingSeat",
-		{
+	const paint = runForestModules({
+		paths: ["features/table/managers/acting-seat.mjs"],
+		source: "paintActingSeat",
+		sandbox: {
 			table: {},
 			tableSeats: [seat],
 			previousView: { turnSeat: "a" },
@@ -19,7 +19,7 @@ it("announces a new acting seat just once at a settled turn", () => {
 			writeSpokenWord: (text) => calls.push(text),
 			formatWord: (key, fields) => [key, fields.name],
 		},
-	);
+	});
 	paint({ question: null }, seat, true);
 	paint({ question: { id: "card" } }, seat, true);
 	assert.deepEqual(calls, [["announce.turn", "Rowan"]]);

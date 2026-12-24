@@ -1,12 +1,11 @@
 .top-bar {
 	display: none;
-}
-.top-bar {
 	background: var(--paper);
 	padding: var(--space-3) var(--gutter) var(--space-3);
 	gap: var(--space-3);
 	align-items: center;
 }
+
 /* on a phone the head scrolls away with the page; the tabs stay */
 .script-ready .top-bar {
 	display: flex;
@@ -27,6 +26,7 @@
 }
 .icon-button.press-control {
 	--press-padding: 0;
+	--button-radius: var(--radius-pill);
 }
 .icon-button > .press-face {
 	inline-size: var(--icon-button);
@@ -38,9 +38,6 @@
 	stroke: currentColor;
 	stroke-width: var(--line-2);
 	stroke-linecap: round;
-}
-.icon-button.press-control {
-	--button-radius: var(--radius-pill);
 }
 
 [data-product="cloudsoup"]

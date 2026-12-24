@@ -12,11 +12,8 @@ it("keeps definition, use, panel, figure and cost evidence in reading order", ()
 	const uses = [{ lines: [line("use")] }];
 	const panels = [{ records: [{ lines: [line("panel")] }] }];
 	const cost = { records: [{ lines: [line("cost")] }] };
-	assert.deepEqual(listCardEvidenceAddresses(card, uses, panels, cost), [
-		"definition",
-		"use",
-		"panel",
-		"figure",
-		"cost",
-	]);
+	assert.deepEqual(
+		listCardEvidenceAddresses({ card, uses, otherPanels: panels, cost }),
+		["definition", "use", "panel", "figure", "cost"],
+	);
 });

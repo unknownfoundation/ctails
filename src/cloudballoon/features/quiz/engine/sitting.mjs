@@ -57,7 +57,7 @@ function buildQuestionOpenedEvent(state) {
 	};
 }
 
-function buildSittingRound(base, order, choiceOrders, at) {
+function buildSittingRound({ base, order, choiceOrders, at }) {
 	const byId = new Map(
 		base.questions.map((question) => [question.id, question]),
 	);
@@ -70,7 +70,7 @@ function buildSittingRound(base, order, choiceOrders, at) {
 			new Set(supplied).size !== choices.length ||
 			!choices.every((choice) => supplied.includes(choice))
 		) {
-			throw new Error("Invalid choice order for " + id);
+			throw new Error(`Invalid choice order for ${id}`);
 		}
 		return [id, Object.freeze([...supplied])];
 	});
@@ -107,8 +107,8 @@ export function buildSittingOpening({
 	const order = questions.map((question) => question.id);
 	if (!order.length || new Set(order).size !== order.length)
 		throw new Error("A sitting needs distinct questions");
-	const state = buildSittingRound(
-		{
+	const state = buildSittingRound({
+		base: {
 			sittingId,
 			scope,
 			questions: applyRecordFreeze(structuredClone(questions)),
@@ -123,7 +123,7 @@ export function buildSittingOpening({
 		order,
 		choiceOrders,
 		at,
-	);
+	});
 	return {
 		state,
 		events: [
@@ -139,14 +139,23 @@ export function buildSittingOpening({
 	};
 }
 
-function resolveAnswer(state, picks, isLate, events) {
+function resolveAnswer({ state, picks, isLate, events }) {
 	const question = findCurrentQuestion(state);
 	const correctIds = selectCorrectChoiceIds(question);
 	const isRight =
 		!isLate &&
 		picks.length === correctIds.length &&
 		correctIds.every((id) => picks.includes(id));
-	const outcome = isLate ? "late" : isRight ? "right" : "wrong";
+	let outcome;
+	if (isLate) {
+		outcome = "late";
+	} else {
+		if (isRight) {
+			outcome = "right";
+		} else {
+			outcome = "wrong";
+		}
+	}
 	const climb = state.rules.climb;
 	const height = Math.min(
 		state.questions.length,
@@ -194,7 +203,7 @@ function pick(state, choice, events) {
 		return { state, events };
 	const requiredPickCount = selectCorrectChoiceIds(question).length;
 	if (requiredPickCount === 1)
-		return resolveAnswer(state, [choice], false, events);
+		return resolveAnswer({ state, picks: [choice], isLate: false, events });
 	let picks;
 	if (state.picks.includes(choice))
 		picks = state.picks.filter((id) => id !== choice);
@@ -247,12 +256,12 @@ function applyReportInput({ previous, state, input, type, at, events }) {
 	if (type === "retry") {
 		const ids = buildSittingReport(state).missed.map((miss) => miss.id);
 		if (!ids.length) return { state: previous, events };
-		const round = buildSittingRound(
-			{ ...state, round: state.round + 1 },
-			ids,
-			input.choiceOrders,
+		const round = buildSittingRound({
+			base: { ...state, round: state.round + 1 },
+			order: ids,
+			choiceOrders: input.choiceOrders,
 			at,
-		);
+		});
 		return {
 			state: round,
 			events: [
@@ -288,7 +297,12 @@ export function applySittingInput(previous, input) {
 	if (state.phase === "question" && state.remainingMs === 0) {
 		const expired =
 			type === "visibility" ? { ...state, visible: input.visible } : state;
-		const resolved = resolveAnswer(expired, [], true, events);
+		const resolved = resolveAnswer({
+			state: expired,
+			picks: [],
+			isLate: true,
+			events,
+		});
 		if (type !== "leave") return resolved;
 	}
 	if (type === "visibility") {
@@ -309,7 +323,12 @@ export function applySittingInput(previous, input) {
 	if (state.phase === "question") {
 		if (type === "pick") return pick(state, input.choice, events);
 		if (type === "confirm" && buildQuestionControls(state).canConfirm)
-			return resolveAnswer(state, state.picks, false, events);
+			return resolveAnswer({
+				state,
+				picks: state.picks,
+				isLate: false,
+				events,
+			});
 	}
 	if (state.phase === "verdict" && type === "next")
 		return advanceQuestion(state, events);

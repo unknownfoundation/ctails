@@ -67,9 +67,14 @@ const readCardMarkup = () => ({
 export const renderPlainCard = (face, options) =>
 	renderCard(face, readCardMarkup(), options);
 export const renderServiceTile = (service, size, area) =>
-	renderServiceIcon(service, size, area, {
-		icons,
-		formatShortServiceName: formatShortServiceName,
+	renderServiceIcon({
+		service,
+		size,
+		area,
+		markup: {
+			icons,
+			formatShortServiceName: formatShortServiceName,
+		},
 	});
 
 export const readQuestionWords = () => ({

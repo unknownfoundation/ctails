@@ -27,7 +27,7 @@ export function focusAfterTableAction(
 ) {
 	if (handover || action === ACTION_RESUME) {
 		// Collect offers a neighbouring hand and Flash offers the board.
-		const picks = readActionPicks(table, pickSelector + ":enabled").filter(
+		const picks = readActionPicks(table, `${pickSelector}:enabled`).filter(
 			isVisiblePlayTarget,
 		);
 		const deck = [drawButton].find(isVisiblePlayTarget);
@@ -52,7 +52,7 @@ export function focusAfterTableAction(
 	} else if (tablePosition.phase === PHASE_SUIT) {
 		first = readActionPicks(table, suitSelector).find(isVisiblePlayTarget);
 	} else {
-		first = readActionPicks(seat, pickSelector + ":enabled").find(
+		first = readActionPicks(seat, `${pickSelector}:enabled`).find(
 			isVisiblePlayTarget,
 		);
 	}

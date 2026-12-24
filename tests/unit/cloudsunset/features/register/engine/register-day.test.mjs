@@ -150,14 +150,14 @@ describe("the Sunset register at a selected day", () => {
 });
 
 it("the later quarter keeps a deadline on the first index of the window", () => {
-	const periods = [
+	const timePeriods = [
 		{ id: "first", first: -5, last: -1 },
 		{ id: "second", first: 0, last: 2 },
 	];
 	const { periodCounts } = registerOnDay({
 		entries: [{ id: "start", name: "start", end: 0, endYear: 2027 }],
 		versions: [],
-		periods,
+		periods: timePeriods,
 		checkedDay: 0,
 		day: 2,
 		nextLimit: 2,
@@ -180,12 +180,12 @@ it("the version summary uses the first and last of the supplied order", () => {
 });
 
 it("a later alphabetic name stays after an earlier name with the same deadline", () => {
-	const entries = [
+	const observedEntries = [
 		{ id: "a", name: "alpha", end: 3, endYear: 2027 },
 		{ id: "z", name: "zulu", end: 3, endYear: 2027 },
 	];
 	const result = registerOnDay({
-		entries,
+		entries: observedEntries,
 		versions: [],
 		periods: [{ id: "q", first: 0, last: 4 }],
 		checkedDay: 1,

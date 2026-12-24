@@ -43,12 +43,12 @@ const renderDialogs = ({
 	renderLabelledWord,
 	renderQuizAboutBody,
 }) => `  <dialog class="dialog-sheet" id="${SETUP_DIALOG_ID}" aria-labelledby="${SETUP_DIALOG_ID}-heading" data-area="${formatHtmlText(defaultRow.id)}">
-    ${renderLabelledWord("setup.title", {}, "h2", ` id="${SETUP_DIALOG_ID}-heading" tabindex="-1"`)}
+    ${renderLabelledWord("setup.title", {}, { tag: "h2", attributes: ` id="${SETUP_DIALOG_ID}-heading" tabindex="-1"` })}
     <div class="set-fields">
       <div class="set-load"><span class="setup-load-space" aria-hidden="true">${renderLabelledWord("setup.loading")}</span><span role="status"></span></div>
       <p class="set-what"><span class="quiz-icons" aria-hidden="true"></span><b class="set-name" data-field="${formatHtmlText(defaultRow.field)}">${formatHtmlText(defaultRow.name)}</b></p>
-      <fieldset class="setup-length" hidden>${renderLabelledWord("setup.length", {}, "legend")}<div class="length-choices"></div></fieldset>
-      <fieldset class="setup-length set-time">${renderLabelledWord("timer.toAnswer", {}, "legend")}<div class="length-choices time-choices"></div></fieldset>
+      <fieldset class="setup-length" hidden>${renderLabelledWord("setup.length", {}, { tag: "legend" })}<div class="length-choices"></div></fieldset>
+      <fieldset class="setup-length set-time">${renderLabelledWord("timer.toAnswer", {}, { tag: "legend" })}<div class="length-choices time-choices"></div></fieldset>
     </div>
     ${renderSetupActions(renderLabelledWord)}
   </dialog>
@@ -63,7 +63,7 @@ const renderDialogs = ({
 		commit: { label: renderLabelledWord("leave.go"), action: LEAVE_ACTION },
 	})}
   <dialog class="dialog-sheet dialog-sheet-confirmation" id="${AWAY_DIALOG_ID}" aria-labelledby="${AWAY_DIALOG_ID}-heading">
-    ${renderLabelledWord("timer.paused", {}, "h2", ` id="${AWAY_DIALOG_ID}-heading" tabindex="-1"`)}
+    ${renderLabelledWord("timer.paused", {}, { tag: "h2", attributes: ` id="${AWAY_DIALOG_ID}-heading" tabindex="-1"` })}
     ${renderRuledSheetActions(`<button class="action-button" type="button" data-do="${RESUME_ACTION}" data-page-main>${renderLabelledWord("timer.resume")}</button>`)}
   </dialog>
   ${renderAboutSheet(renderLabelledWord, renderQuizAboutBody)}`;

@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/table-painting.mjs";
-import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
+import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 import {
 	parseScript,
 	readScriptNodes,
@@ -21,15 +21,15 @@ describe("The playing table at the page boundary", () => {
 	it("seats every Last card player at the playable bottom slot on their phone turn", () => {
 		const ring = ["bottom", "left", "top", "right"];
 		const els = ring.map((at, i) => ({ dataset: { seat: String(i + 1), at } }));
-		const position = runForestModules(
-			["features/table/managers/seats.mjs"],
-			"\n(t,phone)=>applyHandPositions(t,phone)",
-			{
+		const position = runForestModules({
+			paths: ["features/table/managers/seats.mjs"],
+			source: "\n(t,phone)=>applyHandPositions(t,phone)",
+			sandbox: {
 				tableSeats: els,
 				ring,
 				GAME_LAST_CARD: "last-card",
 			},
-		);
+		});
 		for (const ids of [
 			["1", "3"],
 			["1", "2", "3"],
@@ -112,7 +112,7 @@ startPageInputs();
 			);
 			for (const count of ruleBook.games.ladder.seats)
 				for (const target of [5, 10, 15]) {
-					const t = game("ladder", count, target).table;
+					const t = game({ id: "ladder", seats: count, length: target }).table;
 					for (const { id } of t.seats) {
 						const bar = {
 							hidden: true,
@@ -121,16 +121,16 @@ startPageInputs();
 							},
 							progress: {},
 						};
-						const paint = runForestModules(
-							["features/table/managers/table-painting.mjs"],
-							"paintRungBar",
-							{},
-							{
+						const paint = runForestModules({
+							paths: ["features/table/managers/table-painting.mjs"],
+							source: "paintRungBar",
+							sandbox: {},
+							options: {
 								skipInitializers: [
 									"features/table/managers/table-painting.mjs",
 								],
 							},
-						);
+						});
 						for (const rung of [0, 2, 1, target]) {
 							t.ladder.rungs[id] = rung;
 							paint(bar, tableSceneFor(t).plates[id], target);
@@ -145,7 +145,7 @@ startPageInputs();
 		});
 
 		it("a right answer advances only the acting plate on a four-seat, fifteen-rung Ladder", () => {
-			const ladder = game("ladder", 4, 15);
+			const ladder = game({ id: "ladder", seats: 4, length: 15 });
 			const acting = ladder.table.turnSeat;
 			const before = tableSceneFor(ladder.table);
 			assert.deepEqual(
@@ -171,14 +171,14 @@ startPageInputs();
 					this[key] = value;
 				},
 			};
-			const toggle = runForestModules(
-				[
+			const toggle = runForestModules({
+				paths: [
 					"features/table/managers/seats.mjs",
 					"features/table/managers/table-scenery.mjs",
 				],
-				"\napplyWaitingHandToggle",
-				{ SEAT: ".seat", HAND: ".hand", findElement: () => hand },
-			);
+				source: "\napplyWaitingHandToggle",
+				sandbox: { SEAT: ".seat", HAND: ".hand", findElement: () => hand },
+			});
 			const attributes = new Set();
 			const seat = {
 				toggleAttribute(key) {

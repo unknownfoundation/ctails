@@ -45,7 +45,7 @@ import {
 } from "./engine/games/flash-supply.mjs";
 
 const scheduledInputs = {
-	GAME,
+	gameIds: GAME,
 	findClockwiseSeat,
 	formatHandZone,
 	buildRankedSupply,
@@ -89,7 +89,7 @@ function buildBoardViews() {
 
 export function buildScheduledGames(inputs = scheduledInputs) {
 	return {
-		[inputs.GAME.lastCard]: buildLastCardGame(inputs),
+		[inputs.gameIds.lastCard]: buildLastCardGame(inputs),
 		ladder: buildLadderGame(inputs),
 		ladderWeight: findLadderWeight,
 		flash: buildFlashGame(inputs),

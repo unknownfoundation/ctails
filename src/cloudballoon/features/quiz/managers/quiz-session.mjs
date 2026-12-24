@@ -36,14 +36,16 @@ import {
 	bindQuestionList,
 	buildInputTag,
 	sittingState,
+	hasActiveSitting,
+	isReviewClockHeld,
 	stopReviewClockHold,
 	stopSitting,
 } from "./sitting-state.mjs";
 
 export function applyQuizInput(input) {
-	if (!sittingState.sitting) return;
+	if (!hasActiveSitting()) return;
 	const at = readMonotonicTime();
-	if (sittingState.isReviewClockHeld) {
+	if (isReviewClockHeld()) {
 		stopReviewClockHold();
 		applySitting(
 			applySittingInput(sittingState.sitting, {
@@ -107,7 +109,7 @@ export function applySittingTransition(transition, isQuiet = false) {
 				begin(event.n);
 				break;
 			default:
-				throw new Error("Unknown quiz event " + event.type);
+				throw new Error(`Unknown quiz event ${event.type}`);
 		}
 	}
 	if (sittingState.sitting?.phase === "question") showTimer();
@@ -151,9 +153,9 @@ export function bindQuizSession(beginCallback, operations) {
 			choiceOrders: buildShuffledChoiceOrders(missed, sittingState.random),
 		});
 	});
-	listQuizElements(".again", end).forEach((button) => {
+	for (const button of listQuizElements(".again", end)) {
 		button.addEventListener("click", () => applyQuizInput({ type: "again" }));
-	});
+	}
 	for (const link of listQuizElements(
 		".other-quizzes, .masthead-small a",
 		end,

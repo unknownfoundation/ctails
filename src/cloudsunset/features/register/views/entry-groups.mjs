@@ -16,14 +16,14 @@ const EMPTY = ` ${NO_TIME_ATTRIBUTE}`;
 
 // A group's head is a plate in the group's own quiet tone, with its words; its drawing plays its state once when it
 // comes into view and ends on its still form.
-function renderGroupHead(
+function renderGroupHead({
 	renderLabelledWord,
 	groupId,
 	titleKey,
 	meaningKey,
 	art,
 	extra = "",
-) {
+}) {
 	const title = renderLabelledWord(titleKey, { attrs: ' class="plate-words"' });
 	const meaning = renderLabelledWord(meaningKey, {
 		tag: "p",
@@ -63,12 +63,12 @@ function renderQuarters(groups, rows, renderLabelledWord) {
 }
 
 // Each ended year folds to one line so the register stays short with its entries closed.
-function renderEndedYear(
-	{ id, year, entries, count, empty },
+function renderEndedYear({
+	group: { id, year, entries, count, empty },
 	rows,
-	{ renderLabelledWord, renderYearTime },
+	words: { renderLabelledWord, renderYearTime },
 	versions = false,
-) {
+}) {
 	const attributes = versions
 		? ` data-year="${year}"${empty ? EMPTY : ""}`
 		: "";
@@ -83,7 +83,9 @@ function renderEndedYear(
 }
 
 function renderYears(groups, rows, words) {
-	return groups.map((group) => renderEndedYear(group, rows, words)).join("");
+	return groups
+		.map((group) => renderEndedYear({ group, rows, words }))
+		.join("");
 }
 
 // No new customers, by the year the change took effect; the entries without that day stand last, in one sub-group
@@ -119,7 +121,7 @@ function renderVersions({ ahead, ended, undated }, rows, words) {
 		`<section class="entry-group" id="${GROUP_VERSIONS_NONE}"${empty ? "" : EMPTY}>` +
 		`<p class="group-plate is-quiet" id="${GROUP_VERSIONS_NONE}-title">${renderLabelledWord("next.none", { attrs: ' class="plate-words"' })}</p></section>`;
 	for (const group of ended) {
-		out += renderEndedYear(group, rows, words, true);
+		out += renderEndedYear({ group, rows, words, versions: true });
 	}
 	if (!undated.empty) {
 		out +=

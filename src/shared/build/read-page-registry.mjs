@@ -24,7 +24,7 @@ const readAreaRegistries = (file, read, registry) => {
 		if (typeof name !== "string" || !areaRegistryName.test(name))
 			throw new Error("invalid area registry reference");
 		const area = readSourceRecord(read(join(dirname(file), name), "utf8"));
-		if (!isRecord(area?.pages) || !Array.isArray(area.states))
+		if (!(isRecord(area?.pages) && Array.isArray(area.states)))
 			throw new Error(`invalid area registry ${name}`);
 		for (const [page, declaration] of Object.entries(area.pages)) {
 			if (!isRecord(declaration) || Object.hasOwn(pages, page))

@@ -208,7 +208,6 @@ function bindOpeningFeatures() {
 	bindTableScenery({
 		applySeatLights,
 		applySeatLightOrder,
-		isSetupReview: () => isSetupReviewActive,
 	});
 	bindEnding({
 		buildTableElement,

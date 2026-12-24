@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildAboutSheetControls } from "../../../../../src/cloudsunset/features/about/about-sheet-adapter.mjs";
-import { registerFixture } from "../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the footer trigger opens the native dialog", async (t) => {
 	const page = registerFixture(t, { globals: true });

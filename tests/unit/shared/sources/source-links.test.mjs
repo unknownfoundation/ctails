@@ -12,6 +12,17 @@ import {
 	readTextContent,
 } from "../../../support/shared/read-family-markup.mjs";
 
+const NOOPENER_PATTERN = /\bnoopener\b/;
+const MISSING_SOURCE_WORD_AWS_PAGE_PATTERN =
+	/Missing source word source.awsPage/;
+const SOURCE_ADDRESS_PATTERN = /source address/i;
+const OPENS_NEW_TAB_PATTERN = /\(opens a new tab\)$/;
+const UNKNOWN_SOURCE_WORD_SLOT_PATTERN =
+	/Unknown source word slot source.cloudSoup: unknownName/;
+const MISSING_SOURCE_LINK_NAME_PATTERN = /Missing source link name/;
+const STORAGE_GUIDE_OPENS_NEW_PATTERN = /Storage guide.*opens a new tab/;
+const CLASS_SOURCE_LINKS_PATTERN = /class="source-links"/;
+
 const aws = {
 	address: "https://docs.aws.amazon.com/service/guide?x=1&y=2",
 	name: "Storage guide",
@@ -36,8 +47,8 @@ it("two correct services keep their own card labels and share one AWS destinatio
 		renderSourceLinks({
 			...links,
 			cards: [card, block],
-			awsPage: { ...aws, address: aws.address + "#description" },
-			migrationGuide: { ...guide, address: aws.address + "#another-section" },
+			awsPage: { ...aws, address: `${aws.address}#description` },
+			migrationGuide: { ...guide, address: `${aws.address}#another-section` },
 		}),
 		"a",
 	);
@@ -107,8 +118,8 @@ it("offers one AWS destination when its evidence links name different sections o
 		renderSourceLinks({
 			...links,
 			cards: [card],
-			awsPage: { ...aws, address: aws.address + "#description" },
-			migrationGuide: { ...guide, address: aws.address + "#migration" },
+			awsPage: { ...aws, address: `${aws.address}#description` },
+			migrationGuide: { ...guide, address: `${aws.address}#migration` },
 		}),
 		"a",
 	);
@@ -155,7 +166,7 @@ it("draws one reference chip, then AWS, then an optional migration guide", () =>
 		awsPage: aws,
 		migrationGuide: guide,
 	});
-	assert.match(html, /class="source-links"/);
+	assert.match(html, CLASS_SOURCE_LINKS_PATTERN);
 	const anchors = listElements(html, "a");
 	assert.deepEqual(anchors.map(readTextContent), [
 		"Cloud Soup",
@@ -168,8 +179,8 @@ it("draws one reference chip, then AWS, then an optional migration guide", () =>
 	);
 	for (const [index, anchor] of anchors.entries()) {
 		assert.equal(anchor.attributes.target, "_blank");
-		assert.match(anchor.attributes.rel, /\bnoopener\b/);
-		assert.match(anchor.attributes["aria-label"], /\(opens a new tab\)$/);
+		assert.match(anchor.attributes.rel, NOOPENER_PATTERN);
+		assert.match(anchor.attributes["aria-label"], OPENS_NEW_TAB_PATTERN);
 		assert.ok(
 			anchor.attributes["aria-label"].includes([card, aws, guide][index].name),
 		);
@@ -195,7 +206,7 @@ it("reports a broken source label fill where the template is read", () => {
 		key === "source.cloudSoup" ? "{cloud} {unknownName}" : word(key);
 	assert.throws(
 		() => renderSourceLinks({ ...links, cards: [card], word: incomplete }),
-		/Unknown source word slot source.cloudSoup: unknownName/,
+		new RegExp(UNKNOWN_SOURCE_WORD_SLOT_PATTERN),
 	);
 });
 
@@ -203,14 +214,14 @@ it("refuses an AWS citation whose template is missing", () => {
 	const readWord = (key) => (key === "source.awsPage" ? undefined : word(key));
 	assert.throws(
 		() => renderSourceLinks({ ...links, awsPage: aws, word: readWord }),
-		/Missing source word source.awsPage/,
+		new RegExp(MISSING_SOURCE_WORD_AWS_PAGE_PATTERN),
 	);
 });
 
 it("refuses a reference citation whose card name is empty", () => {
 	assert.throws(
 		() => renderSourceLinks({ ...links, cards: [{ ...card, name: "" }] }),
-		/Missing source link name/,
+		new RegExp(MISSING_SOURCE_LINK_NAME_PATTERN),
 	);
 });
 
@@ -219,12 +230,12 @@ it("draws a credit citation with the same named source chip inside its paragraph
 		...links,
 		source: { ...aws, label: "about.parts.facts.title" },
 	});
-	const [anchor] = listElements("<p>" + chip + "</p>", "a");
+	const [anchor] = listElements(`<p>${chip}</p>`, "a");
 	assert.equal(anchor.parent.name, "p");
 	assert.equal(anchor.attributes.class, "source-link");
 	assert.match(
 		anchor.attributes["aria-label"],
-		/Storage guide.*opens a new tab/,
+		STORAGE_GUIDE_OPENS_NEW_PATTERN,
 	);
 	assert.equal(
 		listElements(chip, "span")[0].attributes["data-label"],
@@ -285,6 +296,6 @@ it("draws a small named link for each AWS page beside the reference heading", ()
 				...links,
 				pages: [{ ...aws, address: " javascript:alert(1)" }],
 			}),
-		/source address/i,
+		new RegExp(SOURCE_ADDRESS_PATTERN),
 	);
 });

@@ -43,7 +43,7 @@ function writeUsedWordKey(key) {
 // a word as the locales hold it, unescaped and unfilled: what the page's script is handed to fill
 function readRawWord(key, which = "one") {
 	const found = findWord(key);
-	if (found === undefined) throw new Error("no word " + key);
+	if (found === undefined) throw new Error(`no word ${key}`);
 	writeUsedWordKey(key);
 	return resolveWordForm(found, undefined, which);
 }
@@ -52,7 +52,7 @@ function readRawWord(key, which = "one") {
 // the count
 function renderWord(key, count, fill = {}) {
 	const found = findWord(key);
-	if (found === undefined) throw new Error("no word " + key);
+	if (found === undefined) throw new Error(`no word ${key}`);
 	writeUsedWordKey(key);
 	const slots =
 		count !== undefined && !(COUNT in fill)

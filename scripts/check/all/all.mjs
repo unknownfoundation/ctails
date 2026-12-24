@@ -116,9 +116,9 @@ export const readRequestedChecks = (
 	const selector = args.find((arg) => arg.startsWith("--check="));
 	const selected = selector?.slice("--check=".length);
 
-	args = args.filter((arg) => arg !== selector);
+	const selectedArguments = args.filter((arg) => arg !== selector);
 
-	const isReviewBuild = args.includes("--review-build");
+	const isReviewBuild = selectedArguments.includes("--review-build");
 	const catalogue = readChecks();
 	const names = catalogue.map(({ name }) => name);
 
@@ -131,31 +131,43 @@ export const readRequestedChecks = (
 	const leaves = catalogue
 		.filter(({ name }) => selected === undefined || name === selected)
 		.map(readLeaf);
-	const rootAt = args.indexOf("--root");
+	const rootAt = selectedArguments.indexOf("--root");
 
 	if (rootAt >= 0) {
-		if (!args[rootAt + 1] || args[rootAt + 1].startsWith("--"))
+		if (
+			!selectedArguments[rootAt + 1] ||
+			selectedArguments[rootAt + 1].startsWith("--")
+		)
 			throw new Error("--root needs a folder");
-		args.splice(rootAt, 2, "--root=" + args[rootAt + 1]);
+		selectedArguments.splice(
+			rootAt,
+			2,
+			`--root=${selectedArguments[rootAt + 1]}`,
+		);
 	}
 
-	const rootArg = args.find((arg) => arg.startsWith("--root="));
+	const rootArg = selectedArguments.find((arg) => arg.startsWith("--root="));
 
-	for (const arg of args.filter((candidateOption) =>
+	for (const arg of selectedArguments.filter((candidateOption) =>
 		candidateOption.startsWith("--"),
 	)) {
 		if (arg === "--dry" || isGlobalOption(arg)) continue;
 		if (leaves.some((leaf) => leaf.options.has(readLeafOption(arg)))) continue;
-		throw new Error("unknown option " + arg);
+		throw new Error(`unknown option ${arg}`);
 	}
 	if (rootArg === "--root=") throw new Error("--root needs a folder");
 
 	const root = rootArg
 		? resolve(rootArg.slice("--root=".length))
 		: fileURLToPath(new URL("../../", CHECK_FOLDER));
-	const requestedProducts = args.filter((arg) => !arg.startsWith("--"));
+	const requestedProducts = selectedArguments.filter(
+		(arg) => !arg.startsWith("--"),
+	);
 	const [selectedProduct] = requestedProducts;
-	const checkContext = readContext(args, { ...CHECK_CONTEXT, root });
+	const checkContext = readContext(selectedArguments, {
+		...CHECK_CONTEXT,
+		root,
+	});
 	const { discoveredProducts: products } = checkContext;
 	const { hasFeature } = readFeatures(root, PRODUCT_FEATURES, checkContext);
 
@@ -172,12 +184,12 @@ export const readRequestedChecks = (
 		site: selectedProduct,
 		root,
 		products,
-		dry: args.includes("--dry"),
+		dry: selectedArguments.includes("--dry"),
 		reviewBuild: isReviewBuild,
 		hasFeature,
 	};
 
-	return { args, leaves, scope };
+	return { args: selectedArguments, leaves, scope };
 };
 
 const startCheckLeaf = (address, args) =>
@@ -247,7 +259,7 @@ export const runCheckSelection = (
 		if (runLeaf(leaf, args)) failedChecks.push(name);
 	}
 	if (failedChecks.length)
-		writeLine("failed checks: " + failedChecks.join(", "));
+		writeLine(`failed checks: ${failedChecks.join(", ")}`);
 	writeLine(`all: ${countRun} checks run, ${failedChecks.length} failed`);
 	return failedChecks.length || !countRun ? 1 : 0;
 };

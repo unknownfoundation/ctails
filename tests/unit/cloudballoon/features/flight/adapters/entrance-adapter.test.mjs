@@ -5,7 +5,7 @@ import {
 	readDesktopEntranceCloud,
 	readPhoneEntranceCloud,
 } from "../../../../../../src/cloudballoon/features/flight/adapters/entrance-adapter.mjs";
-import { supplyGlobals } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyGlobals } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("reads the rendered desktop entrance's visibility and the two ending clouds", (test) => {
 	const desktop = {};

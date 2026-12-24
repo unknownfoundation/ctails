@@ -1,4 +1,5 @@
 // Joins a verdict’s choice markings to their statements and differences.
+import { compareText } from "../../../../shared/compare-text.mjs";
 import { selectCorrectChoices } from "./answer-choices.mjs";
 
 export function buildQuestionEvidence(question, pickedIds = null) {
@@ -6,13 +7,20 @@ export function buildQuestionEvidence(question, pickedIds = null) {
 		const { id, text, facts, statement } = choice;
 		if (pickedIds === null) return { id, text, facts };
 		const picked = pickedIds.includes(id);
-		const mark = choice.is_right
-			? picked
-				? "picked-right"
-				: "omitted-right"
-			: picked
-				? "picked-wrong"
-				: null;
+		let mark;
+		if (choice.is_right) {
+			if (picked) {
+				mark = "picked-right";
+			} else {
+				mark = "omitted-right";
+			}
+		} else {
+			if (picked) {
+				mark = "picked-wrong";
+			} else {
+				mark = null;
+			}
+		}
 		return {
 			id,
 			text,
@@ -26,9 +34,9 @@ export function buildQuestionEvidence(question, pickedIds = null) {
 }
 
 export function buildCardKey(card) {
-	return card.service == null
-		? "terms/" + card.area + "/" + card.term
-		: card.area + "/" + card.service;
+	return (card.service ?? null) === null
+		? `terms/${card.area}/${card.term}`
+		: `${card.area}/${card.service}`;
 }
 
 // The card records a question draws on: the services of its area and the cards of its thread lines.
@@ -44,7 +52,7 @@ export function listQuestionCardKeys(question) {
 }
 
 export function buildQuestionSource(question, path, field = question.field) {
-	return field && field + "." + path;
+	return field && `${field}.${path}`;
 }
 
 function resolveVerdictReasonField(choice) {
@@ -82,9 +90,11 @@ export function buildMissedPicks(question, miss) {
 			.filter(Boolean),
 	);
 	return (id) => {
-		const index = choices.findIndex((choice) => choice.id === id);
+		const index = choices.findIndex(
+			(candidateChoice) => candidateChoice.id === id,
+		);
 		const choice = choices[index],
-			path = "choices[" + index + "]";
+			path = `choices[${index}]`;
 		const statement = choice.statement?.text;
 		const isRight = question.choices[index].is_right;
 		const shownStatement = !isRight && statement;
@@ -106,28 +116,28 @@ export function resolveLinkSources({
 	namedCard = false,
 }) {
 	const choice = question.choices[index];
-	if (!choice) throw new Error(question.id + ": missing choice at " + index);
+	if (!choice) throw new Error(`${question.id}: missing choice at ${index}`);
 	const cited = choice[explanation];
 	const pointer = cited?.pointer;
 	const position = question.thread.findIndex(
-		(line) => line.pointer === pointer,
+		(candidateLine) => candidateLine.pointer === pointer,
 	);
 	if (position < 0)
-		throw new Error(question.id + ": missing evidence pointer " + pointer);
+		throw new Error(`${question.id}: missing evidence pointer ${pointer}`);
 	const line = question.thread[position];
 	const key = buildCardKey(line.card);
 	const record = services[key];
-	if (!record || (line.card.service != null && !record.href))
-		throw new Error(question.id + ": no registered card " + key);
+	if (!record || ((line.card.service ?? null) !== null && !record.href))
+		throw new Error(`${question.id}: no registered card ${key}`);
 
 	const deciding = question.thread.filter((entry) =>
 		question.rests_on.includes(entry.pointer),
 	);
 	const candidates = line.pages;
-	const countAddressUses = (address) =>
-		deciding.filter((entry) => entry.pages.includes(address)).length;
+	const countAddressUses = (candidateAddress) =>
+		deciding.filter((entry) => entry.pages.includes(candidateAddress)).length;
 	const address = [...new Set(candidates)]
-		.sort()
+		.sort(compareText)
 		.reduce(
 			(preferred, candidate) =>
 				preferred === undefined ||
@@ -166,7 +176,7 @@ export function resolveLinkSources({
 					),
 					standsOn: buildQuestionSource(
 						question,
-						"thread[" + position + "].pages[" + pageIndex + "]",
+						`thread[${position}].pages[${pageIndex}]`,
 					),
 				};
 	return { card, awsPage };

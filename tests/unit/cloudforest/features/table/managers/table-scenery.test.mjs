@@ -1,8 +1,8 @@
 import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
-import * as desktopLayout from "../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { gap as desktopLayoutGap } from "../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
+import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
+import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
 import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -12,11 +12,14 @@ import {
 } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { findLayoutProblems } from "../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
 import { calculateDeckArrowBox as deckArrowBox } from "../../../../../../src/cloudforest/features/table/engine/layout/table-heap.mjs";
-import { calculateTableLayout } from "../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import {
 	parseHtml,
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
+
+const MOSS_SHADE_PATTERN = /moss-shade/;
+const TRANSLATE_PATTERN = /translate\((\d+) /;
 
 startPageInputs();
 
@@ -63,7 +66,7 @@ describe("The slots on the playing table", () => {
 			scenes,
 			scenes.map(() => scenes[0]),
 		);
-		assert.doesNotMatch(read("assets/drawings/stump.svg"), /moss-shade/);
+		assert.doesNotMatch(read("assets/drawings/stump.svg"), MOSS_SHADE_PATTERN);
 	});
 
 	it("one moss cloud stands at the stump’s top-left and one, the front one, at the right", () => {
@@ -74,7 +77,7 @@ describe("The slots on the playing table", () => {
 			(node) => node.name === "use",
 		);
 		const x = clouds.map((cloud) =>
-			Number(/translate\((\d+) /.exec(cloud.attributes.transform)[1]),
+			Number(TRANSLATE_PATTERN.exec(cloud.attributes.transform)[1]),
 		);
 		assert.equal(x.filter((left) => left < 600).length, 1);
 		assert.deepEqual(
@@ -87,7 +90,7 @@ describe("The slots on the playing table", () => {
 }
 
 {
-	const { gap } = desktopLayout;
+	const gap = desktopLayoutGap;
 
 	const arrowTables = [
 		{
@@ -180,7 +183,7 @@ describe("The slots on the playing table", () => {
 			...Object.entries(scene.head),
 			["owl", scene.creatures.owl],
 			["speech", scene.speech],
-			...scene.seats.map((seat) => ["plate " + seat.index, seat.plate]),
+			...scene.seats.map((seat) => [`plate ${seat.index}`, seat.plate]),
 		]) {
 			const collision = {
 				...scene.centre,
@@ -220,14 +223,14 @@ describe("The slots on the playing table", () => {
 					owl,
 					speech,
 					...Object.fromEntries(
-						plates.map((plate, index) => ["plate " + index, plate]),
+						plates.map((plate, index) => [`plate ${index}`, plate]),
 					),
 				};
 				const gaps = [];
 				for (const [name, dimensions] of Object.entries(furniture)) {
 					const neighbour = measuredRect(dimensions);
 					const measured = gap(arrow, neighbour);
-					assert.ok(measured >= config.air, name + " gap " + measured);
+					assert.ok(measured >= config.air, `${name} gap ${measured}`);
 					gaps.push(measured);
 					// The top of the moving drawing reaches 44 px above the deck. Move only this
 					// neighbour so its lower edge is on the clearance boundary, then one pixel inside it.
@@ -242,7 +245,7 @@ describe("The slots on the playing table", () => {
 					assert.equal(intrusion, 15, name);
 					assert.ok(
 						boundary >= config.air && intrusion < config.air,
-						name + " clearance boundary",
+						`${name} clearance boundary`,
 					);
 				}
 				assert.equal(Number(Math.min(...gaps).toFixed(1)), least);

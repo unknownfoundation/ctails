@@ -76,7 +76,7 @@ export let isMotionBusy;
 let motionFrozen;
 let motionSnapped;
 export function startTrackedMotion(element, frames, timing) {
-	return bindTableAnimation(startMotionAnimation(element, frames, timing));
+	return bindTableAnimation(startMotionAnimation({ element, frames, timing }));
 }
 export function bindTableAnimation(animation) {
 	tableAnimations.add(animation);
@@ -128,7 +128,7 @@ export async function startPileShuffle({
 	cards,
 	position = playing.table,
 } = {}) {
-	return startPileShuffleMotion(
+	return await startPileShuffleMotion(
 		{ at, cards, position },
 		{
 			readPreviousView,
@@ -146,25 +146,27 @@ export function readPileMoveOrigin(move) {
 	const source =
 		move.from === "deck"
 			? readDeckStack(table, findElement)
-			: readDealFaces(table, findElement, selectElements, readCardOf).get(
+			: readDealFaces({ table, findElement, selectElements, readCardOf }).get(
 					move.card,
 				)?.face;
-	return source == null ? undefined : readFlightBounds(source);
+	return source === null || source === undefined
+		? undefined
+		: readFlightBounds(source);
 }
 
 export async function startPileCardFlight(tablePosition, move, origin) {
 	if (!origin?.width || shouldSkipCardFlight()) return;
-	let face = readPileFace(table, findElement, move.card);
+	let face = readPileFace({ table, findElement, id: move.card });
 	if (face && readFlightBounds(face).width) {
 		paintPileFlight(face, true);
 		try {
-			await startCardFlight(
-				face,
-				buildPileFlightFrames(
+			await startCardFlight({
+				element: face,
+				frames: buildPileFlightFrames(
 					calculateFlightDisplacement(origin, readFlightBounds(face)),
 				),
-				move.kind,
-			);
+				kind: move.kind,
+			});
 		} finally {
 			paintPileFlight(face, false);
 		}
@@ -173,21 +175,25 @@ export async function startPileCardFlight(tablePosition, move, origin) {
 	// A rebuild can empty the pile before the last move into it is painted.
 	const pile = readPileStack(table, findElement);
 	face = buildTableElement("span", "pile-flight");
-	paintMountedPileFlight(pile, face, move.card, (face) =>
-		applyMovingCardFace(
-			face,
-			tablePosition.cardPlaces[move.card],
-			tablePosition,
-		),
-	);
+	paintMountedPileFlight({
+		pile,
+		face,
+		id: move.card,
+		drawFace: (movingFace) =>
+			applyMovingCardFace(
+				movingFace,
+				tablePosition.cardPlaces[move.card],
+				tablePosition,
+			),
+	});
 	try {
-		await startCardFlight(
-			face,
-			buildPileFlightFrames(
+		await startCardFlight({
+			element: face,
+			frames: buildPileFlightFrames(
 				calculateFlightDisplacement(origin, readFlightBounds(face)),
 			),
-			move.kind,
-		);
+			kind: move.kind,
+		});
 	} finally {
 		paintFlightRemoval(face);
 	}
@@ -195,7 +201,12 @@ export async function startPileCardFlight(tablePosition, move, origin) {
 
 function applyMovingCardFace(face, card, position) {
 	if (position.collect) paintCardMarkup(face, buildCollectFaceMarkup(card));
-	else paintPhysicalCard(face, card, position);
+	else
+		paintPhysicalCard({
+			container: face,
+			place: card,
+			tablePosition: position,
+		});
 }
 
 export function paintShufflePreview(at) {
@@ -216,7 +227,7 @@ export function paintShufflePreview(at) {
 }
 export function measureHandsBeforeDraw() {
 	return new Map(
-		[...readDealFaces(table, findElement, selectElements, readCardOf)].map(
+		[...readDealFaces({ table, findElement, selectElements, readCardOf })].map(
 			([id, { face }]) => [id, readFlightBounds(face)],
 		),
 	);
@@ -225,12 +236,12 @@ export function measureHandsBeforeDraw() {
 export async function startOpeningDealMotion(moves, { started }) {
 	const kind = moves[0].kind;
 	if (started && kind === "deal") await startOpeningLight();
-	const flight = startSlotFlights(
-		moves.map((move) => move.card),
+	const flight = startSlotFlights({
+		ids: moves.map((move) => move.card),
 		kind,
-		null,
-		paintHandArrival,
-	);
+		beforeDraw: null,
+		onArrival: paintHandArrival,
+	});
 	paintOpeningDealStart(table);
 	await flight;
 	paintOpeningDealEnd(table);
@@ -238,18 +249,24 @@ export async function startOpeningDealMotion(moves, { started }) {
 }
 
 // Flight lives over the table so a scrolling hand can clip cards at rest and still show the full deal.
-export function startSlotFlights(ids, kind, beforeDraw, onArrival) {
+export function startSlotFlights({ ids, kind, beforeDraw, onArrival }) {
 	if (!ids.length || shouldSkipCardFlight()) {
-		ids.forEach((id) => {
-			onArrival?.(id);
-		});
+		const arrivalCount = ids.length;
+		for (let index = 0; index < arrivalCount; index++) {
+			if (index in ids) onArrival?.(ids[index]);
+		}
 		return Promise.resolve();
 	}
 	const deck = readDeckStack(table, findElement);
 	const source = readDeckLaunchBounds(deck, table, findElement);
 	const board = readFlightBounds(table);
 	const handWidth = readHandFlightWidth(table);
-	const faces = readDealFaces(table, findElement, selectElements, readCardOf);
+	const faces = readDealFaces({
+		table,
+		findElement,
+		selectElements,
+		readCardOf,
+	});
 	const cards = ids.flatMap((id) => {
 		const destination = faces.get(id);
 		if (!destination) return [];
@@ -266,15 +283,20 @@ export function startSlotFlights(ids, kind, beforeDraw, onArrival) {
 		const slots = new Set(
 			ids.flatMap((id) => (faces.has(id) ? [faces.get(id).slot] : [])),
 		);
-		paintDrawRoom(faces, slots, beforeDraw, {
-			duration: duration + stagger * Math.max(0, cards.length - 1),
-			easing,
+		paintDrawRoom({
+			faces,
+			slots,
+			before: beforeDraw,
+			timing: {
+				duration: duration + stagger * Math.max(0, cards.length - 1),
+				easing,
+			},
 		});
 	}
 	return Promise.all(
 		cards.map(({ id, face, box, inSlot }, index) => {
 			const flight = buildTableElement("div", "dealing-card");
-			const clone = paintDealFlight(table, flight, face, id);
+			const clone = paintDealFlight({ table, flight, face, id });
 			const width = inSlot ? box.width : handWidth || source.width;
 			// the flying copy stands outside its hand: it carries where it lands, so a card bound for the hand in turn draws
 			// a Collect icon at that hand's size from the first frame and never grows as it lands (seat-arrangement.css)
@@ -291,9 +313,9 @@ export function startSlotFlights(ids, kind, beforeDraw, onArrival) {
 			);
 			const delay = index * stagger;
 			const timing = { duration, delay, easing, fill: "backwards" };
-			const landed = startCardFlight(
-				flight,
-				[
+			const landed = startCardFlight({
+				element: flight,
+				frames: [
 					{
 						transform:
 							"translate(" +
@@ -310,7 +332,7 @@ export function startSlotFlights(ids, kind, beforeDraw, onArrival) {
 				],
 				kind,
 				timing,
-			);
+			});
 			// the card in its slot stays hidden until its flying copy lands on it, so no face shows before the card arrives
 			startTrackedMotion(face, [{ opacity: 0 }, { opacity: 0 }], timing);
 			if (soundOn) startMotionCue(flight, "deal", delay);
@@ -335,7 +357,7 @@ function shouldSkipCardFlight() {
 
 function readFlightTiming(kind) {
 	if (!["play", "take", "deal", "board-deal", "discard", "drop"].includes(kind))
-		throw new Error("Unknown card flight " + kind);
+		throw new Error(`Unknown card flight ${kind}`);
 	return {
 		duration: readMilliseconds(
 			kind === "board-deal" ? "--dur-board-card" : "--dur-card-move",
@@ -356,7 +378,7 @@ function startMotionCue(element, cue, delay) {
 	);
 }
 
-function startCardFlight(element, frames, kind, timing = {}) {
+function startCardFlight({ element, frames, kind, timing = {} }) {
 	return startTrackedMotion(element, frames, {
 		...readFlightTiming(kind),
 		...timing,
@@ -375,13 +397,13 @@ function measureDealFace({ face, slot, fallback }) {
 	return { face, box: inSlot ? box : target, inSlot };
 }
 
-function paintDrawRoom(faces, slots, before, timing) {
+function paintDrawRoom({ faces, slots, before, timing }) {
 	for (const [id, { face, slot }] of faces) {
 		const was = before.get(id);
-		if (!was?.width || !slots.has(slot)) continue;
+		if (!(was?.width && slots.has(slot))) continue;
 		const { x, y } = calculateFlightDisplacement(was, readFlightBounds(face));
-		if (!x && !y) continue;
-		const held = { translate: x + "px " + y + "px" };
+		if (!(x || y)) continue;
+		const held = { translate: `${x}px ${y}px` };
 		startTrackedMotion(
 			face,
 			[
@@ -423,7 +445,7 @@ function buildPileFlightFrames(from) {
 		},
 		{
 			offset: PILE_LAND_SHARE,
-			transform: "translate(0," + readToken("--lay-rise") + ")",
+			transform: `translate(0,${readToken("--lay-rise")})`,
 		},
 		{ transform: "none" },
 	];

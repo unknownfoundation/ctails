@@ -15,7 +15,7 @@ export function paintPlayingSeatCount(main, table, count) {
 
 export const hasPlayingCover = (table) => Boolean(table.dataset.cover);
 
-export function paintPlayingTable(main, table, game, hasHand, seatCount) {
+export function paintPlayingTable({ main, table, game, hasHand, seatCount }) {
 	paintPageScreen(main, PAGE_SCREEN.play);
 	table.dataset.engine = game;
 	table.dataset.game = game;
@@ -40,7 +40,7 @@ export function paintHiddenEnding(end) {
 	if (end) end.hidden = true;
 }
 
-export function paintPlayingHeading(page, table, title, answers) {
+export function paintPlayingHeading({ page, table, title, answers }) {
 	if (answers) table.dataset.answers = answers;
 	else delete table.dataset.answers;
 	page.getElementById(PAGE_HEADING).textContent = title;

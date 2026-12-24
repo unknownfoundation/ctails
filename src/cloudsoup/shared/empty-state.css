@@ -1,17 +1,3 @@
-.empty {
-	display: grid;
-	justify-items: center;
-	gap: var(--heading-gap);
-	padding: var(--panel-padding);
-	border-radius: var(--radius-2);
-	background: var(--local-well);
-	text-align: center;
-}
-.empty svg {
-	inline-size: 100%;
-	max-inline-size: calc(var(--space-8) * 4);
-	block-size: auto;
-}
 .empty p {
 	margin: 0;
 }
@@ -25,25 +11,6 @@
 	font-family: var(--face-head);
 	font-weight: var(--weight-head);
 	font-size: var(--type-3);
-}
-.art-shelf {
-	fill: var(--object-2);
-}
-.art-body {
-	fill: var(--object-1);
-}
-.art-shell {
-	fill: var(--object-2);
-}
-.art-cut {
-	stroke: var(--local-well);
-	fill: none;
-}
-.art-dot {
-	fill: var(--local-well);
-}
-.art-eye {
-	fill: var(--local-ink);
 }
 
 .art-shelf {
@@ -68,6 +35,9 @@
 }
 
 .empty svg {
+	inline-size: 100%;
+	max-inline-size: calc(var(--space-8) * 4);
+	block-size: auto;
 	width: 100%;
 	max-width: var(--empty-art);
 	height: auto;

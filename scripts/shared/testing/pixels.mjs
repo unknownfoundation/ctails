@@ -15,6 +15,11 @@ const PNG_SIGNATURE = Buffer.from("89504e470d0a1a0a", "hex");
 const COLOUR_BUCKET = 16;
 const RGBA = 4;
 const RGB_CHANNELS = 3;
+// The measured smoothing cases change at most 0.104% of a viewport; this ceiling is only for local edges.
+const EDGE_SMOOTHING_SHARE = 0.0012;
+const EDGE_NEIGHBOURHOOD = 4;
+// In the accepted profile capture, the pale marks differ from the flat background by at most four 8-bit channel levels.
+const PALE_PIXEL_CHANNEL_DELTA = 4;
 
 const decode = (png) => {
 	const { width, height, depth, colorType, data } = PNG.sync.read(png);
@@ -41,6 +46,27 @@ export const pixelsAt = (png, points) => {
 	return points.map(([x, y]) => [
 		...rows[y].subarray(x * bpp, x * bpp + RGB_CHANNELS),
 	]);
+};
+
+// Crop the same captured viewport used by the bar observation.
+export const cropFrame = (png, { x, y, width, height }) => {
+	const source = PNG.sync.read(png);
+	if (
+		![x, y, width, height].every(Number.isInteger) ||
+		x < 0 ||
+		y < 0 ||
+		width <= 0 ||
+		height <= 0 ||
+		x + width > source.width ||
+		y + height > source.height
+	)
+		throw Error("frame crop is outside its viewport");
+	const data = Buffer.alloc(width * height * RGBA);
+	for (let row = 0; row < height; row++) {
+		const start = ((y + row) * source.width + x) * RGBA;
+		source.data.copy(data, row * width * RGBA, start, start + width * RGBA);
+	}
+	return PNG.sync.write({ width, height, data });
 };
 
 const measure = (a, b, changed) => {
@@ -72,6 +98,168 @@ export const where = (pngA, pngB) => {
 	if (a.width !== b.width || a.height !== b.height || a.bpp !== b.bpp)
 		return null;
 	return measure(a, b);
+};
+
+const readPixel = (frame, x, y) =>
+	frame.rows[y].subarray(x * frame.bpp, (x + 1) * frame.bpp);
+
+const isColorBlend = (shade, left, right) => {
+	let strongest = 0;
+	for (let channel = 1; channel < RGB_CHANNELS; channel++)
+		if (
+			Math.abs(right[channel] - left[channel]) >
+			Math.abs(right[strongest] - left[strongest])
+		)
+			strongest = channel;
+	const span = right[strongest] - left[strongest];
+	if (!span) return false;
+	const share = (shade[strongest] - left[strongest]) / span;
+	return (
+		share > 0 &&
+		share < 1 &&
+		[0, 1, 2].every(
+			(channel) =>
+				Math.abs(
+					shade[channel] -
+						(left[channel] + (right[channel] - left[channel]) * share),
+				) <= 1,
+		)
+	);
+};
+
+const isIntermediateShade = (shade, colors) =>
+	colors.some((left, index) =>
+		colors.slice(index + 1).some((right) => isColorBlend(shade, left, right)),
+	);
+
+const isEdgePixel = (frame, [x, y], color) => {
+	for (
+		let row = Math.max(0, y - 1);
+		row <= Math.min(frame.height - 1, y + 1);
+		row++
+	)
+		for (
+			let column = Math.max(0, x - 1);
+			column <= Math.min(frame.width - 1, x + 1);
+			column++
+		)
+			if (!color.equals(readPixel(frame, column, row))) return true;
+	return false;
+};
+
+const isTwoColourEdgeExchange = (from, to, colors) =>
+	colors.some((color) => isColorBlend(color, from, to)) &&
+	colors.every(
+		(color) =>
+			color.equals(from) || color.equals(to) || isColorBlend(color, from, to),
+	);
+
+const isSmoothingPixel = (a, b, [x, y]) => {
+	const from = readPixel(a, x, y),
+		to = readPixel(b, x, y);
+	if (a.bpp === RGBA && from[3] !== to[3]) return false;
+	if (!(isEdgePixel(a, [x, y], from) && isEdgePixel(b, [x, y], to)))
+		return false;
+	const palette = new Map();
+	for (
+		let row = Math.max(0, y - EDGE_NEIGHBOURHOOD);
+		row <= Math.min(a.height - 1, y + EDGE_NEIGHBOURHOOD);
+		row++
+	)
+		for (
+			let column = Math.max(0, x - EDGE_NEIGHBOURHOOD);
+			column <= Math.min(a.width - 1, x + EDGE_NEIGHBOURHOOD);
+			column++
+		) {
+			const color = readPixel(a, column, row);
+			if (color.equals(readPixel(b, column, row)))
+				palette.set(color.toString("hex"), color);
+		}
+	if (palette.size < 2) return false;
+	const colors = [...palette.values()];
+	// A solid endpoint exchange needs evidence of the same two-colour antialiased edge.
+	if (
+		palette.has(from.toString("hex")) &&
+		palette.has(to.toString("hex")) &&
+		!isIntermediateShade(from, colors) &&
+		!isIntermediateShade(to, colors)
+	)
+		return isTwoColourEdgeExchange(from, to, colors);
+	for (let channel = 0; channel < RGB_CHANNELS; channel++) {
+		const low = Math.min(...colors.map((color) => color[channel]));
+		const high = Math.max(...colors.map((color) => color[channel]));
+		// Adjacent channel values can straddle the rasterizer's rounding boundary even at the darkest edge pixel.
+		if (Math.abs(from[channel] - to[channel]) <= 1) continue;
+		if (
+			from[channel] < low - 1 ||
+			from[channel] > high + 1 ||
+			to[channel] < low - 1 ||
+			to[channel] > high + 1
+		)
+			return false;
+	}
+	return true;
+};
+
+const isIsolatedPalePixelOn = (backgroundFrame, alteredFrame, [x, y]) => {
+	const background = readPixel(backgroundFrame, x, y);
+	const altered = readPixel(alteredFrame, x, y);
+	if (backgroundFrame.bpp === RGBA && background[3] !== altered[3])
+		return false;
+	for (let channel = 0; channel < RGB_CHANNELS; channel++)
+		if (
+			Math.abs(background[channel] - altered[channel]) >
+			PALE_PIXEL_CHANNEL_DELTA
+		)
+			return false;
+
+	let neighbours = 0;
+	for (
+		let row = Math.max(0, y - 1);
+		row <= Math.min(backgroundFrame.height - 1, y + 1);
+		row++
+	)
+		for (
+			let column = Math.max(0, x - 1);
+			column <= Math.min(backgroundFrame.width - 1, x + 1);
+			column++
+		) {
+			if (row === y && column === x) continue;
+			if (!background.equals(readPixel(backgroundFrame, column, row)))
+				return false;
+			if (
+				!background.equals(readPixel(alteredFrame, column, row)) &&
+				++neighbours > 1
+			)
+				return false;
+		}
+	return true;
+};
+
+const isIsolatedPalePixel = (a, b, point) =>
+	isIsolatedPalePixelOn(a, b, point) || isIsolatedPalePixelOn(b, a, point);
+
+// Exact measurement remains available for receipts. Visual equivalence also requires the caller's unchanged layout.
+export const sameFramePixels = (pngA, pngB, sameLayout = false) => {
+	if (pngA.equals(pngB)) return true;
+	const a = decode(pngA),
+		b = decode(pngB);
+	if (a.width !== b.width || a.height !== b.height || a.bpp !== b.bpp)
+		return false;
+	const changed = [];
+	const limit = Math.floor(a.width * a.height * EDGE_SMOOTHING_SHARE);
+	const { pixels } = measure(a, b, (x, y) => {
+		if (changed.length <= limit) changed.push([x, y]);
+	});
+	return (
+		pixels === 0 ||
+		(sameLayout &&
+			pixels <= limit &&
+			changed.every(
+				(point) =>
+					isSmoothingPixel(a, b, point) || isIsolatedPalePixel(a, b, point),
+			))
+	);
 };
 
 // Equal viewports can use different PNG compression across browser processes.
@@ -151,9 +339,12 @@ export const reviewPixels = (pngA, pngB) => {
 	};
 };
 
-export const say = (at) =>
-	!at
-		? "frames of another size"
-		: at.pixels
-			? `${at.pixels} pixels, in x ${at.box.x0}..${at.box.x1}, y ${at.box.y0}..${at.box.y1}`
-			: "no pixel";
+export const say = (at) => {
+	if (!at) {
+		return "frames of another size";
+	}
+	if (at.pixels) {
+		return `${at.pixels} pixels, in x ${at.box.x0}..${at.box.x1}, y ${at.box.y0}..${at.box.y1}`;
+	}
+	return "no pixel";
+};

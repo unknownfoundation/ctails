@@ -56,12 +56,15 @@ const readGeometry = (property, value) => {
 		return value.match(BORDER_GEOMETRY)?.[0].replace(SOLID, "");
 	return value;
 };
-const normalizeProperty = (property) =>
-	property === "outline"
-		? "outline-width"
-		: property === "border-block-start"
-			? "border-block-start-width"
-			: property;
+const normalizeProperty = (property) => {
+	if (property === "outline") {
+		return "outline-width";
+	}
+	if (property === "border-block-start") {
+		return "border-block-start-width";
+	}
+	return property;
+};
 
 const listSubjects = (selector) => {
 	const parts = [];
@@ -76,7 +79,13 @@ const listSubjects = (selector) => {
 		parts.flatMap((part) => {
 			const classes = [...listClasses(part)];
 			const tag = TARGET_TAG.exec(part)?.[0];
-			return classes.length ? classes : tag ? [tag] : [];
+			if (classes.length) {
+				return classes;
+			}
+			if (tag) {
+				return [tag];
+			}
+			return [];
 		}),
 	);
 };

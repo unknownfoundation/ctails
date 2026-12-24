@@ -17,6 +17,8 @@ import {
 	stopFixtureTrees,
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 
+const NO_BUILT_HTML_IN_PREPARED_PATTERN = /No built HTML in \/prepared/;
+
 it("opens a prepared folder directly and passes a named revision to the revision reader", () => {
 	const revision = { root: "/archived-build", close: () => undefined };
 	const calls = [];
@@ -51,7 +53,7 @@ it("selects an older site build only when it holds that site's output", () => {
 it("requires a built HTML file even if the prepared directory lists other files", () => {
 	assert.throws(
 		() => requireBuiltHtml("/prepared", ["styles.css", "html.js"]),
-		/No built HTML in \/prepared/,
+		NO_BUILT_HTML_IN_PREPARED_PATTERN,
 	);
 	assert.doesNotThrow(() =>
 		requireBuiltHtml("/prepared", ["styles.css", "guide/index.html"]),
@@ -116,7 +118,7 @@ it("refuses a build entry that is not a regular file", (t) => {
 	const link = join(folder, "copy.html");
 	symlinkSync("index.html", link);
 	assert.throws(() => builtFiles(folder), {
-		message: "Expected a regular build file at " + link,
+		message: `Expected a regular build file at ${link}`,
 	});
 });
 
@@ -134,7 +136,7 @@ it("names an unbuilt product omitted from a historical comparison", (t) => {
 		output.push(text);
 		return true;
 	});
-	assert.deepEqual(sitesOf("all", ["--root=" + root, "--against=" + earlier]), [
+	assert.deepEqual(sitesOf("all", [`--root=${root}`, `--against=${earlier}`]), [
 		"demo",
 	]);
 	assert.deepEqual(output, [`== recent: not built in ${earlier}, left out\n`]);

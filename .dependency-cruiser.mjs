@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { FAMILY_ENTRIES, SITES } from "./src/sites.mjs";
 
+const PINNED_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/;
+
 const manifest = JSON.parse(
 	readFileSync(new URL("./package.json", import.meta.url), "utf8"),
 );
@@ -10,7 +12,7 @@ const buildSource = "^src/[^/]+/build/";
 const pinnedDevelopment = Object.entries(manifest.devDependencies ?? {})
 	.filter(
 		([name, version]) =>
-			/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version) &&
+			PINNED_VERSION_PATTERN.test(version) &&
 			!Object.hasOwn(manifest.dependencies ?? {}, name) &&
 			!Object.hasOwn(manifest.optionalDependencies ?? {}, name) &&
 			!Object.hasOwn(manifest.peerDependencies ?? {}, name),
@@ -19,7 +21,7 @@ const pinnedDevelopment = Object.entries(manifest.devDependencies ?? {})
 const permittedBuildTarget = [
 	"^src/",
 	...(pinnedDevelopment.length
-		? ["^node_modules/(?:" + pinnedDevelopment.join("|") + ")(?:/|$)"]
+		? [`^node_modules/(?:${pinnedDevelopment.join("|")})(?:/|$)`]
 		: []),
 ].join("|");
 const browserEntryPaths = [
@@ -35,9 +37,7 @@ const browserEntryPaths = [
 	.map((path) => RegExp.escape(path))
 	.join("|");
 // Dependency Cruiser drops the protocol for built-ins that also have a bare name.
-const coreTargets = builtinModules.map(
-	(name) => "^" + RegExp.escape(name) + "$",
-);
+const coreTargets = builtinModules.map((name) => `^${RegExp.escape(name)}$`);
 const scriptLayers = [
 	["shared"],
 	["build"],
@@ -49,10 +49,8 @@ const toolTestInputs = "[.]test[.]mjs$|/fixtures/|^scripts/shared/testing/";
 const products = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
 const sitesWithFeatureBoundaries = products;
 const forestBoardFactory = "^src/cloudforest/features/table/board-views[.]mjs$";
-const forestDeferredEntry =
-	"^" + RegExp.escape(SITES.cloudforest.scripts.deferred.entry) + "$";
-const feature =
-	"^src/(" + sitesWithFeatureBoundaries.join("|") + ")/features/([^/]+)/";
+const forestDeferredEntry = `^${RegExp.escape(SITES.cloudforest.scripts.deferred.entry)}$`;
+const feature = `^src/(${sitesWithFeatureBoundaries.join("|")})/features/([^/]+)/`;
 const allowedFeatureEngineImports =
 	"^src/(?:$1/(?:features/$2/(?:engine|consts)/|engine/|consts/)|shared/)";
 // Feature folders preserve the same roles as the original site-wide shelves.
@@ -78,13 +76,21 @@ export default {
 			from: {},
 			to: { circular: true },
 		},
+		{
+			name: "runner-code-stays-in-scripts",
+			severity: "error",
+			comment:
+				"Runner source and proofs belong to scripts/run and scripts/tests.",
+			from: { path: "^tests/(?:unit/|integration/)?runners/" },
+			to: {},
+		},
 		...scriptLayers.flatMap((layer, index) => {
 			const currentAndAbove = scriptLayers.slice(index).flat();
 			return layer.map((folder) => ({
-				name: "script-dependencies-point-down-from-" + folder,
+				name: `script-dependencies-point-down-from-${folder}`,
 				severity: "error",
 				comment: "Shared code and lower tool layers are available to callers.",
-				from: { path: "^scripts/" + folder + "/", pathNot: toolTestInputs },
+				from: { path: `^scripts/${folder}/`, pathNot: toolTestInputs },
 				to: {
 					path:
 						"^scripts/(?:" +
@@ -94,11 +100,11 @@ export default {
 			}));
 		}),
 		...products.map((product) => ({
-			name: product + "-owns-its-source",
+			name: `${product}-owns-its-source`,
 			severity: "error",
 			comment:
 				"A product uses its own source and the family, not another product.",
-			from: { path: "^src/" + product + "/" },
+			from: { path: `^src/${product}/` },
 			to: {
 				path:
 					"^src/(?:" +
@@ -111,7 +117,7 @@ export default {
 			severity: "error",
 			comment: "Family resources remain usable by every product.",
 			from: { path: "^src/shared/" },
-			to: { path: "^src/(?:" + products.join("|") + ")/" },
+			to: { path: `^src/(?:${products.join("|")})/` },
 		},
 		{
 			name: "source-imports-stay-in-source",
@@ -132,7 +138,7 @@ export default {
 			severity: "error",
 			comment:
 				"A browser entry and everything it reaches stay free of development dependencies.",
-			from: { path: "^(?:" + browserEntryPaths + ")$" },
+			from: { path: `^(?:${browserEntryPaths})$` },
 			to: { path: "^node_modules/", reachable: true },
 		},
 		{
@@ -141,7 +147,7 @@ export default {
 			comment: "Only the build trees may import the Node runtime.",
 			from: {
 				path: "^src/",
-				pathNot: "^src/(?:shared/build|(?:" + products.join("|") + ")/build)/",
+				pathNot: `^src/(?:shared/build|(?:${products.join("|")})/build)/`,
 			},
 			to: { dependencyTypes: ["core"] },
 		},
@@ -150,7 +156,7 @@ export default {
 			severity: "error",
 			comment:
 				"A browser entry and its dependencies run without the Node runtime.",
-			from: { path: "^(?:" + browserEntryPaths + ")$" },
+			from: { path: `^(?:${browserEntryPaths})$` },
 			to: { path: coreTargets, reachable: true },
 		},
 		{
@@ -162,33 +168,33 @@ export default {
 			to: { path: forestBoardFactory },
 		},
 		...sitesWithFeatureBoundaries.flatMap((site) => {
-			const sitePath = "^src/" + site + "/";
-			const featurePath = sitePath + "features/";
+			const sitePath = `^src/${site}/`;
+			const featurePath = `${sitePath}features/`;
 			const entryPaths = [
-				featurePath + "([^/]+)/\\1[.]mjs$",
-				featurePath + "foot/foot-view[.]mjs$",
+				`${featurePath}([^/]+)/\\1[.]mjs$`,
+				`${featurePath}foot/foot-view[.]mjs$`,
 			];
 			if (site === "cloudforest") entryPaths.push(forestBoardFactory);
 			if (site === "cloudballoon") {
 				entryPaths.push(
-					featurePath + "(?:flight/flight-page|quiz/quiz-page)[.]mjs$",
+					`${featurePath}(?:flight/flight-page|quiz/quiz-page)[.]mjs$`,
 				);
 			}
 			return [
 				{
-					name: site + "-uses-feature-entries",
+					name: `${site}-uses-feature-entries`,
 					severity: "error",
 					comment: "Site code reaches a feature through its entries.",
 					from: { path: sitePath, pathNot: featurePath },
-					to: { path: featurePath + "[^/]+/", pathNot: entryPaths.join("|") },
+					to: { path: `${featurePath}[^/]+/`, pathNot: entryPaths.join("|") },
 				},
 				{
-					name: site + "-feature-does-not-use-site-entries",
+					name: `${site}-feature-does-not-use-site-entries`,
 					severity: "error",
 					comment:
 						"The site composes features through its application and page entries.",
-					from: { path: featurePath + "[^/]+/" },
-					to: { path: sitePath + "(?:build/|app[.]mjs$)" },
+					from: { path: `${featurePath}[^/]+/` },
+					to: { path: `${sitePath}(?:build/|app[.]mjs$)` },
 				},
 			];
 		}),
@@ -208,7 +214,7 @@ export default {
 			severity: "error",
 			comment:
 				"Engine paths and constants are local to the feature or site. The layer check classifies family dependencies.",
-			from: { path: feature + "engine/" },
+			from: { path: `${feature}engine/` },
 			to: { pathNot: allowedFeatureEngineImports },
 		},
 		{

@@ -120,17 +120,24 @@ const buildCheckFileOperations = (
 	const temporary = resolveRelativePath(resolve(fileSystem.temporaryFolder()));
 
 	const isLocalPath = (path) => {
-		if (isAuthoredSource(resolveRelativePath(path), settings.authoredRoots))
-			path = sources.resolvePhysicalFile(path);
-		if (!fileSystem.hasPath(path)) return false;
+		let physicalPath = path;
+
+		if (
+			isAuthoredSource(
+				resolveRelativePath(physicalPath),
+				settings.authoredRoots,
+			)
+		)
+			physicalPath = sources.resolvePhysicalFile(physicalPath);
+		if (!fileSystem.hasPath(physicalPath)) return false;
 
 		const target = relative(
 			fileSystem.realPath(root),
-			fileSystem.realPath(path),
+			fileSystem.realPath(physicalPath),
 		);
 
 		return (
-			target !== ".." && !target.startsWith(".." + sep) && !isAbsolute(target)
+			target !== ".." && !target.startsWith(`..${sep}`) && !isAbsolute(target)
 		);
 	};
 
@@ -154,7 +161,7 @@ const buildCheckFileOperations = (
 			temporary &&
 			temporary !== ".." &&
 			!temporary.startsWith("../") &&
-			(path === temporary || path.startsWith(temporary + "/"));
+			(path === temporary || path.startsWith(`${temporary}/`));
 
 		return (
 			path !== ".." &&

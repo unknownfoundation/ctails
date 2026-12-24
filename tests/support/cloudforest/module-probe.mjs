@@ -18,37 +18,45 @@ const SITE = "src/cloudforest/";
 const syntax = (text) =>
 	parse(text, { sourceType: "module", ecmaVersion: "latest" });
 const read = (file) => readFileSync(resolveSourceUrl(file), "utf8");
-const logical = (name) =>
-	name instanceof URL
-		? relative(ROOT, fileURLToPath(name))
-		: name.startsWith("src/")
-			? name
-			: SITE + name;
+const logical = (name) => {
+	if (name instanceof URL) {
+		return relative(ROOT, fileURLToPath(name));
+	}
+	if (name.startsWith("src/")) {
+		return name;
+	}
+	return SITE + name;
+};
 const probeName = "installProbeBindings";
-const entryPath = SITE + "app.mjs";
+const entryPath = `${SITE}app.mjs`;
 // These portions of the selected manager still run with its probe inputs.
 const splitSubjects = {
-	[SITE + "shared/collect-face.mjs"]: [
-		SITE + "shared/format-joker-art-key.mjs",
+	[`${SITE}adapters/parts.mjs`]: ["src/shared/logger.mjs"],
+	[`${SITE}features/table/managers/table-session-actions.mjs`]: [
+		"src/shared/logger.mjs",
 	],
-	[SITE + "shared/last-card-face.mjs"]: [
-		SITE + "shared/format-joker-art-key.mjs",
+	"src/shared/windows/bind-notices.mjs": ["src/shared/logger.mjs"],
+	[`${SITE}shared/collect-face.mjs`]: [
+		`${SITE}shared/format-joker-art-key.mjs`,
 	],
-	[SITE + "features/table/managers/question-window.mjs"]: [
-		SITE + "features/table/managers/collect-face-markup.mjs",
+	[`${SITE}shared/last-card-face.mjs`]: [
+		`${SITE}shared/format-joker-art-key.mjs`,
 	],
-	[SITE + "features/table/managers/table-seat-painting.mjs"]: [
-		SITE + "features/table/managers/collect-face-markup.mjs",
+	[`${SITE}features/table/managers/question-window.mjs`]: [
+		`${SITE}features/table/managers/collect-face-markup.mjs`,
 	],
-	[SITE + "features/table/managers/table-painting.mjs"]: [
-		SITE + "features/table/managers/table-seat-painting.mjs",
-		SITE + "features/table/managers/collect-face-markup.mjs",
-		SITE + "features/table/managers/table-open-position.mjs",
-		SITE + "features/table/managers/table-transition-receipts.mjs",
+	[`${SITE}features/table/managers/table-seat-painting.mjs`]: [
+		`${SITE}features/table/managers/collect-face-markup.mjs`,
 	],
-	[SITE + "features/table/managers/table-motion.mjs"]: [
-		SITE + "features/table/managers/start-pile-shuffle-motion.mjs",
-		SITE + "features/table/managers/collect-face-markup.mjs",
+	[`${SITE}features/table/managers/table-painting.mjs`]: [
+		`${SITE}features/table/managers/table-seat-painting.mjs`,
+		`${SITE}features/table/managers/collect-face-markup.mjs`,
+		`${SITE}features/table/managers/table-open-position.mjs`,
+		`${SITE}features/table/managers/table-transition-receipts.mjs`,
+	],
+	[`${SITE}features/table/managers/table-motion.mjs`]: [
+		`${SITE}features/table/managers/start-pile-shuffle-motion.mjs`,
+		`${SITE}features/table/managers/collect-face-markup.mjs`,
 	],
 };
 
@@ -62,7 +70,7 @@ function moduleDeclarations(tree) {
 			return declaration.declarations.map((binding) => ({
 				name: binding.id.name,
 				kind: declaration.kind,
-				initialized: !!binding.init,
+				initialized: Boolean(binding.init),
 			}));
 		return [];
 	});
@@ -90,7 +98,7 @@ function exposeName({ name, kind, initialized }) {
 				JSON.stringify(name) +
 				"];"
 			: "";
-	const setter = writable ? ",set:value=>{" + name + "=value;}" : "";
+	const setter = writable ? `,set:value=>{${name}=value;}` : "";
 	return (
 		seed +
 		"Object.defineProperty(globalThis," +
@@ -102,7 +110,7 @@ function exposeName({ name, kind, initialized }) {
 	);
 }
 
-function probeModule(text, tree, callbacks, initializerArguments) {
+function probeModule({ text, tree, callbacks, initializerArguments }) {
 	const { connect, names } = connectorBindings(tree, callbacks);
 	const declarations = moduleDeclarations(tree);
 	const properties = declarations
@@ -143,16 +151,19 @@ function connectCalls(overrides) {
 			.map(({ expression }) => {
 				const args = expression.arguments[0].properties
 					.map(({ key, value }) => {
-						const binding =
-							value.type === "ArrowFunctionExpression"
-								? text.slice(value.start, value.end)
-								: overrides.has(value.name)
-									? "(...args)=>globalThis." + value.name + "(...args)"
-									: "globalThis." + value.name;
-						return key.name + ":" + binding;
+						const binding = (() => {
+							if (value.type === "ArrowFunctionExpression") {
+								return text.slice(value.start, value.end);
+							}
+							if (overrides.has(value.name)) {
+								return `(...args)=>globalThis.${value.name}(...args)`;
+							}
+							return `globalThis.${value.name}`;
+						})();
+						return `${key.name}:${binding}`;
 					})
 					.join(",");
-				return [expression.callee.name, "{" + args + "}"];
+				return [expression.callee.name, `{${args}}`];
 			}),
 	);
 }
@@ -171,7 +182,7 @@ function startArguments() {
 				args
 					.map((arg) =>
 						arg.type === "Identifier"
-							? "globalThis." + arg.name
+							? `globalThis.${arg.name}`
 							: text.slice(arg.start, arg.end),
 					)
 					.join(","),
@@ -185,16 +196,16 @@ function write(root, file, text) {
 	writeFileSync(path, text);
 }
 
-function importDoubles(tree, file, selected, doubles) {
+function importDoubles({ tree, file, selected, doubles }) {
 	for (const node of tree.body.filter(
-		(node) => node.type === "ImportDeclaration",
+		(targetNode) => targetNode.type === "ImportDeclaration",
 	)) {
 		const dependency = posix.join(posix.dirname(file), node.source.value);
 		if (selected.has(dependency)) continue;
 		if (!doubles.has(dependency)) doubles.set(dependency, new Set());
 		for (const specifier of node.specifiers) {
 			if (specifier.type !== "ImportSpecifier")
-				throw Error("probe requires named dependency " + file);
+				throw Error(`probe requires named dependency ${file}`);
 			doubles.get(dependency).add(specifier.imported.name);
 		}
 	}
@@ -226,7 +237,7 @@ function stateDoubles(sandbox) {
 		if (!Object.hasOwn(sandbox, name)) sandbox[name] = value;
 }
 
-function probeBundle(root, paths, skipInitializers, overrides) {
+function probeBundle({ root, paths, skipInitializers, overrides }) {
 	const selected = new Set(
 			paths
 				.map(logical)
@@ -242,14 +253,14 @@ function probeBundle(root, paths, skipInitializers, overrides) {
 	[...selected].forEach((file, index) => {
 		const text = read(file),
 			tree = syntax(text);
-		const module = probeModule(text, tree, callbacks, initializerArguments);
-		importDoubles(tree, file, selected, doubles);
+		const module = probeModule({ text, tree, callbacks, initializerArguments });
+		importDoubles({ tree, file, selected, doubles });
 		write(root, file, module.text);
-		const bindings = [probeName + " as probe" + index];
-		expose.push("probe" + index + "();");
+		const bindings = [`${probeName} as probe${index}`];
+		expose.push(`probe${index}();`);
 		if (module.connect) {
 			bindings.push(module.connect);
-			connect.push(module.connect + "(" + callbacks.get(module.connect) + ");");
+			connect.push(`${module.connect}(${callbacks.get(module.connect)});`);
 		}
 		if (module.initializer && !skipInitializers.includes(file)) {
 			start.push(
@@ -260,7 +271,7 @@ function probeBundle(root, paths, skipInitializers, overrides) {
 					");",
 			);
 		}
-		imports.push("import {" + bindings.join(",") + '} from "./' + file + '";');
+		imports.push(`import {${bindings.join(",")}} from "./${file}";`);
 	});
 	for (const [file, names] of doubles) write(root, file, doubleModule(names));
 	const { text } = buildBrowserBundle(
@@ -276,12 +287,12 @@ function probeBundle(root, paths, skipInitializers, overrides) {
 
 // The snippet observes the same scope as the old fragment probes, but module dependencies are linked by esbuild.
 // Imports outside the explicitly named subject modules are the existing fixture's doubles.
-export function runForestModules(
+export function runForestModules({
 	paths,
 	source = "",
 	sandbox = {},
-	{ skipInitializers = [], before = "", beforeInitialize = "" } = {},
-) {
+	options: { skipInitializers = [], before = "", beforeInitialize = "" } = {},
+}) {
 	const root = buildTestScratch("forest-probe-");
 	let bundle;
 	const overrides = new Set(
@@ -292,7 +303,12 @@ export function runForestModules(
 		].map((match) => match[1]),
 	);
 	try {
-		bundle = probeBundle(root, paths, skipInitializers.map(logical), overrides);
+		bundle = probeBundle({
+			root,
+			paths,
+			skipInitializers: skipInitializers.map(logical),
+			overrides,
+		});
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

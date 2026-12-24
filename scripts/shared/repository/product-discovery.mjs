@@ -15,7 +15,7 @@ export const requireBuildManifest = (root, manifestFile) => {
 
 	// npm searches ancestors when an input copy has no manifest of its own.
 	if (!statSync(manifest, { throwIfNoEntry: false })?.isFile())
-		throw new Error(manifest + ": missing build manifest");
+		throw new Error(`${manifest}: missing build manifest`);
 };
 
 export const listDiscoveredProducts = (

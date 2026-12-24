@@ -25,7 +25,7 @@ export function buildLadderReviewPosition(parameters) {
 			.actions(ACTION_PLAY)
 			.find(({ id }) => position.table.cardPlaces[id].kind === kind);
 		if (!selected && kind)
-			throw new Error("No " + kind + " in Ladder review " + parameters);
+			throw new Error(`No ${kind} in Ladder review ${parameters}`);
 		move(ACTION_PLAY, selected ? { id: selected.id } : {});
 	}
 	function applyCompleteReviewTurn(outcome, kind) {
@@ -46,7 +46,15 @@ export function buildLadderReviewPosition(parameters) {
 	const rungChange = state === "down" || state === "up";
 	const clampedMiss =
 		state === "down" && position.table.seats.length === FULL_TABLE;
-	pick(clampedMiss ? "ace" : rungChange ? "number" : undefined);
+	const resolvePickKind = () => {
+		if (clampedMiss) {
+			return "ace";
+		}
+		if (rungChange) {
+			return "number";
+		}
+	};
+	pick(resolvePickKind());
 	if (state === "signal30") return position.firstWarning();
 	if (coverStates.includes(state)) return position.cover(state);
 	if (state === "up") answer(VERDICT_RIGHT);
@@ -56,6 +64,12 @@ export function buildLadderReviewPosition(parameters) {
 	return position.table;
 }
 
+function hasOpeningAce(position) {
+	return position
+		.actions(ACTION_PLAY)
+		.some(({ id }) => position.table.cardPlaces[id].kind === "ace");
+}
+
 function buildOpeningLadderReview(parameters, state) {
 	let position = buildReviewPosition(ladderGame, parameters, {
 		seed: HAND_SEED,
@@ -63,10 +77,7 @@ function buildOpeningLadderReview(parameters, state) {
 	if (state === "down" && position.table.seats.length === FULL_TABLE) {
 		for (
 			let seed = 0;
-			seed < REVIEW_SEED_LIMIT &&
-			!position
-				.actions(ACTION_PLAY)
-				.some(({ id }) => position.table.cardPlaces[id].kind === "ace");
+			seed < REVIEW_SEED_LIMIT && !hasOpeningAce(position);
 			seed++
 		) {
 			position = buildReviewPosition(ladderGame, parameters, { seed });

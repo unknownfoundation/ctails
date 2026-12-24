@@ -6,6 +6,9 @@ import {
 	renderYearTime,
 } from "../../../../src/shared/build/dates.mjs";
 
+const NO_CALENDAR_DAY_PATTERN = /2026-13-01 is no calendar day/;
+const NO_CALENDAR_DAY_EXPRESSION = /2026-02-30 is no calendar day/;
+
 it("gives a calendar day its month and year without a leading zero", () => {
 	assert.equal(formatDayMonthYear("2030-01-03"), "3 Jan 2030");
 	assert.equal(formatDayMonthYear("2028-12-29"), "29 Dec 2028");
@@ -24,11 +27,11 @@ it("renders a year as both the time value and its visible text", () => {
 it("refuses a day that does not exist instead of shifting it into the next month", () => {
 	assert.throws(
 		() => formatDayMonthYear("2026-02-30"),
-		/2026-02-30 is no calendar day/,
+		new RegExp(NO_CALENDAR_DAY_EXPRESSION),
 	);
 	assert.throws(
 		() => formatDayMonthYear("2026-13-01"),
-		/2026-13-01 is no calendar day/,
+		new RegExp(NO_CALENDAR_DAY_PATTERN),
 	);
 	assert.equal(formatDayMonthYear("2028-02-29"), "29 Feb 2028");
 });

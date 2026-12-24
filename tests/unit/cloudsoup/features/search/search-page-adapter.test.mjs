@@ -41,6 +41,22 @@ it("reads a retirement name from the detached result intended for insertion", ()
 	});
 });
 
+it("reports the original search failure through the supplied callback", () => {
+	const failures = [];
+	const error = new Error("Search could not load");
+	const page = {
+		findElement: () => ({}),
+		layout: buildResponsiveLayout({ matches: false }, {}),
+	};
+	const search = buildSearchPage(
+		page,
+		() => ({}),
+		(failure) => failures.push(failure),
+	);
+	search.reportFailure(error);
+	assert.deepEqual(failures, [error]);
+});
+
 it("the search controls keep their delivered addresses", () => {
 	assert.equal(FIND, "#find");
 	assert.equal(DROP, "#drop");

@@ -41,12 +41,12 @@ export function paintSetupQuiz(sheet, { area, name, marks, icons }) {
 	sheet.querySelector(QUIZ_ICONS).innerHTML = icons;
 }
 
-export function paintSetupLoad(
+export function paintSetupLoad({
 	start,
 	status,
-	{ isReady, word, n: loadedCount, m: totalCount },
+	load: { isReady, word, n: loadedCount, m: totalCount },
 	writeWord,
-) {
+}) {
 	start.disabled = !isReady;
 	if (word) {
 		writeWord(status, word, { n: loadedCount, m: totalCount });

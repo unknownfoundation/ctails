@@ -104,7 +104,7 @@ const bindModule = (path, source, files) => {
 		} else statements.push(source.slice(node.start, node.end));
 	}
 	return runInNewContext(
-		statements.join("\n") + "\n({" + exports.join(", ") + "})",
+		`${statements.join("\n")}\n({${exports.join(", ")}})`,
 		bindings,
 	);
 };
@@ -189,7 +189,7 @@ export const runMutationValues = async ({
 	request = [
 		moduleLink ? "src/linked-subject.mjs" : modulePath,
 		TEST_PATH,
-		"--root=" + MUTATION_ROOT,
+		`--root=${MUTATION_ROOT}`,
 		...args,
 	],
 }) => {
@@ -263,7 +263,7 @@ export const runMutationValues = async ({
 		lines,
 		last: lines.at(-1),
 		survivors: lines.filter((line) => line.includes(": survived: ")),
-		output: output.join("\n") + "\n",
+		output: `${output.join("\n")}\n`,
 		read: (path) => files.read(resolve(root, path)),
 		children: files.list(root),
 		workExists: files.list(work).length > 0,

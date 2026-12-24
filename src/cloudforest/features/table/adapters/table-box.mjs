@@ -9,12 +9,12 @@ import {
 
 export const readTableBox = (table) => table.getBoundingClientRect();
 
-export function bindTableBox(
+export function bindTableBox({
 	table,
 	stump,
 	onResize,
-	Observer = globalThis.ResizeObserver,
-) {
+	observer: Observer = globalThis.ResizeObserver,
+}) {
 	if (typeof Observer !== "function") return;
 	const observer = new Observer(onResize);
 	observer.observe(table);
@@ -53,8 +53,10 @@ export function readCloudClearance({ page, table, findElement }) {
 	);
 	while (walk.nextNode()) {
 		if (
-			!walk.currentNode.textContent.trim() ||
-			!walk.currentNode.parentElement.checkVisibility()
+			!(
+				walk.currentNode.textContent.trim() &&
+				walk.currentNode.parentElement.checkVisibility()
+			)
 		)
 			continue;
 		const range = page.createRange();
@@ -62,7 +64,7 @@ export function readCloudClearance({ page, table, findElement }) {
 		words.push(range.getBoundingClientRect());
 	}
 	const plate = findElement(
-		'.seat[data-place="top"]:not([hidden]) ' + PLATE,
+		`.seat[data-place="top"]:not([hidden]) ${PLATE}`,
 		table,
 	)?.getBoundingClientRect();
 	return { words, plate };

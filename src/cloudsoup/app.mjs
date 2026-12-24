@@ -72,12 +72,12 @@ export function startPage(settings, browser = window, services = family) {
 	services.bindPageNotices();
 	services.bindSiteBar();
 	const placement = buildPagePlacement(page);
-	const layers = bindDrawerAndSearchLayers(
+	const layers = bindDrawerAndSearchLayers({
 		page,
-		() => search.hideSearchResults(),
-		services.keyboard,
-		(isNarrow) => paintResponsivePlacement(isNarrow, placement),
-	);
+		dismissSearchResults: () => search.hideSearchResults(),
+		keyboard: services.keyboard,
+		placeLayout: (isNarrow) => paintResponsivePlacement(isNarrow, placement),
+	});
 	const search = bindSearch(page, layers);
 	const about = bindAbout(page, () => {
 		layers.hideDrawer(false);
@@ -87,20 +87,20 @@ export function startPage(settings, browser = window, services = family) {
 		clearSearch: search.clearSearchQuery,
 		isAboutOpen: about.isOpen,
 	});
-	const reference = bindReference(
+	const reference = bindReference({
 		page,
-		(isFromResults) => {
+		onLocalTarget: (isFromResults) => {
 			layers.hideDrawer(false);
 			if (layers.isSearchOpen()) layers.hideSearch(false);
 			if (isFromResults()) search.clearSearchQuery();
 		},
-		services.keyboard,
-		() => {
+		keyboard: services.keyboard,
+		onAddressChange: () => {
 			about.hide();
 			layers.hideDrawer(false);
 			layers.hideSearch(false);
 		},
-	);
+	});
 	reference.showFromAddress({
 		isLayerOpen: () => layers.isLayerOpen() || about.isOpen(),
 		onInitialLayout: layers.applyResponsiveLayout,

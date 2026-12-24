@@ -43,7 +43,7 @@ const readConditions = (sources, files) => {
 		if (Array.isArray(record)) {
 			for (const { name, predicate } of record)
 				if (name?.startsWith("condition-"))
-					conditions.set(file + name, { name: "--" + name, predicate, file });
+					conditions.set(file + name, { name: `--${name}`, predicate, file });
 			continue;
 		}
 		for (const { tokens = [] } of record.items ?? [])
@@ -61,7 +61,7 @@ const readConditions = (sources, files) => {
 };
 
 const embedFonts = (sources, family) => {
-	const path = family + "/" + FONT_FILE;
+	const path = `${family}/${FONT_FILE}`;
 	return sources
 		.read(path, "utf8")
 		.replace(
@@ -85,7 +85,7 @@ export const renderStaticSelectors = (css) => {
 				? part.replace(
 						/:(hover|focus-visible|focus|active)(?![\w-])/g,
 						(_match, state) =>
-							".catalogue-" + (state === "focus-visible" ? "focus" : state),
+							`.catalogue-${state === "focus-visible" ? "focus" : state}`,
 					)
 				: part;
 		result += delimiter;
@@ -115,7 +115,7 @@ export const readCatalogueStyles = async (root) => {
 	const familyStyles = Object.fromEntries(
 		files.map((file) => [
 			file,
-			sources.read(FAMILY_FOLDER + "/" + file, "utf8"),
+			sources.read(`${FAMILY_FOLDER}/${file}`, "utf8"),
 		]),
 	);
 	const conditionFiles = sources
@@ -147,11 +147,11 @@ export const readCatalogueStyles = async (root) => {
 		const shipped = css + screens.map(([, style]) => style).join("\n");
 		const tokens = readRootTokens(shipped, product);
 		const missing = files.filter(
-			(file) => !paths.includes(FAMILY_FOLDER + "/" + file),
+			(file) => !paths.includes(`${FAMILY_FOLDER}/${file}`),
 		);
 		if (REMOTE_URL.test(shipped))
 			throw new Error(
-				product + ": catalogue stylesheet loads a remote resource",
+				`${product}: catalogue stylesheet loads a remote resource`,
 			);
 		products.push({
 			product,
@@ -161,7 +161,7 @@ export const readCatalogueStyles = async (root) => {
 			siteStyles: paths
 				.filter(
 					(path) =>
-						path.startsWith(SOURCE_FOLDER + "/" + product + "/") &&
+						path.startsWith(`${SOURCE_FOLDER}/${product}/`) &&
 						path.endsWith(".css"),
 				)
 				.map((path) => ({ path, css: sources.read(path, "utf8") })),

@@ -8,6 +8,15 @@ export function renderClockReading(
 	{ className = "", field, setting } = {},
 ) {
 	const key = "timer.reading";
-	const source = setting ? { setting } : field ? { field } : seconds;
+	let source;
+	if (setting) {
+		source = { setting };
+	} else {
+		if (field) {
+			source = { field };
+		} else {
+			source = seconds;
+		}
+	}
 	return `<span${className ? ` class="${className}"` : ""} data-label="${key}" ${renderFillMark({ clock: { clock: source } })}>${renderWord(key, { clock: formatClockFigure(seconds) })}</span>`;
 }

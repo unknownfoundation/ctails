@@ -19,7 +19,7 @@ export const checkConstFunctions = (files, folders) => {
 		if (
 			!(
 				isModule(path) &&
-				folders.some((folder) => path.startsWith(folder + "/"))
+				folders.some((folder) => path.startsWith(`${folder}/`))
 			)
 		)
 			continue;

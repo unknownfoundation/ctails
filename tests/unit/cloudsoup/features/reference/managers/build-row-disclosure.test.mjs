@@ -27,9 +27,12 @@ function setup({
 		}),
 	};
 	const peer = {
-		style: { setProperty: (...args) => shift.push(args), removeProperty() {} },
-		classList: { add() {}, remove() {} },
-		addEventListener() {},
+		style: {
+			setProperty: (...args) => shift.push(args),
+			removeProperty: () => undefined,
+		},
+		classList: { add: () => undefined, remove: () => undefined },
+		addEventListener: () => undefined,
 	};
 	const group = {
 		classList: {

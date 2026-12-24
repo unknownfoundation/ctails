@@ -5,6 +5,8 @@ import {
 	renderWord,
 } from "../../../../../src/cloudsoup/build/content/locales.mjs";
 
+const NO_WORD_MISSING_PATTERN = /no word missing.word/;
+
 it("marks a labelled word by its locale address", () => {
 	assert.equal(
 		renderLabelledWord("common.close", { tag: "button" }),
@@ -13,5 +15,8 @@ it("marks a labelled word by its locale address", () => {
 });
 
 it("refuses a missing word before it reaches the page", () => {
-	assert.throws(() => renderWord("missing.word"), /no word missing.word/);
+	assert.throws(
+		() => renderWord("missing.word"),
+		new RegExp(NO_WORD_MISSING_PATTERN),
+	);
 });

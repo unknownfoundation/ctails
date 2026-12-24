@@ -145,13 +145,13 @@ const readNumericPaths = (value, path = "") => {
 	if (Array.isArray(value))
 		return [
 			...new Set(
-				value.flatMap((entry) => readNumericPaths(entry, path + "[]")),
+				value.flatMap((entry) => readNumericPaths(entry, `${path}[]`)),
 			),
 		];
 	if (!value || typeof value !== "object") return [];
 
 	return Object.entries(value).flatMap(([key, entry]) =>
-		readNumericPaths(entry, path ? path + "." + key : key),
+		readNumericPaths(entry, path ? `${path}.${key}` : key),
 	);
 };
 

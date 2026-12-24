@@ -158,7 +158,7 @@ export const requireWeightBudgets = (policy, label) => {
 		Array.isArray(budgetsByProduct)
 	) {
 		throw new Error(
-			label + " needs a positive default byte limit and a sites object",
+			`${label} needs a positive default byte limit and a sites object`,
 		);
 	}
 	for (const [product, row] of Object.entries(budgetsByProduct)) {
@@ -193,7 +193,7 @@ export const checkFirstLoadWeights = (pages, product, budgets) => {
 	for (const { page, bytes } of pages) {
 		if (bytes > limit)
 			problems.push(
-				`${page}: its first load is ${bytes} bytes without the fonts, over the budget of ${limit}${row ? " (" + row.reason + ")" : ""}`,
+				`${page}: its first load is ${bytes} bytes without the fonts, over the budget of ${limit}${row ? ` (${row.reason})` : ""}`,
 			);
 	}
 

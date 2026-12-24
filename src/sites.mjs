@@ -30,13 +30,13 @@ export const SITES = Object.freeze({
 		scripts: Object.freeze({
 			entry: "src/cloudsoup/app.mjs",
 		}),
-		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
-			(await import("./cloudsoup/build/render-pages.mjs")).renderPages(
+		renderPages: async ({ settings, argumentsList, readStamp, pageAssets }) =>
+			(await import("./cloudsoup/build/render-pages.mjs")).renderPages({
 				settings,
 				argumentsList,
 				readStamp,
 				pageAssets,
-			),
+			}),
 	}),
 	cloudballoon: Object.freeze({
 		config: balloonPages,
@@ -47,13 +47,13 @@ export const SITES = Object.freeze({
 		scripts: Object.freeze({
 			entry: "src/cloudballoon/app.mjs",
 		}),
-		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
-			(await import("./cloudballoon/build/render-pages.mjs")).renderPages(
+		renderPages: async ({ settings, argumentsList, readStamp, pageAssets }) =>
+			(await import("./cloudballoon/build/render-pages.mjs")).renderPages({
 				settings,
 				argumentsList,
 				readStamp,
 				pageAssets,
-			),
+			}),
 	}),
 	cloudforest: Object.freeze({
 		config: forestPages,
@@ -72,13 +72,13 @@ export const SITES = Object.freeze({
 			[TABLE_STYLE_FILE]: "src/cloudforest/styles/table.css",
 			[SCREEN_STYLE_FILE]: "src/cloudforest/styles/screens.css",
 		}),
-		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
-			(await import("./cloudforest/build/render-pages.mjs")).renderPages(
+		renderPages: async ({ settings, argumentsList, readStamp, pageAssets }) =>
+			(await import("./cloudforest/build/render-pages.mjs")).renderPages({
 				settings,
 				argumentsList,
 				readStamp,
 				pageAssets,
-			),
+			}),
 	}),
 	cloudsunset: Object.freeze({
 		config: sunsetPages,
@@ -89,13 +89,13 @@ export const SITES = Object.freeze({
 		scripts: Object.freeze({
 			entry: "src/cloudsunset/app.mjs",
 		}),
-		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
-			(await import("./cloudsunset/build/render-pages.mjs")).renderPages(
+		renderPages: async ({ settings, argumentsList, readStamp, pageAssets }) =>
+			(await import("./cloudsunset/build/render-pages.mjs")).renderPages({
 				settings,
 				argumentsList,
 				readStamp,
 				pageAssets,
-			),
+			}),
 	}),
 });
 

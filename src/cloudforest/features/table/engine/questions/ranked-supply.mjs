@@ -2,5 +2,7 @@
 import { selectIndependentQuestions } from "./evidence-supply.mjs";
 
 export function buildRankedSupply({ questions, random, answered }) {
-	return { questions: selectIndependentQuestions(questions, random, answered) };
+	return {
+		questions: selectIndependentQuestions({ questions, random, answered }),
+	};
 }

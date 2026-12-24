@@ -6,13 +6,13 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 
 it("publishes the same scheduled games throughout one table session", () => {
 	let calls = 0;
-	const read = runForestModules(
-		["features/table/managers/deferred-board-views.mjs"],
-		"readScheduledGames",
-		{
+	const read = runForestModules({
+		paths: ["features/table/managers/deferred-board-views.mjs"],
+		source: "readScheduledGames",
+		sandbox: {
 			readBoardViews: () => ({ scheduled: () => ({ generation: ++calls }) }),
 		},
-	);
+	});
 	assert.equal(read(), read());
 	assert.equal(calls, 1);
 });

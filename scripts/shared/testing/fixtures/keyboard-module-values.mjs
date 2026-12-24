@@ -11,7 +11,7 @@ const bindFixtureNames = (pattern) => {
 			);
 		default:
 			throw new Error(
-				"Unsupported binding in a keyboard fixture: " + pattern.type,
+				`Unsupported binding in a keyboard fixture: ${pattern.type}`,
 			);
 	}
 };
@@ -25,19 +25,21 @@ const readFixtureModule = (source) =>
 	parse(source, { ecmaVersion: "latest", sourceType: "module" });
 
 const listFixtureExports = (source) =>
-	readFixtureModule(source).body.flatMap((node) =>
-		node.type === "ExportNamedDeclaration"
-			? node.declaration
-				? listDeclaredNames(node.declaration)
-				: node.specifiers.map(({ exported }) => exported.name)
-			: [],
-	);
+	readFixtureModule(source).body.flatMap((node) => {
+		if (node.type === "ExportNamedDeclaration") {
+			if (node.declaration) {
+				return listDeclaredNames(node.declaration);
+			}
+			return node.specifiers.map(({ exported }) => exported.name);
+		}
+		return [];
+	});
 
 const readFixtureImport = (node, index, address) => {
-	const load = "require(" + JSON.stringify(address) + ")";
-	if (!node.specifiers.length) return load + ";";
+	const load = `require(${JSON.stringify(address)})`;
+	if (!node.specifiers.length) return `${load};`;
 
-	const binding = "fixtureImport" + index;
+	const binding = `fixtureImport${index}`;
 	return [
 		`const ${binding} = ${load};`,
 		...node.specifiers.map((specifier) => {
@@ -92,9 +94,7 @@ export const buildFixtureKeyboardCompiler = (context, listParts) => ({
 			const compiled = compileFixtureModule(source, (path) =>
 				posix.join(dirname(part), path),
 			);
-			return (
-				JSON.stringify(part) + ": (module, require) => {\n" + compiled + "\n}"
-			);
+			return `${JSON.stringify(part)}: (module, require) => {\n${compiled}\n}`;
 		});
 		return `
 			const fixtureModules = { ${modules.join(",\n")} };

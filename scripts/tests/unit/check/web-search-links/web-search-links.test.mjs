@@ -19,6 +19,18 @@ import {
 	SEARCH_LABEL,
 } from "../../../../shared/testing/fixtures/search-link-markup.mjs";
 
+const UNREGISTERED_WEB_SEARCH_LINK_PATTERN =
+	/index.html:.*Search the web has no listed place here/;
+const SUNSET_SEARCH_FINDING_SUMMARY_PATTERN =
+	/1 pages read, 0 interactive loader fragments read, 1 finding in cloudsunset$/;
+const TRAILING_1_FINDING_IN_CLOUDSUNSET_PATTERN = /1 finding in cloudsunset$/;
+const FOREST_SEARCH_FINDING_SUMMARY_PATTERN =
+	/1 pages read, 0 interactive loader fragments read, 1 finding in cloudforest$/;
+const SEARCH_FINDING_SUMMARY_PATTERN =
+	/1 pages read, 0 interactive loader fragments read, 1 finding/;
+const SUNSET_CLEAN_SEARCH_SUMMARY_PATTERN =
+	/1 pages read, 0 interactive loader fragments read, 0 findings in cloudsunset$/;
+
 const readConfigValues = (source) =>
 	Object.fromEntries(
 		parseScript(source, WEB_SEARCH_CONFIG_PATH)
@@ -29,7 +41,7 @@ const readConfigValues = (source) =>
 const readWordValues = (files, key, root) => {
 	const [path, ...fields] = key.split(".");
 	const namespace = path === "common" ? "control" : path;
-	const file = files["src/shared/locales/" + namespace + ".mjs"];
+	const file = files[`src/shared/locales/${namespace}.mjs`];
 	if (root && file)
 		return fields.reduce((value, field) => value?.[field], file);
 	return key === "common.newTab" ? NEW_TAB_ANNOUNCEMENT : SEARCH_LABEL;
@@ -112,7 +124,7 @@ for (const [claim, markup, fault] of [
 				"src/shared/sources/web-search-config.mjs":
 					"export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = " +
 					JSON.stringify(WEB_SEARCH_URL_PREFIX),
-				[balloon + "/build/config.mjs"]: {
+				[`${balloon}/build/config.mjs`]: {
 					parts: {
 						out: "cloudballoon/later",
 						files: [{ name: "question", source: "question.js" }],
@@ -188,7 +200,7 @@ for (const [surface, path] of [
 		[
 			"refuses a template as the verdict",
 			buildForestQuestion(
-				'<template class="question-verdict">Missed</template>' + forestWhy,
+				`<template class="question-verdict">Missed</template>${forestWhy}`,
 			),
 			1,
 		],
@@ -254,7 +266,7 @@ it("Forest refuses a retirement mark after a live verdict", async () => {
 				JSON.stringify(WEB_SEARCH_URL_PREFIX),
 			"src/cloudforest/build/config.mjs": {},
 			[forestPage]: buildForestQuestion(
-				forestVerdict + `<div class="why">${link}</div>`,
+				`${forestVerdict}<div class="why">${link}</div>`,
 			),
 		},
 		{ args: ["cloudforest"] },
@@ -267,10 +279,7 @@ it("Forest refuses a retirement mark after a live verdict", async () => {
 			`web-search-links: ${forestPage}:1: Search the web must mark an answer link`,
 		],
 	);
-	assert.match(
-		result.last,
-		/1 pages read, 0 interactive loader fragments read, 1 finding in cloudforest$/,
-	);
+	assert.match(result.last, FOREST_SEARCH_FINDING_SUMMARY_PATTERN);
 });
 
 it("judges an interactive fragment using the settings it already read", async () => {
@@ -306,10 +315,7 @@ it("judges an interactive fragment using the settings it already read", async ()
 			"web-search-links: NOREAD dist/cloudforest/games/question.js: missing built registration",
 		),
 	);
-	assert.match(
-		result.last,
-		/1 pages read, 0 interactive loader fragments read, 1 finding/,
-	);
+	assert.match(result.last, SEARCH_FINDING_SUMMARY_PATTERN);
 });
 
 it("reads the search address cap and both interface words from the selected root", async () => {
@@ -343,10 +349,7 @@ it("reads the search address cap and both interface words from the selected root
 	const control = await buildSearchLink(address.length + 1);
 
 	assert.equal(control.code, 0, control.lines.join("\n"));
-	assert.match(
-		control.last,
-		/1 pages read, 0 interactive loader fragments read, 0 findings in cloudsunset$/,
-	);
+	assert.match(control.last, SUNSET_CLEAN_SEARCH_SUMMARY_PATTERN);
 	for (const [result, fault] of [
 		[
 			await buildSearchLink(address.length - 1),
@@ -363,10 +366,7 @@ it("reads the search address cap and both interface words from the selected root
 	]) {
 		assert.equal(result.code, 1, result.lines.join("\n"));
 		assert.equal(result.lines.filter((line) => line.includes(fault)).length, 1);
-		assert.match(
-			result.last,
-			/1 pages read, 0 interactive loader fragments read, 1 finding in cloudsunset$/,
-		);
+		assert.match(result.last, SUNSET_SEARCH_FINDING_SUMMARY_PATTERN);
 	}
 });
 
@@ -375,17 +375,17 @@ it("runs the check red on an anchor in a footer outside the listed places", asyn
 		"src/shared/sources/web-search-config.mjs":
 			"export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = " +
 			JSON.stringify(WEB_SEARCH_URL_PREFIX),
-		"dist/cloudsunset/index.html": "<footer>" + link + "</footer>",
+		"dist/cloudsunset/index.html": `<footer>${link}</footer>`,
 	};
 	const result = await inspectSearchLinks(tree, {
 		args: ["cloudsunset"],
 	});
 
 	assert.equal(result.code, 1, result.last);
-	assert.match(result.last, /1 finding in cloudsunset$/);
+	assert.match(result.last, TRAILING_1_FINDING_IN_CLOUDSUNSET_PATTERN);
 	assert.ok(
 		result.lines.some((line) =>
-			/index.html:.*Search the web has no listed place here/.test(line),
+			UNREGISTERED_WEB_SEARCH_LINK_PATTERN.test(line),
 		),
 	);
 });

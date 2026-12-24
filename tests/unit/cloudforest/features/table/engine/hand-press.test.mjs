@@ -52,30 +52,35 @@ function flashPressScene(isNarrow = true, withheld = null) {
 			dataset: { move: JSON.stringify({ type: "choose", id }) },
 			getAttribute: () => id,
 			matches: (selector) => selector === ".pick",
-			closest: (selector) =>
-				["li", ".flash-board > li"].includes(selector)
-					? row
-					: [
-								"#table,#question-window",
-								"button,a,.choice-item",
-								".pick",
-							].includes(selector)
-						? row.button
-						: null,
+			closest: (selector) => {
+				if (["li", ".flash-board > li"].includes(selector)) {
+					return row;
+				}
+				if (
+					[
+						"#table,#question-window",
+						"button,a,.choice-item",
+						".pick",
+					].includes(selector)
+				) {
+					return row.button;
+				}
+				return null;
+			},
 		};
 		return row;
 	});
-	const noop = () => {};
+	const noop = () => undefined;
 	const actions = rows.map((row) => ({ type: "choose", id: row.dataset.card }));
-	runForestModules(
-		[
+	runForestModules({
+		paths: [
 			"features/table/managers/table-control-routing.mjs",
 			"features/table/managers/question-window.mjs",
 			"features/table/managers/card-presses.mjs",
 			"features/table/managers/deferred-board-views.mjs",
 		],
-		"",
-		{
+		source: "",
+		sandbox: {
 			resolveHandPress,
 			tableScene: {
 				controls: actions
@@ -132,12 +137,20 @@ function flashPressScene(isNarrow = true, withheld = null) {
 				opened.push(id);
 			},
 		},
-	);
+	});
 	return {
 		press: (id, detail) =>
 			clicked[0]({
 				target: rows.find((row) => row.dataset.card === id).button,
-				pointerType: detail ? (isNarrow ? "touch" : "mouse") : "",
+				pointerType: (() => {
+					if (detail) {
+						if (isNarrow) {
+							return "touch";
+						}
+						return "mouse";
+					}
+					return "";
+				})(),
 				preventDefault: noop,
 				stopImmediatePropagation: noop,
 			}),

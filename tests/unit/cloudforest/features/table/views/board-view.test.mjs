@@ -5,6 +5,17 @@ import { describe, it } from "node:test";
 import { buildBoardPresentation } from "../../../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
 import { buildBoardView } from "../../../../../../src/cloudforest/features/table/views/board-view.mjs";
 
+const NO_VERDICT_STAMP_OUTCOME_PATTERN =
+	/No verdict stamp for the outcome constructor/;
+const NO_VERDICT_STAMP_OUTCOME_EXPRESSION =
+	/No verdict stamp for the outcome missed/;
+const CLASS_PICK_COUNT_PICK_PATTERN = /<p class="pick-count"[^>]*>Pick 2<\/p>/;
+const DISABLED_PATTERN = / disabled /;
+const ARIA_LABELLEDBY_BOARD_CHOICE_PATTERN = /aria-labelledby="board-choice-2"/;
+const DATA_LABEL_COMMON_CHOOSE_PATTERN = /data-label="common.choose"/;
+const DISABLED_ARIA_TRUE_PATTERN = /disabled aria-disabled="true"/;
+const DISABLED_EXPRESSION = /disabled/;
+
 const drawBoard = (input) =>
 	buildBoardView(input, buildBoardPresentation(input));
 
@@ -28,7 +39,7 @@ const card = {
 	right: ["a"],
 };
 const word = (key, slots) =>
-	key === "question.pickCount" ? "Pick " + slots.n : key;
+	key === "question.pickCount" ? `Pick ${slots.n}` : key;
 function questionBody({ required, picks = [], confirmable = false }) {
 	const question = {
 		id: card.id,
@@ -72,7 +83,7 @@ describe("The choices of the question window", () => {
 		const { body } = questionBody({ required: 2 });
 		assert.equal(countOf(body, /role="checkbox"/g), CHOICES.length);
 		assert.equal(countOf(body, /role="radio"/g), 0);
-		assert.match(body, /<p class="pick-count"[^>]*>Pick 2<\/p>/);
+		assert.match(body, CLASS_PICK_COUNT_PICK_PATTERN);
 		assert.ok(
 			body.indexOf("pick-count") < body.indexOf('class="choices'),
 			"the count stands before the choices",
@@ -83,9 +94,9 @@ describe("The choices of the question window", () => {
 		const { body } = questionBody({ required: 2, picks: ["a", "b"] });
 		const buttons = body.match(/<button[^>]*>/g);
 		assert.equal(buttons.length, CHOICES.length);
-		const disabled = buttons.filter((button) => / disabled /.test(button));
+		const disabled = buttons.filter((button) => DISABLED_PATTERN.test(button));
 		assert.equal(disabled.length, 1);
-		assert.match(disabled[0], /aria-labelledby="board-choice-2"/);
+		assert.match(disabled[0], ARIA_LABELLEDBY_BOARD_CHOICE_PATTERN);
 		assert.equal(countOf(body, /aria-checked="true"/g), 2);
 	});
 
@@ -106,9 +117,9 @@ describe("The choices of the question window", () => {
 			picks: ["a", "b"],
 			confirmable: true,
 		}).actions;
-		assert.match(available, /data-label="common.choose"/);
-		assert.match(unavailable, /disabled aria-disabled="true"/);
-		assert.ok(!/disabled/.test(available));
+		assert.match(available, DATA_LABEL_COMMON_CHOOSE_PATTERN);
+		assert.match(unavailable, DISABLED_ARIA_TRUE_PATTERN);
+		assert.ok(!DISABLED_EXPRESSION.test(available));
 	});
 
 	it("puts the quiet Missed action before the main Right action when judging a spoken answer", () => {
@@ -185,11 +196,11 @@ describe("The verdict stamp", () => {
 	it("refuses an outcome the stylesheet has no class for", () => {
 		assert.throws(
 			() => drawStamp("missed"),
-			/No verdict stamp for the outcome missed/,
+			new RegExp(NO_VERDICT_STAMP_OUTCOME_EXPRESSION),
 		);
 		assert.throws(
 			() => drawStamp("constructor"),
-			/No verdict stamp for the outcome constructor/,
+			new RegExp(NO_VERDICT_STAMP_OUTCOME_PATTERN),
 		);
 	});
 });

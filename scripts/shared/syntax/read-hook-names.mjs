@@ -127,7 +127,7 @@ const readDatasetName = (node) => {
 	const key = readMemberName(node);
 
 	return typeof key === "string"
-		? "data-" + key.replace(CAMEL_BOUNDARY, "$1-$2").toLowerCase()
+		? `data-${key.replace(CAMEL_BOUNDARY, "$1-$2").toLowerCase()}`
 		: undefined;
 };
 
@@ -191,11 +191,15 @@ function* listDistinct(hooks) {
 	}
 }
 
-export const readHookNames = (source, path) =>
-	listDistinct(
-		JAVASCRIPT_EXTENSION.test(path)
-			? readScriptHooks(source, path)
-			: CSS_EXTENSION.test(path)
-				? readStyleHooks(source)
-				: readMarkupHooks(source),
-	);
+export const readHookNames = (source, path) => {
+	const readHooksByKind = () => {
+		if (JAVASCRIPT_EXTENSION.test(path)) {
+			return readScriptHooks(source, path);
+		}
+		if (CSS_EXTENSION.test(path)) {
+			return readStyleHooks(source);
+		}
+		return readMarkupHooks(source);
+	};
+	return listDistinct(readHooksByKind());
+};

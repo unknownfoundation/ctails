@@ -19,10 +19,10 @@ const openRecords = (
 	records,
 	{ readManifest, useForestSettings = false } = {},
 ) => {
-	const member = "data/" + product + "/";
+	const member = `data/${product}/`;
 	const files = Object.fromEntries(
 		Object.entries(records).map(([name, value]) => [
-			member + name + ".json",
+			`${member + name}.json`,
 			value,
 		]),
 	);
@@ -31,7 +31,7 @@ const openRecords = (
 		"cards",
 		...Object.keys(records).flatMap((name) => [name, basename(name)]),
 	])
-		files[member + "schemas/" + schema + ".schema.json"] = {};
+		files[`${member}schemas/${schema}.schema.json`] = {};
 	const { context, sources: fixture } = buildRecordSourceValues(files);
 	const { root } = context;
 	const local = buildSourceFileReader();
@@ -102,7 +102,7 @@ it("refuses conflicting and missing field references while indexing quiz records
 	const field = files.catalogue.groups[0].field;
 	files.catalogue.groups.push({ field, name: "Another group" });
 	assert.throws(() => openRecords("cloudballoon", files)(field), {
-		message: "cloudballoon: conflicting records for " + field,
+		message: `cloudballoon: conflicting records for ${field}`,
 	});
 	files.catalogue.groups[1] = { name: "Missing reference" };
 	assert.throws(() => openRecords("cloudballoon", files)(field), {

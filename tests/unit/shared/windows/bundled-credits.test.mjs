@@ -5,6 +5,8 @@ import {
 	readLicenceWordKey,
 } from "../../../../src/shared/windows/bundled-credits.mjs";
 
+const UNKNOWN_ASSET_LICENCE_UNKNOWN_PATTERN = /Unknown asset licence unknown/;
+
 const aws = { architecture_icons: "https://example.test/icons" };
 const icon = {
 	id: "architecture-icons",
@@ -55,6 +57,6 @@ it("goes on without an icon credit that was left out, and names an unsupported l
 	);
 	assert.throws(
 		() => readLicenceWordKey({ licence: "unknown" }),
-		/Unknown asset licence unknown/,
+		new RegExp(UNKNOWN_ASSET_LICENCE_UNKNOWN_PATTERN),
 	);
 });

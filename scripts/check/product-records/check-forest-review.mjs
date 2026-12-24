@@ -67,15 +67,15 @@ const checkDisplayFields = (reader, authored) => {
 	const actual = index(order, resolveRowIdentity, { path: "$", field: "" });
 
 	for (const [i, row] of order.entries()) {
-		const path = "$[" + i + "]";
+		const path = `$[${i}]`;
 		const target = row.path.reduce(
 			(record, key) =>
 				record && Object.hasOwn(record, key) ? record[key] : undefined,
-			reader.record(reader.settings.roles.deck, row.file + ".json"),
+			reader.record(reader.settings.roles.deck, `${row.file}.json`),
 		);
 		expect(
 			target && typeof target === "object" && !Array.isArray(target),
-			path + ".path",
+			`${path}.path`,
 			"field order must name an object in its file",
 		);
 		if (target)
@@ -83,12 +83,12 @@ const checkDisplayFields = (reader, authored) => {
 				[...row.fields].sort(calculateTextOrder),
 				Object.keys(target).sort(calculateTextOrder),
 				{
-					path: path + ".fields",
+					path: `${path}.fields`,
 					meaning: "fields must list every output key once",
 				},
 			);
 		equal(row.fields, expectedRows.get(resolveRowIdentity(row)), {
-			path: path + ".fields",
+			path: `${path}.fields`,
 			meaning: "fields must agree with the authored field order",
 		});
 	}
@@ -122,31 +122,31 @@ const checkGalleryServices = (reader, soup, { authored, config }) => {
 			},
 		);
 	for (const [i, row] of rows.entries()) {
-		const path = "$[" + i + "]";
+		const path = `$[${i}]`;
 		const card = config && soup.readCard(config.soupArea, row.soupCard)?.card;
 		if (soup.index && config && row.soupCard)
 			expect(
 				card,
-				path + ".soupCard",
-				"must link to a card of the gallery area for " + row.id,
+				`${path}.soupCard`,
+				`must link to a card of the gallery area for ${row.id}`,
 			);
 		if (card)
 			equal(row.iconFile, card.icon, {
-				path: path + ".iconFile",
-				meaning: "artwork must match the gallery service " + row.id,
+				path: `${path}.iconFile`,
+				meaning: `artwork must match the gallery service ${row.id}`,
 			});
-		icon(row.iconFile, path + ".iconFile");
+		icon(row.iconFile, `${path}.iconFile`);
 		const kind =
 			row.iconFile === null
-				? "letters/" + row.id
+				? `letters/${row.id}`
 				: (REVIEW_ART[row.iconFile] ??
-					"aws/" + row.iconFile.replace(SVG_EXTENSION, ""));
+					`aws/${row.iconFile.replace(SVG_EXTENSION, "")}`);
 		equal(row.icon, kind, {
-			path: path + ".icon",
-			meaning: "must name the chosen artwork or letter for " + row.id,
+			path: `${path}.icon`,
+			meaning: `must name the chosen artwork or letter for ${row.id}`,
 		});
 		equal(row.iconLetter, row.iconFile === null ? [...row.short][0] : null, {
-			path: path + ".iconLetter",
+			path: `${path}.iconLetter`,
 			meaning: "only a service without artwork uses its own initial",
 		});
 	}
@@ -166,7 +166,7 @@ const checkGalleryCards = (reader, services) => {
 		for (const [i, card] of gallery[field].entries()) {
 			expect(
 				services.has(card.service),
-				"$." + field + "[" + i + "].service",
+				`$.${field}[${i}].service`,
 				"must name a gallery service for this card",
 			);
 		}
@@ -184,26 +184,26 @@ const checkGalleryQuestions = (reader, cards, services) => {
 
 	index(questions);
 	for (const [i, question] of questions.entries()) {
-		const path = "$[" + i + "]";
+		const path = `$[${i}]`;
 		expect(
 			services.has(question.service),
-			path + ".service",
+			`${path}.service`,
 			"must name a gallery service",
 		);
 		equal(cards.get(question.card)?.service, question.service, {
-			path: path + ".card",
+			path: `${path}.card`,
 			meaning: "question must name a gallery face of its service",
 		});
 		expect(
 			question.choices.some((choice) => choice.right === true),
-			path + ".choices",
+			`${path}.choices`,
 			"gallery question must have a right choice",
 		);
 		for (const [j, choice] of question.choices.entries()) {
 			if (choice.service !== undefined) {
 				expect(
 					services.has(choice.service),
-					path + ".choices[" + j + "].service",
+					`${path}.choices[${j}].service`,
 					"choice must name a gallery service",
 				);
 			}
@@ -212,13 +212,13 @@ const checkGalleryQuestions = (reader, cards, services) => {
 		const pick = question.choices[question.wrongPick];
 		expect(
 			pick !== undefined,
-			path + ".wrongPick",
+			`${path}.wrongPick`,
 			"wrong pick is out of range",
 		);
 		if (pick)
 			expect(
 				pick.right !== true,
-				path + ".wrongPick",
+				`${path}.wrongPick`,
 				"wrong pick points to a right choice",
 			);
 	}
@@ -241,7 +241,7 @@ const checkGallerySeats = (reader, cards, authored) => {
 		if (player.animal !== undefined)
 			playerJudge.expect(
 				profile.animals.includes(player.animal),
-				"$.players[" + i + "].animal",
+				`$.players[${i}].animal`,
 				"must name a gallery animal",
 			);
 	}
@@ -259,24 +259,24 @@ const checkGallerySeats = (reader, cards, authored) => {
 	const plays = new Map();
 
 	for (const [i, seat] of seats.entries()) {
-		const path = "$[" + i + "]";
+		const path = `$[${i}]`;
 		expect(
 			players.has(seat.player),
-			path + ".player",
+			`${path}.player`,
 			"seat must belong to a gallery player",
 		);
 		for (const [j, hand] of seat.hand.entries()) {
-			const at = path + ".hand[" + j + "]";
+			const at = `${path}.hand[${j}]`;
 			expect(
 				cards.has(hand.card),
-				at + ".card",
+				`${at}.card`,
 				"hand must name a gallery face",
 			);
 			if (hand.play) {
 				expect(
 					!plays.has(hand.play),
-					at + ".play",
-					"duplicate played face token " + hand.play,
+					`${at}.play`,
+					`duplicate played face token ${hand.play}`,
 				);
 				plays.set(hand.play, hand.card);
 			}
@@ -286,13 +286,13 @@ const checkGallerySeats = (reader, cards, authored) => {
 			if (authored)
 				expect(
 					written,
-					at + ".card",
+					`${at}.card`,
 					"hand card must occur in its authored seat",
 				);
 			if (written)
 				expect(
 					hand.question === written.question,
-					at + ".question",
+					`${at}.question`,
 					"question token must match its authored gallery face",
 				);
 		}
@@ -319,7 +319,7 @@ const checkGalleryStates = (reader, cards, plays) => {
 		for (const [i, token] of table.pile.played.entries()) {
 			expect(
 				plays.has(token),
-				"$.pile.played[" + i + "]",
+				`$.pile.played[${i}]`,
 				"played token must name a card in the gallery hands",
 			);
 		}
@@ -336,7 +336,7 @@ const checkGalleryStates = (reader, cards, plays) => {
 		if (state.played !== undefined)
 			expect(
 				plays.has(state.played),
-				"$.last-card.states." + name + ".played",
+				`$.last-card.states.${name}.played`,
 				"played token must name a card in the gallery hands",
 			);
 	}
@@ -360,7 +360,7 @@ const checkAuthoredSeats = (value, { expect }) => {
 
 			expect(
 				valid,
-				"$[" + i + "]",
+				`$[${i}]`,
 				"authored seat must name its position and hand cards",
 			);
 
@@ -373,15 +373,13 @@ export const checkForestReview = (reader, soup, config) => {
 	const authoredRows = new Map(
 		AUTHORED_FILES.filter(
 			(name) =>
-				reader.record(
-					reader.settings.roles.deck,
-					"review/" + name + ".json",
-				) !== undefined,
+				reader.record(reader.settings.roles.deck, `review/${name}.json`) !==
+				undefined,
 		).map((name) => [
 			name,
 			reader.config(
 				reader.settings.roles.deck,
-				"content/" + name + ".json",
+				`content/${name}.json`,
 				name === "seats" ? checkAuthoredSeats : undefined,
 			),
 		]),
@@ -400,7 +398,7 @@ export const checkForestReview = (reader, soup, config) => {
 	checkDisplayFields(reader, authoredRows);
 	for (const [name, expected] of authoredRows) {
 		if (name === "services" || expected === undefined) continue;
-		const file = "review/" + name + ".json";
+		const file = `review/${name}.json`;
 		reader
 			.judge(reader.settings.roles.deck, file)
 			.expect(
@@ -409,7 +407,7 @@ export const checkForestReview = (reader, soup, config) => {
 					expected,
 				),
 				"$",
-				"gallery records must match authored content/" + name + ".json",
+				`gallery records must match authored content/${name}.json`,
 			);
 	}
 };

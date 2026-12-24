@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildAnswerHistory } from "../../../../src/cloudforest/adapters/answer-history.mjs";
-import { storeFixture } from "../../../support/cloudforest/fixtures.mjs";
+import { storeFixture } from "../../../fixtures/cloudforest/table-fixtures.mjs";
+
+const THROWS_TEXT_PATTERN = /A/;
 
 const AREAS = ["one", "two"];
 
@@ -66,20 +68,23 @@ describe("answers", () => {
 		const raw = storeFixture(),
 			a = manager(raw);
 		raw.setItem(
-			prefix + "one",
+			`${prefix}one`,
 			JSON.stringify({ v: 1, ids: ["A", "B", "C", "retired"] }),
 		);
 		assert.deepEqual(a.buildAnsweredIds("one"), ["A", "B", "C"]);
 		raw.setItem(
-			prefix + "one",
+			`${prefix}one`,
 			JSON.stringify({ v: 1, ids: ["A", "C", "D", "retired"] }),
 		);
 		a.saveAnsweredId("one", "B");
-		assert.deepEqual(JSON.parse(raw.getItem(prefix + "one")), {
+		assert.deepEqual(JSON.parse(raw.getItem(`${prefix}one`)), {
 			v: 1,
 			ids: ["A", "C", "D", "B"],
 		});
-		assert.throws(() => a.saveAnsweredId("two", "A"), /A/);
+		assert.throws(
+			() => a.saveAnsweredId("two", "A"),
+			new RegExp(THROWS_TEXT_PATTERN),
+		);
 	});
 });
 

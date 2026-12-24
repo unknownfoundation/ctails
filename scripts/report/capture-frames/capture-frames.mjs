@@ -9,7 +9,10 @@ import { LOOK_PREVIEW } from "../../shared/browser-preview/settings.mjs";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
-import { sleep, viewsOf } from "../../../tests/e2e/lib/browser.mjs";
+import {
+	sleep,
+	viewsOf,
+} from "../../shared/browser-preview/chrome-devtools-session.mjs";
 import {
 	loadPage,
 	parsePageJobs,
@@ -43,7 +46,7 @@ const readImageColumn = (path, readBytes) => {
 	const bytes = readBytes(path);
 
 	if (!bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE))
-		throw new Error("expected a PNG: " + path);
+		throw new Error(`expected a PNG: ${path}`);
 
 	const width = Math.max(
 		1,
@@ -101,7 +104,7 @@ const buildPair = async (
 			);
 
 			if (decoded !== 2) throw new Error("both PNGs must decode");
-			write(target, await page.frame(), LOOK_PREVIEW);
+			write(target, await page.captureFrame(), LOOK_PREVIEW);
 		},
 		LOOK_PREVIEW,
 	);
@@ -112,7 +115,7 @@ const buildJobs = (args, environment) => {
 	const scriptedAddresses = new Map();
 
 	return parsePageJobs(args).map((job) => {
-		const key = "STEP_" + job.name.replace(/[^A-Za-z0-9]/g, "_");
+		const key = `STEP_${job.name.replace(/[^A-Za-z0-9]/g, "_")}`;
 		const step = environment[key];
 
 		if (step) {
@@ -150,7 +153,7 @@ const readViewport = async (
 	{ wait, write, writeLine },
 ) => {
 	const element = box
-		? "document.querySelector(" + JSON.stringify(box) + ")"
+		? `document.querySelector(${JSON.stringify(box)})`
 		: "document.scrollingElement";
 	const metrics = await page.js(`(() => {
           const e = ${element};
@@ -163,7 +166,7 @@ const readViewport = async (
           return [e.scrollHeight, e.clientHeight, Math.max(0, Math.min(start, e.scrollHeight - e.clientHeight))];
         })()`);
 
-	if (!metrics) throw new Error("missing viewport or anchor in " + name);
+	if (!metrics) throw new Error(`missing viewport or anchor in ${name}`);
 
 	const [tall, view, start] = metrics;
 	const available = Math.max(1, Math.ceil((tall - start) / view));
@@ -176,12 +179,12 @@ const readViewport = async (
 		await wait(LOOK_PREVIEW.settleMs);
 		write(
 			join(output, `${name}-${width}-${i + 1}.png`),
-			await page.frame(),
+			await page.captureFrame(),
 			LOOK_PREVIEW,
 		);
 	}
 	if (page.errors().length)
-		throw new Error(name + ": " + page.errors().join(" | "));
+		throw new Error(`${name}: ${page.errors().join(" | ")}`);
 
 	const overflow = await page.js(
 		"document.documentElement.scrollWidth > window.innerWidth",
@@ -264,7 +267,7 @@ export const runCaptureFrames = async (args, effects = physicalCapture) => {
 			: readCapture(positionals, values, effects));
 		return 0;
 	} catch (error) {
-		effects.writeProblem("capture: " + error.message);
+		effects.writeProblem(`capture: ${error.message}`);
 		return 1;
 	}
 };

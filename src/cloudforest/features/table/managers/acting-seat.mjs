@@ -11,7 +11,7 @@ import { paintSeatMarker, readSeatId } from "../views/acting-seat.mjs";
 
 export function paintActingSeat(tablePosition, current, gold) {
 	const isOutlined = Boolean(gold);
-	paintSeatMarker(table, tableSeats, current, isOutlined);
+	paintSeatMarker({ table, seats: tableSeats, current, isOutlined });
 	if (
 		isOutlined &&
 		!tablePosition.question &&

@@ -6,10 +6,10 @@ import { runForestModules } from "../../support/cloudforest/module-probe.mjs";
 
 it("reads a changed viewport class without reloading table data", () => {
 	let className = "phone";
-	const read = runForestModules(
-		["game-tables.mjs"],
-		"startGameTables(readClass); () => stackedArrangement.matches",
-		{
+	const read = runForestModules({
+		paths: ["game-tables.mjs"],
+		source: "startGameTables(readClass); () => stackedArrangement.matches",
+		sandbox: {
 			pageDocument: {
 				getElementById: () => ({
 					textContent:
@@ -18,8 +18,8 @@ it("reads a changed viewport class without reloading table data", () => {
 			},
 			readClass: () => className,
 		},
-		{ skipInitializers: ["game-tables.mjs"] },
-	);
+		options: { skipInitializers: ["game-tables.mjs"] },
+	});
 	assert.equal(read(), true);
 	className = "small";
 	assert.equal(read(), false);

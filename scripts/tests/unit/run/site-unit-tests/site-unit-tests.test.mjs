@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runSiteUnitTests } from "../../../../run/site-unit-tests/site-unit-tests.mjs";
 
+const CHOOSE_SHARED_OR_SITE_FROM_CLOUDSOUP_PATTERN =
+	/choose shared or a site from cloudsoup/;
+const SHARED_NO_UNIT_TESTS_SELECTED_PATTERN = /shared: no unit tests selected/;
+
 it("runs the selected site's tests without collecting another site's or the family's tests", async () => {
 	const root = "/site-tests";
 	const inventories = new Map([
@@ -41,7 +45,7 @@ it("runs the selected site's tests without collecting another site's or the fami
 	assert.deepEqual(commands[0].environment, environment);
 });
 
-it("runs the Forest simulator as part of the selected Forest suite", async () => {
+it("runs the selected Forest site unit suite", async () => {
 	const folders = [];
 	const checked = [];
 	const status = await runSiteUnitTests(["cloudforest"], {
@@ -49,24 +53,21 @@ it("runs the Forest simulator as part of the selected Forest suite", async () =>
 		verifyInventory: (_root, scope) => checked.push(scope),
 		readFiles: (_root, folder) => {
 			folders.push(folder);
-			return [folder + "/game.test.mjs"];
+			return [`${folder}/game.test.mjs`];
 		},
 		runSuite: (_program, args) => {
 			assert.deepEqual(
 				args.slice(3),
-				folders.map((folder) => folder + "/game.test.mjs"),
+				folders.map((folder) => `${folder}/game.test.mjs`),
 			);
 			return 7;
 		},
 	});
 	assert.equal(status, 7);
-	assert.deepEqual(folders, [
-		"tests/unit/cloudforest",
-		"tests/runners/forest-simulator",
-	]);
+	assert.deepEqual(folders, ["tests/unit/cloudforest"]);
 	assert.deepEqual(checked, [
 		{
-			folders: ["tests/unit/cloudforest", "tests/runners/forest-simulator"],
+			folders: ["tests/unit/cloudforest"],
 			suffixes: [".test.mjs"],
 		},
 	]);
@@ -85,15 +86,15 @@ it("rejects an unknown or empty focused scope and delegates an unqualified reque
 	};
 	await assert.rejects(
 		() => runSiteUnitTests(["unknown"], inputs),
-		/choose shared or a site from cloudsoup/,
+		CHOOSE_SHARED_OR_SITE_FROM_CLOUDSOUP_PATTERN,
 	);
 	await assert.rejects(
 		() => runSiteUnitTests(["cloudsoup", "extra"], inputs),
-		/choose shared or a site from cloudsoup/,
+		CHOOSE_SHARED_OR_SITE_FROM_CLOUDSOUP_PATTERN,
 	);
 	await assert.rejects(
 		() => runSiteUnitTests(["shared"], inputs),
-		/shared: no unit tests selected/,
+		SHARED_NO_UNIT_TESTS_SELECTED_PATTERN,
 	);
 	assert.equal(await runSiteUnitTests([], inputs), 3);
 });

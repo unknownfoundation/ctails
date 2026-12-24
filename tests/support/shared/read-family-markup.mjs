@@ -12,7 +12,7 @@ const sharedRoot = new URL("../../../src/shared/", import.meta.url);
 export const readFixtureLocale = (name) =>
 	readSourceRecord(
 		readFileSync(
-			resolveSourceUrl(new URL("locales/" + name + ".mjs", sharedRoot)),
+			resolveSourceUrl(new URL(`locales/${name}.mjs`, sharedRoot)),
 			"utf8",
 		),
 	);

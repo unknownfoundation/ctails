@@ -4,6 +4,9 @@ import { runKeys } from "../../../../check/keys/keys.mjs";
 import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const CLEAN_KEY_SUMMARY_PATTERN =
+	/1 registry keys read, 3 script files read, 1 areas read, 0 findings/;
+
 const inspectKeys = (files) => {
 	const report = runKeys(buildCheckValues(files));
 	return { ...report, last: report.lines.at(-1) };
@@ -38,7 +41,7 @@ for (const [title, file, manager, finding] of [
 		"the registered browser key file is missing",
 	],
 ]) {
-	it("names a missing browser store " + title, () => {
+	it(`names a missing browser store ${title}`, () => {
 		const root = buildTree({
 			"src/shared/config/storage-keys.json": {
 				managers: [{ manager: "memory", ...manager }],
@@ -92,7 +95,7 @@ describe("keys check", () => {
 		const planted = inspectKeys(
 			buildTree({
 				...files,
-				[keyFile]: declaration + "localStorage.getItem(key);\n",
+				[keyFile]: `${declaration}localStorage.getItem(key);\n`,
 			}),
 		);
 
@@ -303,10 +306,7 @@ it("reads the declared registry module and ignores an unrelated file under the f
 		});
 	const result = inspectKeys(root);
 	assert.equal(result.code, 0);
-	assert.match(
-		result.last,
-		/1 registry keys read, 3 script files read, 1 areas read, 0 findings/,
-	);
+	assert.match(result.last, CLEAN_KEY_SUMMARY_PATTERN);
 });
 
 it("names an invalid key, its missing owner and a quiz outside the reference areas", () => {
@@ -349,9 +349,9 @@ it("the key check refuses an additional reader or writer, including a module or 
 	const forest = "src/cloudforest/adapters/";
 	const balloon = "src/cloudballoon/adapters/";
 	const declarations = [
-		["table", forest + "checkpoint-store.mjs", "cloudforest.current-table-key"],
-		["settings", forest + "settings.mjs", "cloudforest.settings"],
-		["history", balloon + "answer-history.mjs", "cloudballoon.answered.<area>"],
+		["table", `${forest}checkpoint-store.mjs`, "cloudforest.current-table-key"],
+		["settings", `${forest}settings.mjs`, "cloudforest.settings"],
+		["history", `${balloon}answer-history.mjs`, "cloudballoon.answered.<area>"],
 	];
 	const files = {
 		"src/shared/config/storage-keys.mjs": {
@@ -364,7 +364,7 @@ it("the key check refuses an additional reader or writer, including a module or 
 				file,
 				key.endsWith("<area>")
 					? "localStorage.getItem('cloudballoon.answered.' + area);"
-					: "localStorage.getItem(" + JSON.stringify(key) + ");",
+					: `localStorage.getItem(${JSON.stringify(key)});`,
 			]),
 		),
 	};
@@ -389,7 +389,7 @@ it("the key check refuses an additional reader or writer, including a module or 
 	]) {
 		const result = inspectKeys({
 			...files,
-			["src/cloudforest/" + file]: source,
+			[`src/cloudforest/${file}`]: source,
 		});
 		assert.equal(result.code, 1, result.lines.join("\n"));
 		assert.ok(

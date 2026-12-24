@@ -18,7 +18,7 @@ function masthead(t, playState) {
 	aerostat.getAnimations = () => [animation];
 	aerostat.closest = () => logo;
 	globalThis.document = { querySelector: () => aerostat };
-	t.after(() => delete globalThis.document);
+	t.after(() => Reflect.deleteProperty(globalThis, "document"));
 	bindLogoReplay();
 	return {
 		press: () => logo.dispatchEvent(new Event("click")),

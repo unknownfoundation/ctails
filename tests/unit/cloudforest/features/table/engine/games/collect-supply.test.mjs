@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildCollectSupply } from "../../../../../../../src/cloudforest/features/table/engine/games/collect-supply.mjs";
+import { compareAsText } from "../../../../../../support/compare-as-text.mjs";
 
 const questions = ["fir", "oak", "pine"].map((service) => ({
 	id: service,
@@ -8,7 +9,7 @@ const questions = ["fir", "oak", "pine"].map((service) => ({
 	area: "one",
 	band: "low",
 	hasServiceIcon: true,
-	rests_on: [service + "/fact"],
+	rests_on: [`${service}/fact`],
 }));
 const inputs = {
 	questions,
@@ -49,7 +50,9 @@ it("prints the configured difficulty for each listed service", () => {
 		[[["fir", "2"]]],
 	);
 	assert.deepEqual(
-		recipe.stock.map(({ service, rank }) => [service, rank]).sort(),
+		recipe.stock
+			.map(({ service, rank }) => [service, rank])
+			.sort(compareAsText),
 		[
 			[undefined, "joker"],
 			["oak", "2"],

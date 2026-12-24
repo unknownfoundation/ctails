@@ -44,7 +44,7 @@ const groupById = new Map(
 );
 const homeArea = areaById.get(siteConfig.area);
 if (!homeArea)
-	throw new Error("config/site.mjs: unknown area " + siteConfig.area);
+	throw new Error(`config/site.mjs: unknown area ${siteConfig.area}`);
 
 function buildReferenceServiceGroups(groupRecords, services) {
 	const groups = groupRecords.map((group) => ({ ...group, services: [] }));
@@ -55,7 +55,7 @@ function buildReferenceServiceGroups(groupRecords, services) {
 
 function buildReferenceArea(area, services) {
 	const { shown, empty } = buildReferenceServiceGroups(area.groups, services);
-	emptyGroups.push(...empty.map((group) => area.id + "/" + group.id));
+	emptyGroups.push(...empty.map((group) => `${area.id}/${group.id}`));
 	return { ...area, groups: shown, services };
 }
 

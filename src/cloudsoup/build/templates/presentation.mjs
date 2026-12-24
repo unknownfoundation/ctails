@@ -135,12 +135,17 @@ export const about = buildAboutView({
 });
 
 export const renderPageFoot = (pagePath, buildStamp, templatePath) =>
-	renderFoot(pagePath, buildStamp, templatePath, {
-		aboutWords,
-		drawing,
-		readRawWord,
-		renderFootScene,
-		renderLeavingMark,
-		renderSiteFoot,
-		usedWordKeys,
+	renderFoot({
+		pagePath,
+		buildStamp,
+		templatePath,
+		markup: {
+			aboutWords,
+			drawing,
+			readRawWord,
+			renderFootScene,
+			renderLeavingMark,
+			renderSiteFoot,
+			usedWordKeys,
+		},
 	});

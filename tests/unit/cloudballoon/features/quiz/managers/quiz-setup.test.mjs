@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { madePage } from "../../../../../support/cloudballoon/startup-fixture.mjs";
+import {
+	areas,
+	envelope,
+	gzip,
+	madePage,
+} from "../../../../../fixtures/cloudballoon/startup-fixture.mjs";
+import {
+	lengthChoices,
+	openArea,
+} from "../../../../../support/cloudballoon/startup-page.mjs";
 
 it("shows setup loading progress for the selected area's question part", async () => {
 	const page = madePage("?state=setup&area=storage&load=loading");
@@ -126,4 +135,53 @@ it("ready Setup enables Start and clears the loading text and both labels", {
 	assert.equal(status.textContent, "");
 	assert.equal(status.hasAttribute("data-label"), false);
 	assert.equal(status.hasAttribute("data-label-fill"), false);
+});
+
+it("opens Setup for the chosen area with its name and icons, and starts the length and minutes the visitor chose", async () => {
+	const page = madePage("");
+	await page.ready;
+	await openArea(page, "compute");
+
+	const row = rowFor(page, "compute");
+	assert.equal(page.set.dataset.area, "compute");
+	assert.equal(
+		page.select(".set-name").textContent,
+		row.querySelector(".quiz-name").textContent,
+	);
+	assert.equal(
+		page.set.querySelector(".quiz-icons").innerHTML,
+		row.querySelector(".quiz-icons").innerHTML,
+	);
+
+	await page.select('input[name="len"][value="40"]').click();
+	await page.select('input[name="time"][value="180"]').click();
+	await page.start.click();
+
+	assert.equal(page.sittingLength, 40);
+	assert.equal(page.select(".timer-figure").textContent, "3:00");
+});
+
+it("offers only the lengths that the pool of the chosen area can fill", async () => {
+	const full = madePage("");
+	await full.ready;
+	await openArea(full, "storage");
+	assert.deepEqual(lengthChoices(full), [
+		[20, false, true],
+		[40, false, false],
+		[60, true, false],
+	]);
+
+	const short = madePage("", {
+		catalogue: JSON.stringify({
+			...envelope,
+			areaIds: gzip({ ...areas, storage: areas.storage.slice(0, 25) }),
+		}),
+	});
+	await short.ready;
+	await openArea(short, "storage");
+	assert.deepEqual(lengthChoices(short), [
+		[20, false, true],
+		[40, true, false],
+		[60, true, false],
+	]);
 });

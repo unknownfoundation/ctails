@@ -120,10 +120,10 @@ export const runSchemaCommand = (
 			$comment: `Written by scripts/build/schema/schema.mjs from ${basename(file)}; not edited by hand.`,
 			...buildInferredSchema([JSON.parse(readContents())]),
 		};
-		publish(output, JSON.stringify(schema, null, 2) + "\n");
+		publish(output, `${JSON.stringify(schema, null, 2)}\n`);
 		return { code: 0, line: `schema: ${basename(out)} written` };
 	} catch (error) {
-		return { code: 1, line: "schema: " + error.message };
+		return { code: 1, line: `schema: ${error.message}` };
 	}
 };
 

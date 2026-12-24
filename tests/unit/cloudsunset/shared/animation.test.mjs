@@ -7,8 +7,8 @@ test("restarts CSS motion after measuring the drawing without the class", () => 
 	paintRestartedAnimation(
 		{
 			classList: {
-				remove: (name) => order.push("remove " + name),
-				add: (name) => order.push("add " + name),
+				remove: (name) => order.push(`remove ${name}`),
+				add: (name) => order.push(`add ${name}`),
 			},
 			getBoundingClientRect: () => order.push("measure"),
 		},

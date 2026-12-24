@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	bindViewportResize,
-	hasReducedMotionPreference,
+	readScreenCondition,
 	readViewportHeight,
 	readViewportWidth,
 } from "../../../../src/shared/adapters/screen.mjs";
@@ -24,7 +24,7 @@ it("passes resize to the supplied listener without an initial invocation", () =>
 	assert.deepEqual(calls, ["resize"]);
 });
 
-it("reads reduced motion using the supplied screen predicate", () => {
+it("reads the declared screen predicate from the supplied viewport", () => {
 	const queries = [];
 	const viewport = {
 		matchMedia(query) {
@@ -33,7 +33,7 @@ it("reads reduced motion using the supplied screen predicate", () => {
 		},
 	};
 	assert.equal(
-		hasReducedMotionPreference("(prefers-reduced-motion: reduce)", viewport),
+		readScreenCondition("--condition-reduced-motion", viewport).matches,
 		true,
 	);
 	assert.deepEqual(queries, ["(prefers-reduced-motion: reduce)"]);

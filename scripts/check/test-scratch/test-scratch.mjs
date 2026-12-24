@@ -7,7 +7,6 @@ import { buildCheckContext } from "../../shared/repository/build-check-context.m
 import { TEST_PRACTICE } from "../test-place/settings.mjs";
 import { checkTestScratch } from "./check-test-scratch.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
-import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
 
 export const collectScratchFindings = (files, practice, sourcePrefix) => {
 	const findings = [];
@@ -62,14 +61,7 @@ const runTestScratch = (args) => {
 		TEST_PRACTICE,
 		REPOSITORY_LAYOUT.sourcePrefix,
 	);
-	checkHeldSourceFindings("test-scratch", observations, {
-		findings,
-		baseline: {
-			context,
-			baselineFile: CHECK_CONTEXT.baselineFile,
-			options: { repositoryWide: true },
-		},
-	});
+	findings.push(...observations.map(({ message }) => message));
 
 	return writeOutputReport(
 		buildCheckReport("test-scratch", findings, [

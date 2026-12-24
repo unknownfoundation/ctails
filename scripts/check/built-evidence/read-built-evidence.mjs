@@ -265,7 +265,7 @@ export const readParts = (
 		);
 		for (const { name } of parts.files) {
 			const path = resolveRelativePath(
-				join(repositoryRoot, distFolder, parts.out, name + ".js"),
+				join(repositoryRoot, distFolder, parts.out, `${name}.js`),
 			);
 			try {
 				const file =
@@ -289,7 +289,7 @@ export const readParts = (
 				);
 				documents.push(
 					...fragments.map(({ at, html }) => ({
-						path: at ? file.path + "#" + at : file.path,
+						path: at ? `${file.path}#${at}` : file.path,
 						file: delivered,
 						tree: parseHtml(html),
 					})),

@@ -22,6 +22,14 @@ import {
 	sourceLinkReport,
 	checkNoScriptFindings,
 } from "../../../../shared/testing/fixtures/source-link-values.mjs";
+
+const CLASS_SOURCE_ADDRESS_PATTERN = /(class="source-address"[^>]*>[^<]*)/;
+const REL_PATTERN = / rel="[^"]*"/;
+const HREF_PATTERN = /href="[^"]+"/;
+const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
+const PATH_SVG_PATTERN = /<path.*?<[/]svg>/;
+const SVG_BOUNDARY_PATTERN = /<svg\b.*?<\/svg>/;
+
 const faults = [
 	[
 		"a family class outside the bar",
@@ -92,11 +100,11 @@ it("keeps sibling product home links in the family bar in the same tab", async (
 for (const [name, anchor, message] of faults) {
 	it(`finds ${name} in built markup and script-written markup with their lines`, async () => {
 		const built = await sourceLinkReport({
-			[PAGE]: "<main>\n" + anchor + "</main>",
+			[PAGE]: `<main>\n${anchor}</main>`,
 		});
 		const script = await sourceLinkReport({
 			[PAGE]: approved,
-			[SCRIPT]: "void 0;\nnode.innerHTML = `" + anchor + "`;\n",
+			[SCRIPT]: `void 0;\nnode.innerHTML = \`${anchor}\`;\n`,
 		});
 
 		for (const [result, file] of [
@@ -106,7 +114,7 @@ for (const [name, anchor, message] of faults) {
 			assert.equal(result.code, 1, result.stderr);
 			assert.ok(
 				result.lines.some(
-					(line) => line.includes(file + ":2:") && line.includes(message),
+					(line) => line.includes(`${file}:2:`) && line.includes(message),
 				),
 				result.lines.join("\n"),
 			);
@@ -141,7 +149,7 @@ it("accepts a numbered source row with the family glyph and rejects a broken row
 		markup.replace(">storage/", ">wrong/"),
 		markup.replace("<ol role=", "<ul role=").replace("</ol>", "</ul>"),
 		markup.replace(' rel="noopener"', ""),
-		markup.replace(/<path.*?<[/]svg>/, "</svg>"),
+		markup.replace(PATH_SVG_PATTERN, "</svg>"),
 	];
 
 	for (const invalid of invalidRows) {
@@ -168,13 +176,13 @@ it("rejects a genuine numbered-source glyph moved into the address text", async 
 		["https://docs.aws.amazon.com/example/latest/guide/guide.html"],
 		"example",
 	);
-	const glyph = markup.match(/<svg\b.*?<\/svg>/)?.[0];
+	const glyph = markup.match(SVG_BOUNDARY_PATTERN)?.[0];
 
 	assert.ok(glyph);
 
 	const moved = markup
 		.replace(glyph, "")
-		.replace(/(class="source-address"[^>]*>[^<]*)/, "$1" + glyph);
+		.replace(CLASS_SOURCE_ADDRESS_PATTERN, `$1${glyph}`);
 	const [anchor] = readAnchors(parseHtml(moved));
 	const input = {
 		site: "cloudsoup",
@@ -215,13 +223,12 @@ it("treats Search the web as an outside link and still refuses an AWS anchor car
 		).map((fault) => fault.rule);
 
 	assert.deepEqual(readFaults(link), []);
-	assert.deepEqual(readFaults(link.replace(/ rel="[^"]*"/, "")), [
+	assert.deepEqual(readFaults(link.replace(REL_PATTERN, "")), [
 		"unsafe-relation",
 	]);
-	assert.deepEqual(
-		readFaults(link.replace(/href="[^"]+"/, 'href="' + aws + '"')),
-		["aws-component"],
-	);
+	assert.deepEqual(readFaults(link.replace(HREF_PATTERN, `href="${aws}"`)), [
+		"aws-component",
+	]);
 });
 
 it("allows an outside anchor made safe by uppercase HTML attribute names", async () => {
@@ -261,24 +268,24 @@ it("accepts source links, in-product pages, hashes and comment lookalikes", asyn
 	});
 
 	assert.equal(result.code, 0, result.lines.join("\n") || result.stderr);
-	assert.match(result.last, /0 findings$/);
+	assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
 });
 
 it("rejects a false component marker and keeps an exception in its own output kind", async () => {
 	const fake = `<a class="source-link" href="${aws}" ${safe}>Storage guide</a>`;
 	const allowedRows = [[PAGE, "page", "aws-component", PAGE, 1, aws]];
 	const result = await sourceLinkReport(
-		{ [PAGE]: fake, [SCRIPT]: "node.innerHTML = `" + fake + "`;" },
+		{ [PAGE]: fake, [SCRIPT]: `node.innerHTML = \`${fake}\`;` },
 		allowedRows,
 	);
 
 	assert.equal(result.code, 1, result.stderr);
 	assert.ok(
 		result.lines.some((line) =>
-			line.includes(SCRIPT + ":1: AWS link must use"),
+			line.includes(`${SCRIPT}:1: AWS link must use`),
 		),
 	);
-	assert.ok(result.lines.every((line) => !line.includes(PAGE + ":1:")));
+	assert.ok(result.lines.every((line) => !line.includes(`${PAGE}:1:`)));
 });
 
 for (const [name, anchor, diagnostic] of [
@@ -303,19 +310,19 @@ for (const [name, anchor, diagnostic] of [
 		"needs the family source component",
 	],
 ]) {
-	it("rejects " + name + " in pages and script markup", async () => {
+	it(`rejects ${name} in pages and script markup`, async () => {
 		for (const [file, files] of [
 			[PAGE, { [PAGE]: anchor }],
 			[
 				SCRIPT,
-				{ [PAGE]: approved, [SCRIPT]: "node.innerHTML = `" + anchor + "`;" },
+				{ [PAGE]: approved, [SCRIPT]: `node.innerHTML = \`${anchor}\`;` },
 			],
 		]) {
 			const result = await sourceLinkReport(files);
 			assert.equal(result.code, 1, result.last);
 			assert.ok(
 				result.lines.some(
-					(line) => line.includes(file + ":1:") && line.includes(diagnostic),
+					(line) => line.includes(`${file}:1:`) && line.includes(diagnostic),
 				),
 				result.lines.join("\n"),
 			);
@@ -326,14 +333,14 @@ for (const [name, anchor, diagnostic] of [
 it("resolves a nested script link against the document that writes it", async () => {
 	const script = "dist/cloudballoon/parts/paint.js";
 	const result = await sourceLinkReport({
-		[PAGE]: approved + '<script src="parts/paint.js"></script>',
+		[PAGE]: `${approved}<script src="parts/paint.js"></script>`,
 		[script]: 'node.innerHTML = `<a href="../cloudsoup/index.html">Soup</a>`;',
 	});
 
 	assert.equal(result.code, 1, result.last);
 	assert.ok(
 		result.lines.some((line) =>
-			line.includes(script + ":1: leaves its product"),
+			line.includes(`${script}:1: leaves its product`),
 		),
 	);
 });
@@ -347,7 +354,7 @@ it("refuses an unresolved destination in a hand-written _blank anchor", async ()
 	assert.equal(result.code, 1, result.last);
 	assert.ok(
 		result.lines.some(
-			(line) => line.includes(SCRIPT + ":1:") && line.includes("unresolved"),
+			(line) => line.includes(`${SCRIPT}:1:`) && line.includes("unresolved"),
 		),
 	);
 });

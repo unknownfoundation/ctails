@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { setupRegister } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the spoken line updates after the reader presses a period tile", (t) => {
 	const page = setupRegister(t);

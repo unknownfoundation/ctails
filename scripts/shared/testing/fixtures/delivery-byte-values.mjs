@@ -9,7 +9,7 @@ export const prepareDeliveryBytes = (root, entries) => {
 	);
 	const readBytes = (path) => {
 		const bytes = members.get(path);
-		if (!bytes) throw Error(path + ": no delivered bytes");
+		if (!bytes) throw Error(`${path}: no delivered bytes`);
 		return bytes;
 	};
 	return {

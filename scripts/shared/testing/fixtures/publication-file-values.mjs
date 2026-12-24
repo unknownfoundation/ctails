@@ -5,7 +5,7 @@ const directory = Symbol("directory");
 const link = Symbol("symbolic link");
 
 const fileError = (code, path) =>
-	Object.assign(new Error(code + ": " + path), { code });
+	Object.assign(new Error(`${code}: ${path}`), { code });
 
 export const preparePublicationFiles = () => {
 	const members = new Map([[sep, { content: directory, ino: 1 }]]);

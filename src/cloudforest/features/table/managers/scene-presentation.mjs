@@ -8,20 +8,20 @@ import { buildBoardScene } from "../engine/table-scene.mjs";
 import { PILE_LAYER_COUNT } from "../../../config/table-motion.mjs";
 
 export const buildTableScene = ({
-	countDecksLeft,
-	buildCollectStandings,
-	buildRankedReportRows,
-	buildPlaces,
-	STATE_QUESTION: stateQuestion,
-	findOwlPromptKey,
+	countDecksLeft: readDeckCount,
+	buildCollectStandings: readCollectStandings,
+	buildRankedReportRows: readRankedReportRows,
+	buildPlaces: readPlaces,
+	stateQuestion,
+	findOwlPromptKey: resolveOwlPromptKey,
 }) =>
 	buildBoardScene({
-		countDecksLeft,
-		buildCollectStandings,
-		buildRankedReportRows,
-		buildPlaces,
-		STATE_QUESTION: stateQuestion,
-		findOwlPromptKey,
+		countDecksLeft: readDeckCount,
+		buildCollectStandings: readCollectStandings,
+		buildRankedReportRows: readRankedReportRows,
+		buildPlaces: readPlaces,
+		stateQuestion,
+		findOwlPromptKey: resolveOwlPromptKey,
 		pileLayers: PILE_LAYER_COUNT,
 	});
 
@@ -31,7 +31,7 @@ export function buildScene(table, events, options) {
 		buildCollectStandings,
 		buildRankedReportRows,
 		buildPlaces,
-		STATE_QUESTION,
+		stateQuestion: STATE_QUESTION,
 		findOwlPromptKey,
 	})(table, events, options);
 }

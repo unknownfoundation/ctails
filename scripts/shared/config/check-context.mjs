@@ -28,5 +28,4 @@ export const CHECK_CONTEXT = Object.freeze({
 	generatedOutput: new RegExp(
 		`^(?:${RegExp.escape(REPOSITORY_LAYOUT.distributionFolder)}|${RegExp.escape(REPORT_ROOT)})$`,
 	),
-	baselineFile: "tool-baselines.json",
 });

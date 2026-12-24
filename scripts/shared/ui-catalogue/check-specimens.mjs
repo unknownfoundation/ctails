@@ -34,7 +34,7 @@ export const checkSpecimens = (familyStyles, rows) => {
 	for (const [file, css] of Object.entries(familyStyles)) {
 		const specimens = allRows.filter((row) => row.files.includes(file));
 		if (!specimens.length) {
-			findings.push(file + ": family stylesheet has no catalogue row");
+			findings.push(`${file}: family stylesheet has no catalogue row`);
 			continue;
 		}
 		const classes = listMarkupClasses(
@@ -51,7 +51,7 @@ export const checkSpecimens = (familyStyles, rows) => {
 			const names = listSelectorClasses(selector);
 			if (names.length && !names.some((name) => classes.has(name)))
 				findings.push(
-					file + ": no catalogue specimen for " + selector.replace(/\s+/g, " "),
+					`${file}: no catalogue specimen for ${selector.replace(/\s+/g, " ")}`,
 				);
 		}
 	}

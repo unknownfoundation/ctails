@@ -4,7 +4,7 @@ import {
 	paintDrawingPlaying,
 	paintSceneDay,
 } from "../../../../../../src/cloudsunset/features/scene/views/scene-state.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the scene’s numeric properties and night marks take only their supplied values", (t) => {
 	const page = registerFixture(t);

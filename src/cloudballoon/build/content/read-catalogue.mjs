@@ -24,12 +24,12 @@ const {
 	quiz: defaultQuizRow,
 	offeredAreas,
 	parts,
-} = buildQuestionPool(
-	catalogueRecord,
+} = buildQuestionPool({
+	catalogue: catalogueRecord,
 	areaFiles,
-	quizRules.shouldOfferTwoAnswerQuestions,
-	siteConfig.quiz,
-);
+	shouldOfferTwoAnswerQuestions: quizRules.shouldOfferTwoAnswerQuestions,
+	defaultArea: siteConfig.quiz,
+});
 export {
 	areaNamesById,
 	areaPartIds,
@@ -39,17 +39,17 @@ export {
 	defaultQuizRow,
 };
 export const { reviewCases: reviewCasesByState, reviewQuestions } =
-	selectReviewCases(
+	selectReviewCases({
 		areaFiles,
 		offeredAreas,
 		parts,
-		questionPool.parts[defaultQuizRow.id].questions,
-		reviewConfig.lengthCount,
-		leftOutReport,
-	);
-export const readingReport = buildReviewSittingReport(
-	reviewQuestions,
-	defaultQuizRow.id,
-	quizRules,
-	reviewConfig.missPositionsIndex,
-);
+		homePool: questionPool.parts[defaultQuizRow.id].questions,
+		length: reviewConfig.lengthCount,
+		report: leftOutReport,
+	});
+export const readingReport = buildReviewSittingReport({
+	questions: reviewQuestions,
+	scope: defaultQuizRow.id,
+	rules: quizRules,
+	misses: reviewConfig.missPositionsIndex,
+});

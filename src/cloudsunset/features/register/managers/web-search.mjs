@@ -47,21 +47,26 @@ export function buildRetirementQuestionIndex() {
 			finish,
 			when,
 		}) => {
+			const resolveReplacementStatus = () => {
+				if (move) {
+					return REPLACEMENT_NAMED;
+				}
+				if (none) {
+					return REPLACEMENT_NONE;
+				}
+				return REPLACEMENT_NOT_RECORDED;
+			};
 			const subject = {
 				type: "entry",
 				kind: isVersion ? KIND_VERSION : KIND_ENTRY,
 				service,
-				...resolveSearchReplacement(
-					move
-						? REPLACEMENT_NAMED
-						: none
-							? REPLACEMENT_NONE
-							: REPLACEMENT_NOT_RECORDED,
-					moveName,
+				...resolveSearchReplacement({
+					status: resolveReplacementStatus(),
+					name: moveName,
 					arrow,
 					noReplacement,
-					undefined,
-				),
+					missingDestination: undefined,
+				}),
 			};
 			return {
 				link,

@@ -29,17 +29,17 @@ const readReferenceAreas = (reference, readJson, findings) => {
 			REPOSITORY_LAYOUT.dataFolder,
 			reference,
 			"areas",
-			id + ".json",
+			`${id}.json`,
 		);
 		const cards = readJson(
 			REPOSITORY_LAYOUT.dataFolder,
 			reference,
 			"cards",
-			id + ".json",
+			`${id}.json`,
 		);
 
 		if (!(area?.name?.text && Array.isArray(cards)))
-			findings.push(reference + ": missing area name or card list for " + id);
+			findings.push(`${reference}: missing area name or card list for ${id}`);
 
 		return { id, name: area?.name?.text, service_count: cards?.length };
 	});
@@ -63,12 +63,12 @@ const readQuizAreas = (
 			REPOSITORY_LAYOUT.dataFolder,
 			quizProduct,
 			"areas",
-			id + ".json",
+			`${id}.json`,
 		);
 
 		if (area?.id !== id)
 			findings.push(
-				quizProduct + ": missing or mismatched area record for " + id,
+				`${quizProduct}: missing or mismatched area record for ${id}`,
 			);
 
 		return { id, name: area?.name };

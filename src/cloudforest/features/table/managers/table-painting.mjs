@@ -155,7 +155,8 @@ export function bindTablePainting({
 }
 export function paintHandArrival(id) {
 	const arrival = paintSettledHandArrival(table, id);
-	if (arrival) showHandCount(arrival.seat, arrival.count);
+	const hasArrival = Boolean(arrival);
+	if (hasArrival) showHandCount(arrival.seat, arrival.count);
 }
 export function readScene(tablePosition, events, focusedCard = null) {
 	return buildSceneOf(tablePosition, events, {
@@ -271,14 +272,14 @@ function showConflictCover() {
 	showTabsNotice();
 }
 
-function paintHandCard(
+function paintHandCard({
 	tablePosition,
 	seat,
 	id,
 	playable,
 	copyNumber,
 	existing,
-) {
+}) {
 	return paintSeatCard(
 		tablePosition,
 		{ seat, id, playable, copyNumber, existing },
@@ -292,13 +293,13 @@ function paintPlaySeats(tablePosition, receivingSeat, arrivals = []) {
 		paintCard: paintHandCard,
 	});
 }
-async function paintFinishedTable(
+async function paintFinishedTable({
 	tablePosition,
 	action,
 	moves,
 	draws,
 	beforeDraw,
-) {
+}) {
 	const leaving = moves.find((move) => move.to === "pile");
 	const origin = leaving && readPileMoveOrigin(leaving);
 	if (tableScene.pileShown) paintPile(tablePosition);
@@ -309,12 +310,19 @@ async function paintFinishedTable(
 	paintPlaySeats(tablePosition, null, draws);
 	if (leaving) await startPileCardFlight(tablePosition, leaving, origin);
 	if (draws.length)
-		await startSlotFlights(draws, "take", beforeDraw, paintHandArrival);
+		await startSlotFlights({
+			ids: draws,
+			kind: "take",
+			beforeDraw,
+			onArrival: paintHandArrival,
+		});
 	clearTurnLightHold();
 	if (hasPlayingCover(table)) paintGameCover(false);
 	return showPlayReport(
 		tablePosition,
-		!reviewing || !!action || address.get(parameterNames.ceremony) === "1",
+		!reviewing ||
+			Boolean(action) ||
+			address.get(parameterNames.ceremony) === "1",
 	);
 }
 
@@ -329,7 +337,13 @@ async function paintPosition(tablePosition, events, action) {
 	if (lastCardStep === ACTION_PLAY || playsEffect) applyTurnLightHold();
 	if (playsEffect) await startLastCardQuestionFold();
 	if (tablePosition.report) {
-		return paintFinishedTable(tablePosition, action, moves, draws, beforeDraw);
+		return paintFinishedTable({
+			tablePosition,
+			action,
+			moves,
+			draws,
+			beforeDraw,
+		});
 	}
 	const abandoned = events.find((event) => event.type === "abandoned");
 	if (abandoned) {
@@ -338,15 +352,15 @@ async function paintPosition(tablePosition, events, action) {
 		startEndedTableDeparture();
 		return;
 	}
-	paintPlayingTable(
+	paintPlayingTable({
 		main,
 		table,
-		tablePosition.game,
-		Boolean(tablePosition.rules.game.handSize),
-		tablePosition.seats.length,
-	);
+		game: tablePosition.game,
+		hasHand: Boolean(tablePosition.rules.game.handSize),
+		seatCount: tablePosition.seats.length,
+	});
 	const { started, handover, receivingSeat, deal, receipts } =
-		buildTransitionReceipts(events, moves, draws, previousView);
+		buildTransitionReceipts({ events, moves, draws, previousView });
 	if (receipts.length) paintOpeningDeal(table);
 	paintTableEntry(tablePosition, { started, previousView, hideSetup });
 	const drawButton = readDrawControl(pageDocument);
@@ -408,7 +422,7 @@ async function paintPosition(tablePosition, events, action) {
 	}
 	applySceneSoundCues(cues);
 	for (const event of events) onTableEvent(event, tablePosition, action);
-	if (!clockOnly && !tablePosition.covers.length)
+	if (!(clockOnly || tablePosition.covers.length))
 		focusTableAfterPlay(tablePosition, {
 			action,
 			handover: handover && isQuestionHidden(questionWindow),
@@ -434,7 +448,12 @@ async function paintTransitionFlights(
 		applySeatLights();
 	} else {
 		if (draws.length)
-			await startSlotFlights(draws, "take", beforeDraw, paintHandArrival);
+			await startSlotFlights({
+				ids: draws,
+				kind: "take",
+				beforeDraw,
+				onArrival: paintHandArrival,
+			});
 		if (receivingSeat) {
 			await startHandoverDelay();
 			paintPlaySeats(tablePosition);

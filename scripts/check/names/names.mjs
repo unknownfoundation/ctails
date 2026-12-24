@@ -23,7 +23,6 @@ import {
 import { findSourceRecordModule } from "../../shared/records/find-source-record.mjs";
 import { basename, dirname, join } from "node:path";
 import { isLocaleWord } from "../locales/is-locale-word.mjs";
-import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
 import { readCallableFindings } from "./read-callable-findings.mjs";
 
 const MARKDOWN_TABLE_DIVIDER = /^-+$/;
@@ -199,24 +198,24 @@ const checkCssNames = (
 					`class ${className} history`,
 					`${resolveRelativePath(filePath)}: class ".${className}" names its history, its place in a row or a stop word`,
 				);
-			checkBannedName(resolveRelativePath(filePath), "class", "." + className);
+			checkBannedName(resolveRelativePath(filePath), "class", `.${className}`);
 		}
 		for (const [, propertyName] of css.matchAll(CSS_PROPERTY))
-			if (!visitedClasses.has("--" + propertyName)) {
-				visitedClasses.add("--" + propertyName);
+			if (!visitedClasses.has(`--${propertyName}`)) {
+				visitedClasses.add(`--${propertyName}`);
 				checkBannedName(
 					resolveRelativePath(filePath),
 					"custom property",
-					"--" + propertyName,
+					`--${propertyName}`,
 				);
 			}
 		for (const [, attributeName] of css.matchAll(CSS_ATTRIBUTE))
-			if (!visitedClasses.has("data-" + attributeName)) {
-				visitedClasses.add("data-" + attributeName);
+			if (!visitedClasses.has(`data-${attributeName}`)) {
+				visitedClasses.add(`data-${attributeName}`);
 				checkBannedName(
 					resolveRelativePath(filePath),
 					"data attribute",
-					"data-" + attributeName,
+					`data-${attributeName}`,
 				);
 			}
 	}
@@ -256,15 +255,18 @@ const buildNameReader =
 	};
 
 const readWordKeys = (words, prefix = "") => {
-	return Object.entries(words).flatMap(([key, value]) =>
-		key.startsWith("_")
-			? []
-			: isLocaleWord(value)
-				? [prefix + key]
-				: value && typeof value === "object" && !Array.isArray(value)
-					? readWordKeys(value, prefix + key + ".")
-					: [],
-	);
+	return Object.entries(words).flatMap(([key, value]) => {
+		if (key.startsWith("_")) {
+			return [];
+		}
+		if (isLocaleWord(value)) {
+			return [prefix + key];
+		}
+		if (value && typeof value === "object" && !Array.isArray(value)) {
+			return readWordKeys(value, `${prefix + key}.`);
+		}
+		return [];
+	});
 };
 
 const readFileStem = (fileName) => fileName.replace(AUTHORED_FILE_SUFFIX, "");
@@ -456,13 +458,7 @@ export const runNames = (
 		{ writeNameFinding, checkBannedName },
 	);
 	findings.push(...readCallableFindings(checkContext));
-	checkHeldSourceFindings("names", observations, {
-		findings,
-		baseline: {
-			context: checkContext,
-			baselineFile: CHECK_CONTEXT.baselineFile,
-		},
-	});
+	findings.push(...observations.map(({ message }) => message));
 	return buildCheckReport("names", findings, [
 		[
 			judgedNames.size,

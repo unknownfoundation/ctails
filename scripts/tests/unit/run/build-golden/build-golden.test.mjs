@@ -10,6 +10,23 @@ import {
 	prepareGoldenValues,
 } from "./fixtures/golden-values.mjs";
 
+const LABELS_RENAMES_PATTERN = /--(?:labels|renames)/;
+const USAGE_BASE_CANDIDATE_TREE_SCRATCH_PATTERN =
+	/usage:.*--base=.*\(--candidate=.*\|--candidate-tree=.*\).*--scratch=/;
+const TRAILING_SAVE_STRICT_REPORT_PATTERN = /<save\|strict\|report>$/;
+const TRAILING_BUILD_FAILED_PATTERN = /build failed$/;
+const LEADING_BUILD_GOLDEN_MISSING_REVISION_PATTERN =
+	/^build golden: missing-revision:/;
+const REQUIRES_GIT_WORKING_TREE_PATTERN = /requires a Git working tree/;
+const MISSING_PACKAGE_JSON_PATTERN = /missing package\.json/;
+const EXTERNAL_BUILD_SYMLINK_PATTERN =
+	/linked\.mjs: symbolic link outside the build copy$/;
+const UNSAFE_COMPARISON_SCRATCH_PATTERN =
+	/comparison scratch must be Git-ignored and outside tracked files/;
+const SCRATCH_MUST_BE_GIT_IGNORED_PATTERN = /scratch must be Git-ignored/;
+const SYSTEM_TEMP_SCRATCH_REFUSAL_PATTERN =
+	/scratch must be separate from the system temporary folder/;
+
 const expectComparison = (result, [base, candidate], changes = []) => {
 	assert.equal(result.status, Number(changes.length > 0), result.stderr);
 	assert.deepEqual(result.problems, []);
@@ -21,15 +38,12 @@ const expectComparison = (result, [base, candidate], changes = []) => {
 const expectWorking = ([fixture, result], base, changes = []) =>
 	expectComparison(
 		result,
-		[base, "working tree " + fixture.candidate],
+		[base, `working tree ${fixture.candidate}`],
 		changes,
 	);
 const expectUsage = (result) => {
 	assert.equal(result.status, 2, result.stderr);
-	assert.match(
-		result.stderr,
-		/usage:.*--base=.*\(--candidate=.*\|--candidate-tree=.*\).*--scratch=/,
-	);
+	assert.match(result.stderr, USAGE_BASE_CANDIDATE_TREE_SCRATCH_PATTERN);
 	assert.deepEqual(result.lines, []);
 };
 const stableComparison = () => {
@@ -76,7 +90,7 @@ it("rejects unknown and extra actions before reading any Git state", () => {
 	for (const args of [["unknown"], ["save", "extra"]]) {
 		const result = ready.run(args);
 		assert.equal(result.status, 2);
-		assert.match(result.stderr, /<save\|strict\|report>$/);
+		assert.match(result.stderr, TRAILING_SAVE_STRICT_REPORT_PATTERN);
 		assert.deepEqual(result.lines, []);
 	}
 	assert.deepEqual(ready.gitCalls, []);
@@ -96,14 +110,14 @@ for (const [statusOutput, problem, builds] of [
 		1,
 	],
 ]) {
-	it("protects the golden when it must " + problem, () => {
+	it(`protects the golden when it must ${problem}`, () => {
 		const ready = prepareGoldenValues({ statusOutput });
 		ready.commit("Accepted");
 		const readGolden = holdPreviousGolden(ready);
 
 		const result = ready.run(["save"]);
 		assert.equal(result.status, 1);
-		assert.equal(result.stderr, "build golden: " + problem);
+		assert.equal(result.stderr, `build golden: ${problem}`);
 		assert.equal(ready.builds.length, builds);
 		assert.equal(readGolden(), "previous receipt");
 	});
@@ -116,7 +130,7 @@ it("keeps the previous golden when the accepted build fails", () => {
 
 	const result = ready.run(["save"]);
 	assert.equal(result.status, 1);
-	assert.match(result.stderr, /build failed$/);
+	assert.match(result.stderr, TRAILING_BUILD_FAILED_PATTERN);
 	assert.equal(readGolden(), "previous receipt");
 });
 
@@ -204,7 +218,7 @@ it("saves and compares the build of a committed site below the repository root",
 	]);
 	const archive = values.gitCalls.find(({ args }) => args[0] === "archive");
 	assert.equal(archive.folder, "/golden-repository");
-	assert.equal(archive.args[2], revision + ":src/site");
+	assert.equal(archive.args[2], `${revision}:src/site`);
 	values.restoreTree(revision, root);
 	values.buildLocal(root);
 	assert.deepEqual(values.run(["strict"]).lines, [
@@ -263,7 +277,7 @@ it("a missing revision is named whether it is the base or candidate", () => {
 	]) {
 		const result = values.compare(base, candidate);
 		assert.equal(result.status, 1);
-		assert.match(result.stderr, /^build golden: missing-revision:/);
+		assert.match(result.stderr, LEADING_BUILD_GOLDEN_MISSING_REVISION_PATTERN);
 		assert.deepEqual(result.lines, []);
 	}
 });
@@ -281,9 +295,9 @@ it("a revision whose build fails is named", () => {
 it("missing options and a relative scratch path are usage errors, not comparison failures", () => {
 	const { values, base, candidate } = stableComparison();
 	const options = [
-		"--base=" + base,
-		"--candidate=" + candidate,
-		"--scratch=" + values.scratch,
+		`--base=${base}`,
+		`--candidate=${candidate}`,
+		`--scratch=${values.scratch}`,
 	];
 	for (const omitted of options)
 		expectUsage(
@@ -303,13 +317,13 @@ for (const option of ["--labels", "--renames"]) {
 		const { values, base, candidate } = stableComparison();
 		const result = values.run([
 			"compare",
-			"--base=" + base,
-			"--candidate=" + candidate,
-			"--scratch=" + values.scratch,
-			option + "=table.tsv",
+			`--base=${base}`,
+			`--candidate=${candidate}`,
+			`--scratch=${values.scratch}`,
+			`${option}=table.tsv`,
 		]);
 		expectUsage(result);
-		assert.doesNotMatch(result.stderr, /--(?:labels|renames)/);
+		assert.doesNotMatch(result.stderr, LABELS_RENAMES_PATTERN);
 		assert.deepEqual(values.gitCalls, []);
 	});
 }
@@ -318,8 +332,8 @@ it("reports a heading-only stylesheet change and a path-only script change as ch
 	const values = prepareGoldenValues();
 	const delivered = (path) => ({
 		...DISTRIBUTION,
-		"dist/main.css": "/* " + path + " */\na{color:green}",
-		"dist/main.js": "const origin = '" + path + "';",
+		"dist/main.css": `/* ${path} */\na{color:green}`,
+		"dist/main.js": `const origin = '${path}';`,
 	});
 	const base = values.commit("Base", delivered("src/old"));
 	const equal = values.commit("Equal", delivered("src/old"));
@@ -446,7 +460,7 @@ it("the candidate builds inside scratch and leaves its dirty tree, index, HEAD a
 	assert.deepEqual(values.snapshot(values.temp), temporary);
 	assert.deepEqual([...values.tracked.get(values.candidate)], tracked);
 	for (const build of values.builds)
-		assert.ok(build.cwd.startsWith(values.scratch + "/"));
+		assert.ok(build.cwd.startsWith(`${values.scratch}/`));
 	assert.ok(
 		values.gitCalls.every(
 			({ args }) => !["add", "commit", "checkout"].includes(args[0]),
@@ -470,8 +484,8 @@ for (const [name, candidateOptions] of [
 	[
 		"both candidate forms",
 		(values, base) => [
-			"--candidate=" + base,
-			"--candidate-tree=" + values.candidate,
+			`--candidate=${base}`,
+			`--candidate-tree=${values.candidate}`,
 		],
 	],
 	["neither candidate form", () => []],
@@ -482,8 +496,8 @@ for (const [name, candidateOptions] of [
 		expectUsage(
 			values.run([
 				"compare",
-				"--base=" + base,
-				"--scratch=" + values.scratch,
+				`--base=${base}`,
+				`--scratch=${values.scratch}`,
 				...candidateOptions(values, base),
 			]),
 		);
@@ -498,7 +512,7 @@ it("refuses a folder that is not a Git working tree and names it", () => {
 	const refused = values.compareTree(base, { tree });
 	assert.equal(refused.status, 1);
 	assert.ok(refused.stderr.includes(tree), refused.stderr);
-	assert.match(refused.stderr, /requires a Git working tree/);
+	assert.match(refused.stderr, REQUIRES_GIT_WORKING_TREE_PATTERN);
 	assert.equal(values.existsSync(values.scratch), false);
 });
 
@@ -516,7 +530,7 @@ it("refuses an empty Git candidate rather than running an enclosing package buil
 	values.mkdirSync(tree, { recursive: true });
 	values.candidates.set(tree, values.root);
 	const diagnostic = expectRefusedTree(values, { base, tree }, ["Base"]);
-	assert.match(diagnostic, /missing package\.json/);
+	assert.match(diagnostic, MISSING_PACKAGE_JSON_PATTERN);
 });
 
 it("refuses a working tree whose sources cannot build, names it and leaves the tree unchanged", () => {
@@ -547,10 +561,7 @@ it("refuses a candidate link outside its build copy before copying it", () => {
 	const held = values.snapshot(values.candidate);
 	const result = values.compareTree(base);
 	assert.equal(result.status, 1);
-	assert.match(
-		result.stderr,
-		/linked\.mjs: symbolic link outside the build copy$/,
-	);
+	assert.match(result.stderr, EXTERNAL_BUILD_SYMLINK_PATTERN);
 	assert.ok(values.copies.every(([from]) => from !== link));
 	assert.deepEqual(values.snapshot(values.candidate), held);
 	assert.deepEqual(values.readdirSync(values.scratch), [base]);
@@ -563,10 +574,7 @@ it("refuses scratch inside the candidate tree without creating that folder", () 
 	const before = values.snapshot(values.candidate);
 	const refused = values.compareTree(base, { folder });
 	assert.equal(refused.status, 1);
-	assert.match(
-		refused.stderr,
-		/comparison scratch must be Git-ignored and outside tracked files/,
-	);
+	assert.match(refused.stderr, UNSAFE_COMPARISON_SCRATCH_PATTERN);
 	assert.ok(refused.stderr.includes(folder));
 	assert.equal(values.existsSync(folder), false);
 	assert.deepEqual(values.snapshot(values.candidate), before);
@@ -581,7 +589,7 @@ it("accepts linked ignored comparison scratch and refuses linked unignored scrat
 	const refused = values.compare(base, candidate, blocked);
 	assert.equal(refused.status, 1);
 	assert.ok(refused.stderr.includes(blocked));
-	assert.match(refused.stderr, /scratch must be Git-ignored/);
+	assert.match(refused.stderr, SCRATCH_MUST_BE_GIT_IGNORED_PATTERN);
 	assert.equal(values.existsSync(blocked), false);
 	expectComparison(values.compare(base, candidate, accepted), [
 		base,
@@ -601,7 +609,7 @@ it("accepts Git-ignored comparison scratch beneath the session temporary folder"
 		join(values.root, "included"),
 	);
 	assert.equal(refused.status, 1);
-	assert.match(refused.stderr, /scratch must be Git-ignored/);
+	assert.match(refused.stderr, SCRATCH_MUST_BE_GIT_IGNORED_PATTERN);
 });
 
 it("accepts ignored repository scratch and names each refused location without creating it", () => {
@@ -619,18 +627,18 @@ it("accepts ignored repository scratch and names each refused location without c
 		[
 			join(values.root, "included"),
 			values.compare,
-			/scratch must be Git-ignored/,
+			new RegExp(SCRATCH_MUST_BE_GIT_IGNORED_PATTERN),
 		],
 		[
 			join(values.temp, "comparison"),
 			values.compare,
-			/scratch must be separate from the system temporary folder/,
+			new RegExp(SYSTEM_TEMP_SCRATCH_REFUSAL_PATTERN),
 		],
 		[
 			join(values.candidate, "included"),
 			(reference, _revision, location) =>
 				values.compareTree(reference, { folder: location }),
-			/scratch must be Git-ignored/,
+			new RegExp(SCRATCH_MUST_BE_GIT_IGNORED_PATTERN),
 		],
 	]) {
 		const refused = compare(base, candidate, folder);
@@ -681,7 +689,7 @@ it("keeps committed-build subprocess temporary and npm cache write destinations 
 	assert.equal(values.builds.length, 2);
 	for (const { cwd, environment } of values.builds) {
 		const building = join(cwd, "..");
-		assert.ok(building.startsWith(values.scratch + "/"));
+		assert.ok(building.startsWith(`${values.scratch}/`));
 		assert.equal(environment.TMPDIR, join(building, "temporary"));
 		assert.equal(environment.TMP, environment.TMPDIR);
 		assert.equal(environment.TEMP, environment.TMPDIR);

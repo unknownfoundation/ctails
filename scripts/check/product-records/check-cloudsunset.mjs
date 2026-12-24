@@ -24,7 +24,7 @@ export const readSunset = (reader) => {
 	for (const name of ["entries", "versions"]) {
 		for (const row of reader.rows(
 			reader.settings.roles.register,
-			"register/" + name + ".json",
+			`register/${name}.json`,
 		))
 			retirements.set(row.id, row);
 	}
@@ -32,10 +32,7 @@ export const readSunset = (reader) => {
 	const hasRegister = Boolean(
 		index &&
 			PARTITIONS.every((name) =>
-				reader.record(
-					reader.settings.roles.register,
-					"register/" + name + ".json",
-				),
+				reader.record(reader.settings.roles.register, `register/${name}.json`),
 			),
 	);
 	const landingRegistered = retirements.size
@@ -46,6 +43,11 @@ export const readSunset = (reader) => {
 		: undefined;
 
 	return { index, retirements, hasRegister, landingRegistered };
+};
+
+const chooseArtwork = (packageFile, local) => {
+	if (packageFile) return { kind: "package", file: packageFile };
+	return local ? { kind: "site", value: local } : null;
 };
 
 const checkIcon = (
@@ -64,27 +66,23 @@ const checkIcon = (
 	const local = localIcons?.get(item.id);
 
 	if (packageFile || localIcons) {
-		const expected = packageFile
-			? { kind: "package", file: packageFile }
-			: local
-				? { kind: "site", value: local }
-				: null;
+		const expected = chooseArtwork(packageFile, local);
 		equal(item.icon, expected, {
 			path,
-			meaning: "artwork must belong to the service of " + item.id,
+			meaning: `artwork must belong to the service of ${item.id}`,
 		});
 	}
-	if (item.icon?.kind === "package") icon(item.icon.file, path + ".file");
+	if (item.icon?.kind === "package") icon(item.icon.file, `${path}.file`);
 	if (item.icon?.kind === "site") {
 		if (!localFiles) return;
 		const file = localFiles.get(item.icon.value) ?? item.icon.value;
-		if (serviceIconFile.test(file)) icon(file, path + ".value");
+		if (serviceIconFile.test(file)) icon(file, `${path}.value`);
 		else
 			expect(
 				SERVICE_ICON_FILENAME.test(file) &&
 					reader.hasRegularFile(join(reader.settings.files.sharedIcons, file)),
-				path + ".value",
-				"no shared artwork file " + file,
+				`${path}.value`,
+				`no shared artwork file ${file}`,
 			);
 	}
 };
@@ -100,7 +98,7 @@ const checkRetirement = (
 
 	expect(
 		position !== undefined && !positions.has(position),
-		path + ".ref",
+		`${path}.ref`,
 		"must name a unique retirement position",
 	);
 	if (position !== undefined) positions.add(position);
@@ -109,8 +107,8 @@ const checkRetirement = (
 		if (typeof record.version_service === "string") {
 			expect(
 				soup.services.has(record.version_service),
-				path + ".record.version_service",
-				"no Soup service for " + record.version_service,
+				`${path}.record.version_service`,
+				`no Soup service for ${record.version_service}`,
 			);
 		}
 		const card = record.card?.area
@@ -122,18 +120,18 @@ const checkRetirement = (
 				? buildAddress({ page, from: sunsetPage })
 				: null;
 		equal(item.card, expectedAddress, {
-			path: path + ".card",
-			meaning: "address must lead to the card of " + id,
+			path: `${path}.card`,
+			meaning: `address must lead to the card of ${id}`,
 		});
 		if (record.card?.area) {
 			expect(
 				card,
-				path + ".record.card",
+				`${path}.record.card`,
 				"must identify a card in its own area",
 			);
 			if (record.service !== null)
 				equal(record.card.service, record.service, {
-					path: path + ".record.card.service",
+					path: `${path}.record.card.service`,
 					meaning: "card must belong to the retiring service",
 				});
 		}
@@ -145,13 +143,12 @@ const checkRetirement = (
 			: {
 					text: record.note,
 					source: {
-						field:
-							settings.registerFieldPrefix + "retirements[id=" + id + "].note",
+						field: `${settings.registerFieldPrefix}retirements[id=${id}].note`,
 					},
 				};
 
 	equal(item.note, note, {
-		path: path + ".note",
+		path: `${path}.note`,
 		meaning: "note must belong to the same retirement",
 	});
 };
@@ -165,25 +162,25 @@ const checkRename = (
 	const { record } = item;
 	const oldName = record.old_name.replaceAll("%", "%25").replaceAll("]", "%5D");
 
-	equal(item.ref, registerFieldPrefix + "renames[old_name=" + oldName + "]", {
-		path: path + ".ref",
+	equal(item.ref, `${registerFieldPrefix}renames[old_name=${oldName}]`, {
+		path: `${path}.ref`,
 		meaning: "rename must point to its own former name",
 	});
 	equal(
 		item.keyDay,
 		{ day: record.announced, kind: "renamed" },
-		{ path: path + ".keyDay", meaning: "rename day is its announcement day" },
+		{ path: `${path}.keyDay`, meaning: "rename day is its announcement day" },
 	);
 	if (record.old_name_now_names === null) {
 		equal(item.oldNameNowNames, null, {
-			path: path + ".oldNameNowNames",
+			path: `${path}.oldNameNowNames`,
 			meaning: "rename has no separate former-name service",
 		});
 	} else if (soup.index) {
 		const related = soup.services.get(record.old_name_now_names);
 		expect(
 			related,
-			path + ".record.old_name_now_names",
+			`${path}.record.old_name_now_names`,
 			"former name must identify a Soup service",
 		);
 		if (related) {
@@ -191,20 +188,19 @@ const checkRename = (
 				item.oldNameNowNames,
 				{
 					name: related.card.name.text,
-					field:
-						resolveServiceFieldReference(
-							soup.product,
-							related.area,
-							related.card.id,
-						) + ".name",
+					field: `${resolveServiceFieldReference(
+						soup.product,
+						related.area,
+						related.card.id,
+					)}.name`,
 				},
 				{
-					path: path + ".oldNameNowNames",
-					meaning: "former name must point to " + related.card.id,
+					path: `${path}.oldNameNowNames`,
+					meaning: `former name must point to ${related.card.id}`,
 				},
 			);
 			equal(related.card.name.text, record.old_name, {
-				path: path + ".record.old_name_now_names",
+				path: `${path}.record.old_name_now_names`,
 				meaning: "related service must carry the former name",
 			});
 		}
@@ -214,7 +210,7 @@ const checkRename = (
 const readMappings = (reader, file, { key, value }) => {
 	const rows = reader.config(
 		reader.settings.roles.register,
-		"config/" + file + ".mjs",
+		`config/${file}.mjs`,
 		(items, { expect, index }) => {
 			expect(Array.isArray(items), "$", "must be a list of mappings");
 			if (!Array.isArray(items)) return false;
@@ -226,11 +222,7 @@ const readMappings = (reader, file, { key, value }) => {
 						(field) => typeof row[field] === "string" && row[field].length > 0,
 					);
 
-				expect(
-					valid,
-					"$[" + position + "]",
-					"must name an " + key + " and " + value,
-				);
+				expect(valid, `$[${position}]`, `must name an ${key} and ${value}`);
 
 				return valid;
 			});
@@ -253,7 +245,7 @@ export const checkSunset = (reader, soup, sunset) => {
 	const index = sunset.index;
 	const hasArtwork = PARTITIONS.some((name) =>
 		reader
-			.rows(reader.settings.roles.register, "register/" + name + ".json")
+			.rows(reader.settings.roles.register, `register/${name}.json`)
 			.some((item) => item.icon !== null),
 	);
 	const localIcons = hasArtwork
@@ -264,21 +256,21 @@ export const checkSunset = (reader, soup, sunset) => {
 		: undefined;
 
 	for (const name of PARTITIONS) {
-		const file = "register/" + name + ".json";
+		const file = `register/${name}.json`;
 		const judge = reader.judge(reader.settings.roles.register, file);
 		const { expect, equal } = judge;
 		for (const [i, item] of reader
 			.rows(reader.settings.roles.register, file)
 			.entries()) {
-			const path = "$[" + i + "]";
+			const path = `$[${i}]`;
 			expect(
 				!ids.has(item.id),
-				path + ".id",
-				"duplicate register identity " + item.id,
+				`${path}.id`,
+				`duplicate register identity ${item.id}`,
 			);
 			ids.add(item.id);
 			equal(item.id, item.record.id, {
-				path: path + ".id",
+				path: `${path}.id`,
 				meaning: "display ID must match the source record",
 			});
 			if (name === "renames") {
@@ -303,7 +295,7 @@ export const checkSunset = (reader, soup, sunset) => {
 				judge,
 				iconEvidence: {
 					item,
-					path: path + ".icon",
+					path: `${path}.icon`,
 					localIcons,
 					localFiles,
 				},
@@ -324,7 +316,7 @@ export const checkSunset = (reader, soup, sunset) => {
 	for (const [i, row] of schedules.entries()) {
 		scheduleJudge.expect(
 			!ids.has(row.id),
-			"$[" + i + "].id",
+			`$[${i}].id`,
 			"schedule identity must be distinct from displayed register rows",
 		);
 	}
@@ -336,7 +328,7 @@ export const checkSunset = (reader, soup, sunset) => {
 		);
 		equal(
 			index.checkedField,
-			reader.settings.registerFieldPrefix + "checked_on",
+			`${reader.settings.registerFieldPrefix}checked_on`,
 			{
 				path: "$.checkedField",
 				meaning: "checked day must name the register’s field",
@@ -348,17 +340,17 @@ export const checkSunset = (reader, soup, sunset) => {
 		});
 		const encounteredReplacementIds = new Set();
 		for (const [i, row] of index.anchors.entries()) {
-			const path = "$.anchors[" + i + "]";
+			const path = `$.anchors[${i}]`;
 			expect(
 				!(encounteredReplacementIds.has(row.anchor) || ids.has(row.anchor)),
-				path + ".anchor",
-				"duplicate or shadowed anchor " + row.anchor,
+				`${path}.anchor`,
+				`duplicate or shadowed anchor ${row.anchor}`,
 			);
 			encounteredReplacementIds.add(row.anchor);
-			expect(renames.has(row.id), path + ".id", row.id + " is no rename");
+			expect(renames.has(row.id), `${path}.id`, `${row.id} is no rename`);
 			if (configured)
 				equal(row.id, configured.get(row.anchor), {
-					path: path + ".id",
+					path: `${path}.id`,
 					meaning: "alias must point to its configured rename",
 				});
 		}
@@ -384,7 +376,7 @@ export const checkSunset = (reader, soup, sunset) => {
 				reader.settings.roles.register,
 				reader.settings.files.sunsetCredits,
 			)
-			.equal(about.ref, reader.settings.roles.register + "/index.json#site", {
+			.equal(about.ref, `${reader.settings.roles.register}/index.json#site`, {
 				path: "$.ref",
 				meaning: "about must name its own product index",
 			});

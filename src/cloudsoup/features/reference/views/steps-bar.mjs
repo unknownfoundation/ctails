@@ -1,12 +1,12 @@
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 
 // Follow the direction with the destination's area or group when it changes.
-function renderStepLabel(
+function renderStepLabel({
 	view,
 	page,
 	word,
-	{ renderField, renderLabelledWord, groupById },
-) {
+	markup: { renderField, renderLabelledWord, groupById },
+}) {
 	const isOtherArea = view.area.id !== page.area.id;
 	if (!isOtherArea && view.card.group === page.card.group)
 		return renderLabelledWord(word);
@@ -32,7 +32,7 @@ export function renderCardNavigationBar(page, presentation) {
 	const { at: pagePath, steps } = page;
 	const renderStepLink = (view, { id, word, before = "", after = "" }) =>
 		view
-			? `<a class="action-button quiet-button step" id="${id}" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(view.area.id, view.card.id)))}"><span><span class="step-label">${before}${renderStepLabel(view, page, word, presentation)}${after}</span> <span class="step-name">${renderField(view.card.shortName)}</span></span></a>`
+			? `<a class="action-button quiet-button step" id="${id}" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(view.area.id, view.card.id)))}"><span><span class="step-label">${before}${renderStepLabel({ view, page, word, markup: presentation })}${after}</span> <span class="step-name">${renderField(view.card.shortName)}</span></span></a>`
 			: "";
 	return `<nav class="soup-bar" id="bar" aria-label="${renderWord("steps.navigation")}" hidden>
 ${renderStepLink(steps.previous, { id: "prev", word: "steps.previous", before: drawing("arrow-previous") })}

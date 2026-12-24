@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { scheduleFrame } from "../../../../src/cloudsunset/adapters/animation-frame.mjs";
-import { registerFixture } from "../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("runs drawing when the frame arrives", (t) => {
 	const page = registerFixture(t, { globals: true });

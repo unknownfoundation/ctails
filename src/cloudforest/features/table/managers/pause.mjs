@@ -143,7 +143,7 @@ export async function showRulesFromTable(linkAddress) {
 
 export async function startAfterRules() {
 	const id = readVisitState()?.[RULES_DEPARTURE];
-	if (!id || !playing?.table || isTableLost) return;
+	if (!(id && playing?.table) || isTableLost) return;
 	if (id !== playing.table.tableId) {
 		clearRulesDeparture();
 		return;
@@ -215,6 +215,7 @@ export function paintGameCover(on, why) {
 	else hidePauseCover();
 }
 
+// biome-ignore lint/suspicious/useAwait: async keeps a synchronous throw or return as a rejection or fulfilment, as the real asynchronous API does
 export async function paintPlayCover(tablePosition, action) {
 	if (action === ACTION_VISIBLE) backCover = "back";
 	if (action === ACTION_WAKE) backCover = COVER_SLEPT;
@@ -230,7 +231,16 @@ export async function paintPlayCover(tablePosition, action) {
 		findElement,
 		isTableLost || !isEndGameAvailable(tablePosition),
 	);
-	paintTableCover(table, confirmation ? "abandon" : covered ? reason : "");
+	const resolveCoverReason = () => {
+		if (confirmation) {
+			return "abandon";
+		}
+		if (covered) {
+			return reason;
+		}
+		return "";
+	};
+	paintTableCover(table, resolveCoverReason());
 	paintLanternPressed(covered);
 	applyTableHold();
 	if (confirmation) {
@@ -335,10 +345,10 @@ function schedulePausePeek() {
 function showPauseOwl(mood) {
 	stopPauseOwl();
 	const art = readPauseArt(pauseCover, findElement);
-	const lines = gameData.owlBoardLines["pause." + mood];
+	const lines = gameData.owlBoardLines[`pause.${mood}`];
 	const index = selectNextOwlLine(lines, pauseLines[mood], pauseRandom);
 	pauseLines[mood] = index;
-	paintPauseOwl(art, findElement, mood, lines[index]);
+	paintPauseOwl({ art, findElement, mood, line: lines[index] });
 	if (soundOn) play("critter");
 	if (mood === "peek") {
 		paintPauseEye(art, otherPeekEye);
@@ -358,13 +368,22 @@ function showPauseOwl(mood) {
 }
 
 function showPauseCover(reason, seed) {
-	const message =
-		reason === "back"
-			? "cover.back"
-			: reason === COVER_SLEPT
-				? "cover.slept"
-				: null;
-	paintPauseReason(pauseCover, findElement, message, formatWord);
+	let message;
+	if (reason === "back") {
+		message = "cover.back";
+	} else {
+		if (reason === COVER_SLEPT) {
+			message = "cover.slept";
+		} else {
+			message = null;
+		}
+	}
+	paintPauseReason({
+		cover: pauseCover,
+		findElement,
+		message,
+		readWord: formatWord,
+	});
 	if (isPauseShown) return;
 	isPauseShown = true;
 	paintPauseWindow(table, pauseCover, true);
@@ -396,7 +415,7 @@ function hideEndConfirmation() {
 function showGameMenu() {
 	const catalogue =
 		reviewing || isSetupReview()
-			? "index.html?" + parameterNames.screen + "=setup"
+			? `index.html?${parameterNames.screen}=setup`
 			: "index.html";
 	writeCurrentVisitAddress(
 		{ [ENDED_VISIT]: isGameStorageUnavailable() },
@@ -419,13 +438,20 @@ function buildPauseCover(tablePosition) {
 		covers[0] === COVER_REASON_PAUSE &&
 		!isTableLost;
 	// A rules return is not a tab departure while its lifecycle events settle.
-	const reason = returnedFromRules
-		? COVER_PAUSED
-		: covers.includes(COVER_REASON_SLEEP)
-			? COVER_SLEPT
-			: covers.includes(COVER_REASON_AWAY)
-				? "away"
-				: backCover || COVER_PAUSED;
+	let reason;
+	if (returnedFromRules) {
+		reason = COVER_PAUSED;
+	} else {
+		if (covers.includes(COVER_REASON_SLEEP)) {
+			reason = COVER_SLEPT;
+		} else {
+			if (covers.includes(COVER_REASON_AWAY)) {
+				reason = "away";
+			} else {
+				reason = backCover || COVER_PAUSED;
+			}
+		}
+	}
 	return { returnedFromRules, covered, confirmation, reason };
 }
 

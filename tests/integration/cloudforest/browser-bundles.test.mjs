@@ -35,6 +35,10 @@ import {
 } from "../../../scripts/shared/testing/fixtures/check-tree.mjs";
 import { listBrowserModulePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
 
+const BROWSER_MODULE_CYCLE_SOURCE_PATTERN =
+	/browser module cycle:.*source-topic\.mjs.*app\.mjs/;
+const FAULTS_PATTERN = /, 0 faults\s*$/;
+
 const games = [lastCardGame, collect, ladder, flash];
 it("All seven shared game objects are frozen", () => {
 	assert.deepEqual(
@@ -63,13 +67,13 @@ function bundleFixture(t) {
 		"src/shared/build/read-registered-queries.mjs",
 		"src/shared/build/is-record.mjs",
 		"scripts/shared/browser-bundles/build-product-page-bundle.mjs",
-		app + "build/config.mjs",
-		app + "page-registry.mjs",
-		...listSourceNames(app + "build/registries")
+		`${app}build/config.mjs`,
+		`${app}page-registry.mjs`,
+		...listSourceNames(`${app}build/registries`)
 			.filter((name) => name.endsWith("-registry.mjs"))
-			.map((name) => app + "build/registries/" + name),
-		app + "parameters.mjs",
-		app + "config/keyboard.mjs",
+			.map((name) => `${app}build/registries/${name}`),
+		`${app}parameters.mjs`,
+		`${app}config/keyboard.mjs`,
 		"src/shared/config/keyboard.mjs",
 		...parts,
 	]);
@@ -81,7 +85,7 @@ function bundleFixture(t) {
 	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	function build({ review = false } = {}) {
 		const env = { ...process.env };
-		delete env.SITE_REVIEW_ADDRESSES;
+		Reflect.deleteProperty(env, "SITE_REVIEW_ADDRESSES");
 		if (review) env.SITE_REVIEW_ADDRESSES = "1";
 		return spawnSync(process.execPath, [join(root, builder), "cloudforest"], {
 			encoding: "utf8",
@@ -109,7 +113,7 @@ it("The page builder keeps the scheduled games and table layout out of the openi
 		"src/cloudforest/adapters/answer-history.mjs",
 		"src/cloudforest/adapters/table-settings.mjs",
 		"src/cloudforest/adapters/checkpoint-store.mjs",
-		...engine.map((name) => "src/cloudforest/" + name),
+		...engine.map((name) => `src/cloudforest/${name}`),
 	]) {
 		assert.equal(parts.filter((part) => part === path).length, 1, path);
 	}
@@ -118,7 +122,7 @@ it("The page builder keeps the scheduled games and table layout out of the openi
 		"features/table/engine/games/game-ladder.mjs",
 		"features/table/engine/games/game-flash.mjs",
 	]) {
-		assert.ok(!parts.includes("src/cloudforest/" + name));
+		assert.ok(!parts.includes(`src/cloudforest/${name}`));
 	}
 	const sharedLayoutInputs = new Set([
 		"src/cloudforest/features/table/engine/layout/laid-tilt.mjs",
@@ -139,7 +143,7 @@ it("The page builder keeps the scheduled games and table layout out of the openi
 	}
 	const result = build();
 	assert.equal(result.status, 0, result.stderr);
-	assert.match(result.stdout, /, 0 faults\s*$/);
+	assert.match(result.stdout, FAULTS_PATTERN);
 });
 
 it("the Forest page entry routes a typed state only in a review build", (t) => {
@@ -235,14 +239,14 @@ it("the Forest opening head treats typed fixtures as public visits unless opted 
 		[true, true],
 	]) {
 		const env = { ...process.env };
-		delete env.SITE_REVIEW_ADDRESSES;
+		Reflect.deleteProperty(env, "SITE_REVIEW_ADDRESSES");
 		if (review) env.SITE_REVIEW_ADDRESSES = "1";
 		const render = spawnSync(
 			process.execPath,
 			[
 				"--input-type=module",
 				"--eval",
-				`import { renderEarlyOpeningScript } from ${JSON.stringify(module.href)}; console.log(renderEarlyOpeningScript());`,
+				`import { renderEarlyOpeningScript } from ${JSON.stringify(module.href)}; process.stdout.write(renderEarlyOpeningScript() + '\\n');`,
 			],
 			{ encoding: "utf8", env },
 		);
@@ -253,7 +257,7 @@ it("the Forest opening head treats typed fixtures as public visits unless opted 
 				document: { documentElement },
 				location: { search },
 				URLSearchParams,
-				addEventListener() {},
+				addEventListener: () => undefined,
 				window: {
 					localStorage: {
 						getItem: () =>
@@ -275,13 +279,13 @@ it("Two engine modules keep separate private functions with the same name", (t) 
 		"features/table/engine/deck/card-deck.mjs",
 	]) {
 		appendFileSync(
-			buildSourceFileReader(root).locate("src/cloudforest/" + file),
+			buildSourceFileReader(root).locate(`src/cloudforest/${file}`),
 			"\nfunction duplicateTurn() {}\n",
 		);
 	}
 	const result = build();
 	assert.equal(result.status, 0, result.stderr);
-	assert.match(result.stdout, /, 0 faults\s*$/);
+	assert.match(result.stdout, FAULTS_PATTERN);
 });
 
 it("a cyclic import is refused even for a module with only functions", (t) => {
@@ -293,10 +297,7 @@ it("a cyclic import is refused even for a module with only functions", (t) => {
 	);
 	const result = build();
 	assert.equal(result.status, 1, result.stdout + result.stderr);
-	assert.match(
-		result.stderr,
-		/browser module cycle:.*source-topic\.mjs.*app\.mjs/,
-	);
+	assert.match(result.stderr, BROWSER_MODULE_CYCLE_SOURCE_PATTERN);
 });
 
 it("the main script includes the source-link functions once", (t) => {
@@ -319,11 +320,11 @@ it("the page loader supplies Ladder and Flash from the deferred factory", () => 
 		),
 		{ window, URL },
 	);
-	const load = runForestModules(
-		["features/table/managers/deferred-board-views.mjs"],
-		"\nreadScheduledGames",
-		{ window },
-	);
+	const load = runForestModules({
+		paths: ["features/table/managers/deferred-board-views.mjs"],
+		source: "\nreadScheduledGames",
+		sandbox: { window },
+	});
 	assert.equal(load(), load());
 	for (const game of [ladder, flash]) {
 		const bundled = load()[game.id];

@@ -18,26 +18,27 @@ const layerKeyboard = {
 	registerCloser: bindPageLayerCloser,
 };
 
-export function bindDrawerAndSearchLayers(
+export function bindDrawerAndSearchLayers({
 	page,
 	dismissSearchResults,
 	keyboard = layerKeyboard,
 	placeLayout,
-) {
+}) {
 	const layout = buildDrawerAndSearchLayers(page);
 	const view = buildDrawerAndSearchLayerView({
 		...page,
 		behind: layout.behind,
 		drawer: layout.drawer,
 	});
-	const layers = buildLayerState(
-		layout,
+	const layers = buildLayerState({
+		page: layout,
 		view,
 		placeLayout,
 		dismissSearchResults,
-	);
+	});
 	return {
 		...layers,
-		bindKeys: (intents) => bindLayerKeys(layout, layers, keyboard, intents),
+		bindKeys: (intents) =>
+			bindLayerKeys({ page: layout, layers, keyboard, actions: intents }),
 	};
 }

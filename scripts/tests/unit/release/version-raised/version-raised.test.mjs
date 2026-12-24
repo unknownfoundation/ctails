@@ -4,6 +4,8 @@ import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { runVersionRaised } from "../../../../release/version-raised/version-raised.mjs";
 
+const USAGE_PREVIOUS_COMMIT_PATTERN = /Usage:.*<previous-commit>/;
+
 const root = fileURLToPath(new URL("../../../../../", import.meta.url)).replace(
 	/\/$/,
 	"",
@@ -24,7 +26,7 @@ const prepareRelease = ({
 			commands.push(args);
 			switch (args[0]) {
 				case "rev-parse":
-					return args[1] === "--show-prefix" ? "owned/site/\n" : commit + "\n";
+					return args[1] === "--show-prefix" ? "owned/site/\n" : `${commit}\n`;
 				case "ls-tree":
 					return previous === null
 						? ""
@@ -32,7 +34,7 @@ const prepareRelease = ({
 				case "show":
 					return previous;
 				default:
-					return assert.fail("unexpected Git request " + args[0]);
+					return assert.fail(`unexpected Git request ${args[0]}`);
 			}
 		},
 		readManifest: (path) => {
@@ -59,7 +61,7 @@ it("reads the previous manifest at the selected revision and this checkout's pac
 			"--",
 			":(top,literal)owned/site/package.json",
 		],
-		["show", commit + ":owned/site/package.json"],
+		["show", `${commit}:owned/site/package.json`],
 	]);
 	assert.deepEqual(ready.problems, []);
 });
@@ -93,6 +95,6 @@ it("refuses missing or extra revisions before inspecting the repository", () => 
 		assert.equal(runVersionRaised(args, ready.effects), 2);
 		assert.deepEqual(ready.repositories, []);
 		assert.deepEqual(ready.commands, []);
-		assert.match(ready.problems[0], /Usage:.*<previous-commit>/);
+		assert.match(ready.problems[0], USAGE_PREVIOUS_COMMIT_PATTERN);
 	}
 });

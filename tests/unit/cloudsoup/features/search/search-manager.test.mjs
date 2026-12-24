@@ -306,17 +306,23 @@ it("lets a reopened phone search request again after a retry failed while it was
 	const { search, notices, withdrawn, readState, readCount } = setup({
 		isNarrow: true,
 		isOpen: true,
-		retry: (count) =>
-			count === 1
-				? Promise.resolve({ state: "failed", reason: "Connection failed" })
-				: count === 2
-					? retrying.promise
-					: Promise.resolve({ state: "ready", content: emptyIndex }),
+		retry: (count) => {
+			if (count === 1) {
+				return Promise.resolve({
+					state: "failed",
+					reason: "Connection failed",
+				});
+			}
+			if (count === 2) {
+				return retrying.promise;
+			}
+			return Promise.resolve({ state: "ready", content: emptyIndex });
+		},
 	});
 	search.showWithQuery("soup");
 	await setImmediate();
 	assert.equal(notices.length, 1);
-	const retry = notices[0].retry().catch(() => {});
+	const retry = notices[0].retry().catch(() => undefined);
 	assert.equal(readCount(), 2);
 	search.hideSearchResults();
 	assert.deepEqual(withdrawn, [notices[0].owner]);

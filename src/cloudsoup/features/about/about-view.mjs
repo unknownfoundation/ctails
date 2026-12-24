@@ -6,6 +6,8 @@ import { renderAboutBody } from "../../../shared/windows/render-about-body.mjs";
 import { renderMakerLink as maker } from "../../../shared/windows/render-maker-link.mjs";
 import { renderReadingSheet } from "../../../shared/windows/sheet.mjs";
 
+const aboutPartTitlePattern = /^about\.parts\.([a-z]+)\.title$/;
+
 const PRODUCT = "cloudsoup";
 
 export function bindAboutControls(root, trigger) {
@@ -108,7 +110,9 @@ function buildCreditRenderer({
 	}
 
 	function renderIconCredit() {
-		const asset = bundledAssets.find((asset) => asset.id === ICON_ASSET);
+		const asset = bundledAssets.find(
+			(candidateAsset) => candidateAsset.id === ICON_ASSET,
+		);
 		const contractual = new Set(Object.values(awsAddresses));
 		const links = [
 			renderAwsLink("architecture_icons", "credits.architectureIcons"),
@@ -133,7 +137,7 @@ function buildCreditRenderer({
 			: iconLinks;
 		return renderNotice(
 			"icons",
-			`${renderLabelledWord("credits.iconsUse")} ${credit}${asset?.checkedOn ? " " + renderAssetCheckDate(asset) : ""}`,
+			`${renderLabelledWord("credits.iconsUse")} ${credit}${asset?.checkedOn ? ` ${renderAssetCheckDate(asset)}` : ""}`,
 		);
 	}
 
@@ -192,9 +196,9 @@ export function buildAboutView({
 	const renderAddressTarget = (id, label) =>
 		`<span id="${formatHtmlText(id)}">${renderLabelledWord(label)}</span>`;
 	function renderAboutLabel(label) {
-		const part = /^about\.parts\.([a-z]+)\.title$/.exec(label);
+		const part = aboutPartTitlePattern.exec(label);
 		return part
-			? renderAddressTarget("ab-" + part[1], label)
+			? renderAddressTarget(`ab-${part[1]}`, label)
 			: renderLabelledWord(label);
 	}
 

@@ -22,12 +22,12 @@ export function showAboutSheet() {
 }
 
 export function startAboutSheet() {
-	const { dialog, open } = bindForestAbout(
-		pageDocument,
+	const { dialog, open } = bindForestAbout({
+		page: pageDocument,
 		findElement,
-		() => onVisibilityChange(),
-		() => play("sheet"),
-	);
+		onVisibilityChange: () => onVisibilityChange(),
+		sound: () => play("sheet"),
+	});
 	aboutDialog = dialog;
 	showAbout = open;
 }

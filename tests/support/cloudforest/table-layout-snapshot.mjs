@@ -10,7 +10,7 @@ import { findScreenClass } from "../../../src/cloudforest/features/layout/screen
 import {
 	DESKTOP_SWEEP_BOXES,
 	SEATED_GAMES,
-} from "./desktop-layout-fixture.mjs";
+} from "../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { runForestModules } from "./module-probe.mjs";
 
 const SCENERY = "features/table/managers/table-scenery.mjs";
@@ -34,13 +34,13 @@ function* seatedInputs(base, plateHeight) {
 	for (const seatCount of SEAT_COUNTS)
 		for (let turn = -1; turn < seatCount; turn++)
 			for (const size of HAND_SIZES)
-				yield buildSeatedInput(base, seatCount, turn, size, plateHeight);
+				yield buildSeatedInput({ base, seatCount, turn, size, plateHeight });
 }
 
-function buildSeatedInput(base, seatCount, turn, size, plateHeight) {
+function buildSeatedInput({ base, seatCount, turn, size, plateHeight }) {
 	const counts = Array(seatCount).fill(size);
 	const hands = counts.map((count, seat) =>
-		Array.from({ length: count }, (_, index) => "card-" + seat + "-" + index),
+		Array.from({ length: count }, (_, index) => `card-${seat}-${index}`),
 	);
 	const input = { ...base, seatCount, turn, counts, hands };
 	if (plateHeight === undefined) return input;
@@ -69,16 +69,16 @@ function* flashInputs(base) {
 
 function createSceneryReader(config) {
 	const stacked = {};
-	const read = runForestModules(
-		[SCENERY],
-		`({
+	const read = runForestModules({
+		paths: [SCENERY],
+		source: `({
 			boardWidth: findBoardWidth,
 			stacked(game) {
 				playing.table.game = game;
 				applyTableLayout();
 			},
 		})`,
-		{
+		sandbox: {
 			playing: {
 				table: {
 					game: GAME.flash,
@@ -90,26 +90,26 @@ function createSceneryReader(config) {
 			stackedArrangement: { matches: true },
 			readScreenClass: () => config.screenBounds.phone.name,
 			isHandArrangementStacked: true,
-			applySeatLights() {},
+			applySeatLights: () => undefined,
 			readTableBox: () => ({ width: 360, height: 780 }),
-			readTableStump() {},
+			readTableStump: () => undefined,
 			bindTableBox: () => ({}),
 			readBoardViews: () => ({ layout: { resolveLayoutSettings } }),
-			paintClearedTableLayout() {},
-			schedulePageFrame() {},
+			paintClearedTableLayout: () => undefined,
+			schedulePageFrame: () => undefined,
 			paintFlashSpacing(_table, columns, gap) {
 				Object.assign(stacked, { columns, gap });
 			},
-			readTableTitleBottom() {},
-			paintTitleBottom() {},
+			readTableTitleBottom: () => undefined,
+			paintTitleBottom: () => undefined,
 			paintHandWidth(_table, width) {
 				stacked.width = width;
 			},
 			readVisibleHands: () => [],
 			calculateRoundedLayoutLength,
 		},
-		{ skipInitializers: [SCENERY] },
-	);
+		options: { skipInitializers: [SCENERY] },
+	});
 	return {
 		boardWidth: read.boardWidth,
 		stacked(game) {
@@ -128,12 +128,12 @@ function canonicalValue(_key, value) {
 	return value;
 }
 
-export function buildTableLayoutSnapshot(
+export function buildTableLayoutSnapshot({
 	config,
 	calculateTableLayout,
 	calculateTableLights,
-	{ writeRecord = () => {} } = {},
-) {
+	options: { writeRecord = () => undefined } = {},
+}) {
 	const hashes = new Map();
 	const scenery = createSceneryReader(config);
 	const record = (input, matrix) => {
@@ -150,7 +150,7 @@ export function buildTableLayoutSnapshot(
 		append([box.width, box.height, screenClass, game].join("/"), observed);
 	};
 	function append(group, observed) {
-		const line = JSON.stringify(observed, canonicalValue) + "\n";
+		const line = `${JSON.stringify(observed, canonicalValue)}\n`;
 		if (!hashes.has(group)) hashes.set(group, createHash("sha256"));
 		hashes.get(group).update(line);
 		writeRecord(line);
@@ -158,7 +158,7 @@ export function buildTableLayoutSnapshot(
 
 	const classOf = (box) => findScreenClass(box.width, config.screenBounds);
 	const wideBoxes = [...DESKTOP_SWEEP_BOXES, ...EXTRA_BOXES];
-	const recordSeated = (box, screenClass, matrix, plateHeight) => {
+	const recordSeated = ({ box, screenClass, matrix, plateHeight }) => {
 		for (const game of SEATED_GAMES)
 			for (const input of seatedInputs({ box, screenClass, game }, plateHeight))
 				record(input, matrix);
@@ -168,19 +168,29 @@ export function buildTableLayoutSnapshot(
 			record(input, matrix);
 	};
 
-	for (const box of wideBoxes) recordSeated(box, classOf(box), "M1");
+	for (const box of wideBoxes)
+		recordSeated({ box, screenClass: classOf(box), matrix: "M1" });
 	for (const box of config.proofBoxes)
 		for (const plateHeight of PLATE_HEIGHTS)
-			recordSeated(box, classOf(box), "M2", plateHeight);
+			recordSeated({
+				box,
+				screenClass: classOf(box),
+				matrix: "M2",
+				plateHeight,
+			});
 	for (const box of wideBoxes) recordFlash(box, classOf(box), "M3");
 	for (const box of TABLET_BOXES) {
-		recordSeated(box, config.screenBounds.tablet.name, "M4");
+		recordSeated({
+			box,
+			screenClass: config.screenBounds.tablet.name,
+			matrix: "M4",
+		});
 		recordFlash(box, config.screenBounds.tablet.name, "M4");
 	}
 	for (const box of config.proofBoxes) {
 		const { desktop, "small-desktop": smallDesktop } = config.screenBounds;
 		const other = classOf(box) === desktop.name ? smallDesktop : desktop;
-		recordSeated(box, other.name, "M5");
+		recordSeated({ box, screenClass: other.name, matrix: "M5" });
 	}
 	const phone = config.screenBounds.phone;
 	for (const game of Object.values(GAME))

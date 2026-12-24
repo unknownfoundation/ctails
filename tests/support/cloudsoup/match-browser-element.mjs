@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 
+const NOT_PATTERN = /:not\((\[[a-z-]+\]|[a-z]+)\)$/;
+const FIRST_CHILD_PATTERN = /:first-child$/;
+const Z0_PATTERN = /^[a-z][a-z0-9-]*/;
+
 export const matchesElement = (node, selector) => {
 	if (node.type !== "element") return false;
-	const absent = /:not\((\[[a-z-]+\]|[a-z]+)\)$/.exec(selector);
+	const absent = NOT_PATTERN.exec(selector);
 	if (absent)
 		return (
 			matchesElement(node, selector.slice(0, absent.index)) &&
@@ -14,8 +18,8 @@ export const matchesElement = (node, selector) => {
 		node.parent.children.find((child) => child.type === "element") !== node
 	)
 		return false;
-	const simple = selector.replace(/:first-child$/, "");
-	const tag = /^[a-z][a-z0-9-]*/.exec(simple)?.[0];
+	const simple = selector.replace(FIRST_CHILD_PATTERN, "");
+	const tag = Z0_PATTERN.exec(simple)?.[0];
 	const qualifiers = /([#.])([a-z0-9_-]+)|\[([a-z-]+)(?:(\^?)="([^"]+)")?\]/gi;
 	assert.equal(
 		simple.replace(qualifiers, "").slice(tag?.length ?? 0),

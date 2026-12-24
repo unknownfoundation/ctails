@@ -83,7 +83,7 @@ export const hasKeyModifier = (event) =>
 export const bindKeyboard = (
 	familyKeyboard,
 	productKeyboard,
-	registerProductActions = () => {},
+	registerProductActions = () => undefined,
 ) => {
 	for (const { action } of familyKeyboard) {
 		if (!Object.hasOwn(pageKeyActions, action))

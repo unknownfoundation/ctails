@@ -8,16 +8,22 @@ export const SITE_UNIT_FOLDERS = Object.freeze([
 	REPOSITORY_LAYOUT.familyFolder.slice(REPOSITORY_LAYOUT.sourcePrefix.length),
 ]);
 
-export const TOOL_TEST_EXCLUSIONS = Object.freeze({
-	"tests/tools/runners/review-runners.test.mjs":
-		"Exercises the frame, press, motion and loader runners with their shared capture contract.",
-});
+// These inputs are read only by browser runner proofs beside their tools.
+export const BROWSER_RUNNER_FIXTURES = Object.freeze([
+	"tests/browser/shared/support/addresses/fixtures/registered-visibility-fixture.mjs",
+	"tests/browser/shared/support/addresses/fixtures/sharded-address-fixture.mjs",
+	"tests/browser/shared/support/family-rules/fixtures/address-visibility-fixture.mjs",
+	"tests/browser/shared/support/fixtures/review-browser.mjs",
+	"tests/browser/shared/support/fixtures/measure-review-fixture.mjs",
+	"tests/browser/shared/support/fixtures/plant-review-runner.mjs",
+]);
 
 export const TEST_MIRRORS = Object.freeze([
 	Object.freeze({
-		sourcePrefix: REPOSITORY_LAYOUT.toolFolder + "/",
+		sourcePrefix: `${REPOSITORY_LAYOUT.toolFolder}/`,
 		unitPrefix: REPOSITORY_LAYOUT.toolUnitPrefix,
 		enabledFolders: null,
+		boundaryProofPrefix: REPOSITORY_LAYOUT.toolIntegrationPrefix,
 	}),
 	Object.freeze({
 		sourcePrefix: REPOSITORY_LAYOUT.sourcePrefix,

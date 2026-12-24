@@ -61,14 +61,16 @@ const writeHtmlWeights = (text, writeLine) => {
 	for (let token = tokens.exec(text); token; token = tokens.exec(text)) {
 		const [raw, tag] = token;
 		count("text", text.slice(at, token.index));
-		count(
-			tag
-				? "<" + tag.toLowerCase() + ">"
-				: raw.startsWith("<!--")
-					? "comment"
-					: "declaration",
-			raw,
-		);
+		const resolveMarkupKind = () => {
+			if (tag) {
+				return `<${tag.toLowerCase()}>`;
+			}
+			if (raw.startsWith("<!--")) {
+				return "comment";
+			}
+			return "declaration";
+		};
+		count(resolveMarkupKind(), raw);
 		if (LANDMARK.test(raw)) {
 			if (from < token.index)
 				writeLine(
@@ -79,10 +81,10 @@ const writeHtmlWeights = (text, writeLine) => {
 		}
 		at = tokens.lastIndex;
 		if (tag && RAW_BODY_TAGS.has(tag.toLowerCase()) && !raw.startsWith("</")) {
-			const close = new RegExp("</" + tag + "\\s*>", "ig");
+			const close = new RegExp(`</${tag}\\s*>`, "ig");
 			close.lastIndex = at;
 			const end = close.exec(text)?.index ?? text.length;
-			count(tag.toLowerCase() + " body", text.slice(at, end));
+			count(`${tag.toLowerCase()} body`, text.slice(at, end));
 			tokens.lastIndex = end;
 			at = end;
 		}
@@ -152,7 +154,7 @@ const writeWeightInventory = (args, { readText, readFileSize, writeLine }) => {
 	});
 
 	if (missing.length)
-		throw new Error("missing local resource: " + missing.join(", "));
+		throw new Error(`missing local resource: ${missing.join(", ")}`);
 
 	const totals = new Map();
 
@@ -182,7 +184,7 @@ export const runWeightInventory = (
 		writeWeightInventory(args, { readText, readFileSize, writeLine });
 		return 0;
 	} catch (error) {
-		writeProblem("weight-by-kind: " + error.message);
+		writeProblem(`weight-by-kind: ${error.message}`);
 		return 2;
 	}
 };

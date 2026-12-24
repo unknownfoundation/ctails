@@ -102,12 +102,12 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 		return readDurationMilliseconds(name) / MILLISECONDS_PER_SECOND;
 	};
 
-	const synthesis = buildSoundSynthesis(
+	const synthesis = buildSoundSynthesis({
 		settings,
 		calculateDurationSeconds,
-		() => masterGain,
-		synthesisInputs,
-	);
+		readMasterGain: () => masterGain,
+		sources: synthesisInputs,
+	});
 	const scheduleLayerByKind = buildSoundLayers(
 		synthesis,
 		calculateDurationSeconds,
@@ -144,9 +144,8 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 			limiter.connect(audioContext.destination);
 		}
 		if (audioContext.state === "suspended") {
-			audioContext.resume().catch((error) => {
-				// biome-ignore lint/suspicious/noConsole: AudioContext resume failure explains why a selected cue is silent.
-				console.warn("Audio resume failed", error);
+			audioContext.resume().catch(() => {
+				// The browser may refuse autoplay until a user gesture permits sound.
 			});
 		}
 

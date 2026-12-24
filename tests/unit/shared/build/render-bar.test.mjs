@@ -16,6 +16,13 @@ import {
 	readTextContent,
 } from "../../../support/shared/read-family-markup.mjs";
 
+const HREF_INDEX_PATTERN = /href="index\.html"/;
+const SRC_SHARED_LOGOS_CLOUD_PATTERN =
+	/src="\.\.\/\.\.\/\.\.\/shared\/logos\/cloud-soup\.svg"/;
+const CLOUD_PATTERN = /^Cloud [^"]+$/;
+const HREF_CLOUDSOUP_INDEX_PATTERN = /href="\.\.\/cloudsoup\/index\.html"/;
+const HREF_INDEX_EXPRESSION = /href="\.\.\/\.\.\/index\.html"/;
+
 let restoreInputPresence;
 before(() => {
 	restoreInputPresence = readCheckoutAsSourceValues({ mock });
@@ -61,7 +68,7 @@ it("renders the split maker name and marks the displayed words for locale checks
 });
 
 it("names an unregistered page when the family bar has no current entry", (test) => {
-	const diagnostics = test.mock.method(console, "error", () => {});
+	const diagnostics = test.mock.method(process.stderr, "write", () => true);
 	const html = renderBar("standalone", { templatePath: PAGE_ASSETS.bar });
 
 	assert.equal(
@@ -70,7 +77,7 @@ it("names an unregistered page when the family bar has no current entry", (test)
 	);
 	assert.deepEqual(
 		diagnostics.mock.calls.map(({ arguments: args }) => args),
-		[["build: the bar names this page 0 times"]],
+		[["build: the bar names this page 0 times\n"]],
 	);
 });
 after(() => restoreInputPresence?.());
@@ -96,7 +103,7 @@ it("the four products share the current tab while the maker uses a new one", () 
 		);
 		for (const link of sites)
 			if (!link.attributes["aria-current"])
-				assert.match(link.attributes["aria-label"], /^Cloud [^"]+$/);
+				assert.match(link.attributes["aria-label"], CLOUD_PATTERN);
 		const maker = links.find((link) =>
 			link.attributes.class.includes("fam-maker"),
 		);
@@ -165,7 +172,7 @@ describe("bar", () => {
 				renderBar("cloudballoon", { templatePath: PAGE_ASSETS.bar }),
 				"soup",
 			),
-			/href="\.\.\/cloudsoup\/index\.html"/,
+			HREF_CLOUDSOUP_INDEX_PATTERN,
 		);
 		assert.match(
 			findBarLink(
@@ -174,19 +181,19 @@ describe("bar", () => {
 				}),
 				"soup",
 			),
-			/href="\.\.\/\.\.\/index\.html"/,
+			HREF_INDEX_EXPRESSION,
 		);
 		assert.match(
 			findBarLink(
 				renderBar("cloudsoup", { templatePath: PAGE_ASSETS.bar }),
 				"soup",
 			),
-			/href="index\.html"/,
+			HREF_INDEX_PATTERN,
 		);
 	});
 
 	it("marks the page's own product current on any page under its folder, and no other, with no problem", () => {
-		const before = readBuildProblemCount();
+		const beforeCount = readBuildProblemCount();
 
 		for (const [page, own] of [
 			["cloudsoup", "soup"],
@@ -203,7 +210,7 @@ describe("bar", () => {
 					`${page}: ${product}`,
 				);
 		}
-		assert.equal(readBuildProblemCount(), before);
+		assert.equal(readBuildProblemCount(), beforeCount);
 	});
 
 	it("writes a logo's address from the page's folder", () => {
@@ -211,7 +218,7 @@ describe("bar", () => {
 			renderBar("cloudsoup/storage/amazon-s3", {
 				templatePath: PAGE_ASSETS.bar,
 			}),
-			/src="\.\.\/\.\.\/\.\.\/shared\/logos\/cloud-soup\.svg"/,
+			SRC_SHARED_LOGOS_CLOUD_PATTERN,
 		);
 	});
 });

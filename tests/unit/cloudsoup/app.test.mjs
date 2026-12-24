@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { startPage } from "../../../src/cloudsoup/app.mjs";
-import { mountReference } from "../../support/cloudsoup/mount-reference.mjs";
+import { mountReference } from "../../fixtures/cloudsoup/mount-reference.mjs";
 
 const params = { drawer: "drawer", dialog: "dialog", search: "search", q: "q" };
 function start({ window, services }, query = "") {
@@ -97,7 +97,7 @@ it("opens and focuses search for an addressed query without a separate open flag
 	document.emit("keydown", {
 		key: "Escape",
 		target: document.activeElement,
-		preventDefault() {},
+		preventDefault: () => undefined,
 	});
 	assert.equal(search.hasAttribute("data-window-open"), false);
 	assert.equal(document.activeElement.id, "search-open");
@@ -110,7 +110,7 @@ it("binds scrollbar room and the family bar at startup", (context) => {
 		constructor() {
 			observers++;
 		}
-		observe() {}
+		observe = () => undefined;
 	};
 	start(fixture);
 	assert.equal(observers, 2);
@@ -277,7 +277,7 @@ it("empties the focused desktop field and its results on Escape", (context) => {
 	document.emit("keydown", {
 		key: "Escape",
 		target: field,
-		preventDefault() {},
+		preventDefault: () => undefined,
 	});
 	assert.equal(field.value, "");
 	assert.equal(document.documentElement.classList.contains("finding"), false);

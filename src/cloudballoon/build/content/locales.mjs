@@ -21,10 +21,10 @@ const pageKeys = { "next-question": "question.next" };
 const supplied = new Map();
 for (const label of catalogueLabels) {
 	if (!Object.hasOwn(pageKeys, label.key))
-		throw new Error("Unmapped Balloon label " + label.key);
+		throw new Error(`Unmapped Balloon label ${label.key}`);
 	const key = pageKeys[label.key];
 	if (supplied.has(key))
-		throw new Error("Duplicate Balloon label " + label.key);
+		throw new Error(`Duplicate Balloon label ${label.key}`);
 	supplied.set(key, {
 		field: label.field,
 		word:
@@ -37,7 +37,7 @@ const findWord = (key) => supplied.get(key)?.word ?? findLocaleWord(key);
 
 function formatWord(key, values = {}) {
 	const word = findWord(key);
-	if (word === undefined) throw new Error("Missing quiz word " + key);
+	if (word === undefined) throw new Error(`Missing quiz word ${key}`);
 	used.add(key);
 	return resolveWordForm(word, values.n).replace(slot, (match, slotKey) =>
 		slotKey in values ? values[slotKey] : match,
@@ -51,7 +51,11 @@ const renderGappedText = (value) =>
 function renderWord(key, values) {
 	return renderGappedText(formatWord(key, values));
 }
-function renderLabelledWord(key, values = {}, tag = "span", attributes = "") {
+function renderLabelledWord(
+	key,
+	values = {},
+	{ tag = "span", attributes = "" } = {},
+) {
 	if (supplied.has(key)) {
 		const { field, word } = supplied.get(key);
 		const single =
@@ -72,11 +76,11 @@ const buildScriptWords = (keys) =>
 
 function renderCountedWord(key, count, className = "") {
 	const attributes =
-		(className ? ' class="' + className + '"' : "") +
+		(className ? ` class="${className}"` : "") +
 		' data-label-fill="' +
 		formatHtmlText(JSON.stringify({ count })) +
 		'"';
-	return renderLabelledWord(key, { count }, "span", attributes);
+	return renderLabelledWord(key, { count }, { tag: "span", attributes });
 }
 
 export {

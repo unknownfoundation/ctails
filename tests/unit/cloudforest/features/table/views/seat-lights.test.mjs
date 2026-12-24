@@ -17,7 +17,7 @@ function lightFixture() {
 		setAttribute: (key) => attributes.add(key),
 		removeAttribute: (key) => attributes.delete(key),
 	};
-	const surface = { findElement: () => ({ setAttribute() {} }) };
+	const surface = { findElement: () => ({ setAttribute: () => undefined }) };
 	return {
 		place: (target) => paintTurnLight(surface, pool, target),
 		properties,

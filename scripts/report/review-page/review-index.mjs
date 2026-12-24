@@ -20,7 +20,7 @@ import { BYTE_LIMIT, LOCK_RETRY_MS, LOCK_TIMEOUT_MS } from "./settings.mjs";
 const lockWait = new Int32Array(
 	new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT),
 );
-const RUNNERS = ["frames", "presses", "motion"];
+const RUNNERS = ["frames", "presses", "motion", "profiles"];
 const hash = /^[a-f0-9]{64}$/;
 const natural = (n) => Number.isSafeInteger(n) && n >= 0;
 const dimensions = (s) =>
@@ -29,13 +29,13 @@ const dimensions = (s) =>
 const requiredBytes = (index) =>
 	index.bytes +
 	Buffer.byteLength(
-		JSON.stringify({ ...index, omitted: Number.MAX_SAFE_INTEGER }) + "\n",
+		`${JSON.stringify({ ...index, omitted: Number.MAX_SAFE_INTEGER })}\n`,
 	);
 
 const file = (dir, name) => {
 	const path = resolveFrameOutputPath(join(dir, name), LOOK_PREVIEW);
 	if (path !== join(dir, name))
-		throw new Error("expected a review file in the run folder: " + name);
+		throw new Error(`expected a review file in the run folder: ${name}`);
 	return path;
 };
 
@@ -46,7 +46,7 @@ const validMeasure = (pair, stem) => {
 	const matching =
 		natural(pixels) &&
 		hash.test(signature) &&
-		highlight === stem + "-diff.png" &&
+		highlight === `${stem}-diff.png` &&
 		dimensions(sizeA) &&
 		dimensions(sizeB) &&
 		sizeA[0] === sizeB[0] &&
@@ -77,11 +77,11 @@ export const parseReviewIndex = (text) => {
 	)
 		throw new Error("invalid review index");
 	for (const [i, p] of index.pairs.entries()) {
-		const stem = "pair-" + (i + 1);
+		const stem = `pair-${i + 1}`;
 		const hasSide = (name, side, size) =>
 			name === null
 				? size === null
-				: name === stem + "-" + side + ".png" && dimensions(size);
+				: name === `${stem}-${side}.png` && dimensions(size);
 		if (
 			!p ||
 			p.id !== stem ||
@@ -95,7 +95,7 @@ export const parseReviewIndex = (text) => {
 			!(p.a || p.b) ||
 			!validMeasure(p, stem)
 		) {
-			throw new Error("invalid review pair " + (i + 1));
+			throw new Error(`invalid review pair ${i + 1}`);
 		}
 	}
 	return index;
@@ -113,7 +113,7 @@ const acquireReviewLock = (lock) => {
 		} catch (error) {
 			if (error.code !== "EEXIST") throw error;
 			if (performance.now() >= deadline)
-				throw new Error("timed out waiting for " + lock, { cause: error });
+				throw new Error(`timed out waiting for ${lock}`, { cause: error });
 			Atomics.wait(lockWait, 0, 0, LOCK_RETRY_MS);
 		}
 	}
@@ -139,7 +139,7 @@ const writeReviewImages = (pair, images, { dir, written }) => {
 		if (!data) continue;
 		const target = file(dir, name);
 		if (existsSync(target))
-			throw new Error("review image already exists: " + target);
+			throw new Error(`review image already exists: ${target}`);
 		writeOutput(target, data, LOOK_PREVIEW);
 		written.push(target);
 	}
@@ -182,7 +182,7 @@ export const reviewIndex = (output, runner, byteLimit) => {
 					`review: ${index.limit}-byte limit too small for the index (${requiredBytes(index)} bytes needed)`,
 				);
 			if (change(index, written) || !exists)
-				writeOutput(path, JSON.stringify(index) + "\n", LOOK_PREVIEW);
+				writeOutput(path, `${JSON.stringify(index)}\n`, LOOK_PREVIEW);
 		} catch (error) {
 			for (const target of written) rmSync(target);
 			throw error;
@@ -197,7 +197,7 @@ export const reviewIndex = (output, runner, byteLimit) => {
 		const { mask, ...measure } = reviewPixels(a ?? null, b ?? null);
 		const bytes = (a?.length ?? 0) + (b?.length ?? 0) + (mask?.length ?? 0);
 		update((index, written) => {
-			const stem = "pair-" + (index.pairs.length + 1);
+			const stem = `pair-${index.pairs.length + 1}`;
 			const pair = {
 				id: stem,
 				runner,
@@ -205,9 +205,9 @@ export const reviewIndex = (output, runner, byteLimit) => {
 				detail: "",
 				...meta,
 				...measure,
-				a: a ? stem + "-A.png" : null,
-				b: b ? stem + "-B.png" : null,
-				highlight: mask ? stem + "-diff.png" : null,
+				a: a ? `${stem}-A.png` : null,
+				b: b ? `${stem}-B.png` : null,
+				highlight: mask ? `${stem}-diff.png` : null,
 			};
 			if (!takeReviewPair(index, pair, bytes)) {
 				if (!warned)
@@ -230,6 +230,6 @@ export const recordFrames = (writer, meta, { a, b }) => {
 	if (!writer) return;
 	for (let i = 0; i < Math.max(a.length, b.length); i++) {
 		if (a[i] && b[i] && a[i].equals(b[i])) continue;
-		writer.keep({ ...meta, step: "frame " + (i + 1) }, a[i], b[i]);
+		writer.keep({ ...meta, step: `frame ${i + 1}` }, a[i], b[i]);
 	}
 };

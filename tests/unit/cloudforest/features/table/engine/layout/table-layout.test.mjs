@@ -1,11 +1,11 @@
 // The table places the seats and shared objects in the same scene throughout each turn.
 // Usage:
 import { describe, it } from "node:test";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { performance } from "node:perf_hooks";
-import { combinations } from "../../../../../../browser/shared/combinations.mjs";
-import { calculateLeastHandStep as leastHandStep } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
+import { combinations } from "../../../../../../support/cloudforest/combinations.mjs";
+
 import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	parseScript,
@@ -17,15 +17,41 @@ import {
 } from "../../../../../../../scripts/shared/testing/roots.mjs";
 import { readFileSync } from "node:fs";
 import { listBrowserModulePaths } from "../../../../../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
-import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import {
+	TALL as desktopLayoutTall,
+	LOW as desktopLayoutLow,
+	LAPTOP as desktopLayoutLaptop,
+	SEAT_COUNTS as desktopLayoutSeatCounts,
+	turnLayout as desktopLayoutTurnLayout,
+	SEATED_GAMES as desktopLayoutSeatedGames,
+	DESKTOP_SWEEP_BOXES as desktopLayoutDesktopSweepBoxes,
+	gap as desktopLayoutGap,
+	expectedRow as desktopLayoutExpectedRow,
+	plateBlock as desktopLayoutPlateBlock,
+	near as desktopLayoutNear,
+	lay as desktopLayoutLay,
+	eachTable as desktopLayoutEachTable,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import assert from "node:assert/strict";
+import {
+	prepareLayout,
+	checkSeatLayoutSeatsRowSeat,
+	checkIIObjectsLengthI,
+} from "./table-layout-checks.mjs";
+
+const SCREEN_CLASS_LAID_TILT_PATTERN =
+	/(?:screen-class|laid-tilt|fnv-hash)\.mjs$/;
 
 {
-	const { TALL, LOW, LAPTOP, SEAT_COUNTS, turnLayout } = desktopLayout;
+	const TALL = desktopLayoutTall,
+		LOW = desktopLayoutLow,
+		LAPTOP = desktopLayoutLaptop,
+		SEAT_COUNTS = desktopLayoutSeatCounts,
+		turnLayout = desktopLayoutTurnLayout;
 
 	describe("The Ladder table", () => {
 		it("leaves room for the top seat to show three complete cards at 1024", () => {
-			const layout = turnLayout("ladder", 4, LAPTOP);
+			const layout = turnLayout({ game: "ladder", seatCount: 4, box: LAPTOP });
 			assert.equal(
 				layout.seats.find((seat) => seat.at === "top").row.isScrolling,
 				false,
@@ -55,13 +81,11 @@ import assert from "node:assert/strict";
 }
 
 {
-	const {
-		SEATED_GAMES: games,
-		DESKTOP_SWEEP_BOXES: boxes,
-		gap,
-		expectedRow,
-		plateBlock,
-	} = desktopLayout;
+	const games = desktopLayoutSeatedGames,
+		boxes = desktopLayoutDesktopSweepBoxes,
+		gap = desktopLayoutGap,
+		expectedRow = desktopLayoutExpectedRow,
+		plateBlock = desktopLayoutPlateBlock;
 
 	it("keeps the plates still, every hand clear and the first twelve ranks visible on the whole desktop matrix", (t) => {
 		const started = performance.now();
@@ -75,7 +99,7 @@ import assert from "node:assert/strict";
 			arrowGap = Infinity,
 			arrowWhere = "";
 		const hands = Array.from({ length: 4 }, (_, seat) =>
-			Array.from({ length: 20 }, (_, card) => "seat" + seat + "card" + card),
+			Array.from({ length: 20 }, (_unused, card) => `seat${seat}card${card}`),
 		);
 		for (const { box, game, seatCount, label } of combinations({
 			box: boxes,
@@ -88,99 +112,94 @@ import assert from "node:assert/strict";
 				turn: turns,
 				count: [1, 6, 12, 20],
 			})) {
-				const layout = calculateTableLayout(config, {
+				const { layout, issues, objects } = prepareLayout({
 					game,
 					seatCount,
 					box,
 					turn,
-					counts: Array(seatCount).fill(count),
-					hands: hands.slice(0, seatCount).map((hand) => hand.slice(0, count)),
+					count,
+					hands,
+					stepState: {
+						get plates() {
+							return plates;
+						},
+						set plates(value) {
+							plates = value;
+						},
+					},
 				});
-				const issues = [...layout.problems];
-				const current = JSON.stringify(layout.seats.map((s) => s.plate));
-				plates ??= current;
-				if (plates !== current) issues.push("plates moved");
-				const objects = [
-					["middle", layout.centre.box],
-					["arrow", layout.centre.arrow],
-					...Object.entries(layout.head),
-					...Object.entries(layout.creatures),
-					["speech", layout.speech],
-				];
-				for (const seat of layout.seats) {
-					const { row } = seat;
-					// The owners approved the top and foot plates over the rim. Only the side
-					// units have an inset edge, and their full bars and cards must fit there.
-					if (seat.side) {
-						const left = seat.at === "left";
-						const outside = left
-							? seat.plate.x
-							: seat.plate.x + seat.plate.width;
-						const handEdge = left ? row.x : row.x + row.width;
-						const { ring } = layout;
-						const dy = Math.max(
-							Math.abs(seat.plate.y - ring.y),
-							Math.abs(seat.outerLine + layout.cardHeight - ring.y),
-						);
-						const rim = ring.radiusX * Math.sqrt(1 - (dy / ring.radiusY) ** 2);
-						if (
-							Math.abs(Math.abs(outside - ring.x) - rim) > 0.5 ||
-							Math.abs(outside - handEdge) > 0.5
-						)
-							issues.push("side edge " + seat.at);
-					}
-					objects.push(
-						[seat.at + " plate", plateBlock(seat)],
-						[seat.at + " hand", row.painted ?? row],
-					);
-					// every hand, in turn or waiting, lies alike: it closes, then grows smaller, and only then scrolls
-					const least = leastHandStep(config, row.cardWidth),
-						expected = expectedRow(layout, seat, count);
-					if (count > 1 && row.isScrolling !== expected.isScrolling)
-						issues.push(seat.at + " scroll");
-					if (count > 1 && !row.isScrolling && row.step + 1e-9 < least)
-						issues.push("rank covered");
-					if (Math.abs(row.cardWidth - expected.cardWidth) > 0.5)
-						issues.push(seat.at + " width");
-				}
-				for (let i = 0; i < objects.length; i++)
-					for (const [other, b] of objects.slice(i + 1)) {
-						const [name, a] = objects[i],
-							distance = gap(a, b);
-						if (
-							(name === "owl" && other === "speech") ||
-							(name === "middle" && other === "arrow")
-						)
-							continue;
-						if (name === "arrow" && distance < arrowGap) {
-							arrowGap = distance;
-							arrowWhere = label + " " + turn + "/" + count + " " + other;
-						}
-						if (
-							name === "middle" &&
-							other.endsWith(" hand") &&
-							distance < middleGap
-						) {
-							middleGap = distance;
-							middleWhere = label + " " + turn + "/" + count + " " + other;
-						}
-						if (distance < smallest) {
-							smallest = distance;
-							where =
-								label + " " + turn + "/" + count + " " + name + " / " + other;
-						}
-						const required =
-							name === "middle" && other.endsWith(" hand")
-								? config.airToMiddle
-								: 16;
-						if (distance + 0.000001 < required)
-							issues.push(name + " / " + other + " " + distance);
-					}
-				if (issues.length) {
-					broken++;
-					first ??= { label, turn, count, issues };
-				}
-				tables++;
+				checkSeatLayoutSeatsRowSeat({
+					layout,
+					issues,
+					objects,
+					plateBlock,
+					expectedRow,
+					count,
+				});
+				checkIIObjectsLengthI({
+					objects,
+					gap,
+					label,
+					turn,
+					count,
+					issues,
+					stepState: {
+						get arrowGap() {
+							return arrowGap;
+						},
+						set arrowGap(value) {
+							arrowGap = value;
+						},
+						get arrowWhere() {
+							return arrowWhere;
+						},
+						set arrowWhere(value) {
+							arrowWhere = value;
+						},
+						get middleGap() {
+							return middleGap;
+						},
+						set middleGap(value) {
+							middleGap = value;
+						},
+						get middleWhere() {
+							return middleWhere;
+						},
+						set middleWhere(value) {
+							middleWhere = value;
+						},
+						get smallest() {
+							return smallest;
+						},
+						set smallest(value) {
+							smallest = value;
+						},
+						get where() {
+							return where;
+						},
+						set where(value) {
+							where = value;
+						},
+						get broken() {
+							return broken;
+						},
+						set broken(value) {
+							broken = value;
+						},
+						get first() {
+							return first;
+						},
+						set first(value) {
+							first = value;
+						},
+						get tables() {
+							return tables;
+						},
+						set tables(value) {
+							tables = value;
+						},
+					},
+				});
 			}
 		}
 		t.diagnostic(
@@ -228,7 +247,10 @@ import assert from "node:assert/strict";
 }
 
 {
-	const { SEATED_GAMES, near, lay, eachTable } = desktopLayout;
+	const SEATED_GAMES = desktopLayoutSeatedGames,
+		near = desktopLayoutNear,
+		lay = desktopLayoutLay,
+		eachTable = desktopLayoutEachTable;
 
 	const SWEEP_STEP = 26;
 
@@ -259,7 +281,13 @@ import assert from "node:assert/strict";
 						for (let seatCount = 1; seatCount <= 4; seatCount++)
 							for (let turn = 0; turn < seatCount; turn++) {
 								assert.deepEqual(
-									lay(game, seatCount, { width, height }, turn, 6).problems,
+									lay({
+										game,
+										seatCount,
+										box: { width, height },
+										turn,
+										count: 6,
+									}).problems,
 									[],
 									`${game}, ${seatCount} seats, ${width}x${height}, seat ${turn} in turn`,
 								);
@@ -282,9 +310,21 @@ import assert from "node:assert/strict";
 			for (const box of config.proofBoxes)
 				for (let seatCount = 1; seatCount <= 4; seatCount++)
 					for (let turn = -1; turn < seatCount; turn++) {
-						const collect = lay("collect", seatCount, box, turn, 6),
-							ladder = lay("ladder", seatCount, box, turn, 6);
-						const reference = lay("last-card", seatCount, box, turn, 6);
+						const collect = lay({
+								game: "collect",
+								seatCount,
+								box,
+								turn,
+								count: 6,
+							}),
+							ladder = lay({ game: "ladder", seatCount, box, turn, count: 6 });
+						const reference = lay({
+							game: "last-card",
+							seatCount,
+							box,
+							turn,
+							count: 6,
+						});
 						collect.seats.forEach((seat, index) => {
 							const other = reference.seats[index];
 							assert.deepEqual(seat.plate, ladder.seats[index].plate);
@@ -318,7 +358,7 @@ import assert from "node:assert/strict";
 		ROOT,
 		"src/cloudforest/features/table/engine/layout/table-layout.mjs",
 	)
-		.filter((path) => !/(?:screen-class|laid-tilt|fnv-hash)\.mjs$/.test(path))
+		.filter((path) => !SCREEN_CLASS_LAID_TILT_PATTERN.test(path))
 		.map((path) =>
 			parseScript(readFileSync(resolveSourceUrl(path), "utf8"), path),
 		);

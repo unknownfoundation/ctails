@@ -12,16 +12,23 @@ const renderQuizIcons = ({ iconAddresses, initial }, drawing) =>
 	`<span class="quiz-icons" aria-hidden="true">${iconAddresses.map(renderServiceIcon).join("") || renderLetterTile(initial, drawing)}</span>`;
 const renderQuizName = ({ isAll, field, name }, renderLabelledWord) =>
 	isAll
-		? renderLabelledWord("areas.all", {}, "span", ' class="quiz-name"')
+		? renderLabelledWord(
+				"areas.all",
+				{},
+				{ tag: "span", attributes: ' class="quiz-name"' },
+			)
 		: `<span class="quiz-name" data-field="${formatHtmlText(field)}">${formatHtmlText(name)}</span>`;
 const renderQuestionCount = (questionCount, renderLabelledWord) => {
 	return renderLabelledWord(
 		"home.questionCount",
 		{ n: questionCount },
-		"span",
-		' class="quiz-count" data-label-fill="' +
-			formatHtmlText(JSON.stringify({ n: questionCount })) +
-			'"',
+		{
+			tag: "span",
+			attributes:
+				' class="quiz-count" data-label-fill="' +
+				formatHtmlText(JSON.stringify({ n: questionCount })) +
+				'"',
+		},
 	);
 };
 const renderQuizRow = (row, renderLabelledWord, drawing) =>

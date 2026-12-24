@@ -43,12 +43,12 @@ export function buildReferencePreparation({
 		const choosing = present.find((entry) => entry.panelKind === PANEL_CHOOSE);
 		const cost = present.find((entry) => entry.panelKind === PANEL_COST);
 		const otherPanels = present.filter((entry) => entry !== cost);
-		const pagesStoodOn = listCardEvidenceAddresses(
+		const pagesStoodOn = listCardEvidenceAddresses({
 			card,
-			listUseRecords(card),
+			uses: listUseRecords(card),
 			otherPanels,
 			cost,
-		);
+		});
 		return {
 			group,
 			present,

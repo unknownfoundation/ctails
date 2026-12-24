@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindQuizLeave } from "../../../../../../src/cloudballoon/features/quiz/managers/leave-quiz.mjs";
 import { isMastheadLink } from "../../../../../../src/cloudballoon/features/flight/flight.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 import { bindQuizDialogs } from "../../../../../../src/cloudballoon/features/quiz/managers/dialogs.mjs";
 import { applySitting } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
 
 function watchLeavingDuringQuestion(test) {
-	const leave = { addEventListener() {} };
+	const leave = { addEventListener: () => undefined };
 	const document = supplyQuizDocument(test, {
 		nodes: { '[data-do="leave"]': leave },
 	});
@@ -17,20 +17,23 @@ function watchLeavingDuringQuestion(test) {
 	const focus = [];
 	const dialog = {
 		showModal: () => focus.push("Leave"),
-		querySelector: () => ({ focus() {} }),
-		close() {},
+		querySelector: () => ({ focus: () => undefined }),
+		close: () => undefined,
 	};
-	const resume = { addEventListener() {} };
+	const resume = { addEventListener: () => undefined };
 	const resolve = document.querySelector.bind(document);
-	document.querySelector = (selector) =>
-		selector === "#dialog-leave"
-			? dialog
-			: selector === '[data-do="resume"]'
-				? resume
-				: resolve(selector);
+	document.querySelector = (selector) => {
+		if (selector === "#dialog-leave") {
+			return dialog;
+		}
+		if (selector === '[data-do="resume"]') {
+			return resume;
+		}
+		return resolve(selector);
+	};
 	bindQuizDialogs(
-		() => {},
-		() => {},
+		() => undefined,
+		() => undefined,
 	);
 	bindQuizLeave(isMastheadLink);
 	applySitting({ phase: "question" });

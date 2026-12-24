@@ -41,7 +41,7 @@ export const readQuizOffer = (total) =>
 	});
 
 export function applyQuizLength(total, length) {
-	preference = selectQuizLength(preference, total, length, rules);
+	preference = selectQuizLength({ preference, total, length, rules });
 }
 
 export function applyQuizTime(seconds) {

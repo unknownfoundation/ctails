@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindSkyPress } from "../../../../../../src/cloudballoon/features/flight/managers/sky-press.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 import { bindScoreFlightEndings } from "../../../../../../src/cloudballoon/features/flight/managers/score-flight.mjs";
 
 it("reads the current report projection and only replays finished rays in the summit", (test) => {
@@ -9,7 +9,7 @@ it("reads the current report projection and only replays finished rays in the su
 	let screen = "end";
 	let replays = 0;
 	const rays = {
-		addEventListener() {},
+		addEventListener: () => undefined,
 		getAnimations: () => [
 			{
 				animationName: "rays-round",
@@ -21,13 +21,13 @@ it("reads the current report projection and only replays finished rays in the su
 		],
 	};
 	const world = {
-		addEventListener() {},
+		addEventListener: () => undefined,
 		classList: {
 			contains: (name) => classes.has(name),
 			add: (name) => classes.add(name),
 		},
 	};
-	const element = { addEventListener() {} };
+	const element = { addEventListener: () => undefined };
 	const aero = {
 		...element,
 		getBoundingClientRect: () => ({ left: 20, right: 25, top: 20, bottom: 25 }),

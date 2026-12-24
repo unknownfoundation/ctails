@@ -66,7 +66,7 @@ export const browserImportValues = (name, boundary) => {
 		case "build":
 			return [row(entry), row(compileOnly, [builtin]), core];
 		default:
-			throw new Error("Unrecognized fixture boundary " + boundary);
+			throw new Error(`Unrecognized fixture boundary ${boundary}`);
 	}
 };
 

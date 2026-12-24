@@ -14,8 +14,12 @@ import { join } from "node:path";
 import {
 	context,
 	frame,
-} from "../../../../../tests/support/review-fixture.mjs";
+} from "../../../../shared/testing/fixtures/review-fixture.mjs";
 import { reportFixture } from "../../../../shared/testing/fixtures/report-fixture.mjs";
+
+const INVALID_REVIEW_INDEX_PATTERN = /invalid review index/;
+const INVALID_REVIEW_PAIR_1_PATTERN = /invalid review pair 1/;
+const ALREADY_EXISTS_PATTERN = /already exists/;
 
 it("accepts a measured pair and a missing side with an unmeasured result", () => {
 	const missing = {
@@ -36,7 +40,7 @@ it("refuses excess bytes, foreign filenames, wrong frame sequence and out-of-fra
 	const parse = (input) => parseReviewIndex(JSON.stringify(input));
 	assert.throws(
 		() => parse({ ...valid, bytes: valid.limit + 1 }),
-		/invalid review index/,
+		INVALID_REVIEW_INDEX_PATTERN,
 	);
 	for (const change of [
 		{ a: "../pair-1-A.png" },
@@ -48,7 +52,7 @@ it("refuses excess bytes, foreign filenames, wrong frame sequence and out-of-fra
 	]) {
 		assert.throws(
 			() => parse({ ...valid, pairs: [{ ...valid.pairs[0], ...change }] }),
-			/invalid review pair 1/,
+			INVALID_REVIEW_PAIR_1_PATTERN,
 		);
 	}
 });
@@ -180,9 +184,23 @@ describe("review index", () => {
 			writer = reviewIndex(dir, "frames");
 		const previous = readFileSync(join(dir, "index.json"));
 		writeFileSync(join(dir, "pair-1-B.png"), "occupied");
-		assert.throws(() => writer.keep(context, a, b), /already exists/);
+		assert.throws(() => writer.keep(context, a, b), ALREADY_EXISTS_PATTERN);
 		assert.equal(existsSync(join(dir, "pair-1-A.png")), false);
 		assert.equal(readFileSync(join(dir, "pair-1-B.png"), "utf8"), "occupied");
 		assert.deepEqual(readFileSync(join(dir, "index.json")), previous);
 	});
+});
+
+it("keeps a differing profile and opens the same index for a later profile", (t) => {
+	const dir = reportFixture(t, "frames");
+	reviewIndex(dir, "profiles").keep(context, a, b);
+	reviewIndex(dir, "profiles").keep({ ...context, step: "next profile" }, a, b);
+	const saved = parseReviewIndex(readFileSync(join(dir, "index.json"), "utf8"));
+	assert.deepEqual(
+		saved.pairs.map(({ runner, step }) => [runner, step]),
+		[
+			["profiles", context.step],
+			["profiles", "next profile"],
+		],
+	);
 });

@@ -20,7 +20,7 @@ const inspectHooks = (files) => {
 
 const BUILD = { scripts: { entry: "src/soup/features/find.mjs" } };
 const buildFeatureTree = (source) =>
-	'import "./core.mjs"; export function startPage() {' + source + "}";
+	`import "./core.mjs"; export function startPage() {${source}}`;
 const buildTree = (changes = {}) => ({
 	"src/soup/build/config.mjs": BUILD,
 	"src/soup/features/core.mjs":
@@ -34,7 +34,7 @@ describe("hooks check", () => {
 		inspectHooks(
 			buildTree({
 				"src/soup/features/find.mjs": buildFeatureTree(
-					"// A comment also says $('#find').\n" + definition,
+					`// A comment also says $('#find').\n${definition}`,
 				),
 			}),
 		);
@@ -134,10 +134,10 @@ describe("hooks check", () => {
 		const lawful = inspectHooks(
 			buildTree({
 				"src/soup/features/find.mjs": buildFeatureTree(
-					queries.replace(
+					`${queries.replace(
 						'querySelector("#find");',
 						'querySelector("#other");',
-					) + ' /* querySelector("#find"); */ // querySelector("#find");\n',
+					)} /* querySelector("#find"); */ // querySelector("#find");\n`,
 				),
 			}),
 		);

@@ -27,7 +27,7 @@ export const requireCompilerResult = (result, stage) => {
 			stage +
 				" compiler failed: " +
 				(error?.message ??
-					(signal || "exit " + status + (stderr ? " with stderr" : ""))),
+					(signal || `exit ${status}${stderr ? " with stderr" : ""}`)),
 			{ cause: error },
 		);
 
@@ -47,8 +47,7 @@ export const readInstallation = (
 	const lock = readRootRecord(root, settings.lock, { realPath, readText });
 	const packageLock = lock.packages;
 	const pins = manifest.devDependencies;
-	const native =
-		"@typescript/typescript-" + process.platform + "-" + process.arch;
+	const native = `@typescript/typescript-${process.platform}-${process.arch}`;
 	const compilerFolder = realPath(
 		join(root, settings.packageFolder, settings.packages.compiler),
 	);
@@ -104,7 +103,7 @@ export const readInstallation = (
 			compiler.optionalDependencies[native] !== compiler.version
 		)
 			throw new Error(
-				native + " does not match the TypeScript compiler version",
+				`${native} does not match the TypeScript compiler version`,
 			);
 	}
 
@@ -112,7 +111,7 @@ export const readInstallation = (
 
 	if (
 		version.status !== 0 ||
-		version.stdout.trim() !== "Version " + compiler.version
+		version.stdout.trim() !== `Version ${compiler.version}`
 	)
 		throw new Error("TypeScript executable does not report its pinned version");
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderAbout } from "../../../../../src/cloudsunset/features/about/about-view.mjs";
-import { builtDocument } from "../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../fixtures/shared/built-document.mjs";
 
 function renderSampleAbout(order) {
 	return builtDocument(
@@ -23,17 +23,14 @@ function renderSampleAbout(order) {
 			},
 			checkedDay: "2027-01-02",
 			checkedDayField: "register#day",
-			renderDay: (day, field) =>
-				'<time data-field="' + field + '">' + day + "</time>",
+			renderDay: (day, field) => `<time data-field="${field}">${day}</time>`,
 			renderLabelledWord: (key, { tag = "span", fill } = {}) =>
-				"<" + tag + ">" + (fill?.date ?? key) + "</" + tag + ">",
+				`<${tag}>${fill?.date ?? key}</${tag}>`,
 			renderWord: (_key, _count, slots) =>
 				slots.first + slots.separator + slots.last,
 			renderAboutCredits: () => "Credits",
-			renderAwsReference: (href, key) =>
-				'<a href="' + href + '">' + key + "</a>",
-			renderOutwardLink: (url, text) =>
-				'<a href="' + url + '">' + text + "</a>",
+			renderAwsReference: (href, key) => `<a href="${href}">${key}</a>`,
+			renderOutwardLink: (url, text) => `<a href="${url}">${text}</a>`,
 		}),
 	);
 }

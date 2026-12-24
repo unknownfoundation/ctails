@@ -24,7 +24,7 @@ const {
 // A missing interface word stops the build before a reader can see its untranslated key.
 function readRawWord(key, count) {
 	const found = findWord(key);
-	if (found === undefined) throw new Error("no word " + key);
+	if (found === undefined) throw new Error(`no word ${key}`);
 	usedWordKeys.add(key);
 	return resolveWordForm(found, count);
 }

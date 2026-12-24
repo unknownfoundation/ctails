@@ -8,10 +8,14 @@ import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.m
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 
+const SPAN_CLASS_CORNER_FIELD_PATTERN =
+	/<span class="corner">(.*?)<\/span><span class="field">/;
+const CLASS_RANK_PATTERN = /^<b class="rank"[^>]*>★<\/b>$/;
+
 it("preserves service order and marks only the matched list entry", () => {
 	const html = renderCollectAim(["s3", "ebs"], [false, true], {
 		service: (id) => ({ tile: "<svg/>", service: id }),
-		formatWord: (key, { service }) => key + " " + service,
+		formatWord: (key, { service }) => `${key} ${service}`,
 		escape: String,
 	});
 	assert.equal(
@@ -54,10 +58,8 @@ it("preserves service order and marks only the matched list entry", () => {
 			{ formatWord: word, formatSuitWord: () => "", escape: formatHtmlText },
 		);
 		for (const face of [last, collect]) {
-			const corner = face.match(
-				/<span class="corner">(.*?)<\/span><span class="field">/,
-			)[1];
-			assert.match(corner, /^<b class="rank"[^>]*>★<\/b>$/);
+			const corner = face.match(SPAN_CLASS_CORNER_FIELD_PATTERN)[1];
+			assert.match(corner, CLASS_RANK_PATTERN);
 		}
 	});
 }

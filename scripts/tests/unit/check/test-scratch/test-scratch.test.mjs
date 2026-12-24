@@ -37,7 +37,7 @@ for (const [label, address] of [
 	["the test module filename", "import.meta.filename"],
 	["the converted test module URL", "fileURLToPath(import.meta.url)"],
 ]) {
-	it("refuses a write addressed through " + label, () => {
+	it(`refuses a write addressed through ${label}`, () => {
 		const file = "tests/unit/soup/probe.test.mjs";
 		const source = [
 			'import { writeFileSync } from "node:fs";',
@@ -81,7 +81,7 @@ it("checks helper Git calls in the tool test and shared testing trees", () => {
 	]) {
 		assert.deepEqual(check(path, source), {
 			findings: [
-				path + ":2: create Git repositories through the shared test fixture",
+				`${path}:2: create Git repositories through the shared test fixture`,
 			],
 			observations: [],
 			checkedFiles: 1,

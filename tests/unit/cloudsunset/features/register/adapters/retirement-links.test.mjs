@@ -5,7 +5,7 @@ import {
 	readRetirementLinks,
 } from "../../../../../../src/cloudsunset/features/register/adapters/retirement-links.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("reads distinct displayed link dates and keeps each row’s deadline", (t) => {
 	const page = registerFixture(t);

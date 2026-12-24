@@ -62,7 +62,7 @@ function buildRetirementMarkup({
 		source,
 	}) {
 		const name = partName
-			? renderField(partName, { attrs: ' class="part-name"' }) + " "
+			? `${renderField(partName, { attrs: ' class="part-name"' })} `
 			: "";
 		const description = renderField(note.summary, {
 			attrs: ' class="part-what"',
@@ -258,15 +258,15 @@ export function buildServiceCard({
 		return markup.replace(
 			/data-field="cloudsoup\/areas\/[^"]+?\.json#services\[id=([^\]]+)\]\.statements\[id=([^\]]+)\]\.claim"/g,
 			(attribute, service, statement) => {
-				const id = buildDomId(service + "/" + statement);
+				const id = buildDomId(`${service}/${statement}`);
 				if (claimed.has(id)) return attribute;
 				claimed.add(id);
-				return attribute + ` id="${id}"`;
+				return `${attribute} id="${id}"`;
 			},
 		);
 	}
 
-	function renderServiceCard(card, area, pagePath, article) {
+	function renderServiceCard({ card, area, pagePath, article }) {
 		const {
 			group: serviceGroup,
 			present,

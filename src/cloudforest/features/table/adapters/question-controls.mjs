@@ -5,7 +5,7 @@ import {
 } from "../consts/table-markup.mjs";
 
 function readQuestionControlIdentity(control) {
-	if (control.matches("a[href]")) return "link:" + control.href;
+	if (control.matches("a[href]")) return `link:${control.href}`;
 	const label = control.getAttribute("aria-label");
 	if (label)
 		return JSON.stringify([

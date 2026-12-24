@@ -4,7 +4,7 @@ import { findSeatRange } from "../../../engine/offer.mjs";
 const CONFIG_FIELDS = "cloudforest/config#";
 export const buildRuleSource = (path) => ({ setting: CONFIG_FIELDS + path });
 export const buildGameRuleSource = (game, path) =>
-	buildRuleSource("games." + game + "." + path);
+	buildRuleSource(`games.${game}.${path}`);
 
 export function buildRuleFields({ games, shared }) {
 	return {

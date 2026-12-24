@@ -4,11 +4,13 @@ import "../../shared/node/require-node-version.mjs";
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-	discoverTests,
 	runSuiteCommand,
 	scriptTestGroup,
+} from "../site-test-suites/site-test-suites.mjs";
+import {
 	TEST_CONCURRENCY_FLAG,
-} from "../../../tests/runners/suites.mjs";
+	discoverTests,
+} from "../../shared/repository/test-discovery.mjs";
 import { writeProblemLine } from "../../shared/repository/output-lines.mjs";
 import { buildTestChildEnvironment } from "./build-test-child-environment.mjs";
 import { SCRIPT_TEST_LEVELS } from "./settings.mjs";
@@ -28,9 +30,9 @@ export const selectScriptTests = (root, files, { folder, inventory }) => {
 		throw new Error("repeated test file");
 	for (const file of selected)
 		if (!eligible.includes(file))
-			throw new Error(file + ": not an eligible test file");
+			throw new Error(`${file}: not an eligible test file`);
 	if (!selected.length)
-		throw new Error(folder + ": no .test.mjs files selected");
+		throw new Error(`${folder}: no .test.mjs files selected`);
 
 	return selected;
 };

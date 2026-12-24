@@ -53,7 +53,7 @@ const checkCoreBinding = async (
 	{ root, hasPath, readFileText },
 	readStartup,
 ) => {
-	if (!hasPath(join(root, corePath))) return "no core module " + corePath;
+	if (!hasPath(join(root, corePath))) return `no core module ${corePath}`;
 
 	const coreSource = readFileText(join(root, corePath));
 	const initialization = readKeyboardInitializer(
@@ -63,7 +63,7 @@ const checkCoreBinding = async (
 			parts.includes(part) ? readFileText(join(root, part)) : undefined,
 	);
 
-	if (!initialization) return corePath + " must export one initializer";
+	if (!initialization) return `${corePath} must export one initializer`;
 
 	const {
 		declaration,
@@ -198,12 +198,16 @@ const readSuccessfulStartup = async (
 	const stub = buildPageStub(onListenerRegistration);
 	const buildImportStub = (path, coreExports) => {
 		const file = posix.join(posix.dirname(entry), path);
-		const names =
-			file === core
-				? coreExports
-				: file === manager
-					? ["bindKeyboard", "bindKeyAction"]
-					: [];
+		let names;
+		if (file === core) {
+			names = coreExports;
+		} else {
+			if (file === manager) {
+				names = ["bindKeyboard", "bindKeyAction"];
+			} else {
+				names = [];
+			}
+		}
 
 		const exports = Object.fromEntries(names.map((name) => [name, undefined]));
 		if (file === core) Object.setPrototypeOf(exports, null);
@@ -240,7 +244,7 @@ const readSuccessfulStartup = async (
 		const coreExports = await readExports(coreSource);
 		const program = compileEntry(source);
 		await runInNewContext(
-			program + "\nmodule.exports.startPage(settings);",
+			`${program}\nmodule.exports.startPage(settings);`,
 			{
 				module,
 				exports: module.exports,
@@ -262,7 +266,12 @@ const readSuccessfulStartup = async (
 };
 
 const resolveInstrumentedSource = (source, functions) => {
-	const ast = parse(source, { ecmaVersion: "latest", sourceType: "module" });
+	let editedSource = source;
+
+	const ast = parse(editedSource, {
+		ecmaVersion: "latest",
+		sourceType: "module",
+	});
 	const edits = ast.body.flatMap((statement) => {
 		const node =
 			statement.type === "ExportNamedDeclaration"
@@ -282,9 +291,10 @@ const resolveInstrumentedSource = (source, functions) => {
 	});
 
 	for (const { start, end, text } of edits.reverse())
-		source = source.slice(0, start) + text + source.slice(end);
+		editedSource =
+			editedSource.slice(0, start) + text + editedSource.slice(end);
 
-	return source;
+	return editedSource;
 };
 
 const compileRefusedKeyboard = async ({ root, entry, readInstrumented }) => {

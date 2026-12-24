@@ -333,12 +333,16 @@ const resolveDay = (name, day, context) => {
 export const resolveClockText = (input, resolve, setting) => {
 	const source =
 		input && typeof input === "object" && Object.keys(input).length === 1;
-	const seconds =
-		source && typeof input.field === "string"
-			? resolve(input.field)?.value
-			: source && typeof input.setting === "string"
-				? setting?.(input.setting)?.value
-				: input;
+	let seconds;
+	if (source && typeof input.field === "string") {
+		seconds = resolve(input.field)?.value;
+	} else {
+		if (source && typeof input.setting === "string") {
+			seconds = setting?.(input.setting)?.value;
+		} else {
+			seconds = input;
+		}
+	}
 
 	return Number.isSafeInteger(seconds) && seconds >= 0
 		? formatClockFigure(seconds)
@@ -440,15 +444,19 @@ const readSourcedValue = (name, valueDescription, options) => {
 	if (!source) return { error: `gives no source for {${name}}` };
 	if (source === "label") return readWordValue(name, valueDescription, options);
 
-	const lookup =
-		source === "field"
-			? context.resolve
-			: source === "setting"
-				? context.readSetting
-				: context.readSupplement;
+	let lookup;
+	if (source === "field") {
+		lookup = context.resolve;
+	} else {
+		if (source === "setting") {
+			lookup = context.readSetting;
+		} else {
+			lookup = context.readSupplement;
+		}
+	}
 	const found = lookup?.(valueDescription[source]) ?? {
 		found: false,
-		why: "no " + source + " reader",
+		why: `no ${source} reader`,
 	};
 
 	if (!found.found)
@@ -770,7 +778,7 @@ const checkNodeMark = (node, mark, evidence) => {
 	const value = node.attributes[mark];
 
 	if (value.trim() === "") {
-		findings.push(where + " carries " + mark + " with no value");
+		findings.push(`${where} carries ${mark} with no value`);
 
 		return computedDates;
 	}
@@ -876,7 +884,7 @@ export const checkTextMarkings = ({
 		const rows = allowed.filter(
 			(row) =>
 				row.site === product &&
-				(path === row.file || path.startsWith(row.file + "#")),
+				(path === row.file || path.startsWith(`${row.file}#`)),
 		);
 		const allowedNodes = new Set();
 		for (const node of listMarkupNodes(page.tree)) {

@@ -45,10 +45,10 @@ export function startPageData() {
 	ranks = new Map(deck.ranks.map((rank) => [rank.rank, rank]));
 
 	rankFields = new Map(
-		forest.rules.rank_bands.flatMap(({ band, ranks }) =>
-			ranks.map((rank, i) => [
+		forest.rules.rank_bands.flatMap(({ band, ranks: bandRanks }) =>
+			bandRanks.map((rank, i) => [
 				rank,
-				"cloudforest/rules.json#rank_bands[band=" + band + "].ranks[" + i + "]",
+				`cloudforest/rules.json#rank_bands[band=${band}].ranks[${i}]`,
 			]),
 		),
 	);
@@ -76,15 +76,15 @@ export { areaNames, faceIds, forest, ruleBook };
 export function buildPrintedRank(rank) {
 	const definition = ranks.get(rank);
 	if (!definition)
-		throw new Error("Missing Forest rank in config/deck.mjs: " + rank);
+		throw new Error(`Missing Forest rank in config/deck.mjs: ${rank}`);
 	return { ...rankFactsByRank.get(rank), ...definition };
 }
 
 export function buildPrintedCard(id, authoredSuit) {
 	const cardRecord = cardsById.get(id);
-	if (!cardRecord) throw new Error("Missing Forest review card " + id);
+	if (!cardRecord) throw new Error(`Missing Forest review card ${id}`);
 	const page = forest.pages[id];
-	if (!page) throw new Error("Missing Forest page for " + id);
+	if (!page) throw new Error(`Missing Forest page for ${id}`);
 	const suit = authoredSuit ?? readCardSuit(cardRecord);
 	const art = artwork.get(suit + cardRecord.rank);
 	if (!art)
@@ -108,12 +108,12 @@ export function buildPrintedCard(id, authoredSuit) {
 
 export function findRankFieldPath(rank) {
 	if (!rankFields.has(rank))
-		throw new Error("Rules book rank bands are missing rank " + rank);
+		throw new Error(`Rules book rank bands are missing rank ${rank}`);
 	return rankFields.get(rank);
 }
 export const buildSoupCardAddress = ({ area, service }, pointer = null) =>
 	buildAddress({
-		page: "cloudsoup/" + area + "/" + service + "/index.html",
+		page: `cloudsoup/${area}/${service}/index.html`,
 		from: "cloudforest/index.html",
 		anchor: pointer,
 	});
@@ -130,12 +130,12 @@ export function buildHandFace(slot, written) {
 	return id ? buildPrintedCard(id) : null;
 }
 
-export function buildGameCatalogueRow(gameId, book, cards) {
+export function buildGameCatalogueRow(gameId, book, catalogueCards) {
 	const rule = book.games[gameId];
-	const offer = buildCatalogueOffer(rule, cards);
+	const offer = buildCatalogueOffer(rule, catalogueCards);
 	return {
 		dataGame: rule.dataGame,
-		isUnavailable: !offer.enabled || !offer.capable,
+		isUnavailable: !(offer.enabled && offer.capable),
 		seats: findSeatRange(rule.seats),
 	};
 }

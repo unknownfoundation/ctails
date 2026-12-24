@@ -28,5 +28,5 @@ export const buildRecordedFontRequest =
 		assert.notEqual(path, "/greek.woff2", address);
 		if (mode === "unavailable" && path === "/Besley.woff2")
 			throw new Error("recorded response failed");
-		return new Response(mode + ":" + path);
+		return new Response(`${mode}:${path}`);
 	};

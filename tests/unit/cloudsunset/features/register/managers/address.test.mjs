@@ -8,7 +8,7 @@ import { applyEntryOpen } from "../../../../../../src/cloudsunset/features/regis
 import {
 	registerFixture,
 	setupRegister,
-} from "../../../../../support/cloudsunset/register-fixture.mjs";
+} from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("an impossible addressed day falls back to the checked day", (t) => {
 	const page = setupRegister(t, { address: "?at=2027-02-29" });

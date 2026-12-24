@@ -21,12 +21,12 @@ const buildNoiseBuffer = (context, duration) => {
 	);
 };
 
-const buildLayerSynthesis = (
+const buildLayerSynthesis = ({
 	settings,
 	calculateDurationSeconds,
 	readMasterGain,
 	drawNoise,
-) => {
+}) => {
 	const { silenceShare: silence } = settings;
 	const buildGainEnvelope = (context, time, { peak, decay, attack }) => {
 		const gainNode = context.createGain();
@@ -291,18 +291,18 @@ const buildCompositeSynthesis = (
 	};
 };
 
-export const buildSoundSynthesis = (
+export const buildSoundSynthesis = ({
 	settings,
 	calculateDurationSeconds,
 	readMasterGain,
-	{ drawNoise, readClock },
-) => {
-	const layers = buildLayerSynthesis(
+	sources: { drawNoise, readClock },
+}) => {
+	const layers = buildLayerSynthesis({
 		settings,
 		calculateDurationSeconds,
 		readMasterGain,
 		drawNoise,
-	);
+	});
 
 	return {
 		...layers,

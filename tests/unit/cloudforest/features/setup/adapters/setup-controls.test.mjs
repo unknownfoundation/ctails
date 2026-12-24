@@ -25,7 +25,7 @@ import {
 	bindPortraitChoiceListeners,
 	bindSetupFieldListeners,
 } from "../../../../../../src/cloudforest/features/setup/adapters/setup-controls.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const setupPage = () =>
 	builtDocument(`
@@ -152,10 +152,15 @@ it("routes field changes to the draft, player names and seat settings", async ()
 
 	page.getElementById("player-name-1").value = "Avery";
 	page.getElementById("player-name-2").value = "River";
-	bindSetupFieldListeners(dialog, selectAll, "seats", {
-		onChange: () => calls.push(["change"]),
-		onNames: (names) => calls.push(["names", names]),
-		onSeats: () => calls.push(["seat settings"]),
+	bindSetupFieldListeners({
+		dialog,
+		selectElements: selectAll,
+		seatsParameter: "seats",
+		listeners: {
+			onChange: () => calls.push(["change"]),
+			onNames: (names) => calls.push(["names", names]),
+			onSeats: () => calls.push(["seat settings"]),
+		},
 	});
 	assert.deepEqual(
 		dialog
@@ -186,13 +191,18 @@ it("carries back and next pointer intents from their nested controls", async () 
 	const dialog = setupPage().getElementById("set");
 	const controls = [];
 
-	bindSetupFieldListeners(dialog, selectAll, "seats", {
-		onPointer: (event, back, next) =>
-			controls.push([
-				event.target.textContent,
-				back()?.className ?? null,
-				next()?.className ?? null,
-			]),
+	bindSetupFieldListeners({
+		dialog,
+		selectElements: selectAll,
+		seatsParameter: "seats",
+		listeners: {
+			onPointer: (event, back, next) =>
+				controls.push([
+					event.target.textContent,
+					back()?.className ?? null,
+					next()?.className ?? null,
+				]),
+		},
 	});
 	await dialog.querySelector(".set-back span").click();
 	await dialog.querySelector(".set-next span").click();
@@ -208,8 +218,13 @@ it("prevents default dialog cancellation before dispatching its intent", () => {
 	const event = new Event("cancel", { cancelable: true });
 	const cancellations = [];
 
-	bindSetupFieldListeners(dialog, () => [], "seats", {
-		onCancel: () => cancellations.push(event.defaultPrevented),
+	bindSetupFieldListeners({
+		dialog,
+		selectElements: () => [],
+		seatsParameter: "seats",
+		listeners: {
+			onCancel: () => cancellations.push(event.defaultPrevented),
+		},
 	});
 	dialog.dispatchEvent(event);
 
@@ -224,13 +239,13 @@ it("opens the selected seat's portrait choices and refuses a held portrait", asy
 	const opened = [];
 	const selected = [];
 
-	bindPortraitChoiceListeners(
+	bindPortraitChoiceListeners({
 		dialog,
 		choices,
-		selectAll,
-		(opener) => opened.push(opener),
-		(portrait) => selected.push(portrait),
-	);
+		selectElements: selectAll,
+		onOpen: (opener) => opened.push(opener),
+		onSelect: (portrait) => selected.push(portrait),
+	});
 	await secondSeat.click();
 	await choices.querySelector('[data-portrait="hare"] span').fire("click");
 	assert.deepEqual(selected, []);
@@ -266,11 +281,16 @@ it("normalizes typed names, caps them on blur and clears the typed value after a
 	const first = page.getElementById("player-name-1");
 	const calls = [];
 
-	bindPlayerNameListeners(dialog, select, selectAll, {
-		onName: (field) => calls.push(["name", field.id, field.value]),
-		onDraw: (field) => calls.push(["draw", field.id, field.value]),
-		onDrawn: () => calls.push(["drawn"]),
-		cappedName: (name) => name.slice(0, 4),
+	bindPlayerNameListeners({
+		dialog,
+		findElement: select,
+		selectElements: selectAll,
+		listeners: {
+			onName: (field) => calls.push(["name", field.id, field.value]),
+			onDraw: (field) => calls.push(["draw", field.id, field.value]),
+			onDrawn: () => calls.push(["drawn"]),
+			cappedName: (name) => name.slice(0, 4),
+		},
 	});
 	first.value = "Ash\r\nTree";
 	await first.fire("input");

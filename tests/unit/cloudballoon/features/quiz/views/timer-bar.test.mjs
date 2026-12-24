@@ -9,7 +9,7 @@ it("draws the supplied clock digits and keeps a paused fractional bar stationary
 	assert.equal(
 		formatTimerClock(
 			65,
-			(_key, { minutes, seconds }) => minutes + ":" + seconds,
+			(_key, { minutes, seconds }) => `${minutes}:${seconds}`,
 		),
 		"1:05",
 	);

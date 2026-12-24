@@ -24,14 +24,18 @@ export function buildCollectBoardPresentation({
 	if (!activeQuestion) return { state: tablePosition.phase, html: "" };
 	const place = tablePosition.cardPlaces[activeQuestion.placeId];
 	if (!place)
-		throw new Error("Collect question has no card: " + activeQuestion.id);
-	const difficulty = words("collect.difficulty." + place.type);
-	const service =
-		place.kind === JOKER_KIND_ID
-			? formatWord("card.joker")
-			: place.service
-				? serviceName(place.service)
-				: formatWord("collect.unmarked");
+		throw new Error(`Collect question has no card: ${activeQuestion.id}`);
+	const difficulty = words(`collect.difficulty.${place.type}`);
+	let service;
+	if (place.kind === JOKER_KIND_ID) {
+		service = formatWord("card.joker");
+	} else {
+		if (place.service) {
+			service = serviceName(place.service);
+		} else {
+			service = formatWord("collect.unmarked");
+		}
+	}
 	if (!service)
 		throw new Error(
 			"Collect question card " +
@@ -64,9 +68,9 @@ export function buildFlashBoardPresentation({
 		answered.delete(activeQuestion.slotId);
 	const slots = tablePosition.zones.laid.map((id, index) => {
 		const record = card(tablePosition.flash.questions[index]);
-		if (!record) throw new Error("Flash: no reserved face for " + id);
+		if (!record) throw new Error(`Flash: no reserved face for ${id}`);
 		const area = areaNames[record.area];
-		if (!area) throw new Error("Flash: missing area for " + id);
+		if (!area) throw new Error(`Flash: missing area for ${id}`);
 		return {
 			id,
 			record,
@@ -78,16 +82,23 @@ export function buildFlashBoardPresentation({
 			),
 		};
 	});
-	const state = result
-		? result.outcome === VERDICT_LATE
-			? VERDICT_LATE
-			: "marked"
-		: activeQuestion
-			? tablePosition.phase
-			: "pick";
+	let state;
+	if (result) {
+		if (result.outcome === VERDICT_LATE) {
+			state = VERDICT_LATE;
+		} else {
+			state = "marked";
+		}
+	} else {
+		if (activeQuestion) {
+			state = tablePosition.phase;
+		} else {
+			state = "pick";
+		}
+	}
 	const effect = result
 		? {
-				count: result.delta > 0 ? "+" + result.delta : result.delta,
+				count: result.delta > 0 ? `+${result.delta}` : result.delta,
 				magnitude: Math.abs(result.delta),
 			}
 		: null;
@@ -107,15 +118,24 @@ export function buildLadderBoardPresentation({
 	result,
 	question,
 }) {
-	const state = result
-		? result.outcome === VERDICT_LATE
-			? VERDICT_LATE
-			: result.delta > 0
-				? "up"
-				: result.delta < 0
-					? "down"
-					: "stay"
-		: tablePosition.phase;
+	let state;
+	if (result) {
+		if (result.outcome === VERDICT_LATE) {
+			state = VERDICT_LATE;
+		} else {
+			if (result.delta > 0) {
+				state = "up";
+			} else {
+				if (result.delta < 0) {
+					state = "down";
+				} else {
+					state = "stay";
+				}
+			}
+		}
+	} else {
+		state = tablePosition.phase;
+	}
 	return renderLadderBoard({
 		state,
 		showQuestion: Boolean(activeQuestion),
@@ -147,17 +167,20 @@ export function buildLastCardBoardPresentation({
 			});
 		if (pending && !["penalty", "king"].includes(pending.kind))
 			effects.push({
-				key: "card.effect." + pending.kind,
+				key: `card.effect.${pending.kind}`,
 				className: "effect",
 				values: { count: pending.count },
 			});
 	}
-	const state =
-		result?.outcome ??
-		(activeQuestion.revealed
-			? "shown"
-			: activeQuestion.picks.length
-				? "picked"
-				: "played");
+	const resolveQuestionMark = () => {
+		if (activeQuestion.revealed) {
+			return "shown";
+		}
+		if (activeQuestion.picks.length) {
+			return "picked";
+		}
+		return "played";
+	};
+	const state = result?.outcome ?? resolveQuestionMark();
 	return renderLastCardBoard({ state, effects, words, question });
 }

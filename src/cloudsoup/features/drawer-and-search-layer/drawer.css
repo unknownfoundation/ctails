@@ -55,13 +55,11 @@
 
 .script-ready .side {
 	scrollbar-color: var(--scroll-thumb) transparent;
-}
-
-.script-ready .side {
 	scrollbar-width: var(--thin-scrollbar-width);
 	transition: transform calc(var(--dur-open) * var(--motion-share))
 		var(--easing-out);
 }
+
 .still .side {
 	transition: none;
 }

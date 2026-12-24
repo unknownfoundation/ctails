@@ -2,15 +2,17 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindSearchPart } from "../../../../../src/cloudsoup/features/search/load-search-adapter.mjs";
 
+const SEARCH_LOADER_COULD_NOT_PATTERN = /search loader could not be loaded/;
+
 it("opens the part list once and retries the registered part by name", async () => {
 	const observations = [];
 	const library = {
 		start: (options) => {
 			observations.push(options);
 			return {
-				retry: async (name) => {
+				retry: (name) => {
 					observations.push(name);
-					return { state: "ready", content: [] };
+					return Promise.resolve({ state: "ready", content: [] });
 				},
 			};
 		},
@@ -78,7 +80,7 @@ it("removes a failed loader and reports why search could not start", async () =>
 	const loader = bindSearchPart(
 		{
 			createElement: () => tag,
-			head: { append() {} },
+			head: { append: () => undefined },
 		},
 		() => undefined,
 		{ dataset: { loader: "loader.js" } },
@@ -86,6 +88,6 @@ it("removes a failed loader and reports why search could not start", async () =>
 	const failed = loader.loadParts();
 	assert.equal(typeof tag.onerror, "function");
 	tag.onerror();
-	await assert.rejects(failed, /search loader could not be loaded/);
+	await assert.rejects(failed, new RegExp(SEARCH_LOADER_COULD_NOT_PATTERN));
 	assert.equal(removed, true);
 });

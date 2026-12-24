@@ -8,6 +8,22 @@ import {
 	resolveStaleWordSets,
 } from "../../../../check/closed-words/check-closed-words.mjs";
 
+const NAMES_NO_CLOSED_SET_IN_THE_PRODUCT_DATA_SETS_JSON_PATTERN =
+	/names no closed set in the product’s data\/closed-sets\.json/;
+const UNKNOWN_SIZE_VALUE_PATTERN =
+	/shows the value "medium", which the set cloudsoup\/areas#size does not hold/;
+const WITH_NO_DATA_LABEL_THE_VALUE_HAS_WORD_PATTERN =
+	/with no data-label: the value has no word/;
+const UNKNOWN_SIZE_WORD_PATTERN = /by the key size\.tiny, which names no word/;
+const SHOWS_TINY_FOR_SMALL_ITS_WORD_SIZE_IS_PATTERN =
+	/shows "Tiny" for "small".+its word size\.small is "Small"/;
+const WRONG_SIZE_WORD_MAPPING_PATTERN =
+	/by the word size\.large, which closed-words\/words\.json maps to size\.small/;
+const CARRIES_DATA_CLOSED_SET_AND_VALUE_APART_PATTERN =
+	/carries data-closed-set and data-closed-value apart/;
+const WRONG_LAZY_SIZE_WORD_PATTERN =
+	/later\/sizes\.js.*shows "Large" for "small".*its word size\.small is "Small"/;
+
 const SET = "cloudsoup/areas#size";
 const SETS = [
 	{
@@ -65,7 +81,7 @@ describe("closed-words judge", () => {
 					set: "cloudsoup/areas#mood",
 				}),
 			)[0],
-			/names no closed set in the product’s data\/closed-sets\.json/,
+			NAMES_NO_CLOSED_SET_IN_THE_PRODUCT_DATA_SETS_JSON_PATTERN,
 		);
 	});
 
@@ -74,26 +90,26 @@ describe("closed-words judge", () => {
 			readFindings(
 				buildShownWord("medium", "size.small", { text: "Small" }),
 			)[0],
-			/shows the value "medium", which the set cloudsoup\/areas#size does not hold/,
+			UNKNOWN_SIZE_VALUE_PATTERN,
 		);
 	});
 
 	it("finds a value with no data-label", () => {
 		assert.match(
 			readFindings(buildShownWord("small", "", { text: "Small" }))[0],
-			/with no data-label: the value has no word/,
+			WITH_NO_DATA_LABEL_THE_VALUE_HAS_WORD_PATTERN,
 		);
 	});
 
 	it("finds a key that names no word, and a text that is not the word", () => {
 		assert.ok(
 			readFindings(buildShownWord("small", "size.tiny", { text: "Tiny" })).some(
-				(finding) => /by the key size\.tiny, which names no word/.test(finding),
+				(finding) => UNKNOWN_SIZE_WORD_PATTERN.test(finding),
 			),
 		);
 		assert.match(
 			readFindings(buildShownWord("small", "size.small", { text: "Tiny" }))[0],
-			/shows "Tiny" for "small".+its word size\.small is "Small"/,
+			SHOWS_TINY_FOR_SMALL_ITS_WORD_SIZE_IS_PATTERN,
 		);
 	});
 
@@ -101,11 +117,7 @@ describe("closed-words judge", () => {
 		assert.ok(
 			readFindings(
 				buildShownWord("small", "size.large", { text: "Large" }),
-			).some((finding) =>
-				/by the word size\.large, which closed-words\/words\.json maps to size\.small/.test(
-					finding,
-				),
-			),
+			).some((finding) => WRONG_SIZE_WORD_MAPPING_PATTERN.test(finding)),
 		);
 	});
 
@@ -114,11 +126,11 @@ describe("closed-words judge", () => {
 			readFindings(
 				'<b data-closed-value="small" data-label="size.small">Small</b>',
 			)[0],
-			/carries data-closed-set and data-closed-value apart/,
+			CARRIES_DATA_CLOSED_SET_AND_VALUE_APART_PATTERN,
 		);
 		assert.match(
 			readFindings(`<b data-closed-set="${SET}">Small</b>`)[0],
-			/carries data-closed-set and data-closed-value apart/,
+			CARRIES_DATA_CLOSED_SET_AND_VALUE_APART_PATTERN,
 		);
 	});
 
@@ -205,10 +217,7 @@ const checkPartAndPage = (partLabel) =>
 it("names the part that uses a sibling’s word while the page shows the same value correctly", () => {
 	const result = checkPartAndPage("Large");
 	assert.equal(result.findings.length, 1);
-	assert.match(
-		result.findings[0],
-		/later\/sizes\.js.*shows "Large" for "small".*its word size\.small is "Small"/,
-	);
+	assert.match(result.findings[0], WRONG_LAZY_SIZE_WORD_PATTERN);
 	assert.deepEqual(result.counts, { "shown values": 2, "shown sets": 1 });
 });
 

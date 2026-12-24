@@ -2,6 +2,20 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readPageRegistry } from "../../../../src/shared/build/read-page-registry.mjs";
 
+const INVALID_STATE_AREA_REGISTRY_PATTERN = /invalid state in area registry/;
+const BUILD_REGISTRIES_COMPUTE_REGISTRY_PATTERN =
+	/build\/registries\/compute-registry\.mjs.*missing\.html.*\?state=away/;
+const DUPLICATE_PARAMETER_RECORD_PATTERN = /duplicate parameter record/;
+const UNREGISTERED_PAGE_PATTERN = /unregistered page/;
+const DUPLICATE_PAGE_DECLARATION_COMPUTE_PATTERN =
+	/duplicate page declaration compute\/index\.html/;
+const DUPLICATE_STATE_BUILD_REGISTRIES_PATTERN =
+	/duplicate state.*build\/registries\/compute-registry\.mjs.*build\/registries\/storage-registry\.mjs/;
+const DUPLICATE_INLINE_PARAMETERS_PATTERN = /duplicate inline parameters/;
+const INVALID_AREA_REGISTRY_REFERENCE_PATTERN =
+	/invalid area registry reference/;
+const DUPLICATE_PAGE_DECLARATION_PATTERN = /duplicate page declaration/;
+
 const file = "example/page-registry.mjs";
 const parameterFile = "example/parameters.mjs";
 const record = {
@@ -31,11 +45,11 @@ it("resolves the companion registry while preserving page and state declarations
 it("refuses duplicate names, unknown pages and an inline duplicate registry", () => {
 	assert.throws(
 		() => readPageRegistry(file, read([record, record])),
-		/duplicate parameter record/,
+		new RegExp(DUPLICATE_PARAMETER_RECORD_PATTERN),
 	);
 	assert.throws(
 		() => readPageRegistry(file, read([{ ...record, pages: ["other.html"] }])),
-		/unregistered page/,
+		new RegExp(UNREGISTERED_PAGE_PATTERN),
 	);
 	assert.throws(
 		() =>
@@ -46,7 +60,7 @@ it("refuses duplicate names, unknown pages and an inline duplicate registry", ()
 					pages: { "index.html": { params: { find: record } } },
 				}),
 			),
-		/duplicate inline parameters/,
+		new RegExp(DUPLICATE_INLINE_PARAMETERS_PATTERN),
 	);
 });
 
@@ -75,8 +89,8 @@ const readArea =
 			{
 				[file]: main,
 				[parameterFile]: [areaParameter],
-				["example/" + areaPath]: area,
-				["example/" + secondAreaPath]: secondArea,
+				[`example/${areaPath}`]: area,
+				[`example/${secondAreaPath}`]: secondArea,
 			}[path],
 		);
 
@@ -113,7 +127,7 @@ it("refuses repeated or nonlocal area registry references", () => {
 	])
 		assert.throws(
 			() => readPageRegistry(file, readArea({ ...pages, areaRegistries })),
-			/invalid area registry reference/,
+			new RegExp(INVALID_AREA_REGISTRY_REFERENCE_PATTERN),
 		);
 });
 
@@ -128,7 +142,7 @@ it("refuses overlapping declarations and states outside an area registry", () =>
 					areaRegistry,
 				),
 			),
-		/duplicate page declaration/,
+		new RegExp(DUPLICATE_PAGE_DECLARATION_PATTERN),
 	);
 	assert.throws(
 		() =>
@@ -139,7 +153,7 @@ it("refuses overlapping declarations and states outside an area registry", () =>
 					{ ...areaRegistry, states: pages.states },
 				),
 			),
-		/invalid state in area registry/,
+		new RegExp(INVALID_STATE_AREA_REGISTRY_PATTERN),
 	);
 });
 
@@ -173,7 +187,7 @@ it("names an undeclared page, its state and its shard", () => {
 					},
 				),
 			),
-		/build\/registries\/compute-registry\.mjs.*missing\.html.*\?state=away/,
+		new RegExp(BUILD_REGISTRIES_COMPUTE_REGISTRY_PATTERN),
 	);
 });
 
@@ -188,7 +202,7 @@ it("refuses a second declaration of a page even when it has no states", () => {
 					{ pages: areaRegistry.pages, states: [] },
 				),
 			),
-		/duplicate page declaration compute\/index\.html/,
+		new RegExp(DUPLICATE_PAGE_DECLARATION_COMPUTE_PATTERN),
 	);
 });
 
@@ -203,6 +217,6 @@ it("names both shards when the same page address occurs twice", () => {
 					{ ...secondAreaRegistry, states: areaRegistry.states },
 				),
 			),
-		/duplicate state.*build\/registries\/compute-registry\.mjs.*build\/registries\/storage-registry\.mjs/,
+		new RegExp(DUPLICATE_STATE_BUILD_REGISTRIES_PATTERN),
 	);
 });

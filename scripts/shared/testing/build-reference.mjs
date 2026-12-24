@@ -53,18 +53,33 @@ export const productFiles = (
 	const pages = productPages(root, site);
 	const own = builtFiles(join(dist, site)).map((path) => join(site, path));
 	const current = join(root, "src", site, "build/config.mjs");
-	const config = historical
-		? (referenceSourceFile(root, site, "build/config.mjs") ??
+	let config;
+	if (historical) {
+		config =
+			referenceSourceFile(root, site, "build/config.mjs") ??
 			referenceSourceFile(root, site, "pages/config.mjs") ??
-			referenceSourceFile(root, site, "build.json"))
-		: existsSync(current)
-			? current
-			: undefined;
-	const manifest = config
-		? config.endsWith(".mjs")
-			? readPageSettings(config, root, REPOSITORY_LAYOUT.distributionFolder)
-			: JSON.parse(readFileSync(config, "utf8"))
-		: {};
+			referenceSourceFile(root, site, "build.json");
+	} else {
+		if (existsSync(current)) {
+			config = current;
+		} else {
+			config = undefined;
+		}
+	}
+	let manifest;
+	if (config) {
+		if (config.endsWith(".mjs")) {
+			manifest = readPageSettings(
+				config,
+				root,
+				REPOSITORY_LAYOUT.distributionFolder,
+			);
+		} else {
+			manifest = JSON.parse(readFileSync(config, "utf8"));
+		}
+	} else {
+		manifest = {};
+	}
 	const {
 		buildPageResourceGraph,
 	} = require("../delivery/build-page-resource-graph.mjs");
@@ -185,7 +200,7 @@ const openBuildRevision = (reference, root) => {
 		"rev-parse",
 		"--verify",
 		"--end-of-options",
-		reference + "^{tree}",
+		`${reference}^{tree}`,
 	])
 		.toString()
 		.trim();

@@ -13,8 +13,12 @@ it("chooses the largest compatible group even when the first card touches two fa
 		{ id: "two", rests_on: ["b"] },
 	];
 	assert.equal(countIndependentStock(cards), 2);
-	assert.deepEqual(selectIndependentQuestions(cards, null, new Set()), [
-		cards[1],
-		cards[2],
-	]);
+	assert.deepEqual(
+		selectIndependentQuestions({
+			questions: cards,
+			random: null,
+			answered: new Set(),
+		}),
+		[cards[1], cards[2]],
+	);
 });

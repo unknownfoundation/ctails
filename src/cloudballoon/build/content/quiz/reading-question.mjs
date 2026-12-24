@@ -13,7 +13,7 @@ export function buildReadingQuestion(question, index, total) {
 	};
 	const field = question.field;
 	const correctChoices = selectCorrectChoices(question).map((choice) => ({
-		field: field + ".choices[" + question.choices.indexOf(choice) + "].text",
+		field: `${field}.choices[${question.choices.indexOf(choice)}].text`,
 		text: choice.text,
 	}));
 	return {

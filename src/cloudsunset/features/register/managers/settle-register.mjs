@@ -120,15 +120,15 @@ export function showRegisterGroups(index) {
 				firstQuarterLabel.original,
 			),
 		);
-	paintPassedGroup(
-		goneBy,
-		goneByWords,
-		passed.length > 0,
-		formatWordSlots(registerPayload.goneBy, {
+	paintPassedGroup({
+		target: goneBy,
+		label: goneByWords,
+		visible: passed.length > 0,
+		words: formatWordSlots(registerPayload.goneBy, {
 			date: formatShownDay(index),
 			count: passed.length,
 		}),
-	);
+	});
 	showVersionGroups(index, versionsByGroup, counts);
 	const query = readSearchText();
 	if (query) applySearchFilter(query, false);

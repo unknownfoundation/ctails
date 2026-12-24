@@ -17,7 +17,7 @@ const prepareDump = ({ markup = tags, errors = [] } = {}) => {
 			return markup;
 		},
 		errors: () => errors,
-		frame: () => image,
+		captureFrame: () => image,
 	};
 	return {
 		requests,
@@ -60,8 +60,8 @@ it("selects named and default viewports and pairs each address with its markup a
 	assert.deepEqual(
 		ready.writes,
 		["phone-360", "tablet-768", "wide"].flatMap((name) => [
-			[output + "/" + name + ".html", tags],
-			[output + "/" + name + ".png", image],
+			[`${output}/${name}.html`, tags],
+			[`${output}/${name}.png`, image],
 		]),
 	);
 	assert.deepEqual(ready.messages, [
@@ -80,7 +80,7 @@ for (const [markup, errors, problem] of [
 			await runDumpPages(["--out", output, "one=page"], ready.effects),
 			1,
 		);
-		assert.deepEqual(ready.problems, ["dump: one: " + problem]);
+		assert.deepEqual(ready.problems, [`dump: one: ${problem}`]);
 		assert.deepEqual(ready.writes, []);
 		assert.deepEqual(ready.messages, []);
 	});
@@ -93,13 +93,13 @@ for (const [args, problem] of [
 		"invalid or repeated page name in unknown-job",
 	],
 ]) {
-	it("refuses " + problem + " before opening a page", async () => {
+	it(`refuses ${problem} before opening a page`, async () => {
 		const ready = prepareDump();
 		const { readOutputPath: _mockPath, ...effects } = ready.effects;
 		assert.equal(await runDumpPages(args, effects), 1);
 		assert.deepEqual(ready.ports, []);
 		assert.deepEqual(ready.writes, []);
 		assert.deepEqual(ready.messages, []);
-		assert.deepEqual(ready.problems, ["dump: " + problem]);
+		assert.deepEqual(ready.problems, [`dump: ${problem}`]);
 	});
 }

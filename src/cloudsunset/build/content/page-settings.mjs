@@ -7,7 +7,7 @@ import { SOURCE_ROOT, configFolder } from "../paths.mjs";
 const readConfiguration = (name) =>
 	readSourceRecord(
 		buildSourceFileReader(SOURCE_ROOT).read(
-			join(configFolder, name + ".mjs"),
+			join(configFolder, `${name}.mjs`),
 			"utf8",
 		),
 	);
@@ -29,9 +29,9 @@ function readKeyedSettings(file, key, value) {
 	);
 	if (
 		Object.keys(settings).length !== rows.length ||
-		rows.some((row) => !row[key] || !row[value])
+		rows.some((row) => !(row[key] && row[value]))
 	) {
-		throw new Error("Invalid or duplicate entry in config/" + file + ".mjs");
+		throw new Error(`Invalid or duplicate entry in config/${file}.mjs`);
 	}
 	return settings;
 }

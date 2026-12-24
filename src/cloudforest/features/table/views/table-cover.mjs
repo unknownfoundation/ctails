@@ -3,7 +3,7 @@ export const paintTableCover = (table, cover) => {
 };
 
 export const isQuestionReady = (question) =>
-	!question.hidden && !question.getAnimations().length;
+	!(question.hidden || question.getAnimations().length);
 
 export const isQuestionShowing = (question) => question && !question.hidden;
 

@@ -46,7 +46,7 @@ export const questionPart = (book = ruleBook) =>
 	buildQuestionPart(book.shared.timer, readQuestionWords());
 export const pileMarkup = () => pile(readPileMarkup());
 export const shortSheet = (game, book = ruleBook, services) =>
-	renderRulesSheet(game, book, services, readRulesMarkup());
+	renderRulesSheet({ gameId: game, book, services, markup: readRulesMarkup() });
 export const gameCards = (game, book = ruleBook) =>
 	renderGameCards(game, book, readRulesMarkup());
 export const gameChoice = (logos, book) =>

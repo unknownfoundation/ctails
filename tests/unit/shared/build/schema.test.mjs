@@ -6,6 +6,18 @@ import {
 	SchemaError,
 } from "../../../../src/shared/build/schema.mjs";
 
+const SCHEMA_PATTERN_NO_REGULAR_PATTERN =
+	/schema #: "pattern" is no regular expression/;
+const SCHEMA_TYPE_PATTERN = /schema #: "type" is \[\]/;
+const TABLE_SEATS_INTEGER_PATTERN = /table\.seats.*integer/;
+const SCHEMA_OTHER_VALIDATOR_KNOWS_PATTERN =
+	/schema #: "\$schema" is "other", the validator knows/;
+const PROPERTIES_SEATS_KEYWORD_UNKNOWN_LIMIT_PATTERN =
+	/#\/properties\/seats: the keyword "unknownLimit"/;
+const VALIDATOR_KNOWS_HOLDS_PATTERN = /validator knows and holds/;
+const SCHEMA_TYPE_INTEGER_DATE_PATTERN =
+	/schema #: "type" is \["integer","date"\]/;
+
 it("refuses an unknown schema keyword at the property that declares it", () => {
 	assert.throws(
 		() =>
@@ -14,7 +26,7 @@ it("refuses an unknown schema keyword at the property that declares it", () => {
 			}),
 		(error) =>
 			error instanceof SchemaError &&
-			/#\/properties\/seats: the keyword "unknownLimit"/.test(error.message),
+			PROPERTIES_SEATS_KEYWORD_UNKNOWN_LIMIT_PATTERN.test(error.message),
 	);
 });
 
@@ -27,7 +39,7 @@ it("accepts the same schema with an explicitly ignored generator annotation", ()
 	);
 	assert.throws(
 		() => requireValidSchema({ type: "integer" }, { ignore: ["type"] }),
-		/validator knows and holds/,
+		new RegExp(VALIDATOR_KNOWS_HOLDS_PATTERN),
 	);
 });
 
@@ -42,18 +54,18 @@ it("accepts a complete record and reports the path of a field with the wrong typ
 	assert.deepEqual(checkRecord(schema, { seats: 2 }), []);
 	const findings = checkRecord(schema, { seats: "2" }, { root: "table" });
 	assert.equal(findings.length, 1);
-	assert.match(findings[0], /table\.seats.*integer/);
+	assert.match(findings[0], TABLE_SEATS_INTEGER_PATTERN);
 });
 
 it("reports malformed schema forms at their declared location", () => {
 	for (const [schema, finding] of [
 		[null, "schema #: is not an object"],
+		[{ $schema: "other" }, new RegExp(SCHEMA_OTHER_VALIDATOR_KNOWS_PATTERN)],
+		[{ type: [] }, new RegExp(SCHEMA_TYPE_PATTERN)],
 		[
-			{ $schema: "other" },
-			/schema #: "\$schema" is "other", the validator knows/,
+			{ type: ["integer", "date"] },
+			new RegExp(SCHEMA_TYPE_INTEGER_DATE_PATTERN),
 		],
-		[{ type: [] }, /schema #: "type" is \[\]/],
-		[{ type: ["integer", "date"] }, /schema #: "type" is \["integer","date"\]/],
 		[{ required: [1] }, 'schema #: "required" is a list of key names'],
 		[{ properties: [] }, 'schema #: "properties" is an object of schemas'],
 		[{ items: null }, 'schema #: "items" is one schema for every element'],
@@ -62,7 +74,7 @@ it("reports malformed schema forms at their declared location", () => {
 			{ pattern: 1 },
 			'schema #: "pattern" is a text holding a regular expression',
 		],
-		[{ pattern: "[" }, /schema #: "pattern" is no regular expression/],
+		[{ pattern: "[" }, new RegExp(SCHEMA_PATTERN_NO_REGULAR_PATTERN)],
 		[{ maxItems: 2.5 }, 'schema #: "maxItems" is a whole number from 0 up'],
 		[{ minItems: -1 }, 'schema #: "minItems" is a whole number from 0 up'],
 		[

@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import * as page from "../../../../../src/cloudforest/build/content/page-data.mjs";
 import * as content from "../../../../../src/cloudforest/build/content/content.mjs";
 
+const MISSING_FOREST_RANK_PATTERN = /Missing Forest rank/;
+
 startPageInputs();
 
 describe("Forest page data", () => {
@@ -26,7 +28,10 @@ describe("Forest page data", () => {
 			assert.equal(face.page, page.forest.pages[face.id]);
 		}
 		assert.equal(page.buildHandFace({}, { suit: "absent", rank: "A" }), null);
-		assert.throws(() => page.buildPrintedRank("absent"), /Missing Forest rank/);
+		assert.throws(
+			() => page.buildPrintedRank("absent"),
+			new RegExp(MISSING_FOREST_RANK_PATTERN),
+		);
 		for (const { band, ranks } of page.forest.rules.rank_bands) {
 			ranks.forEach((rank, i) => {
 				assert.equal(

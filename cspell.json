@@ -7,7 +7,6 @@
 		"/%(?:[0-9a-f]{2})[a-z][a-z0-9]*/gi",
 		"/\\b(?:awsBackupDevguide\\w+|efsUg\\w+|vpnS2svpn\\w+|whatisefs|getClientRects|NOREAD|(?:tabular|lining|oldstyle|proportional)-nums)\\b/g"
 	],
-	"import": ["./tool-baselines.json"],
 	"language": "en-GB,en-US",
 	"overrides": [
 		{
@@ -23,6 +22,54 @@
 				"/\\b(?:cloudsop|rooot|chceks|cloudexample|nosuch|cloudinvented|madeup|assis|tant|clau|ctails|ttps|texte à fournir|AlexandertheForester|ebsgp3maximum-iopstype-figure|awsd|dgimsuvy|onkey|uary|ruary|tember|ober)\\b/gi",
 				"/\\\\u[0-9a-f]{4}[a-z0-9]+|Служба/gi"
 			]
+		},
+		{
+			"description": "Forbidden retired class spellings must remain exact for the class-name check and absence assertions.",
+			"filename": [
+				"scripts/check/class-names/settings.mjs",
+				"tests/unit/cloudsoup/features/reference/views/overview.test.mjs",
+				"tests/integration/cloudballoon/build/quiz-question-and-address.test.mjs",
+				"tests/browser/cloudballoon/support/balloon-question-measurements.mjs"
+			],
+			"words": [
+				"dflt",
+				"fband",
+				"gplate",
+				"gstate",
+				"nocard",
+				"nofind",
+				"notime",
+				"tframe",
+				"topbar",
+				"vmark"
+			]
+		},
+		{
+			"description": "Registered review addresses retain their existing query values in the site and journey proof.",
+			"filename": [
+				"src/cloudballoon/**/*.mjs",
+				"tests/**/cloudballoon/**/*.{mjs,json}",
+				"tests/browser/shared/**/*.{mjs,json}"
+			],
+			"words": ["longstem", "picktwo", "sentencepair"]
+		},
+		{
+			"description": "Existing sound cue names are part of the call contract used by the game and its browser journeys.",
+			"filename": [
+				"src/cloudforest/config/sounds.mjs",
+				"src/cloudforest/features/table/engine/table-scene.mjs",
+				"tests/browser/cloudforest/journeys/journeys.json"
+			],
+			"words": ["dealwon"]
+		},
+		{
+			"description": "Existing locale group key connecting the page, its word registry and its proof.",
+			"filename": [
+				"src/sites.mjs",
+				"src/cloudforest/features/setup/views/game-choice.mjs",
+				"tests/integration/cloudforest/page-words.test.mjs"
+			],
+			"words": ["gamedescription"]
 		}
 	],
 	"useGitignore": true,

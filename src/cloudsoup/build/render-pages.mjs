@@ -160,12 +160,12 @@ function buildSitePages() {
 						site: formatHtmlText(siteIdentity.name.text),
 					},
 				}),
-				main: reference.renderServiceCard(
-					view.card,
-					view.area,
-					pagePath,
-					groupById.get(view.card.group),
-				),
+				main: reference.renderServiceCard({
+					service: view.card,
+					area: view.area,
+					path: pagePath,
+					group: groupById.get(view.card.group),
+				}),
 			};
 		}
 		throw new Error(
@@ -208,7 +208,12 @@ const formatControlText = (html) =>
 		.replace(/\s+/g, " ")
 		.trim();
 
-export function renderPages(_manifest, _argumentsList, readStamp, pageAssets) {
+export function renderPages({
+	settings: _manifest,
+	argumentsList: _argumentsList,
+	readStamp,
+	pageAssets,
+}) {
 	requireReferenceIcons(pageAssets.awsIcons);
 	const buildStamp = readStamp();
 	checkFiguresInWords(
@@ -221,7 +226,12 @@ export function renderPages(_manifest, _argumentsList, readStamp, pageAssets) {
 	for (const view of buildSitePages()) {
 		const html = renderPageWithRobotsMetadata(
 			renderPageWithContentPolicy(
-				renderPage(view, posix.dirname(view.at), buildStamp, pageAssets),
+				renderPage({
+					view,
+					folder: posix.dirname(view.at),
+					buildStamp,
+					pageAssets,
+				}),
 			),
 			robotsAgents,
 		);
@@ -281,9 +291,9 @@ export function renderPages(_manifest, _argumentsList, readStamp, pageAssets) {
 	const omittedGroupSummary = emptyGroups.length
 		? `, ${emptyGroups.length} groups without a card left out (${emptyGroups.join(", ")})`
 		: "";
-	console.log(
-		`cloudsoup: ${written.size} pages written (the site's address, ${areas.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${omittedGroupSummary}, ${(bytes / 1024).toFixed(1)} KB, ${readBuildProblemCount()} problems`,
+	process.stdout.write(
+		`cloudsoup: ${written.size} pages written (the site's address, ${areas.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${omittedGroupSummary}, ${(bytes / 1024).toFixed(1)} KB, ${readBuildProblemCount()} problems\n`,
 	);
 	writeLeftOutReport("cloudsoup");
-	return readBuildProblemCount() ? 1 : 0;
+	return Number(readBuildProblemCount() > 0);
 }

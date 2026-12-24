@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderReportView } from "../../../../../../src/cloudballoon/features/quiz/views/report-markup.mjs";
 
+const MI_PICK_PATTERN = /mi-pick/;
+const CLASS_MISSED_TIME_DATA_PATTERN =
+	/class="is-missed is-time" data-question="late"/;
+const NO_ANSWER_TIME_PATTERN = /No answer in time/;
+const CLASS_MISSED_CORRECT_LI_PATTERN =
+	/class="missed-correct"><li><span>Archive<\/span><\/li>/;
+
 it("draws an expired miss with the supplied correct choice and no invented player pick", () => {
 	const question = {
 		id: "late",
@@ -23,11 +30,8 @@ it("draws an expired miss with the supplied correct choice and no invented playe
 		escape: (value) => value,
 		render: () => "",
 	});
-	assert.match(missed, /class="is-missed is-time" data-question="late"/);
-	assert.match(missed, /No answer in time/);
-	assert.match(
-		missed,
-		/class="missed-correct"><li><span>Archive<\/span><\/li>/,
-	);
-	assert.doesNotMatch(missed, /mi-pick/);
+	assert.match(missed, CLASS_MISSED_TIME_DATA_PATTERN);
+	assert.match(missed, NO_ANSWER_TIME_PATTERN);
+	assert.match(missed, CLASS_MISSED_CORRECT_LI_PATTERN);
+	assert.doesNotMatch(missed, MI_PICK_PATTERN);
 });

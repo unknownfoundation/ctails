@@ -40,15 +40,15 @@ function setup({
 			focusWrites.push(node);
 		},
 	};
-	bindLayerKeys(
+	bindLayerKeys({
 		page,
-		{
+		layers: {
 			isDrawerOpen: () => drawerOpen,
 			isSearchOpen: () => searchOpen,
 			hideDrawer: (restore) => actions.push(["close drawer", restore]),
 			hideSearch: (restore) => actions.push(["close search", restore]),
 		},
-		{
+		keyboard: {
 			registerCloser: (callback) => {
 				closer = callback;
 			},
@@ -56,14 +56,14 @@ function setup({
 				key = callback;
 			},
 		},
-		{
+		actions: {
 			clearSearch: () => {
 				actions.push("clear");
 				query = "";
 			},
 			isAboutOpen: () => hasAbout,
 		},
-	);
+	});
 	const press = (keyName = "Tab", shiftKey = false) => {
 		let prevented = false;
 		key({
@@ -109,7 +109,7 @@ for (const [layer, options] of [
 		() => {
 			const { actions, pressEscape } = setup(options);
 			assert.equal(pressEscape(), true);
-			assert.deepEqual(actions, [["close " + layer, true]]);
+			assert.deepEqual(actions, [[`close ${layer}`, true]]);
 		},
 	);
 }

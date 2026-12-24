@@ -5,7 +5,7 @@ import {
 	paintSubgroup,
 	paintVersionsAhead,
 } from "../../../../../../src/cloudsunset/features/register/views/group-state.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("moving a supplied row exposes an originally empty subgroup", (t) => {
 	const page = registerFixture(t);
@@ -26,12 +26,12 @@ test("hiding Ended by closes its native disclosure", (t) => {
 	const gone = page.find(".gone-by");
 	gone.hidden = false;
 	gone.open = true;
-	paintPassedGroup(
-		gone,
-		gone.querySelector("summary"),
-		false,
-		"0 ended by 4 Jan 2027",
-	);
+	paintPassedGroup({
+		target: gone,
+		label: gone.querySelector("summary"),
+		visible: false,
+		words: "0 ended by 4 Jan 2027",
+	});
 	assert.deepEqual(
 		[gone.hidden, gone.open, gone.querySelector("summary").textContent],
 		[true, false, "0 ended by 4 Jan 2027"],

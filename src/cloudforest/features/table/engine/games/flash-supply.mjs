@@ -6,24 +6,24 @@ import { selectIndependentQuestions } from "../questions/evidence-supply.mjs";
 const isAce = (card) => card.band === BANDS.at(-1);
 
 export function countFlashBoards(rule, seats) {
-	return rule.boardCountBySeats["forSeats" + seats];
+	return rule.boardCountBySeats[`forSeats${seats}`];
 }
 
 export function findFlashBoardSize(rule, seats) {
-	return rule.boardSizeBySeats["forSeats" + seats];
+	return rule.boardSizeBySeats[`forSeats${seats}`];
 }
 
 export function buildFlashSupply({ questions, random, answered, rule, seats }) {
-	let independent = selectIndependentQuestions(questions, random, answered);
+	let independent = selectIndependentQuestions({ questions, random, answered });
 	const reservations = countFlashBoards(rule, seats) * rule.hardPlacesPerBoard;
 	const aces = independent.filter(isAce).length;
 	if (aces < reservations && questions.filter(isAce).length > aces) {
-		const withAces = selectIndependentQuestions(
+		const withAces = selectIndependentQuestions({
 			questions,
-			null,
+			random: null,
 			answered,
-			isAce,
-		);
+			preferred: isAce,
+		});
 		if (withAces.filter(isAce).length > aces) independent = withAces;
 	}
 	const ordered = buildShuffledCards(
@@ -52,7 +52,7 @@ export function selectFlashBoardQuestions({
 		const requested =
 			questions.length < hardPlaces
 				? BANDS.toReversed().find((band) =>
-						candidates.some((id) => card(id).band === band),
+						candidates.some((candidateId) => card(candidateId).band === band),
 					)
 				: null;
 		// A later board needs its own ace if it starts before this pass has cleared.
@@ -64,12 +64,22 @@ export function selectFlashBoardQuestions({
 			!requested &&
 			reserve > 0 &&
 			isAce(card(candidates[0])) &&
-			candidates.filter((id) => isAce(card(id))).length <= reserve;
-		const index = requested
-			? candidates.findIndex((id) => card(id).band === requested)
-			: shouldHoldAce
-				? candidates.findIndex((id) => !isAce(card(id)))
-				: 0;
+			candidates.filter((candidateId) => isAce(card(candidateId))).length <=
+				reserve;
+		let index;
+		if (requested) {
+			index = candidates.findIndex(
+				(candidateId) => card(candidateId).band === requested,
+			);
+		} else {
+			if (shouldHoldAce) {
+				index = candidates.findIndex(
+					(candidateId) => !isAce(card(candidateId)),
+				);
+			} else {
+				index = 0;
+			}
+		}
 		const selected = start + Math.max(0, index);
 		const [id] = available.splice(selected, 1);
 		available.splice(start, 0, id);

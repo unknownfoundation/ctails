@@ -161,11 +161,6 @@ export const sweepOf = (reg, sample) => {
 		);
 	return sample;
 };
-// the sample of a site's sweep, or null where it names none
-export const sweepSample = (site) => {
-	const f = join(ROOT, "tests", "browser", site, "presses", "sweep.json");
-	return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
-};
 
 // the page an address opens and its query and anchor: a query or an anchor alone (or nothing) is of `page`, the
 // state's own; an address that opens with a path names its own page

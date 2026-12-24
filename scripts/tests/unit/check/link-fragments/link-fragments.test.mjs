@@ -4,6 +4,12 @@ import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-se
 import { runLinkFragments } from "../../../../check/link-fragments/link-fragments.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const SOUP_CLEAN_LINK_SUMMARY_PATTERN =
+	/1 built pages read, 3 links read, 0 findings in cloudsoup$/;
+const TWO_LINKS_ONE_FINDING_PATTERN =
+	/1 built pages read, 2 links read, 1 finding$/;
+const ONE_LINK_FINDING_PATTERN = /1 built pages read, 1 links read, 1 finding$/;
+
 const inspectFragments = (files, { args = [] } = {}) => {
 	const report = runLinkFragments(buildCheckValues(files, args[0]));
 	return { ...report, last: report.lines.at(-1) };
@@ -31,12 +37,12 @@ describe("fragments in links to AWS", () => {
 			'<a href="https://bucket.s3.amazonaws.com/example#section">File</a>',
 		],
 	]) {
-		it("refuses " + markup, () => {
+		it(`refuses ${markup}`, () => {
 			const result = inspectFragments({ [path]: markup });
 
 			assert.equal(result.code, 1);
-			assert.ok(result.lines.some((line) => line.includes(path + ":1:")));
-			assert.match(result.last, /1 built pages read, 1 links read, 1 finding$/);
+			assert.ok(result.lines.some((line) => line.includes(`${path}:1:`)));
+			assert.match(result.last, ONE_LINK_FINDING_PATTERN);
 		});
 	}
 
@@ -46,7 +52,7 @@ describe("fragments in links to AWS", () => {
 	it("reports a literal fragment beside an encoded hash in the query of the same page", () => {
 		const result = inspectAggregate(
 			{
-				[SOUP]: lawful + `<a href="${query}#section">Section</a>`,
+				[SOUP]: `${lawful}<a href="${query}#section">Section</a>`,
 			},
 			{ args: ["--check=link-fragments"] },
 		);
@@ -93,10 +99,7 @@ describe("fragments in links to AWS", () => {
 		);
 
 		assert.equal(result.code, 0);
-		assert.match(
-			result.last,
-			/1 built pages read, 3 links read, 0 findings in cloudsoup$/,
-		);
+		assert.match(result.last, SOUP_CLEAN_LINK_SUMMARY_PATTERN);
 	});
 });
 
@@ -111,36 +114,33 @@ it("finds a fragment on an AWS address in an image map", () => {
 		report.lines.filter((line) => line.includes("AWS link has a fragment")),
 		[`link-fragments: ${SOUP}:1: AWS link has a fragment: ${address}#section`],
 	);
-	assert.match(report.last, /1 built pages read, 2 links read, 1 finding$/);
+	assert.match(report.last, TWO_LINKS_ONE_FINDING_PATTERN);
 });
 
 const soup = "dist/cloudsoup/index.html";
 const sunset = "dist/cloudsunset/index.html";
 const family = "dist/index.html";
 const aws = "https://docs.aws.amazon.com/example.html?x=%23";
-const section = '<a href="' + aws + '#section">Section</a>';
+const section = `<a href="${aws}#section">Section</a>`;
 
 for (const [product, path, other] of [
 	["cloudsoup", soup, sunset],
 	["cloudsunset", sunset, soup],
 ]) {
-	it(
-		"the AWS fragment check reports only the selected " + product + " link",
-		() => {
-			const result = inspectFragments(
-				{
-					[path]: section,
-					[other]: section,
-					[family]: section,
-				},
-				{ args: [product] },
-			);
+	it(`the AWS fragment check reports only the selected ${product} link`, () => {
+		const result = inspectFragments(
+			{
+				[path]: section,
+				[other]: section,
+				[family]: section,
+			},
+			{ args: [product] },
+		);
 
-			assert.equal(result.code, 1, result.stderr);
-			assert.deepEqual(result.lines, [
-				`link-fragments: ${path}:1: AWS link has a fragment: ${aws}#section`,
-				`link-fragments: 1 built pages read, 1 links read, 1 finding in ${product}`,
-			]);
-		},
-	);
+		assert.equal(result.code, 1, result.stderr);
+		assert.deepEqual(result.lines, [
+			`link-fragments: ${path}:1: AWS link has a fragment: ${aws}#section`,
+			`link-fragments: 1 built pages read, 1 links read, 1 finding in ${product}`,
+		]);
+	});
 }

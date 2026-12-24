@@ -20,9 +20,14 @@ const defaultContext = {
 
 it("passes the selected product, distribution folder and requirements to the settings reader", () => {
 	const requests = [];
-	const readSettings = (...args) => {
-		requests.push(args);
-		return { settings: { name: args[0] } };
+	const readSettings = ({
+		product,
+		root: settingsRoot,
+		distributionFolder,
+		requirements,
+	}) => {
+		requests.push([product, settingsRoot, distributionFolder, requirements]);
+		return { settings: { name: product } };
 	};
 	const result = readCheckBuildSettings(defaultContext, {
 		products: ["cloudforest"],
@@ -42,7 +47,7 @@ it("skips a product with no settings path when the registry has no registration"
 	const absent = { failure: { missing: true } };
 	const settings = { name: "cloudforest" };
 	const result = readCheckBuildSettings(defaultContext, {
-		readSettings: (product) =>
+		readSettings: ({ product }) =>
 			product === "cloudsoup" ? absent : { settings },
 	});
 
@@ -58,7 +63,7 @@ it("reads only products with locally declared settings when the root registry is
 		hasPath: (path) => path === join(root, "src/cloudforest", pageSettings),
 	};
 	const result = readCheckBuildSettings(context, {
-		readSettings: (product) => {
+		readSettings: ({ product }) => {
 			requested.push(product);
 			return { settings: { name: product } };
 		},
@@ -90,7 +95,7 @@ it("returns the first available product’s failure and reports its exact field"
 		reason: "is invalid",
 	};
 	const result = readCheckBuildSettings(defaultContext, {
-		readSettings: (product) => {
+		readSettings: ({ product }) => {
 			requested.push(product);
 			return { failure };
 		},

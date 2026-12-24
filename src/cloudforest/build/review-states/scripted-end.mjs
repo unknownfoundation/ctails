@@ -23,14 +23,28 @@ export function calculateScoreBands(count, outcome) {
 		case "shared-second":
 			return indices.map((index) => Math.min(1, index));
 		default:
-			throw new Error("Unknown end outcome " + outcome);
+			throw new Error(`Unknown end outcome ${outcome}`);
 	}
+}
+
+function calculateHighestScore(table, isEarlyEnd) {
+	let highest;
+	if (table.collect) {
+		highest = table.rules.game.fixedListEntries - Number(!isEarlyEnd);
+	} else {
+		if (table.ladder) {
+			highest = table.height - Number(!isEarlyEnd);
+		} else {
+			highest = table.seats.length;
+		}
+	}
+	return highest;
 }
 
 export function buildScriptedEnd(opening, rule, { end, outcome, cards }) {
 	const table = structuredClone(opening);
 	if (!listEndOutcomes(table.seats.length).includes(outcome))
-		throw new Error("Unreachable end outcome " + outcome);
+		throw new Error(`Unreachable end outcome ${outcome}`);
 	const bands = calculateScoreBands(table.seats.length, outcome);
 	if (
 		table.collect &&
@@ -45,14 +59,20 @@ export function buildScriptedEnd(opening, rule, { end, outcome, cards }) {
 		.map(({ id }) => id);
 	const isEarlyEnd = end === "early";
 	if (!isEarlyEnd && end !== "decks")
-		throw new Error("Unknown end reason " + end);
-	const highest = table.collect
-		? table.rules.game.fixedListEntries - Number(!isEarlyEnd)
-		: table.ladder
-			? table.height - Number(!isEarlyEnd)
-			: table.seats.length;
+		throw new Error(`Unknown end reason ${end}`);
+	const highest = calculateHighestScore(table, isEarlyEnd);
 	const scores = bands.map((band) => highest - band);
 	if (table.collect) buildCollectScoreHands(table, scores);
+	applySeatScores(table, scores, { isEarlyEnd, winners });
+	if (!isEarlyEnd) {
+		table.zones.pile.push(...table.zones.deck.splice(0));
+		table.rebuilds = table.rules.game.deckRebuildLimit - 1;
+	}
+	applyCompleteReviewReport(table, rule, { cards, early: isEarlyEnd, winners });
+	return table;
+}
+
+function applySeatScores(table, scores, { isEarlyEnd, winners }) {
 	for (const [index, { id }] of table.seats.entries()) {
 		if (table.ladder)
 			table.ladder.rungs[id] = scores[index] + table.rules.game.base;
@@ -63,12 +83,6 @@ export function buildScriptedEnd(opening, rule, { end, outcome, cards }) {
 		}
 		table.answerCounts[id].rightAnswers = scores[index];
 	}
-	if (!isEarlyEnd) {
-		table.zones.pile.push(...table.zones.deck.splice(0));
-		table.rebuilds = table.rules.game.deckRebuildLimit - 1;
-	}
-	applyCompleteReviewReport(table, rule, { cards, early: isEarlyEnd, winners });
-	return table;
 }
 
 function buildCollectScoreHands(table, scores) {
@@ -80,7 +94,7 @@ function buildCollectScoreHands(table, scores) {
 		for (let i = 0; i < scores[index]; i++) {
 			const slot = supply.findIndex((face) => face.service === list[i]);
 			if (slot < 0)
-				throw new Error("Insufficient Collect cards for " + list[i]);
+				throw new Error(`Insufficient Collect cards for ${list[i]}`);
 			hand.push(supply.splice(slot, 1)[0].id);
 		}
 		return hand;
@@ -94,7 +108,7 @@ function buildCollectScoreHands(table, scores) {
 					!table.collect.aims[id].includes(face.service),
 			);
 			if (slot < 0)
-				throw new Error("Insufficient unmatched Collect cards for " + id);
+				throw new Error(`Insufficient unmatched Collect cards for ${id}`);
 			hand.push(supply.splice(slot, 1)[0].id);
 		}
 		table.zones[formatHandZone(id)] = hand;
@@ -108,8 +122,8 @@ function applyCompleteReviewReport(
 	{ cards, early: isEarlyEnd, winners },
 ) {
 	const seat = table.starter;
-	const card = cards.find((card) =>
-		Object.hasOwn(table.ledger.questions, card.id),
+	const card = cards.find((candidateCard) =>
+		Object.hasOwn(table.ledger.questions, candidateCard.id),
 	);
 	const misses = [buildMissedCardRow({ seat, id: card.id, count: 1 }, card)];
 	table.answerCounts[seat].missedAnswers = 1;

@@ -78,7 +78,7 @@ const buildContract = () => ({
 
 it("keeps the source scanner in the check group and visits each public site through browser acceptance", () => {
 	const settings = "scripts/run/gates/settings.mjs";
-	const browser = "tests/browser/shared/addresses/run.mjs";
+	const browser = "tests/browser/shared/support/addresses/run.mjs";
 	const input = {
 		sources: new Map([
 			[
@@ -86,7 +86,7 @@ it("keeps the source scanner in the check group and visits each public site thro
 				[
 					"export const SITE_GATES = {",
 					'check: [{ name: "checks", args: ["scripts/check/all/all.mjs"] }],',
-					'test: [{ name: "browser", args: ["tests/runners/accept.mjs", "all"] }],',
+					'test: [{ name: "browser", args: ["scripts/run/site-acceptance/site-acceptance.mjs", "all"] }],',
 					"};",
 				].join("\n"),
 			],
@@ -96,7 +96,11 @@ it("keeps the source scanner in the check group and visits each public site thro
 		routes: ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset"].map(
 			(product) => ({
 				product,
-				args: ["tests/e2e/addresses/run.mjs", product, "--list-all"],
+				args: [
+					"tests/browser/shared/support/addresses/run.mjs",
+					product,
+					"--list-all",
+				],
 				visits: [{ kind: "interface words", product }],
 			}),
 		),
@@ -105,8 +109,8 @@ it("keeps the source scanner in the check group and visits each public site thro
 	input.routes[1].visits.length = 0;
 	input.sources.set(browser, "export const visit = async () => true;");
 	assert.deepEqual(checkAcceptanceRoutes(input), [
-		browser + ": await the interface-word visits in the address runner",
-		"tests/runners/accept.mjs: no interface-word address plan for cloudballoon",
+		`${browser}: await the interface-word visits in the address runner`,
+		"scripts/run/site-acceptance/site-acceptance.mjs: no interface-word address plan for cloudballoon",
 	]);
 });
 
@@ -130,7 +134,7 @@ for (const obligation of [
 	"commit hook",
 	"npm version <patch|minor|major> --no-git-tag-version",
 ]) {
-	it("requires the release guide to say " + obligation, () => {
+	it(`requires the release guide to say ${obligation}`, () => {
 		const contract = buildContract();
 		const guide = "docs/development/commands.md";
 		contract.sources.set(
@@ -138,7 +142,7 @@ for (const obligation of [
 			contract.sources.get(guide).replace(obligation, ""),
 		);
 		assert.deepEqual(checkToolingContract(contract), [
-			guide + ": document version increments and the commit hook",
+			`${guide}: document version increments and the commit hook`,
 		]);
 	});
 }
@@ -159,19 +163,19 @@ it("requires documented entry points and reports an unresolved bare usage", () =
 		checkCommandReferences(input, () => false),
 		[
 			"scripts/check/example/example.mjs:1: missing command absent.mjs",
-			"tests/e2e/addresses/run.mjs: missing command synopsis",
+			"tests/browser/shared/support/addresses/run.mjs: missing command synopsis",
 		],
 	);
 });
 
 it("refuses a source check wired to the browser and a missing public acceptance plan", () => {
 	const settings = "scripts/run/gates/settings.mjs";
-	const browser = "tests/browser/shared/addresses/run.mjs";
+	const browser = "tests/browser/shared/support/addresses/run.mjs";
 	const input = {
 		sources: new Map([
 			[
 				settings,
-				'export const SITE_GATES = { check: [{ name: "checks", args: ["tests/e2e/addresses/run.mjs"] }], test: [{ name: "browser", args: ["tests/runners/accept.mjs", "cloudsoup"] }] };',
+				'export const SITE_GATES = { check: [{ name: "checks", args: ["tests/browser/shared/support/addresses/run.mjs"] }], test: [{ name: "browser", args: ["scripts/run/site-acceptance/site-acceptance.mjs", "cloudsoup"] }] };',
 			],
 			[browser, "export const visit = async () => await runInterfaceWords();"],
 		]),
@@ -181,9 +185,9 @@ it("refuses a source check wired to the browser and a missing public acceptance 
 	assert.deepEqual(checkAcceptanceRoutes(input), [
 		settings +
 			": the check group must discover the interface-word source check",
-		settings + ": keep browser address visits in acceptance",
-		settings + ": the browser gate must run acceptance for all public sites",
-		"tests/runners/accept.mjs: no public site has an acceptance plan",
+		`${settings}: keep browser address visits in acceptance`,
+		`${settings}: the browser gate must run acceptance for all public sites`,
+		"scripts/run/site-acceptance/site-acceptance.mjs: no public site has an acceptance plan",
 	]);
 });
 
@@ -195,7 +199,7 @@ it("names an entry whose runtime guard is missing or only mentioned in a comment
 			'// import "../../shared/node/require-node-version.mjs";',
 		);
 		assert.deepEqual(checkToolingContract(contract), [
-			entry + ": import the Node version guard before command work",
+			`${entry}: import the Node version guard before command work`,
 		]);
 	}
 });
@@ -205,7 +209,7 @@ it("requires the exact pin for the guard’s major version", () => {
 		const contract = buildContract();
 		contract.manifest.engines.node = node;
 		assert.deepEqual(checkToolingContract(contract), [
-			"package.json: pin the exact Node version required by " + guard,
+			`package.json: pin the exact Node version required by ${guard}`,
 		]);
 	}
 });
@@ -221,9 +225,9 @@ it("refuses removed restaging, a missing formatter and mutation in deployment au
 	contract.sources.set(workflow, "- run: npm run run:mutation-tests");
 	contract.formatterExists = false;
 	assert.deepEqual(checkToolingContract(contract), [
-		hook + ": format and restage before the check wall",
-		hook + ": missing staged formatter node_modules/.bin/biome",
-		workflow + ": keep mutation tests manual",
+		`${hook}: format and restage before the check wall`,
+		`${hook}: missing staged formatter node_modules/.bin/biome`,
+		`${workflow}: keep mutation tests manual`,
 	]);
 });
 
@@ -236,17 +240,17 @@ it("names missing guide statements and unsupported package commands", () => {
 		"package.json: sort command names alphabetically",
 		"package.json: bad-tool is not a supported command name",
 		"docs/development/commands.md: document version increments and the commit hook",
-		testsGuide + ": give the transcript destination reports/checks",
-		testsGuide + ": give the transcript destination reports/tests",
-		testsGuide + ": give the transcript destination reports/acceptance",
-		testsGuide + ": document check discovery, its plant and the package rule",
+		`${testsGuide}: give the transcript destination reports/checks`,
+		`${testsGuide}: give the transcript destination reports/tests`,
+		`${testsGuide}: give the transcript destination reports/acceptance`,
+		`${testsGuide}: document check discovery, its plant and the package rule`,
 	]);
 });
 
 it("reports a missing command in a real synopsis and leaves a unit fixture’s separate paths alone", () => {
 	const commands = [
 		"scripts/build/stylesheets/stylesheets.mjs",
-		"tests/e2e/addresses/run.mjs",
+		"tests/browser/shared/support/addresses/run.mjs",
 		"tests/unit/cloudforest/features/table/engine/layout/table-layout.test.mjs",
 	];
 	const files = [
@@ -274,7 +278,7 @@ it("reports undeclared inline readers and declared readers missing from their fi
 	const path = "scripts/check/example/read-page.mjs";
 	const source =
 		'const readBody = (node) => node.name === "script" && readInlineScriptBody(node);';
-	const expectedOwner = path + "#readBody";
+	const expectedOwner = `${path}#readBody`;
 	assert.deepEqual(
 		checkInlineReaderInventory([{ path, source }], [expectedOwner]),
 		[],
@@ -285,8 +289,8 @@ it("reports undeclared inline readers and declared readers missing from their fi
 			[expectedOwner],
 		),
 		[
-			expectedOwner + ": inline script reader not found",
-			path + "#readMovedBody: undeclared inline script reader",
+			`${expectedOwner}: inline script reader not found`,
+			`${path}#readMovedBody: undeclared inline script reader`,
 		],
 	);
 });

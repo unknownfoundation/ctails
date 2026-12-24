@@ -11,6 +11,16 @@ import {
 	stopFixtureTrees,
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 
+const MIXED_TREE_COMPARISON_SUMMARY_PATTERN =
+	/4 pages checked, 1 changed, 1 new, 1 gone, 3 listed/;
+const TWO_NODE_DIFFERENCES_PATTERN = /2 nodes before, 2 after, 2 differences/;
+const CHANGED_PAGE_COMPARISON_SUMMARY_PATTERN =
+	/2 pages checked, 1 changed, 0 new, 0 gone, 1 listed/;
+const OUTPUT_MUST_BE_IN_REPORTS_ADDRESSES_PATTERN =
+	/output must be in reports\/addresses/;
+const NODE_COMPARISON_DIFFERENCES_PATTERN =
+	/node 1[\s\S]*"id","a"[\s\S]*"id","b"[\s\S]*node 2[\s\S]*"one"[\s\S]*"two"/;
+
 const changedPages = fileURLToPath(
 	new URL(
 		"../../../../report/changed-pages/changed-pages.mjs",
@@ -41,13 +51,10 @@ describe("same tree", () => {
 	it("prints the changed attribute and text in document order", () => {
 		const run = compare('<p id="a">one</p>', '<p id="b">two</p>');
 		assert.equal(run.status, 1);
-		assert.match(
-			run.stdout,
-			/node 1[\s\S]*"id","a"[\s\S]*"id","b"[\s\S]*node 2[\s\S]*"one"[\s\S]*"two"/,
-		);
-		assert.match(run.stdout, /2 nodes before, 2 after, 2 differences/);
+		assert.match(run.stdout, NODE_COMPARISON_DIFFERENCES_PATTERN);
+		assert.match(run.stdout, TWO_NODE_DIFFERENCES_PATTERN);
 	});
-	it("RP.01 RP.02 confines both address list commands to the addresses report kind", (t) => {
+	it("confines both address list commands to the addresses report kind", (t) => {
 		const before = buildCheckFixtureTree({
 			"src/fixture/pages.json": "{}",
 			"dist/fixture/index.html": "<p>Before</p>",
@@ -56,7 +63,7 @@ describe("same tree", () => {
 			"src/fixture/pages.json": "{}",
 			"dist/fixture/index.html": "<p>After</p>",
 		});
-		const name = "address-probe-" + basename(candidate) + ".txt";
+		const name = `address-probe-${basename(candidate)}.txt`;
 		for (const command of [changedPages, tool]) {
 			const expected = join(site, "reports/addresses", name);
 			t.after(() => rmSync(expected, { force: true }));
@@ -66,19 +73,19 @@ describe("same tree", () => {
 					[
 						command,
 						"fixture",
-						"--against=" + before,
-						"--root=" + candidate,
-						"--list=" + output,
+						`--against=${before}`,
+						`--root=${candidate}`,
+						`--list=${output}`,
 					],
 					{ cwd: site, encoding: "utf8" },
 				);
-			const accepted = run("reports/addresses/" + name);
+			const accepted = run(`reports/addresses/${name}`);
 			assert.equal(accepted.status, 0, accepted.stderr);
 			assert.equal(readFileSync(expected, "utf8"), "fixture/index.html\n");
 			rmSync(expected);
 			for (const output of [
-				"reports/" + name,
-				["test", "results"].join("-") + "/" + name,
+				`reports/${name}`,
+				`${["test", "results"].join("-")}/${name}`,
 				join(candidate, name),
 			]) {
 				const file = resolve(site, output);
@@ -87,9 +94,12 @@ describe("same tree", () => {
 				assert.equal(
 					refused.status,
 					2,
-					command + "\n" + refused.stdout + refused.stderr,
+					`${command}\n${refused.stdout}${refused.stderr}`,
 				);
-				assert.match(refused.stderr, /output must be in reports\/addresses/);
+				assert.match(
+					refused.stderr,
+					OUTPUT_MUST_BE_IN_REPORTS_ADDRESSES_PATTERN,
+				);
 				assert.ok(!existsSync(file), file);
 			}
 		}
@@ -132,10 +142,7 @@ describe("same tree", () => {
 		};
 		const run = list(before);
 		assert.equal(run.status, 0, run.stderr);
-		assert.match(
-			run.stdout,
-			/4 pages checked, 1 changed, 1 new, 1 gone, 3 listed/,
-		);
+		assert.match(run.stdout, MIXED_TREE_COMPARISON_SUMMARY_PATTERN);
 		assert.equal(
 			readFileSync(output, "utf8"),
 			"a/changed.html\nnew/index.html\nold/index.html\n",
@@ -171,10 +178,7 @@ describe("same tree", () => {
 			{ encoding: "utf8" },
 		);
 		assert.equal(run.status, 0, run.stderr);
-		assert.match(
-			run.stdout,
-			/2 pages checked, 1 changed, 0 new, 0 gone, 1 listed/,
-		);
+		assert.match(run.stdout, CHANGED_PAGE_COMPARISON_SUMMARY_PATTERN);
 		assert.equal(readFileSync(output, "utf8"), "a/index.html\n");
 	});
 });

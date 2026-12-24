@@ -96,7 +96,7 @@ function renderQuizPage(buildStamp, pageAssets) {
 <script src="${scriptFile}" defer ${BUNDLE_MARK}></script>
 </head>
 <body class="foot-page">
-${renderLabelledWord("site.skip", {}, "a", ' class="skip" href="#round"')}
+${renderLabelledWord("site.skip", {}, { tag: "a", attributes: ' class="skip" href="#round"' })}
 ${renderBar(PRODUCT_ID, { banner: true, used, templatePath: pageAssets.bar })}
 
 ${drawing("sprite", { choiceSigns: QUIZ_VERDICT_GLYPHS })}
@@ -107,7 +107,7 @@ ${renderFlightSky()}
 ${renderEntranceClouds()}
 
   <main id="round" tabindex="-1">
-    ${renderLabelledWord("site.name", {}, "h1", ' class="visually-hidden" id="page-heading"')}
+    ${renderLabelledWord("site.name", {}, { tag: "h1", attributes: ' class="visually-hidden" id="page-heading"' })}
 <div class="visually-hidden signal-log" role="log" aria-live="polite"></div>
     <p class="visually-hidden restart-say" role="status"></p>
 ${renderQuizHomePage(pageAssets.logos)}

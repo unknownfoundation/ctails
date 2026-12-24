@@ -1,4 +1,5 @@
 // A popover outside a native modal is inert even when it paints above the modal.
+import { logError } from "../logger.mjs";
 import { bindViewportResize } from "../adapters/screen.mjs";
 
 const PAGE_HEADING = "h1";
@@ -107,8 +108,7 @@ export const bindNotices = (document) => {
 			await message.retry();
 			if (error === message) onNoticeDismiss();
 		} catch (failure) {
-			// biome-ignore lint/suspicious/noConsole: Keep the retry failure available in the browser diagnostics.
-			console.error(failure);
+			logError(failure);
 			// A failure after the notice was closed is still announced; only a newer error already speaks for itself.
 			if (!error || error === message) paintNoticeAnnouncement(message);
 		} finally {

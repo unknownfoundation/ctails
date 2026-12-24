@@ -118,7 +118,7 @@ const readCallableGrammar = (row, verb, rules) => {
 			buildFinding(
 				row,
 				"verb-dictionary",
-				"named callable starts with " + verb,
+				`named callable starts with ${verb}`,
 			),
 		);
 	if (
@@ -131,7 +131,7 @@ const readCallableGrammar = (row, verb, rules) => {
 		)
 	)
 		findings.push(
-			buildFinding(row, "role-verb", "verb " + verb + " in " + row.role),
+			buildFinding(row, "role-verb", `verb ${verb} in ${row.role}`),
 		);
 	return findings;
 };
@@ -140,7 +140,7 @@ const readWordGrammarFindings = (row, names, rules) => {
 	const findings = [];
 	for (const word of new Set(names)) {
 		if (word.length === 1 && !rules.shortForms.has(word))
-			findings.push(buildFinding(row, "abbreviation", "single letter " + word));
+			findings.push(buildFinding(row, "abbreviation", `single letter ${word}`));
 		if (BINDING_KINDS.has(row.kind) && rules.clippedForms.has(word))
 			findings.push(
 				buildFinding(
@@ -178,7 +178,7 @@ export const readGrammarFindings = (row, rules) => {
 			: [];
 	if (BINDING_KINDS.has(row.kind) && !names.length)
 		findings.push(
-			buildFinding(row, "abbreviation", "symbol abbreviation " + row.name),
+			buildFinding(row, "abbreviation", `symbol abbreviation ${row.name}`),
 		);
 	if (
 		BINDING_KINDS.has(row.kind) &&
@@ -188,7 +188,7 @@ export const readGrammarFindings = (row, rules) => {
 		UPPER_CASE.test(row.name)
 	)
 		findings.push(
-			buildFinding(row, "mutable-uppercase", "non-frozen " + row.detail),
+			buildFinding(row, "mutable-uppercase", `non-frozen ${row.detail}`),
 		);
 	findings.push(...readWordGrammarFindings(row, names, rules));
 	return findings;

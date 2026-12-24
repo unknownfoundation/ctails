@@ -116,7 +116,7 @@ export const PLANTS = [
 	]),
 	buildPlant(
 		"a missing Forest timer path",
-		buildTimerMarkup(FOREST_TIMER + ".absent", "3:00"),
+		buildTimerMarkup(`${FOREST_TIMER}.absent`, "3:00"),
 		["without whole nonnegative seconds"],
 	),
 	buildPlant("a stale signed Forest score", buildWrongVerdictMarkup("−1"), [

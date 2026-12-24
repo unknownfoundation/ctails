@@ -12,7 +12,7 @@ const tokens = (...values) => ({
 	items: [{ selector: ":root", tokens: values }],
 });
 const conditions = (records) =>
-	"// Named viewport conditions.\n" + renderSourceRecord(records);
+	`// Named viewport conditions.\n${renderSourceRecord(records)}`;
 const scan = (css, files = {}, site = "cloudforest") =>
 	inspectBareNumbers(
 		{

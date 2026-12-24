@@ -55,15 +55,18 @@ const find = (tree, key) => {
 	return isLocaleWord(value) ? value : undefined;
 };
 const readWords = (tree, prefix = "") => {
-	return Object.entries(tree).flatMap(([key, value]) =>
-		key.startsWith("_")
-			? []
-			: isLocaleWord(value)
-				? [[prefix + key, JSON.stringify(value)]]
-				: value && typeof value === "object" && !Array.isArray(value)
-					? readWords(value, prefix + key + ".")
-					: [],
-	);
+	return Object.entries(tree).flatMap(([key, value]) => {
+		if (key.startsWith("_")) {
+			return [];
+		}
+		if (isLocaleWord(value)) {
+			return [[prefix + key, JSON.stringify(value)]];
+		}
+		if (value && typeof value === "object" && !Array.isArray(value)) {
+			return readWords(value, `${prefix + key}.`);
+		}
+		return [];
+	});
 };
 
 const productLocaleFolder = (root, product) =>
@@ -126,7 +129,7 @@ const checkProductLocale = (
 		for (const [key] of readWords(wordsByKey)) {
 			if (find(shared, `${namespace}.${key}`))
 				findings.push(
-					`${resolveRelativePath(join(localeFolder, namespace + (hasPath(join(localeFolder, namespace + ".mjs")) ? ".mjs" : ".json")))}: "${namespace}.${key}" redefines the family's word`,
+					`${resolveRelativePath(join(localeFolder, namespace + (hasPath(join(localeFolder, `${namespace}.mjs`)) ? ".mjs" : ".json")))}: "${namespace}.${key}" redefines the family's word`,
 				);
 		}
 	const keysRead = checkProductKeyUse(

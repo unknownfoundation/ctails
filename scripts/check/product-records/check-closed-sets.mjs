@@ -25,10 +25,10 @@ const resolveProjectionIdentity = ({ schema, field, alternative }) =>
 const buildQuizSets = (readSchemaValue, buildClosedSet) => {
 	for (const schema of ["groups", "terms"]) {
 		for (const field of QUIZ_FIELDS)
-			buildClosedSet(schema, "questions[]." + field, {
+			buildClosedSet(schema, `questions[].${field}`, {
 				values: readSchemaValue(
 					"area",
-					"properties.questions.items.properties." + field + ".enum",
+					`properties.questions.items.properties.${field}.enum`,
 				),
 			});
 	}
@@ -36,15 +36,15 @@ const buildQuizSets = (readSchemaValue, buildClosedSet) => {
 
 const buildRegisterSets = (readSchemaValue, buildClosedSet) => {
 	buildClosedSet("register", "renames[].category", {
-		values: readSchemaValue("renames", REGISTER_FIELD + "category.enum"),
+		values: readSchemaValue("renames", `${REGISTER_FIELD}category.enum`),
 	});
 	for (const field of RETIREMENT_FIELDS)
-		buildClosedSet("register", "retirements[]." + field, {
-			values: readSchemaValue("entries", REGISTER_FIELD + field + ".enum"),
+		buildClosedSet("register", `retirements[].${field}`, {
+			values: readSchemaValue("entries", `${REGISTER_FIELD + field}.enum`),
 		});
 
-	const entries = readSchemaValue("entries", REGISTER_FIELD + "scope.enum");
-	const versions = readSchemaValue("versions", REGISTER_FIELD + "scope.enum");
+	const entries = readSchemaValue("entries", `${REGISTER_FIELD}scope.enum`);
+	const versions = readSchemaValue("versions", `${REGISTER_FIELD}scope.enum`);
 
 	if (entries && versions)
 		buildClosedSet("register", "retirements[].scope", {
@@ -100,16 +100,13 @@ const readLocalProjections = (reader, product) => {
 			["cards[].difficulty", "band"],
 		]) {
 			buildClosedSet("deck", field, {
-				values: readSchemaValue(
-					"deck/cards",
-					"items.properties." + key + ".enum",
-				),
+				values: readSchemaValue("deck/cards", `items.properties.${key}.enum`),
 			});
 		}
 		const bands =
 			reader.record(product, reader.settings.files.rulebook)?.rank_bands ?? [];
 		for (const [position, band] of bands.entries()) {
-			const alternative = "rank_bands[]#" + position;
+			const alternative = `rank_bands[]#${position}`;
 			buildClosedSet("rules", "rank_bands[].band", {
 				values: [band.band],
 				alternative,
@@ -127,7 +124,7 @@ const readLocalProjections = (reader, product) => {
 			"properties.groups.items.properties.table.properties.columns.items.properties.kind.enum",
 		);
 		for (const comparison of COMPARISONS)
-			buildClosedSet("areas", comparison + "[].comparison.columns[].kind", {
+			buildClosedSet("areas", `${comparison}[].comparison.columns[].kind`, {
 				values: kind,
 			});
 	}
@@ -152,20 +149,16 @@ export const checkClosedSets = (reader, product) => {
 	const projections = readLocalProjections(reader, product);
 
 	for (const [key, { schema, field, alternative }] of projections) {
-		const name =
-			schema +
-			"/" +
-			field +
-			(alternative === null ? "" : " (" + alternative + ")");
-		expect(present.has(key), "$", "missing closed set projection " + name);
+		const name = `${schema}/${field}${alternative === null ? "" : ` (${alternative})`}`;
+		expect(present.has(key), "$", `missing closed set projection ${name}`);
 	}
 	for (const [i, row] of sets.entries()) {
-		const path = "$[" + i + "]";
+		const path = `$[${i}]`;
 		equal(row.product, product, {
-			path: path + ".product",
+			path: `${path}.product`,
 			meaning: "closed set must belong to its product",
 		});
-		index(row.values, (value) => value, { path: path + ".values", field: "" });
+		index(row.values, (value) => value, { path: `${path}.values`, field: "" });
 		// Export-only fields, such as question-family rules, are compared by the pinned conversion.
 		const expected = projections.get(resolveProjectionIdentity(row))?.values;
 		if (expected) {
@@ -173,12 +166,12 @@ export const checkClosedSets = (reader, product) => {
 				row.values,
 				expected.filter((value) => value !== null),
 				{
-					path: path + ".values",
+					path: `${path}.values`,
 					meaning: "ordered values must match the declared vocabulary",
 				},
 			);
 			equal(row.nullable, expected.includes(null), {
-				path: path + ".nullable",
+				path: `${path}.nullable`,
 				meaning: "nullability must match the declared vocabulary",
 			});
 		}

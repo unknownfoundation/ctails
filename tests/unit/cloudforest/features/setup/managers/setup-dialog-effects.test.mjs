@@ -8,7 +8,7 @@ import {
 	showSetupDialog,
 	showSetupPortraitChoices,
 } from "../../../../../../src/cloudforest/features/setup/managers/setup-dialog-effects.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const FOLLOWING = 4;
 
@@ -97,12 +97,22 @@ it("Enter moves to the next visible name, then to the first available control af
 	first.focus();
 
 	const nextName = enter(first);
-	showNextNameFocus(dialog, selectAll, nextName, FOLLOWING);
+	showNextNameFocus({
+		dialog,
+		selectElements: selectAll,
+		event: nextName,
+		following: FOLLOWING,
+	});
 	assert.equal(nextName.defaultPrevented, true);
 	assert.equal(page.activeElement, last);
 
 	const nextControl = enter(last);
-	showNextNameFocus(dialog, selectAll, nextControl, FOLLOWING);
+	showNextNameFocus({
+		dialog,
+		selectElements: selectAll,
+		event: nextControl,
+		following: FOLLOWING,
+	});
 	assert.equal(nextControl.defaultPrevented, true);
 	assert.equal(page.activeElement.id, "next");
 });
@@ -121,8 +131,18 @@ it("leaves other keys and an outside name field to their existing handlers", () 
 	const outside = enter(page.getElementById("outside"));
 
 	inside.focus();
-	showNextNameFocus(dialog, selectAll, otherKey, FOLLOWING);
-	showNextNameFocus(dialog, selectAll, outside, FOLLOWING);
+	showNextNameFocus({
+		dialog,
+		selectElements: selectAll,
+		event: otherKey,
+		following: FOLLOWING,
+	});
+	showNextNameFocus({
+		dialog,
+		selectElements: selectAll,
+		event: outside,
+		following: FOLLOWING,
+	});
 
 	assert.equal(otherKey.defaultPrevented, false);
 	assert.equal(outside.defaultPrevented, false);

@@ -16,6 +16,13 @@ import {
 	checkLocaleGuide,
 } from "../../../../check/interface-words/interface-words.mjs";
 
+const EXPECTED_1_FINDING_BOUNDARY_PATTERN = /1 finding\b/;
+const EXPECTED_19_FINDINGS_PATTERN = /19 findings/;
+const INTERFACE_WORDS_0_FINDINGS_PATTERN = /interface-words: .*0 findings/;
+const UNREGISTERED_SERVICE_SELECTION_PATTERN =
+	/card\.mjs:7: textContent "Service selection"/;
+const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
+
 const check = (files, selectedProduct, hasSelectedSite = !selectedProduct) => {
 	const evidence = prepareInterfaceSources(files);
 	return checkInterfaceSources(
@@ -40,9 +47,9 @@ const inlineCount =
 	/1 shared sources read, 1 site sources read, 0 build sources read, 1 finding$/;
 
 test("interface words preserves the count beside an inert inline note", () => {
-	const live = '<script type="  text/javascript  ">' + script + "</script>";
+	const live = `<script type="  text/javascript  ">${script}</script>`;
 	for (const firstLine of ["", INERT_INLINE_NOTE]) {
-		const result = checkInlineWords(firstLine + "\n" + live);
+		const result = checkInlineWords(`${firstLine}\n${live}`);
 		expectInlineFinding(result, inlineCount, inlineFinding);
 	}
 });
@@ -50,12 +57,12 @@ test("interface words preserves the count beside an inert inline note", () => {
 test("interface words applies its script type and src policy", () => {
 	for (const { attributes, wordsRead } of listScriptAttributes()) {
 		const result = checkInlineWords(
-			"\n<script" + attributes + ">" + script + "</script>",
+			`\n<script${attributes}>${script}</script>`,
 		);
 		assert.equal(result.code, Number(wordsRead), attributes);
 		assert.match(
 			result.last,
-			wordsRead ? inlineCount : /0 findings$/,
+			wordsRead ? inlineCount : new RegExp(TRAILING_0_FINDINGS_PATTERN),
 			attributes,
 		);
 		if (wordsRead) assert.match(result.lines[0], inlineFinding, attributes);
@@ -71,10 +78,11 @@ test("refuses a site that the selected root does not supply", () => {
 });
 
 test("the locales guide names the source and browser checks and identifies record words", () => {
-	const command = "tests/e2e/addresses/interface-words/run.mjs";
+	const command =
+		"tests/browser/shared/support/addresses/interface-words/run.mjs";
 	const guide = [
 		"npm run check -- interface-words",
-		"node " + command + " all",
+		`node ${command} all`,
 		"Generated product records provide the words that a page marks with data-field.",
 	].join("\n");
 	assert.deepEqual(
@@ -148,7 +156,7 @@ test("check discovers and refuses letters in scripts, templates, markup and CSS 
 		]) {
 			assert.ok(stdout.includes(JSON.stringify(word)), stdout);
 		}
-		assert.match(stdout, /19 findings/);
+		assert.match(stdout, EXPECTED_19_FINDINGS_PATTERN);
 	});
 });
 
@@ -171,13 +179,13 @@ test("identical letters pass from a record and fail when written as a literal", 
 
 	runWithSources(files, ({ status, stdout }) => {
 		assert.equal(status, 0, stdout);
-		assert.match(stdout, /interface-words: .*0 findings/);
+		assert.match(stdout, INTERFACE_WORDS_0_FINDINGS_PATTERN);
 	});
 	files["src/sample/components/card.mjs"] +=
-		"\nnode.textContent = " + JSON.stringify(WORDS) + ";";
+		`\nnode.textContent = ${JSON.stringify(WORDS)};`;
 	runWithSources(files, ({ status, stdout }) => {
 		assert.equal(status, 1, stdout);
-		assert.match(stdout, /card\.mjs:7: textContent "Service selection"/);
-		assert.match(stdout, /1 finding\b/);
+		assert.match(stdout, UNREGISTERED_SERVICE_SELECTION_PATTERN);
+		assert.match(stdout, EXPECTED_1_FINDING_BOUNDARY_PATTERN);
 	});
 });

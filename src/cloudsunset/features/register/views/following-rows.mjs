@@ -9,7 +9,7 @@ export function readFollowingRows(row, limit) {
 export const readRowTop = (row) => row.getBoundingClientRect().top;
 
 export function paintRowDisplacement(row, displacement) {
-	row.style.setProperty("--flip", displacement + "px");
+	row.style.setProperty("--flip", `${displacement}px`);
 	row.classList.add("is-flip");
 }
 

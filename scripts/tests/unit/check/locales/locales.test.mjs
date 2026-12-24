@@ -7,6 +7,10 @@ import {
 	listScriptAttributes,
 } from "../../../../shared/testing/fixtures/inline-script-values.mjs";
 
+const UNKNOWN_PRODUCT_PATTERN = /cloudsop/;
+const TITLE_PLAIN_WITH_NO_KEY_OF_ITS_WORD_PATTERN =
+	/title="Plain title" with no key of its word/;
+
 const inspectLocales = (files, { args = [] } = {}) => {
 	const context = buildCheckValues(files, args[0]);
 	const result = runLocales(context);
@@ -124,8 +128,7 @@ describe("locales check", () => {
 			const markup = "src/shared/navigation/site-bar.html";
 			const result = inspectLocales(
 				buildTree({
-					[markup]:
-						html + "<style>CSS text</style><script>Script text</script>",
+					[markup]: `${html}<style>CSS text</style><script>Script text</script>`,
 				}),
 			);
 
@@ -178,7 +181,7 @@ describe("locales check", () => {
 		const result = inspectLocales(buildTree(), { args: ["cloudsop"] });
 
 		assert.equal(result.code, 2);
-		assert.match(result.stderr, /cloudsop/);
+		assert.match(result.stderr, UNKNOWN_PRODUCT_PATTERN);
 		assert.deepEqual(result.lines, []);
 	});
 
@@ -385,8 +388,7 @@ it("app locale keys are read inside plain text scripts", () => {
 	for (const { attributes } of listScriptAttributes()) {
 		const result = inspectLocales({
 			"src/example/locales/menu.json": { action: "Menu" },
-			"src/example/components/page.html":
-				"<script" + attributes + '>T("menu.absent")</script>',
+			"src/example/components/page.html": `<script${attributes}>T("menu.absent")</script>`,
 		});
 		assert.deepEqual(result.lines, [
 			'locales: src/example/components/page.html: the key "menu.absent" names no word',
@@ -413,10 +415,7 @@ it("shared markup locale keys retains its observation beside inert prose", () =>
 			result.last,
 			"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 finding",
 		);
-		assert.match(
-			result.lines[0],
-			/title="Plain title" with no key of its word/,
-		);
+		assert.match(result.lines[0], TITLE_PLAIN_WITH_NO_KEY_OF_ITS_WORD_PATTERN);
 	};
 	verify("", "");
 	for (const { attributes } of listScriptAttributes())

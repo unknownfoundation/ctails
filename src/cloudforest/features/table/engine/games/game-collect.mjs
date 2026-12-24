@@ -136,7 +136,10 @@ function dealCollect(table, play, admission) {
 	table.cardPlaces = physical;
 	table.ledger = ledger;
 	table.zones = Object.fromEntries(
-		Object.entries(hands).map(([id, places]) => [formatHandZone(id), places]),
+		Object.entries(hands).map(([id, handPlaces]) => [
+			formatHandZone(id),
+			handPlaces,
+		]),
 	);
 	table.zones.deck = [...stock];
 	table.zones.pile = [];
@@ -236,7 +239,7 @@ export const collectGame = Object.freeze({
 		for (const step of steps) {
 			if (step.kind === "giveUp") {
 				const hand = formatHandZone(step.seat);
-				play.applyCardMove(step.card, hand, "pile");
+				play.applyCardMove({ id: step.card, from: hand, to: "pile" });
 				play.applyEvent("shed", {
 					id: step.card,
 					seat: step.seat,
@@ -245,7 +248,7 @@ export const collectGame = Object.freeze({
 			} else if (step.kind === "owe")
 				table.owed[step.seat].push({ reason: step.reason, count: step.count });
 			else {
-				play.applyCardMove(step.card, "deck", "pile");
+				play.applyCardMove({ id: step.card, from: "deck", to: "pile" });
 				play.applyEvent("discarded", { id: step.card });
 				if (!table.zones.deck.length)
 					play.applyEvent(EVENT_DECK_EMPTIED, {

@@ -53,7 +53,7 @@ export function buildSceneOf(tablePosition, events, options) {
 		buildCollectStandings,
 		buildRankedReportRows,
 		buildPlaces,
-		QUESTION_PHASE: STATE_QUESTION,
+		questionPhase: STATE_QUESTION,
 		findOwlPromptKey,
 	});
 	return boardScene(tablePosition, events, options);
@@ -80,23 +80,23 @@ export function paintBoardPanel(tablePosition, { action, actions, handover }) {
 		);
 	const cover = tablePosition.covers.length;
 	if (panel)
-		paintBoardMarkup(
+		paintBoardMarkup({
 			panel,
 			findElement,
 			selectElements,
-			view.html,
-			calculateLaidTiltShare,
-		);
+			html: view.html,
+			tilt: calculateLaidTiltShare,
+		});
 	paintBoardState(table, buildBoardState(tablePosition, view));
 	if (!panel || view.question || cover) return view.question;
 	let target;
 	if (action && previous !== view.state) {
-		target = findSteppingBoardFocus(
+		target = findSteppingBoardFocus({
 			table,
 			panel,
 			selectElements,
-			isVisiblePlayTarget,
-		);
+			playable: isVisiblePlayTarget,
+		});
 	} else if (oldMove) {
 		target = findPreviousBoardFocus(panel, selectElements, oldMove);
 	}
@@ -140,22 +140,34 @@ function buildBoardRender(tablePosition, actions) {
 }
 
 function buildBoardState(tablePosition, view) {
-	return {
-		gameState: view.state,
-		state:
+	const resolveBoardState = () => {
+		if (
 			tablePosition.game === GAME.lastCard ||
 			tablePosition.game === GAME.collect
-				? view.state
-				: tablePosition.question?.judged
-					? tablePosition.results.at(-1).outcome
-					: tablePosition.phase,
+		) {
+			return view.state;
+		}
+		if (tablePosition.question?.judged) {
+			return tablePosition.results.at(-1).outcome;
+		}
+		return tablePosition.phase;
+	};
+
+	const resolveQuestionFace = () => {
+		if (view.question) {
+			if (tablePosition.question.revealed) {
+				return "answer";
+			}
+			return STATE_QUESTION;
+		}
+		return "";
+	};
+	return {
+		gameState: view.state,
+		state: resolveBoardState(),
 		verdict: tablePosition.question?.judged
 			? tablePosition.results.at(-1).outcome
 			: "",
-		questionFace: view.question
-			? tablePosition.question.revealed
-				? "answer"
-				: STATE_QUESTION
-			: "",
+		questionFace: resolveQuestionFace(),
 	};
 }

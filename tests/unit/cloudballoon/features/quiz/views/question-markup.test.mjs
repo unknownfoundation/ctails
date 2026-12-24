@@ -10,8 +10,36 @@ import {
 import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
-import { checkBalloonVerdictLinks } from "../../../../../browser/cloudballoon/addresses/balloon-review.mjs";
-import { balloonActionCases } from "../../../../../browser/cloudballoon/addresses/balloon.mjs";
+import { checkBalloonVerdictLinks } from "../../../../../browser/cloudballoon/support/verdict-links.mjs";
+import { balloonActionCases } from "../../../../../browser/cloudballoon/support/quiz-actions.mjs";
+
+const firstWrongChoice = (reviewQuestion) => {
+	const { choices } = buildQuestionView({
+		question: reviewQuestion,
+		order: ["b", "c", "a"],
+		services,
+		formatWord,
+		escape: formatHtmlText,
+		renderFace: renderChoiceFace,
+		render: renderSourceLinks,
+		verdict: { outcome: "wrong", pickedIds: ["b"] },
+	});
+	return choices.slice(0, choices.indexOf("</li>"));
+};
+
+const HREF_CLOUDSOUP_PATTERN = /href="[^"]*cloudsoup/;
+const VERDICT_SOURCE_ROW_LEAVES_PATTERN =
+	/^Verdict source row leaves the explanation\./;
+const CLASS_CHOICE_SAY_DIFFERENCE_PATTERN =
+	/<p class="choice-say"[^>]*\.difference\.text">It covers one zone.<\/p>/;
+const HREF_HTTPS_DOCS_AWS_PATTERN =
+	/href="https:\/\/docs\.aws\.amazon\.com\/example\/right\.html"/;
+const DIV_CLASS_SOURCE_LINKS_PATTERN = /^<div class="source-links">/;
+const DIV_CLASS_SOURCE_LINKS_EXPRESSION =
+	/^<div class="source-links source-links-compact">/;
+const FIRST_PATTERN = /<a\b/;
+const CLASS_CHOICE_SAY_COVERS_PATTERN =
+	/<p class="choice-say"[^>]*>It covers one zone.<\/p>/;
 
 const PHONE_WIDTH = 360;
 const VERDICT_HEIGHT = 40;
@@ -63,7 +91,9 @@ it("accepts taller verdict faces and rejects a missed edge hit", async () => {
 		url: "file:///cloudballoon/index.html",
 		reachedState: isReady,
 		width: PHONE_WIDTH,
-	}).find(([name]) => name.startsWith("F6 D16 "));
+	}).find(([name]) =>
+		name.startsWith("the evidence verdict gives Search the web"),
+	);
 
 	await run();
 	targets[2].hits[2] = "AWS page";
@@ -101,7 +131,7 @@ it("the shared Balloon verdict check rejects a row moved 10 px below its explana
 			),
 		{
 			code: "ERR_ASSERTION",
-			message: /^Verdict source row leaves the explanation\./,
+			message: new RegExp(VERDICT_SOURCE_ROW_LEAVES_PATTERN),
 		},
 	);
 	checkBalloonVerdictLinks(buildVerdictLinkReport(0), PHONE_WIDTH);
@@ -230,8 +260,8 @@ describe("The links in static reading and missed answers", () => {
 		const fragments = {
 			...question,
 			thread: [
-				line("right", "first", [RIGHT_PAGE + "#right"]),
-				line("same", "second", [RIGHT_PAGE + "#same"]),
+				line("right", "first", [`${RIGHT_PAGE}#right`]),
+				line("same", "second", [`${RIGHT_PAGE}#same`]),
 				question.thread[2],
 			],
 		};
@@ -271,177 +301,144 @@ describe("The links in static reading and missed answers", () => {
 	});
 });
 
-describe("The live verdict evidence", () => {
-	it("keeps the AWS evidence for a term with no Cloud Soup page in both readings", () => {
-		const term = { area: "compute", term: "example", service: null };
-		const termQuestion = {
+it("keeps the AWS evidence for a term with no Cloud Soup page in both readings", () => {
+	const term = { area: "compute", term: "example", service: null };
+	const termQuestion = {
+		...question,
+		situation: "A situation.",
+		ask: "Which choice fits?",
+		thread: [
+			{ ...question.thread[0], card: term },
+			...question.thread.slice(1),
+		],
+	};
+	const records = {
+		...services,
+		"terms/compute/example": {
+			href: null,
+			name: "Example",
+			field: "cloudsoup/areas/compute.json#terms[0].name",
+		},
+	};
+	const shared = {
+		question: termQuestion,
+		services: records,
+		word: formatWord,
+		render: renderSourceLinks,
+		escape: formatHtmlText,
+	};
+	const staticLinks = answerLinks({ ...shared, index: 0 });
+	const liveLinks = buildRenderedVerdictLinks({
+		...shared,
+		order: ["a", "b", "c"],
+		verdict: { outcome: "wrong", pickedIds: ["b"] },
+	}).get(0);
+
+	for (const html of [staticLinks, liveLinks]) {
+		assert.match(html, HREF_HTTPS_DOCS_AWS_PATTERN);
+		assert.doesNotMatch(html, HREF_CLOUDSOUP_PATTERN);
+	}
+});
+
+it("a choice without its own citation keeps its line alone", () => {
+	const uncited = {
+		...question,
+		ask: "Which fits?",
+		choices: question.choices.map((choice) => ({
+			...choice,
+			facts: [],
+			statement:
+				choice.id === "b" ? { text: "It covers one zone." } : choice.statement,
+		})),
+	};
+	const first = firstWrongChoice(uncited);
+
+	assert.match(first, CLASS_CHOICE_SAY_COVERS_PATTERN);
+	assert.doesNotMatch(first, FIRST_PATTERN);
+});
+
+it("a choice whose statement repeats its text gives its recorded difference and cites that line", () => {
+	const repeated = {
+		...question,
+		ask: "Which fits?",
+		choices: question.choices.map((choice) => ({
+			...choice,
+			facts: [],
+			...(choice.id === "b"
+				? {
+						statement: { ...choice.statement, text: choice.text },
+						difference: { text: "It covers one zone.", pointer: "other" },
+					}
+				: {}),
+		})),
+	};
+	const first = firstWrongChoice(repeated);
+
+	assert.match(first, CLASS_CHOICE_SAY_DIFFERENCE_PATTERN);
+	assert.ok(first.includes(`href="${OTHER_PAGE}"`));
+	assert.ok(!first.includes(`href="${RIGHT_PAGE}"`));
+});
+
+it("each service in a pair retains its own citation to the shared page", () => {
+	const paired = {
+		...question,
+		situation: "A situation.",
+		ask: "Which choices fit?",
+		rests_on: ["right", "same"],
+		choices: question.choices.map((choice, index) => ({
+			...choice,
+			is_right: index < 2,
+		})),
+		thread: [
+			line("right", "first", [`${RIGHT_PAGE}#one`]),
+			line("same", "second", [`${RIGHT_PAGE}#two`]),
+			question.thread[2],
+		],
+	};
+	const sources = buildRenderedVerdictLinks({
+		question: paired,
+		order: ["a", "b", "c"],
+		verdict: { outcome: "right", pickedIds: ["a", "b"] },
+		services,
+		word: formatWord,
+		render: renderSourceLinks,
+		escape: formatHtmlText,
+	});
+
+	assert.deepEqual([...sources.keys()], [0, 1, 2]);
+	for (const html of sources.values())
+		assert.match(html, DIV_CLASS_SOURCE_LINKS_PATTERN);
+
+	const links = [sources.get(0), sources.get(1)].flatMap((html) =>
+		[...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
+	);
+
+	assert.deepEqual(links.slice(0, -1), [
+		"../cloudsoup/first.html",
+		RIGHT_PAGE,
+		"../cloudsoup/second.html",
+		RIGHT_PAGE,
+	]);
+
+	const webSearch = new URL(links.at(-1).replaceAll("&amp;", "&"));
+
+	assert.deepEqual([...webSearch.searchParams.keys()], ["q"]);
+});
+
+it("renders the single-service verdict with the family narrow source-row class", () => {
+	const sources = buildRenderedVerdictLinks({
+		question: {
 			...question,
 			situation: "A situation.",
 			ask: "Which choice fits?",
-			thread: [
-				{ ...question.thread[0], card: term },
-				...question.thread.slice(1),
-			],
-		};
-		const records = {
-			...services,
-			"terms/compute/example": {
-				href: null,
-				name: "Example",
-				field: "cloudsoup/areas/compute.json#terms[0].name",
-			},
-		};
-		const shared = {
-			question: termQuestion,
-			services: records,
-			word: formatWord,
-			render: renderSourceLinks,
-			escape: formatHtmlText,
-		};
-		const staticLinks = answerLinks({ ...shared, index: 0 });
-		const liveLinks = buildRenderedVerdictLinks({
-			...shared,
-			order: ["a", "b", "c"],
-			verdict: { outcome: "wrong", pickedIds: ["b"] },
-		}).get(0);
-
-		for (const html of [staticLinks, liveLinks]) {
-			assert.match(
-				html,
-				/href="https:\/\/docs\.aws\.amazon\.com\/example\/right\.html"/,
-			);
-			assert.doesNotMatch(html, /href="[^"]*cloudsoup/);
-		}
+		},
+		order: ["a", "b", "c"],
+		verdict: { outcome: "right", pickedIds: ["a"] },
+		services,
+		word: formatWord,
+		render: renderSourceLinks,
+		escape: formatHtmlText,
 	});
 
-	it("a choice without its own citation keeps its line alone", () => {
-		const uncited = {
-			...question,
-			ask: "Which fits?",
-			choices: question.choices.map((choice) => ({
-				...choice,
-				facts: [],
-				statement:
-					choice.id === "b"
-						? { text: "It covers one zone." }
-						: choice.statement,
-			})),
-		};
-		const { choices } = buildQuestionView({
-			question: uncited,
-			order: ["b", "c", "a"],
-			services,
-			formatWord,
-			escape: formatHtmlText,
-			renderFace: renderChoiceFace,
-			render: renderSourceLinks,
-			verdict: { outcome: "wrong", pickedIds: ["b"] },
-		});
-		const first = choices.slice(0, choices.indexOf("</li>"));
-
-		assert.match(first, /<p class="choice-say"[^>]*>It covers one zone.<\/p>/);
-		assert.doesNotMatch(first, /<a\b/);
-	});
-
-	it("a choice whose statement repeats its text gives its recorded difference and cites that line", () => {
-		const repeated = {
-			...question,
-			ask: "Which fits?",
-			choices: question.choices.map((choice) => ({
-				...choice,
-				facts: [],
-				...(choice.id === "b"
-					? {
-							statement: { ...choice.statement, text: choice.text },
-							difference: { text: "It covers one zone.", pointer: "other" },
-						}
-					: {}),
-			})),
-		};
-		const { choices } = buildQuestionView({
-			question: repeated,
-			order: ["b", "c", "a"],
-			services,
-			formatWord,
-			escape: formatHtmlText,
-			renderFace: renderChoiceFace,
-			render: renderSourceLinks,
-			verdict: { outcome: "wrong", pickedIds: ["b"] },
-		});
-		const first = choices.slice(0, choices.indexOf("</li>"));
-
-		assert.match(
-			first,
-			/<p class="choice-say"[^>]*\.difference\.text">It covers one zone.<\/p>/,
-		);
-		assert.ok(first.includes('href="' + OTHER_PAGE + '"'));
-		assert.ok(!first.includes('href="' + RIGHT_PAGE + '"'));
-	});
-
-	it("each service in a pair retains its own citation to the shared page", () => {
-		const paired = {
-			...question,
-			situation: "A situation.",
-			ask: "Which choices fit?",
-			rests_on: ["right", "same"],
-			choices: question.choices.map((choice, index) => ({
-				...choice,
-				is_right: index < 2,
-			})),
-			thread: [
-				line("right", "first", [RIGHT_PAGE + "#one"]),
-				line("same", "second", [RIGHT_PAGE + "#two"]),
-				question.thread[2],
-			],
-		};
-		const sources = buildRenderedVerdictLinks({
-			question: paired,
-			order: ["a", "b", "c"],
-			verdict: { outcome: "right", pickedIds: ["a", "b"] },
-			services,
-			word: formatWord,
-			render: renderSourceLinks,
-			escape: formatHtmlText,
-		});
-
-		assert.deepEqual([...sources.keys()], [0, 1, 2]);
-		for (const html of sources.values())
-			assert.match(html, /^<div class="source-links">/);
-
-		const links = [sources.get(0), sources.get(1)].flatMap((html) =>
-			[...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
-		);
-
-		assert.deepEqual(links.slice(0, -1), [
-			"../cloudsoup/first.html",
-			RIGHT_PAGE,
-			"../cloudsoup/second.html",
-			RIGHT_PAGE,
-		]);
-
-		const webSearch = new URL(links.at(-1).replaceAll("&amp;", "&"));
-
-		assert.deepEqual([...webSearch.searchParams.keys()], ["q"]);
-	});
-
-	it("renders the single-service verdict with the family narrow source-row class", () => {
-		const sources = buildRenderedVerdictLinks({
-			question: {
-				...question,
-				situation: "A situation.",
-				ask: "Which choice fits?",
-			},
-			order: ["a", "b", "c"],
-			verdict: { outcome: "right", pickedIds: ["a"] },
-			services,
-			word: formatWord,
-			render: renderSourceLinks,
-			escape: formatHtmlText,
-		});
-
-		assert.match(
-			sources.get(0),
-			/^<div class="source-links source-links-compact">/,
-		);
-	});
+	assert.match(sources.get(0), DIV_CLASS_SOURCE_LINKS_EXPRESSION);
 });

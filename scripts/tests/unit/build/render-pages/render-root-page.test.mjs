@@ -9,6 +9,10 @@ import {
 import { renderRootPage } from "../../../../build/render-pages/render-root-page.mjs";
 import { DELIVERY } from "../../../../build/site/settings.mjs";
 
+const HREF_CLOUD_SOUP_PATTERN = /<a href="([^"]+)">Cloud Soup<\/a>/;
+const SOUP_ROOT_REDIRECT_PATTERN =
+	/<meta http-equiv="refresh" content="0;\s*url=cloudsoup\/index\.html">/i;
+
 const readWords = (key) => (key === "masthead.cloud" ? "Cloud" : "Soup");
 
 it("escapes landing page addresses, displayed words and generator metadata", () => {
@@ -34,7 +38,7 @@ it("escapes landing page addresses, displayed words and generator metadata", () 
 		byName("meta").find(
 			({ attributes }) => attributes["http-equiv"] === "refresh",
 		).attributes.content,
-		"0; url=" + settings.home,
+		`0; url=${settings.home}`,
 	);
 	assert.equal(byName("a")[0].attributes.href, settings.home);
 	assert.equal(readTextContent(byName("title")[0]), "A & B <Card>");
@@ -70,12 +74,9 @@ it("the root landing page uses the selected root’s current words", () => {
 it("refreshes immediately and links by the same file-relative address with the product name", () => {
 	const html = renderRootPage(ROOT, DELIVERY.landing, readWords);
 	assert.equal(typeof html, "string");
-	const href = html.match(/<a href="([^"]+)">Cloud Soup<\/a>/)?.[1];
+	const href = html.match(HREF_CLOUD_SOUP_PATTERN)?.[1];
 	assert.equal(href, "cloudsoup/index.html");
-	assert.match(
-		html,
-		/<meta http-equiv="refresh" content="0;\s*url=cloudsoup\/index\.html">/i,
-	);
+	assert.match(html, SOUP_ROOT_REDIRECT_PATTERN);
 	const destination = new URL(href, "file:///site/index.html");
 	assert.equal(destination.pathname, "/site/cloudsoup/index.html");
 });

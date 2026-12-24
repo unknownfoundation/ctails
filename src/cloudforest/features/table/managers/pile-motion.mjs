@@ -30,35 +30,35 @@ export function startLastCardQuestionMotion(landed) {
 }
 
 export function startLastCardVerdictMotion() {
-	return startAnimation(
-		readQuestionBody(questionWindow, findElement),
-		[{ opacity: 0 }, { opacity: 1 }],
-		"--last-card-verdict-time",
-		"--easing-out",
-	);
+	return startAnimation({
+		element: readQuestionBody(questionWindow, findElement),
+		frames: [{ opacity: 0 }, { opacity: 1 }],
+		durationToken: "--last-card-verdict-time",
+		easingToken: "--easing-out",
+	});
 }
 
 export function startLastCardQuestionFold() {
-	return startAnimation(
-		questionWindow,
-		[
+	return startAnimation({
+		element: questionWindow,
+		frames: [
 			{ transform: "none", opacity: 1 },
 			{ transform: "scale(.9)", opacity: 0 },
 		],
-		"--last-card-fold-time",
-		"--easing-out",
-	);
+		durationToken: "--last-card-fold-time",
+		easingToken: "--easing-out",
+	});
 }
 
 // The suit choice unfolds from the centre card.
 function startPileFlight(element, from, duration = "--dur-open") {
 	const pile = readTopPileCard(table, findElement);
 	const to = readFlightBounds(element);
-	from ??= readPileOrigin(pile);
-	if (!from?.width) {
+	let flightOrigin = from ?? readPileOrigin(pile);
+	if (!flightOrigin?.width) {
 		const tableBounds = readFlightBounds(table),
 			pileWidth = readPixels("--card-width-pile");
-		from = {
+		flightOrigin = {
 			left: tableBounds.left + tableBounds.width / 2 - pileWidth / 2,
 			top:
 				Math.max(tableBounds.top, 0) +
@@ -68,10 +68,10 @@ function startPileFlight(element, from, duration = "--dur-open") {
 			height: pileWidth * gameData.layout.cardHeightShare,
 		};
 	}
-	const { x, y, scale } = calculateFlightDisplacement(from, to);
-	return startAnimation(
+	const { x, y, scale } = calculateFlightDisplacement(flightOrigin, to);
+	return startAnimation({
 		element,
-		[
+		frames: [
 			{
 				transform:
 					"translate(" +
@@ -87,7 +87,7 @@ function startPileFlight(element, from, duration = "--dur-open") {
 			},
 			{ transform: "none", opacity: 1 },
 		],
-		duration,
-		"--easing-out",
-	);
+		durationToken: duration,
+		easingToken: "--easing-out",
+	});
 }

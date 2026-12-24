@@ -36,7 +36,12 @@ const areaNoticeWords = ["home.noQuestions", "home.listNext", "home.listLast"];
 
 checkFiguresInWords(ownWords(), siteConfig.namesWithFigures, writeBuildProblem);
 // Keep the source templates indented. A newline already separates these tags in the shipped page.
-export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
+export function* renderPages({
+	settings: manifest,
+	argumentsList: _argumentsList,
+	readStamp,
+	pageAssets,
+}) {
 	const buildStamp = readStamp();
 	const html = renderPageWithRobotsMetadata(
 		renderPageWithContentPolicy(
@@ -78,20 +83,20 @@ export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 		writeBuildProblem(
 			"Declared build parts differ from generated quiz area IDs",
 		);
-	if (!readBuildProblemCount()) {
+	if (readBuildProblemCount() === 0) {
 		const folder = join(OUTPUT_FOLDER, "parts");
 		mkdirSync(folder, { recursive: true });
 		for (const id of areaPartIds) {
 			const { questions } = questionPool.parts[id];
 			const script = formatAreaPart(id, questions);
-			writeFileSync(join(folder, id + ".js"), script);
-			console.log(
+			writeFileSync(join(folder, `${id}.js`), script);
+			process.stdout.write(
 				id +
 					": " +
 					questions.length +
 					" questions, " +
 					Buffer.byteLength(script) +
-					" bytes",
+					" bytes\n",
 			);
 		}
 		writeFileSync(join(OUTPUT_FOLDER, "index.html"), html);
@@ -100,7 +105,7 @@ export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 	const publicAreas = questionPool.areas.filter((area) =>
 		questionPool.rows.includes(area.id),
 	);
-	console.log(
+	process.stdout.write(
 		"cloudballoon: " +
 			publicAreas.length +
 			" areas, " +
@@ -109,7 +114,7 @@ export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 			Buffer.byteLength(html) +
 			" HTML bytes, " +
 			readBuildProblemCount() +
-			" problems",
+			" problems\n",
 	);
-	return readBuildProblemCount() ? 1 : 0;
+	return Number(readBuildProblemCount() > 0);
 }

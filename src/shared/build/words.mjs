@@ -111,8 +111,8 @@ const buildWordReader = (
 	};
 
 	return {
-		OWN: productWords,
-		SHARED: sharedWords,
+		productWords,
+		sharedWords,
 		aboutWords: sharedWords.about,
 		used: usedWordKeys,
 		findWord,

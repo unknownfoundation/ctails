@@ -3,22 +3,23 @@
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { resolveCheckpointRules } from "../../../../../../src/cloudforest/features/table/engine/table-checkpoint.mjs";
-import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
+import { compareAsText } from "../../../../../support/compare-as-text.mjs";
 
 it("keeps the previous Collect rule fingerprint with its own immutable rule values", () => {
-	const game = { id: "collect" },
+	const currentGame = { id: "collect" },
 		rule = { ways: ["pick"] };
 	const playRules = {
 		game: { restrictOpeningHand: true, id: "collect" },
 		shared: {},
 	};
-	const result = resolveCheckpointRules(
-		game,
+	const result = resolveCheckpointRules({
+		game: currentGame,
 		rule,
-		playRules.game,
+		gamePlay: playRules.game,
 		playRules,
-		false,
-	);
+		fixedBoard: false,
+	});
 	assert.deepEqual(result.legacyCollectRules, {
 		game: { id: "collect" },
 		shared: {},
@@ -86,16 +87,23 @@ describe("Fields of a dealt table", () => {
 		["ladder", "ladder", ["rungs", "rungsBeforeRetained"]],
 		["collect", "collect", ["aims"]],
 	])
-		it(id + " stores exactly its shared and game fields", () => {
-			const { table } = game(id, 3, 5);
+		it(`${id} stores exactly its shared and game fields`, () => {
+			const { table } = game({ id, seats: 3, length: 5 });
 			assert.deepEqual(
-				Object.keys(table).sort(),
-				[...common, key, ...(id === "ladder" ? ["height"] : [])].sort(),
+				Object.keys(table).sort(compareAsText),
+				[...common, key, ...(id === "ladder" ? ["height"] : [])].sort(
+					compareAsText,
+				),
 			);
-			assert.deepEqual(Object.keys(table[key]).sort(), fields.toSorted());
 			assert.deepEqual(
-				Object.keys(table.zones).sort(),
-				["deck", "pile", ...table.seats.map((s) => "hand:" + s.id)].sort(),
+				Object.keys(table[key]).sort(compareAsText),
+				fields.toSorted(compareAsText),
+			);
+			assert.deepEqual(
+				Object.keys(table.zones).sort(compareAsText),
+				["deck", "pile", ...table.seats.map((s) => `hand:${s.id}`)].sort(
+					compareAsText,
+				),
 			);
 			assert.deepEqual(
 				table.owed,

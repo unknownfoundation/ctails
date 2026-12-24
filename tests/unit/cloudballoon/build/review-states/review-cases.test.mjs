@@ -12,10 +12,10 @@ import { renderChoiceFace } from "../../../../../src/shared/controls/render-choi
 import { buildQuestionView } from "../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
 import { formatWord } from "../../../../../src/cloudballoon/build/content/locales.mjs";
-import { question } from "../../../../support/cloudballoon/fixtures.mjs";
+import { question } from "../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
 
 const SCENES = new URL(
-	"../../../../browser/cloudballoon/presses/scenes.json",
+	"../../../../browser/cloudballoon/journeys/journeys.json",
 	import.meta.url,
 );
 const CHOICE_ATTRIBUTE_SELECTOR = /\.choice\[([\w-]+)/g;
@@ -41,7 +41,7 @@ describe("The press scenes of Cloud Balloon", () => {
 		const carried = attributesOfADrawnChoice();
 		assert.ok(
 			carried.includes("aria-checked") && carried.includes("data-choice"),
-			"a drawn choice carries its checked state and its id: " + carried,
+			`a drawn choice carries its checked state and its id: ${carried}`,
 		);
 		const selected = JSON.parse(readFileSync(SCENES, "utf8"))
 			.flatMap((scene) => scene.steps)
@@ -64,21 +64,25 @@ it("the longest stem and choice fixtures cover each answer count", () => {
 	const playable = pool.rows
 		.filter((id) => id !== "all")
 		.flatMap((id) => pool.parts[id].questions);
-	const right = (question) =>
-		question.choices.filter((choice) => choice.is_right).length;
-	const stem = (question) =>
-		[question.situation, question.ask].filter(Boolean).join(" ").length;
-	const choice = (question) =>
-		Math.max(...question.choices.map((option) => option.text.length));
+	const right = (currentQuestion) =>
+		currentQuestion.choices.filter((selectedChoice) => selectedChoice.is_right)
+			.length;
+	const stem = (currentQuestion) =>
+		[currentQuestion.situation, currentQuestion.ask].filter(Boolean).join(" ")
+			.length;
+	const choice = (currentQuestion) =>
+		Math.max(...currentQuestion.choices.map((option) => option.text.length));
 	for (const [state, count, measure] of [
 		["longest-single-stem", 1, stem],
 		["longstem", 2, stem],
 		["longest-single", 1, choice],
 		["longest-pair", 2, choice],
 	]) {
-		const eligible = playable.filter((question) => right(question) === count);
+		const eligible = playable.filter(
+			(currentQuestion) => right(currentQuestion) === count,
+		);
 		const example = eligible.find(
-			(question) => question.id === reviewCases[state].id,
+			(currentQuestion) => currentQuestion.id === reviewCases[state].id,
 		);
 		assert.ok(example, state);
 		assert.equal(
@@ -97,13 +101,13 @@ it("the reading sample includes the first pair even when another question alread
 	pair.choices[0].is_right = true;
 	const rows = pool.rows.filter((row) => row !== "all");
 
-	const result = selectReviewCases(
+	const result = selectReviewCases({
 		areaFiles,
-		rows,
-		pool.parts,
-		[one, sameKind, differentKind, pair],
-		3,
-	);
+		offeredAreas: rows,
+		parts: pool.parts,
+		homePool: [one, sameKind, differentKind, pair],
+		length: 3,
+	});
 
 	assert.deepEqual(
 		result.reviewQuestions.map(({ id }) => id),

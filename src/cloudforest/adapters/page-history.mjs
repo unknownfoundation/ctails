@@ -25,4 +25,4 @@ export const writePageAddress = (address, current = location) =>
 export const readAddressFragment = (view = window) => view.location?.hash;
 
 export const buildCurrentAddress = (query, current = location) =>
-	current.pathname + (query ? "?" + query : "") + current.hash;
+	current.pathname + (query ? `?${query}` : "") + current.hash;

@@ -9,7 +9,7 @@ it("returns the question part with the reading connected to its turn announcemen
 		{
 			renderWord: String,
 			renderCountMark: String,
-			renderClockReading: (seconds) => "" + seconds,
+			renderClockReading: (seconds) => String(seconds),
 		},
 	);
 	assert.ok(question.markup.includes('aria-describedby="question-turn"'));

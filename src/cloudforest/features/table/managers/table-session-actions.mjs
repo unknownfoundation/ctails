@@ -1,4 +1,5 @@
 // Visibility changes reach the clock through table actions.
+import { logError } from "../../../../shared/logger.mjs";
 import {
 	COVER_REASON_AWAY,
 	COVER_REASON_SLEEP,
@@ -38,7 +39,10 @@ export function bindTableSessionActions({
 export function startPlayClock() {
 	clearPageInterval(playingClock);
 	playingClock = schedulePageInterval(() => {
-		if (playing?.table?.runningSince != null && !isPageHidden(pageDocument))
+		if (
+			(playing?.table?.runningSince ?? null) !== null &&
+			!isPageHidden(pageDocument)
+		)
 			applyPlayIntent(ACTION_CLOCK);
 	}, readMilliseconds("--second"));
 }
@@ -54,9 +58,11 @@ export function applyPlayIntent(type, fields = {}) {
 	const action = playing
 		.actions()
 		.find(
-			(action) =>
-				action.type === type &&
-				Object.entries(fields).every(([key, value]) => action[key] === value),
+			(candidateAction) =>
+				candidateAction.type === type &&
+				Object.entries(fields).every(
+					([key, value]) => candidateAction[key] === value,
+				),
 		);
 	if (action) return playing.applyPlayAction(action).catch(showGameProblem);
 }
@@ -85,7 +91,7 @@ export async function startAfterRulesOnPageReturn() {
 	try {
 		await startAfterRules();
 	} catch (error) {
-		console.warn("Could not resume the table after Rules", error);
+		logError("Could not resume the table after Rules", error);
 	}
 }
 

@@ -17,18 +17,26 @@ export function startTabTitle(readSetupGame) {
 
 function showTabTitle(readSetupGame) {
 	const screen = readTitleScreen();
-	const game =
-		(screen === PAGE_SCREEN.setup
-			? readSetupGame()
-			: screen === PAGE_SCREEN.end
-				? readEndingGame()
-				: readTableGame()) || GAME.lastCard;
-	const title =
-		screen === PAGE_SCREEN.setup
-			? formatWord("setup.stepGame")
-			: screen === PAGE_SCREEN.end
-				? formatGameName(game)
-				: formatWord("site.title", { game: formatGameName(game) });
+	const readSelectedGame = () => {
+		if (screen === PAGE_SCREEN.setup) {
+			return readSetupGame();
+		}
+		if (screen === PAGE_SCREEN.end) {
+			return readEndingGame();
+		}
+		return readTableGame();
+	};
+	const game = readSelectedGame() || GAME.lastCard;
+	let title;
+	if (screen === PAGE_SCREEN.setup) {
+		title = formatWord("setup.stepGame");
+	} else {
+		if (screen === PAGE_SCREEN.end) {
+			title = formatGameName(game);
+		} else {
+			title = formatWord("site.title", { game: formatGameName(game) });
+		}
+	}
 
 	writeTabTitle(
 		formatWord("site.tabTitle", { title, site: formatWord("site.name") }),

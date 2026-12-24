@@ -26,7 +26,7 @@ const BROWSER_EFFECT_NAMES = new Set([
 const readMemberName = (node) => {
 	if (node?.type === "Identifier") return node.name;
 	if (node?.type === "MemberExpression" && !node.computed)
-		return readMemberName(node.object) + "." + node.property.name;
+		return `${readMemberName(node.object)}.${node.property.name}`;
 
 	return "";
 };
@@ -107,7 +107,7 @@ const isInertBinding = (pattern) => {
 
 const readDependencies = (file, ast) => {
 	if (hasDynamicImport(ast))
-		throw new Error(file + ": dynamic import in browser module");
+		throw new Error(`${file}: dynamic import in browser module`);
 
 	const dependencies = [];
 
@@ -115,14 +115,14 @@ const readDependencies = (file, ast) => {
 		if (node.type === "ImportDeclaration") {
 			if (!node.source.value.startsWith("."))
 				throw new Error(
-					file + ": unexpected browser dependency " + node.source.value,
+					`${file}: unexpected browser dependency ${node.source.value}`,
 				);
 			dependencies.push(posix.join(posix.dirname(file), node.source.value));
 			continue;
 		}
 		if (node.source)
 			throw new Error(
-				file + ": browser modules import their dependencies directly",
+				`${file}: browser modules import their dependencies directly`,
 			);
 		if (
 			node.type === "ExportDefaultDeclaration" &&
@@ -139,7 +139,7 @@ const readDependencies = (file, ast) => {
 				(binding) => isInertBinding(binding.id) && isInert(binding.init),
 			)
 		) {
-			throw new Error(file + ": effect at import");
+			throw new Error(`${file}: effect at import`);
 		}
 	}
 
@@ -161,15 +161,13 @@ export const listBrowserModulePaths = (
 	const readBranch = (file) => {
 		if (activeModulePaths.has(file))
 			throw new Error(
-				"browser module cycle: " + [...activeModulePaths, file].join(" → "),
+				`browser module cycle: ${[...activeModulePaths, file].join(" → ")}`,
 			);
 		if (visitedModulePaths.has(file)) return;
-		if (!file.startsWith(sourceFolder + "/"))
-			throw new Error(
-				file + ": browser code lives under " + sourceFolder + "/",
-			);
+		if (!file.startsWith(`${sourceFolder}/`))
+			throw new Error(`${file}: browser code lives under ${sourceFolder}/`);
 		if (!isBrowserModulePath(file, sourceFolder))
-			throw new Error("invalid browser module: " + file);
+			throw new Error(`invalid browser module: ${file}`);
 		activeModulePaths.add(file);
 
 		const ast = parse(readSource(file, root), {

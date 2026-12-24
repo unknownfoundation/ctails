@@ -10,7 +10,7 @@ import {
 	showFlightScore,
 	showInitialScore,
 } from "../../../../../../src/cloudballoon/features/flight/managers/score-flight.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("applies the supplied height and length to the scene and updates the right-count flag", (test) => {
 	const style = new Map();
@@ -43,7 +43,7 @@ function flightScene(test) {
 	const classes = new Set();
 	const changes = [];
 	const world = {
-		style: { setProperty() {} },
+		style: { setProperty: () => undefined },
 		classList: {
 			add(...names) {
 				changes.push(["add", ...names]);

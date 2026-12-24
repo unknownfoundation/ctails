@@ -1,24 +1,20 @@
 // Keep shared action, clock and checkpoint contracts on the live game engines.
-import { lastCardGame } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import assert from "node:assert/strict";
-import {
-	openSeededTable,
-	seededCards,
-} from "../../../../../support/cloudforest/seeded-table-opening.mjs";
 import { describe, it } from "node:test";
 import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { ladderGame as ladder } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import {
-	card,
-	makeSeats,
-} from "../../../../../support/cloudforest/fixtures.mjs";
+import { card } from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
 import {
 	makeDeck,
 	startBoardGame,
-} from "../../../../../support/cloudforest/board-game-position.mjs";
+} from "../../../../../fixtures/cloudforest/board-game-position.mjs";
 
-const ladderTable = (options) =>
-	startBoardGame(ladder, { count: 10, cards: makeDeck(28), ...options });
+import {
+	ladderTable,
+	flashPosition,
+} from "../../../../../fixtures/cloudforest/table-engine-fixture.mjs";
+
+const WRONG_CHOICES_PATTERN = /has 1 wrong choices/;
 
 describe("Shared table transitions", () => {
 	it("a stale revision or wrong seat changes neither the table nor the clock", () => {
@@ -222,32 +218,10 @@ describe("The table’s pick actions", () => {
 	});
 });
 
-// Drive transitions through the table's supported actions.
-
-function flashPosition({
-	right = ["answer"],
-	way = "pick",
-	game = flash,
-	wrong,
-} = {}) {
-	const deck = makeDeck(20).map((record) => ({
-		...record,
-		right,
-		...(wrong && { wrong }),
-		choiceVersion: 2,
-	}));
-	return startBoardGame(game, {
-		way,
-		cards: deck,
-		ruleChanges: { ways: ["pick", "aloud"] },
-		random: () => () => 0,
-	});
-}
-
 it("refuses a pick game whose source card cannot supply the configured wrong answers", () => {
 	assert.throws(
 		() => flashPosition({ wrong: ["only"] }),
-		/has 1 wrong choices/,
+		new RegExp(WRONG_CHOICES_PATTERN),
 	);
 });
 
@@ -431,274 +405,71 @@ for (const [label, moves, allowed] of [
 	["paused and away", ["pause", "hide"], true],
 	["paused and asleep", ["pause", "sleep"], true],
 ])
-	it(
-		"offers End game in every pause and never in live play, from " + label,
-		() => {
-			const position = flashPosition();
-			for (const type of moves) position.act(type);
-			const previous = position.table;
-			const action = {
-				type: "abandon",
-				tableId: previous.tableId,
-				revision: previous.revision,
-				now: 0,
-			};
-			assert.deepEqual(
-				position.actions("abandon"),
-				allowed ? [{ type: "abandon" }] : [],
-			);
-			if (!allowed) {
-				assert.deepEqual(position.engine.applyTableAction(previous, action), {
-					table: previous,
-					events: [],
-				});
-				return;
-			}
-			assert.deepEqual(
-				position.engine.applyTableAction(previous, {
-					...action,
-					revision: action.revision - 1,
-				}),
-				{ table: previous, events: [] },
-			);
-			const { table, events } = position.engine.applyTableAction(
-				previous,
-				action,
-			);
-			assert.deepEqual(events, [{ type: "abandoned" }]);
-			assert.equal(table.report, null);
-			assert.equal(table.revision, previous.revision + 1);
-			assert.deepEqual(position.engine.listLegalActions(table), []);
-			assert.deepEqual(
-				position.engine.applyTableAction(table, {
-					...action,
-					revision: table.revision,
-				}),
-				{ table, events: [] },
-			);
-		},
-	);
+	it(`offers End game in every pause and never in live play, from ${label}`, () => {
+		const position = flashPosition();
+		for (const type of moves) position.act(type);
+		const previous = position.table;
+		const action = {
+			type: "abandon",
+			tableId: previous.tableId,
+			revision: previous.revision,
+			now: 0,
+		};
+		assert.deepEqual(
+			position.actions("abandon"),
+			allowed ? [{ type: "abandon" }] : [],
+		);
+		if (!allowed) {
+			assert.deepEqual(position.engine.applyTableAction(previous, action), {
+				table: previous,
+				events: [],
+			});
+			return;
+		}
+		assert.deepEqual(
+			position.engine.applyTableAction(previous, {
+				...action,
+				revision: action.revision - 1,
+			}),
+			{ table: previous, events: [] },
+		);
+		const { table, events } = position.engine.applyTableAction(
+			previous,
+			action,
+		);
+		assert.deepEqual(events, [{ type: "abandoned" }]);
+		assert.equal(table.report, null);
+		assert.equal(table.revision, previous.revision + 1);
+		assert.deepEqual(position.engine.listLegalActions(table), []);
+		assert.deepEqual(
+			position.engine.applyTableAction(table, {
+				...action,
+				revision: table.revision,
+			}),
+			{ table, events: [] },
+		);
+	});
 
 for (const [elapsed, remaining] of [
 	[119_999, 1],
 	[120_000, 0],
 ]) {
-	it(
-		"settles the held question before ending, with " + remaining + " ms left",
-		() => {
-			const position = flashPosition();
-			position.act("choose");
-			position.act("pick", { choice: "answer" });
-			position.act("pause", {}, elapsed);
-			assert.equal(position.table.answerLeftMs, remaining || null);
-			assert.deepEqual(
-				position.table.results.map(({ outcome }) => outcome),
-				remaining ? [] : ["late"],
-			);
-			assert.deepEqual(
-				position.table.question.picks,
-				remaining ? ["answer"] : [],
-			);
-			position.act("abandon", {}, 40_000);
-			assert.deepEqual(position.events, [{ type: "abandoned" }]);
-			assert.equal(position.table.activeMs, elapsed);
-		},
-	);
+	it(`settles the held question before ending, with ${remaining} ms left`, () => {
+		const position = flashPosition();
+		position.act("choose");
+		position.act("pick", { choice: "answer" });
+		position.act("pause", {}, elapsed);
+		assert.equal(position.table.answerLeftMs, remaining || null);
+		assert.deepEqual(
+			position.table.results.map(({ outcome }) => outcome),
+			remaining ? [] : ["late"],
+		);
+		assert.deepEqual(
+			position.table.question.picks,
+			remaining ? ["answer"] : [],
+		);
+		position.act("abandon", {}, 40_000);
+		assert.deepEqual(position.events, [{ type: "abandoned" }]);
+		assert.equal(position.table.activeMs, elapsed);
+	});
 }
-
-it("refuses retired actions and legacy checkpoints at the engine boundary", () => {
-	const position = flashPosition();
-	for (const [covers, action] of [
-		[[], { type: "leave" }],
-		[["leave"], { type: "close-leave" }],
-		[["leave"], { type: "abandon", destination: "choose" }],
-		[["pause"], { type: "abandon", destination: "replay" }],
-	]) {
-		const previous = {
-			...position.table,
-			covers,
-			runningSince: covers.length ? null : 0,
-		};
-		const move = {
-			...action,
-			tableId: previous.tableId,
-			revision: previous.revision,
-			now: 0,
-		};
-		assert.deepEqual(position.engine.applyTableAction(previous, move), {
-			table: previous,
-			events: [],
-		});
-	}
-	position.act("pause");
-	assert.equal(position.engine.isCheckpointValid(position.table), true);
-	assert.equal(
-		position.engine.isCheckpointValid({ ...position.table, covers: ["leave"] }),
-		false,
-	);
-});
-
-it("admits an open from its game only with a valid owner, slot, mode and assigned seats", () => {
-	const seat = "seat-0",
-		slot = "flash-0-0";
-	let pending;
-	const game = {
-		...flash,
-		listLegalActions: () => [{ type: "choose", id: slot, seat }],
-		applyTableAction: (table, _, play) => pending(table, play),
-	};
-	const position = flashPosition({ way: "aloud", game });
-	const previous = position.table;
-	const request = {
-		type: "choose",
-		seat,
-		id: slot,
-		tableId: previous.tableId,
-		revision: previous.revision,
-		now: 0,
-	};
-	const open = (play, fields = {}) =>
-		play.applyQuestionOpening(fields.id ?? slot, fields.seats ?? [seat], {
-			zone: "laid",
-			questionId: "03",
-			...fields.options,
-		});
-	for (const fields of [
-		{ seats: [] },
-		{ seats: [seat, seat] },
-		{ seats: ["not-seated"] },
-		{ options: { mode: "unknown" } },
-	]) {
-		pending = (_, play) => open(play, fields);
-		assert.throws(
-			() => position.engine.applyTableAction(previous, request),
-			/Invalid question mode or seats/,
-		);
-	}
-	for (const [description, adjust, fields] of [
-		["place not in its zone", () => {}, { id: "unlaid" }],
-		[
-			"already bound slot",
-			(table) => {
-				table.flash.slots[slot] = "03";
-			},
-			{},
-		],
-		[
-			"another open question",
-			(table) => {
-				table.question = { id: "01" };
-			},
-			{},
-		],
-	]) {
-		pending = (table, play) => {
-			adjust(table);
-			open(play, fields);
-		};
-		assert.throws(
-			() => position.engine.applyTableAction(previous, request),
-			/Cannot open/,
-			description,
-		);
-	}
-	pending = (_, play) => open(play);
-	assert.equal(
-		position.engine.applyTableAction(previous, request).table.question.id,
-		"03",
-	);
-});
-
-it("plays a Last card place with one compatible question and records that exact attempt", () => {
-	const { engine, table } = openSeededTable(lastCardGame, 14);
-	const play = engine
-		.listLegalActions(table)
-		.find((action) => action.type === "play");
-	assert.ok(play);
-	const source = table.ledger.questions[table.cardQuestions[play.id]];
-	assert.ok(source);
-	assert.doesNotThrow(() => {
-		const opened = engine.applyTableAction(table, {
-			...play,
-			tableId: table.tableId,
-			revision: table.revision,
-			now: 0,
-		}).table;
-		assert.equal(opened.question.id, source.id);
-		assert.equal(opened.question.placeId, play.id);
-		assert.ok(opened.question.choices.includes("answer"));
-		assert.equal(opened.question.choices.length, 3);
-		assert.deepEqual(opened.ledger.attempts, [
-			{
-				questionId: source.id,
-				placeId: play.id,
-				seat: play.seat,
-				choices: opened.question.choices,
-				outcome: null,
-			},
-		]);
-	});
-});
-
-it("counts a missed Last card turn once when the last owed card is taken", () => {
-	const position = startBoardGame(lastCardGame, {
-		cards: seededCards,
-		way: "aloud",
-	});
-	position.act("play");
-	position.act("show");
-	position.act("mark", { outcome: "wrong" });
-	assert.equal(position.table.completedTurns, 0);
-	position.act("next");
-	while (position.table.askedThisTurn && position.actions("draw").length) {
-		assert.equal(position.table.completedTurns, 0);
-		position.act("draw");
-	}
-	assert.equal(position.table.completedTurns, 1);
-});
-
-it("advances only a candidate table owned by its engine", () => {
-	const { engine } = flashPosition({ way: "aloud" });
-	const draft = {
-		game: "flash",
-		seats: makeSeats(2),
-		way: "aloud",
-		answerSeconds: 120,
-	};
-	const inputs = { seed: 7, tableId: "candidate", now: 0 };
-	const candidate = engine.startCandidate(draft, inputs).table;
-	const other = engine.start(draft, inputs).table;
-	const action = {
-		...engine
-			.listLegalActions(candidate)
-			.find((move) => move.type === "choose"),
-		tableId: "candidate",
-		revision: 0,
-		now: 0,
-	};
-	assert.throws(
-		() => engine.advanceCandidate(other, action),
-		/must own its table/,
-	);
-	assert.doesNotThrow(() =>
-		assert.equal(engine.advanceCandidate(candidate, action).table.revision, 1),
-	);
-});
-
-it("restores a played Ladder position and a non-Ladder position through their own checkpoint rules", () => {
-	const climbing = openSeededTable(ladder, 42);
-	const choose = climbing.engine
-		.listLegalActions(climbing.table)
-		.find((action) => action.type === "play");
-	const { table } = climbing.engine.applyTableAction(climbing.table, {
-		...choose,
-		tableId: climbing.table.tableId,
-		revision: 0,
-		now: 0,
-	});
-	assert.doesNotThrow(() =>
-		assert.equal(climbing.engine.isCheckpointValid(table), true),
-	);
-	const openingFlash = flashPosition({ way: "aloud" });
-	assert.equal(openingFlash.engine.isCheckpointValid(openingFlash.table), true);
-});

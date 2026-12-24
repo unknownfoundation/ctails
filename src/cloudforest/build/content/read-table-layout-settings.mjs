@@ -25,31 +25,31 @@ function buildLayerSchema(schema) {
 		type: "object",
 		additionalProperties: false,
 		properties: Object.fromEntries(
-			Object.entries(schema.properties).map(([key, schema]) => [
+			Object.entries(schema.properties).map(([key, propertySchema]) => [
 				key,
-				buildLayerSchema(schema),
+				buildLayerSchema(propertySchema),
 			]),
 		),
 	};
 }
 
 /** @param {Record<string, unknown>} layers @param {LayoutSchema} schema @param {Record<string, unknown>} screenBounds @param {string} file */
-function checkScreenLayers(layers, schema, screenBounds, file) {
+function checkScreenLayers({ layers, schema, screenBounds, file }) {
 	for (const [screenClass, layer] of Object.entries(layers)) {
-		const path = file + ".screenClasses." + screenClass;
+		const path = `${file}.screenClasses.${screenClass}`;
 		if (!Object.hasOwn(screenBounds, screenClass))
-			throw new Error(path + ": unknown screen class");
+			throw new Error(`${path}: unknown screen class`);
 		checkLayoutRecord(schema, layer, path);
 	}
 }
 
 /** @param {LayoutSources} sources @param {string} siteSourceFolder @param {string[]} games @param {Record<string, unknown>} screenBounds */
-export function readTableLayoutSettings(
+export function readTableLayoutSettings({
 	sources,
 	siteSourceFolder,
 	games,
 	screenBounds,
-) {
+}) {
 	const folder = join(siteSourceFolder, LAYOUT_FOLDER);
 	/** @param {string} file */
 	const read = (file) =>
@@ -67,24 +67,24 @@ export function readTableLayoutSettings(
 	for (const screenClass of Object.keys(screenBounds))
 		if (!Object.hasOwn(table.screenClasses, screenClass))
 			throw new Error(
-				tableFile + ".screenClasses." + screenClass + ": missing class layer",
+				`${tableFile}.screenClasses.${screenClass}: missing class layer`,
 			);
-	checkScreenLayers(
-		table.screenClasses,
-		{
+	checkScreenLayers({
+		layers: table.screenClasses,
+		schema: {
 			...tableLayer,
 			properties: { ...tableLayer.properties, arrangement: arrangementSchema },
 			required: ["arrangement"],
 		},
 		screenBounds,
-		tableFile,
-	);
+		file: tableFile,
+	});
 
-	const gameFiles = new Map(games.map((game) => [game + ".mjs", game]));
+	const gameFiles = new Map(games.map((game) => [`${game}.mjs`, game]));
 	for (const file of sources.listGameRuleFiles(folder))
 		if (file !== TABLE_FILE && !gameFiles.has(file))
 			throw new Error(
-				join(LAYOUT_FOLDER, file) + ": game not listed in config/site.mjs",
+				`${join(LAYOUT_FOLDER, file)}: game not listed in config/site.mjs`,
 			);
 
 	const gameSchema = read("game.schema.json");
@@ -104,7 +104,7 @@ export function readTableLayoutSettings(
 			const path = join(LAYOUT_FOLDER, file);
 			if (!sources.exists(join(folder, file)))
 				throw new Error(
-					path + ": missing layout for game listed in config/site.mjs",
+					`${path}: missing layout for game listed in config/site.mjs`,
 				);
 			const layer = read(file);
 			checkLayoutRecord(
@@ -120,17 +120,17 @@ export function readTableLayoutSettings(
 			);
 			if ((layer.middle === "board") !== Object.hasOwn(layer, "board"))
 				throw new Error(
-					path + ".board: required for a board middle and refused for a heap",
+					`${path}.board: required for a board middle and refused for a heap`,
 				);
 			const { board, hasPlateBar } = gameSchema.properties;
 			const properties = { ...gameTableProperties, hasPlateBar };
 			if (layer.board) properties.board = board;
-			checkScreenLayers(
-				layer.screenClasses ?? {},
-				buildLayerSchema({ ...tableSchema, properties }),
+			checkScreenLayers({
+				layers: layer.screenClasses ?? {},
+				schema: buildLayerSchema({ ...tableSchema, properties }),
 				screenBounds,
-				path,
-			);
+				file: path,
+			});
 			return [game, layer];
 		}),
 	);

@@ -8,8 +8,8 @@ const sourceRoot = resolve(import.meta.dirname, "../../..");
 const siteSourceFolder = resolve(import.meta.dirname, "..");
 const PRODUCT_ID = "cloudballoon"; // the page's folder under dist/
 const outputFolder = join(sourceRoot, "dist", PRODUCT_ID);
-const ICON_ADDRESS = FAMILY_ADDRESS + "icons/";
-const LOGO_ADDRESS = FAMILY_ADDRESS + "logos/cloud-balloon.svg";
+const ICON_ADDRESS = `${FAMILY_ADDRESS}icons/`;
+const LOGO_ADDRESS = `${FAMILY_ADDRESS}logos/cloud-balloon.svg`;
 
 const scriptFile = basename(PAGE_CONFIG.scripts.out);
 const stylesheetFile = basename(PAGE_CONFIG.styles.out);

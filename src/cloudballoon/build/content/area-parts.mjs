@@ -41,8 +41,16 @@ function buildAreaPartQuestion({
 		rests_on,
 		services,
 		choices: choices.map(
-			({ id, subject, is_right, text, statement, difference, facts }) => ({
-				id,
+			({
+				id: choiceId,
+				subject,
+				is_right,
+				text,
+				statement,
+				difference,
+				facts,
+			}) => ({
+				id: choiceId,
 				subject,
 				is_right,
 				text,
@@ -85,7 +93,7 @@ export function formatAreaPart(id, questions) {
 					join(FAMILY_SOURCE_PATH, "assets/icons/aws", icon),
 				);
 			const iconSource = image
-				? "data:image/svg+xml;base64," + image.toString("base64")
+				? `data:image/svg+xml;base64,${image.toString("base64")}`
 				: null;
 			return [
 				key,

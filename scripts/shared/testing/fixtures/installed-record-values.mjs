@@ -20,8 +20,8 @@ const CLEAN_AGGREGATE = /all: 1 checks run, 0 failed$/;
 const FAILING_AGGREGATE = /all: 1 checks run, 1 failed$/;
 const installedFolders = [
 	...PRODUCTS.flatMap((product) => [
-		"data/" + product,
-		"src/" + product + "/config",
+		`data/${product}`,
+		`src/${product}/config`,
 	]),
 	"src/shared/assets",
 ];
@@ -35,8 +35,8 @@ const readInstalledRecords = () => {
 			.map((entry) => relative(ROOT, join(entry.parentPath, entry.name))),
 	);
 	for (const product of PRODUCTS) {
-		const folder = "src/" + product + "/";
-		const file = folder + "page-registry.mjs";
+		const folder = `src/${product}/`;
+		const file = `${folder}page-registry.mjs`;
 		const registry = readSourceRecord(readFileSync(join(ROOT, file), "utf8"));
 		included.push(file);
 		if (registry.parameterRegistry)
@@ -55,7 +55,7 @@ const readInstalledRecords = () => {
 
 const summarize = (report) => {
 	const { code, lines } = collectSingleCheck("product-records", report);
-	return { status: code, stdout: lines.join("\n") + "\n", stderr: "" };
+	return { status: code, stdout: `${lines.join("\n")}\n`, stderr: "" };
 };
 
 export const buildInstalledRecordValues = () => {
@@ -64,7 +64,7 @@ export const buildInstalledRecordValues = () => {
 	const readBytes = (path) => {
 		const value = files[pathInTrial(path)];
 		if (value === undefined)
-			throw Error("missing prepared record input: " + path);
+			throw Error(`missing prepared record input: ${path}`);
 		return value;
 	};
 	const writeBytes = (path, value) => {
@@ -74,7 +74,7 @@ export const buildInstalledRecordValues = () => {
 		delete files[pathInTrial(path)];
 	};
 	const listFiles = (path) => {
-		const prefix = pathInTrial(path) + "/";
+		const prefix = `${pathInTrial(path)}/`;
 		return Object.keys(files)
 			.filter((file) => file.startsWith(prefix))
 			.map((file) => file.slice(prefix.length));
@@ -83,7 +83,7 @@ export const buildInstalledRecordValues = () => {
 		const fromPath = pathInTrial(from);
 		const toPath = pathInTrial(to);
 		for (const file of Object.keys(files)) {
-			if (file === fromPath || file.startsWith(fromPath + "/")) {
+			if (file === fromPath || file.startsWith(`${fromPath}/`)) {
 				files[toPath + file.slice(fromPath.length)] = files[file];
 				delete files[file];
 			}
@@ -95,7 +95,7 @@ export const buildInstalledRecordValues = () => {
 			sources,
 			readIconAsset: (_root, entry, folder) => {
 				if (!sources.exists(join(folder, entry.file)))
-					throw Error(entry.id + ": missing service icon " + entry.file);
+					throw Error(`${entry.id}: missing service icon ${entry.file}`);
 				return requireServiceIconAsset(ROOT, entry, folder);
 			},
 		});
@@ -149,12 +149,12 @@ export const buildInstalledRecordValues = () => {
 				const lines = result.stdout
 					.split("\n")
 					.filter((line) =>
-						line.startsWith("product-records: " + findingFile + ":"),
+						line.startsWith(`product-records: ${findingFile}:`),
 					);
 				for (const pattern of [diagnostic].flat())
 					assert.ok(
 						lines.some((line) => pattern.test(line)),
-						"missing " + pattern + "\n" + result.stdout,
+						`missing ${pattern}\n${result.stdout}`,
 					);
 				assert.match(result.stdout.trimEnd(), FAILING_AGGREGATE);
 			},

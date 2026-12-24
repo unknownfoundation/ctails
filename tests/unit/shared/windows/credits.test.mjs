@@ -10,6 +10,8 @@ import {
 	readTextContent,
 } from "../../../support/shared/read-family-markup.mjs";
 
+const EXAMPLE_TEXT_PATTERN = /^example\.text/;
+
 const aws = {
 	documentation: "/documentation",
 	glossary: "/glossary",
@@ -52,7 +54,10 @@ it("gives text licensing, AWS marks and the code licence their own paragraphs", 
 		["text-licence", "marks", "code-licence"],
 	);
 	assert.deepEqual(links(markup), ["/own-licence", "/marks"]);
-	assert.match(readTextContent(listElements(markup, "p")[0]), /^example\.text/);
+	assert.match(
+		readTextContent(listElements(markup, "p")[0]),
+		EXAMPLE_TEXT_PATTERN,
+	);
 });
 
 it("credits a shared font licence once and keeps the separate icon package and terms links", () => {

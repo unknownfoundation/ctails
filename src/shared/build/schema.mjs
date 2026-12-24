@@ -213,8 +213,8 @@ const FORMS = Object.freeze({
 const keywords = Object.freeze(Object.keys(FORMS));
 
 export class SchemaError extends Error {
-	constructor(findings) {
-		super(findings.join("\n"));
+	constructor(findings, options = {}) {
+		super(findings.join("\n"), options);
 		this.name = "SchemaError";
 		this.findings = findings;
 	}
@@ -265,13 +265,17 @@ const checkObjectValue = (schema, value, { path, findings, errors }) => {
 	}
 };
 
-const checkArrayValue = (schema, value, { path, findings, keywords }) => {
-	if (keywords.has("minItems")) {
+const checkArrayValue = (
+	schema,
+	value,
+	{ path, findings, keywords: arrayKeywords },
+) => {
+	if (arrayKeywords.has("minItems")) {
 		findings.push(
 			`${path}: holds ${value.length} items, the schema asks for at least ${schema.minItems}`,
 		);
 	}
-	if (keywords.has("maxItems")) {
+	if (arrayKeywords.has("maxItems")) {
 		findings.push(
 			`${path}: holds ${value.length} items, the schema allows at most ${schema.maxItems}`,
 		);
@@ -324,26 +328,26 @@ const readValueErrors = (schema, value) => {
 
 const checkValue = (schema, value, { path, findings }) => {
 	const errors = readValueErrors(schema, value);
-	const keywords = new Set(errors.map(({ keyword }) => keyword));
+	const reportedKeywords = new Set(errors.map(({ keyword }) => keyword));
 
-	if (keywords.has("type")) {
+	if (reportedKeywords.has("type")) {
 		findings.push(
 			`${path}: is ${readValueKind(value)}, the schema says ${[].concat(schema.type).join(" or ")}`,
 		);
 
 		return;
 	}
-	if (keywords.has("exclusiveMinimum")) {
+	if (reportedKeywords.has("exclusiveMinimum")) {
 		findings.push(
 			`${path}: ${value} must be greater than ${schema.exclusiveMinimum}`,
 		);
 	}
-	if (keywords.has("enum") || keywords.has("not")) {
+	if (reportedKeywords.has("enum") || reportedKeywords.has("not")) {
 		findings.push(
 			`${path}: ${JSON.stringify(value)} is not one of ${schema.enum.map(formatAllowedMember).join(", ")}`,
 		);
 	}
-	if (keywords.has("pattern")) {
+	if (reportedKeywords.has("pattern")) {
 		findings.push(
 			`${path}: ${JSON.stringify(value)} does not match ${schema.pattern}`,
 		);
@@ -352,7 +356,11 @@ const checkValue = (schema, value, { path, findings }) => {
 	if (isRecord(value))
 		checkObjectValue(schema, value, { path, findings, errors });
 	if (Array.isArray(value))
-		checkArrayValue(schema, value, { path, findings, keywords });
+		checkArrayValue(schema, value, {
+			path,
+			findings,
+			keywords: reportedKeywords,
+		});
 };
 
 // Generator annotations carry no validation rule.

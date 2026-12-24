@@ -52,7 +52,7 @@ export function buildReadingControls(page, keyboard) {
 		readingElement,
 		side,
 		siteBar,
-		topbar,
+		topBar,
 		navigation,
 		calculateTokenPixels,
 	} = page;
@@ -99,12 +99,12 @@ export function buildReadingControls(page, keyboard) {
 		},
 		readTabs: () => findElement(MARKS, main),
 		readBarHeights: () => ({
-			top: topbar.offsetHeight,
+			top: topBar.offsetHeight,
 			family: siteBar.offsetHeight,
 		}),
 		bindBarObservation(callback) {
 			const observation = new browser.ResizeObserver(callback);
-			observation.observe(topbar);
+			observation.observe(topBar);
 			observation.observe(siteBar);
 		},
 		overviewGroup: (element) => element.closest(GROUP_SQUARE),
@@ -115,6 +115,7 @@ export function buildReadingControls(page, keyboard) {
 			return selectElements(".rows > li", list)
 				.filter(
 					(element) =>
+						// biome-ignore lint/suspicious/noBitwiseOperators: compareDocumentPosition returns a bit mask
 						element.compareDocumentPosition(row) &
 						browser.Node.DOCUMENT_POSITION_PRECEDING,
 				)
@@ -130,7 +131,12 @@ export function buildReadingControls(page, keyboard) {
 		hasSelection: page.hasSelection,
 		isCard: () => root.classList.contains("on-card"),
 		bindReadingPosition: () =>
-			bindReadingPosition(browser, browser.history, pageDocument, navigation),
+			bindReadingPosition({
+				window: browser,
+				history: browser.history,
+				pageDocument,
+				navigation,
+			}),
 		readLink: (target) => target.closest(LINK),
 		isSkipLink: (link) => link.classList.contains("skip"),
 		readHref: (link) => link.getAttribute("href"),

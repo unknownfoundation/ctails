@@ -7,7 +7,7 @@ import {
 	showEntryContext,
 } from "../../../../../../src/cloudsunset/features/register/managers/addressed-entry-context.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("places the active group title and meaning inside the addressed card", (t) => {
 	const page = registerFixture(t);

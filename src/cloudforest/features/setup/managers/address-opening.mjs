@@ -159,7 +159,7 @@ function applyCanonicalReviewAddress() {
 		parameterNames,
 		isKnownGame,
 	);
-	if (!invalidGame && !legacyPause) return;
+	if (!(invalidGame || legacyPause)) return;
 	applyReviewAddressNormalization({
 		invalidGame,
 		state: legacyPause ? COVER_PAUSED : undefined,
@@ -205,7 +205,12 @@ function applyReviewSetup({ screen, plain, setupDialog, asked, gameAsked }) {
 		address.get(parameterNames.answers) === ANSWERS_ALOUD ||
 		address.get(parameterNames.state) === "shown";
 	const way = aloudAsked
-		? paintReviewAnswer(table, setupDialogElement, findElement, ANSWERS_ALOUD)
+		? paintReviewAnswer({
+				table,
+				dialog: setupDialogElement,
+				findElement,
+				way: ANSWERS_ALOUD,
+			})
 		: undefined;
 	paintWrappedNames();
 	showReviewNotice();
@@ -231,21 +236,34 @@ function applySetupReview({
 	paintPageScreen(main, PAGE_SCREEN.setup);
 	if (setupDialog)
 		applySelectedGame(gameOffers[gameAsked] ? gameAsked : GAME.lastCard);
-	checkReviewSeat(
-		setupDialogElement,
+	checkReviewSeat({
+		dialog: setupDialogElement,
 		selectElements,
-		seatsParameter,
-		seatsAsked,
-	);
+		name: seatsParameter,
+		seats: seatsAsked,
+	});
 	if (aloudAsked) checkReviewAnswer(way);
 	if (asked === "small")
-		checkNarrowReviewSeat(setupDialogElement, findElement, seatsParameter, "4");
+		checkNarrowReviewSeat({
+			dialog: setupDialogElement,
+			findElement,
+			name: seatsParameter,
+			seats: "4",
+		});
 	applySeatCount(readChosenSetupValue(seatsParameter));
 	if (setupDialog)
 		applyAskedAreas((address.get(areasParameter) || "").split(","));
 	const stepAsked = address.get(parameterNames.step);
-	const pageAsked =
-		stepAsked === "3" ? 2 : stepAsked === "2" || asked === "small" ? 1 : 0;
+	let pageAsked;
+	if (stepAsked === "3") {
+		pageAsked = 2;
+	} else {
+		if (stepAsked === "2" || asked === "small") {
+			pageAsked = 1;
+		} else {
+			pageAsked = 0;
+		}
+	}
 	if (pageAsked)
 		showSetup(pageAsked, findGameCard(readReviewSetupGame(setupDialogElement)));
 	// &step=2&state=naming: the first player's name being typed, the sample's name in its field

@@ -19,12 +19,15 @@ export function buildBowlLetters(card) {
 	const letters = listExpansionLetters(card);
 	const inBowl = letters.length > 1 ? letters.slice(0, -1) : letters;
 	const escaped = letters.length > 1 ? letters[letters.length - 1] : null;
-	const resolveLetterX = (i) =>
-		inBowl.length === 1
-			? BOWL_CENTER
-			: inBowl.length === 2
-				? BOWL_PAIR_START + i * BOWL_PAIR_SPAN
-				: BOWL_START + (i * BOWL_SPAN) / (inBowl.length - 1);
+	const resolveLetterX = (i) => {
+		if (inBowl.length === 1) {
+			return BOWL_CENTER;
+		}
+		if (inBowl.length === 2) {
+			return BOWL_PAIR_START + i * BOWL_PAIR_SPAN;
+		}
+		return BOWL_START + (i * BOWL_SPAN) / (inBowl.length - 1);
+	};
 	const placed = inBowl.map((character, i) => ({
 		...character,
 		x: resolveLetterX(i),

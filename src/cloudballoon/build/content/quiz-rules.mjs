@@ -33,11 +33,13 @@ if (typeof quizRules.shouldOfferTwoAnswerQuestions !== "boolean")
 	);
 const lengths = quizRules.length;
 if (
-	!Array.isArray(lengths) ||
-	!lengths.length ||
-	!lengths.every(
-		(size, index) =>
-			Number.isSafeInteger(size) && size > (lengths[index - 1] ?? 0),
+	!(
+		Array.isArray(lengths) &&
+		lengths.length &&
+		lengths.every(
+			(size, index) =>
+				Number.isSafeInteger(size) && size > (lengths[index - 1] ?? 0),
+		)
 	)
 ) {
 	throw new Error(

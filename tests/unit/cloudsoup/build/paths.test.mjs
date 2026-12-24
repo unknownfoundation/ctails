@@ -14,6 +14,8 @@ import {
 	buildRelativeAddress,
 } from "../../../../src/cloudsoup/build/paths.mjs";
 
+const TEXT_PATTERN = /\.m?js$/;
+
 const APP = fileURLToPath(
 	new URL("../../../../src/cloudsoup/", import.meta.url),
 );
@@ -24,11 +26,13 @@ function walk(folder) {
 	return listSourceEntries(folder).flatMap((entry) => {
 		const { name } = entry;
 		const path = join(folder, name);
-		return entry.isDirectory()
-			? walk(path)
-			: /\.m?js$/.test(name)
-				? [path]
-				: [];
+		if (entry.isDirectory()) {
+			return walk(path);
+		}
+		if (TEXT_PATTERN.test(name)) {
+			return [path];
+		}
+		return [];
 	});
 }
 

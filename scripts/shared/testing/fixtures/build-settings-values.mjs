@@ -267,23 +267,19 @@ function* listMalformedValues(type, form, joinsPath = form === output) {
 			"..",
 			"/outside",
 			"../outside",
-			prefix + "nested\\file",
-			prefix + "file/",
-			prefix + "file\0",
+			`${prefix}nested\\file`,
+			`${prefix}file/`,
+			`${prefix}file\0`,
 			...(prefix ? ["another-site/file"] : []),
 		];
 		if (!joinsPath)
 			yield* [
-				prefix + "./file",
-				prefix + "nested/../file",
-				prefix + "nested//file",
+				`${prefix}./file`,
+				`${prefix}nested/../file`,
+				`${prefix}nested//file`,
 			];
 		if (form !== repositorySource)
-			yield* [
-				["C:", "outside"].join("/"),
-				" " + prefix + "file",
-				prefix + "file ",
-			];
+			yield* [["C:", "outside"].join("/"), ` ${prefix}file`, `${prefix}file `];
 	}
 }
 

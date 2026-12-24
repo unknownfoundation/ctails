@@ -3,7 +3,7 @@ import {
 	OVERVIEW_SERVICE_LINK,
 	SIDE,
 	DRAWER,
-	TOPBAR,
+	TOP_BAR,
 	SERVICES,
 	SEARCH_OPEN,
 	SEARCH,
@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { focusWithoutRing } from "../../../../src/cloudsoup/adapters/reference-page.mjs";
 import { buildReadingControls } from "../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
-import { mountReference } from "../../../support/cloudsoup/mount-reference.mjs";
+import { mountReference } from "../../../fixtures/cloudsoup/mount-reference.mjs";
 
 it("returns the bound controls by role", (context) => {
 	const { document, page } = mountReference(context);
@@ -28,7 +28,7 @@ it("returns the bound controls by role", (context) => {
 		[page.main, "#main"],
 		[page.side, "#side"],
 		[page.cardNavigationBar, "#bar"],
-		[page.topbar, "#top-bar"],
+		[page.topBar, "#top-bar"],
 		[page.foot, "#foot"],
 		[page.search, "#search"],
 		[page.find, "#find"],
@@ -104,7 +104,7 @@ it("the shared page selectors keep their delivered values", () => {
 	assert.equal(OVERVIEW_SERVICE_LINK, "a.overview-service-link");
 	assert.equal(SIDE, "#side");
 	assert.equal(DRAWER, "#drawer");
-	assert.equal(TOPBAR, "#top-bar");
+	assert.equal(TOP_BAR, "#top-bar");
 	assert.equal(SERVICES, "#services");
 	assert.equal(SEARCH_OPEN, "#search-open");
 	assert.equal(SEARCH, "#search");

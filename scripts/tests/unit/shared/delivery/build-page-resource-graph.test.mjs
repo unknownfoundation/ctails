@@ -101,8 +101,7 @@ it("also lists pages whose built loader parts reference a changed runtime image"
 	const entries = {
 		"cloudballoon/index.html":
 			'<html data-product="cloudballoon"><p>Quiz</p></html>',
-		"cloudballoon/parts/questions.js":
-			'window.CTales.parts.register("questions",' + JSON.stringify(quiz) + ");",
+		"cloudballoon/parts/questions.js": `window.CTales.parts.register("questions",${JSON.stringify(quiz)});`,
 		"cloudballoon/quiz-icon.svg": "<svg/>",
 		"cloudsoup/area/index.html":
 			'<div data-base="../parts/" data-part="search-index" data-home="../index.html"></div>',
@@ -132,7 +131,7 @@ it("also lists pages whose built loader parts reference a changed runtime image"
 	].map(({ page, product, name }) => ({
 		page,
 		graph: prepareGraph(entries, {
-			parts: { out: product + "/parts", files: [{ name }] },
+			parts: { out: `${product}/parts`, files: [{ name }] },
 		})(page),
 	}));
 	assert.deepEqual(

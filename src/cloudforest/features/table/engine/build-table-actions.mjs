@@ -99,14 +99,18 @@ export function buildTableActions({
 		}
 		if (coverActions.includes(action.type)) {
 			applyCoverChange(tablePosition, action.type, action.now);
-			play.applyEvent(
-				!tablePosition.covers.length
-					? RESUMED
-					: tablePosition.covers.includes(COVER_REASON_PAUSE)
-						? "resumeRequired"
-						: "covered",
-				{ reasons: [...tablePosition.covers] },
-			);
+			const resolveCoverEvent = () => {
+				if (!tablePosition.covers.length) {
+					return RESUMED;
+				}
+				if (tablePosition.covers.includes(COVER_REASON_PAUSE)) {
+					return "resumeRequired";
+				}
+				return "covered";
+			};
+			play.applyEvent(resolveCoverEvent(), {
+				reasons: [...tablePosition.covers],
+			});
 		} else if (action.type === abandon) {
 			tablePosition.endReason = abandon;
 			tablePosition.runningSince = null;

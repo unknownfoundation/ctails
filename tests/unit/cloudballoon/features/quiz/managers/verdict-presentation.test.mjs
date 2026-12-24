@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { madePage } from "../../../../../support/cloudballoon/startup-fixture.mjs";
+import { madePage } from "../../../../../fixtures/cloudballoon/startup-fixture.mjs";
 
 it("shows a timed-out verdict without a picked answer", async () => {
 	const page = madePage("?state=late");

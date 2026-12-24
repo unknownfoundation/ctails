@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { checkUnusedExports } from "../../../../check/unused-exports/unused-exports.mjs";
 
-const EMPTY_BASELINE = { files: 0, exports: 0, nsExports: 0, heldExports: [] };
+const ONE_FINDING_PATTERN = /1 findings, Knip exit 1$/;
 const issue = (file, exports = [], files = []) => ({
 	file,
 	files,
@@ -15,7 +15,6 @@ const check = (status, issues) => {
 	const problems = [];
 	const code = checkUnusedExports(
 		{ status, signal: null, stdout: JSON.stringify({ issues }) },
-		EMPTY_BASELINE,
 		{
 			writeLine: (line) => lines.push(line),
 			writeProblem: (line) => problems.push(line),
@@ -24,11 +23,11 @@ const check = (status, issues) => {
 	return { code, lines, problems };
 };
 
-const expectUnheldExport = (clean, planted, { file, name }) => {
+const expectUnusedExport = (clean, planted, { file, name }) => {
 	assert.equal(clean.code, 0);
 	assert.deepEqual(clean.problems, []);
 	assert.equal(planted.code, 1);
-	assert.deepEqual(planted.lines.slice(0, -1), [file + ":2: exports: " + name]);
+	assert.deepEqual(planted.lines.slice(0, -1), [`${file}:2: exports: ${name}`]);
 };
 
 it("the unused gate refuses an extra export beside the generated entry callable", () => {
@@ -38,11 +37,8 @@ it("the unused gate refuses an extra export beside the generated entry callable"
 	const clean = check(1, [issue(entry, [callable])]);
 	const planted = check(1, [issue(entry, [callable, addition])]);
 
-	expectUnheldExport(clean, planted, { file: entry, name: "unreadEntry" });
-	assert.deepEqual(planted.problems, [
-		"new unused export: " + JSON.stringify(["exports", entry, "unreadEntry"]),
-		"exports: 1 findings; baseline 0; fix new findings",
-	]);
+	expectUnusedExport(clean, planted, { file: entry, name: "unreadEntry" });
+	assert.match(planted.lines.at(-1), ONE_FINDING_PATTERN);
 });
 
 it("Knip reports an unread export beside a read Ladder export", () => {
@@ -50,11 +46,8 @@ it("Knip reports an unread export beside a read Ladder export", () => {
 	const clean = check(0, []);
 	const planted = check(1, [issue(file, [{ name: "unreadLadder", line: 2 }])]);
 
-	expectUnheldExport(clean, planted, { file, name: "unreadLadder" });
-	assert.equal(
-		planted.problems[0],
-		"new unused export: " + JSON.stringify(["exports", file, "unreadLadder"]),
-	);
+	expectUnusedExport(clean, planted, { file, name: "unreadLadder" });
+	assert.match(planted.lines.at(-1), ONE_FINDING_PATTERN);
 });
 
 it("Knip reports a disconnected check support file and accepts it when a leaf imports it", () => {
@@ -66,9 +59,7 @@ it("Knip reports a disconnected check support file and accepts it when a leaf im
 	assert.deepEqual(connected.problems, []);
 	assert.equal(disconnected.code, 1);
 	assert.deepEqual(disconnected.lines.slice(0, -1), [
-		file + ":1: files: " + file,
+		`${file}:1: files: ${file}`,
 	]);
-	assert.deepEqual(disconnected.problems, [
-		"files: 1 findings; baseline 0; fix new findings",
-	]);
+	assert.match(disconnected.lines.at(-1), ONE_FINDING_PATTERN);
 });

@@ -58,7 +58,7 @@ const checkDocuments = (product, documents, { placement, findings }) => {
 			...checkWebSearchPlacement(
 				{ site: product, tree, ...placement },
 				WEB_SEARCH_PLACEMENT,
-			).map((fault) => path + ":" + fault),
+			).map((fault) => `${path}:${fault}`),
 		);
 	}
 };
@@ -112,7 +112,7 @@ export const runWebSearchLinks = async (
 
 	for (const product of selectedProducts) {
 		const built = readDist(product, checkContext, { reviewBuild });
-		if (!built.pages.length) findings.push(product + ": no built pages");
+		if (!built.pages.length) findings.push(`${product}: no built pages`);
 		pages += built.pages.length;
 		checkDocuments(product, built.pages, { placement, findings });
 		const settings = buildSettings.get(product);

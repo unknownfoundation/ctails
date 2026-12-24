@@ -47,3 +47,12 @@ it("remeasures after setting the row shift and clears it when the transition sta
 	end();
 	assert.deepEqual(writes.slice(-2), [["remove", "row-shifting"], "released"]);
 });
+
+it("reduced motion leaves following rows at their new positions without measuring or shifting", () => {
+	const layout = {
+		isMotionReduced: () => true,
+		selectFollowingRows: () => [{ getBoundingClientRect: () => ({ top: 20 }) }],
+		readBounds: () => ({ top: 20 }),
+	};
+	assert.deepEqual(measureFollowingRows(layout, {}, true), []);
+});

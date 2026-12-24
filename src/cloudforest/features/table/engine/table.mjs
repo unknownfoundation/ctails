@@ -82,13 +82,13 @@ export function buildTableEngine({
 	const candidateTables = new WeakSet();
 
 	const requireCard = (id) => {
-		if (!records.has(id)) throw new Error("Unknown play card " + id);
+		if (!records.has(id)) throw new Error(`Unknown play card ${id}`);
 		return records.get(id);
 	};
 
 	const requirePlace = (tablePosition, id) => {
 		if (!Object.hasOwn(tablePosition.cardPlaces, id))
-			throw new Error("Unknown physical place " + id);
+			throw new Error(`Unknown physical place ${id}`);
 		return tablePosition.cardPlaces[id];
 	};
 	const listQuestionCandidates = (tablePosition, id) =>
@@ -99,7 +99,12 @@ export function buildTableEngine({
 			: Object.hasOwn(tablePosition.cardQuestions, id);
 	const advance = (tablePosition, action, api) =>
 		usesPlaces
-			? applyCycleAction(tablePosition, action, game, api)
+			? applyCycleAction({
+					table: tablePosition,
+					action,
+					rule: game,
+					play: api,
+				})
 			: game.applyTableAction(tablePosition, action, api);
 
 	const operations = {
@@ -150,7 +155,70 @@ export function buildTableEngine({
 		return isTableSeatValid(seat, portraits);
 	}
 
-	const isCheckpointValid = (table) =>
+	const isCheckpointValid = buildCheckpointValidator({
+		version,
+		fingerprint,
+		ruleFingerprint,
+		game,
+		rule,
+		shared,
+		areaOrder,
+		records,
+		playRules,
+		resolveTableOffer,
+		isValidSetup,
+		requireCard,
+		isValidSeat,
+		checkpointRules,
+		buildConfiguredRules,
+		lastTicks,
+		buildOpeningReplay,
+		seeded,
+		usesPlaces,
+		requirePlace,
+		isPlaceReady,
+	});
+	return {
+		start: (draft, inputs) => buildOpeningPosition(draft, inputs),
+		startCandidate: (draft, inputs) =>
+			buildOpeningPosition(draft, inputs, { candidate: true }),
+		applyTableAction: (table, action, answerStartsAt) =>
+			applyTableAction(table, action, { answerStartsAt }),
+		listLegalActions,
+		isCheckpointValid,
+		areas: [...areaOrder],
+		advanceCandidate(table, action) {
+			if (!candidateTables.has(table))
+				throw new Error("A candidate trial must own its table");
+			return applyTableAction(table, action, { ownedCandidate: true });
+		},
+	};
+}
+
+function buildCheckpointValidator({
+	version,
+	fingerprint,
+	ruleFingerprint,
+	game,
+	rule,
+	shared,
+	areaOrder,
+	records,
+	playRules,
+	resolveTableOffer,
+	isValidSetup,
+	requireCard,
+	isValidSeat,
+	checkpointRules,
+	buildConfiguredRules,
+	lastTicks,
+	buildOpeningReplay,
+	seeded,
+	usesPlaces,
+	requirePlace,
+	isPlaceReady,
+}) {
+	return (table) =>
 		isTableCheckpointValid(table, {
 			version,
 			fingerprint,
@@ -189,21 +257,6 @@ export function buildTableEngine({
 				isPlaceAskable: (id) => isPlaceReady(table, id),
 			}),
 		});
-	return {
-		start: (draft, inputs) => buildOpeningPosition(draft, inputs),
-		startCandidate: (draft, inputs) =>
-			buildOpeningPosition(draft, inputs, { candidate: true }),
-		applyTableAction: (table, action, answerStartsAt) =>
-			applyTableAction(table, action, { answerStartsAt }),
-		listLegalActions,
-		isCheckpointValid,
-		areas: [...areaOrder],
-		advanceCandidate(table, action) {
-			if (!candidateTables.has(table))
-				throw new Error("A candidate trial must own its table");
-			return applyTableAction(table, action, { ownedCandidate: true });
-		},
-	};
 }
 
 function isTableSeatValid(seat, portraits) {
@@ -235,7 +288,9 @@ function buildTableRules(game, rule, { shared, fixedBoard }) {
 		captionShown,
 		...gamePlay
 	} = rule;
+	// biome-ignore lint/performance/noDelete: the own property must be absent in the persisted and fingerprinted record; undefined leaves the key
 	if (!fixedBoard) delete sharedPlay.stock;
+	// biome-ignore lint/performance/noDelete: the own property must be absent in the persisted and fingerprinted record; undefined leaves the key
 	else delete sharedPlay.deck;
 	const buildConfiguredRules = (services) =>
 		structuredClone({
@@ -245,12 +300,12 @@ function buildTableRules(game, rule, { shared, fixedBoard }) {
 	const playRules = buildConfiguredRules(
 		rule.listKits ? rule.listKits.at(-1).services : undefined,
 	);
-	const checkpointRules = resolveCheckpointRules(
+	const checkpointRules = resolveCheckpointRules({
 		game,
 		rule,
 		gamePlay,
 		playRules,
 		fixedBoard,
-	);
+	});
 	return { buildConfiguredRules, playRules, checkpointRules };
 }

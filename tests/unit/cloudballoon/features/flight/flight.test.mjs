@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindFlight } from "../../../../../src/cloudballoon/features/flight/flight.mjs";
-import { supplyQuizDocument } from "../../../../support/cloudballoon/browser-values.mjs";
+import { supplyQuizDocument } from "../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("connects the sky pointer and masthead press", (test) => {
 	const events = [];
@@ -22,7 +22,7 @@ it("connects the sky pointer and masthead press", (test) => {
 			".flyer .aerostat": element("aerostat"),
 			".sun": element("sun"),
 		},
-		globals: { requestAnimationFrame() {} },
+		globals: { requestAnimationFrame: () => undefined },
 	});
 	document.addEventListener = element("document").addEventListener;
 	bindFlight({

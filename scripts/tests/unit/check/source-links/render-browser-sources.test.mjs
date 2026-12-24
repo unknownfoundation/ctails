@@ -28,6 +28,19 @@ import {
 } from "../../../../shared/testing/fixtures/source-module-values.mjs";
 import { sourceLinkPolicy } from "../../../../shared/testing/fixtures/source-link-values.mjs";
 
+const LIVE_VERDICT_SOURCES_PATTERN = /live verdict sources/;
+const ANSWER_PRODUCER_EMITTED_NO_OUTSIDE_EVIDENCE_PATTERN =
+	/answer producer emitted no outside evidence/;
+const VERDICT_WEB_SEARCH_POSITION_PATTERN =
+	/Search the web must appear exactly once, as the last link of the verdict’s final answer row/;
+const SOURCE_LINK_HAS_NO_EXPECTED_EXPLANATION_PATTERN =
+	/source link has no expected explanation/;
+const MISSING_BUILT_CLOUDBALLOON_INDEX_HTML_PATTERN =
+	/missing built cloudballoon\/index\.html/;
+const MISSING_PRODUCER_WORD_PATTERN = /Missing producer word [\w.]+/;
+const VERDICT_SOURCE_MISMATCH_PATTERN =
+	/board verdict sources must match the card evidence row/;
+
 const balloon = "cloudballoon";
 const forest = "cloudforest";
 const products = [balloon, forest];
@@ -81,7 +94,7 @@ it("refuses a game verdict whose only outside link is Search the web", async () 
 	);
 	await assert.rejects(
 		() => render(forest, { readModule }),
-		/answer producer emitted no outside evidence/,
+		ANSWER_PRODUCER_EMITTED_NO_OUTSIDE_EVIDENCE_PATTERN,
 	);
 });
 
@@ -93,7 +106,7 @@ it("refuses Search the web before the source links in a verdict row", async () =
 	);
 	await assert.rejects(
 		() => render(balloon, { readModule }),
-		/Search the web must appear exactly once, as the last link of the verdict’s final answer row/,
+		VERDICT_WEB_SEARCH_POSITION_PATTERN,
 	);
 });
 
@@ -105,14 +118,14 @@ it("refuses a source link detached from its expected explanation", async () => {
 	);
 	await assert.rejects(
 		() => render(balloon, { readModule }),
-		/source link has no expected explanation/,
+		SOURCE_LINK_HAS_NO_EXPECTED_EXPLANATION_PATTERN,
 	);
 });
 
 it("names the missing built page before reading its words", async () => {
 	await assert.rejects(
 		() => render(balloon, { pages: [] }),
-		/missing built cloudballoon\/index\.html/,
+		MISSING_BUILT_CLOUDBALLOON_INDEX_HTML_PATTERN,
 	);
 });
 
@@ -123,7 +136,7 @@ it("names an absent word in the built producer payload", async () => {
 	await assert.rejects(
 		() =>
 			render(balloon, { pages: [{ ...page, text, tree: parseHtml(text) }] }),
-		/Missing producer word [\w.]+/,
+		MISSING_PRODUCER_WORD_PATTERN,
 	);
 });
 
@@ -135,7 +148,7 @@ it("refuses a board evidence row with a different accessible label from the card
 	);
 	await assert.rejects(
 		() => render(forest, { readModule }),
-		/board verdict sources must match the card evidence row/,
+		VERDICT_SOURCE_MISMATCH_PATTERN,
 	);
 });
 
@@ -149,7 +162,7 @@ it("draws a link to each card and each AWS page of a shipped cloudforest card in
 		);
 		assert.deepEqual(
 			search.map(({ attributes }) => attributes["data-web-search"]),
-			output.file.endsWith("/" + forestBoardPainter)
+			output.file.endsWith(`/${forestBoardPainter}`)
 				? ["answer", "answer"]
 				: [],
 		);
@@ -164,7 +177,7 @@ it("draws a link to each card and each AWS page of a shipped cloudforest card in
 });
 
 for (const site of products) {
-	it("reads the shipped answer links in " + site, async () => {
+	it(`reads the shipped answer links in ${site}`, async () => {
 		const outputs = await render(site);
 		assert.deepEqual(
 			outputs.map(({ output }) => output.file.split("/").at(-1)),
@@ -206,7 +219,7 @@ it("reads the same answer links when the bundled entry is renamed", async () => 
 	const { pages } = buildBrowserEvidence(balloon);
 	const withEntry = (name) =>
 		pages.map((page) => {
-			const text = page.text + `<script type="module" src="${name}"></script>`;
+			const text = `${page.text}<script type="module" src="${name}"></script>`;
 			return { ...page, text, tree: parseHtml(text) };
 		});
 	const [original] = await render(balloon, { pages: withEntry("entry.js") });
@@ -315,7 +328,7 @@ const readAnswerSourceValues = (site) => {
 		({ pointer }) => pointer === correct.statement.pointer,
 	);
 	const { href, name, field } =
-		services[line.card.area + "/" + line.card.service];
+		services[`${line.card.area}/${line.card.service}`];
 	return {
 		cards: [{ address: href, name, ref: field }],
 		awsPage: { address: line.pages[0], name: "Amazon S3 User Guide" },
@@ -382,7 +395,7 @@ for (const site of products) {
 						findFaults(
 							{
 								site,
-								page: site + "/index.html",
+								page: `${site}/index.html`,
 								kind: "page",
 							},
 							anchor,
@@ -424,13 +437,10 @@ for (const [name, original, replacement, refusal] of [
 		/fabricated\/ leads to a card its fact does not stand on/,
 	],
 ]) {
-	it(
-		"refuses Balloon’s static or missed answer evidence where " + name,
-		async () => {
-			const readModule = useReplacement(evidenceModule, original, replacement);
-			await assert.rejects(() => render(balloon, { readModule }), refusal);
-		},
-	);
+	it(`refuses Balloon’s static or missed answer evidence where ${name}`, async () => {
+		const readModule = useReplacement(evidenceModule, original, replacement);
+		await assert.rejects(() => render(balloon, { readModule }), refusal);
+	});
 }
 
 for (const [name, page] of [
@@ -443,16 +453,16 @@ for (const [name, page] of [
 		"question.choices[index].is_right ? awsPage : undefined",
 	],
 ]) {
-	it("refuses a live verdict with " + name, async () => {
+	it(`refuses a live verdict with ${name}`, async () => {
 		const row = "awsPage,\n\t\t\t\t\tnamedCards,";
 		const readModule = useReplacement(
 			evidenceModule,
 			row,
-			row.replace("awsPage,", "awsPage: " + page + ","),
+			row.replace("awsPage,", `awsPage: ${page},`),
 		);
 		await assert.rejects(
 			() => render(balloon, { readModule }),
-			/live verdict sources/,
+			LIVE_VERDICT_SOURCES_PATTERN,
 		);
 	});
 }

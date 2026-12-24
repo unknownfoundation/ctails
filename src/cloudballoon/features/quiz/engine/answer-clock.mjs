@@ -4,7 +4,7 @@ import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 
 export function calculateDurationMilliseconds(seconds, rules) {
 	if (!rules.time.choices.includes(seconds))
-		throw new Error("Unavailable question time " + seconds);
+		throw new Error(`Unavailable question time ${seconds}`);
 	return seconds * MILLISECONDS_PER_SECOND;
 }
 
@@ -46,7 +46,7 @@ export function listClockSignals({
 }
 
 export function requireClockInstant(at) {
-	if (!Number.isFinite(at)) throw new Error("Invalid monotonic instant " + at);
+	if (!Number.isFinite(at)) throw new Error(`Invalid monotonic instant ${at}`);
 	return at;
 }
 

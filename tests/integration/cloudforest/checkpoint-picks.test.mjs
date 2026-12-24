@@ -7,7 +7,7 @@ import { ladderGame as ladder } from "../../../src/cloudforest/build/review-stat
 import {
 	startBoardGame,
 	makeDeck,
-} from "../../support/cloudforest/board-game-position.mjs";
+} from "../../fixtures/cloudforest/board-game-position.mjs";
 
 const PICK_DECK_SIZE = 80;
 const LADDER_HEIGHT = 5;

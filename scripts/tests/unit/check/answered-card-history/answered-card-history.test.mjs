@@ -5,6 +5,8 @@ import { runAnsweredCardHistory } from "../../../../check/answered-card-history/
 
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
+const TRAILING_2_FINDINGS_PATTERN = /2 findings$/;
+
 const inspectHistory = (files) => {
 	const context = buildCheckValues(files);
 	const report = runAnsweredCardHistory(context, context.sources);
@@ -74,7 +76,7 @@ describe("answered card history", () => {
 		const run = inspectHistory(tree);
 
 		assert.equal(run.code, 1);
-		assert.match(run.last, /2 findings$/);
+		assert.match(run.last, TRAILING_2_FINDINGS_PATTERN);
 		assert.ok(run.lines.some((line) => line.includes(LOCALE)));
 		assert.ok(run.lines.some((line) => line.includes(HOOK)));
 	});
@@ -104,7 +106,7 @@ describe("answered card history", () => {
 		it(`reports a shared history control spelled ${wording}`, () => {
 			const path = "src/shared/navigation/control.html";
 			const result = inspectHistory({
-				[path]: "<p>Clear search</p>\n" + wording,
+				[path]: `<p>Clear search</p>\n${wording}`,
 			});
 			assert.equal(result.code, 1);
 			assert.deepEqual(result.lines, [

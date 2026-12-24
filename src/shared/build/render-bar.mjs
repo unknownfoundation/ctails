@@ -26,22 +26,22 @@ const formatBarWords = (mark) => {
 		.split(SPACE)
 		.map((key) => {
 			const [, whole, part] = wordPartPattern.exec(key) || [undefined, key];
-			const word = readFamilyWord(whole);
+			const familyWord = readFamilyWord(whole);
 
-			if (word === undefined) {
+			if (familyWord === undefined) {
 				writeBuildProblem(
 					`the bar names the word "${whole}", which the family's locales do not hold`,
 				);
 
 				return "";
 			}
-			if (!part) return word;
+			if (!part) return familyWord;
 
-			const spaceIndex = word.indexOf(SPACE);
+			const spaceIndex = familyWord.indexOf(SPACE);
 
 			return part === "first"
-				? word.slice(0, spaceIndex)
-				: word.slice(spaceIndex + 1);
+				? familyWord.slice(0, spaceIndex)
+				: familyWord.slice(spaceIndex + 1);
 		})
 		.join(SPACE);
 };

@@ -2,6 +2,8 @@
 import { MILLISECONDS_PER_SECOND } from "../../shared/consts/time.mjs";
 import { root, pageDocument } from "../board-page.mjs";
 
+const calcPrefixPattern = /^calc/;
+
 const REM = "rem";
 const MS = "ms";
 export function readToken(name) {
@@ -16,7 +18,7 @@ export function readPixels(name) {
 // a token written as a sum (calc(…)) is resolved by the browser on a probe element, as a duration
 export function readMilliseconds(name) {
 	let value = readToken(name);
-	if (/^calc/.test(value)) {
+	if (calcPrefixPattern.test(value)) {
 		const probe = pageDocument.createElement("i");
 		probe.style.transitionDuration = value;
 		pageDocument.body.appendChild(probe);

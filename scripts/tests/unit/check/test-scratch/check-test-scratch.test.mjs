@@ -105,8 +105,8 @@ it("requires a repository scratch allocation and finds literal system temp paths
 	const source = [
 		'import { mkdtemp } from "node:fs/promises";',
 		"mkdtemp(process.env.TMPDIR);",
-		"const one = " + JSON.stringify(first) + ";",
-		"const two = " + JSON.stringify(second) + ";",
+		`const one = ${JSON.stringify(first)};`,
+		`const two = ${JSON.stringify(second)};`,
 		"mkdtemp(scratch);",
 	].join("\n");
 	assert.deepEqual(readFindings(test, source), [

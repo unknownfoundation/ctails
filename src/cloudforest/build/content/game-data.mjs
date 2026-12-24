@@ -36,7 +36,7 @@ export const buildAreaCardRecords = (cards) =>
 		};
 		const { prompt, explanation, quote, service, thread } = printed.page;
 		const source = quote?.page_address ?? thread.flatMap((row) => row.pages)[0];
-		if (!source) throw new Error("No AWS page for " + record.id);
+		if (!source) throw new Error(`No AWS page for ${record.id}`);
 		// Public deck parts have a fixed field order, independent of the JSON file's key order.
 		const {
 			id,

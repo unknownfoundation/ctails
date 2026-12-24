@@ -26,7 +26,7 @@ import { buildDayProjection } from "./day-projection.mjs";
 import { showRegisterGroups } from "./settle-register.mjs";
 import { applyRetirementQuestions } from "./web-search.mjs";
 
-let showScene = () => {};
+let showScene = () => undefined;
 
 export function bindDayScene(drawScene) {
 	showScene = drawScene;

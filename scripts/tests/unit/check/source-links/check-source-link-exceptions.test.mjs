@@ -9,6 +9,22 @@ import {
 	inspectSourceLinks,
 } from "../../../../shared/testing/fixtures/source-link-values.mjs";
 
+const UNUSED_SOURCE_EXCEPTIONS_PATTERN =
+	/0 source-link exceptions used, 2 findings/;
+const USED_SOURCE_EXCEPTION_PATTERN =
+	/1 source-link exceptions used, 0 findings/;
+const INDEX_HTML_3_LEAVES_ITS_PRODUCT_PATTERN =
+	/index\.html:3:.*leaves its product/;
+const INDEX_HTML_2_LEAVES_ITS_PRODUCT_PATTERN =
+	/index\.html:2:.*leaves its product/;
+const UNUSED_EXCEPTION_PATTERN = /unused exception/;
+const SOURCE_LINK_EXCEPTIONS_MJS_ROW_1_PATTERN =
+	/source-link-exceptions\.mjs: row 1:/;
+const UNKNOWN_EXCEPTION_SITE_PATTERN =
+	/source-link-exceptions\.mjs: row 1:.*cloudinvented/;
+const SOURCE_LINK_EXCEPTIONS_MJS_ROW_2_PATTERN =
+	/source-link-exceptions\.mjs: row 2:/;
+
 it("uses one canonical waiver in both builds and refuses a moved occurrence", async () => {
 	const assembledPage = "assembly/cloudballoon/index.html";
 	const address = "https://example.org/guide";
@@ -36,15 +52,14 @@ it("uses one canonical waiver in both builds and refuses a moved occurrence", as
 			if (offset) {
 				assert.ok(
 					result.lines.some((line) =>
-						line.includes(file + ":3: leaves its product"),
+						line.includes(`${file}:3: leaves its product`),
 					),
 				);
 				assert.ok(
 					result.lines.some((line) => line.includes("unused exception")),
 				);
-				assert.match(result.last, /0 source-link exceptions used, 2 findings/);
-			} else
-				assert.match(result.last, /1 source-link exceptions used, 0 findings/);
+				assert.match(result.last, UNUSED_SOURCE_EXCEPTIONS_PATTERN);
+			} else assert.match(result.last, USED_SOURCE_EXCEPTION_PATTERN);
 		}
 	}
 });
@@ -64,7 +79,7 @@ it("refuses a retired count waiver even when the matching fault has moved", asyn
 		),
 	);
 	assert.ok(
-		result.lines.some((line) => line.includes(PAGE + ":2: leaves its product")),
+		result.lines.some((line) => line.includes(`${PAGE}:2: leaves its product`)),
 	);
 });
 
@@ -95,7 +110,7 @@ it("reconciles exceptions by exact occurrence rather than count", async () => {
 
 	assert.match(
 		checkInput([second], [old]).join("\n"),
-		/index\.html:3:.*leaves its product/,
+		INDEX_HTML_3_LEAVES_ITS_PRODUCT_PATTERN,
 	);
 	assert.deepEqual(checkInput([first], [row]), []);
 	for (const moved of [second, other]) {
@@ -111,9 +126,9 @@ it("reconciles exceptions by exact occurrence rather than count", async () => {
 	}
 	assert.match(
 		checkInput([first, first], [row]).join("\n"),
-		/index\.html:2:.*leaves its product/,
+		INDEX_HTML_2_LEAVES_ITS_PRODUCT_PATTERN,
 	);
-	assert.match(checkInput([], [row]).join("\n"), /unused exception/);
+	assert.match(checkInput([], [row]).join("\n"), UNUSED_EXCEPTION_PATTERN);
 	assert.deepEqual(checkInput([], []), []);
 });
 
@@ -124,7 +139,10 @@ it("labels a compact exception registry diagnostic by row, not a fictitious line
 	});
 
 	assert.equal(result.code, 1);
-	assert.match(result.lines.join("\n"), /source-link-exceptions\.mjs: row 1:/);
+	assert.match(
+		result.lines.join("\n"),
+		SOURCE_LINK_EXCEPTIONS_MJS_ROW_1_PATTERN,
+	);
 });
 
 it("refuses an unknown waiver product before filtering the scope", async () => {
@@ -147,13 +165,10 @@ it("refuses an unknown waiver product before filtering the scope", async () => {
 	]) {
 		const result = await inspectSourceLinks(root, { args: scope });
 		assert.equal(result.code, 1, result.lines.join("\n"));
-		assert.match(
-			result.lines.join("\n"),
-			/source-link-exceptions\.mjs: row 1:.*cloudinvented/,
-		);
+		assert.match(result.lines.join("\n"), UNKNOWN_EXCEPTION_SITE_PATTERN);
 		assert.doesNotMatch(
 			result.lines.join("\n"),
-			/source-link-exceptions\.mjs: row 2:/,
+			SOURCE_LINK_EXCEPTIONS_MJS_ROW_2_PATTERN,
 		);
 	}
 });

@@ -32,7 +32,7 @@ import {
 export const registerRenderers = {
 	drawing,
 	formatDayMonthYear,
-	iconsAddress: FAMILY_ADDRESS + "icons/",
+	iconsAddress: `${FAMILY_ADDRESS}icons/`,
 	writeUsedWordKey,
 	readRawWord,
 	renderDay,

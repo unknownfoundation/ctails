@@ -293,10 +293,9 @@
 	}
 	.seat {
 		--game-portrait: var(--space-6);
-	}
-	.seat {
 		grid-template-columns: minmax(0, 1fr);
 	}
+
 	/* on a phone every plate takes the table's width, so no name meets the edge of a plate that hugs it */
 	.plate {
 		justify-self: stretch;

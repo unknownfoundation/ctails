@@ -8,6 +8,8 @@ import {
 	TOOL,
 } from "../../../../shared/testing/fixtures/mention-values.mjs";
 
+const ANOTHER_PROJECT_BY_NAME_PATTERN = /another project by name/;
+
 const inspectMentions = buildMentionInspector(runMentions);
 
 it("reads data and text files without enforcing prose rules in them", () => {
@@ -65,7 +67,7 @@ it("reads product documentation in the default and product-specific checks", () 
 	assert.equal(lawful.code, 0, lawful.stderr);
 	assert.equal(lawful.last, "mentions: 3 docs and code files read, 0 findings");
 	for (const scope of [[], ["soup"]]) {
-		const planted = inspectMentions(buildTree({ [path]: date + "\n" }), {
+		const planted = inspectMentions(buildTree({ [path]: `${date}\n` }), {
 			args: scope,
 		});
 		assert.equal(planted.code, 1, planted.stderr);
@@ -106,7 +108,7 @@ it("refuses a project name on its own in a code span", () => {
 	);
 
 	assert.equal(result.code, 1);
-	assert.match(result.lines[0], /another project by name/);
+	assert.match(result.lines[0], ANOTHER_PROJECT_BY_NAME_PATTERN);
 });
 
 it("checks JSON notes and YAML comments as part of the source", () => {
@@ -136,7 +138,7 @@ it("reads bundled headers, schema explanations and authored fixtures, skipping g
 	const marker = ["TO", "DO"].join("");
 	const manifest = "src/soup/build.json";
 	const schema = "data/soup/schemas/card.schema.json";
-	const fixture = "tests/e2e/geometry/planted/dist/planted/clean.html";
+	const fixture = "tests/fixtures/shared/dist/planted/clean.html";
 	const result = inspectMentions(
 		buildTree({
 			[manifest]: { scripts: { head: ["A bundle.", marker] } },
@@ -159,7 +161,7 @@ it("reads bundled headers, schema explanations and authored fixtures, skipping g
 });
 
 it("mentions applies .gitignore to tracked and untracked files and disregards the local Git exclude", () => {
-	const marker = ["TO", "DO"].join("") + "\n";
+	const marker = `${["TO", "DO"].join("")}\n`;
 	const eligible = ["docs/excluded/guide.md", "tracked.md", "untracked.md"];
 	const checked = inspectMentions({
 		".gitignore": "private-notes/\nlocal-notes.md\nforced/\ndist/\nreports/\n",

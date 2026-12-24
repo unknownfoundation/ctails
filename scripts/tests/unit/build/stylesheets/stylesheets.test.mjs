@@ -5,6 +5,10 @@ import { BUNDLE_SETTINGS } from "../../../../shared/config/bundles.mjs";
 import { buildStylesheetBundle } from "../../../../shared/delivery/build-stylesheet-bundle.mjs";
 import { buildStylesheetValues } from "../../../../shared/testing/fixtures/stylesheet-values.mjs";
 
+const SHARED_LAYER_SUMMARY_PATTERN = /2 sources in one layer.*0 faults/;
+const NARROW_CARD_PLATE_WIDTH_PATTERN =
+	/@container card \(max-width: 55\.999em\) \{ \.plate \{ width: auto; \} \}/;
+
 it("reports usage when no stylesheet is registered and preserves a failed bundle diagnostic", async () => {
 	const effects = { bundle: assert.fail, publish: assert.fail };
 	assert.deepEqual(await runStylesheetBuild("example", undefined, effects), {
@@ -28,7 +32,7 @@ it("keeps the configured stylesheet order and writes the same bytes on repeat bu
 	const styles = {
 		entry: "src/cloudsoup/styles/app.css",
 		layer: product,
-		out: product + "/style.css",
+		out: `${product}/style.css`,
 	};
 	const values = buildStylesheetValues({
 		"src/shared/z.css": ".first { color: red; }",
@@ -50,7 +54,7 @@ it("keeps the configured stylesheet order and writes the same bytes on repeat bu
 
 	const first = await run();
 	assert.equal(first.code, 0);
-	assert.match(first.line, /2 sources in one layer.*0 faults/);
+	assert.match(first.line, SHARED_LAYER_SUMMARY_PATTERN);
 	assert.deepEqual(writes[0].css.match(/color: (?:red|blue)/g), [
 		"color: red",
 		"color: blue",
@@ -75,8 +79,5 @@ it("resolves a named container query without altering its width predicate", asyn
 		stylesheetOptions: { bundle: BUNDLE_SETTINGS },
 		readInputs,
 	});
-	assert.match(
-		result.css,
-		/@container card \(max-width: 55\.999em\) \{ \.plate \{ width: auto; \} \}/,
-	);
+	assert.match(result.css, NARROW_CARD_PLATE_WIDTH_PATTERN);
 });

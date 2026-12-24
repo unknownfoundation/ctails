@@ -35,16 +35,19 @@ src/                          # site and family source
 scripts/                      # command-line development tools
   build/, check/               # build the sites and check the repository
   report/                      # measure the repository and prepare review evidence
+    played-games/          # seeded Forest games
   shared/                     # shared tool code grouped by subject
   release/                    # release preparation
   run/                        # tooling orchestration
   tests/<subject-path>/       # tooling tests mirror their subject
 tests/                        # site proof
   unit/<subject-path>/        # isolated site proof, mirroring src/ by site and shared
-  tools/<subject-path>/       # tests of test tools, mirroring the subject under tests/
+  integration/<subject-path>/ # builds and boundaries, after a build
+  browser/<site>/{elements,pages,journeys,motion,support}/ # Playwright kinds of one site and its support, with each support tool's test
+  browser/shared/...          # the same kinds and support for the family
   support/                    # test helpers
-  e2e/<suite>/, e2e/lib/       # browser and file suites with shared support
-  runners/, runners/forest-simulator/ # site orchestration and the simulator
+  fixtures/<site>/            # prepared site inputs, flat within each site
+  fixtures/shared/            # family and cross-site inputs
 ```
 - Site and family entry folders can hold one file. Use the script folder rule for tools.
 - `consts/` is always a folder, one .mjs file per domain; a folder below a domain's first level needs two files in its subtree (except fixed paths). A single manager or view stays directly in its feature.
@@ -75,7 +78,7 @@ These rules assign ownership.
   - Cross-part code belongs in the tool's shared home.
   - Cross-tool code belongs in `scripts/shared/`, grouped by subject. Record references and catalogue checks share the records folder. Markup readers and delivered resource checks share the delivery folder. Git output and fixture file writing share the repository folder.
 - `place-build-contract` — `src/shared/build/` holds what page rendering needs and the build contracts the renderers share, such as record readers and the validators they run. Code whose only consumers are tools, such as Git reads, repository scans and reports, belongs in `scripts/shared/` under `place-tool`. A declared build contract stays in source even while its present consumer is a check. (review)
-- `place-tests` — Site unit tests mirror their subject under `src/`. Test tool tests mirror their subject’s folder under `tests/`. Place test helpers under `tests/support/`. Script tests mirror their subject under `scripts/` within their level. Integration tests follow the exercised boundary. The test-place settings record any exceptions with their reasons. See [Tests](tests.md#browser-and-file-runners) for runner types. (test-place)
+- `place-tests` — Site unit tests mirror their subject under `src/`. Runner tests mirror their subject under `scripts/tests/unit/run/` or `scripts/tests/integration/run/` according to whether they run in memory or spawn commands. Other test-tool proofs lie beside their tools in `tests/support/` or the `support/` folder of `tests/browser/<site>/`. Prepared site inputs and builders belong in `tests/fixtures/<site>/`, or in `tests/fixtures/shared/` for the family or multiple sites. Runner and tool fixtures belong beside their proofs. Shared execution helpers belong in `tests/support/`. Script tests mirror their subject under `scripts/` within their level, including Played Games. An exact-stem integration proof can satisfy the tool mirror. Other integration tests follow the exercised boundary. See [Tests](tests.md#browser-and-file-runners) for runner types. (test-place)
 - `place-entries` — Use the entry registry and file paths in the [Source and proof tree](#source-and-proof-tree); the Node registry import must not start browser work. (review)
 - `place-layout` — One manager in the site's `layout` feature decides when phone and desktop behavior applies. Name other features for what the reader does. One layout owner keeps the response to a viewport change consistent across features. (review)
 

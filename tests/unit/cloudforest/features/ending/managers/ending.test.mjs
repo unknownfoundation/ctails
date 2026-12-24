@@ -7,10 +7,10 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 it("reaches the ending draw only after the accepted table has a report", () => {
 	const calls = [];
 	const screen = { dataset: {}, classList: { remove: () => undefined } };
-	const render = runForestModules(
-		["features/ending/managers/ending.mjs"],
-		"showPlayReport",
-		{
+	const render = runForestModules({
+		paths: ["features/ending/managers/ending.mjs"],
+		source: "showPlayReport",
+		sandbox: {
 			end: screen,
 			main: { dataset: {} },
 			pageDocument: {},
@@ -18,10 +18,10 @@ it("reaches the ending draw only after the accepted table has a report", () => {
 			formatWord: () => "",
 			formatGameName: () => "",
 			hasWord: () => false,
-			readEnding: (table) => table.report,
+			readEnding: (currentTable) => currentTable.report,
 			readPlayName: (id) => id,
-			paintEndReport: (_end, table) => {
-				calls.push(["draw", table.game]);
+			paintEndReport: ({ tablePosition: currentTable }) => {
+				calls.push(["draw", currentTable.game]);
 				return null;
 			},
 			bindEndingActionListeners: () => undefined,
@@ -32,7 +32,7 @@ it("reaches the ending draw only after the accepted table has a report", () => {
 			readEndingHeading: () => "heading",
 			focusPlay: (heading) => calls.push(["focus", heading]),
 		},
-	);
+	});
 	const table = { game: "flash", seats: [{ id: "p1" }] };
 	return render(table)
 		.then(() => {

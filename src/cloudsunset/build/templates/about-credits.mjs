@@ -9,6 +9,8 @@ import {
 } from "../content/locales.mjs";
 import { aboutRecord } from "../content/read-register.mjs";
 
+const iconNoticeMarkupPattern = /<p data-notice="icons">([\s\S]*?)<\/p>/;
+
 const product = PRODUCT_ID;
 export const renderAwsReference = (address, label) =>
 	renderNamedSource({ address, label, name: readRawWord(label) });
@@ -40,7 +42,7 @@ export function renderAboutCredits() {
 		...aboutRecord,
 		readWord: readRawWord,
 		outLink: renderAssetLink,
-	}).replace(/<p data-notice="icons">([^]*?)<\/p>/, (_match, text) =>
+	}).replace(iconNoticeMarkupPattern, (_match, text) =>
 		renderSourceNotice("icons", text, assetSources.join(" ")),
 	);
 	return (

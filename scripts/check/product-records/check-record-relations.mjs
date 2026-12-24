@@ -16,7 +16,7 @@ const readConfigModule = (sources, file, { findings, isPageRegistry }) => {
 			? readPageRegistry(file, sources.readFile)
 			: readSourceRecord(sources.readFile(file, "utf8"));
 	} catch (error) {
-		findings.push(file + ": " + error.message);
+		findings.push(`${file}: ${error.message}`);
 	}
 };
 
@@ -49,7 +49,7 @@ const formatExpected = (actual, expected, maxDiagnosticValue) => {
 		" (expected " +
 		// biome-ignore lint/suspicious/noUnnecessaryConditions: An absent expected field has no JSON string.
 		(value?.length > maxDiagnosticValue
-			? value.slice(0, maxDiagnosticValue) + "…"
+			? `${value.slice(0, maxDiagnosticValue)}…`
 			: value) +
 		")"
 	);
@@ -75,7 +75,7 @@ export const checkRelations = (
 	const checkPath = (prefix) => {
 		const checkExpectation = (condition, path, message) => {
 			checks++;
-			if (!condition) findings.push(prefix + ": " + path + ": " + message);
+			if (!condition) findings.push(`${prefix}: ${path}: ${message}`);
 		};
 		const checkEqual = (actual, expected, { path, meaning }) => {
 			const matches = isDeepStrictEqual(actual, expected);
@@ -96,8 +96,8 @@ export const checkRelations = (
 				const identity = key(item);
 				checkExpectation(
 					!rowsById.has(identity),
-					path + "[" + position + "]" + (field ? "." + field : ""),
-					"duplicate identity " + JSON.stringify(identity),
+					`${path}[${position}]${field ? `.${field}` : ""}`,
+					`duplicate identity ${JSON.stringify(identity)}`,
 				);
 				if (!rowsById.has(identity)) rowsById.set(identity, item);
 			}
@@ -123,12 +123,12 @@ export const checkRelations = (
 	};
 
 	const checkProductFile = (product, file) =>
-		checkPath(settings.dataPrefix + product + "/" + file);
+		checkPath(`${settings.dataPrefix + product}/${file}`);
 
 	const checkConfig = (product, file, checkShape) => {
 		const path = file.startsWith(settings.contentPrefix)
-			? settings.dataPrefix + product + "/" + file
-			: settings.sourcePrefix + product + "/" + file;
+			? `${settings.dataPrefix + product}/${file}`
+			: `${settings.sourcePrefix + product}/${file}`;
 
 		if (!configs.has(path)) {
 			const source = resolveSourceRecordPath(path, sources.exists);
@@ -178,11 +178,11 @@ export const readRecordBranches = (value, visit, path = "$") => {
 	if (value === null || typeof value !== "object") return;
 	if (Array.isArray(value))
 		value.forEach((member, i) => {
-			readRecordBranches(member, visit, path + "[" + i + "]");
+			readRecordBranches(member, visit, `${path}[${i}]`);
 		});
 	else {
 		visit(value, path);
 		for (const [key, member] of Object.entries(value))
-			readRecordBranches(member, visit, path + "." + key);
+			readRecordBranches(member, visit, `${path}.${key}`);
 	}
 };

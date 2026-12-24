@@ -3,6 +3,19 @@ import { describe, it } from "node:test";
 import { buildBuiltCheckValues } from "../../../../shared/testing/fixtures/built-check-values.mjs";
 import { runClosedWords } from "../../../../check/closed-words/closed-words.mjs";
 
+const TWO_CLOSED_WORD_FINDINGS_PATTERN =
+	/1 pages read, 1 parts read, 1 shown values read, 2 findings$/;
+const EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN = /1 sites held, 1 pages read/;
+const TRAILING_IN_CLOUDSOUP_PATTERN = / in cloudsoup$/;
+const EXPECTED_0_SITES_HELD_PAGES_READ_PATTERN = /0 sites held, 0 pages read/;
+const SOUP_CLEAN_WORD_SUMMARY_PATTERN =
+	/1 shown values read, 0 findings in cloudsoup$/;
+const CLOUDFOREST_AREAS_SIZE_PATTERN = /cloudforest\/areas#size/;
+const SINGLE_SHOWN_VALUE_SUMMARY_PATTERN =
+	/1 sites held, 1 pages read, 0 parts read, 1 shown values read/;
+const CLOSED_WORD_FINDING_SUMMARY_PATTERN =
+	/1 pages read, 1 parts read, 1 shown values read, 1 finding$/;
+
 const inspect = (
 	files,
 	{ args = [], checkOptions: { defaults = true } = {} } = {},
@@ -53,9 +66,12 @@ it("reads the site without a declared feature in dry review checks", () => {
 		const result = inspect(root, { args });
 
 		assert.equal(result.code, 1, result.stderr);
-		assert.match(result.last, /1 sites held, 1 pages read/);
+		assert.match(result.last, EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN);
 		assert.ok(result.last.includes("finding"), result.last);
-		assert.equal(result.last.match(/ in cloudsoup$/)?.[0] ?? "", scope);
+		assert.equal(
+			result.last.match(TRAILING_IN_CLOUDSOUP_PATTERN)?.[0] ?? "",
+			scope,
+		);
 		assert.ok(
 			result.lines.some((line) => line.includes("read no shown values")),
 		);
@@ -63,7 +79,7 @@ it("reads the site without a declared feature in dry review checks", () => {
 
 	const published = inspect(root, { args: ["cloudsoup"] });
 	assert.equal(published.code, 0, published.lines.join("\n"));
-	assert.match(published.last, /0 sites held, 0 pages read/);
+	assert.match(published.last, EXPECTED_0_SITES_HELD_PAGES_READ_PATTERN);
 });
 
 // biome-ignore lint/complexity/noExcessiveLinesPerFunction: The suite callback registers named cases; each case keeps the function length limit.
@@ -103,10 +119,10 @@ describe("closed-words check", () => {
 		);
 		const result = inspect(root, { args: ["cloudsoup"] });
 		assert.equal(result.code, 0, result.lines.join("\n"));
-		assert.match(result.last, /1 shown values read, 0 findings in cloudsoup$/);
+		assert.match(result.last, SOUP_CLEAN_WORD_SUMMARY_PATTERN);
 		const all = inspect(root);
 		assert.equal(all.code, 1, all.stderr);
-		assert.match(all.lines.join("\n"), /cloudforest\/areas#size/);
+		assert.match(all.lines.join("\n"), CLOUDFOREST_AREAS_SIZE_PATTERN);
 	});
 
 	it("reports unused mappings only when every held site has been checked", () => {
@@ -128,7 +144,7 @@ describe("closed-words check", () => {
 		const scoped = inspect(root, { args: ["cloudsoup"] });
 
 		assert.equal(scoped.code, 0, scoped.lines.join("\n"));
-		assert.match(scoped.last, /1 shown values read, 0 findings in cloudsoup$/);
+		assert.match(scoped.last, SOUP_CLEAN_WORD_SUMMARY_PATTERN);
 
 		const full = inspect(root);
 
@@ -170,10 +186,7 @@ describe("closed-words check", () => {
 				'closed-words: cloudsoup: the value "large" of the set cloudsoup/areas#size has no word: closed-words/words.json maps none',
 			),
 		);
-		assert.match(
-			result.last,
-			/1 sites held, 1 pages read, 0 parts read, 1 shown values read/,
-		);
+		assert.match(result.last, SINGLE_SHOWN_VALUE_SUMMARY_PATTERN);
 	});
 
 	const partWordFixture = {
@@ -211,16 +224,13 @@ describe("closed-words check", () => {
 				(line) => line.includes("later/sizes.js") && line.includes('"large"'),
 			),
 		);
-		assert.match(
-			result.last,
-			/1 pages read, 1 parts read, 1 shown values read, 1 finding$/,
-		);
+		assert.match(result.last, CLOSED_WORD_FINDING_SUMMARY_PATTERN);
 	});
 
 	it("reports a declared part by name when its built registration is missing or broken", () => {
 		const files = ["missing", "broken", "sound"].map((name) => ({
 			name,
-			source: name + ".js",
+			source: `${name}.js`,
 		}));
 		const root = buildTreeWithRecords("<p>Page</p>", {
 			"src/cloudsoup/build/templates/size.html": buildShownWord(
@@ -252,10 +262,7 @@ describe("closed-words check", () => {
 				(line) => line.includes("NOREAD") && line.includes("later/broken.js"),
 			),
 		);
-		assert.match(
-			result.last,
-			/1 pages read, 1 parts read, 1 shown values read, 2 findings$/,
-		);
+		assert.match(result.last, TWO_CLOSED_WORD_FINDINGS_PATTERN);
 	});
 
 	it("ends on its count line, red, where the tree it checks keeps no table of words", () => {

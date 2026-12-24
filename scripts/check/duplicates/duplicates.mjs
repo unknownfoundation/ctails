@@ -1,4 +1,4 @@
-// Hold the duplicate share and clone identities so a substitution cannot hide behind an unchanged count.
+// Fail on every duplicate clone in a complete detector receipt.
 import {
 	writeOutputLine,
 	writeProblemLine,
@@ -13,10 +13,6 @@ import { buildSourceFileReader } from "../../../src/shared/build/source-files.mj
 import { listFileEntries } from "../../shared/repository/source-entries.mjs";
 import { findSourceRecordModule } from "../../shared/records/find-source-record.mjs";
 
-import {
-	readCloneIdentities,
-	checkCloneIdentities,
-} from "./find-duplicate-fragments.mjs";
 import { resolveReportPath } from "../../shared/repository/report-run.mjs";
 
 const tool = fileURLToPath(
@@ -27,7 +23,7 @@ const readDuplicateReportPath = () =>
 	resolveReportPath(
 		fileURLToPath(
 			new URL(
-				"../../../" + outputFolder + COMMAND_PATHS.cloneReceiptSuffix,
+				`../../../${outputFolder}${COMMAND_PATHS.cloneReceiptSuffix}`,
 				import.meta.url,
 			),
 		),
@@ -40,19 +36,8 @@ const runDuplicateDetector = (reportFile) => {
 			"utf8",
 		),
 	);
-	const baseline = JSON.parse(
-		readFileSync(
-			new URL(COMMAND_PATHS.relativeToolBaselineFile, import.meta.url),
-			"utf8",
-		),
-	).duplicates;
-	if (
-		!Number.isFinite(threshold) ||
-		threshold < 0 ||
-		!Number.isSafeInteger(baseline.clones) ||
-		baseline.clones < 0
-	) {
-		throw new Error("Invalid duplication baseline");
+	if (!Number.isFinite(threshold) || threshold < 0) {
+		throw new Error("Invalid duplication threshold");
 	}
 	const recordSources = buildSourceFileReader(root);
 	const recordFiles = [...listFileEntries("src", recordSources.entries)]
@@ -89,9 +74,7 @@ const runDuplicateDetector = (reportFile) => {
 		);
 	const report = JSON.parse(readFileSync(reportFile, "utf8"));
 	return checkDuplicateReport(run.status, report, {
-		root,
 		threshold,
-		baseline,
 		writeLine: writeOutputLine,
 		writeProblem: writeProblemLine,
 	});
@@ -100,14 +83,7 @@ const runDuplicateDetector = (reportFile) => {
 export const checkDuplicateReport = (
 	status,
 	report,
-	{
-		root: repositoryRoot,
-		threshold,
-		baseline,
-		writeLine,
-		writeProblem,
-		readText,
-	},
+	{ threshold, writeLine, writeProblem },
 ) => {
 	const { sources, clones, percentage } = report.statistics?.total ?? {};
 	if (
@@ -122,27 +98,8 @@ export const checkDuplicateReport = (
 	}
 	if (status !== Number(percentage > threshold))
 		throw new Error("Duplication detector exit does not match its threshold");
-	if (clones !== baseline.clones)
-		writeProblem(
-			"Clones: " +
-				clones +
-				"; baseline " +
-				baseline.clones +
-				(clones < baseline.clones
-					? "; lower the baseline"
-					: "; fix new clones"),
-		);
-	const identityFindings = baseline.heldClones
-		? checkCloneIdentities(
-				baseline.heldClones,
-				readCloneIdentities(repositoryRoot, report.duplicates, readText),
-			)
-		: [];
-	for (const finding of identityFindings) writeProblem(finding);
-	const findings =
-		Number(clones !== baseline.clones) +
-		Number(percentage > threshold) +
-		identityFindings.length;
+	if (clones > 0) writeProblem(`Clones: ${clones}; fix duplicate fragments`);
+	const findings = clones;
 	writeLine(
 		"duplicates: " +
 			sources +
@@ -152,10 +109,10 @@ export const checkDuplicateReport = (
 			percentage +
 			"% duplicated, " +
 			findings +
-			" baseline mismatches, tool exit " +
+			" findings, tool exit " +
 			status,
 	);
-	return Number(findings > 0);
+	return Number(findings > 0 || percentage > threshold);
 };
 
 if (import.meta.main) {
@@ -163,7 +120,7 @@ if (import.meta.main) {
 	try {
 		process.exitCode = runDuplicateDetector(reportFile);
 	} catch (error) {
-		writeProblemLine("duplicates: execution failed: " + error.message);
+		writeProblemLine(`duplicates: execution failed: ${error.message}`);
 		process.exitCode = 2;
 	}
 }

@@ -4,7 +4,7 @@ import {
 	bindPeriodJump,
 	readPeriodJumps,
 } from "../../../../../../src/cloudsunset/features/register/adapters/register-controls.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("a press reads the target of its own tile", (t) => {
 	const page = registerFixture(t, { globals: true });

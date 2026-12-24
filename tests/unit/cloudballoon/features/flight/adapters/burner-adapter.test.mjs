@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildBurnerMotion } from "../../../../../../src/cloudballoon/features/flight/adapters/burner-adapter.mjs";
-import { supplyGlobals } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { supplyGlobals } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("reads the interrupted lift and scopes transitions to the aerostat's translated movement", (test) => {
 	const sky = { getBoundingClientRect: () => ({ top: 30 }) };

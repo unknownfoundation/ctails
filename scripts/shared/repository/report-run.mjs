@@ -33,7 +33,7 @@ const isPathInsideFolder = (folder, path) => {
 	const member = relative(folder, path);
 
 	return (
-		member !== ".." && !member.startsWith(".." + sep) && !isAbsolute(member)
+		member !== ".." && !member.startsWith(`..${sep}`) && !isAbsolute(member)
 	);
 };
 
@@ -51,7 +51,7 @@ export const resolveReportPath = (
 		: null;
 
 	if (!(target && isPathInsideFolder(realFolder, target)))
-		throw new Error("output must be in " + folder);
+		throw new Error(`output must be in ${folder}`);
 
 	return target;
 };

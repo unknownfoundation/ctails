@@ -1,5 +1,5 @@
 export const preparePair = (number) => ({
-	id: "pair-" + number,
+	id: `pair-${number}`,
 	runner: "frames",
 	site: "cloudsoup",
 	state: "index",

@@ -97,9 +97,9 @@ function onPlayControlPress(control, event) {
 	const card = readPressedCard(button);
 	if (card) {
 		const action = tableScene.controls.find(
-			(control) => control.target === card.id,
+			(candidateControl) => candidateControl.target === card.id,
 		)?.action;
-		return onTableCardPress(button, event, card.row, action);
+		return onTableCardPress({ button, event, row: card.row, action });
 	}
 	if (readBoardMove(button)) return onBoardControlPress(button);
 	const suit = readPressedSuit(button);

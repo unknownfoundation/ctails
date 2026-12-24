@@ -18,7 +18,7 @@ const SOURCE_EXTENSION = /\.(?:m?js|html|json)$/;
 const listKeys = (record, prefix) =>
 	Object.entries(record).flatMap(([name, value]) => {
 		if (name.startsWith("_")) return [];
-		const key = prefix + "." + name;
+		const key = `${prefix}.${name}`;
 		if (isLocaleWord(value)) return [key];
 		if (value && typeof value === "object" && !Array.isArray(value))
 			return listKeys(value, key);
@@ -40,7 +40,7 @@ export const runFamilyWords = (context) => {
 	const isReader = (name, file) =>
 		SOURCE_EXTENSION.test(name) &&
 		!name.endsWith(".test.mjs") &&
-		!file.startsWith(family + "/") &&
+		!file.startsWith(`${family}/`) &&
 		!file.includes("/fixtures/");
 	const readers = [
 		join(root, REPOSITORY_LAYOUT.sourceFolder),

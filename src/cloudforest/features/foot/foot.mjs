@@ -20,18 +20,16 @@ function renderFoot({
 	const about = isAboutLink
 		? `<a class="press-control foot-about" href="${ABOUT_PAGE}">${aboutLabel}</a>`
 		: `<button class="press-control foot-about" type="button" data-opens="about" aria-haspopup="dialog">${aboutLabel}</button>`;
-	return (
-		renderFamilyFoot({
-			templatePath,
-			...buildStamp,
-			page: "cloudforest/index.html",
-			aboutWords,
-			used,
-			scene,
-			newTab,
-			about,
-		}).replaceAll("&#8288;", wordJoiner) + "\n"
-	);
+	return `${renderFamilyFoot({
+		templatePath,
+		...buildStamp,
+		page: "cloudforest/index.html",
+		aboutWords,
+		used,
+		scene,
+		newTab,
+		about,
+	}).replaceAll("&#8288;", wordJoiner)}\n`;
 }
 
 export { renderFoot };

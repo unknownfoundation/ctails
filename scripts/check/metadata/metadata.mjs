@@ -64,7 +64,7 @@ const buildServiceMarks = (serviceNames) => {
 	const alternatives = [...marks.keys()].sort(
 		(first, second) => second.length - first.length,
 	);
-	const mark = new RegExp("(?:^| )(" + alternatives.join("|") + ")(?= |$)");
+	const mark = new RegExp(`(?:^| )(${alternatives.join("|")})(?= |$)`);
 	return { marks, mark };
 };
 

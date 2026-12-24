@@ -8,7 +8,7 @@ import {
 	TABLE_OWL_GROUP,
 } from "../consts/table-markup.mjs";
 
-export function buildPlayElement(page, tag, className, text) {
+export function buildPlayElement({ page, tag, className, text }) {
 	const element = page.createElement(tag);
 	element.className = className;
 	if (text !== undefined) element.textContent = text;
@@ -37,12 +37,12 @@ export function showQuestionPanel(dialog) {
 
 export const readTablePhase = (table) => table.dataset.state;
 
-export function paintTableHold(
+export function paintTableHold({
 	table,
 	findElement,
 	selectElements,
-	{ questionOpen, held, suitOpen },
-) {
+	hold: { questionOpen, held, suitOpen },
+}) {
 	table.toggleAttribute("data-question-open", questionOpen);
 	for (const part of selectElements(".foot,.skip")) part.inert = held;
 	for (const part of table.children) {
@@ -55,13 +55,13 @@ export function paintTableHold(
 	}
 }
 
-export function paintQuestionPanel(
+export function paintQuestionPanel({
 	dialog,
 	findElement,
 	game,
 	timerMarkup,
 	view,
-) {
+}) {
 	dialog.dataset.game = game;
 	dialog.toggleAttribute("data-revealed", view.revealed);
 	const panel = findElement(QUESTION_PANEL, dialog);
@@ -78,12 +78,12 @@ export function paintQuestionPanel(
 	findElement(".question-actions", panel).innerHTML = view.actions;
 }
 
-export function paintQuestionPortrait(
+export function paintQuestionPortrait({
 	dialog,
 	findElement,
 	selectElements,
 	seat,
-) {
+}) {
 	findElement(".question-portraits", dialog).replaceChildren(
 		...(seat
 			? selectElements(".portrait", seat).map((element) =>

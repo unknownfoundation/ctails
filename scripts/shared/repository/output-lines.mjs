@@ -6,7 +6,7 @@ const writeLine = (stream, values) => {
 		colors: stream.isTTY === true && stream.getColorDepth?.() > 2,
 	};
 
-	stream.write(formatWithOptions(options, ...values) + "\n");
+	stream.write(`${formatWithOptions(options, ...values)}\n`);
 };
 
 export const buildOutputWriters = (streams) => ({

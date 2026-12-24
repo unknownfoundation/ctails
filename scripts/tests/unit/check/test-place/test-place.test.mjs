@@ -37,7 +37,7 @@ it("reports an old Forest path even when another test matches its owner", () => 
 	assert.deepEqual(lawful, { mirrorCount: 1, mirrorFindings: [] });
 	assert.deepEqual(planted, {
 		mirrorCount: 2,
-		mirrorFindings: [old + ": no logic module at src/cloudforest/deal"],
+		mirrorFindings: [`${old}: no logic module at src/cloudforest/deal`],
 	});
 });
 

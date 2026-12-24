@@ -20,7 +20,7 @@ export function paintGroupHighlight(group, measureBounds) {
 export function startRowShift(row, shift) {
 	row.classList.remove("row-shifting");
 	row.classList.add("row-shift-start");
-	row.style.setProperty("--row-shift", shift + "px");
+	row.style.setProperty("--row-shift", `${shift}px`);
 }
 
 export function paintRowShiftEnd(row) {

@@ -51,7 +51,7 @@ export const collectCheckEntries = (entries, settings) => {
 		if (!usages.length) continue;
 
 		const name = entry.name.slice(0, -settings.extension.length);
-		if (names.has(name)) throw new Error("duplicate check command " + name);
+		if (names.has(name)) throw new Error(`duplicate check command ${name}`);
 		names.add(name);
 		checks.push({ name, file, group, address, header, usages });
 	}

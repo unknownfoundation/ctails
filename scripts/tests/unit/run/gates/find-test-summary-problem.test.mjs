@@ -85,7 +85,7 @@ for (const [title, output, problem] of [
 		"terminal summary reports 1 skipped tests without names",
 	],
 ]) {
-	it("refuses " + title, () => {
+	it(`refuses ${title}`, () => {
 		assert.equal(findTestSummaryProblem(output), problem);
 	});
 }

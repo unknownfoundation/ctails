@@ -13,16 +13,16 @@ export function bindGroupDrawings(readGroupDrawings, browser) {
 	if (!hasVisibilityObserver(browser)) return;
 	const drawings = readGroupDrawings(browser);
 	for (const drawing of drawings) paintDrawingArmed(drawing);
-	bindSceneVisibility(
-		drawings,
-		(entries) => {
+	bindSceneVisibility({
+		targets: drawings,
+		onEntries: (entries) => {
 			for (const { target, intersectionRatio, isIntersecting } of entries) {
 				if (intersectionRatio >= IN_VIEW_SHARE)
 					paintDrawingPlaying(target, true);
 				else if (!isIntersecting) paintDrawingPlaying(target, false);
 			}
 		},
-		{ threshold: [0, IN_VIEW_SHARE] },
+		settings: { threshold: [0, IN_VIEW_SHARE] },
 		browser,
-	);
+	});
 }

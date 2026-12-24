@@ -11,7 +11,7 @@ export function resolveReviewLength(requested, { fallback, minimum, maximum }) {
 export function findReviewQuestion(questions, { example, state }) {
 	if (example) {
 		const question = questions.find((candidate) => candidate.id === example.id);
-		if (!question) throw new Error("Review question missing: " + example.id);
+		if (!question) throw new Error(`Review question missing: ${example.id}`);
 		return question;
 	}
 	if (state !== "wrong140") return null;

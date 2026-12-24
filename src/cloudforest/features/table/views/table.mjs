@@ -48,7 +48,7 @@ const renderTableHeading = ({
 	rulesAddress,
 }) => `  <header class="title">
     ${masthead}
-    <h1 id="${PAGE_HEADING}" tabindex="-1" data-label="game.${game}">${renderWord("game." + game)}</h1>
+    <h1 id="${PAGE_HEADING}" tabindex="-1" data-label="game.${game}">${renderWord(`game.${game}`)}</h1>
     <p class="clock"><span class="game-clock"><span class="visually-hidden" data-label="clock.elapsed">${renderWord("clock.elapsed")}</span><time class="game-elapsed"></time></span><span class="decks-left" hidden><span class="decks-portrait" aria-hidden="true"><span class="card-back"></span><span class="decks-count"></span></span><span class="visually-hidden decks-words"></span></span><span class="card-figure" hidden></span></p>
   </header>
   <div class="table-owl">

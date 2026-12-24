@@ -21,7 +21,7 @@ export function buildAnswerHistory({ areas, store, origin, notice }) {
 	}
 
 	function requireArea(area) {
-		if (!current.has(area)) throw new Error("Unknown answer area " + area);
+		if (!current.has(area)) throw new Error(`Unknown answer area ${area}`);
 		return current.get(area);
 	}
 
@@ -47,7 +47,7 @@ export function buildAnswerHistory({ areas, store, origin, notice }) {
 
 	function saveAnsweredId(area, id) {
 		if (!requireArea(area).has(id))
-			throw new Error("Unknown answer " + id + " in " + area);
+			throw new Error(`Unknown answer ${id} in ${area}`);
 		const ids = buildAnsweredIds(area);
 		if (ids.includes(id)) return;
 		ids.push(id);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindMasthead } from "../../../../../src/cloudsoup/features/masthead/masthead.mjs";
-import { mountReference } from "../../../../support/cloudsoup/mount-reference.mjs";
+import { mountReference } from "../../../../fixtures/cloudsoup/mount-reference.mjs";
 
 it("binds the home logo through the feature entry", (context) => {
 	const { document, window, page } = mountReference(context);

@@ -39,7 +39,7 @@ export function paintTableClock(tablePosition) {
 		showsHours: true,
 	});
 
-	paintElapsedClocks(table, findElement, reading, duration);
+	paintElapsedClocks({ table, findElement, reading, duration });
 }
 
 export function paintQuestionClock(tablePosition, events) {
@@ -61,12 +61,12 @@ export function paintQuestionClock(tablePosition, events) {
 		);
 		const signal = inFinalCount ? clock.left : Number(warning);
 		const text = readSignalWords(signal);
-		paintQuestionClockWords(
+		paintQuestionClockWords({
 			questionWindow,
 			selectElements,
-			text || formatWord("timer.toAnswer"),
-			!!text && !inFinalCount,
-		);
+			message: text || formatWord("timer.toAnswer"),
+			isWarning: Boolean(text) && !inFinalCount,
+		});
 		if (text && events.some((event) => event.type === "signal"))
 			writeSpokenWord(text);
 	} else if (!tablePosition.question) {

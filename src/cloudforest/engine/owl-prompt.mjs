@@ -1,7 +1,7 @@
 export function resolveOwlPrompt(previous, { key, fields, variants, random }) {
 	if (previous?.key === key) return previous;
 	const lines = variants[key];
-	if (!lines?.length) throw new Error("Missing owl variants for " + key);
+	if (!lines?.length) throw new Error(`Missing owl variants for ${key}`);
 	const last = previous?.last ?? {};
 	const index = selectNextOwlLine(lines, last[key], random);
 	return { key, fields, index, last: { ...last, [key]: index } };

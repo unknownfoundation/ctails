@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { paintCount } from "../../../../../../src/cloudsunset/features/register/views/count-label.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("unchanged counts leave an existing recount animation alone", (t) => {
 	const page = registerFixture(t);

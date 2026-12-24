@@ -3,6 +3,8 @@ import { it } from "node:test";
 import { runSiteCommand } from "../../../../build/site/site.mjs";
 import { BUILD_STAGES } from "../../../../build/site/list-build-stages.mjs";
 
+const LEADING_USAGE_PATTERN = /^usage: /;
+
 it("selects the complete build and the default or requested assembly destination", () => {
 	const root = "/example";
 	const builds = [];
@@ -53,6 +55,6 @@ it("reports bad arguments and an assembly failure with different exits", () => {
 
 	assert.equal(runSiteCommand(["--out="], inputs), 2);
 	assert.equal(runSiteCommand(["--out=preview"], inputs), 1);
-	assert.match(problems[0], /^usage: /);
+	assert.match(problems[0], LEADING_USAGE_PATTERN);
 	assert.equal(problems[1], "site: the destination is locked");
 });

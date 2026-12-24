@@ -230,13 +230,13 @@ export const runKeys = ({
 				`${COMMAND_PATHS.quizCatalogue}: the quiz area "${area}" is no area of Cloud Soup's`,
 			);
 	return buildCheckReport("keys", findings, [
-		[reg.keys.length, "registry keys", registryPath + " holds none"],
+		[reg.keys.length, "registry keys", `${registryPath} holds none`],
 		[
 			scripts.length,
 			"script files",
 			"no script file under an app or the shared folder",
 		],
-		[areas.size, "areas", COMMAND_PATHS.referenceIndex + " holds none"],
+		[areas.size, "areas", `${COMMAND_PATHS.referenceIndex} holds none`],
 	]);
 };
 

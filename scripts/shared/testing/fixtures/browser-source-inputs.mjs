@@ -3,18 +3,18 @@ import { parseHtml } from "../../../../src/shared/build/html.mjs";
 import { BUILT_EVIDENCE } from "../../../check/built-evidence/settings.mjs";
 
 const makePage = (site, id, words) => {
-	const file = "dist/" + site + "/index.html";
+	const file = `dist/${site}/index.html`;
 	const text = `<!doctype html><script id="${id}" type="application/json">${JSON.stringify(words)}</script>`;
 	return { file, path: file, kind: "html", text, tree: parseHtml(text) };
 };
 const makeAsset = (site, name, text) => {
-	const file = "dist/" + site + "/parts/" + name;
+	const file = `dist/${site}/parts/${name}`;
 	return { file, path: file, kind: "js", text };
 };
 const makePart = (site, name, content) =>
 	makeAsset(
 		site,
-		name + ".js",
+		`${name}.js`,
 		`window.CTales.parts.register(${JSON.stringify(name)},${JSON.stringify(content)});`,
 	);
 

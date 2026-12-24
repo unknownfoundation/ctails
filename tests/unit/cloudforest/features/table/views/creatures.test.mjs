@@ -8,6 +8,14 @@ import {
 	renderTableOwl,
 } from "../../../../../../src/cloudforest/features/table/views/creatures.mjs";
 
+const PINE_BACK_GOLD_GREEN_PATTERN = /pine-back.*pine-gold.*pine-green/s;
+const CLASS_HEDGEHOG_CLOUD_USE_PATTERN =
+	/class="hedgehog-cloud"[^>]*><use href="#family-cloud"/;
+const CLASS_CRITTER_CREATURE_OWL_PATTERN =
+	/class="critter creature-owl"[^>]* type="button" aria-label/;
+const DATA_ANIMATED_PRESS_PATTERN = /data-animated-press/;
+const HREF_FAMILY_CLOUD_PATTERN = /href="#family-cloud"/;
+
 it("labels the owl control with the supplied words", () => {
 	const owl = renderTableOwl({
 		renderWord: () => "Replay speech",
@@ -23,11 +31,11 @@ it("labels the owl control with the supplied words", () => {
 
 	it("removes the grove cloud and keeps its trees and the hedgehog’s cloud", () => {
 		const grove = read("assets/drawings/grove-left.svg");
-		assert.doesNotMatch(grove, /href="#family-cloud"/);
-		assert.match(grove, /pine-back.*pine-gold.*pine-green/s);
+		assert.doesNotMatch(grove, HREF_FAMILY_CLOUD_PATTERN);
+		assert.match(grove, PINE_BACK_GOLD_GREEN_PATTERN);
 		assert.match(
 			read("features/table/views/creatures.mjs"),
-			/class="hedgehog-cloud"[^>]*><use href="#family-cloud"/,
+			CLASS_HEDGEHOG_CLOUD_USE_PATTERN,
 		);
 	});
 
@@ -45,7 +53,7 @@ it("labels the owl control with the supplied words", () => {
 		);
 		assert.match(
 			renderTableOwl({ renderWord: () => "Replay speech", drawing }),
-			/class="critter creature-owl"[^>]* type="button" aria-label/,
+			CLASS_CRITTER_CREATURE_OWL_PATTERN,
 		);
 	});
 
@@ -63,9 +71,9 @@ it("labels the owl control with the supplied words", () => {
 		];
 		for (const [app, path] of sources)
 			assert.match(
-				read("../" + app + "/" + path),
-				/data-animated-press/,
-				app + "/" + path,
+				read(`../${app}/${path}`),
+				DATA_ANIMATED_PRESS_PATTERN,
+				`${app}/${path}`,
 			);
 	});
 }

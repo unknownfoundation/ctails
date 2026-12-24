@@ -20,11 +20,18 @@ import {
 	checkFinding,
 	consumer,
 	PRODUCT,
-} from "../../../support/build-settings-gate.mjs";
+} from "../../../support/shared/build-settings-gate.mjs";
+
+const ROOT_PATH_PATTERN = /root path/;
 
 const readLawsSettings = (inputs) =>
 	readCheckBuildSettings(checkContext, {
-		readSettings: (product, rootPath, distributionFolder, requirements) =>
+		readSettings: ({
+			product,
+			root: rootPath,
+			distributionFolder,
+			requirements,
+		}) =>
 			resolveSiteBuildSettings(asRegistry(inputs), {
 				product,
 				root: rootPath,
@@ -38,7 +45,12 @@ it("the actual delivery command stops before checking a wrong address", () => {
 	const inspectDelivery = (inputs) =>
 		runLaws([PRODUCT], {
 			readContext: () => checkContext,
-			readSettings: (product, rootPath, distributionFolder, requirements) =>
+			readSettings: ({
+				product,
+				root: rootPath,
+				distributionFolder,
+				requirements,
+			}) =>
 				resolveSiteBuildSettings(asRegistry(inputs), {
 					product,
 					root: rootPath,
@@ -67,7 +79,7 @@ it("the actual delivery command stops before checking a wrong address", () => {
 
 	const badAddressOnly = inspectDelivery(buildValidInputs());
 	assert.equal(badAddressOnly.code, 1);
-	assert.match(badAddressOnly.lines.join("\n"), /root path/);
+	assert.match(badAddressOnly.lines.join("\n"), ROOT_PATH_PATTERN);
 	assert.equal(deliveries, 1);
 	checkFinding(
 		inspectDelivery(

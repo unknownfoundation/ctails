@@ -14,8 +14,7 @@ export const buildPartsLoaderScript = (
 ) => {
 	readGraph(root, entry);
 
-	const contents =
-		'import { writePartsLoader } from "./' + entry + '"; writePartsLoader();';
+	const contents = `import { writePartsLoader } from "./${entry}"; writePartsLoader();`;
 
 	return bundleScript(root, { contents, output: at }, bundle).text;
 };

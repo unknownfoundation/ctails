@@ -28,7 +28,7 @@ export function buildBoardReviewParts(rows) {
 			query.sort();
 			positions[query.toString()] = buildPackedReviewPosition(table, fields);
 		}
-		parts["review-" + game] = { fields, positions };
+		parts[`review-${game}`] = { fields, positions };
 	}
 	return parts;
 }

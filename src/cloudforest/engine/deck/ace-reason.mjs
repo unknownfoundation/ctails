@@ -9,6 +9,6 @@ export function resolveAceReasonWordKey(card) {
 		case undefined:
 			return null;
 		default:
-			throw new Error("Unknown Forest ace reason " + card.ace_reason);
+			throw new Error(`Unknown Forest ace reason ${card.ace_reason}`);
 	}
 }

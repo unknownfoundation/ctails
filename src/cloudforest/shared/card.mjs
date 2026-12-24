@@ -14,7 +14,7 @@ function renderSuitShape(suit, renderWord) {
 }
 
 export function renderCardCaption(cardRecord, { kind = AREA_CAPTION, names }) {
-	if (kind !== AREA_CAPTION) throw new Error("Unknown card caption " + kind);
+	if (kind !== AREA_CAPTION) throw new Error(`Unknown card caption ${kind}`);
 	return renderAreaCaption(cardRecord, names);
 }
 
@@ -26,9 +26,9 @@ function renderCard(
 ) {
 	return (
 		`<span class="card" data-suit="${formatHtmlText(cardRecord.suit)}"${cardRecord.kind ? ` data-kind="${formatHtmlText(cardRecord.kind)}"` : ""} data-band="${cardRecord.print}" data-creature="${cardRecord.creature}" data-id="${formatHtmlText(cardRecord.id)}"${playable ? " data-playable" : ""}>` +
-		`<span class="${CARD_CORNER_CLASS}">${renderCardRank(cardRecord, renderWord, findRankFieldPath)}${use("suit-" + cardRecord.suit, "sign")}</span>` +
+		`<span class="${CARD_CORNER_CLASS}">${renderCardRank(cardRecord, renderWord, findRankFieldPath)}${use(`suit-${cardRecord.suit}`, "sign")}</span>` +
 		`<span class="visually-hidden">${renderWordSpan(formatSuitWord(cardRecord.suit))}</span>` +
-		`<span class="field">${use("game-icon-" + cardRecord.art, "art")}</span>` +
+		`<span class="field">${use(`game-icon-${cardRecord.art}`, "art")}</span>` +
 		(isCaptioned
 			? renderCardCaption(cardRecord, { kind, names: areaNames })
 			: "") +
@@ -36,12 +36,12 @@ function renderCard(
 	);
 }
 
-export function renderServiceIcon(
+export function renderServiceIcon({
 	service,
 	size,
 	area,
-	{ icons, formatShortServiceName },
-) {
+	markup: { icons, formatShortServiceName },
+}) {
 	const initial = formatShortServiceName(service.name).charAt(0).toUpperCase();
 	return service.icon
 		? `<span class="icon-backing"><img src="${icons}aws/${formatHtmlText(service.icon)}" alt="" width="${size}" height="${size}"></span>`
@@ -58,9 +58,9 @@ function renderCardRank(card, renderWord, findRankFieldPath) {
 
 function renderAreaCaption(cardRecord, names) {
 	const name = names[cardRecord.area];
-	if (!cardRecord.area || !name)
+	if (!(cardRecord.area && name))
 		throw new Error(
-			"Forest card " + cardRecord.id + " has no area name: " + cardRecord.area,
+			`Forest card ${cardRecord.id} has no area name: ${cardRecord.area}`,
 		);
 	return renderAreaCardCaption({
 		area: cardRecord.area,

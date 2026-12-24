@@ -24,7 +24,7 @@ import { buildSeatRankings } from "../table-rank.mjs";
 const lastCardStateKeys = ["followSuit", "followCard", "direction", "pending"];
 
 export function buildLastCardGame({
-	GAME: game,
+	gameIds: game,
 	findClockwiseSeat,
 	formatHandZone,
 	buildRankedSupply,
@@ -129,13 +129,13 @@ export function buildLastCardGame({
 				buildRightPlayAfterAcknowledgement,
 			),
 		applyAfterVerdictChoice(table, action, play) {
-			return applyLastCardChoice(
+			return applyLastCardChoice({
 				table,
 				action,
 				play,
 				formatHandZone,
-				(...argumentsList) => this.resolve(...argumentsList),
-			);
+				resolve: (...argumentsList) => this.resolve(...argumentsList),
+			});
 		},
 		resolve: resolveLastCardChoice,
 		keepsOnRebuild: listKeptLastCardFaces,
@@ -207,8 +207,10 @@ function isLastCardPositionValid(table, formatHandZone) {
 		return false;
 	if (
 		lastCardPosition.followCard !== null &&
-		(!table.zones.pile.includes(lastCardPosition.followCard) ||
-			!table.rules.shared.deck.playSuits.includes(lastCardPosition.followSuit))
+		!(
+			table.zones.pile.includes(lastCardPosition.followCard) &&
+			table.rules.shared.deck.playSuits.includes(lastCardPosition.followSuit)
+		)
 	)
 		return false;
 	if (
@@ -268,7 +270,7 @@ function applyLastCardAcknowledgement(
 	return { next };
 }
 
-function applyLastCardChoice(table, action, play, formatHandZone, resolve) {
+function applyLastCardChoice({ table, action, play, formatHandZone, resolve }) {
 	const { seat, id } = action;
 	if (action.type === "nameSuit") {
 		applyFollow(table, resolve(table, "suit", action.suit)[0]);
@@ -276,8 +278,13 @@ function applyLastCardChoice(table, action, play, formatHandZone, resolve) {
 		return true;
 	}
 	const drop = resolve(table, "drop", id)[0];
-	play.applyCardMove(drop.card, formatHandZone(seat), "pile", {
-		index: table.zones.pile.length - 1,
+	play.applyCardMove({
+		id: drop.card,
+		from: formatHandZone(seat),
+		to: "pile",
+		options: {
+			index: table.zones.pile.length - 1,
+		},
 	});
 	delete table.cardQuestions[id];
 	const count = table.zones[formatHandZone(seat)].length;
@@ -289,7 +296,7 @@ function resolveLastCardChoice(table, choice, value) {
 	if (choice === "drop") return [{ kind: "drop", card: value }];
 	if (choice === "suit")
 		return [{ kind: "follow", suit: value, card: table.lastCard.pending.id }];
-	throw new Error("Unknown Last card choice " + choice);
+	throw new Error(`Unknown Last card choice ${choice}`);
 }
 
 function listKeptLastCardFaces(table) {

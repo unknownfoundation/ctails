@@ -1,5 +1,7 @@
 import { HAND_CARD_ITEM, SHORT_OWL_LINE } from "../consts/table-markup.mjs";
 
+const capturedOwlNameSlotPattern = /(\{(?:name|answerer)\})/;
+
 const TABLE_OWL = ".owl-prompt";
 
 export function paintLongOwl(table, findElement, text) {
@@ -8,7 +10,7 @@ export function paintLongOwl(table, findElement, text) {
 	return prompt.parentElement?.classList.contains("table-speech");
 }
 
-export function paintDealOwlLine(table, findElement, spoken, parts) {
+export function paintDealOwlLine({ table, findElement, spoken, parts }) {
 	findElement(TABLE_OWL, table).textContent = spoken;
 	findElement(SHORT_OWL_LINE, table).replaceChildren(...parts());
 }
@@ -19,18 +21,23 @@ export function stopOwlSpeech(table, findElement) {
 	return speech;
 }
 
-export function paintOwlSpeech(speech, duration, hold, startMotionAnimation) {
-	startMotionAnimation(
-		speech,
-		[{ opacity: 1 }, { opacity: 1, offset: hold }, { opacity: 0 }],
-		{ duration, fill: "forwards" },
-	);
+export function paintOwlSpeech({
+	speech,
+	duration,
+	hold,
+	startMotionAnimation,
+}) {
+	startMotionAnimation({
+		element: speech,
+		frames: [{ opacity: 1 }, { opacity: 1, offset: hold }, { opacity: 0 }],
+		timing: { duration, fill: "forwards" },
+	});
 }
 
-export function drawOwlLine(buildTableElement, template, fields, animals) {
-	return template.split(/(\{(?:name|answerer)\})/).flatMap((part) => {
+export function drawOwlLine({ buildTableElement, template, fields, animals }) {
+	return template.split(capturedOwlNameSlotPattern).flatMap((part) => {
 		const slot = part.slice(1, -1);
-		if (Object.hasOwn(animals, slot) && part === "{" + slot + "}")
+		if (Object.hasOwn(animals, slot) && part === `{${slot}}`)
 			return [
 				buildOwlPortrait(
 					buildTableElement,
@@ -48,7 +55,7 @@ export function drawOwlLine(buildTableElement, template, fields, animals) {
 
 function buildOwlPortrait(buildTableElement, animal, description = "") {
 	const portrait = buildTableElement("img", "owl-actor");
-	portrait.src = "../shared/animals/" + animal + ".svg";
+	portrait.src = `../shared/animals/${animal}.svg`;
 	portrait.alt = description;
 	return portrait;
 }
@@ -67,7 +74,7 @@ export function paintShortOwlLine(
 	const words = buildTableElement("span", "owl-words owl-short-words", before);
 	if (suit) {
 		const sign = findElement(
-			'.suits [data-suit="' + escapeSelector(suit) + '"] .sign',
+			`.suits [data-suit="${escapeSelector(suit)}"] .sign`,
 			table,
 		).cloneNode(true);
 		sign.setAttribute("class", "suit-sign");
@@ -80,7 +87,7 @@ export function paintShortOwlLine(
 	line.replaceChildren(seat, words);
 	if (joker) {
 		const row = selectElements(HAND_CARD_ITEM, readSeat()).find(
-			(row) => row.dataset.card === joker,
+			(candidateRow) => candidateRow.dataset.card === joker,
 		);
 		const mark = findElement(".art", readCardOf(row)).cloneNode(true);
 		mark.classList.replace("art", "owl-joker");

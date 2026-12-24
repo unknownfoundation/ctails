@@ -270,11 +270,11 @@ const checkMarkupNode = (
 };
 
 const checkMarkup = (text, base, { attributes, checkers }) => {
-	text = text.replace(TAG_SLOT, "$1interface-slot");
+	let markupText = text.replace(TAG_SLOT, "$1interface-slot");
 	// An interpolated template can complete an opening tag from another string fragment.
-	if (ATTRIBUTE_FRAGMENT.test(text))
-		text = "<interface-slot " + text + (text.includes(">") ? "" : ">");
-	for (const node of listMarkupNodes(parseHtml(text)))
+	if (ATTRIBUTE_FRAGMENT.test(markupText))
+		markupText = `<interface-slot ${markupText}${markupText.includes(">") ? "" : ">"}`;
+	for (const node of listMarkupNodes(parseHtml(markupText)))
 		checkMarkupNode(node, base + node.line - 1, {
 			attributes,
 			markupChecks: checkers,
@@ -346,7 +346,7 @@ const readJoinedMarkup = (tokens) => {
 			if (part.length === 1 && part[0].kind === "text" && !part[0].slots.length)
 				return parseLiteralValue(part[0].value);
 
-			const mark = "\0" + slots.length + "\0";
+			const mark = `\0${slots.length}\0`;
 
 			slots.push({ mark, tokens: part });
 

@@ -34,7 +34,7 @@ it("updates both bar heights from the same observation", () => {
 			readBarHeights: () => ({ top: 58, family: 37 }),
 		},
 		{
-			paintTabsHeight() {},
+			paintTabsHeight: () => undefined,
 			paintBarHeights: (heights) => writes.push(heights),
 		},
 	).bindHeaderSizes();

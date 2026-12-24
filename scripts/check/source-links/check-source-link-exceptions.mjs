@@ -11,12 +11,12 @@ const readRows = (rows, findings, label) => {
 	const entries = new Map();
 
 	if (!Array.isArray(rows)) {
-		findings.push(label + ": expected a list of exception rows");
+		findings.push(`${label}: expected a list of exception rows`);
 
 		return entries;
 	}
 	for (const [index, row] of rows.entries()) {
-		const at = label + ": row " + (index + 1);
+		const at = `${label}: row ${index + 1}`;
 		const [file, kind, rule, path, line, address] = Array.isArray(row)
 			? row
 			: [];
@@ -39,14 +39,12 @@ const readRows = (rows, findings, label) => {
 			continue;
 		}
 		if (!listProductsInBarOrder().includes(match[1])) {
-			findings.push(
-				at + ': names "' + match[1] + '", which is no public product',
-			);
+			findings.push(`${at}: names "${match[1]}", which is no public product`);
 			continue;
 		}
 		const key = JSON.stringify(row);
 		if (entries.has(key))
-			findings.push(at + ": duplicate exception for " + key);
+			findings.push(`${at}: duplicate exception for ${key}`);
 		else entries.set(key, { site: match[1], at });
 	}
 

@@ -25,14 +25,14 @@ export function renderLastCardFace(
 ) {
 	const { id, rank, kind, suit, artId, caption } = place;
 	const joker = kind === JOKER_KIND_ID;
-	const key = "card.effect." + (kind === "ace" && again ? "aceAgain" : kind);
-	const renderSign = (name, className = "sign") =>
+	const key = `card.effect.${kind === "ace" && again ? "aceAgain" : kind}`;
+	const renderSign = (signName, className = "sign") =>
 		'<svg class="' +
 		className +
 		'" data-suit="' +
-		formatHtmlText(name) +
+		formatHtmlText(signName) +
 		'" aria-hidden="true"><use href="#suit-' +
-		formatHtmlText(name) +
+		formatHtmlText(signName) +
 		'"></use></svg>';
 	// A joker has no suit of its own: its corner holds its star, and under it, once named, the suit to follow, as a card's
 	// corner holds its rank and its suit.
@@ -57,7 +57,7 @@ export function renderLastCardFace(
 	const label = joker ? formatWord("card.jokerMark") : rank;
 	const identityName = decorative
 		? ""
-		: formatFaceIdentity(place, copyNumber, formatWord, formatSuitWord);
+		: formatFaceIdentity({ place, copyNumber, formatWord, formatSuitWord });
 	const identity =
 		!joker || copyNumber === undefined
 			? ""
@@ -84,7 +84,7 @@ export function renderLastCardFace(
 		: spokenName;
 	const nameAttributes = decorative
 		? ""
-		: ' role="img" aria-label="' + formatHtmlText(pileName) + '"';
+		: ` role="img" aria-label="${formatHtmlText(pileName)}"`;
 	const description =
 		!decorative && hasEffect
 			? ' aria-description="' +
@@ -99,7 +99,7 @@ export function renderLastCardFace(
 				escape: formatHtmlText,
 			})
 		: "";
-	const cardId = decorative ? "" : ' data-id="' + formatHtmlText(id) + '"';
+	const cardId = decorative ? "" : ` data-id="${formatHtmlText(id)}"`;
 	return (
 		'<span class="card last-card-face"' +
 		cardId +
@@ -147,7 +147,7 @@ function renderLastCardSign(
 			shape +
 			'"></use></svg>'
 		);
-	const key = "card.mark." + kind;
+	const key = `card.mark.${kind}`;
 	return (
 		'<span class="effect-figure" data-effect="' +
 		formatHtmlText(kind) +
@@ -159,7 +159,7 @@ function renderLastCardSign(
 	);
 }
 
-function formatFaceIdentity(place, copyNumber, formatWord, formatSuitWord) {
+function formatFaceIdentity({ place, copyNumber, formatWord, formatSuitWord }) {
 	const key = place.artId
 		? formatJokerArtKey(place.artId)
 		: formatSuitWord(place.suit);
@@ -175,11 +175,16 @@ function buildFaceArt(
 	formatHtmlText,
 ) {
 	const jokerFollows = joker && Boolean(followMark);
-	const marks = jokerFollows
-		? renderSign(followMark)
-		: joker
-			? ""
-			: renderSign(suit);
+	let marks;
+	if (jokerFollows) {
+		marks = renderSign(followMark);
+	} else {
+		if (joker) {
+			marks = "";
+		} else {
+			marks = renderSign(suit);
+		}
+	}
 	const picture = artId ?? (showEffects ? rankArt[kind] : undefined);
 	const art = picture
 		? '<svg class="art" data-art="' +

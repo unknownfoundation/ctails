@@ -28,9 +28,9 @@ function setup({ width = 40, scrollWidth = 50, isStacked = false } = {}) {
 		],
 		buildTextProbe: () => ({
 			readWidth: () => 16,
-			minimize() {},
+			minimize: () => undefined,
 			readLineHeight: () => 17,
-			remove() {},
+			remove: () => undefined,
 		}),
 		readPadding: () => 9,
 	};

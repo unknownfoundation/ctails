@@ -7,6 +7,15 @@ import {
 import { TYPE_COMPILER } from "../../../../check/types/type-compiler.mjs";
 import { buildTypeCheckValues } from "../../../../shared/testing/fixtures/type-check-values.mjs";
 
+const MISSING_TYPESCRIPT_INPUT_PATTERN =
+	/ENOENT: missing prepared input node_modules\/typescript/;
+const MISMATCHED_NODE_TYPES_PIN_PATTERN =
+	/@types\/node has a missing or inconsistent version pin \(24\.0\.0\); installed 24\.19\.5/;
+const UNPINNED_TYPESCRIPT_PATTERN =
+	/typescript has a missing or inconsistent version pin \(undefined\); installed 7\.0\.2/;
+const COMPILER_STDERR_FAILURE_PATTERN =
+	/files compiler failed: exit 1 with stderr/;
+
 const checkInstallation = (values) =>
 	readInstallation(values.root, TYPE_COMPILER, {
 		...values.inputFiles,
@@ -22,7 +31,7 @@ it("refuses a root without the pinned compiler", () => {
 
 	assert.throws(
 		() => checkInstallation(values),
-		/ENOENT: missing prepared input node_modules\/typescript/,
+		MISSING_TYPESCRIPT_INPUT_PATTERN,
 	);
 });
 
@@ -33,7 +42,7 @@ it("refuses a root whose Node declarations disagree with the declared version", 
 
 	assert.throws(
 		() => checkInstallation(values),
-		/@types\/node has a missing or inconsistent version pin \(24\.0\.0\); installed 24\.19\.5/,
+		MISMATCHED_NODE_TYPES_PIN_PATTERN,
 	);
 });
 
@@ -42,10 +51,7 @@ it("refuses an installed compiler without a declared version pin", () => {
 		developmentPins: { "@types/node": "24.19.5" },
 	});
 
-	assert.throws(
-		() => checkInstallation(values),
-		/typescript has a missing or inconsistent version pin \(undefined\); installed 7\.0\.2/,
-	);
+	assert.throws(() => checkInstallation(values), UNPINNED_TYPESCRIPT_PATTERN);
 });
 
 it("reads the pinned installation and retains a compiler diagnostic exit", () => {
@@ -62,6 +68,6 @@ it("reads the pinned installation and retains a compiler diagnostic exit", () =>
 				{ stdout: "partial", stderr: "problem", status: 1 },
 				"files",
 			),
-		/files compiler failed: exit 1 with stderr/,
+		COMPILER_STDERR_FAILURE_PATTERN,
 	);
 });

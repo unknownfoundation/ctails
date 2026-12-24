@@ -7,8 +7,26 @@ import {
 } from "../../../../../src/cloudballoon/features/flight/burner-lift.mjs";
 
 it("raises the aerostat from its current height with growth for consecutive burns", () => {
-	assert.equal(calculateBurnLift(0, 50, 0.2, 0, 0.25), 10);
-	assert.equal(calculateBurnLift(10, 50, 0.2, 1, 0.25), 22.5);
+	assert.equal(
+		calculateBurnLift({
+			from: 0,
+			height: 50,
+			step: 0.2,
+			streak: 0,
+			growth: 0.25,
+		}),
+		10,
+	);
+	assert.equal(
+		calculateBurnLift({
+			from: 10,
+			height: 50,
+			step: 0.2,
+			streak: 1,
+			growth: 0.25,
+		}),
+		22.5,
+	);
 });
 
 it("bounds the return duration share at one and the supplied maximum", () => {

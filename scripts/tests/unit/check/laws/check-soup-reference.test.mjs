@@ -8,7 +8,7 @@ const PAGE = "cloudsoup/storage/example/index.html";
 const CARD_SOURCE =
 	"a card source must be the AWS page mark beside its title, the icon-only mark beside Cost, or a row in its source list";
 const findingsAtPage = (...diagnostics) =>
-	diagnostics.map((diagnostic) => PAGE + ":1: " + diagnostic);
+	diagnostics.map((diagnostic) => `${PAGE}:1: ${diagnostic}`);
 
 const readFindings = (body, product = "cloudsoup") => {
 	const page = {
@@ -27,7 +27,7 @@ describe("Cloud Soup page rules", () => {
 			`<div id="side"><nav><ul class="areas"><li class="side-area">${markup}</li></ul></nav></div>`;
 		const rows =
 			'<ul class="side-rows"><li><a class="go" href="s3.html"><span class="well"></span><span data-field="service.name">S3</span></a></li></ul>';
-		const direct = '<a class="go-side-area" href="../">Storage</a>' + rows;
+		const direct = `<a class="go-side-area" href="../">Storage</a>${rows}`;
 
 		assert.deepEqual(readFindings(buildSideColumnMarkup(direct)), []);
 		assert.deepEqual(
@@ -54,7 +54,7 @@ describe("Cloud Soup page rules", () => {
 		assert.deepEqual(
 			readFindings(
 				buildCostHeadingMarkup(
-					'<span class="section-source-links">' + square + "</span>",
+					`<span class="section-source-links">${square}</span>`,
 				),
 			),
 			[],
@@ -87,7 +87,7 @@ describe("Cloud Soup page rules", () => {
 
 		assert.deepEqual(readFindings(buildComparisonTable("Amazon EFS")), []);
 		const link = '<a href="efs.html">Amazon EFS</a>';
-		for (const markup of [link, '<span class="type-name">' + link + "</span>"])
+		for (const markup of [link, `<span class="type-name">${link}</span>`])
 			assert.deepEqual(
 				readFindings(buildComparisonTable(markup)),
 				findingsAtPage("a comparison row heading must be text"),

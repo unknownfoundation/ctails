@@ -9,7 +9,7 @@ import {
 	writeSearchText,
 } from "../../../../../../src/cloudsunset/features/register/adapters/search-field.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
-import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("only the live field’s entered text is reported to the finder", (t) => {
 	const page = registerFixture(t);
@@ -18,7 +18,7 @@ test("only the live field’s entered text is reported to the finder", (t) => {
 	const typed = [];
 	bindSearchInput(
 		(text) => typed.push(text),
-		() => {},
+		() => undefined,
 	);
 	writeSearchText("OLD");
 	page.emit(page.select("find-input"), "input");

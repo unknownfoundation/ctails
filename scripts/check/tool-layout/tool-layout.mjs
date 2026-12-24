@@ -37,15 +37,14 @@ const ROLES = new Set([
 	"serve",
 	"shared",
 ]);
-const TEST_FILE =
-	/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:git|build|browser))?\.test\.mjs$/;
+const TEST_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.browser)?\.test\.mjs$/;
 const TEST_CANDIDATE = /(?:\.test|\.build)\.mjs$/;
 const PRODUCT_PATH = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const INLINE_READER_FILE = /\.[cm]?js$/;
 const COMMAND_REFERENCE_FILE = /\.(?:mjs|md|html|json)$/;
 const TOOL_TEST_DIRECTORY = basename(REPOSITORY_LAYOUT.toolTestDirectory);
 const TOOL_INDEX = "README.md";
-const TOOL_INDEX_PATH = REPOSITORY_LAYOUT.toolFolder + "/" + TOOL_INDEX;
+const TOOL_INDEX_PATH = `${REPOSITORY_LAYOUT.toolFolder}/${TOOL_INDEX}`;
 const TOOL_INDEX_ENTRY = /^- \[([a-z0-9/-]+)\]\(\1\/\) — \S/gm;
 const TOOL_TEST_LEVELS = new Set([
 	basename(REPOSITORY_LAYOUT.toolUnitPrefix),
@@ -102,11 +101,16 @@ const readLocalImports = ({ absolutePath, path, source }) => {
 	for (const { node } of readScriptNodes(
 		parseScript(source, absolutePath ?? path),
 	)) {
-		const specifier = IMPORT_NODES.has(node.type)
-			? node.source?.value
-			: node.type === "CallExpression" && node.callee.name === "require"
-				? node.arguments[0]?.value
-				: undefined;
+		let specifier;
+		if (IMPORT_NODES.has(node.type)) {
+			specifier = node.source?.value;
+		} else {
+			if (node.type === "CallExpression" && node.callee.name === "require") {
+				specifier = node.arguments[0]?.value;
+			} else {
+				specifier = undefined;
+			}
+		}
 		if (typeof specifier === "string" && specifier.startsWith("."))
 			imports.push(posix.join(posix.dirname(path), specifier));
 	}
@@ -131,7 +135,7 @@ const collectSourceImports = (file, tool, { findings, usersByFolder }) => {
 			continue;
 		}
 		if (!tool.hasEntry || subject === tool.subject) continue;
-		const targetTool = role + "/" + subject;
+		const targetTool = `${role}/${subject}`;
 		const users = usersByFolder.get(targetTool) ?? new Set();
 		users.add(tool.subject);
 		usersByFolder.set(targetTool, users);
@@ -164,16 +168,16 @@ const readRoleTools = (role, { children, byPath, entries, findings }) => {
 	for (const { path, kind } of children.get(role) ?? []) {
 		const subject = posix.basename(path);
 		if (!(kind === "directory" && isToolFolder(role, subject))) {
-			findings.push(path + " must be a named tool or helper folder");
+			findings.push(`${path} must be a named tool or helper folder`);
 			continue;
 		}
-		const ownEntry = byPath.get(posix.join(path, subject + ".mjs"));
+		const ownEntry = byPath.get(posix.join(path, `${subject}.mjs`));
 		tools.push({
 			role,
 			subject,
 			path,
 			files: entries.filter(
-				(entry) => entry.kind === "file" && entry.path.startsWith(path + "/"),
+				(entry) => entry.kind === "file" && entry.path.startsWith(`${path}/`),
 			),
 			hasEntry: Boolean(
 				ownEntry && (ownEntry.kind !== "other" || ownEntry.exists),
@@ -201,7 +205,7 @@ const readTools = (entries, findings) => {
 			continue;
 		}
 		if (!(kind === "directory" && ROLES.has(role))) {
-			findings.push(role + " must be one of the scripts roles");
+			findings.push(`${role} must be one of the scripts roles`);
 			continue;
 		}
 		tools.push(...readRoleTools(role, { children, byPath, entries, findings }));
@@ -214,11 +218,11 @@ const checkFiles = (tool, findings) => {
 		const child = posix.relative(tool.path, path);
 		const name = posix.basename(path);
 		if (TEST_CANDIDATE.test(name) && !TEST_FILE.test(name))
-			findings.push(path + " must use a supported test level");
+			findings.push(`${path} must use a supported test level`);
 		if (TEST_FILE.test(name) && child.includes("/"))
-			findings.push(path + " must sit beside the tool entry");
+			findings.push(`${path} must sit beside the tool entry`);
 		if (name.endsWith("-fixture.mjs") && !child.startsWith("fixtures/"))
-			findings.push(path + " must sit in the tool's fixtures folder");
+			findings.push(`${path} must sit in the tool's fixtures folder`);
 	}
 };
 
@@ -237,10 +241,10 @@ export const checkToolLayout = (entries, repositoryFindings = []) => {
 		[...(index ?? "").matchAll(TOOL_INDEX_ENTRY)].map(([, path]) => path),
 	);
 	if (index === undefined)
-		findings.push(TOOL_INDEX_PATH + ": missing tool index");
+		findings.push(`${TOOL_INDEX_PATH}: missing tool index`);
 	for (const tool of tools) {
 		if (index !== undefined && !listed.has(tool.path))
-			findings.push(TOOL_INDEX_PATH + ": list " + tool.path);
+			findings.push(`${TOOL_INDEX_PATH}: list ${tool.path}`);
 		if (
 			tool.role !== "shared" &&
 			!tool.hasEntry &&
@@ -255,7 +259,7 @@ export const checkToolLayout = (entries, repositoryFindings = []) => {
 	return {
 		code: Number(findings.length > 0),
 		lines: [
-			...findings.map((finding) => "tool-layout: " + finding),
+			...findings.map((finding) => `tool-layout: ${finding}`),
 			`tool-layout: ${tools.length} tool and helper folders read, ${findings.length} finding${findings.length === 1 ? "" : "s"}`,
 		],
 	};
@@ -265,13 +269,13 @@ const readRepositoryFindings = async (root, entries) => {
 	const manifestPath = join(root, TOOLING_CONTRACT_PATHS.package);
 	if (!existsSync(manifestPath))
 		return root === resolve(ROOT)
-			? [TOOLING_CONTRACT_PATHS.package + ": missing package manifest"]
+			? [`${TOOLING_CONTRACT_PATHS.package}: missing package manifest`]
 			: [];
 	const sources = new Map(
 		entries.flatMap(({ path, source }) =>
 			source === undefined
 				? []
-				: [[REPOSITORY_LAYOUT.toolFolder + "/" + path, source]],
+				: [[`${REPOSITORY_LAYOUT.toolFolder}/${path}`, source]],
 		),
 	);
 	const findings = [];
@@ -299,7 +303,7 @@ const readRepositoryFindings = async (root, entries) => {
 			}),
 		);
 	} catch (error) {
-		findings.push("cannot read repository contract (" + error.message + ")");
+		findings.push(`cannot read repository contract (${error.message})`);
 	}
 	findings.push(
 		...checkCommandReferences(readCommandFiles(root), (path) => {
@@ -318,7 +322,7 @@ const readRepositoryFindings = async (root, entries) => {
 			);
 		} catch (error) {
 			findings.push(
-				"cannot read the browser acceptance plan (" + error.message + ")",
+				`cannot read the browser acceptance plan (${error.message})`,
 			);
 		}
 	}
@@ -338,7 +342,7 @@ function* readInlineReaderFiles(root) {
 				INLINE_READER_FILE.test(entry.name) &&
 				!entry.name.endsWith(".test.mjs") &&
 				!address.includes("/fixtures/") &&
-				!address.startsWith(toolFolder + "/shared/testing/")
+				!address.startsWith(`${toolFolder}/shared/testing/`)
 			)
 				yield { path: address, source: readFileSync(path, "utf8") };
 		}
@@ -346,9 +350,11 @@ function* readInlineReaderFiles(root) {
 }
 
 const readAcceptanceRoutes = async (root, sources) => {
-	const { planSteps } = await import("../../../tests/runners/accept.mjs");
+	const { planSteps } = await import(
+		"../../shared/repository/acceptance-step-plan.mjs"
+	);
 	const { planAddresses } = await import(
-		"../../../tests/browser/shared/addresses/plan.mjs"
+		"../../../tests/browser/shared/support/addresses/plan.mjs"
 	);
 	const registered = listCheckEntries(
 		join(root, CHECK_CATALOGUE.folder),
@@ -399,6 +405,6 @@ if (import.meta.main) {
 		entries,
 		await readRepositoryFindings(root, entries),
 	);
-	process.stdout.write(lines.join("\n") + "\n");
+	process.stdout.write(`${lines.join("\n")}\n`);
 	process.exitCode = code;
 }

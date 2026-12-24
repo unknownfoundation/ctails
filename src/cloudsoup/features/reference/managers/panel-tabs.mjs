@@ -29,17 +29,17 @@ export function buildPanelTabs(layout, view) {
 				? panels.at(-1) || null
 				: null;
 		}
-		const current = resolveReadingPanel(
-			listMeasuredPanels,
+		const current = resolveReadingPanel({
+			panels: listMeasuredPanels,
 			line,
-			target.panel,
-			target.bounds,
+			targetPanel: target.panel,
+			targetBounds: target.bounds,
 			top,
-			layout.readViewportHeight(),
-			target.panel && layout.readReadingGap(),
-			findLastPanelAtPageEnd,
-		);
-		view.paintCurrentPanel(marks, current && "#" + layout.readPanelId(current));
+			viewportHeight: layout.readViewportHeight(),
+			gap: target.panel && layout.readReadingGap(),
+			atEnd: findLastPanelAtPageEnd,
+		});
+		view.paintCurrentPanel(marks, current && `#${layout.readPanelId(current)}`);
 	}
 
 	function bindPanelTabs() {

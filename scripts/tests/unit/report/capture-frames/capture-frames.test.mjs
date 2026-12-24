@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runCaptureFrames } from "../../../../report/capture-frames/capture-frames.mjs";
 
+const HEIGHT_900_PATTERN = /height="900"/;
+const QUERY_SELECTOR_PANE_PATTERN = /querySelector\("\.pane"\)/;
+const SELECTOR_TITLE_PATTERN = /selector = "#title"/;
+const TOP_0_PATTERN = /top:0,/;
+const TOP_740_PATTERN = /top:740,/;
+const AMP_LEFT_PNG_PATTERN = /A&amp;left\.png/;
+
 const output = "/prepared-frames";
 const frame = Buffer.from([8, 16, 24]);
 const png = (width, height) => {
@@ -40,7 +47,7 @@ const prepareCapture = ({
 			if (code.includes("scrollWidth")) return false;
 			return metrics;
 		},
-		frame: () => frame,
+		captureFrame: () => frame,
 		errors: () => pageErrors,
 	};
 	return {
@@ -83,13 +90,13 @@ it("keeps the query and fragment, supplies the anchored scroll box and obeys the
 	assert.deepEqual(ready.requests, [
 		{ address: "page?q=1#title", view: { width: 360, height: 740 } },
 	]);
-	assert.match(ready.scripts[0], /querySelector\("\.pane"\)/);
-	assert.match(ready.scripts[0], /selector = "#title"/);
-	assert.match(ready.scripts[1], /top:0,/);
-	assert.match(ready.scripts[2], /top:740,/);
+	assert.match(ready.scripts[0], QUERY_SELECTOR_PANE_PATTERN);
+	assert.match(ready.scripts[0], SELECTOR_TITLE_PATTERN);
+	assert.match(ready.scripts[1], TOP_0_PATTERN);
+	assert.match(ready.scripts[2], TOP_740_PATTERN);
 	assert.deepEqual(ready.writes, [
-		[output + "/review-360-1.png", frame],
-		[output + "/review-360-2.png", frame],
+		[`${output}/review-360-1.png`, frame],
+		[`${output}/review-360-2.png`, frame],
 	]);
 	assert.deepEqual(ready.lines, [
 		"review 360: 2 of 3 frames, sideways scroll false",
@@ -127,7 +134,7 @@ for (const [options, report, writes] of [
 	[
 		{
 			environment: {
-				["STEP_" + sampleName]: Buffer.from("false").toString("base64"),
+				[`STEP_${sampleName}`]: Buffer.from("false").toString("base64"),
 			},
 			stepProblem: "missing state",
 		},
@@ -136,7 +143,7 @@ for (const [options, report, writes] of [
 	],
 	[{ pageErrors: ["script error"] }, "sample: script error", 1],
 ]) {
-	it("reports " + report + " without a success count", async () => {
+	it(`reports ${report} without a success count`, async () => {
 		const ready = prepareCapture(options);
 		assert.equal(
 			await runCaptureFrames(
@@ -145,7 +152,7 @@ for (const [options, report, writes] of [
 			),
 			1,
 		);
-		assert.deepEqual(ready.problems, ["capture: " + report]);
+		assert.deepEqual(ready.problems, [`capture: ${report}`]);
 		assert.deepEqual(ready.lines, []);
 		assert.equal(ready.writes.length, writes);
 	});
@@ -174,7 +181,7 @@ it("pairs matching heights with escaped labels and writes one frame after both P
 	const ready = prepareCapture({
 		images: { "A&left.png": png(360, 740), "right.png": png(768, 1024) },
 	});
-	const target = output + "/pair.png";
+	const target = `${output}/pair.png`;
 	assert.equal(
 		await runCaptureFrames(
 			["--pair", "A&left.png", "right.png", target],
@@ -186,8 +193,8 @@ it("pairs matching heights with escaped labels and writes one frame after both P
 		{ address: "about:blank", view: { width: 1137, height: 928, wait: 0 } },
 	]);
 	assert.equal(ready.commands[1].name, "Page.setDocumentContent");
-	assert.match(ready.commands[1].value.html, /A&amp;left\.png/);
-	assert.match(ready.commands[1].value.html, /height="900"/);
+	assert.match(ready.commands[1].value.html, AMP_LEFT_PNG_PATTERN);
+	assert.match(ready.commands[1].value.html, HEIGHT_900_PATTERN);
 	assert.deepEqual(ready.writes, [[target, frame]]);
 	assert.deepEqual(ready.lines, ["capture: 2 source frames, 1 pair written"]);
 });

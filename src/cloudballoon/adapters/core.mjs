@@ -19,15 +19,19 @@ let words;
 export let rules;
 export const formatWord = (key, values = {}) => {
 	const entry = words[key];
-	if (entry === undefined) throw new Error("Missing quiz word " + key);
-	const word =
-		typeof entry === "string"
-			? entry
-			: entry.many && values.n !== undefined && Number(values.n) !== 1
-				? entry.many
-				: entry.one;
-	return word.replace(/\{(\w+)\}/g, (match, key) =>
-		key in values ? values[key] : match,
+	if (entry === undefined) throw new Error(`Missing quiz word ${key}`);
+	let word;
+	if (typeof entry === "string") {
+		word = entry;
+	} else {
+		if (entry.many && values.n !== undefined && Number(values.n) !== 1) {
+			word = entry.many;
+		} else {
+			word = entry.one;
+		}
+	}
+	return word.replace(/\{(\w+)\}/g, (match, slotKey) =>
+		slotKey in values ? values[slotKey] : match,
 	);
 };
 export const writeWord = (element, key, values) => {
@@ -64,8 +68,8 @@ export function startQuizPage(settings, readQuizElements) {
 	world = readQuizElement(".world");
 	({ questionCards, end } = readQuizElements());
 	sound = window.CTales?.balloonSound || {
-		play() {},
-		applySoundPreference() {},
+		play: () => undefined,
+		applySoundPreference: () => undefined,
 		isOn: () => false,
 	};
 	words = JSON.parse(readQuizElement("#script-words").textContent);

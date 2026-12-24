@@ -129,7 +129,7 @@ export const buildPseudoLocaleTree = (
 		if (hasPath(join(root, settings.budgetFile)))
 			writeFile(
 				join(scratch, settings.budgetFile),
-				"export default " + JSON.stringify(settings.budgets) + ";\n",
+				`export default ${JSON.stringify(settings.budgets)};\n`,
 			);
 		const sharedLocales = join(scratch, familyFolder, settings.localeFolder);
 		const productSourceFolder = join(sourceFolder, product);
@@ -138,7 +138,7 @@ export const buildPseudoLocaleTree = (
 		for (const folder of [sharedLocales, own]) {
 			const inputs = copiedSources.list(folder).filter(isSourceRecordFile);
 			if (!inputs.length)
-				throw new Error(relative(scratch, folder) + ": no locale files");
+				throw new Error(`${relative(scratch, folder)}: no locale files`);
 			for (const file of inputs) {
 				const value = resolvePseudoLocale(
 					readSourceRecord(copiedSources.readFile(file, "utf8")),
@@ -160,7 +160,7 @@ export const buildPseudoLocaleTree = (
 		if (build.error) throw build.error;
 		if (build.status !== 0) {
 			const lines = (build.stderr.trim() || build.stdout.trim())
-				.replaceAll(scratch + "/", "")
+				.replaceAll(`${scratch}/`, "")
 				.replaceAll("file://", "")
 				.split("\n");
 			const reason = [

@@ -1,14 +1,26 @@
 // The Flash board reserves a separate clearance from the two end plates.
 
-import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import {
+	TALL as desktopLayoutTall,
+	LOW as desktopLayoutLow,
+	LAPTOP as desktopLayoutLaptop,
+	LAYOUT_PIXEL_ROUNDING as desktopLayoutLayoutPixelRounding,
+	POOL_SHARE as desktopLayoutPoolShare,
+	FLASH_PLACES as desktopLayoutFlashPlaces,
+	turnLayout as desktopLayoutTurnLayout,
+	overlaps as desktopLayoutOverlaps,
+	barkOf as desktopLayoutBarkOf,
+	DESKTOP_SWEEP_BOXES as desktopLayoutDesktopSweepBoxes,
+	gap as desktopLayoutGap,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { findBoardBandProblems } from "../../../../../../../src/cloudforest/features/table/engine/layout/flash-board.mjs";
 import { findLayoutProblems } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
 import { resolveLayoutSettings } from "../../../../../../../src/cloudforest/engine/layout-settings.mjs";
-import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { combinations } from "../../../../../../browser/shared/combinations.mjs";
+import { combinations } from "../../../../../../support/cloudforest/combinations.mjs";
 
 it("reports a board crossing the top reserved edge", () => {
 	const band = { top: 20, bottom: 80, sides: [] };
@@ -21,17 +33,15 @@ it("reports a board crossing the top reserved edge", () => {
 });
 
 {
-	const {
-		TALL,
-		LOW,
-		LAPTOP,
-		LAYOUT_PIXEL_ROUNDING: ROUNDING,
-		POOL_SHARE,
-		FLASH_PLACES,
-		turnLayout,
-		overlaps,
-		barkOf,
-	} = desktopLayout;
+	const TALL = desktopLayoutTall,
+		LOW = desktopLayoutLow,
+		LAPTOP = desktopLayoutLaptop,
+		ROUNDING = desktopLayoutLayoutPixelRounding,
+		POOL_SHARE = desktopLayoutPoolShare,
+		FLASH_PLACES = desktopLayoutFlashPlaces,
+		turnLayout = desktopLayoutTurnLayout,
+		overlaps = desktopLayoutOverlaps,
+		barkOf = desktopLayoutBarkOf;
 
 	describe("Flash's board and the creatures", () => {
 		it("fits every full board on the bark with every seat plate clear", () => {
@@ -45,8 +55,7 @@ it("reports a board crossing the top reserved edge", () => {
 						counts: [],
 						boardPlaces: FLASH_PLACES[seatCount - 1],
 					});
-					const label =
-						box.width + "x" + box.height + " / " + seatCount + " seats";
+					const label = `${box.width}x${box.height} / ${seatCount} seats`;
 					assert.deepEqual(layout.problems, [], label);
 					const { board, bark } = layout;
 					for (const x of [board.x, board.x + board.width])
@@ -61,7 +70,7 @@ it("reports a board crossing the top reserved edge", () => {
 				}
 		});
 		it("centres Flash's board across the stump and midway between its end plates, and keeps every creature clear of every plate", () => {
-			const layout = turnLayout("flash", 4, TALL);
+			const layout = turnLayout({ game: "flash", seatCount: 4, box: TALL });
 			const bark = barkOf(TALL);
 			const top = layout.seats.find((seat) => seat.at === "top").plate,
 				foot = layout.seats.find((seat) => seat.at === "foot").plate;
@@ -94,17 +103,28 @@ it("reports a board crossing the top reserved edge", () => {
 				assert.deepEqual(
 					layout.problems,
 					[],
-					"Flash with one seat at " + box.width + "x" + box.height,
+					`Flash with one seat at ${box.width}x${box.height}`,
 				);
 				assert.equal(layout.seats.length, 1);
 				assert.equal(layout.seats[0].at, "foot");
 			}
 		});
 		it("leaves a creature out rather than lay it over a plate, and never for a reason that changes with the turn", () => {
-			const first = turnLayout("collect", 3, LAPTOP).creatures;
+			const first = turnLayout({
+				game: "collect",
+				seatCount: 3,
+				box: LAPTOP,
+			}).creatures;
 			for (const turn of [0, 1, 2])
 				assert.deepEqual(
-					Object.keys(turnLayout("collect", 3, LAPTOP, { turn }).creatures),
+					Object.keys(
+						turnLayout({
+							game: "collect",
+							seatCount: 3,
+							box: LAPTOP,
+							options: { turn },
+						}).creatures,
+					),
 					Object.keys(first),
 				);
 		});
@@ -112,7 +132,8 @@ it("reports a board crossing the top reserved edge", () => {
 }
 
 {
-	const { DESKTOP_SWEEP_BOXES: boxes, gap } = desktopLayout;
+	const boxes = desktopLayoutDesktopSweepBoxes,
+		gap = desktopLayoutGap;
 
 	it("keeps every Flash plate clear of boards of twenty and thirty in every proof box and sweep box", (t) => {
 		let tables = 0,
@@ -132,27 +153,27 @@ it("reports a board crossing the top reserved edge", () => {
 			assert.equal(
 				scene.cardWidth,
 				singleSeatWidth,
-				input.label + " keeps the same board when seats are added",
+				`${input.label} keeps the same board when seats are added`,
 			);
 			for (const seat of scene.seats)
 				assert.ok(
 					gap(scene.board, seat.plate) >= 16 - 1e-6,
-					input.label + " " + seat.at,
+					`${input.label} ${seat.at}`,
 				);
 			for (const { at, plate } of scene.seats) {
 				if (at === "top")
 					assert.ok(
 						plate.y + plate.height <= scene.ring.y,
-						input.label + " top",
+						`${input.label} top`,
 					);
 				if (at === "foot")
-					assert.ok(plate.y >= scene.ring.y, input.label + " foot");
+					assert.ok(plate.y >= scene.ring.y, `${input.label} foot`);
 			}
 			assert.deepEqual(scene.problems, [], input.label);
 			tables++;
 		}
 		assert.equal(tables, 1536);
-		t.diagnostic(tables + " Flash tables, 0 with problems");
+		t.diagnostic(`${tables} Flash tables, 0 with problems`);
 	});
 
 	it("stands the Flash board midway between the top and foot plates, its own air clear of each, the plates on its axis", () => {
@@ -179,18 +200,18 @@ it("reports a board crossing the top reserved edge", () => {
 				below = foot.y - (scene.board.y + scene.board.height);
 			assert.ok(
 				above >= air - 1e-6 && below >= air - 1e-6,
-				input.label + " " + above + " " + below,
+				`${input.label} ${above} ${below}`,
 			);
 			assert.ok(
 				Math.abs(above - below) <= 1,
-				input.label + " midway " + above + " " + below,
+				`${input.label} midway ${above} ${below}`,
 			);
 			for (const plate of [top, foot])
 				assert.ok(
 					Math.abs(
 						plate.x + plate.width / 2 - (scene.board.x + scene.board.width / 2),
 					) <= 1,
-					input.label + " on the axis",
+					`${input.label} on the axis`,
 				);
 			tables++;
 		}
@@ -247,7 +268,7 @@ it("reports a board crossing the top reserved edge", () => {
 			);
 			assert.ok(
 				foot.every((plate) => plate.y === foot[0].y),
-				JSON.stringify(box) + " foot height",
+				`${JSON.stringify(box)} foot height`,
 			);
 			assert.ok(
 				tables.every(
@@ -255,14 +276,14 @@ it("reports a board crossing the top reserved edge", () => {
 						table.cardWidth === tables[0].cardWidth &&
 						table.board.y === tables[0].board.y,
 				),
-				JSON.stringify(box) + " board",
+				`${JSON.stringify(box)} board`,
 			);
 			for (const table of tables)
 				for (const { at, plate } of table.seats) {
 					if (at === "top" || at === "foot")
 						assert.ok(
 							Math.abs(plate.x + plate.width / 2 - table.ring.x) < 1e-9,
-							JSON.stringify(box) + " " + at,
+							`${JSON.stringify(box)} ${at}`,
 						);
 				}
 		}

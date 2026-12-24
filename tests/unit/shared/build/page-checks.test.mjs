@@ -71,7 +71,7 @@ it("reports only words absent from both rendered and alternate views", () => {
 
 it("allows a bare fragment and requires both protections on an outward link", () => {
 	const warnings = [];
-	const address = "https://example.invalid/" + "a".repeat(90);
+	const address = `https://example.invalid/${"a".repeat(90)}`;
 	const missingTarget = `<a href="${address}" rel="noopener">`;
 	const missingRel = '<a href="https://example.invalid/" target="_blank">';
 	listPageLabels(
@@ -128,14 +128,14 @@ it("accepts each product’s configured name and slots, and refuses a similar wo
 		"cloudsunset",
 	]) {
 		const settings = new URL(
-			"../../../../src/" + product + "/config/site.mjs",
+			`../../../../src/${product}/config/site.mjs`,
 			import.meta.url,
 		);
 		const { namesWithFigures } = readSourceRecord(
 			readFileSync(settings, "utf8"),
 		);
 		const allowed = namesWithFigures[0];
-		const near = allowed + "9";
+		const near = `${allowed}9`;
 		const findings = [];
 		checkFiguresInWords(
 			[
@@ -148,7 +148,7 @@ it("accepts each product’s configured name and slots, and refuses a similar wo
 		);
 		assert.deepEqual(
 			findings,
-			["a figure typed into the word near: " + near],
+			[`a figure typed into the word near: ${near}`],
 			product,
 		);
 	}

@@ -23,7 +23,8 @@ function setup(fonts) {
 	return {
 		calls,
 		target,
-		show: (element) => showView(layout, view, behaviors, element),
+		show: (element) =>
+			showView({ layout, view, presentation: behaviors, target: element }),
 	};
 }
 

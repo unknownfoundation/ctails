@@ -71,7 +71,7 @@ function renderAnswerLine(correctChoices, renderLabelledWord, renderWord) {
 
 // The first card supplies the timer slots for the live shell.
 function renderQuestionTimer(renderLabelledWord) {
-	return `<div class="timer" data-signal="none"><div class="timer-top" id="question-time">${renderLabelledWord("timer.label", {}, "span", ' class="timer-label"')}<span class="timer-figure"></span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span></div></div>`;
+	return `<div class="timer" data-signal="none"><div class="timer-top" id="question-time">${renderLabelledWord("timer.label", {}, { tag: "span", attributes: ' class="timer-label"' })}<span class="timer-figure"></span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span></div></div>`;
 }
 
 export function renderQuestion({
@@ -86,12 +86,12 @@ export function renderQuestion({
     <article class="card card-surface" aria-labelledby="question-${position}-stem">
       <div class="question-reading">
       ${renderMasthead()}
-      <p class="question-head" id="question-${position}-progress">${renderProgress(model, renderWord)}</p>${isFirst ? "\n      " + renderQuestionTimer(renderLabelledWord) : ""}
+      <p class="question-head" id="question-${position}-progress">${renderProgress(model, renderWord)}</p>${isFirst ? `\n      ${renderQuestionTimer(renderLabelledWord)}` : ""}
       <h2 class="stem" id="question-${position}-stem" aria-describedby="question-${position}-progress${isFirst ? " question-time" : ""}" tabindex="-1">${view.stem}</h2><p class="pick-count"${view.pickCount ? "" : " hidden"}>${view.pickCount}</p>
       <div class="question-result" hidden>
-        ${renderVerdictHeading("right", renderLabelledWord("verdict.right", {}, "b"))}
-        ${renderVerdictHeading("wrong", renderLabelledWord("verdict.notThis", {}, "b"))}
-        ${renderVerdictHeading("late", renderLabelledWord("verdict.lateLine", {}, "b"))}
+        ${renderVerdictHeading("right", renderLabelledWord("verdict.right", {}, { tag: "b" }))}
+        ${renderVerdictHeading("wrong", renderLabelledWord("verdict.notThis", {}, { tag: "b" }))}
+        ${renderVerdictHeading("late", renderLabelledWord("verdict.lateLine", {}, { tag: "b" }))}
       </div>
       <ul class="choices">${view.choices}</ul>
       <details class="answer" open><summary class="action-button quiet-button">${renderLabelledWord("question.answer")}</summary>

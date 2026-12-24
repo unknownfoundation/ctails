@@ -99,10 +99,16 @@ const readCurveNumberKinds = (curveValues, written, { curves, policy }) => {
 			Math.abs(curveValues[0] - (1 - curveValues[2])) < policy.symmetry &&
 			curveValues[1] < policy.flatStart;
 
-	return [
-		"no step",
-		`take \`${hasOvershoot ? "--easing-settle" : isSymmetric ? "--easing-in-out" : "--easing-out"}\``,
-	];
+	const selectEasingToken = () => {
+		if (hasOvershoot) {
+			return "--easing-settle";
+		}
+		if (isSymmetric) {
+			return "--easing-in-out";
+		}
+		return "--easing-out";
+	};
+	return ["no step", `take \`${selectEasingToken()}\``];
 };
 
 const readLengthExpression = (category, value, { steps, policy }) => {
@@ -141,7 +147,7 @@ const readLengthExpression = (category, value, { steps, policy }) => {
 	} else {
 		step = "no step";
 		isOffScale = true;
-		action = `off-scale part ${[...new Set(offParts)].map((pixels) => Number(pixels.toFixed(2)) + " px → `" + findNearestStep(categorySteps, pixels)[0] + "`").join(", ")}`;
+		action = `off-scale part ${[...new Set(offParts)].map((pixels) => `${Number(pixels.toFixed(2))} px → \`${findNearestStep(categorySteps, pixels)[0]}\``).join(", ")}`;
 	}
 
 	return { step, action, isOffScale };
@@ -155,7 +161,7 @@ const readAbsoluteLength = (category, length, { steps, policy }) => {
 	const nearestLength = findNearestStep(steps[category], Math.abs(length.px));
 
 	if (Math.abs(Math.abs(length.px) - nearestLength[1]) < policy.near) {
-		step = "`" + nearestLength[0] + "`";
+		step = `\`${nearestLength[0]}\``;
 		action = length.px < 0 ? "on the scale (negative)" : "on the scale";
 	} else if (category === "space" && Math.abs(length.px) <= policy.hairline) {
 		step = "no step";
@@ -207,7 +213,7 @@ export const readLengthKind = (category, value, { steps, policy }) => {
 
 	const shown = length
 		? `${Number(length.px.toFixed(2))} px${length.unit === "em" ? " (em)" : ""}`
-		: "`" + value + "`";
+		: `\`${value}\``;
 
 	return { shown, ...judgment };
 };
@@ -241,12 +247,17 @@ export const readDurationKind = (
 	const exact = steps.duration.find(
 		(step) => Math.abs(step[1] - ms) < policy.hairline,
 	);
+	const resolveTake = () => {
+		if (role) {
+			return role[1];
+		}
+		if (exact) {
+			return exact[0];
+		}
+		return findNearestStep(steps.duration, ms)[0];
+	};
 	let tempo = role ? role[0] : "?",
-		take = role
-			? role[1]
-			: exact
-				? exact[0]
-				: findNearestStep(steps.duration, ms)[0],
+		take = resolveTake(),
 		what = role ? role[2] : "",
 		verdict,
 		isOffScale = false;

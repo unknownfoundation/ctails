@@ -1,4 +1,5 @@
 // Retry re-enters startup with a freshly checked catalogue.
+import { logError } from "../../../../shared/logger.mjs";
 import { ALL_AREAS_SCOPE } from "../../../consts/quiz-vocabulary.mjs";
 import { SETUP_DIALOG_ID } from "../consts/quiz-selectors.mjs";
 import {
@@ -65,7 +66,7 @@ export async function startVisit({ retry = false } = {}) {
 			if (dialogState.dialog === set) showLoadState("failed");
 			throw error;
 		}
-		console.error(error);
+		logError(error);
 		selectSetRow(visitSelection.row);
 		if (dialogState.dialog !== set)
 			showDialog(SETUP_DIALOG_ID, visitSelection.row);
@@ -90,10 +91,12 @@ export async function startVisit({ retry = false } = {}) {
 		const example = quizCatalogue.reviewCases[reviewState];
 		return loadQuizSet(
 			example &&
-				(!parameters.has(reviewParameters.area) ||
-					!quizCatalogue.areas[visitSelection.row.dataset.area]?.includes(
+				!(
+					parameters.has(reviewParameters.area) &&
+					quizCatalogue.areas[visitSelection.row.dataset.area]?.includes(
 						example.id,
-					))
+					)
+				)
 				? findQuizRow(example.area)
 				: visitSelection.row,
 			{ onReady: showReviewSitting },

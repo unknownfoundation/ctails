@@ -11,14 +11,14 @@ it("labels a held portrait without marking it as selected", () => {
 		},
 	};
 	const owner = {};
-	paintPortraitOption(
-		() => owner,
+	paintPortraitOption({
+		findElement: () => owner,
 		option,
-		true,
-		false,
-		"Hare belongs to player 2",
-		2,
-	);
+		held: true,
+		selected: false,
+		title: "Hare belongs to player 2",
+		owner: 2,
+	});
 	assert.equal(option.disabled, true);
 	assert.equal(owner.textContent, 2);
 	assert.deepEqual(attrs, {

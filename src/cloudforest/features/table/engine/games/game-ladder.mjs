@@ -21,12 +21,12 @@ export function findLadderWeight(place, rule) {
 		case "hard":
 			return rule.aceWeight;
 		default:
-			throw new Error("Invalid Ladder card type " + place.type);
+			throw new Error(`Invalid Ladder card type ${place.type}`);
 	}
 }
 
 export function buildLadderGame({
-	GAME: game,
+	gameIds: game,
 	findClockwiseSeat,
 	buildRankedSupply,
 }) {
@@ -36,22 +36,22 @@ export function buildLadderGame({
 		return Object.fromEntries(seats.map(({ id }) => [id, base]));
 	}
 
-	function calculateRungAfterAnswer(before, weight, outcome, base, top) {
+	function calculateRungAfterAnswer({ before, weight, outcome, base, top }) {
 		return outcome === VERDICT_RIGHT
 			? Math.min(top, before + weight)
 			: Math.max(base, before - weight);
 	}
 
-	function buildRungStep(table, id, seat, outcome) {
+	function buildRungStep({ table, id, seat, outcome }) {
 		const rule = table.rules.game;
 		const before = table.ladder.rungs[seat];
-		const after = calculateRungAfterAnswer(
+		const after = calculateRungAfterAnswer({
 			before,
-			findLadderWeight(table.cardPlaces[id], rule),
+			weight: findLadderWeight(table.cardPlaces[id], rule),
 			outcome,
-			rule.base,
-			rule.base + table.height,
-		);
+			base: rule.base,
+			top: rule.base + table.height,
+		});
 		return [{ kind: "rung", seat, delta: after - before }];
 	}
 
@@ -72,10 +72,17 @@ export function buildLadderGame({
 		},
 		fits: () => true,
 		keepsOnRebuild: () => [],
-		hit: (table, id, seat) => buildRungStep(table, id, seat, VERDICT_RIGHT),
-		miss: (table, id, seat) => buildRungStep(table, id, seat, VERDICT_WRONG),
+		hit: (table, id, seat) =>
+			buildRungStep({ table, id, seat, outcome: VERDICT_RIGHT }),
+		miss: (table, id, seat) =>
+			buildRungStep({ table, id, seat, outcome: VERDICT_WRONG }),
 		applyVerdict(table, row) {
-			const [step] = buildRungStep(table, row.placeId, row.seat, row.outcome);
+			const [step] = buildRungStep({
+				table,
+				id: row.placeId,
+				seat: row.seat,
+				outcome: row.outcome,
+			});
 			table.ladder.rungs[row.seat] += step.delta;
 			row.delta = step.delta;
 		},
@@ -118,13 +125,13 @@ export function buildLadderGame({
 			)
 				return false;
 			for (const { seat, placeId, delta, outcome } of table.results) {
-				const after = calculateRungAfterAnswer(
-					rungs[seat],
-					findLadderWeight(table.cardPlaces[placeId], rule),
+				const after = calculateRungAfterAnswer({
+					before: rungs[seat],
+					weight: findLadderWeight(table.cardPlaces[placeId], rule),
 					outcome,
-					rule.base,
+					base: rule.base,
 					top,
-				);
+				});
 				if (after - rungs[seat] !== delta) return false;
 				rungs[seat] = after;
 			}

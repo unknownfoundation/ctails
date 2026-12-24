@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderPartingClouds } from "../../../../../../src/cloudballoon/build/templates/flight/parting-clouds.mjs";
 
+const CLASS_PARTING_DESKTOP_ARIA_PATTERN =
+	/class="parting parting-desktop" aria-hidden="true"/;
+
 it("draws the mirrored phone cloud first and the taller desktop cloud last", () => {
 	const inputs = [];
 	const markup = renderPartingClouds((name, attributes) => {
@@ -14,5 +17,5 @@ it("draws the mirrored phone cloud first and the taller desktop cloud last", () 
 		["cloud", "desktop-parting-cloud desktop-parting-cloud-low"],
 		["cloud", "desktop-parting-cloud desktop-parting-cloud-tall"],
 	]);
-	assert.match(markup, /class="parting parting-desktop" aria-hidden="true"/);
+	assert.match(markup, CLASS_PARTING_DESKTOP_ARIA_PATTERN);
 });

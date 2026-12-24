@@ -3,6 +3,9 @@ import { it } from "node:test";
 import { buildReferencePreparation } from "../../../../../../src/cloudsoup/features/reference/engine/build-reference-preparation.mjs";
 import { siteConfig } from "../../../../../../src/cloudsoup/build/content/page-settings.mjs";
 
+const CARD_SERVICE_NAMES_UNKNOWN_PATTERN =
+	/card service names unknown group missing/;
+
 it("scopes the bowl's field marks to the service name before rendering", () => {
 	const preparation = buildReferencePreparation({});
 	const card = {
@@ -21,8 +24,13 @@ it("sends the pricing-only Cost panel to the source list and keeps other panels 
 	const pages = ["https://example.test/service"];
 	const preparation = buildReferencePreparation({
 		siteConfig,
-		listCardEvidenceAddresses: (...values) => {
-			call.push(values);
+		listCardEvidenceAddresses: ({
+			card: targetCard,
+			uses,
+			otherPanels,
+			cost: currentCost,
+		}) => {
+			call.push([targetCard, uses, otherPanels, currentCost]);
 			return pages;
 		},
 	});
@@ -99,6 +107,6 @@ it("identifies an unknown card group before attempting to prepare the article", 
 				{ id: "service", group: "missing" },
 				{ groups: [] },
 			),
-		/card service names unknown group missing/,
+		new RegExp(CARD_SERVICE_NAMES_UNKNOWN_PATTERN),
 	);
 });

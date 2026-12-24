@@ -20,7 +20,7 @@ export function readEnding(table, names) {
 	const { report } = table;
 	if (!report || report.reason === "abandoned") return null;
 	const unit = ENDING_UNITS[table.game];
-	if (!unit) throw new Error("No ending unit for " + table.game);
+	if (!unit) throw new Error(`No ending unit for ${table.game}`);
 	const animals = new Map(
 		table.seats.map((seat) => [seat.id, seat.animals[0]]),
 	);
@@ -29,7 +29,7 @@ export function readEnding(table, names) {
 	for (const row of report.places) {
 		const name = names[row.seat],
 			animal = animals.get(row.seat);
-		if (!name || !animal) throw new Error("No ending seat " + row.seat);
+		if (!(name && animal)) throw new Error(`No ending seat ${row.seat}`);
 		if (groups.at(-1)?.place !== row.place) {
 			groups.push({
 				place: row.place,
@@ -56,14 +56,18 @@ export function readEnding(table, names) {
 			: [];
 	const headingNames = winners.map((name) => name.replaceAll(" ", "\u00a0"));
 	const [first, second] = headingNames;
+	const buildWinnerFields = () => {
+		if (winners.length === 1) {
+			return { name: first };
+		}
+		if (winners.length === 2) {
+			return { first, second };
+		}
+		return {};
+	};
 	const heading = {
 		key: headings[winners.length],
-		fields:
-			winners.length === 1
-				? { name: first }
-				: winners.length === 2
-					? { first, second }
-					: {},
+		fields: buildWinnerFields(),
 	};
 	for (const group of groups) {
 		group.split =

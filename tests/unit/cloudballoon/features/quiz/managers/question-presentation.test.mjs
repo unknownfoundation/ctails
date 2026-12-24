@@ -27,7 +27,12 @@ import {
 import { renderFactLines } from "../../../../../../src/cloudballoon/features/quiz/views/question-markup.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
-import { question } from "../../../../../support/cloudballoon/fixtures.mjs";
+import { question } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
+
+const THREAD_PAGES_PATTERN = /\.thread\[\d+\]\.pages\[\d+\]$/;
+const JOB_QUEUE_PATTERN = /Job queue/;
+const MANAGED_COMPUTE_ENVIRONMENTS_PATTERN = /Managed compute environments/;
+const CLASS_SOURCE_LINKS_PATTERN = /class="source-links"/;
 
 const AREAS = new URL(
 	"../../../../../../data/cloudballoon/areas/",
@@ -66,7 +71,7 @@ const typesOf = () =>
 		].map(([id, value]) => ({
 			id,
 			subject: id,
-			text: "Type " + id,
+			text: `Type ${id}`,
 			is_right: id === "a",
 			statement: null,
 			difference: null,
@@ -123,9 +128,9 @@ describe("The question as it is drawn", () => {
 			),
 		);
 		assert.deepEqual(lines, [
-			ATTRIBUTE_LABEL + ": " + FAST_VALUE,
-			ATTRIBUTE_LABEL + ": " + BURST_VALUE,
-			ATTRIBUTE_LABEL + ": a value of the third",
+			`${ATTRIBUTE_LABEL}: ${FAST_VALUE}`,
+			`${ATTRIBUTE_LABEL}: ${BURST_VALUE}`,
+			`${ATTRIBUTE_LABEL}: a value of the third`,
 		]);
 	});
 
@@ -136,13 +141,13 @@ describe("The question as it is drawn", () => {
 			const drawn = view(carrying).choices;
 			assert.ok(
 				!drawn.includes('class="choice-fact"'),
-				carrying.id + ": a value stands before the answer",
+				`${carrying.id}: a value stands before the answer`,
 			);
 			carrying.choices.forEach((choice, index) => {
 				for (const fact of choice.facts)
 					assert.ok(
 						!drawn.includes(formatHtmlText(fact.label)),
-						carrying.id + ": the name of an attribute stands before the answer",
+						`${carrying.id}: the name of an attribute stands before the answer`,
 					);
 				const lines = textOf(
 					renderFactLines({
@@ -157,10 +162,10 @@ describe("The question as it is drawn", () => {
 					choice.facts
 						.map(
 							(fact) =>
-								formatHtmlText(fact.label) + ": " + formatHtmlText(fact.text),
+								`${formatHtmlText(fact.label)}: ${formatHtmlText(fact.text)}`,
 						)
 						.join("\n"),
-					carrying.id + " " + choice.id,
+					`${carrying.id} ${choice.id}`,
 				);
 			});
 		}
@@ -173,12 +178,12 @@ const byClass = (root, name) =>
 	);
 
 it("a wrong choice that rests on a page other than the right answer's keeps that one AWS page link, marked as its own, and repeats none of the right answer's", () => {
-	const linksOf = (question, index) =>
+	const linksOf = (currentQuestion, targetIndex) =>
 		byClass(
 			parseHtml(
 				answerLinks({
-					question,
-					index,
+					question: currentQuestion,
+					index: targetIndex,
 					services: SERVICES,
 					word: formatWord,
 					render: renderSourceLinks,
@@ -187,26 +192,28 @@ it("a wrong choice that rests on a page other than the right answer's keeps that
 			),
 			"source-link",
 		);
-	const isOnlyADifferentPage = (question, index) => {
-		const links = linksOf(question, index);
+	const isOnlyADifferentPage = (currentQuestion, targetIndex) => {
+		const links = linksOf(currentQuestion, targetIndex);
 		const right = linksOf(
-			question,
-			question.choices.findIndex((choice) => choice.is_right),
+			currentQuestion,
+			currentQuestion.choices.findIndex((choice) => choice.is_right),
 		);
 		return (
 			links.length === 1 &&
 			readTextContent(links[0]) === "AWS page" &&
-			right.every((link) => link.attributes.href !== links[0].attributes.href)
+			right.every(
+				(targetLink) => targetLink.attributes.href !== links[0].attributes.href,
+			)
 		);
 	};
 	const chosen = Object.values(pool.parts)
 		.flatMap(({ questions }) => questions)
-		.flatMap((question) =>
-			question.choices.flatMap((choice, index) =>
+		.flatMap((currentQuestion) =>
+			currentQuestion.choices.flatMap((choice, targetIndex) =>
 				!choice.is_right &&
 				choice.statement?.text &&
-				isOnlyADifferentPage(question, index)
-					? [{ question, index }]
+				isOnlyADifferentPage(currentQuestion, targetIndex)
+					? [{ question: currentQuestion, index: targetIndex }]
 					: [],
 			),
 		)[0];
@@ -214,11 +221,11 @@ it("a wrong choice that rests on a page other than the right answer's keeps that
 		chosen,
 		"no question of the data has a wrong choice that differs from the right answer by its AWS page alone",
 	);
-	const { question, index } = chosen;
-	const [link] = linksOf(question, index);
+	const { question: observedQuestion, index } = chosen;
+	const [link] = linksOf(observedQuestion, index);
 	const rightLinks = linksOf(
-		question,
-		question.choices.findIndex((choice) => choice.is_right),
+		observedQuestion,
+		observedQuestion.choices.findIndex((choice) => choice.is_right),
 	);
 	assert.deepEqual(
 		rightLinks.map(readTextContent),
@@ -229,24 +236,27 @@ it("a wrong choice that rests on a page other than the right answer's keeps that
 		!rightLinks.some((right) => right.attributes.href === link.attributes.href),
 		"the right answer's page link is repeated",
 	);
-	const line = question.thread.find(
-		(entry) => entry.pointer === question.choices[index].statement.pointer,
+	const line = observedQuestion.thread.find(
+		(entry) =>
+			entry.pointer === observedQuestion.choices[index].statement.pointer,
 	);
 	assert.ok(
 		line.pages.map(resolveSourcePageAddress).includes(link.attributes.href),
 	);
-	assert.match(
-		link.attributes["data-stands-on"],
-		/\.thread\[\d+\]\.pages\[\d+\]$/,
-	);
+	assert.match(link.attributes["data-stands-on"], THREAD_PAGES_PATTERN);
 	assert.ok(link.attributes["data-field-aria"]);
 	assert.equal(link.attributes.target, "_blank");
 	assert.equal(link.attributes.rel, "noopener");
 });
 
-function assertExplanationLinks(question, index, choice, explanation) {
+function assertExplanationLinks({
+	currentQuestion,
+	index,
+	choice,
+	explanation,
+}) {
 	const html = answerLinks({
-		question,
+		question: currentQuestion,
 		index,
 		explanation,
 		services: SERVICES,
@@ -274,12 +284,12 @@ function assertExplanationLinks(question, index, choice, explanation) {
 	const page = links.find(
 		(link) => readTextContent(link) === "AWS page",
 	)?.attributes;
-	const position = question.thread.findIndex(
+	const position = currentQuestion.thread.findIndex(
 		(line) => line.pointer === choice[explanation].pointer,
 	);
-	const { pages } = question.thread[position];
+	const { pages } = currentQuestion.thread[position];
 	if (page) {
-		const prefix = question.field + ".thread[" + position + "].pages[";
+		const prefix = `${currentQuestion.field}.thread[${position}].pages[`;
 		const provenance = page["data-stands-on"];
 		assert.ok(
 			provenance.startsWith(prefix) && provenance.endsWith("]"),
@@ -292,7 +302,7 @@ function assertExplanationLinks(question, index, choice, explanation) {
 		const field = explanation === "difference" ? "difference.text" : "text";
 		assert.equal(
 			page["data-field-aria"],
-			question.field + ".choices[" + index + "]." + field,
+			`${currentQuestion.field}.choices[${index}].${field}`,
 		);
 	}
 	if (card) assert.ok(card["data-field-aria"]);
@@ -307,13 +317,13 @@ function assertExplanationLinks(question, index, choice, explanation) {
 
 it("each link under an explanation leads to its own recorded AWS page or registered card", () => {
 	const questions = Object.values(pool.parts).flatMap(
-		({ questions }) => questions,
+		({ questions: areaQuestions }) => areaQuestions,
 	);
-	for (const question of questions) {
-		for (const [index, choice] of question.choices.entries()) {
+	for (const currentQuestion of questions) {
+		for (const [index, choice] of currentQuestion.choices.entries()) {
 			for (const explanation of ["statement", "difference"]) {
 				if (!choice[explanation]?.text) continue;
-				assertExplanationLinks(question, index, choice, explanation);
+				assertExplanationLinks({ currentQuestion, index, choice, explanation });
 			}
 		}
 	}
@@ -321,12 +331,13 @@ it("each link under an explanation leads to its own recorded AWS page or registe
 
 it("two facts about the same service keep distinguishable AWS link names when they stand on the same page", () => {
 	const record = pool.parts.compute.questions.find(
-		(question) => question.id === "aws-batch/purpose-3#component-to-job",
+		(currentQuestion) =>
+			currentQuestion.id === "aws-batch/purpose-3#component-to-job",
 	);
-	const aws = (question) =>
+	const aws = (currentQuestion) =>
 		[0, 1].map((index) => {
 			const html = answerLinks({
-				question,
+				question: currentQuestion,
 				index,
 				services: SERVICES,
 				word: formatWord,
@@ -336,8 +347,8 @@ it("two facts about the same service keep distinguishable AWS link names when th
 			return byClass(parseHtml(html), "source-link")[1].attributes;
 		});
 	const [queue, compute] = aws(record);
-	assert.match(queue["aria-label"], /Job queue/);
-	assert.match(compute["aria-label"], /Managed compute environments/);
+	assert.match(queue["aria-label"], JOB_QUEUE_PATTERN);
+	assert.match(compute["aria-label"], MANAGED_COMPUTE_ENVIRONMENTS_PATTERN);
 	assert.equal(
 		queue.href,
 		"https://docs.aws.amazon.com/batch/latest/userguide/batch_components.html",
@@ -357,30 +368,30 @@ it("two facts about the same service keep distinguishable AWS link names when th
 });
 
 it("a missing evidence pointer fails and a recorded pointer without pages keeps only its card", () => {
-	const question = structuredClone(
+	const currentQuestion = structuredClone(
 		pool.parts.storage.questions.find(
 			(record) => record.id === "amazon-efs-shared-nfs-service",
 		),
 	);
-	const right = question.choices.findIndex((choice) => choice.is_right);
+	const right = currentQuestion.choices.findIndex((choice) => choice.is_right);
 	const source = () =>
 		answerLinks({
-			question,
+			question: currentQuestion,
 			index: right,
 			services: SERVICES,
 			word: formatWord,
 			render: renderSourceLinks,
 			escape: formatHtmlText,
 		});
-	const position = question.thread.findIndex(
-		(line) => line.pointer === question.choices[right].statement.pointer,
+	const position = currentQuestion.thread.findIndex(
+		(line) => line.pointer === currentQuestion.choices[right].statement.pointer,
 	);
-	const pointer = question.choices[right].statement.pointer;
-	question.thread[position].pages = [];
+	const pointer = currentQuestion.choices[right].statement.pointer;
+	currentQuestion.thread[position].pages = [];
 	const [card, page] = byClass(parseHtml(source()), "source-link");
 	assert.ok(card);
 	assert.equal(page, undefined);
-	question.thread.splice(position, 1);
+	currentQuestion.thread.splice(position, 1);
 	assert.throws(
 		source,
 		new RegExp(pointer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
@@ -389,17 +400,20 @@ it("a missing evidence pointer fails and a recorded pointer without pages keeps 
 
 it("a choice and an identical explanation share one line and retain their available evidence", () => {
 	const questions = pool.parts["developer-tools"].questions;
-	const question = questions.find((record) =>
-		record.choices.some((choice) => choice.text === choice.statement?.text),
+	const currentQuestion = questions.find((record) =>
+		record.choices.some(
+			(selectedChoice) =>
+				selectedChoice.text === selectedChoice.statement?.text,
+		),
 	);
-	assert.ok(question);
-	const index = question.choices.findIndex(
-		(choice) => choice.text === choice.statement?.text,
+	assert.ok(currentQuestion);
+	const index = currentQuestion.choices.findIndex(
+		(selectedChoice) => selectedChoice.text === selectedChoice.statement?.text,
 	);
-	const choice = question.choices[index];
+	const choice = currentQuestion.choices[index];
 	const markup = buildQuestionView({
 		renderFace: renderChoiceFace,
-		question,
+		question: currentQuestion,
 		order: [choice.id],
 		formatWord,
 		escape: formatHtmlText,
@@ -407,24 +421,24 @@ it("a choice and an identical explanation share one line and retain their availa
 		staticReading: true,
 		render: renderSourceLinks,
 	}).choices;
-	const view = parseHtml(markup);
-	assert.equal(byClass(view, "choice-say").length, 0);
-	assert.equal(byClass(view, "choice-explanation").length, 1);
+	const currentView = parseHtml(markup);
+	assert.equal(byClass(currentView, "choice-say").length, 0);
+	assert.equal(byClass(currentView, "choice-explanation").length, 1);
 	assert.equal(choice.is_right, false);
-	assert.deepEqual(byClass(view, "source-link").map(readTextContent), [
+	assert.deepEqual(byClass(currentView, "source-link").map(readTextContent), [
 		"AWS page",
 	]);
 });
 
 it("a verdict keeps the named paired-service sources in the ordinary row with Search the web last", () => {
-	const question = Object.values(pool.parts)
+	const currentQuestion = Object.values(pool.parts)
 		.flatMap(({ questions }) => questions)
 		.find(({ id }) => id === "amazon-opensearch-service/use-2#compose");
-	assert.ok(question);
-	const correct = question.choices.filter((choice) => choice.is_right);
+	assert.ok(currentQuestion);
+	const correct = currentQuestion.choices.filter((choice) => choice.is_right);
 	const links = buildRenderedVerdictLinks({
-		question,
-		order: question.choices.map(({ id }) => id),
+		question: currentQuestion,
+		order: currentQuestion.choices.map(({ id }) => id),
 		verdict: { outcome: "right", pickedIds: correct.map(({ id }) => id) },
 		services: SERVICES,
 		render: renderSourceLinks,
@@ -432,8 +446,8 @@ it("a verdict keeps the named paired-service sources in the ordinary row with Se
 		escape: formatHtmlText,
 	});
 
-	const last = links.get(question.choices.indexOf(correct.at(-1)));
-	assert.match(last, /class="source-links"/);
+	const last = links.get(currentQuestion.choices.indexOf(correct.at(-1)));
+	assert.match(last, CLASS_SOURCE_LINKS_PATTERN);
 	const sourceLinks = byClass(parseHtml(last), "source-link");
 	assert.ok(sourceLinks.length > 1);
 	assert.equal(readTextContent(sourceLinks.at(-1)), "Search the web");

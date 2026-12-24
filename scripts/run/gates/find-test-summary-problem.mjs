@@ -26,9 +26,7 @@ export const findTestSummaryProblem = (output) => {
 	if (skipped) {
 		const skips = [...output.matchAll(SKIPPED_TEST)];
 		if (skips.length)
-			return (
-				"required test skipped: " + skips.map(([, title]) => title).join(", ")
-			);
+			return `required test skipped: ${skips.map(([, title]) => title).join(", ")}`;
 
 		return `terminal summary reports ${skipped} skipped tests without names`;
 	}

@@ -4,7 +4,6 @@ import {
 	listProofLayoutFindings,
 	listUnitMirrorFindings,
 } from "../../../../check/test-place/find-test-subjects.mjs";
-import { TEST_PRACTICE } from "../../../../check/test-place/settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../../../shared/config/repository-layout.mjs";
 
 it("reports a missing mirrored unit and a unit whose name has no corresponding logic", () => {
@@ -59,7 +58,7 @@ it("requires a mirror for source with effects or exported logic and keeps re-exp
 		["record", "export class Record {}"],
 		["re-export", 'export * from "./record.mjs";'],
 	].map(([name, source]) => ({
-		path: "scripts/check/sample/" + name + ".mjs",
+		path: `scripts/check/sample/${name}.mjs`,
 		source,
 	}));
 	const expected = ["calls", "default", "factory", "named", "record"];
@@ -78,7 +77,7 @@ it("requires a mirror for source with effects or exported logic and keeps re-exp
 		listUnitMirrorFindings(
 			modules,
 			expected.map(
-				(name) => "scripts/tests/unit/check/sample/" + name + ".test.mjs",
+				(name) => `scripts/tests/unit/check/sample/${name}.test.mjs`,
 			),
 			settings,
 		),
@@ -86,33 +85,77 @@ it("requires a mirror for source with effects or exported logic and keeps re-exp
 	);
 });
 
-it("requires a reason for a tool proof without a mirror", () => {
-	const anonymous = "tests/tools/runners/mixed.test.mjs";
-	const fixtures = {
-		unit: [],
-		tools: [anonymous],
-		support: [],
-		subjectsOf: () => [],
-	};
+it("requires a tool test to lie beside a tool it references", () => {
+	const beside = "tests/browser/shared/support/probe/read.test.mjs";
+	const elsewhere = "tests/support/read.test.mjs";
 	const settings = {
 		layout: REPOSITORY_LAYOUT,
 		unitFolders: [],
-		testFile: TEST_PRACTICE.testFile,
+		siteFolders: ["shared"],
+	};
+	const subjects = {
+		[beside]: ["tests/browser/shared/support/probe/read.mjs"],
+		[elsewhere]: ["tests/browser/shared/support/probe/read.mjs"],
 	};
 	assert.deepEqual(
-		listProofLayoutFindings(fixtures, {
-			...settings,
-			exclusions: { [anonymous]: " " },
-		}),
-		[`${anonymous}: give the test-place exclusion a reason`],
+		listProofLayoutFindings(
+			{
+				unit: [],
+				fixtures: ["tests/fixtures/shared/shared-input.mjs"],
+				tools: [beside, elsewhere],
+				subjectsOf: (path) => subjects[path],
+			},
+			settings,
+		),
+		[`${elsewhere}: lie beside the test tool it references`],
 	);
 	assert.deepEqual(
-		listProofLayoutFindings(fixtures, {
-			...settings,
-			exclusions: {
-				[anonymous]: "Exercises several runner commands together.",
-			},
-		}),
+		listProofLayoutFindings(
+			{ unit: [], tools: [beside], subjectsOf: () => [] },
+			settings,
+		),
+		[`${beside}: lie beside the test tool it references`],
+	);
+});
+
+it("sends a build test found among the tool tests to the integration folder", () => {
+	const build = "tests/support/retired.build.mjs";
+	assert.deepEqual(
+		listProofLayoutFindings(
+			{ unit: [], tools: [build], subjectsOf: () => [] },
+			{ layout: REPOSITORY_LAYOUT, unitFolders: [] },
+		),
+		[`${build}: put a build test in tests/integration/`],
+	);
+});
+
+it("matches named runner subject folders across both proof kinds without admitting unrelated folders", () => {
+	const settings = {
+		sourcePrefix: "scripts/run/",
+		unitPrefix: "scripts/tests/unit/run/",
+		additionalUnitPrefixes: ["scripts/tests/integration/run/"],
+		namedSubjectFolders: true,
+	};
+	const modules = [
+		{
+			path: "scripts/run/site-acceptance.mjs",
+			source: "export function run() {}",
+		},
+		{
+			path: "scripts/run/site-test-levels.mjs",
+			source: "export function run() {}",
+		},
+	];
+	const unit = "scripts/tests/unit/run/site-acceptance/steps.test.mjs";
+	const integration = "scripts/tests/integration/run/site-test-levels.test.mjs";
+	const misplaced =
+		"scripts/tests/integration/run/unrelated/site-acceptance.test.mjs";
+	assert.deepEqual(
+		listUnitMirrorFindings(modules, [unit, integration], settings),
 		[],
+	);
+	assert.deepEqual(
+		listUnitMirrorFindings(modules, [unit, integration, misplaced], settings),
+		[`${misplaced}: no logic module at scripts/run/unrelated/site-acceptance`],
 	);
 });

@@ -61,7 +61,7 @@ export {
 	LEAVE_ACTION,
 };
 
-export const shouldPartClouds = () => !reviewState && !dialogAt;
+export const shouldPartClouds = () => !(reviewState || dialogAt);
 export function bindQuiz(operations, isMastheadLink) {
 	bindQuizVisit();
 	bindQuizPressSound();

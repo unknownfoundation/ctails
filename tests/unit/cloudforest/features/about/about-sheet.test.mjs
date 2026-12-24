@@ -8,10 +8,10 @@ it("keeps About closed while the active table blocks reading", () => {
 	const opens = [];
 	const dialog = { open: false };
 	let blocked = true;
-	const open = runForestModules(
-		["features/about/about-sheet.mjs"],
-		"showAboutSheet",
-		{
+	const open = runForestModules({
+		paths: ["features/about/about-sheet.mjs"],
+		source: "showAboutSheet",
+		sandbox: {
 			pageDocument: {},
 			findElement: () => undefined,
 			play: () => undefined,
@@ -19,7 +19,7 @@ it("keeps About closed while the active table blocks reading", () => {
 			isTableLayerOpen: () => blocked,
 			onVisibilityChange: () => undefined,
 		},
-	);
+	});
 	open();
 	blocked = false;
 	open();

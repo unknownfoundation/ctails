@@ -30,12 +30,6 @@ main[data-screen="end"] > .table {
 	[data-screen-class="desktop"]
 ) {
 	--fam-height: calc(var(--space-7) + var(--space-1) + var(--surface-hair));
-}
-:root:is(
-	[data-screen-class="tablet"],
-	[data-screen-class="small-desktop"],
-	[data-screen-class="desktop"]
-) {
 	--gutter: var(--space-5);
 	--head-height: var(--space-8);
 	--game-portrait: var(--space-7);
@@ -43,10 +37,9 @@ main[data-screen="end"] > .table {
 	--card-width-pile: calc(var(--space-8) + var(--space-6));
 	--lamp-width: calc(var(--space-7) + var(--space-4));
 }
+
 :root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"]) {
 	--face-width: calc(var(--space-8) * 2);
-}
-:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"]) {
 	--default-card-width: calc(var(--space-8) * 2 + var(--space-2));
 	--game-portrait: calc(var(--space-7) + var(--space-2));
 	--stump-top: 0px;
@@ -54,6 +47,7 @@ main[data-screen="end"] > .table {
 	--stump-x: 0%;
 	--grove-shift: calc(var(--space-8) * -1);
 }
+
 *,
 *::before,
 *::after {
@@ -131,10 +125,9 @@ fieldset {
 	color: var(--gold-ink);
 	border-radius: var(--radius-2);
 	transform: translateY(-200%);
-}
-.skip {
 	min-block-size: var(--target);
 }
+
 .skip:focus-visible {
 	transform: none;
 }

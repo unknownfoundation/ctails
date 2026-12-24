@@ -25,7 +25,7 @@ const buildWord = (key) =>
 	key.split(".").reduce((value, part) => value?.[part], WORDS);
 const LOCALES = Object.fromEntries(
 	Object.entries(WORDS).map(([name, value]) => [
-		"src/shared/locales/" + name + ".json",
+		`src/shared/locales/${name}.json`,
 		value,
 	]),
 );

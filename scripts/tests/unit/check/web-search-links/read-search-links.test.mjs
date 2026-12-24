@@ -24,6 +24,16 @@ import {
 	SEARCH_LABEL,
 } from "../../../../shared/testing/fixtures/search-link-markup.mjs";
 
+const LAST_PATTERN = /last/;
+const LISTED_PLACE_PATTERN = /listed place/;
+const NEEDS_ONE_SEARCH_THE_WEB_LINK_PATTERN = /needs one Search the web link/;
+const NEEDS_ONE_ENCODED_QUESTION_PATTERN = /needs one encoded question/;
+const BEFORE_AN_ANSWER_PATTERN = /before an answer/;
+const SWITCHED_OFF_PATTERN = /switched off/;
+const FAMILY_SEARCH_LINK_PATTERN = /family search link/;
+const NEW_TAB_PATTERN = /new tab/;
+const NO_LISTED_PLACE_PATTERN = /no listed place/;
+
 const retirementLink = link.replace(
 	href.replace("&", "&amp;"),
 	WEB_SEARCH_URL_PREFIX.replace("&", "&amp;"),
@@ -73,30 +83,30 @@ it("requires a Mark as the final child of the Soup section", () => {
 		"</section></section></article>";
 
 	assert.deepEqual(
-		readFindings("cloudsoup", buildCardMarkup("<p>Part</p>" + mark)),
+		readFindings("cloudsoup", buildCardMarkup(`<p>Part</p>${mark}`)),
 		[],
 	);
 	assert.deepEqual(
-		readFindings("cloudsoup", buildCardMarkup(mark + "<p>Part</p>")),
+		readFindings("cloudsoup", buildCardMarkup(`${mark}<p>Part</p>`)),
 		["1: Search the web must be last in its section"],
 	);
 
 	const chip = mark.replace("web-search-mark", "source-link");
 
 	assert.deepEqual(
-		readFindings("cloudsoup", buildCardMarkup("<p>Part</p>" + chip)),
+		readFindings("cloudsoup", buildCardMarkup(`<p>Part</p>${chip}`)),
 		["1: Search the web must use the section Mark button"],
 	);
 	assert.match(
 		readFindings(
 			"cloudsoup",
-			buildCardMarkup('<div class="source-links">' + chip + "</div>"),
+			buildCardMarkup(`<div class="source-links">${chip}</div>`),
 		).join("\n"),
-		/no listed place/,
+		NO_LISTED_PLACE_PATTERN,
 	);
 	assert.match(
 		readFindings("cloudsoup", buildCardMarkup(mark + mark))[0],
-		/needs one Search the web link/,
+		NEEDS_ONE_SEARCH_THE_WEB_LINK_PATTERN,
 	);
 });
 
@@ -110,15 +120,15 @@ it("holds the final link of a Sunset entry and rejects it anywhere else", () => 
 			"cloudsunset",
 			buildSunsetMarkup(`<li>${link}</li><li>Later</li>`),
 		)[0],
-		/last/,
+		LAST_PATTERN,
 	);
 	assert.match(
 		readFindings("cloudsunset", `<footer>${link}</footer>`)[0],
-		/listed place/,
+		LISTED_PLACE_PATTERN,
 	);
 	assert.match(
 		readFindings("cloudsunset", buildSunsetMarkup("<li>A source</li>"))[0],
-		/needs one Search the web link/,
+		NEEDS_ONE_SEARCH_THE_WEB_LINK_PATTERN,
 	);
 });
 
@@ -128,7 +138,7 @@ it("the built retirement link supplies its question before activation", () => {
 			"cloudsunset",
 			buildSunsetMarkup(`<li>${retirementLink}</li>`),
 		)[0],
-		/needs one encoded question/,
+		NEEDS_ONE_ENCODED_QUESTION_PATTERN,
 	);
 	assert.deepEqual(
 		readFindings("cloudsunset", buildSunsetMarkup(`<li>${link}</li>`)),
@@ -142,16 +152,13 @@ it("requires one encoded question and refuses the tooltip on an otherwise lawful
 		const address = WEB_SEARCH_URL_PREFIX.replaceAll("&", "&amp;") + suffix;
 		const changed = link.replace(original, address);
 		assert.deepEqual(
-			readFindings(
-				"cloudsunset",
-				buildSunsetMarkup("<li>" + changed + "</li>"),
-			),
+			readFindings("cloudsunset", buildSunsetMarkup(`<li>${changed}</li>`)),
 			["1: Search the web needs one encoded question"],
 		);
 	}
 	const tooltip = link.replace("<a ", '<a title="Search" ');
 	assert.deepEqual(
-		readFindings("cloudsunset", buildSunsetMarkup("<li>" + tooltip + "</li>")),
+		readFindings("cloudsunset", buildSunsetMarkup(`<li>${tooltip}</li>`)),
 		["1: Search the web needs a named, safe new tab and no tooltip"],
 	);
 });
@@ -160,7 +167,7 @@ it("rejects the pre-answer link on each interactive product and also a hidden li
 	for (const product of ["cloudballoon", "cloudforest"]) {
 		assert.match(
 			readFindings(product, `<template>${link}</template>`)[0],
-			/before an answer/,
+			BEFORE_AN_ANSWER_PATTERN,
 		);
 		assert.deepEqual(
 			readFindings(product, '<div class="source-links"></div>'),
@@ -173,7 +180,7 @@ it("rejects the pre-answer link on each interactive product and also a hidden li
 			buildSunsetMarkup(`<li hidden>${link}</li>`),
 			false,
 		)[0],
-		/switched off/,
+		SWITCHED_OFF_PATTERN,
 	);
 	assert.deepEqual(
 		readFindings("cloudsunset", buildSunsetMarkup("<li>A source</li>"), false),
@@ -201,20 +208,20 @@ it("rejects an unmarked search link and an unsafe marked anchor", () => {
 				`<li>${link.replace(' data-web-search="entry"', "")}</li>`,
 			),
 		)[0],
-		/family search link/,
+		FAMILY_SEARCH_LINK_PATTERN,
 	);
 	assert.match(
 		readFindings(
 			"cloudsunset",
 			buildSunsetMarkup(`<li>${link.replace(' target="_blank"', "")}</li>`),
 		)[0],
-		/new tab/,
+		NEW_TAB_PATTERN,
 	);
 	assert.match(
 		readFindings(
 			"cloudsunset",
 			buildSunsetMarkup(`<li>${link.replace(" noreferrer", "")}</li>`),
 		)[0],
-		/new tab/,
+		NEW_TAB_PATTERN,
 	);
 });

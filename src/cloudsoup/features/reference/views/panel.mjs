@@ -28,7 +28,7 @@ function buildSectionSearch(readRawWord) {
 	const readHeadingText = (name) =>
 		name.word ? readRawWord(name.word) : name.text;
 
-	function renderSectionSearch(kind, card, name, items, parentName) {
+	function renderSectionSearch({ kind, card, name, items, parentName }) {
 		return renderWebSearch({
 			subject: {
 				type: "section",
@@ -196,7 +196,7 @@ export function buildPanelView({
 			searchKind,
 			subjects,
 			sectionsByComponent,
-		} = buildSectionHeading(record, card, isNested, owned);
+		} = buildSectionHeading({ record, card, isNested, owned });
 		const renderComponentSections = (part) => {
 			const sections = sectionsByComponent.get(part.id) ?? [];
 			return sections.length
@@ -204,7 +204,7 @@ export function buildPanelView({
 				: "";
 		};
 		const content = renderSectionContent(record, card, {
-			headId: id + "--h",
+			headId: `${id}--h`,
 			at: pagePath,
 			renderComponentSections,
 			partHeading,
@@ -213,13 +213,13 @@ export function buildPanelView({
 		return renderDetailSection({
 			id,
 			aliases,
-			afterBody: renderSectionSearch(
-				searchKind,
+			afterBody: renderSectionSearch({
+				kind: searchKind,
 				card,
-				record.name,
-				subjects,
+				name: record.name,
+				items: subjects,
 				parentName,
-			),
+			}),
 			title: renderHeading(record.name),
 			heading,
 			attrs: ` class="section${isUse ? " use-section" : ""}" data-form="${record.form}"`,
@@ -240,24 +240,24 @@ export function buildPanelView({
 	}
 
 	function renderGroupComparison(group, card) {
-		const anchor = group.id + "-comparison";
+		const anchor = `${group.id}-comparison`;
 		const id = buildSectionId(card, anchor);
 		const body = renderComparisonTable(group.table, {
 			name: group.name,
-			headId: id + "--h",
-			rowPrefix: anchor + "/",
+			headId: `${id}--h`,
+			rowPrefix: `${anchor}/`,
 			currentRow: card.id,
 		});
 		return renderDetailSection({
 			id,
 			title: renderField(group.name),
 			body,
-			afterBody: renderSectionSearch(
-				SECTION_COMPARISON,
+			afterBody: renderSectionSearch({
+				kind: SECTION_COMPARISON,
 				card,
-				group.name,
-				group.table.rows.map((row) => row.name.text),
-			),
+				name: group.name,
+				items: group.table.rows.map((row) => row.name.text),
+			}),
 			attrs: ' class="section group-comparison"',
 		});
 	}
@@ -265,7 +265,7 @@ export function buildPanelView({
 	function renderPanel(entry, card, pagePath) {
 		const { panelKind, id, label, records, comparison } = entry;
 		const { owned, independent } = buildPanelSectionGroups(panelKind, records);
-		const headId = id + "--h";
+		const headId = `${id}--h`;
 		const sections = independent.map((record) =>
 			renderCardSection(record, card, { at: pagePath, panelKind, owned }),
 		);

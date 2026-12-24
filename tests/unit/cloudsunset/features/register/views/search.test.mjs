@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderSearch } from "../../../../../../src/cloudsunset/features/register/views/search.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 test("the finder starts with its supplied label and no result announcement", () => {
 	const doc = builtDocument(

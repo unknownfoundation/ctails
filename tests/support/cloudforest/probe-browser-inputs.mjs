@@ -1,9 +1,12 @@
 import { readSiteSoundSwitch } from "../../../src/shared/sound/sound-preference.mjs";
 import {
 	bindViewportResize,
-	hasReducedMotionPreference,
 	readViewportHeight,
 } from "../../../src/shared/adapters/screen.mjs";
+import {
+	readReducedMotion,
+	startMotionAnimation,
+} from "../../../src/shared/motion/motion.mjs";
 import { readBoardViews } from "../../../src/cloudforest/features/table/adapters/board-script.mjs";
 import { readPreferenceOrigin } from "../../../src/cloudforest/features/setup/adapters/preference-origin.mjs";
 import {
@@ -46,17 +49,30 @@ import {
 import { bindGroupEntrance } from "../../../src/cloudforest/features/setup/adapters/entrance-observer.mjs";
 import { readSetupSeed } from "../../../src/cloudforest/features/setup/adapters/setup-seed.mjs";
 
+const motionView = (sandbox) => ({
+	document: { documentElement: {} },
+	getComputedStyle: () => ({
+		getPropertyValue: () =>
+			sandbox.window?.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+				? "reduce"
+				: "full",
+	}),
+});
+
 export const readBrowserInputs = (sandbox) => ({
 	readSiteSoundSwitch,
 	readPreferenceOrigin: (isSetupReviewActive) =>
 		readPreferenceOrigin(isSetupReviewActive, sandbox.window),
 	bindViewportResize: (listener) =>
 		bindViewportResize(listener, sandbox.window),
-	readReducedMotion: () =>
-		hasReducedMotionPreference(
-			sandbox.readToken("--condition-reduced-motion"),
-			sandbox.window,
-		),
+	readReducedMotion: () => readReducedMotion(motionView(sandbox)),
+	startMotionAnimation: ({ element, frames, timing }) =>
+		startMotionAnimation({
+			element,
+			frames,
+			timing,
+			view: motionView(sandbox),
+		}),
 	readViewportHeight: () => readViewportHeight(sandbox.window),
 	readScreenClass: () => sandbox.root?.dataset.screenClass,
 	readBoardViews: () => readBoardViews(sandbox.window),

@@ -7,6 +7,12 @@ import {
 	listDistinctSourcePages,
 } from "../../../../src/shared/sources/source-policy.mjs";
 
+const MISSING_SOURCE_LINK_NAME_PATTERN = /Missing source link name for \/guide/;
+const MISSING_SOURCE_WORD_AWS_PAGE_PATTERN =
+	/Missing source word source.awsPage/;
+const MISSING_SOURCE_WORD_MIGRATION_GUIDE_PATTERN =
+	/Missing source word source.migrationGuide/;
+
 it("characterizes the answer source word keys, including template fills", () => {
 	assert.deepEqual(listAnswerSourceWordKeys(), [
 		"source.cloudSoup",
@@ -118,7 +124,7 @@ for (const [description, name] of [
 					word: () => "(opens a new tab)",
 					escape: (text) => text,
 				}),
-			/Missing source link name for \/guide/,
+			new RegExp(MISSING_SOURCE_LINK_NAME_PATTERN),
 		);
 	});
 }
@@ -144,7 +150,7 @@ it("names an empty citation or absent word instead of drawing an anonymous link"
 				word,
 				escape: escapeText,
 			}),
-		/Missing source link name for \/guide/,
+		new RegExp(MISSING_SOURCE_LINK_NAME_PATTERN),
 	);
 	assert.throws(
 		() =>
@@ -154,7 +160,7 @@ it("names an empty citation or absent word instead of drawing an anonymous link"
 				word,
 				escape: escapeText,
 			}),
-		/Missing source word source.awsPage/,
+		new RegExp(MISSING_SOURCE_WORD_AWS_PAGE_PATTERN),
 	);
 	assert.throws(
 		() =>
@@ -164,6 +170,6 @@ it("names an empty citation or absent word instead of drawing an anonymous link"
 				word: () => " ",
 				escape: escapeText,
 			}),
-		/Missing source word source.migrationGuide/,
+		new RegExp(MISSING_SOURCE_WORD_MIGRATION_GUIDE_PATTERN),
 	);
 });

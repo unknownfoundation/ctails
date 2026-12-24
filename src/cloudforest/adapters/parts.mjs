@@ -1,4 +1,5 @@
 // Parts are checked by the family loader before they are supplied to the table.
+import { logError } from "../../shared/logger.mjs";
 import { STYLE_END_ID } from "../consts/page-markup.mjs";
 import { readPageNotices } from "../../shared/windows/page-notices.mjs";
 import { formatWord } from "./script-words.mjs";
@@ -31,12 +32,12 @@ export function showForestNotice(key, owner, retry) {
 
 export function showPartError(error, owner, retry) {
 	if (!(error instanceof ForestPartError)) return showGameProblem(error);
-	console.error(error);
+	logError(error);
 	showForestNotice("notice.part", owner, retry);
 }
 
 export function showGameProblem(error) {
-	console.error(error);
+	logError(error);
 	showForestNotice("notice.problem", startGameReload, startGameReload);
 }
 
@@ -50,7 +51,7 @@ export function loadTableStyles() {
 			sheet.onerror = () => {
 				sheet.remove();
 				tableStyles = null;
-				reject(new ForestPartError(TABLE_STYLE_FILE + " did not load"));
+				reject(new ForestPartError(`${TABLE_STYLE_FILE} did not load`));
 			};
 			pageDocument.getElementById(STYLE_END_ID).before(sheet);
 		});
@@ -71,7 +72,7 @@ export async function loadDecks(ids) {
 }
 export function startParts() {
 	loader = window.CTales.parts.start({
-		base: PARTS_DIRECTORY + "/",
+		base: `${PARTS_DIRECTORY}/`,
 		index: root?.dataset?.partList || undefined,
 	});
 	decks = new Map();

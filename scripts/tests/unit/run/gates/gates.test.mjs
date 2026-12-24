@@ -13,13 +13,15 @@ import {
 	viewImportValues,
 } from "./fixtures/import-values.mjs";
 
+const EXACT_ALL_1_CHECKS_RUN_0_FAILED_PATTERN = /^all: 1 checks run, 0 failed$/;
+
 const BUILD_LINE = "site: 4 products, 1 shared files, 5 files total\n";
 
 it("check accepts a count with a separate source-files trailer", () => {
 	const root = "/check-gate";
 	const sourceCount =
 		"sample: 0 pages read, 0 styles, scripts and token files read, 1 source files read, 0 findings, 1 source files";
-	const output = sourceCount + "\nall: 1 checks run, 0 failed\n";
+	const output = `${sourceCount}\nall: 1 checks run, 0 failed\n`;
 	const status = runSiteGate(["check", "sample"], {
 		root,
 		readChecks: () => ["sample"],
@@ -61,12 +63,12 @@ it("checks the publication build before opening a review build for acceptance", 
 				output = BUILD_LINE;
 			}
 			if (name === "published-addresses") {
-				observed.push("address publication build: " + mode);
+				observed.push(`address publication build: ${mode}`);
 				output = "all: 1 checks run, 0 failed\n";
 			}
 			if (name === "golden") output = "build: no golden saved\n";
 			if (name === "browser") {
-				observed.push("acceptance build: " + mode);
+				observed.push(`acceptance build: ${mode}`);
 				output = "accept: 4 products, 4 accepted, 0 refused\n";
 			}
 			return { result: { status: 0 }, output };
@@ -96,7 +98,10 @@ it("the full test level selects all four products", () => {
 	assert.equal(calls.length, 1);
 	assert.deepEqual(calls[0].log, { filename: "test.log", root });
 	const browserGate = calls[0].gates.find(({ name }) => name === "browser");
-	assert.deepEqual(browserGate.args, ["tests/runners/accept.mjs", "all"]);
+	assert.deepEqual(browserGate.args, [
+		"scripts/run/site-acceptance/site-acceptance.mjs",
+		"all",
+	]);
 	assert.match("accept: 4 products, 4 accepted, 0 refused", browserGate.count);
 	assert.doesNotMatch(
 		"accept: 3 products, 3 accepted, 0 refused",
@@ -147,7 +152,12 @@ it("records a failed preparation without executing its step", () => {
 it("reports the child’s named failed checks and refuses a missing terminal count", () => {
 	const records = [];
 	const results = executeSiteGates(
-		[{ name: "checks", count: /^all: 1 checks run, 0 failed$/ }],
+		[
+			{
+				name: "checks",
+				count: new RegExp(EXACT_ALL_1_CHECKS_RUN_0_FAILED_PATTERN),
+			},
+		],
 		{
 			prepare: () => undefined,
 			execute: () => ({
@@ -234,6 +244,34 @@ it("the import gate refuses a view that imports its manager", () => {
 	);
 });
 
+it("refuses a runner and runner proof returned to the site test shelf", () => {
+	const ruleName = "runner-code-stays-in-scripts";
+	const imported = "scripts/shared/repository/test-discovery.mjs";
+	for (const [retired, placed] of [
+		[["tests", "runners", "probe.mjs"], "scripts/run/probe/probe.mjs"],
+		[
+			["tests", "unit", "runners", "probe.test.mjs"],
+			"scripts/tests/unit/run/probe/probe.test.mjs",
+		],
+		[
+			["tests", "integration", "runners", "probe.test.mjs"],
+			"scripts/tests/integration/run/probe/probe.test.mjs",
+		],
+	]) {
+		const source = retired.join("/");
+		assert.deepEqual(
+			readImportViolations(viewImportValues(placed, imported), ruleName),
+			[],
+		);
+		assert.deepEqual(
+			readImportViolations(viewImportValues(source, imported), ruleName).map(
+				({ from, to, rule }) => [from, to, rule.name, rule.severity],
+			),
+			[[source, imported, ruleName, "error"]],
+		);
+	}
+});
+
 it("only the site's deferred wrapper can import the Table board factory", () => {
 	const ruleName = "cloudforest-deferred-table-factory-importer";
 	const wrapper = "src/cloudforest/deferred-table.mjs";
@@ -254,7 +292,7 @@ it("only the site's deferred wrapper can import the Table board factory", () => 
 });
 
 const builtinSpellings = builtinModules.flatMap((name) =>
-	name.startsWith("node:") ? [name] : [name, "node:" + name],
+	name.startsWith("node:") ? [name] : [name, `node:${name}`],
 );
 
 const checkBuiltins = (names, boundary) => {

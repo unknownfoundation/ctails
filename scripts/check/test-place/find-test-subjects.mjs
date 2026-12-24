@@ -10,6 +10,7 @@ import { calculateTextOrder } from "../../shared/repository/calculate-text-order
 const MODULE_EXTENSION = /\.m?js$/;
 const RELATIVE_IMPORT = /^\.\.?\//;
 const UNIT_TEST_EXTENSION = /\.test\.mjs$/;
+const BUILD_TEST_EXTENSION = /\.build\.mjs$/;
 const CALLABLE_NODES = new Set([
 	"ArrowFunctionExpression",
 	"ClassDeclaration",
@@ -69,24 +70,46 @@ const isLogicModule = (path, source) => {
 export const listUnitMirrorFindings = (
 	modules,
 	tests,
-	{ sourcePrefix, unitPrefix },
+	{
+		sourcePrefix,
+		unitPrefix,
+		additionalUnitPrefixes = [],
+		boundaryProofPrefix,
+		namedSubjectFolders = false,
+	},
 ) => {
-	const unitPaths = new Set(tests);
-	const subjectPaths = new Set();
+	const prefixes = [unitPrefix, ...additionalUnitPrefixes];
+	if (boundaryProofPrefix) prefixes.push(boundaryProofPrefix);
+	const subjectPaths = new Map();
+	const provedStems = new Set();
 	const findings = [];
 
 	for (const { path, source } of modules) {
 		if (!isLogicModule(path, source)) continue;
 		const stem = path.slice(sourcePrefix.length).replace(MODULE_EXTENSION, "");
-		const expected = unitPrefix + stem + ".test.mjs";
-		subjectPaths.add(expected);
-		if (!unitPaths.has(expected))
-			findings.push(`${path}: add the unit test ${expected}`);
+		subjectPaths.set(stem, path);
 	}
-	for (const path of unitPaths) {
-		if (subjectPaths.has(path)) continue;
-		const stem = path.slice(unitPrefix.length).replace(UNIT_TEST_EXTENSION, "");
+	for (const path of new Set(tests)) {
+		const prefix = prefixes.find((value) => path.startsWith(value));
+		if (!prefix) {
+			findings.push(`${path}: outside the configured test mirrors`);
+			continue;
+		}
+		const stem = path.slice(prefix.length).replace(UNIT_TEST_EXTENSION, "");
+		if (prefix === boundaryProofPrefix && !subjectPaths.has(stem)) continue;
+		const subject = subjectPaths.has(stem) ? stem : posix.dirname(stem);
+		if (
+			subjectPaths.has(subject) &&
+			(subject === stem || namedSubjectFolders)
+		) {
+			provedStems.add(subject);
+			continue;
+		}
 		findings.push(`${path}: no logic module at ${sourcePrefix + stem}`);
+	}
+	for (const [stem, path] of subjectPaths) {
+		if (!provedStems.has(stem))
+			findings.push(`${path}: add the unit test ${unitPrefix + stem}.test.mjs`);
 	}
 	return findings.sort(calculateTextOrder);
 };
@@ -104,57 +127,67 @@ export const readToolTestSubjects = (path, source, sourcePrefix) => {
 	return [...subjects].sort(calculateTextOrder);
 };
 
-const listToolMirrorFindings = (
-	tests,
-	subjectsOf,
-	{ layout, exclusions, testFile },
-) => {
-	const prefix = layout.siteToolTests + "/";
-	const usedExclusions = new Set();
-	const findings = [];
-	for (const path of tests) {
-		if (!testFile.test(path)) {
-			findings.push(`${path}: put test helpers in ${layout.siteTestSupport}/`);
-			continue;
-		}
-		const folder = posix.dirname(path.slice(prefix.length));
-		const subjectFolder = posix.join(layout.siteTests, folder);
-		if (
-			subjectsOf(path).some(
-				(subject) => posix.dirname(subject) === subjectFolder,
-			)
-		)
-			continue;
-		if (Object.hasOwn(exclusions, path)) usedExclusions.add(path);
-		else
-			findings.push(`${path}: mirror a referenced test tool under ${prefix}`);
-	}
-	for (const [path, reason] of Object.entries(exclusions)) {
-		if (typeof reason !== "string" || !reason.trim())
-			findings.push(`${path}: give the test-place exclusion a reason`);
-		else if (tests.includes(path) && !usedExclusions.has(path))
-			findings.push(`${path}: drop the unused test-place exclusion`);
-	}
-	return findings;
-};
+// A test of a test tool lies in the tool's own folder; a build test belongs to the integration folder.
+const listToolBesideFindings = (tests, subjectsOf, { layout }) =>
+	tests.flatMap((path) => {
+		if (BUILD_TEST_EXTENSION.test(path))
+			return [`${path}: put a build test in ${layout.siteIntegrationPrefix}`];
+		const folder = posix.dirname(path);
+		return subjectsOf(path).some((subject) => posix.dirname(subject) === folder)
+			? []
+			: [`${path}: lie beside the test tool it references`];
+	});
 
 export const listProofLayoutFindings = (
-	{ unit, tools, support, subjectsOf },
+	{
+		unit,
+		tools,
+		subjectsOf,
+		fixtures = [],
+		misplacedToolTests = [],
+		misplacedRunners = [],
+	},
 	settings,
 ) => {
-	const { layout, unitFolders, testFile } = settings;
-	const findings = listToolMirrorFindings(tools, subjectsOf, settings);
+	const {
+		layout,
+		unitFolders,
+		siteFolders = [],
+		browserRunnerFixtures = [],
+	} = settings;
+	const findings = listToolBesideFindings(tools, subjectsOf, settings);
+	for (const path of misplacedRunners)
+		findings.push(
+			`${path}: put the runner in scripts/run/ or its proof in scripts/tests/`,
+		);
+	for (const path of misplacedToolTests)
+		findings.push(
+			`${path}: put the tool test in ${layout.toolUnitPrefix} or ${layout.toolIntegrationPrefix}`,
+		);
+	for (const path of fixtures) {
+		if (layout.siteRunnerShelf.test(path)) continue;
+		if (browserRunnerFixtures.includes(path)) continue;
+		const relative = path.slice(layout.siteTestFixtures.length + 1).split("/");
+		if (
+			path.startsWith(`${layout.siteTestFixtures}/`) &&
+			relative.length === 2 &&
+			siteFolders.includes(relative[0])
+		)
+			continue;
+		findings.push(
+			`${path}: put a site fixture in ${layout.siteTestFixtures}/<site>/ or ${layout.siteTestFixtures}/shared/`,
+		);
+	}
 	for (const path of unit) {
+		if (layout.siteRunnerShelf.test(path)) continue;
 		const [folder, member] = path
 			.slice(layout.siteUnitPrefix.length)
 			.split("/");
+		if (path.includes("/fixtures/")) continue;
 		if (!(member && unitFolders.includes(folder)))
 			findings.push(
 				`${path}: ${layout.siteUnitPrefix} mirrors site and shared source folders`,
 			);
 	}
-	for (const path of support)
-		if (testFile.test(path))
-			findings.push(`${path}: test support holds only support files`);
 	return findings.sort(calculateTextOrder);
 };

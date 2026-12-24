@@ -12,6 +12,9 @@ import {
 	applyClockState,
 	applyClockVisibility,
 	clearPendingSignals,
+	isClockAvailable,
+	isClockAway,
+	stopClockForAbsence,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/answer-timer.mjs";
 import {
 	applyDialog,
@@ -31,9 +34,9 @@ import { applyClockInstant } from "../../../../../../src/cloudballoon/features/q
 import {
 	question,
 	rules,
-	resolveCountdownSignal,
-} from "../../../../../support/cloudballoon/fixtures.mjs";
-import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+} from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
+import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 const GIVEN_MS = 30000;
 const HALF_SECOND_MS = 500;
@@ -41,7 +44,7 @@ const ONE_SECOND_MS = 1000;
 const LAYOUT_READ = "layout read";
 
 // the bar's draw, run on a stand-in for the bar that lists, in order, each property written and each layout read
-function drawBar(sitting) {
+function drawBar(sitting, preference = "full") {
 	const events = [];
 	const timer = {
 		get offsetWidth() {
@@ -50,7 +53,10 @@ function drawBar(sitting) {
 		},
 		style: { setProperty: (name, value) => events.push([name, Number(value)]) },
 	};
-	showTimerBar(timer, sitting);
+	showTimerBar(timer, sitting, {
+		document: { documentElement: {} },
+		getComputedStyle: () => ({ getPropertyValue: () => preference }),
+	});
 	return events;
 }
 
@@ -70,6 +76,12 @@ function running(at) {
 }
 
 describe("The bar of the time left", () => {
+	it("shows the running clock's actual remainder without starting a transition in reduced motion", () => {
+		assert.deepEqual(drawBar(running(10000), "reduce"), [
+			["--run", 0],
+			["--left", 20 / 30],
+		]);
+	});
 	it("starts half a second past a tick strictly between the two whole-second values, then runs to nothing over the time left", () => {
 		const left = (GIVEN_MS - HALF_SECOND_MS - ONE_SECOND_MS) / GIVEN_MS;
 		assert.ok(
@@ -83,7 +95,7 @@ describe("The bar of the time left", () => {
 		assert.equal(stand[0], "--left");
 		assert.ok(
 			Math.abs(stand[1] - left) < 1e-9,
-			"the bar stands at " + stand[1] + ", not " + left,
+			`the bar stands at ${stand[1]}, not ${left}`,
 		);
 		assert.deepEqual(
 			[run, toNothing],
@@ -167,7 +179,7 @@ function clockVisit(test) {
 				intervals.push({ callback, duration });
 				return intervals.length;
 			},
-			clearInterval() {},
+			clearInterval: () => undefined,
 		},
 	});
 	document.hidden = false;
@@ -242,6 +254,37 @@ it("starts no clock interval in a hidden tab and dispatches a tagged tick at the
 	assert.deepEqual(dispatched, [
 		{ sittingId: 1, round: 1, id: "one", type: "tick" },
 	]);
+});
+
+it("stops the clock for an absence: a visible tab asks the visitor back, a hidden tab only pauses the engine clock", (test) => {
+	const { document, dispatched, opened, intervals, stem } = clockVisit(test);
+	assert.equal(isClockAway(), false);
+	assert.equal(isClockAvailable(), true);
+
+	document.hidden = true;
+	stopClockForAbsence();
+	assert.equal(isClockAway(), true);
+	assert.equal(isClockAvailable(), false);
+	assert.deepEqual(opened, []);
+	assert.deepEqual(dispatched, [{ type: "visibility", visible: false }]);
+	assert.deepEqual(intervals, []);
+
+	document.hidden = false;
+	stopClockForAbsence();
+	assert.deepEqual(opened, [["dialog-away", stem]]);
+	assert.equal(
+		dispatched.length,
+		1,
+		"the away dialog replaces the engine pause",
+	);
+	assert.equal(
+		isClockAvailable(),
+		false,
+		"a visible tab alone does not restart the clock",
+	);
+
+	applyClockReturn();
+	assert.equal(isClockAvailable(), true);
 });
 
 it("opens the away dialog with the current question as its return target when the tab becomes visible", (test) => {

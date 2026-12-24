@@ -8,11 +8,13 @@ import { buildAnswerHistory as buildBalloonHistory } from "../../../../src/cloud
 import {
 	makeSeats,
 	storeFixture,
-} from "../../../support/cloudforest/fixtures.mjs";
+} from "../../../fixtures/cloudforest/table-fixtures.mjs";
 import {
 	isCheckpointForKey,
 	listCheckpointKeys,
 } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+
+const TEXT_PATTERN = /\.v\d+(?:\.|$)/;
 
 it("accepts a checkpoint only at its matching current key", () => {
 	const flash = {
@@ -117,7 +119,7 @@ it("the current registry and checkpoint keys bear no format version", () => {
 		),
 	);
 	assert.ok(registry.keys.some(({ key }) => key === settings));
-	assert.ok(registry.keys.every(({ key }) => !/\.v\d+(?:\.|$)/.test(key)));
+	assert.ok(registry.keys.every(({ key }) => !TEXT_PATTERN.test(key)));
 });
 
 it("the first visit drops all retired checkpoints and keeps the base answer records byte for byte", () => {

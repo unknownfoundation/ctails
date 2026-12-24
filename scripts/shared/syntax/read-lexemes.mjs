@@ -79,7 +79,7 @@ export const parseLexemes = (source, onComment = () => undefined) => {
 				readSourceToken(2);
 				const before = line;
 				const tokens = parseLexemeSequence("}");
-				const mark = "\0" + slots.length + "\0";
+				const mark = `\0${slots.length}\0`;
 				slots.push({ mark, tokens });
 				value += mark + "\n".repeat(line - before);
 				pieceStart = offset;
@@ -169,16 +169,24 @@ export const parseLiteralValue = (value, onEscape = () => undefined) => {
 		STRING_ESCAPE,
 		(...[whole, point, wide, short, octal, continuation, single, index]) => {
 			const code = parseInt(point ?? wide ?? short, HEXADECIMAL);
-			const decoded =
-				point || wide || short
-					? code <= MAXIMUM_CODE_POINT
-						? String.fromCodePoint(code)
-						: whole
-					: octal
-						? String.fromCharCode(parseInt(octal, OCTAL))
-						: continuation
-							? ""
-							: (SIMPLE_ESCAPE[single] ?? single);
+			let decoded;
+			if (point || wide || short) {
+				if (code <= MAXIMUM_CODE_POINT) {
+					decoded = String.fromCodePoint(code);
+				} else {
+					decoded = whole;
+				}
+			} else {
+				if (octal) {
+					decoded = String.fromCharCode(parseInt(octal, OCTAL));
+				} else {
+					if (continuation) {
+						decoded = "";
+					} else {
+						decoded = SIMPLE_ESCAPE[single] ?? single;
+					}
+				}
+			}
 
 			onEscape(index, whole, decoded);
 
@@ -192,15 +200,24 @@ export const parseCssValue = (value, onEscape = () => undefined) => {
 		CSS_ESCAPE,
 		(...[whole, point, continuation, single, index]) => {
 			const code = point ? parseInt(point, HEXADECIMAL) : 0;
-			const decoded = point
-				? code > 0 &&
+			let decoded;
+			if (point) {
+				if (
+					code > 0 &&
 					code <= MAXIMUM_CODE_POINT &&
 					!(code >= FIRST_SURROGATE && code <= LAST_SURROGATE)
-					? String.fromCodePoint(code)
-					: "\uFFFD"
-				: continuation
-					? ""
-					: single;
+				) {
+					decoded = String.fromCodePoint(code);
+				} else {
+					decoded = "\uFFFD";
+				}
+			} else {
+				if (continuation) {
+					decoded = "";
+				} else {
+					decoded = single;
+				}
+			}
 
 			onEscape(index, whole, decoded);
 

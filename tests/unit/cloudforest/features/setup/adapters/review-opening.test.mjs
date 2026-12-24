@@ -9,7 +9,7 @@ import {
 	writeOpeningTableRelease,
 	bindReviewBlurListener,
 } from "../../../../../../src/cloudforest/features/setup/adapters/review-opening.mjs";
-import { builtDocument } from "../../../../../support/built-document.mjs";
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 it("reads the review dialog's game, sample name field and focus holder", () => {
 	const page = builtDocument(`

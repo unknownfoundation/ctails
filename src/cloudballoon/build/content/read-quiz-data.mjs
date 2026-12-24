@@ -9,7 +9,7 @@ import { selectHeldQuizRecords } from "./select-held-quiz-records.mjs";
 const readQuizRecord = (name) =>
 	JSON.parse(
 		buildSourceFileReader(SOURCE_ROOT).read(
-			join(SOURCE_ROOT, readDataFolder(), "cloudballoon", name + ".json"),
+			join(SOURCE_ROOT, readDataFolder(), "cloudballoon", `${name}.json`),
 			"utf8",
 		),
 	);
