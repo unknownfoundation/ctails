@@ -1,0 +1,710 @@
+.seat {
+	position: relative;
+	z-index: 2;
+	display: grid;
+	align-content: start;
+	gap: var(--s-1);
+	min-inline-size: 0;
+}
+.seat[data-at="left"] {
+	grid-area: o1;
+}
+.seat[data-at="top"] {
+	grid-area: o2;
+}
+.seat[data-at="right"] {
+	grid-area: o3;
+}
+.seat[data-at="bottom"] {
+	grid-area: me;
+}
+/* the portrait keeps its own width and the words start beside it, however short they are (Ladder's are shorter than a plate) */
+.plate {
+	position: relative;
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	grid-auto-rows: max-content;
+	align-content: center;
+	align-items: start;
+	justify-self: start;
+	max-inline-size: 100%;
+	gap: var(--s-1) var(--s-2);
+	min-block-size: var(--target);
+	padding: var(--s-1) var(--s-2);
+	--plate-g: var(--night);
+	border-radius: var(--r-3);
+	background: var(--plate-g);
+	box-shadow: var(--shadow-lying);
+}
+.portraits {
+	display: flex;
+}
+.plate .portraits {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+	align-self: center;
+	position: relative;
+	--pd: var(--game-portrait);
+}
+.who {
+	min-inline-size: 0;
+	grid-column: 2;
+	grid-row: 1;
+}
+.stand {
+	grid-column: 2;
+	grid-row: 2;
+	min-inline-size: 0;
+}
+.answer-counts {
+	white-space: nowrap;
+	font-size: var(--t-1);
+	line-height: var(--lh-tight);
+}
+.plate .pts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--s-2);
+	min-inline-size: 0;
+}
+.plate .portraits:has(.pl:not([hidden])) {
+	margin-inline-end: calc(var(--pl-d) * 0.618 - var(--pd) * 0.146);
+}
+.portrait {
+	position: relative;
+	flex: none;
+	inline-size: var(--game-portrait);
+	block-size: var(--game-portrait);
+}
+.portrait img {
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+}
+/* Drawing the playable edge inside the face and the acting plate preserves their size. */
+.pick:enabled > .card,
+.seat[aria-current="true"] .plate {
+	outline: var(--edge-play) solid var(--gold);
+	outline-offset: calc(var(--edge-play) * -1);
+}
+/* An action card's striped rim lies over the card's own edge, so it steps inside the playable edge, or it would hide it. */
+.pick:enabled > .last-card-face:has(.effect-corner)::before {
+	inset: var(--edge-play);
+}
+/* one dim for every card that waits, the same everywhere: a hand whose seat is not in turn, every hand while the deal is
+   laid, and a card of the hand in turn that cannot be played now. A card is dimmed once, however many of these it meets */
+.pick:disabled .card,
+.table[data-opening-deal] .dealing-card .card,
+:is(
+		.table[data-current-seat] .seat:not([aria-current]),
+		.table[data-opening-deal] .seat
+	)
+	.hand
+	.card,
+.table:is([data-state="choose"], [data-state="remove"])
+	.seat.is-turn
+	.pick:not(:has([data-playable]))
+	.card {
+	filter: brightness(var(--waiting-brightness));
+}
+@media (--q-forced-colors) {
+	.pick:enabled > .card,
+	.seat[aria-current="true"] .plate {
+		outline-color: Highlight;
+	}
+	.hand > .picked .card[data-playable] {
+		outline-style: double;
+	}
+}
+/* Keep the full name available to assistive technology on narrow plates. */
+.who b {
+	display: block;
+	max-inline-size: var(--name-w);
+	min-inline-size: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font: 700 var(--t-1) / var(--lh-tight) var(--display);
+}
+.place {
+	display: inline-grid;
+	place-items: center;
+	min-inline-size: var(--s-7);
+	min-block-size: var(--s-5);
+	padding: 0 var(--s-2);
+	border-radius: var(--r-round);
+	background: var(--paper);
+	color: var(--paper-ink);
+	font-weight: 700;
+	line-height: 1;
+}
+.plate .place {
+	position: absolute;
+	inline-size: var(--surface-hair);
+	block-size: var(--surface-hair);
+	min-inline-size: 0;
+	min-block-size: 0;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.place.first {
+	background: var(--gold);
+	color: var(--gold-ink);
+}
+.score {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	color: var(--ink);
+	font-weight: 700;
+	line-height: var(--lh-tight);
+}
+.score .sc {
+	white-space: nowrap;
+}
+.score .fig {
+	font: 700 var(--t-3) / 1 var(--display);
+	color: var(--ink);
+}
+.pl {
+	position: absolute;
+	z-index: 1;
+	inset-inline-end: calc(var(--pd) * 0.146 - var(--pl-d) * 0.618);
+	inset-block-end: calc(var(--pd) * 0.146 - var(--pl-d) * 0.618);
+	display: grid;
+	place-items: center;
+	inline-size: var(--pl-d);
+	block-size: var(--pl-d);
+	border-radius: var(--r-round);
+	background: var(--paper);
+	color: var(--paper-ink);
+	box-shadow: 0 0 0 var(--line) var(--plate-g);
+	font: 800 var(--t-1) / 1 var(--display);
+}
+.pl.first {
+	background: var(--gold);
+	color: var(--gold-ink);
+}
+
+/* The padding below holds each card's shadow inside the scroll box. */
+.hand {
+	--cw: var(--table-hand-width);
+	display: flex;
+	gap: var(--hand-gap);
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0 var(--s-1) var(--s-2);
+	list-style: none;
+	overflow: auto hidden;
+	overscroll-behavior-x: contain;
+	scroll-padding-inline: var(--s-1);
+	scroll-snap-type: inline proximity;
+	scrollbar-width: thin;
+	scrollbar-color: var(--green) var(--night-deep);
+}
+.hand[data-hand-scroll] {
+	cursor: grab;
+}
+.hand[data-hand-drag] {
+	cursor: grabbing;
+	scroll-snap-type: none;
+	user-select: none;
+}
+.hand[hidden] {
+	display: none;
+}
+.hand > li {
+	flex: none;
+	scroll-snap-align: start;
+}
+.hand > li:is(.gone, .drawn) {
+	display: none;
+}
+.pick {
+	display: block;
+	min-inline-size: var(--target);
+	min-block-size: var(--target);
+	padding: 0;
+	border: 0;
+	background: none;
+	border-radius: var(--r-2);
+}
+.pick:focus-visible {
+	outline-offset: calc(var(--focus-w) * -1);
+}
+.hand-toggle,
+.hand-count {
+	display: none;
+}
+@media (--q-precise-hover) {
+	.seat.is-turn
+		.hand
+		> li:hover:not(:has([data-quiet-focus]))
+		.card[data-playable] {
+		--card-shadow: var(--shadow-risen);
+	}
+}
+/* a risen card keeps the playable edge it had at rest: only its shadow rises */
+.hand > .picked .card[data-playable] {
+	--card-shadow: var(--shadow-risen);
+}
+.hand
+	> li:has(.pick:focus-visible:not([data-quiet-focus]))
+	.card[data-playable] {
+	--card-shadow: var(--shadow-risen);
+}
+.hand > .picked {
+	z-index: 1;
+}
+@scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
+	.hand {
+		container-type: inline-size;
+		margin-inline: calc(var(--gutter) * -1);
+	}
+	/* Make room inside the scroll rail without moving the resting row. */
+	.seat .hand:has(> .picked) {
+		padding-block-start: var(--s-2);
+		margin-block-start: calc(-1 * var(--s-2));
+	}
+	.seat .hand > .picked {
+		translate: 0 calc(-1 * var(--s-2));
+	}
+	.seat .hand:not([data-hand-scroll]) {
+		scrollbar-width: none;
+	}
+	.seat {
+		--game-portrait: var(--s-6);
+	}
+	.seat {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* on a phone every plate takes the table's width, so no name meets the edge of a plate that hugs it */
+	.plate {
+		justify-self: stretch;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+	.plate .rung-bar.plate-bar {
+		grid-column: 1 / -1;
+		grid-row: 3;
+		translate: 0 calc(var(--rung-bar-offset) - var(--plate-bar-offset));
+		margin-inline: calc(-1 * var(--s-2));
+	}
+	.who b {
+		max-inline-size: none;
+	}
+	.table:not([data-hand-table]) .who b {
+		font-size: var(--game-label-min);
+	}
+	.plate .score .fig {
+		font-size: var(--t-1);
+	}
+	.table[data-hand-table]:where(:not([data-engine="collect"]))
+		.seat:not(.is-turn)
+		.hand-toggle {
+		grid-column: 3;
+		grid-row: 1 / span 2;
+		display: grid;
+		place-items: center;
+		min-inline-size: var(--target);
+		min-block-size: var(--target);
+		padding: 0;
+		border: 0;
+		border-radius: var(--r-2);
+		background: none;
+		color: var(--ink);
+	}
+	.hand-toggle svg {
+		inline-size: var(--icon-lg);
+		block-size: var(--icon-lg);
+		fill: currentColor;
+		rotate: var(--quarter-turn);
+	}
+	.hand-toggle[aria-expanded="true"] svg {
+		rotate: calc(-1 * var(--quarter-turn));
+	}
+	.table[data-hand-table]:where(:not([data-engine="collect"]))
+		.seat:not(.is-turn)
+		.hand-count {
+		display: inline;
+		font-size: var(--t-1);
+	}
+	.table[data-hand-table]:where(:not([data-engine="collect"]))
+		.seat:not(.is-turn):not([data-hand-open])
+		.hand {
+		display: none;
+	}
+}
+.sign {
+	inline-size: var(--game-icon);
+	block-size: var(--game-icon);
+	flex: none;
+	fill: currentColor;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	overflow: visible;
+}
+/* one mark for one thing: a card with an effect (Last card's ace, queen and king) carries one seal in its
+   index corner, under the rank and the suit: a gold
+   disc with a ring of the card ink's dark tone, the effect's sign inside ("−2", "+2", the ace's four signs) in the gold's
+   ink (10.65:1). One size wherever a card is drawn (the hand, the pile, a played card, the rules' strip, the deck's
+   sheet and its list of marks): 32 across, its sign 16 (t-1), so it reads on the smallest card (the rules' 96). No frame
+   round the card and no badge on its picture. */
+.sp {
+	display: inline-grid;
+	place-items: center;
+	inline-size: var(--seal);
+	block-size: var(--seal);
+	border-radius: var(--r-round);
+	background: var(--gold);
+	color: var(--gold-ink);
+	box-shadow: inset 0 0 0 var(--line) var(--paper-ink);
+	font: 800 var(--t-1) / 1 var(--display);
+}
+.sp svg {
+	inline-size: var(--game-icon);
+	block-size: var(--game-icon);
+	fill: currentColor;
+}
+
+.double-badge {
+	display: inline-grid;
+	place-items: center;
+	min-inline-size: var(--s-7);
+	min-block-size: var(--chip-h);
+	border-radius: var(--r-round);
+	background: var(--gold);
+	color: var(--gold-ink);
+	font: 800 var(--t-2) / 1 var(--display);
+}
+/* The model gives each hand one row in the space between the plate, the bark and the middle. A card keeps its place in that row as the
+   turn passes. The small change in tilt marks the change of turn without sweeping the cards over their neighbours. */
+@scope (
+	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
+) {
+	.seat[data-p] {
+		grid-area: auto;
+	}
+	.seat {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		z-index: 2;
+		display: block;
+		pointer-events: none;
+	}
+	.seat > * {
+		pointer-events: auto;
+	}
+	.seat .plate {
+		position: absolute;
+		inset: var(--plate-y) auto auto var(--plate-x);
+		inline-size: var(--plate-w);
+		min-block-size: var(--plate-h);
+		max-inline-size: none;
+		justify-self: auto;
+	}
+	/* A side plate with an extra text line grows away from its own hand. */
+	.table .seat:not([data-place="top"], [data-place="foot"]) .plate {
+		inset-block: auto calc(100% - var(--plate-y) - var(--plate-h));
+	}
+	.table .plate .plate-bar {
+		position: absolute;
+		grid-column: auto;
+		inset-block-start: calc(100% + var(--plate-bar-offset));
+		inset-inline-start: 50%;
+		translate: -50% 0;
+	}
+	.table .plate .rung-bar.plate-bar {
+		inset-block-start: calc(100% + var(--rung-bar-offset));
+		inset-inline: 0;
+		translate: none;
+	}
+	.seat .hand {
+		--cw: var(--hand-card-width);
+		--card-height: calc(var(--cw) * var(--card-height-share));
+		position: absolute;
+		display: block;
+		inset: calc(var(--row-y) - var(--raise)) auto auto var(--row-x);
+		inline-size: var(--row-w);
+		block-size: calc(var(--card-height) + var(--raise) + var(--hand-gap));
+		margin: 0;
+		padding: 0;
+		overflow: visible;
+		pointer-events: none;
+		scroll-snap-type: none;
+	}
+	.seat .hand > li {
+		position: absolute;
+		inset: var(--raise) auto auto 0;
+		pointer-events: auto;
+		scroll-snap-align: none;
+		rotate: var(--hand-turn, 0deg);
+		translate: calc(var(--i) * var(--row-step) + var(--hand-shift, 0px))
+			var(--hand-drop, 0px);
+		transition:
+			translate var(--dur-fan) var(--e-out),
+			rotate var(--dur-fan) var(--e-out);
+	}
+	.seat
+		.hand[data-hand-scroll]
+		> li:not(.gone, .drawn)
+		~ li:not(.gone, .drawn) {
+		margin-inline-start: calc(var(--row-step) - var(--cw));
+	}
+	/* the card under the pointer or with the focus rises above the row, in its own place: it covers no more of a neighbour than at rest */
+	.table:not([data-engine="collect"])
+		.seat.is-turn
+		.hand
+		> li:has([data-playable]):not(:has([data-quiet-focus])):is(
+			.picked,
+			:hover,
+			:has(.pick:focus-visible)
+		) {
+		translate: calc(var(--i) * var(--row-step) + var(--hand-shift, 0px))
+			calc(var(--raise) * -1);
+	}
+	/* Scrollable rows have real card positions inside the rail. Focus can stop wherever the full face fits. */
+	.table[data-engine="last-card"]
+		.seat.is-turn
+		.hand
+		> li:has([data-playable]):not(:has([data-quiet-focus])):is(
+			.picked,
+			:hover,
+			:has(.pick:focus-visible)
+		) {
+		z-index: 1;
+	}
+	/* a gap cannot be negative, so the cards overlap in a scrolled row by their own margin, at the same step as a row at rest */
+	.seat .hand[data-hand-scroll] {
+		display: flex;
+		gap: 0;
+		overflow: auto hidden;
+		pointer-events: auto;
+	}
+	.seat .hand[data-hand-scroll] > li {
+		position: relative;
+		inset: auto;
+		align-self: flex-start;
+		margin-block-start: var(--raise);
+		translate: var(--hand-shift, 0px) var(--hand-drop, 0px);
+	}
+	.table:not([data-engine="collect"])
+		.seat.is-turn
+		.hand[data-hand-scroll]
+		> li:has([data-playable]):not(:has([data-quiet-focus])):is(
+			.picked,
+			:hover,
+			:has(.pick:focus-visible)
+		) {
+		translate: var(--hand-shift, 0px) calc(-1 * var(--raise));
+	}
+	.table:not([data-engine="ladder"])
+		.seat
+		.hand
+		> li:not(
+			:last-child,
+			.picked,
+			:has(.pick:focus-visible:not([data-quiet-focus])),
+			:hover:has([data-playable])
+		)
+		.caption:not([data-caption="service"]),
+	.table[data-engine="ladder"]
+		.seat
+		.hand:not([data-hand-scroll])
+		> li:not(:last-child)
+		.caption[data-caption="area"] {
+		max-inline-size: max(
+			0px,
+			calc(var(--row-step) - var(--card-rim) - var(--card-caption-clearance))
+		);
+	}
+	.table[data-engine="collect"]
+		.seat.is-turn
+		.hand
+		> li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn)))
+		.card {
+		--collect-icon-inset: var(--surface-hair);
+	}
+	/* A waiting hand's icon fits the strip its neighbour leaves open, even while the cards lean (as published). */
+	.table[data-engine="collect"]
+		.seat:not(.is-turn)
+		.hand
+		> li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn)))
+		.card {
+		--collect-icon-size: min(
+			var(--card-collect-icon),
+			calc(var(--hand-exposed-width, 100cqw) - var(--card-index-inset))
+		);
+	}
+}
+
+@scope (:root[data-screen-class="small-desktop"]) {
+	/* The score can wrap between its parts. Keep the longest part within the plate. */
+	.seat[data-place] .plate {
+		inline-size: min-content;
+		min-inline-size: var(--plate-w);
+		grid-template-columns: max-content minmax(min-content, 1fr);
+	}
+	.seat .plate :is(.stand, .pts) {
+		min-inline-size: min-content;
+	}
+	.seat:not([data-place="right"]) .plate {
+		inset-inline-start: calc(var(--plate-x) + var(--plate-w));
+		translate: -100% 0;
+	}
+	.seat .who b {
+		max-inline-size: min(
+			var(--name-w),
+			calc(var(--plate-w) - var(--game-portrait) - var(--s-5))
+		);
+	}
+}
+
+/* a card dealt to the hand in turn flies with that hand's icon size (features/table-motion.js marks it); the opening deal
+   lays every hand at the waiting look, and the hand in turn takes its own when the lights come up */
+.table[data-engine="collect"]:not([data-opening-deal])
+	:is(.seat.is-turn .hand, .dealing-card[data-to-turn])
+	.card {
+	--collect-icon-size: calc(var(--seat-service-icon) + var(--s-1));
+}
+
+.table[data-engine="last-card"] .seat:not(.is-turn) .hand-count {
+	display: none;
+}
+
+/* a stacked table gives every hand the same row, as wide at a side seat as at the foot, so hands of one length behave alike */
+@scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
+	.table .seat[data-at="right"] .hand {
+		justify-content: safe end;
+	}
+}
+@scope (:root[data-screen-class="phone"]) {
+	.seat .hand,
+	.table .seat:is([data-at="left"], [data-at="right"]) .hand {
+		gap: 0;
+		margin-inline: calc(var(--s-3) - var(--gutter));
+		padding-inline: 0;
+		scroll-padding-inline: 0;
+	}
+	.seat .hand > li {
+		position: relative;
+		isolation: isolate;
+		flex-basis: var(--cw);
+	}
+	/* The frame and its inset share the exposed strip when the next card overlaps it. */
+	.table[data-engine="collect"]
+		.seat.is-turn
+		.hand
+		> li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn)))
+		.card {
+		--collect-icon-inset: min(
+			var(--card-index-inset),
+			calc(
+				var(--phone-hand-step) -
+				var(--collect-icon-size) -
+				var(--surface-hair)
+			)
+		);
+	}
+	.seat .hand > li:has(:focus-visible:not([data-quiet-focus])) {
+		z-index: 1;
+	}
+	.seat .hand > li:not(.gone, .drawn) ~ li:not(.gone, .drawn) {
+		margin-inline-start: calc(var(--phone-hand-step) - var(--cw));
+	}
+	.seat
+		.hand
+		> li:not(:nth-last-child(1 of :not(.gone, .drawn)), :has(:focus-visible))
+		.caption[data-caption="area"] {
+		max-inline-size: calc(
+			var(--phone-hand-step) -
+			var(--card-rim) -
+			var(--card-caption-clearance)
+		);
+	}
+}
+
+/* The face moves inside its place so the pointer stays over the same card through the lift. */
+@media (--q-precise-hover) {
+	@scope (
+		:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
+	) {
+		:is(.table[data-engine="collect"] .hand, .flash-board)
+			> li
+			.pick:enabled
+			> .card {
+			transition: translate var(--dur-fan) var(--e-out);
+		}
+		:is(.table[data-engine="collect"] .hand, .flash-board)
+			> li:not(:has([data-quiet-focus])):is(
+				:hover,
+				:has(.pick:focus-visible)
+			):has(.pick:enabled) {
+			position: relative;
+			z-index: 1;
+		}
+		.table[data-engine="collect"]
+			.seat
+			.hand:not([data-hand-scroll])
+			> li:not(:has([data-quiet-focus])):is(
+				:hover,
+				:has(.pick:focus-visible)
+			):has(.pick:enabled) {
+			position: absolute;
+		}
+		:is(.table[data-engine="collect"] .hand, .flash-board)
+			> li:not(:has([data-quiet-focus])):is(:hover, :has(.pick:focus-visible))
+			.pick:enabled
+			> .card {
+			translate: 0 calc(-1 * var(--hand-gap));
+			--card-shadow: var(--shadow-risen);
+		}
+	}
+}
+
+:where([data-screen-class="phone"]) .seat.is-turn .hand {
+	justify-content: safe center;
+}
+@scope (:root[data-screen-class="phone"]) {
+	.seat:not(.is-turn) .plate {
+		grid-template-columns: auto minmax(0, 1fr) max-content auto;
+		align-items: center;
+	}
+	.seat:not(.is-turn) .plate .stand {
+		grid-column: 3;
+		grid-row: 1;
+	}
+	.seat:not(.is-turn) .plate .pts {
+		display: grid;
+		align-content: center;
+	}
+	.table:is([data-engine="last-card"], [data-engine="flash"]) .plate {
+		min-block-size: calc(
+			3 *
+			var(--t-1) *
+			var(--lh-tight) +
+			var(--s-4) +
+			var(--s-1)
+		);
+	}
+	.table[data-hand-table] .seat:not(.is-turn) .plate .hand-toggle {
+		grid-column: 4;
+	}
+	.seat:not(.is-turn) .plate .collect-aim.plate-bar {
+		grid-column: 2 / 4;
+		grid-row: 2;
+		justify-self: start;
+	}
+}
+@scope (
+	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
+) {
+	.table[data-engine="ladder"] .pts {
+		display: grid;
+	}
+}

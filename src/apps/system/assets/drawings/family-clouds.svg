@@ -1,8 +1,0 @@
-  <svg class="sh-art" viewBox="0 0 300 96" role="img" aria-label="{{label}}">
-    <defs><path id="fc" d="M19 47H56V34H49.75A15 15 0 1 0 21.26 25.24A11 11 0 1 0 19 47Z"/><clipPath id="sh-set"><rect x="216" y="0" width="84" height="74"/></clipPath></defs>
-    <g transform="translate(4 18) scale(1.3)"><use href="#fc" transform="translate(3 3)" fill="#2a84de"/><use href="#fc" fill="#ffd400"/></g>
-    <g transform="translate(76 18) scale(1.3)"><use href="#fc" transform="translate(3 3)" fill="#1f3566"/><use href="#fc" fill="#8cc5f0"/></g>
-    <g transform="translate(148 18) scale(1.3)"><use href="#fc" transform="translate(3 3)" fill="#0c1611"/><use href="#fc" fill="#3d9b69"/></g>
-    <g clip-path="url(#sh-set)"><g transform="translate(220 34) scale(1.3)"><use href="#fc" transform="translate(3 3)" fill="#2b2140"/><use href="#fc" fill="#f27a5d"/></g></g>
-    <rect x="212" y="74" width="84" height="6" rx="3" fill="#2b2140"/>
-  </svg>

@@ -1,0 +1,2 @@
+// Printed and live faces use the same suit word keys.
+export const suitWord = (suit) => "suit." + suit;

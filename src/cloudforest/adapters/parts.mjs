@@ -1,0 +1,80 @@
+// Parts are checked by the family loader before they are supplied to the table.
+import { readPageNotices } from "../../shared/windows/page-notices.mjs";
+import { word } from "./script-words.mjs";
+import {
+	PARTS_DIRECTORY,
+	TABLE_STYLE_FILE,
+} from "../pages/resource-addresses.mjs";
+import { pageDocument, root } from "../board-page.mjs";
+
+let loader;
+export let decks;
+let tableStyles;
+export const ForestPartError = class ForestPartError extends Error {
+	constructor(message, options) {
+		super(message, options);
+		this.name = "ForestPartError";
+	}
+};
+
+export async function part(name) {
+	const result = await loader.retry(name);
+	if (result.state !== "ready") throw new ForestPartError(result.reason);
+	return result.content;
+}
+
+export function showForestNotice(key, owner, retry) {
+	readPageNotices().show({ owner, words: word(key), label: key, retry });
+}
+
+export function showPartError(error, owner, retry) {
+	if (!(error instanceof ForestPartError)) return showGameProblem(error);
+	console.error(error);
+	showForestNotice("notice.part", owner, retry);
+}
+
+export function showGameProblem(error) {
+	console.error(error);
+	showForestNotice("notice.problem", reloadGame, reloadGame);
+}
+
+export function styleTable() {
+	if (!tableStyles)
+		tableStyles = new Promise((resolve, reject) => {
+			const sheet = pageDocument.createElement("link");
+			sheet.rel = "stylesheet";
+			sheet.href = TABLE_STYLE_FILE;
+			sheet.onload = resolve;
+			sheet.onerror = () => {
+				sheet.remove();
+				tableStyles = null;
+				reject(new ForestPartError(TABLE_STYLE_FILE + " did not load"));
+			};
+			pageDocument.getElementById("table-style-end").before(sheet);
+		});
+	return tableStyles;
+}
+export async function loadDecks(ids) {
+	await Promise.all(
+		ids
+			.filter((id) => !decks.has(id))
+			.map(async (id) => {
+				const cards = await part("deck-" + id);
+				decks.set(
+					id,
+					cards.map((card) => ({ ...card, area: id })),
+				);
+			}),
+	);
+}
+export function initializeParts() {
+	loader = window.CTales.parts.start({
+		base: PARTS_DIRECTORY + "/",
+		index: root?.dataset?.partList || undefined,
+	});
+	decks = new Map();
+}
+
+function reloadGame() {
+	location.reload();
+}
