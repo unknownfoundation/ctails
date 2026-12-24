@@ -29,6 +29,7 @@ import {
 } from "../../../consts/game-vocabulary.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { soundOn, play } from "../../../adapters/sound-cues.mjs";
+import { startMotionAnimation } from "../../../../shared/motion/motion.mjs";
 
 let spokenPrompt;
 // a whole owl line with the seat's portrait where its name stands in the words, so every line shows the seat the same way: by its animal
@@ -64,7 +65,7 @@ export function showTableSpeech() {
 	const speech = stopOwlSpeech(table, findElement);
 	const duration = readMilliseconds("--table-speech-time");
 	const hold = 1 - readMilliseconds("--dur-light") / duration;
-	paintOwlSpeech(speech, duration, hold);
+	paintOwlSpeech(speech, duration, hold, startMotionAnimation);
 	if (soundOn) play("critter");
 }
 export function paintDealOwl(tablePosition) {

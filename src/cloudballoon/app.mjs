@@ -1,5 +1,6 @@
 // The guarded quiz startup waits for the catalogue before it begins the entrance.
 import { startQuizPage } from "./adapters/core.mjs";
+import { bindMotionPreference } from "../shared/motion/motion.mjs";
 import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/windows/page-notices.mjs";
@@ -32,6 +33,7 @@ export const readLastCloud = () =>
 export async function startPage(settings) {
 	if (!startQuizPage(settings, readQuizElements)) return;
 	bindKeyboard(settings.familyBindings, settings.productBindings);
+	bindMotionPreference();
 	bindScrollbarRoom();
 	bindPageNotices();
 	bindSiteBar();

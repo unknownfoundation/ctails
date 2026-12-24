@@ -11,6 +11,7 @@ import {
 	serviceGroupsById,
 	servicesByCardKey,
 	catalogueLabels,
+	leftOutReport,
 } from "./read-quiz-data.mjs";
 
 export { aboutRecord, serviceGroupsById, servicesByCardKey, catalogueLabels };
@@ -44,6 +45,7 @@ export const { reviewCases: reviewCasesByState, reviewQuestions } =
 		parts,
 		questionPool.parts[defaultQuizRow.id].questions,
 		reviewConfig.lengthCount,
+		leftOutReport,
 	);
 export const readingReport = buildReviewSittingReport(
 	reviewQuestions,

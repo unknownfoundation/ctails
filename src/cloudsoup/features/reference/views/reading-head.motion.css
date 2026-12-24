@@ -22,14 +22,16 @@
 
 /* The overprinted inks settle without hiding content or making the reader wait. */
 .inked .masthead .plate::before {
-	animation: register-first var(--dur-register) var(--easing-settle) both;
+	animation: register-first calc(var(--dur-register) * var(--motion-share))
+		var(--easing-settle) both;
 }
 .script-ready:not(.inks-ready) .main .masthead .plate::before {
 	opacity: 1;
 	transform: var(--register-first-from);
 }
 .inked .masthead .plate > h2[data-ink]::before {
-	animation: register-third var(--dur-register) var(--easing-settle) both;
+	animation: register-third calc(var(--dur-register) * var(--motion-share))
+		var(--easing-settle) both;
 }
 .script-ready:not(.inks-ready) .main .masthead .plate > h2[data-ink]::before {
 	opacity: 1;

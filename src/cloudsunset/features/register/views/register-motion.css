@@ -1,16 +1,19 @@
 :root:not(.is-entered) .cell-count {
-	animation: count-rise var(--duration-6) var(--easing-in-out)
-		calc(var(--duration-7) - var(--duration-6)) both;
+	animation: count-rise calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out)
+		calc((var(--duration-7) - var(--duration-6)) * var(--motion-share)) both;
 }
 /* An entry opens: its card arrives from under the row, the plus turns to a minus */
 .row.is-open > .card,
 .gone-by[open] > .rows,
 .year[open] > .rows {
-	animation: card-open var(--duration-3) var(--easing-out) both;
+	animation: card-open calc(var(--duration-3) * var(--motion-share))
+		var(--easing-out) both;
 }
 /* A changed count rises into place. */
 .is-entered .is-recount {
-	animation: recount var(--duration-2) var(--easing-out) both;
+	animation: recount calc(var(--duration-2) * var(--motion-share))
+		var(--easing-out) both;
 }
 @keyframes count-rise {
 	from {

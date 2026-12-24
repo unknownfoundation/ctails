@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { runInNewContext } from "node:vm";
 import { renderQuizPage } from "../../../../../src/cloudballoon/build/templates/page.mjs";
 import {
 	listMarkupNodes,
 	parseHtml,
 } from "../../../../../src/shared/build/html.mjs";
+import { probeBundleFallback } from "../../../../support/shared/probe-bundle-fallback.mjs";
 import { PAGE_ASSETS } from "../../../../../scripts/build/render-pages/settings.mjs";
 
 it("publishes the static quiz, native windows and ordered scripts for the built page", () => {
@@ -20,7 +20,7 @@ it("publishes the static quiz, native windows and ordered scripts for the built 
 	assert.match(html, /<dialog[^>]+id="dialog-set"/);
 	assert.match(
 		html,
-		/<script src="sound.js" defer><\/script>\s*<script src="balloon.js" defer onerror=/,
+		/<script src="sound.js" defer><\/script>\s*<script src="balloon.js" defer data-bundle><\/script>/,
 	);
 });
 
@@ -34,9 +34,11 @@ it("hands the page back to the styles of a page without a script when its script
 	const pageScript = scripts.find(
 		(node) => node.attributes.src === "balloon.js",
 	);
-	const document = { documentElement: { className: "script-not-ready" } };
-	runInNewContext(early.children[0].text, { document });
-	assert.equal(document.documentElement.className, "script-ready");
-	runInNewContext(pageScript.attributes.onerror, { document });
-	assert.equal(document.documentElement.className, "script-not-ready");
+	const documentElement = { className: "script-not-ready" };
+	const probe = probeBundleFallback(early.children[0].text, documentElement);
+	assert.equal(documentElement.className, "script-ready");
+	probe.failScript({});
+	assert.equal(documentElement.className, "script-ready");
+	probe.failScript(pageScript.attributes);
+	assert.equal(documentElement.className, "script-not-ready");
 });

@@ -24,8 +24,10 @@
 }
 
 #about:modal {
-	animation: rise-in var(--duration-3) var(--easing-out) both;
+	animation: rise-in calc(var(--duration-3) * var(--motion-share))
+		var(--easing-out) both;
 }
 #about:modal::backdrop {
-	animation: fade-in var(--duration-3) var(--easing-out) both;
+	animation: fade-in calc(var(--duration-3) * var(--fade-share))
+		var(--easing-out) both;
 }

@@ -124,7 +124,6 @@ export const setHandCount = async (page, { seat, count, playable = false }) => {
     if (!source) return false;
     hand.replaceChildren(...Array.from({length:${count}},() => source.cloneNode(true)));
     hand.querySelectorAll(':scope > li').forEach((card,index) => card.style.setProperty('--index',index));
-    hand.style.setProperty('--hand-count',${count});
     window.dispatchEvent(new Event('resize'));
     return hand.children.length;
   })()`);

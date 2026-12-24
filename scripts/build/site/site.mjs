@@ -9,6 +9,8 @@ import { BALLOON_CATALOGUE } from "../../shared/config/balloon-catalogue.mjs";
 import { REPOSITORY_SCRATCH } from "../../shared/config/repository-scratch.mjs";
 import { PART_DELIVERY } from "../../shared/config/part-delivery.mjs";
 import { join, relative } from "node:path";
+import { formatLeftOutBlock } from "../../../src/shared/build/select-held-records.mjs";
+import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
 import { ROOT } from "../../../src/shared/build/source-files.mjs";
 import { BUILD_STAGES } from "./list-build-stages.mjs";
 import { DELIVERY } from "./settings.mjs";
@@ -31,6 +33,7 @@ export const runSiteCommand = (
 		build = buildCompleteSite,
 		writeLine = writeOutputLine,
 		writeProblem = writeProblemLine,
+		readLeftOutBlock = () => [],
 	} = {},
 ) => {
 	if (
@@ -52,17 +55,21 @@ export const runSiteCommand = (
 			balloonCatalogue: BALLOON_CATALOGUE,
 			scratch: REPOSITORY_SCRATCH,
 		};
-		writeLine(
-			args[0] === "--build"
-				? build(root, BUILD_STAGES, settings)
-				: assemble(
-						root,
-						args.length
-							? args[0].slice("--out=".length)
-							: relative(workingFolder, join(root, DELIVERY.folder)),
-						settings,
-					),
-		);
+		if (args[0] === "--build") {
+			const summary = build(root, BUILD_STAGES, settings);
+			// The summary stays the last line of the build.
+			for (const line of readLeftOutBlock()) writeLine(line);
+			writeLine(summary);
+		} else
+			writeLine(
+				assemble(
+					root,
+					args.length
+						? args[0].slice("--out=".length)
+						: relative(workingFolder, join(root, DELIVERY.folder)),
+					settings,
+				),
+			);
 	} catch (error) {
 		writeProblem(`site: ${error.message}`);
 		return 1;
@@ -70,4 +77,7 @@ export const runSiteCommand = (
 	return 0;
 };
 
-if (import.meta.main) process.exitCode = runSiteCommand(process.argv.slice(2));
+if (import.meta.main)
+	process.exitCode = runSiteCommand(process.argv.slice(2), {
+		readLeftOutBlock: () => formatLeftOutBlock(listProductsInBarOrder()),
+	});

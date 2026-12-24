@@ -9,6 +9,7 @@ import { gameData, stackedArrangement } from "../../../game-tables.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { end, main } from "../../../board-page.mjs";
 import { play } from "../../../adapters/sound-cues.mjs";
+import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
 import {
 	clearPageTask,
 	schedulePageTask,
@@ -46,6 +47,11 @@ export function startEndCeremony(
 	hasWinner,
 	stopEndCeremony,
 ) {
+	if (readReducedMotion()) {
+		if (hasWinner && isEndingScreenShown(main)) play("win");
+		stopEndCeremony();
+		return;
+	}
 	const [allAt, finish] = timing.slice(placeCount);
 	paintAwardLength(end, allAt, finish - allAt);
 	const unit = readMilliseconds("--award-unit");

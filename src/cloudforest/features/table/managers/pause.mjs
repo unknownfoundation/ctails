@@ -253,12 +253,12 @@ export async function paintPlayCover(tablePosition, action) {
 	applyPlayWake();
 }
 
+// A left tab or a sleeping device covers the table until the player returns, so End game waits for that return.
 function isEndGameAvailable({ covers }) {
-	const interruptedPause =
-		covers.includes(COVER_REASON_PAUSE) &&
-		(covers.includes(COVER_REASON_AWAY) || covers.includes(COVER_REASON_SLEEP));
+	const isInterrupted =
+		covers.includes(COVER_REASON_AWAY) || covers.includes(COVER_REASON_SLEEP);
 	return (
-		!interruptedPause && playing.actions().some(({ type }) => type === ABANDON)
+		!isInterrupted && playing.actions().some(({ type }) => type === ABANDON)
 	);
 }
 

@@ -5,6 +5,10 @@ import {
 import { readFragmentId } from "../../../../shared/addresses/read-fragment-id.mjs";
 import { focusWithoutRing } from "../../../adapters/reference-page.mjs";
 import {
+	readReducedMotion,
+	scrollWithMotion,
+} from "../../../../shared/motion/motion.mjs";
+import {
 	AREA_LINK,
 	GROUP_SQUARE,
 	MARKS,
@@ -58,7 +62,8 @@ export function buildReadingControls(page, keyboard) {
 		readBounds,
 		readMarks,
 		readViewportHeight: page.layout?.readViewportHeight,
-		scrollTo: (element, options) => element.scrollIntoView(options),
+		scrollTo: (element, options) => scrollWithMotion(element, options, browser),
+		isMotionReduced: () => readReducedMotion(browser),
 		focusTargetHeading(target) {
 			const section = target.classList.contains("section-alias")
 				? target.parentElement

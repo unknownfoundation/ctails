@@ -1,4 +1,5 @@
 // Reconcile the question membership the browser reads with the converted areas, in their published order.
+import { readLeftOutReport } from "../../../src/shared/build/select-held-records.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import {
 	readSourceRecord,
@@ -11,6 +12,14 @@ import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 
 const readPageText = (page) => readFileSync(page, "utf8");
 
+// The identities the build's report names for a site: each record it left out of any file.
+const listLeftOutIds = (site) =>
+	new Set(
+		Object.values(site?.files ?? {})
+			.flat()
+			.map(({ id }) => id),
+	);
+
 export const checkBalloonCatalogue = (
 	root,
 	siteSourceFolder,
@@ -19,6 +28,7 @@ export const checkBalloonCatalogue = (
 		settings,
 		readPage = readPageText,
 		readSources = buildSourceFileReader,
+		readReport = readLeftOutReport,
 	},
 ) => {
 	const sources = readSources(root);
@@ -28,7 +38,10 @@ export const checkBalloonCatalogue = (
 	try {
 		const { areaIds, rows } = readInlineCatalogue(readPage(page));
 		const areas = parseAreaQuestionIds(areaIds);
+		// A quiz or a question the build left out is not in the page, and is not expected there.
+		const leftOut = listLeftOutIds(readReport(root).cloudballoon);
 		const catalogue = read(settings.catalogueFile);
+		catalogue.quizzes = catalogue.quizzes.filter(({ id }) => !leftOut.has(id));
 		const rules = resolveSourceRecordPath(
 			join(siteSourceFolder, settings.rulesFile),
 			sources.exists,
@@ -41,8 +54,9 @@ export const checkBalloonCatalogue = (
 		const counts = checkCatalogueQuestions(areas, catalogue.areas, (area) =>
 			read(join(settings.areaFolder, area + ".json")).questions.filter(
 				(question) =>
-					shouldOfferTwoAnswerQuestions ||
-					question.choices.filter((choice) => choice.is_right).length === 1,
+					!leftOut.has(question.id) &&
+					(shouldOfferTwoAnswerQuestions ||
+						question.choices.filter((choice) => choice.is_right).length === 1),
 			),
 		);
 

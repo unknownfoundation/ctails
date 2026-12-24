@@ -1,0 +1,85 @@
+// Every record of Soup is checked against its schema; a record that fails, or that refers to one left out, is left out.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { selectHeldReference } from "../../../../../src/cloudsoup/build/content/select-held-reference.mjs";
+import { buildHeldProbe } from "../../../../support/shared/build-held-probe.mjs";
+import { ROOT } from "../../../../../scripts/shared/testing/roots.mjs";
+
+const DATA = join(ROOT, "data/cloudsoup");
+const readData = (name) => JSON.parse(readFileSync(join(DATA, name), "utf8"));
+const select = buildHeldProbe(readData, selectHeldReference);
+const listCardIds = ({ areas }) =>
+	areas.flatMap(({ cards }) => cards.map(({ id }) => id));
+const listLeftOutCards = ({ leftOut }) =>
+	leftOut.filter(({ file }) => file.startsWith("cards/"));
+
+describe("the records Soup holds", () => {
+	const whole = select();
+
+	it("leaves nothing out of the data as it stands", () => {
+		assert.deepEqual(whole.report.leftOut, []);
+	});
+
+	it("leaves out a card that fails its schema, each card whose lines point to it and each group whose rows describe it, and keeps the rest", () => {
+		const { held, report } = select({
+			"cards/storage.json": (cards) =>
+				cards.map(({ checkedOn, ...card }) =>
+					card.id === "amazon-efs" ? card : { checkedOn, ...card },
+				),
+		});
+		const left = listLeftOutCards(report);
+		const leftIds = new Set(left.map(({ id }) => id));
+		const efs = left.find(({ id }) => id === "amazon-efs");
+		assert.match(efs.error, /checkedOn/);
+		assert.ok(
+			left.some(({ followed }) => followed?.includes("amazon-efs")),
+			"a card of the family points to the card",
+		);
+		assert.equal(
+			listCardIds(held).some((id) => leftIds.has(id)),
+			false,
+		);
+		assert.ok(
+			report.leftOut.some(({ file }) => file.endsWith(".groups")),
+			"the group that compares the card is left out",
+		);
+		assert.ok(listCardIds(held).length > 0);
+		assert.equal(
+			listCardIds(held).includes("amazon-cloudfront"),
+			listCardIds(whole.held).includes("amazon-cloudfront"),
+		);
+	});
+
+	it("leaves out a card whose group the area lacks, and names the group", () => {
+		const { report } = select({
+			"cards/migration.json": (cards) =>
+				cards.map((card) =>
+					card.id === "aws-datasync"
+						? { ...card, group: "no-such-group" }
+						: card,
+				),
+		});
+		const entry = listLeftOutCards(report).find(
+			({ id }) => id === "aws-datasync",
+		);
+		assert.deepEqual(entry.followed, ["migration/no-such-group"]);
+	});
+
+	it("leaves out a broken bundled asset without stopping the build", () => {
+		const { held, report } = select({
+			"index.json": (index) => ({
+				...index,
+				assets: index.assets.map(({ licence, ...asset }, position) =>
+					position === 0 ? asset : { licence, ...asset },
+				),
+			}),
+		});
+		assert.equal(held.index.assets.length, whole.held.index.assets.length - 1);
+		assert.deepEqual(
+			report.leftOut.map(({ file }) => file),
+			["index.json.assets"],
+		);
+	});
+});

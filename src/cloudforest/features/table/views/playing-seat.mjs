@@ -148,7 +148,6 @@ export function paintSeatHand(
 		if (hand.children[index] !== row)
 			hand.insertBefore(row, hand.children[index] ?? null);
 	});
-	hand.style.setProperty("--hand-count", cards.length);
 	hand.scrollLeft = scroll;
 	hand.hidden = hidden;
 	return hand;

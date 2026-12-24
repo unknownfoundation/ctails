@@ -2,10 +2,13 @@
 import { startBoardPage, root, table } from "./board-page.mjs";
 import {
 	bindViewportResize,
-	readReducedMotion,
 	readViewportClass,
 	readViewportHeight,
 } from "./features/layout/layout.mjs";
+import {
+	bindMotionPreference,
+	readReducedMotion,
+} from "../shared/motion/motion.mjs";
 import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/windows/page-notices.mjs";
@@ -142,6 +145,7 @@ import {
 	bindEnding,
 	showPlayReport,
 	readEndingAction,
+	applyReducedEndingMotion,
 	readReplayControl,
 } from "./features/ending/ending.mjs";
 import { startScriptWords } from "./adapters/script-words.mjs";
@@ -163,6 +167,7 @@ export function startPage(settings) {
 		bindNextFieldKeyAction();
 		bindPauseOwlKeyAction();
 	});
+	bindMotionPreference(globalThis, applyReducedEndingMotion);
 	bindOpeningFeatures();
 	bindPlayFeatures();
 	bindScrollbarRoom();

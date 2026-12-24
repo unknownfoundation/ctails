@@ -4,7 +4,7 @@ import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { formatPartRegistration } from "../../../shared/build/packed-parts.mjs";
-import { buildCardKey } from "../../features/quiz/quiz.mjs";
+import { listQuestionCardKeys } from "../../features/quiz/quiz.mjs";
 import {
 	areaNamesById,
 	serviceGroupsById,
@@ -66,16 +66,7 @@ function buildAreaPartQuestion({
 }
 
 export function formatAreaPart(id, questions) {
-	const serviceIds = new Set(
-		questions.flatMap((question) => [
-			...question.services.map((service) =>
-				buildCardKey({ area: question.area, service }),
-			),
-			...question.thread
-				.filter((line) => line.card.area !== null)
-				.map((line) => buildCardKey(line.card)),
-		]),
-	);
+	const serviceIds = new Set(questions.flatMap(listQuestionCardKeys));
 	const services = Object.fromEntries(
 		[...serviceIds].map((key) => {
 			const {

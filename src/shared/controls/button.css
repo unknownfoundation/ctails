@@ -61,7 +61,8 @@
 	overflow-wrap: anywhere;
 	font-weight: var(--label-weight);
 	line-height: var(--line-height-wrap);
-	transition: transform var(--duration-1) var(--easing-out);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
 }
 .action-button > span {
 	padding: var(--button-padding, var(--button-default-padding));

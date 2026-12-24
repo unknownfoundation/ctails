@@ -1,4 +1,5 @@
 /* The dim fades as the sheet opens. */
 .dim[data-enter] {
-	animation: fade-in var(--duration-3) var(--easing-out) both;
+	animation: fade-in calc(var(--duration-3) * var(--fade-share))
+		var(--easing-out) both;
 }

@@ -12,8 +12,14 @@ import { checkRecord } from "../../../shared/build/schema.mjs";
 import { config, deck, startPageSettings } from "./page-settings.mjs";
 import { buildRankFactsFromBands } from "../../engine/deck/deck-vocabulary.mjs";
 import { writeBuildProblem } from "../../../shared/build/problems.mjs";
+import {
+	buildLeftOutReport,
+	selectHeldFile,
+} from "../../../shared/build/select-held-records.mjs";
+import { selectHeldForestRecords } from "./select-held-forest-records.mjs";
 
 const SERVICE_NOUN = "service";
+export const leftOutReport = buildLeftOutReport("cloudforest");
 let fieldOrder,
 	exportedRuleBook,
 	aboutCredits,
@@ -35,16 +41,26 @@ let fieldOrder,
 export function startPageContent() {
 	if (rankFactsByRank) return;
 	startPageSettings();
-	fieldOrder = readData("display/fields");
+	// The display order reads first: it orders the records the others hold.
+	fieldOrder = readHeldData(
+		"display/fields",
+		{ "": ({ file, path }) => file + "#" + path.join(".") },
+		readData,
+	);
 	exportedRuleBook = readData("rules/book");
-	const read = (name) => readOrderedRecord("review/" + name);
-	aboutCredits = readOrderedRecord("about/credits");
-	services = read("services");
-	cards = read("cards");
+	const read = (name, lists) => readHeldData("review/" + name, lists);
+	aboutCredits = readHeldData("about/credits", { assets: ({ id }) => id });
+	services = read("services", { "": ({ id }) => id });
+	cards = read("cards", {
+		sheet: ({ suit, rank }) => suit + rank,
+		table: ({ id }) => id,
+	});
 	// The review record still needs its declared display-field order checked.
-	read("questions");
-	({ animals, players, typing } = read("players"));
-	configuredSeats = read("seats");
+	read("questions", { "": ({ id }) => id });
+	({ animals, players, typing } = read("players", {
+		players: ({ id }) => id,
+	}));
+	configuredSeats = read("seats", { "": ({ at }) => at });
 	const owlLocale = readSourceRecord(
 		buildSourceFileReader(REPOSITORY_ROOT).read(
 			join(siteSourceFolder, "locales", "owl.mjs"),
@@ -64,17 +80,7 @@ export function startPageContent() {
 	owlVariants = Object.freeze(
 		buildOwlVariants(gameLines, config.owl.minimumVariants),
 	);
-	ruleSections = JSON.parse(
-		buildSourceFileReader(REPOSITORY_ROOT).read(
-			join(
-				REPOSITORY_ROOT,
-				readDataFolder(),
-				"cloudforest/content",
-				"rule-sections.json",
-			),
-			"utf8",
-		),
-	);
+	ruleSections = readHeldData("content/rule-sections", {}, readData);
 
 	findService = buildIdLookup(services, SERVICE_NOUN);
 	findPlayer = buildIdLookup(players, "player");
@@ -175,36 +181,41 @@ const findSeatedPlayer = (i) => findPlayer(configuredSeats[i].player);
 // Forest stores the deal order and catalogue order separately. Parts share the dealt cards.
 export function readForest(readExported = readOrderedRecord) {
 	startPageContent();
-	const gameRecords = [];
-	const readRecord = (name) => {
-		const record = readExported(name);
-		gameRecords.push([name, structuredClone(record)]);
-		return record;
-	};
-	const pages = buildDeckPageIndex(readRecord("deck/pages"));
-	const cards = buildDealtCards(readRecord("deck/cards"), pages);
-	const areas = readRecord("deck/areas");
-	const parts = buildAreaDecks(areas, cards);
-	const nameSuggestions = buildFrozenRecord(readRecord("setup/names"));
+	// A record that fails its schema, and every record that refers to one left out, is left out and named; the deck is dealt from what holds.
+	const held = selectHeldForestRecords({
+		readRecord: readExported,
+		readSchema: readData,
+		report: leftOutReport,
+	});
+	const pages = buildDeckPageIndex(held.pages);
+	const cards = buildDealtCards(held.cards, pages);
+	const parts = buildAreaDecks(held.areas, cards);
+	const nameSuggestions = buildFrozenRecord(held.names);
 	const names = requireValidNameSuggestions(nameSuggestions);
-	const places = readRecord("deck/places"),
-		review = readRecord("deck/review");
-	const asks = buildFrozenRecord(readRecord("setup/asks")),
-		book = readRecord("rules/book");
-	const fingerprint = calculateGameFingerprint(gameRecords);
+	const asks = buildFrozenRecord(held.asks);
+	const fingerprint = calculateGameFingerprint([
+		["deck/pages", held.pages],
+		["deck/cards", held.cards],
+		["deck/areas", held.areas],
+		["setup/names", held.names],
+		["deck/places", held.places],
+		["deck/review", held.review],
+		["setup/asks", held.asks],
+		["rules/book", held.book],
+	]);
 	return {
 		fingerprint,
 		parts,
 		cards,
 		pages,
-		areaNames: Object.fromEntries(areas.map(({ id, name }) => [id, name])),
-		places,
-		review,
+		areaNames: Object.fromEntries(held.areas.map(({ id, name }) => [id, name])),
+		places: held.places,
+		review: held.review,
 		names,
 		nameSuggestions,
 		nameLimit: config.seatNames.maximumCharacters,
 		asks,
-		rules: buildFrozenRecord({ ...book, fingerprint }),
+		rules: buildFrozenRecord({ ...held.book, fingerprint }),
 	};
 }
 
@@ -215,6 +226,22 @@ const readData = (name) =>
 			"utf8",
 		),
 	);
+
+// A file the page reads whole: each record of its lists is checked against its schema, and one that fails is left out and named.
+function readHeldData(name, lists, read = readOrderedRecord) {
+	return selectHeldFile({
+		file: name + ".json",
+		ignore: ["$comment"],
+		report: leftOutReport,
+		schema: readData(
+			name.startsWith("content/")
+				? name + ".schema"
+				: "schemas/" + name + ".schema",
+		),
+		value: read(name),
+		lists,
+	});
+}
 
 const buildIdLookup = (list, what) => {
 	const recordsById = new Map(list.map((record) => [record.id, record]));

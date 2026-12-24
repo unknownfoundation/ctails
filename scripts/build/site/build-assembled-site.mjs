@@ -1,4 +1,5 @@
 // Commit the distribution as one complete output so readers never receive a partial site.
+import { renderPageWithContentPolicy } from "../../../src/shared/build/content-policy.mjs";
 import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { findScriptAddress } from "../../shared/delivery/script-addresses.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
@@ -16,8 +17,10 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import { createRequire } from "node:module";
 import { isDeepStrictEqual } from "node:util";
 import { checkBalloonCatalogue } from "../../shared/records/check-balloon-catalogue.mjs";
+import { readLeftOutReport } from "../../../src/shared/build/select-held-records.mjs";
 import { calculateFirstLoadWeight } from "../../shared/delivery/first-load-weight.mjs";
 import {
 	listParts,
@@ -46,6 +49,23 @@ import {
 } from "../../shared/delivery/read-distribution-inventory.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 import { buildProductFeatureReader } from "../../shared/repository/build-product-feature-reader.mjs";
+
+const require = createRequire(import.meta.url);
+const CARD_FILE = /^cards\/[^/]+\.json$/;
+
+// The page of each card the product's build left out: it was never built, so the assembly does not look for it. The product names its own page paths, and loads only when a card was left out.
+const readLeftOutCardPages = (root, product, sourceFolder) => {
+	const files = readLeftOutReport(root)[product]?.files ?? {};
+	const cards = Object.entries(files).filter(([file]) => CARD_FILE.test(file));
+	if (cards.length === 0) return [];
+	const { buildCardPagePath } = require(
+		join(root, sourceFolder, product, "build/paths.mjs"),
+	);
+
+	return cards.flatMap(([file, entries]) =>
+		entries.map(({ id }) => buildCardPagePath(basename(file, ".json"), id)),
+	);
+};
 
 function* listAssemblyFiles(folder, prefix, { files, allowEmpty = true }) {
 	const entries = files.readdirSync(join(folder, prefix), {
@@ -152,6 +172,7 @@ const physicalAssembly = {
 	readFeatures: buildProductFeatureReader,
 	readParts: resolveParts,
 	checkCatalogue: checkBalloonCatalogue,
+	readLeftOutPages: readLeftOutCardPages,
 	readAgents: readRobotsAgents,
 	renderLanding: renderRootPage,
 	buildProduct: runProductBuild,
@@ -176,10 +197,12 @@ const listDistributionMembers = (
 			readBuild,
 			readParts,
 			checkCatalogue,
+			readLeftOutPages = () => [],
 		},
 	},
 ) => {
 	const dist = join(root, delivery.folder);
+	const { sourceFolder } = delivery.features.layout;
 	const { hasFeature } = readFeatures(root, delivery.features);
 	const sources = readSources(root);
 
@@ -202,9 +225,17 @@ const listDistributionMembers = (
 			);
 		if (styles) requireFile(files, join(dist, styles.out), "declared output");
 		const dependencies = new Map();
+		// A page the product left out with a record of its data was never built, and is not looked for.
+		const leftOutPages = new Set(
+			hasFeature(product, "reference")
+				? readLeftOutPages(root, product, sourceFolder)
+				: [],
+		);
 		for (const page of new Set([
 			home,
-			...Object.keys(pages).map((pageName) => join(dist, pageName)),
+			...Object.keys(pages)
+				.filter((pageName) => !leftOutPages.has(pageName))
+				.map((pageName) => join(dist, pageName)),
 		])) {
 			requireFile(files, page, "declared page");
 			const { missing } = calculateFirstLoadWeight(page, {
@@ -346,7 +377,10 @@ const writeAssemblyMetadata = (
 ) => {
 	files.writeFileSync(
 		join(destination, landing.file),
-		renderPageWithRobotsMetadata(renderLanding(root, landing), agents),
+		renderPageWithRobotsMetadata(
+			renderPageWithContentPolicy(renderLanding(root, landing)),
+			agents,
+		),
 	);
 	files.writeFileSync(join(destination, robots), renderRobotsFile(agents));
 	files.writeFileSync(

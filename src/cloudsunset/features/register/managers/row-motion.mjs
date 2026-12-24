@@ -3,6 +3,7 @@ import { FLIP_ROW_COUNT } from "../config/register-layout.mjs";
 import { scheduleFrame } from "../../../adapters/animation-frame.mjs";
 import { measureRowLayout } from "../adapters/register-controls.mjs";
 import { readRegisterBrowser } from "../adapters/register-page.mjs";
+import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
 import {
 	paintRowDisplacementEnd,
 	paintRowDisplacement,
@@ -11,9 +12,10 @@ import {
 } from "../views/following-rows.mjs";
 
 export function measureFollowingRows(row, isAnimated) {
-	const followingRows = isAnimated
-		? readFollowingRows(row, FLIP_ROW_COUNT)
-		: [];
+	const followingRows =
+		isAnimated && !readReducedMotion(readRegisterBrowser())
+			? readFollowingRows(row, FLIP_ROW_COUNT)
+			: [];
 	return { followingRows, before: followingRows.map(readRowTop) };
 }
 

@@ -3,16 +3,18 @@
 	transform-box: fill-box;
 }
 .inked .bowl .register-yellow {
-	animation: register-bowl-yellow var(--dur-register) var(--easing-settle) both;
+	animation: register-bowl-yellow
+		calc(var(--dur-register) * var(--motion-share)) var(--easing-settle) both;
 }
 .inked .bowl .register-blue {
-	animation: register-bowl-blue var(--dur-register) var(--easing-settle) both;
+	animation: register-bowl-blue calc(var(--dur-register) * var(--motion-share))
+		var(--easing-settle) both;
 }
 
 /* The initials retain their places while the name unfolds. */
 .inked .display-remainder {
-	animation: name-word-grow var(--dur-name) var(--easing-out) var(--delay-name)
-		both;
+	animation: name-word-grow calc(var(--dur-name) * var(--motion-share))
+		var(--easing-out) calc(var(--delay-name) * var(--motion-share)) both;
 }
 
 @keyframes register-bowl-yellow {

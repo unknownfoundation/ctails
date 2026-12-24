@@ -3,7 +3,8 @@
 .year > summary,
 .gone-by > summary {
 	box-shadow: 0 var(--button-offset) 0 var(--violet);
-	transition: transform var(--duration-1) var(--easing-out);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
 }
 .year > summary:hover,
 .gone-by > summary:hover {
@@ -39,7 +40,8 @@
 }
 
 .group-knob::after {
-	transition: transform var(--duration-2) var(--easing-out);
+	transition: transform calc(var(--duration-2) * var(--motion-share))
+		var(--easing-out);
 }
 details[open] > summary .group-knob::after {
 	transform: rotate(0deg);

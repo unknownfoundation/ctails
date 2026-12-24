@@ -29,10 +29,12 @@
 	right: calc(var(--part-tail) * -1);
 }
 .parted .parting-cloud-left {
-	animation: parting-cloud-left var(--dur-part) var(--easing-in-out) both;
+	animation: parting-cloud-left calc(var(--dur-part) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 .parted .parting-cloud-right {
-	animation: parting-cloud-right var(--dur-part) var(--easing-in-out) both;
+	animation: parting-cloud-right calc(var(--dur-part) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 
 .entering .parting-desktop {
@@ -65,10 +67,12 @@
 		height: var(--part-2-tall);
 	}
 	.parted .desktop-parting-cloud-low {
-		animation: parting-cloud-sink var(--dur-part) var(--easing-in-out) both;
+		animation: parting-cloud-sink calc(var(--dur-part) * var(--motion-share))
+			var(--easing-in-out) both;
 	}
 	.parted .desktop-parting-cloud-tall {
-		animation: parting-cloud-right var(--dur-part) var(--easing-in-out) both;
+		animation: parting-cloud-right calc(var(--dur-part) * var(--motion-share))
+			var(--easing-in-out) both;
 	}
 }
 @keyframes parting-cloud-left {

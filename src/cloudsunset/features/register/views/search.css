@@ -77,7 +77,8 @@
 
 .is-finding main .rows > li,
 .find-empty {
-	animation: row-in var(--duration-2) var(--easing-out) both;
+	animation: row-in calc(var(--duration-2) * var(--motion-share))
+		var(--easing-out) both;
 }
 @keyframes row-in {
 	from {

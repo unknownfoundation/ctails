@@ -13,10 +13,12 @@
 	transform-box: view-box;
 }
 .sun-right .rays {
-	animation: rays-turn var(--dur-sun) var(--easing-in-out);
+	animation: rays-turn calc(var(--dur-sun) * var(--motion-share))
+		var(--easing-in-out);
 }
 .sun-wrong .pass {
-	animation: pass var(--dur-sun) var(--easing-in-out);
+	animation: pass calc(var(--dur-sun) * var(--motion-share))
+		var(--easing-in-out);
 }
 @keyframes rays-turn {
 	from {

@@ -73,6 +73,28 @@ describe("the built Balloon catalogue", () => {
 		assert.deepEqual(check(["first", "second"]), { areas: 1, questions: 2 });
 	});
 
+	it("expects the questions the build holds: one it left out is not in the page", () => {
+		const tree = buildCatalogueTree(["first"]);
+		assert.throws(() => checkCatalogue(tree), /question count differs/);
+		const { context, sources } = buildRecordSourceValues(tree);
+		const { root } = context;
+		const readReport = () => ({
+			cloudballoon: {
+				files: { "areas/storage.json.questions": [{ id: "second" }] },
+			},
+		});
+		assert.deepEqual(
+			checkBalloonCatalogue(root, join(root, BALLOON_SOURCE_FOLDER), {
+				page: join(root, PAGE),
+				settings: BALLOON_CATALOGUE,
+				readPage: sources.readFile,
+				readSources: () => sources,
+				readReport,
+			}),
+			{ areas: 1, questions: 1 },
+		);
+	});
+
 	for (const [claim, ids, options, diagnostic] of [
 		[
 			"compares ordered question IDs even when counts match",

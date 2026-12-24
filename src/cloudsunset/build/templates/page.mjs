@@ -79,7 +79,7 @@ function renderPage(
 	const renderEntryRows = (items) => renderRows(items, { checkedOn, icons });
 	const renderDeferredEntryRows = (items) =>
 		renderRows(items, { checkedOn, icons, deferArtwork: true });
-	const style = `--now-position:${calculateLinePosition(checkedOn)};--share:${standing.share};--rise-fraction:${standing.rise};--night:${standing.night}`;
+	const style = `--now-position:${calculateLinePosition(checkedOn)};--rise-fraction:${standing.rise};--night:${standing.night}`;
 	const hero = {
 		recordedDay: standing.recordedDay,
 		recordedDayField: standing.recordedDayField,

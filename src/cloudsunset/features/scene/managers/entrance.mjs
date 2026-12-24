@@ -6,12 +6,13 @@ import {
 	readSunDisc,
 } from "../scene-page-adapter.mjs";
 import { paintEntered } from "../views/scene-state.mjs";
+import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
 
 export function bindSceneEntrance(onEntered) {
 	const disc = readSunDisc();
 	bindEntrance(
 		{
-			animated: isAnimated(disc),
+			animated: !readReducedMotion() && isAnimated(disc),
 			onAnimationEnd: (onSceneEntered) =>
 				bindDrawingEnd(disc, onSceneEntered, { once: true }),
 			enter: () => paintEntered(readSceneRoot()),

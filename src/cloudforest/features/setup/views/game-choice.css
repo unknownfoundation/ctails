@@ -21,7 +21,8 @@
 	transform-origin: center;
 }
 .masthead-logo.motion-twinkle .masthead-twinkle {
-	animation: twinkle var(--duration-6) var(--easing-in-out);
+	animation: twinkle calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out);
 }
 
 /* An unavailable game keeps its Rules link and explains why its start control is disabled. */

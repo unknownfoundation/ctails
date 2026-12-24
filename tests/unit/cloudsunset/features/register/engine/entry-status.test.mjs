@@ -67,3 +67,46 @@ test("a rename supplies its own key day and word", () => {
 	);
 	assert.equal(resolveDateWordKey("renamed", "renamed"), "row.renamed");
 });
+
+test("a retirement shows the day its kind names and refuses a key day from another field", () => {
+	const retirement = (record) => ({ kind: "entry", id: "service", record });
+	assert.deepEqual(
+		resolveKeyDay(
+			retirement({
+				ends: null,
+				closed_to_new: "2027-02-01",
+				key_day: "2027-02-01",
+				key_day_kind: "closed-to-new",
+			}),
+		),
+		["2027-02-01", "closed-to-new"],
+	);
+	assert.throws(
+		() =>
+			resolveKeyDay(
+				retirement({
+					ends: "2027-03-01",
+					key_day: "2027-02-01",
+					key_day_kind: "ends",
+				}),
+			),
+		/service: key_day 2027-02-01 is not the ends day 2027-03-01/,
+	);
+});
+
+test("refuses a retirement that has an end day but shows another kind of day, since its date word follows the end", () => {
+	assert.throws(
+		() =>
+			resolveKeyDay({
+				kind: "entry",
+				id: "service",
+				record: {
+					ends: "2027-03-01",
+					closed_to_new: "2027-02-01",
+					key_day: "2027-02-01",
+					key_day_kind: "closed-to-new",
+				},
+			}),
+		/service: has an end day but shows its closed-to-new day/,
+	);
+});

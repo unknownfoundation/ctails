@@ -75,3 +75,33 @@ it("reports an unmatched kind and the corresponding unowned table row", () => {
 		"no type unexpected",
 	]);
 });
+
+it("names the row and both counts when a row has a surplus cell, and draws no cell without a column", () => {
+	const problems = [];
+	const table = {
+		columns: [{ attribute: "size", unit: "byte", kind: "number" }],
+		rows: [{ type: "wide", cells: [{ maximum: 1 }, { maximum: 2 }] }],
+	};
+	const result = buildComparisonTable(table, {
+		rowPrefix: "",
+		reportProblem: (problem) => problems.push(problem),
+	});
+	assert.deepEqual(problems, ["the row wide has 2 cells for 1 columns"]);
+	assert.equal(result.rows[0].cells.length, 1);
+});
+
+it("names the row and both counts when a row misses a cell", () => {
+	const problems = [];
+	const table = {
+		columns: [
+			{ attribute: "size", unit: "byte", kind: "number" },
+			{ attribute: "note", kind: "text" },
+		],
+		rows: [{ type: "short", cells: [{ maximum: 1 }] }],
+	};
+	buildComparisonTable(table, {
+		rowPrefix: "",
+		reportProblem: (problem) => problems.push(problem),
+	});
+	assert.deepEqual(problems, ["the row short has 1 cells for 2 columns"]);
+});

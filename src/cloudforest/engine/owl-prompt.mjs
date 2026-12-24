@@ -3,17 +3,15 @@ export function resolveOwlPrompt(previous, { key, fields, variants, random }) {
 	const lines = variants[key];
 	if (!lines?.length) throw new Error("Missing owl variants for " + key);
 	const last = previous?.last ?? {};
-	const index = selectNextOwlLine(
-		lines,
-		lines.length === 1 ? undefined : last[key],
-		random,
-	);
+	const index = selectNextOwlLine(lines, last[key], random);
 	return { key, fields, index, last: { ...last, [key]: index } };
 }
 
 export function selectNextOwlLine(lines, previous, random) {
+	// A mood with one line has nothing else to show, so that line repeats.
+	const hasAlternative = lines.length > 1;
 	const choices = lines
 		.map((_value, index) => index)
-		.filter((index) => index !== previous);
+		.filter((index) => !hasAlternative || index !== previous);
 	return choices[Math.floor(random() * choices.length)];
 }

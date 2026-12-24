@@ -5,7 +5,7 @@ import {
 } from "../views/row-disclosure-view.mjs";
 
 export function measureFollowingRows(layout, row, isAnimated) {
-	if (!isAnimated) return [];
+	if (!isAnimated || layout.isMotionReduced?.()) return [];
 	return layout.selectFollowingRows(row).map((element) => ({
 		element,
 		top: layout.readBounds(element).top,

@@ -7,8 +7,9 @@
 	color: var(--color-sky-high);
 }
 .masthead-aerostat {
-	animation: masthead-aerostat-rise var(--duration-5) var(--easing-settle)
-		var(--logo-start) both;
+	animation: masthead-aerostat-rise
+		calc(var(--duration-5) * var(--motion-share)) var(--easing-settle)
+		calc(var(--logo-start) * var(--motion-share)) both;
 }
 /* … and again at a press on the logo: the aerostat sinks to where it started and takes off again. The logo's feature
    gives .is-up once the first rise has ended (so the rise is never started twice) and .is-again for the length of a
@@ -17,7 +18,8 @@
 	animation: none;
 }
 .masthead-aerostat.is-again {
-	animation: masthead-again var(--duration-6) var(--easing-in-out);
+	animation: masthead-again calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out);
 }
 .masthead-small {
 	margin: 0 0 var(--space-3);

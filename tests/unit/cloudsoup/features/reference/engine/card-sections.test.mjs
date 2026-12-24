@@ -236,3 +236,15 @@ it("gives a lead use the high heading and no related search subjects when none w
 		},
 	);
 });
+
+it("refuses a section of any form that names a component the card does not have", () => {
+	const strayed = { id: "stray", form: "settings", component: "missing" };
+	const card = {
+		id: "service",
+		panels: { choose: [strayed], parts: [parts], rules: [], cost: [] },
+	};
+	assert.throws(
+		() => buildServicePanels(card, null, siteConfig),
+		/panel: service\/stray names unknown component missing/,
+	);
+});

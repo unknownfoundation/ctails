@@ -1,4 +1,6 @@
+import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Builds the static reading and one independently loadable, checked part per public area.
+import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
 import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -37,7 +39,9 @@ checkFiguresInWords(ownWords(), siteConfig.namesWithFigures, writeBuildProblem);
 export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 	const buildStamp = readStamp();
 	const html = renderPageWithRobotsMetadata(
-		renderQuizPage(buildStamp, pageAssets).replace(/>\n[ \t]+</g, ">\n<"),
+		renderPageWithContentPolicy(
+			renderQuizPage(buildStamp, pageAssets).replace(/>\n[ \t]+</g, ">\n<"),
+		),
 		robotsAgents,
 	);
 	listPageLabels(html, { used, warn: writeBuildProblem });
@@ -57,6 +61,8 @@ export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 		},
 	};
 
+	// The stages that follow read the report, and so does the declaration of the parts below.
+	writeLeftOutReport("cloudballoon");
 	const declared = resolveParts(
 		SOURCE_ROOT,
 		manifest.parts,

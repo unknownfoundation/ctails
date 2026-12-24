@@ -69,6 +69,14 @@ export const CATEGORY_WORDS = Object.freeze({
 
 export const FIELD_ANNOUNCED = "announced";
 export const FIELD_KEY_DAY = "key_day";
+
+// the field of a retirement that holds each kind of day
+export const DAY_FIELD = Object.freeze({
+	[DAY_END]: FIELD_ENDS,
+	[DAY_CLOSED]: FIELD_CLOSED,
+	[DAY_ANNOUNCED]: FIELD_ANNOUNCED,
+	[DAY_RENAMED]: FIELD_ANNOUNCED,
+});
 export const FIELD_NAME = "name";
 export const FIELD_OLD_NAME = "old_name";
 export const FIELD_NEW_NAME = "new_name";

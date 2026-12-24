@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { LEFT_OUT_REPORT_FILE } from "../../../../../src/shared/build/select-held-records.mjs";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { it } from "node:test";
@@ -66,8 +67,12 @@ it("keeps the checked day in the Sunset page and out of its summary", async (t) 
 		},
 	);
 	assert.equal(result, 0, lines.join("\n"));
-	assert.equal(written.size, 1);
-	const [[file, page]] = [...written];
+	// The build also writes its report of what it left out.
+	const pages = [...written].filter(
+		([path]) => !path.endsWith(LEFT_OUT_REPORT_FILE),
+	);
+	assert.equal(pages.length, 1);
+	const [[file, page]] = pages;
 	assert.match(file, /dist\/cloudsunset\/index\.html$/);
 	assert.ok(page.includes(day));
 	assert.match(lines.join("\n"), /wrote index\.html/);

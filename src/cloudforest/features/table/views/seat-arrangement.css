@@ -64,8 +64,8 @@
 		translate: calc(var(--index) * var(--row-step) + var(--hand-shift, 0px))
 			var(--hand-drop, 0px);
 		transition:
-			translate var(--dur-fan) var(--easing-out),
-			rotate var(--dur-fan) var(--easing-out);
+			translate calc(var(--dur-fan) * var(--motion-share)) var(--easing-out),
+			rotate calc(var(--dur-fan) * var(--motion-share)) var(--easing-out);
 	}
 	/* a gap cannot be negative, so the cards overlap in a scrolled row by their own margin, at the same step as a row at rest */
 	.seat .hand[data-hand-scroll] {
@@ -254,7 +254,8 @@
 			> li
 			.pick:enabled
 			> .card {
-			transition: translate var(--dur-fan) var(--easing-out);
+			transition: translate calc(var(--dur-fan) * var(--motion-share))
+				var(--easing-out);
 		}
 		:is(.table[data-engine="collect"] .hand, .flash-board)
 			> li:not(:has([data-quiet-focus])):is(

@@ -43,11 +43,11 @@ it("separates icon credits from fonts and groups only identical font licences", 
 	);
 });
 
-it("names an absent icon credit or an unsupported licence", () => {
-	assert.throws(
-		() => buildBundledAssetCredits([font], aws),
-		/Missing Architecture Icons credit/,
-	);
+it("goes on without an icon credit that was left out, and names an unsupported licence", () => {
+	const credits = buildBundledAssetCredits([font], aws);
+	assert.equal(credits.icon, undefined);
+	assert.equal(credits.hasOwnIconSource, false);
+	assert.equal(credits.hasOwnIconLicence, false);
 	assert.equal(readLicenceWordKey(font), "credits.facesLicence");
 	assert.equal(
 		readLicenceWordKey({ licence: "mit" }),

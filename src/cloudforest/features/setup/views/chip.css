@@ -41,7 +41,8 @@
 	background: var(--local-well);
 	color: var(--local-ink);
 	font-weight: var(--label-weight);
-	transition: transform var(--duration-1) var(--easing-out);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
 }
 .chip .chip-count {
 	display: inline-grid;
@@ -74,7 +75,8 @@
 	border-radius: inherit;
 	background: var(--here);
 	opacity: 0;
-	transition: opacity var(--duration-2) var(--easing-out);
+	transition: opacity calc(var(--duration-2) * var(--fade-share))
+		var(--easing-out);
 }
 .chip[aria-pressed="true"] > span,
 .chip[aria-current] > span {

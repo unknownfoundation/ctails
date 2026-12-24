@@ -2,6 +2,10 @@
 .rules-page {
 	margin-block: var(--space-3) var(--space-6);
 }
+.rules-notices {
+	max-inline-size: var(--lead-max);
+	margin-block: var(--space-3) var(--space-6);
+}
 .rules-page .rules-body {
 	max-inline-size: var(--lead-max);
 	overflow: visible;

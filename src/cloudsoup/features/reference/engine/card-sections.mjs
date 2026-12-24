@@ -26,6 +26,9 @@ export function buildServicePanels(
 	group,
 	{ kinds, panelId, panelLabel },
 ) {
+	// A section of any form is drawn under its component, so an unknown component would drop the section silently.
+	for (const section of Object.values(card.panels).flat())
+		if (section.component) findOwningComponent(section, card);
 	const comparison = group?.table?.rows.some((row) => row.type === card.id)
 		? group
 		: null;
@@ -74,8 +77,7 @@ function resolveDefaultType(record) {
 	return selected;
 }
 
-export function resolveOwningComponent(section, card) {
-	if (!section.component || section.form !== RECORD_FORM_TYPES) return null;
+function findOwningComponent(section, card) {
 	const component = card.panels.parts
 		.filter((candidate) => candidate.form === RECORD_FORM_COMPONENTS)
 		.flatMap((candidate) => candidate.items)
@@ -85,6 +87,11 @@ export function resolveOwningComponent(section, card) {
 			`panel: ${card.id}/${section.id} names unknown component ${section.component}`,
 		);
 	return component;
+}
+
+export function resolveOwningComponent(section, card) {
+	if (!section.component || section.form !== RECORD_FORM_TYPES) return null;
+	return findOwningComponent(section, card);
 }
 
 function selectSearchSubjects(record) {

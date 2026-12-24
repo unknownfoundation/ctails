@@ -1,15 +1,10 @@
 import {
 	bindViewportResize,
-	hasReducedMotionPreference,
 	readViewportWidth,
 } from "../../../shared/adapters/screen.mjs";
 import { findPhoneDialogClass, findScreenClass } from "./screen-class.mjs";
-import { readToken } from "../../adapters/token-reads.mjs";
 
 export const readViewportClass = (root) => root.dataset.screenClass;
-
-export const readReducedMotion = () =>
-	hasReducedMotionPreference(readToken("--condition-reduced-motion"));
 
 // Keep the initial write before styles, so a saved table starts in its actual layout.
 function bindScreenClass(classes, classOf, dialogOf, readWidth, observeResize) {

@@ -1,6 +1,10 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words and the rules the script reads,
 // the scripts), the skip link (the first stop), the family's bar as the page's banner, the sprite, then the world: the sky, the entrance's clouds, the
 // screens (the home, the questions, the end) and the dialogs; the foot last.
+import {
+	BUNDLE_MARK,
+	buildBundleFailureListener,
+} from "../../../shared/build/bundle-failure-listener.mjs";
 import { formatScriptJson } from "../../../shared/build/format-script-json.mjs";
 import { LIVE_QUESTION_SCORE_WORD } from "../../consts/quiz-vocabulary.mjs";
 import { scriptFile, stylesheetFile } from "../paths.mjs";
@@ -32,10 +36,10 @@ import {
 	renderPageFoot,
 } from "./feature-markup.mjs";
 
-// the one line that runs before the page is drawn: the styles for a page with its script
-const EARLY = `document.documentElement.className = 'script-ready';`;
 // a page whose script never arrives falls back to the styles of a page without one, so no question or answer stays hidden
 const SCRIPT_FAILED = `document.documentElement.className = 'script-not-ready'`;
+// the one script that runs before the page is drawn: the styles for a page with its script, and the fallback if it fails
+const EARLY = `document.documentElement.className = 'script-ready';${buildBundleFailureListener(SCRIPT_FAILED)}`;
 // the words the script writes, in the order its features first write them
 const scriptWordKeys = [
 	"question.allAnswered",
@@ -89,7 +93,7 @@ function renderQuizPage(buildStamp, pageAssets) {
 <script type="application/json" id="rules">${JSON.stringify(quizRules)}</script>
 <script type="application/json" id="catalogue">${formatQuizCatalogue()}</script>
 <script src="sound.js" defer></script>
-<script src="${scriptFile}" defer onerror="${SCRIPT_FAILED}"></script>
+<script src="${scriptFile}" defer ${BUNDLE_MARK}></script>
 </head>
 <body class="foot-page">
 ${renderLabelledWord("site.skip", {}, "a", ' class="skip" href="#round"')}

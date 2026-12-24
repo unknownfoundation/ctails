@@ -1,5 +1,4 @@
 import {
-	readReducedMotion,
 	readViewportClass,
 	renderScreenClassScript,
 } from "./layout-adapter.mjs";
@@ -10,7 +9,6 @@ import {
 
 export {
 	bindViewportResize,
-	readReducedMotion,
 	readViewportClass,
 	readViewportHeight,
 	renderScreenClassScript,

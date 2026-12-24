@@ -28,7 +28,8 @@
 	background: var(--bar);
 	transform-origin: left center;
 	transform: scaleX(var(--left));
-	transition: transform var(--duration-3) var(--easing-in-out);
+	transition: transform calc(var(--duration-3) * var(--motion-share))
+		var(--easing-in-out);
 }
 .pips {
 	position: absolute;

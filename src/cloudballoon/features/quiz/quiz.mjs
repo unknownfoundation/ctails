@@ -30,7 +30,7 @@ import { startQuizSitting } from "./managers/start-sitting.mjs";
 import { resolveReportFlightScreen } from "./managers/quiz-flight.mjs";
 import { readQuizElements } from "./adapters/quiz-elements.mjs";
 import { selectCorrectChoices } from "./engine/answer-choices.mjs";
-import { buildCardKey } from "./engine/evidence.mjs";
+import { listQuestionCardKeys } from "./engine/evidence.mjs";
 import { applyRecordFreeze } from "./engine/apply-record-freeze.mjs";
 import { countAvailableQuestions } from "./engine/quiz-availability.mjs";
 import { buildSittingReport } from "./engine/sitting-report.mjs";
@@ -39,7 +39,7 @@ import { buildMissedAnswersView } from "./managers/missed-answers-presentation.m
 import { buildQuestionView } from "./managers/question-presentation.mjs";
 
 export {
-	buildCardKey,
+	listQuestionCardKeys,
 	countAvailableQuestions,
 	applyRecordFreeze,
 	buildQuestionView,

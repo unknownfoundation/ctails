@@ -28,10 +28,10 @@ export function paintTableMotion(table, moving) {
 	}
 }
 
-export function paintDeckArrowState(table, findElement, shown, bobs) {
+export function paintDeckArrowState(table, findElement, shown) {
 	const arrow = findElement(".deck-arrow", table);
 	arrow.hidden = !shown;
-	arrow.toggleAttribute("data-bobs", bobs());
+	arrow.toggleAttribute("data-bobs", shown);
 }
 
 export function paintShuffleStage(table, deck, stage) {

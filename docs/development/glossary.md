@@ -9,7 +9,7 @@ Use these terms for the same controls, states and actions across products. The n
 | Term | Meaning | Not |
 |---|---|---|
 | about | The dialog "About this page". | credits |
-| answered | A confirmed quiz answer or a revealed Forest card, recorded by ID regardless of verdict. | seen, played |
+| answered | A quiz question or Forest card answered right, recorded by ID in the answer history; a wrong, missed or revealed one is not recorded. | seen, played |
 | area | Top-level division of the reference, such as Storage or Compute. It also identifies quiz and game pools. | topic, category |
 | badge | State marker with a shape and a word. |  |
 | bar | Navigation line that carries the product links, maker and sound switch. | strip, nav |
@@ -142,7 +142,7 @@ A table is the current game and its seats. Forest groups components by setup, ta
 
 | Term | Meaning | Existing spelling |
 |---|---|---|
-| correctly answered | The cards a player has answered right, which Forest keeps per area. The family's answered counts every verdict. | `cloudforest.answered.<area>` in browser storage |
+| correctly answered | The cards a player has answered right, which Forest keeps per area. It is the family's answered, kept for the cards of one game. | `cloudforest.answered.<area>` in browser storage |
 | creature | One of the animals and the mushroom round the stump. | `critter` in the address, sound and CSS contracts |
 | rank creature | The creature marking a deck rank band. | `creature` in the deck record |
 | seat number | A seat's number, 1 to 4, fixed for a game and counted clockwise round the stump from the bottom seat. | `data-seat` in the markup, the seat ID in stored games |

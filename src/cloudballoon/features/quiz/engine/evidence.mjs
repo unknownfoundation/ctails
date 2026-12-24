@@ -31,6 +31,18 @@ export function buildCardKey(card) {
 		: card.area + "/" + card.service;
 }
 
+// The card records a question draws on: the services of its area and the cards of its thread lines.
+export function listQuestionCardKeys(question) {
+	return [
+		...question.services.map((service) =>
+			buildCardKey({ area: question.area, service }),
+		),
+		...question.thread
+			.filter((line) => line.card.area !== null)
+			.map((line) => buildCardKey(line.card)),
+	];
+}
+
 export function buildQuestionSource(question, path, field = question.field) {
 	return field && field + "." + path;
 }

@@ -40,7 +40,8 @@
 	font-size: var(--type-2);
 	font-weight: var(--label-weight);
 	line-height: var(--line-height-wrap);
-	transition: transform var(--duration-1) var(--easing-out);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
 }
 .choice-face::after {
 	content: "";
@@ -51,7 +52,8 @@
 	background: var(--_fill, transparent);
 	box-shadow: var(--_stripe, none);
 	opacity: 0;
-	transition: opacity var(--duration-2) var(--easing-out);
+	transition: opacity calc(var(--duration-2) * var(--fade-share))
+		var(--easing-out);
 }
 .choice-face::before {
 	content: "";

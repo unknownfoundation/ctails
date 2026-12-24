@@ -272,9 +272,6 @@ function buildRegisterModel(shownDay) {
 			limit: siteConfig.nextToGoCount,
 			dateWord: resolveDateWordKey(DAY_END, GROUP_AHEAD),
 		},
-		share: datedEnds.length
-			? formatRoundedNumber(scene.share, SHARE_DIGITS)
-			: "0",
 		rise: formatRoundedNumber(scene.rise, SHARE_DIGITS),
 		night: formatShare(scene.night, NIGHT_DIGITS),
 	};

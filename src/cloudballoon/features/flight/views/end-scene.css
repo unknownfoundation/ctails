@@ -13,17 +13,18 @@
 }
 /* Three twelfths of a turn. The twelve identical rays meet at each iteration boundary. */
 [data-state="summit"] .rays {
-	animation: rays-round var(--dur-sun) var(--easing-linear) var(--duration-3)
-		forwards 3;
+	animation: rays-round calc(var(--dur-sun) * var(--motion-share))
+		var(--easing-linear) calc(var(--duration-3) * var(--motion-share)) forwards
+		3;
 }
 .ending .flag-cloud,
 .ending .flag-pole {
-	animation: flag-rise var(--duration-4) var(--easing-out) var(--duration-3)
-		both;
+	animation: flag-rise calc(var(--duration-4) * var(--motion-share))
+		var(--easing-out) calc(var(--duration-3) * var(--motion-share)) both;
 }
 .ending .flag-cloth {
-	animation: flag-hoist var(--duration-5) var(--easing-out) var(--duration-4)
-		both;
+	animation: flag-hoist calc(var(--duration-5) * var(--motion-share))
+		var(--easing-out) calc(var(--duration-4) * var(--motion-share)) both;
 }
 @keyframes rays-round {
 	from {

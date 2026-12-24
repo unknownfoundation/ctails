@@ -19,8 +19,9 @@ export function stopOwlSpeech(table, findElement) {
 	return speech;
 }
 
-export function paintOwlSpeech(speech, duration, hold) {
-	speech.animate(
+export function paintOwlSpeech(speech, duration, hold, startMotionAnimation) {
+	startMotionAnimation(
+		speech,
 		[{ opacity: 1 }, { opacity: 1, offset: hold }, { opacity: 0 }],
 		{ duration, fill: "forwards" },
 	);

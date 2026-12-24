@@ -9,15 +9,10 @@ import { registerFixture } from "../../../../../support/cloudsunset/register-fix
 test("the scene’s numeric properties and night marks take only their supplied values", (t) => {
 	const page = registerFixture(t);
 	const root = page.document.documentElement;
-	paintSceneDay(
-		root,
-		{ share: 0.125, rise: 0.5, night: 1 },
-		{ dark: true, atNight: true },
-	);
+	paintSceneDay(root, { rise: 0.5, night: 1 }, { dark: true, atNight: true });
 	assert.deepEqual(
 		[...page.properties],
 		[
-			["--share", "0.1250"],
 			["--rise-fraction", "0.5000"],
 			["--night", "1.000"],
 		],

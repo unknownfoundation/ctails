@@ -5,6 +5,10 @@
 
 import { DRAWER_ID } from "../../consts/page-selectors.mjs";
 import { renderBar } from "../../../shared/build/render-bar.mjs";
+import {
+	BUNDLE_MARK,
+	buildBundleFailureListener,
+} from "../../../shared/build/bundle-failure-listener.mjs";
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
 import { renderNoticeHost } from "../../../shared/windows/render-notice-host.mjs";
 import { VIEW_CARD } from "../../consts/views.mjs";
@@ -31,10 +35,10 @@ import { siteIdentity } from "../content/read-reference.mjs";
 // Every outward link uses the same silhouette, painted in the link's own colour.
 const leavingMark = encodeURIComponent(drawing("leaving-mark"));
 
-// the one line that runs before the page is drawn: the styles for a page with its script
-const EARLY = `document.documentElement.classList.add('script-ready');`;
 // a page whose script never arrives falls back to the styles of a page without one, so no row or column stays hidden
 const SCRIPT_FAILED = `document.documentElement.classList.remove('script-ready')`;
+// the one script that runs before the page is drawn: the styles for a page with its script, and the fallback if it fails
+const EARLY = `document.documentElement.classList.add('script-ready');${buildBundleFailureListener(SCRIPT_FAILED)}`;
 
 function renderPage(view, folder, buildStamp, pageAssets) {
 	const { at: pagePath } = view;
@@ -54,7 +58,7 @@ ${view.description ? `<meta name="description" content="${view.description}">\n`
 <link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, FONTS_STYLESHEET_PATH))}">
 <link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, stylesheetPath))}">
 <script>${EARLY}</script>
-<script src="${formatHtmlText(buildRelativeAddress(pagePath, scriptPath))}" defer onerror="${SCRIPT_FAILED}"></script>
+<script src="${formatHtmlText(buildRelativeAddress(pagePath, scriptPath))}" defer ${BUNDLE_MARK}></script>
 <script src="${formatHtmlText(buildRelativeAddress(pagePath, PRESS_SOUND_PATH))}" defer></script>
 </head>
 <body class="foot-page">

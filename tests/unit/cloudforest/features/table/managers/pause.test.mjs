@@ -122,7 +122,7 @@ function liveTable(covers = []) {
 describe("Forest pause controls", () => {
 	for (const firstReleased of ["away", "sleep"])
 		it(
-			"keeps End game disabled while Pause is interrupted, releasing " +
+			"keeps End game disabled while away or sleep covers the table, releasing " +
 				firstReleased +
 				" first",
 			async () => {
@@ -175,12 +175,10 @@ describe("Forest pause controls", () => {
 					},
 					{ skipInitializers: ["features/table/managers/pause.mjs"] },
 				);
-				for (const cover of ["away", "sleep"]) {
-					position.covers = [cover];
-					await paintPlayCover(position);
-					assert.equal(endGame.disabled, false, cover);
-				}
 				for (const reasons of [
+					["away"],
+					["sleep"],
+					["away", "sleep"],
 					covers,
 					covers.filter((cover) => cover !== firstReleased),
 				]) {

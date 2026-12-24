@@ -667,6 +667,30 @@ describe("the assembled site", () => {
 		assert.equal(existsSync(out), false);
 	});
 
+	it("does not look for a declared page the product left out with a record of its data", () => {
+		const { root, out, assembly, unlinkSync, existsSync } = buildSiteFixture();
+		const leaves = (product, feature) =>
+			product === "cloudforest" && feature === "reference";
+		const withLeftOut = {
+			...assembly,
+			readFeatures: () => ({
+				hasFeature: (product, feature) =>
+					assembly.readFeatures().hasFeature(product, feature) ||
+					leaves(product, feature),
+			}),
+			readLeftOutPages: () => ["cloudforest/deck.html"],
+		};
+
+		unlinkSync(join(root, "dist/cloudforest/deck.html"));
+		assert.throws(
+			() => buildAssembledSite(root, out, { ...TEST_SETTINGS, assembly }),
+			/missing.*cloudforest\/deck\.html/,
+		);
+		buildAssembledSite(root, out, { ...TEST_SETTINGS, assembly: withLeftOut });
+		assert.equal(existsSync(join(out, "cloudforest/index.html")), true);
+		assert.equal(existsSync(join(out, "cloudforest/deck.html")), false);
+	});
+
 	for (const [label, plant] of [
 		[
 			"an extra file",

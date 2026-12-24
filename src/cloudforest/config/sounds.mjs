@@ -1,19 +1,16 @@
+// Each sound value is settled by listening; the reasons that follow are the constraints a listener cannot hear.
 export default {
-	// The master setting multiplies each cue's own gain before it reaches the limiter.
 	volumeShare: 0.32,
 	// The compressor handles overlapping cues before their output clips.
 	limiter: { thresholdDb: -10, kneeDb: 6, compressionRatio: 12 },
 	// Exponential gain ramps require a positive floor.
 	silenceShare: 0.0001,
-	// A changing pitch reaches its final frequency at this share of its decay.
 	glideShare: 0.6,
-	// The harmonics above the first pitch use progressively less gain and shorter decays.
 	bar: [
 		{ partialRatio: 1, levelShare: 0.8, lengthShare: 1 },
 		{ partialRatio: 2, levelShare: 0.3, lengthShare: 0.45 },
 		{ partialRatio: 3, levelShare: 0.14, lengthShare: 0.25 },
 	],
-	// The second harmonic is quieter and shorter than the first, shaping the choice tick.
 	tick: [
 		{ partialRatio: 1, levelShare: 0.45, lengthShare: 1 },
 		{ partialRatio: 2, levelShare: 0.15, lengthShare: 0.5 },
@@ -38,7 +35,6 @@ export default {
 		quieterShare: 0.95,
 		quietestShare: 0.5,
 	},
-	// The two reeds sound together under one envelope, holding this share of the duration before decay.
 	horn: {
 		levelShare: 0.45,
 		holdShare: 0.8,
@@ -46,9 +42,7 @@ export default {
 		wave: "triangle",
 	},
 	sounds: {
-		// The wood cue uses the configured knock layers.
 		knock: [{ kind: "knock" }],
-		// The turn noise stays in a low frequency band and uses the soft burst envelope.
 		turn: [
 			{
 				kind: "soft",
@@ -58,45 +52,31 @@ export default {
 				levelRatio: 0.62,
 			},
 		],
-		// The rising pair of notes marks a right verdict.
 		right: [{ kind: "notes", pitchesHz: [523.25, 783.99] }],
-		// The descending pair of notes marks a wrong verdict.
 		wrong: [{ kind: "notes", pitchesHz: [293.66, 220] }],
-		// The minute warning rises across the three pitches with the gap token between notes.
 		sig60: [
 			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--sound-gap" },
 		],
-		// The half-minute warning shares the minute warning's pitches and spacing.
 		sig30: [
 			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--sound-gap" },
 		],
-		// The ten-second warning shares the other warning pitches and spacing.
 		sig10: [
 			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--sound-gap" },
 		],
-		// The dealt card uses the deal's configured taper.
 		deal: [{ kind: "deal" }],
-		// The card pick tick has a lower pitch than the choice tick.
 		pick: [{ kind: "tick", pitchHz: 660 }],
-		// The selection tick has this pitch.
 		choose: [{ kind: "tick", pitchHz: 1180 }],
-		// The second tick follows one tick duration later at a lower pitch.
 		change: [
 			{ kind: "tick", pitchHz: 1180 },
 			{ kind: "tick", pitchHz: 880, after: "--sound-tick" },
 		],
-		// The two rising notes mark confirmation at their given gain.
 		confirm: [{ kind: "notes", pitchesHz: [659.25, 880], levelRatio: 0.8 }],
-		// The wood knock is followed by a low bar tone after the note interval.
 		pass: [
 			{ kind: "knock" },
 			{ kind: "bar", pitchHz: 392, levelRatio: 0.7, after: "--sound-note" },
 		],
-		// The pause cue falls from the first pitch to the second.
 		pause: [{ kind: "notes", pitchesHz: [523.25, 392], levelRatio: 0.7 }],
-		// The resume cue reverses the pause pitches.
 		resume: [{ kind: "notes", pitchesHz: [392, 523.25], levelRatio: 0.7 }],
-		// The sheet opens with a brief filtered noise burst.
 		sheet: [
 			{
 				kind: "noise",
@@ -106,13 +86,9 @@ export default {
 				levelRatio: 0.34,
 			},
 		],
-		// The suit choice sounds a bar tone at this pitch.
 		suit: [{ kind: "bar", pitchHz: 783.99 }],
-		// The won deal rises through these three pitches.
 		dealwon: [{ kind: "notes", pitchesHz: [523.25, 659.25, 783.99] }],
-		// The climb cue rises across these notes.
 		climb: [{ kind: "notes", pitchesHz: [523.25, 659.25], levelRatio: 0.9 }],
-		// Two noise sweeps run along the card motion, with the second delayed by the tap token.
 		riffle: [
 			{
 				kind: "noise",
@@ -132,7 +108,6 @@ export default {
 				levelRatio: 0.3,
 			},
 		],
-		// The rising noise sweep and delayed bar tone follow the flip.
 		flip: [
 			{
 				kind: "noise",
@@ -144,11 +119,8 @@ export default {
 			},
 			{ kind: "bar", pitchHz: 698.46, levelRatio: 0.6, after: "--sound-note" },
 		],
-		// The count sounds a tick at this pitch.
 		count: [{ kind: "tick", pitchHz: 880 }],
-		// Expiry uses the horn cue.
 		late: [{ kind: "horn" }],
-		// The creature's tone rises across this frequency interval.
 		critter: [
 			{
 				kind: "tone",
@@ -158,7 +130,6 @@ export default {
 				length: "--sound-ping",
 			},
 		],
-		// The winning notes rise through these pitches.
 		win: [{ kind: "notes", pitchesHz: [523.25, 659.25, 783.99, 1046.5] }],
 		// The lantern has a registered cue with no layers.
 		lantern: [],

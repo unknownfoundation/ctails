@@ -17,13 +17,7 @@ const PRODUCT = "cloudforest";
 const CREDITS_SOURCE = "https://game-icons.net/";
 const CREDITS_LICENCE = "https://creativecommons.org/licenses/by/3.0/";
 
-export function renderAbout({
-	aboutWords,
-	aboutCredits,
-	readSiteWord,
-	renderWord,
-	use,
-}) {
+const buildAboutParts = ({ aboutCredits, readSiteWord, renderWord, use }) => {
 	const renderWordSpan = (key) =>
 		`<span data-label="${key}">${renderWord(key)}</span>`;
 	const renderOutsideLink = (address, name) =>
@@ -39,8 +33,6 @@ export function renderAbout({
 					escape: formatHtmlText,
 				})
 			: renderOutsideLink(address, label);
-	const renderParagraph = (key) =>
-		`    <p data-label="${key}">${renderWord(key)}</p>`;
 	const renderCredit = (term, line, rest, source = "") =>
 		`      <dt data-label="about.credits.${term}">${renderWord("about.credits." + term)}</dt><dd>${source}<span data-label="about.credits.${line}">${renderWord("about.credits." + line)}</span>${rest}</dd>`;
 	const attribution = {
@@ -49,6 +41,62 @@ export function renderAbout({
 		readWord: readSiteWord,
 		outLink: renderAwsLink,
 	};
+	const renderCredits = () =>
+		renderAwsLicences(attribution) +
+		renderBundledCredits(attribution) +
+		`
+      <dl class="credits-list">
+        ${renderCredit("cardIcons", "cardIconsBy", " " + renderOutsideLink(CREDITS_LICENCE, renderWordSpan("about.credits.cardIconsLicence")), renderOutsideLink(CREDITS_SOURCE, renderWordSpan("about.credits.cardIconsSource")) + " ")}
+        ${renderCredit("marks", "marksBy", " " + renderWordSpan("credits.ownLicence"))}
+      </dl>`;
+
+	return { renderWordSpan, renderOutsideLink, attribution, renderCredits };
+};
+
+// A page without the About sheet carries the family notices as plain text: unofficial status, text licence, marks, code
+// licence and icons.
+export function renderAboutNotices({
+	aboutCredits,
+	readSiteWord,
+	renderWord,
+	use,
+}) {
+	const { renderWordSpan, renderCredits } = buildAboutParts({
+		aboutCredits,
+		readSiteWord,
+		renderWord,
+		use,
+	});
+	const renderPart = (heading, titleKey, content) =>
+		`<section aria-labelledby="${heading}"><h2 id="${heading}">${renderWordSpan(titleKey)}</h2>${content}</section>`;
+	return (
+		'<div class="about-sheet-body rules-notices">' +
+		renderPart(
+			"rules-unofficial-heading",
+			"about.parts.unofficial.title",
+			`<p data-notice="unofficial">${renderWordSpan("about.parts.unofficial.text")}</p>`,
+		) +
+		"\n" +
+		renderPart(
+			"rules-licences-heading",
+			"about.parts.licences.title",
+			renderCredits(),
+		) +
+		"</div>"
+	);
+}
+
+export function renderAbout({
+	aboutWords,
+	aboutCredits,
+	readSiteWord,
+	renderWord,
+	use,
+}) {
+	const { renderWordSpan, renderOutsideLink, attribution, renderCredits } =
+		buildAboutParts({ aboutCredits, readSiteWord, renderWord, use });
+	const renderParagraph = (key) =>
+		`    <p data-label="${key}">${renderWord(key)}</p>`;
 	return renderReadingSheet({
 		id: "about",
 		heading: renderWordSpan("about.project"),
@@ -60,14 +108,7 @@ export function renderAbout({
 			label: renderWordSpan,
 			facts: renderAwsDocumentation(attribution),
 			privacy: renderParagraph("about.parts.privacy.cloudforest"),
-			credits:
-				renderAwsLicences(attribution) +
-				renderBundledCredits(attribution) +
-				`
-      <dl class="credits-list">
-        ${renderCredit("cardIcons", "cardIconsBy", " " + renderOutsideLink(CREDITS_LICENCE, renderWordSpan("about.credits.cardIconsLicence")), renderOutsideLink(CREDITS_SOURCE, renderWordSpan("about.credits.cardIconsSource")) + " ")}
-        ${renderCredit("marks", "marksBy", " " + renderWordSpan("credits.ownLicence"))}
-      </dl>`,
+			credits: renderCredits(),
 			maker: renderMakerLink(
 				aboutWords.foot.makerAddress,
 				renderWordSpan,

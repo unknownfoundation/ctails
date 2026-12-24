@@ -68,6 +68,17 @@ describe("the fingerprint a saved Forest game carries", () => {
 		);
 	});
 
+	it("is taken over what the game reads: a page that fails leaves the deck as a page that is absent does", () => {
+		const failing = fingerprintWith({
+			"deck/pages": ([{ answer, ...page }, ...pages]) => [page, ...pages],
+		});
+		const absent = fingerprintWith({
+			"deck/pages": ([, ...pages]) => pages,
+		});
+		assert.notEqual(failing, unchanged);
+		assert.equal(failing, absent);
+	});
+
 	it("is the same on every build of the same data", () => {
 		assert.equal(fingerprintWith(), unchanged);
 		assert.match(unchanged, /^[0-9a-f]{64}$/);

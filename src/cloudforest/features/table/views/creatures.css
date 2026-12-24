@@ -152,22 +152,28 @@
 @media (--condition-precise-hover) {
 	.critter:hover .creature-body {
 		translate: 0 calc(var(--hop) * -1);
-		transition: translate var(--dur-lift) var(--easing-out);
+		transition: translate calc(var(--dur-lift) * var(--motion-share))
+			var(--easing-out);
 	}
 }
 .creature-owl.acting .creature-body {
-	animation: owl-turn var(--dur-critter) var(--easing-in-out);
+	animation: owl-turn calc(var(--dur-critter) * var(--motion-share))
+		var(--easing-in-out);
 	transform-origin: 50% 60%;
 }
 .creature-hedgehog.acting .hedgehog-head {
-	animation: curl-head var(--dur-curl) var(--easing-in-out) both;
+	animation: curl-head calc(var(--dur-curl) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 .creature-hedgehog.acting .hedgehog-stand {
-	animation: curl-stand var(--dur-curl) var(--easing-in-out) both;
+	animation: curl-stand calc(var(--dur-curl) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 .creature-hedgehog.acting .hedgehog-ball {
-	animation: curl-ball var(--dur-curl) var(--easing-in-out) both;
+	animation: curl-ball calc(var(--dur-curl) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 .creature-mushroom.acting .creature-body {
-	animation: creature-bob var(--dur-critter) var(--easing-settle);
+	animation: creature-bob calc(var(--dur-critter) * var(--motion-share))
+		var(--easing-settle);
 }

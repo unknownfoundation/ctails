@@ -238,7 +238,8 @@ h2.group-plate.is-quiet .plate-words {
 	transform-origin: var(--turn-origin);
 }
 .section-drawing.is-play .play-sink {
-	animation: play-sink var(--duration-6) var(--easing-in-out) both;
+	animation: play-sink calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 
 /* A group's drawing plays its state once when it comes into view, then stands still in its form */
@@ -252,35 +253,47 @@ h2.group-plate.is-quiet .plate-words {
 	opacity: 1;
 }
 .section-drawing.is-play .play-glow {
-	animation: play-show var(--duration-6) var(--easing-in-out) both;
+	animation: play-show calc(var(--duration-6) * var(--fade-share))
+		var(--easing-in-out) both;
 }
 .section-drawing.is-play .play-slide {
-	animation: play-slide var(--duration-6) var(--easing-in-out) both;
+	animation: play-slide calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 .section-drawing.is-armed:not(.is-play) .play-slide {
 	transform: translateX(var(--play-slide));
 }
 .section-drawing.is-play .play-dusk {
-	animation: play-hide var(--duration-6) var(--easing-in-out) both;
+	animation: play-hide calc(var(--duration-6) * var(--fade-share))
+		var(--easing-in-out) both;
 }
 .section-drawing.is-play .play-under {
-	animation: play-under var(--duration-6) var(--easing-in-out) both;
+	animation: play-under calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 .section-drawing.is-play .play-turn {
-	animation: play-turn var(--duration-6) var(--easing-in-out) both;
+	animation: play-turn calc(var(--duration-6) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 .section-drawing.is-armed:not(.is-play) .play-turn {
 	transform: scaleY(-1);
 }
 .section-drawing.is-play .play-drop {
-	animation: play-drop var(--duration-4) var(--easing-settle) both;
+	animation: play-drop calc(var(--duration-4) * var(--motion-share))
+		var(--easing-settle) both;
 }
 /* the versions' squares go down in turn: the second waits half the drawing's spare time, the third all of it */
 .section-drawing.is-play .play-delay-half {
-	animation-delay: calc((var(--duration-6) - var(--duration-4)) / 2);
+	animation-delay: calc(
+		((var(--duration-6) - var(--duration-4)) / 2) *
+		var(--motion-share)
+	);
 }
 .section-drawing.is-play .play-delay-whole {
-	animation-delay: calc(var(--duration-6) - var(--duration-4));
+	animation-delay: calc(
+		(var(--duration-6) - var(--duration-4)) *
+		var(--motion-share)
+	);
 }
 @keyframes play-sink {
 	from {

@@ -93,6 +93,26 @@ describe("The rules pages", () => {
 		);
 	}
 
+	const NOTICE_KINDS = [
+		"unofficial",
+		"marks",
+		"text-licence",
+		"code-licence",
+		"icons",
+	];
+	for (const game of Object.keys(ruleBook.games)) {
+		it(`${game} carries the five notices every family page carries`, () => {
+			const kinds = nodes(rulesFile(game))
+				.map((node) => node.attributes?.["data-notice"])
+				.filter(Boolean);
+			assert.deepEqual(
+				[...new Set(kinds)].sort((a, b) => a.localeCompare(b)),
+				[...NOTICE_KINDS].sort((a, b) => a.localeCompare(b)),
+			);
+			assert.equal(kinds.length, NOTICE_KINDS.length, game);
+		});
+	}
+
 	it("leads to its game's page from the game's catalogue card", () => {
 		const index = nodes("index.html");
 		for (const game of Object.keys(ruleBook.games)) {

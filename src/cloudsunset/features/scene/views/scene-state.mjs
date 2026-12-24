@@ -7,8 +7,7 @@ import { paintRestartedAnimation } from "../../../shared/animation.mjs";
 
 export const DARK_ATTRIBUTE = "data-dark";
 
-export function paintSceneDay(root, { share, rise, night }, { dark, atNight }) {
-	root.style.setProperty("--share", share.toFixed(SHARE_DIGITS));
+export function paintSceneDay(root, { rise, night }, { dark, atNight }) {
 	root.style.setProperty("--rise-fraction", rise.toFixed(SHARE_DIGITS));
 	root.style.setProperty("--night", night.toFixed(NIGHT_DIGITS));
 	root.toggleAttribute(DARK_ATTRIBUTE, dark);

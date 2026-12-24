@@ -1,29 +1,64 @@
 // Validate the exported register files separately; their field references use a virtual register path.
 import { basename, join } from "node:path";
 import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
-import { checkRecord } from "../../../shared/build/schema.mjs";
+import {
+	buildLeftOutReport,
+	selectHeldFile,
+	selectHeldRecords,
+} from "../../../shared/build/select-held-records.mjs";
+import { PRODUCT_ID } from "../../consts/register-vocabulary.mjs";
 import { DATA_FOLDER, SOURCE_ROOT } from "../paths.mjs";
 
+const leftOutReport = buildLeftOutReport(PRODUCT_ID);
+
+// A record that fails its schema is left out and named; the register is built from the records that hold.
+const entries = readHeldRecords("register/entries.json");
+const versions = readHeldRecords("register/versions.json");
+const renames = readHeldRecords("register/renames.json");
+const schedules = readHeldRecords("register/schedules.json");
+const heldRegisterIds = [...entries, ...versions, ...renames].map(
+	({ id }) => id,
+);
 const {
 	checkedOn: checkedDay,
 	checkedField: checkedDayField,
 	anchors,
-} = readCheckedRecord("register/index.json");
+} = readHeldAnchors("register/index.json", heldRegisterIds);
 const entryIdsByAnchor = Object.fromEntries(
 	anchors.map(({ anchor, id }) => [anchor, id]),
 );
-const entries = readCheckedRecord("register/entries.json");
-const versions = readCheckedRecord("register/versions.json");
-const renames = readCheckedRecord("register/renames.json");
-const schedules = readCheckedRecord("register/schedules.json");
-const aboutRecord = readCheckedRecord("about/site.json");
+const aboutRecord = selectHeldFile({
+	file: "about/site.json",
+	schema: readJsonFile(join(DATA_FOLDER, resolveSchemaFile("about/site.json"))),
+	value: readJsonFile(join(DATA_FOLDER, "about/site.json")),
+	lists: { assets: ({ id }) => id },
+	report: leftOutReport,
+});
 
-function readCheckedRecord(file) {
-	return requireDataAgainstSchema(
+function readHeldRecords(file) {
+	return selectHeldRecords({
 		file,
-		readJsonFile(join(DATA_FOLDER, file)),
-		readJsonFile(join(DATA_FOLDER, resolveSchemaFile(file))),
-	);
+		schema: readJsonFile(join(DATA_FOLDER, resolveSchemaFile(file))),
+		value: readJsonFile(join(DATA_FOLDER, file)),
+		identify: ({ id }) => id,
+		report: leftOutReport,
+	}).kept;
+}
+
+// An anchor that names a register record nothing holds is left out with it.
+function readHeldAnchors(file, heldIds) {
+	const index = readJsonFile(join(DATA_FOLDER, file));
+	const { kept } = selectHeldRecords({
+		file,
+		schema: readJsonFile(join(DATA_FOLDER, resolveSchemaFile(file))),
+		value: index,
+		listPath: "anchors",
+		identify: ({ anchor }) => anchor,
+		references: ({ id }) => [id],
+		knownIds: heldIds,
+		report: leftOutReport,
+	});
+	return { ...index, anchors: kept };
 }
 
 // A file in the site's data folder has a schema of the same name in schemas/.
@@ -33,12 +68,6 @@ function readJsonFile(file) {
 
 function resolveSchemaFile(file) {
 	return join("schemas", basename(file, ".json") + ".schema.json");
-}
-
-function requireDataAgainstSchema(file, value, schema) {
-	const findings = checkRecord(schema, value, { root: file });
-	if (findings.length) throw new Error(findings.join("\n"));
-	return value;
 }
 
 export {

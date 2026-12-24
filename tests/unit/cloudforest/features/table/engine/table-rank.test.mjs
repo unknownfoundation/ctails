@@ -107,3 +107,34 @@ it("two Collect finishers place above the rest, ordered by their final hands", (
 		],
 	);
 });
+
+it("ranks seats that reach the goal together by right answers and lets equal seats share first place", () => {
+	const seats = [{ id: "bottom" }, { id: "left" }, { id: "top" }];
+	const table = (rightAnswers) => ({
+		seats,
+		answerCounts: Object.fromEntries(
+			Object.entries(rightAnswers).map(([seat, count]) => [
+				seat,
+				{ rightAnswers: count },
+			]),
+		),
+		finishingRound: { reached: ["bottom", "left"], toPlay: [] },
+		rules: { shared: { firstPlace: 1 } },
+	});
+	const goalScore = (seat) => (seat === "top" ? 3 : 10);
+	assert.deepEqual(
+		buildSeatRankings(table({ bottom: 2, left: 5, top: 9 }), goalScore),
+		[
+			{ place: 1, seats: ["left"], points: 10 },
+			{ place: 2, seats: ["bottom"], points: 10 },
+			{ place: 3, seats: ["top"], points: 3 },
+		],
+	);
+	assert.deepEqual(
+		buildSeatRankings(table({ bottom: 4, left: 4, top: 9 }), goalScore),
+		[
+			{ place: 1, seats: ["bottom", "left"], points: 10 },
+			{ place: 3, seats: ["top"], points: 3 },
+		],
+	);
+});

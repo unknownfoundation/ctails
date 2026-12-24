@@ -1,6 +1,11 @@
 // Page projections of the validated Forest content.
 import { buildAddress } from "../../../shared/addresses/addresses.mjs";
-import { readForest, cards, rankFactsByRank } from "./content.mjs";
+import {
+	leftOutReport,
+	readForest,
+	cards,
+	rankFactsByRank,
+} from "./content.mjs";
 import { requireWrongChoices } from "../../features/table/table.mjs";
 import { buildEffectiveRules } from "./rules.mjs";
 import { readCardSuit } from "../../engine/deck/deck-vocabulary.mjs";
@@ -17,6 +22,14 @@ let forest,
 	rankFields,
 	faceIds,
 	handFaces;
+
+// A review setting names a card by its identity. One whose card was left out is skipped, and the report names it.
+const listReviewCardsThatHold = (file, entries) =>
+	entries.filter(([name, id]) => {
+		if (cardsById.has(id)) return true;
+		leftOutReport.leftOut.push({ file, id: name, followed: [`card ${id}`] });
+		return false;
+	});
 
 export function startPageData() {
 	if (handFaces) return;
@@ -39,11 +52,22 @@ export function startPageData() {
 			]),
 		),
 	);
-	faceIds = selectReviewFaces(forest, config.cardReviews.faces);
+	faceIds = selectReviewFaces(
+		forest,
+		Object.fromEntries(
+			listReviewCardsThatHold(
+				"config/site.mjs cardReviews.faces",
+				Object.entries(config.cardReviews.faces),
+			),
+		),
+	);
 
 	// The visible hands and pile in the two-seat Last card drawing use the existing table positions.
 	handFaces = new Map(
-		config.cardReviews.hand.map(({ slot, id }) => [slot, id]),
+		listReviewCardsThatHold(
+			"config/site.mjs cardReviews.hand",
+			config.cardReviews.hand.map(({ slot, id }) => [slot, id]),
+		),
 	);
 }
 

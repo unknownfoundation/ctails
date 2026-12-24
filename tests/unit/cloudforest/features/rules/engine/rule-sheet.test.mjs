@@ -14,6 +14,9 @@ import { gameCards } from "../../../../../support/cloudforest/build-markup.mjs";
 
 startPageInputs();
 
+const FINISHERS_SHARE_PLACE =
+	/Seats that finish before play stops are ranked by right answers, and equal seats share the highest place\./;
+
 describe("Forest rule sheets", () => {
 	it("every game reads in the same three sections, and teaches the game, not the site", () => {
 		const readings = [
@@ -191,6 +194,17 @@ describe("Forest rule sheets", () => {
 			assert.doesNotMatch(html, /<details|>[^<>]*\{\w+\}/, game);
 		}
 	});
+
+	for (const game of ["last-card", "ladder", "collect"])
+		it(
+			"says how seats that finish before play stops are placed in " + game,
+			() => {
+				const text = shortSheet(game)
+					.replace(/<[^>]+>/g, " ")
+					.replace(/\s+/g, " ");
+				assert.match(text, FINISHERS_SHARE_PLACE);
+			},
+		);
 
 	it("Collect teaches its deal, its turn and its end in a line each", () => {
 		const text = shortSheet("collect")

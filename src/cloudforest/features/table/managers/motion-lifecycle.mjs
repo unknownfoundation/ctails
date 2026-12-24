@@ -2,10 +2,8 @@
 import { readMilliseconds, readToken } from "../../../adapters/token-reads.mjs";
 import { isMotionBusy, startTrackedMotion } from "./table-motion.mjs";
 import { schedulePageTask } from "../../../adapters/page-lifecycle.mjs";
-import {
-	hasAnimationSupport,
-	startElementAnimation,
-} from "../views/element-motion.mjs";
+import { hasAnimationSupport } from "../views/element-motion.mjs";
+import { startMotionAnimation } from "../../../../shared/motion/motion.mjs";
 
 export function scheduleMotionTask(fn, at) {
 	schedulePageTask(fn, at);
@@ -19,6 +17,6 @@ export function startAnimation(element, frames, durationToken, easingToken) {
 	return (
 		isMotionBusy
 			? startTrackedMotion(element, frames, timing)
-			: startElementAnimation(element, frames, timing)
+			: startMotionAnimation(element, frames, timing)
 	).finished.catch(() => {});
 }

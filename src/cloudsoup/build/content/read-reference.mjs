@@ -5,34 +5,26 @@ import {
 	ROOT,
 } from "../../../shared/build/source-files.mjs";
 import { join } from "node:path";
-import { checkRecord } from "../../../shared/build/schema.mjs";
+import { buildLeftOutReport } from "../../../shared/build/select-held-records.mjs";
 import { requireServiceIconAsset } from "../../../shared/build/service-icon.mjs";
 
 import { SOURCE_ROOT } from "../paths.mjs";
 import { siteConfig } from "./page-settings.mjs";
+import { selectHeldReference } from "./select-held-reference.mjs";
 
 const data = join(SOURCE_ROOT, readDataFolder(), "cloudsoup");
-const schemas = new Map();
 const readJson = (name) =>
 	JSON.parse(buildSourceFileReader(SOURCE_ROOT).read(join(data, name), "utf8"));
-const readCheckedRecord = (kind, path) => {
-	if (!schemas.has(kind))
-		schemas.set(kind, readJson("schemas/" + kind + ".schema.json"));
-	const value = readJson(path);
-	const findings = checkRecord(schemas.get(kind), value, { root: path });
-	if (findings.length) throw new Error(findings.join("\n"));
-	return value;
-};
+// A record that fails its schema, and every record that refers to one left out, is left out and named; the site is built from the records that hold.
+const held = selectHeldReference(readJson, {
+	report: buildLeftOutReport("cloudsoup"),
+});
 const {
-	areas: areaIds,
 	site: siteIdentity,
 	aws: awsAddresses,
 	assets: bundledAssets,
-} = readCheckedRecord("index", "index.json");
-const uncoveredEntries = readCheckedRecord(
-	"uncovered",
-	"search/uncovered.json",
-);
+} = held.index;
+const uncoveredEntries = held.uncovered;
 // A group that holds no card is left out of the area tiles; it is set aside and named, so the
 // data side hears of it instead of the site drawing "0 services".
 const buildGroupPartitions = (groups) => ({
@@ -40,7 +32,9 @@ const buildGroupPartitions = (groups) => ({
 	empty: groups.filter((group) => !group.services.length),
 });
 const emptyGroups = [];
-const areas = areaIds.map(readReferenceArea);
+const areas = held.areas.map(({ area, cards }) =>
+	buildReferenceArea(area, cards),
+);
 const areaById = new Map(areas.map((area) => [area.id, area]));
 const cardById = new Map(
 	areas.flatMap((area) => area.services.map((card) => [card.id, card])),
@@ -59,23 +53,9 @@ function buildReferenceServiceGroups(groupRecords, services) {
 	return buildGroupPartitions(groups);
 }
 
-function readReferenceArea(id) {
-	const area = readCheckedRecord("area", "areas/" + id + ".json");
-	const services = readCheckedRecord("cards", "cards/" + id + ".json");
-	const knownGroups = new Set(area.groups.map((group) => group.id));
-	for (const card of services) {
-		if (!knownGroups.has(card.group))
-			throw new Error(
-				"cards/" +
-					id +
-					".json: " +
-					card.id +
-					" names unknown group " +
-					card.group,
-			);
-	}
+function buildReferenceArea(area, services) {
 	const { shown, empty } = buildReferenceServiceGroups(area.groups, services);
-	emptyGroups.push(...empty.map((group) => id + "/" + group.id));
+	emptyGroups.push(...empty.map((group) => area.id + "/" + group.id));
 	return { ...area, groups: shown, services };
 }
 

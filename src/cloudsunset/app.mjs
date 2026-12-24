@@ -1,6 +1,7 @@
 // The site starts each feature and lands its address once the page and fonts are ready.
 
 import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
+import { bindMotionPreference } from "../shared/motion/motion.mjs";
 import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import {
@@ -44,6 +45,7 @@ export function startPage(settings) {
 	const { params: parameters, reviewQuery } = settings;
 	startRegisterPage(settings, showSceneDay);
 	bindKeyboard(settings.familyBindings, settings.productBindings);
+	bindMotionPreference();
 	bindScrollbarRoom();
 	bindFocusRing();
 	bindRegisterControls(buildLayout(), () => about.hide());

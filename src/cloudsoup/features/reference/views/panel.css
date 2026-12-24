@@ -317,7 +317,8 @@
 	background: var(--paper);
 	box-shadow: 0 var(--mark-depth) var(--ink);
 	text-decoration: none;
-	transition: transform var(--duration-1) var(--easing-out);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
 }
 :is(.section-source, .web-search-mark):focus-visible {
 	outline: var(--focus-width) solid var(--button-ring);

@@ -51,7 +51,7 @@ export default {
 		joker:
 			"The deck has {jokerCount}. Answer right and choose the next suit if you have cards left.",
 		win: "Empty your hand to finish. The seats after you, up to the starter, still play.",
-		rank: "Finishers rank highest, then more right answers. Equal seats share a place.",
+		rank: "Finishers rank highest, then more right answers. Equal seats share a place. Seats that finish before play stops are ranked by right answers, and equal seats share the highest place.",
 	},
 	ladder: {
 		goal: "Reach the top to win.",
@@ -67,7 +67,7 @@ export default {
 		court: "A court card moves you {courtWeight} and asks a middle question.",
 		ace: "An ace moves you {aceWeight} and asks a hard question.",
 		top: "Reach the top to finish. The seats after you, up to the starter, still play.",
-		rank: "The higher rung ranks higher, then more right answers. Equal seats share a place.",
+		rank: "The higher rung ranks higher, then more right answers. Equal seats share a place. Seats that finish before play stops are ranked by right answers, and equal seats share the highest place.",
 		harder:
 			"No simple question free? A number card takes a harder question. It still moves you {numberWeight}.",
 	},
@@ -99,7 +99,7 @@ export default {
 			decks:
 				"When a deck runs out, the pile is shuffled to make the next deck. The game ends with the last deck.",
 			win: "Fill your list to finish. The seats after you, up to the starter, still play.",
-			rank: "More filled places rank higher, then more right answers. Equal seats share a place.",
+			rank: "More filled places rank higher, then more right answers. Equal seats share a place. Seats that finish before play stops are ranked by right answers, and equal seats share the highest place.",
 		},
 	},
 };

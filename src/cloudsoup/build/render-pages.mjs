@@ -1,5 +1,7 @@
+import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Soup builds static pages from its generated index, area and card records, configuration and locale words.
 
+import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
 import { PAGE_CONFIG } from "./config.mjs";
 import {
 	mkdirSync,
@@ -218,7 +220,9 @@ export function renderPages(_manifest, _argumentsList, readStamp, pageAssets) {
 	let bytes = 0;
 	for (const view of buildSitePages()) {
 		const html = renderPageWithRobotsMetadata(
-			renderPage(view, posix.dirname(view.at), buildStamp, pageAssets),
+			renderPageWithContentPolicy(
+				renderPage(view, posix.dirname(view.at), buildStamp, pageAssets),
+			),
 			robotsAgents,
 		);
 		listPageLabels(html, {
@@ -280,5 +284,6 @@ export function renderPages(_manifest, _argumentsList, readStamp, pageAssets) {
 	console.log(
 		`cloudsoup: ${written.size} pages written (the site's address, ${areas.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${omittedGroupSummary}, ${(bytes / 1024).toFixed(1)} KB, ${readBuildProblemCount()} problems`,
 	);
+	writeLeftOutReport("cloudsoup");
 	return readBuildProblemCount() ? 1 : 0;
 }

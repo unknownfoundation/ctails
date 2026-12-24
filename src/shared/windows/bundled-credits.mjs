@@ -19,15 +19,15 @@ const licenceWords = {
 export const buildBundledAssetCredits = (assets, aws) => {
 	const icon = assets.find((asset) => asset.id === ICONS);
 
-	if (!icon) throw new Error("Missing Architecture Icons credit");
-
 	const fonts = assets.filter((asset) => asset.id !== ICONS);
 	const first = fonts[0];
 
 	return {
 		icon,
-		hasOwnIconSource: icon.source_address !== aws.architecture_icons,
-		hasOwnIconLicence: icon.licence_address !== aws.architecture_icons,
+		hasOwnIconSource:
+			Boolean(icon) && icon.source_address !== aws.architecture_icons,
+		hasOwnIconLicence:
+			Boolean(icon) && icon.licence_address !== aws.architecture_icons,
 		fontRows: listFontRows(fonts),
 		first,
 		hasSharedLicence:

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { SITES } from "../../../../../src/sites.mjs";
 import { runNotices } from "../../../../check/notices/notices.mjs";
+import noticeScope from "../../../../check/notices/page-notice-scope.mjs";
 import { buildBuiltCheckValues } from "../../../../shared/testing/fixtures/built-check-values.mjs";
 import {
 	AWS,
@@ -211,4 +213,8 @@ describe("notices check", () => {
 			);
 		});
 	}
+});
+
+it("holds every site the repository builds to the notice law, Forest rules pages included", () => {
+	assert.deepEqual(new Set(noticeScope), new Set(Object.keys(SITES)));
 });

@@ -196,7 +196,8 @@
 }
 
 .inked .overview-group {
-	animation: register-tile var(--dur-register) var(--easing-settle) both;
+	animation: register-tile calc(var(--dur-register) * var(--motion-share))
+		var(--easing-settle) both;
 }
 
 /* the groups' tiles are the same sheet of print: no tile moves, since there are many; each has the plate's blue print under it, the plate's step up and left, and all come into
@@ -207,7 +208,8 @@
 
 /* A group already in sight answers its sidebar selection without moving the page. */
 .overview-group.is-found {
-	animation: found var(--dur-open) var(--easing-settle);
+	animation: found calc(var(--dur-open) * var(--motion-share))
+		var(--easing-settle);
 }
 @keyframes found {
 	40% {

@@ -1,8 +1,10 @@
+import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Forest renders its pages from the locale words, review records and gameplay settings. The build uses no clock.
 import {
 	buildSourceFileReader,
 	ROOT,
 } from "../../shared/build/source-files.mjs";
+import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
 import { readPageRegistry } from "../../shared/build/read-page-registry.mjs";
 import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
 import {
@@ -60,11 +62,16 @@ export function* renderPages(manifest, _argumentsList, readStamp, pageAssets) {
 		Object.entries(buildPages({ reviewAddresses, buildStamp, pageAssets })).map(
 			([name, html]) => [
 				name,
-				renderPageWithRobotsMetadata(html, robotsAgents),
+				renderPageWithRobotsMetadata(
+					renderPageWithContentPolicy(html),
+					robotsAgents,
+				),
 			],
 		),
 	);
 	const contents = buildPageParts(pageAssets, reviewAddresses);
+	// The stages that follow read the report, and so does the declaration of the parts below.
+	writeLeftOutReport("cloudforest");
 	const partFiles = resolveParts(
 		ROOT,
 		manifest.parts,

@@ -333,6 +333,7 @@ const INLINE_READER_OWNERS = Object.freeze([
 	"scripts/shared/delivery/markup-evidence.mjs#readInlineScriptBody",
 	"scripts/shared/delivery/markup-evidence.mjs#readNonJsonInlineScriptBody",
 	"scripts/shared/records/check-balloon-catalogue.mjs#readInlineCatalogue",
+	"src/shared/build/content-policy.mjs#module",
 	"src/shared/build/html.mjs#applyOpeningTag",
 	"src/shared/build/html.mjs#isCodeElement",
 	"src/shared/build/html.mjs#readTextContent",

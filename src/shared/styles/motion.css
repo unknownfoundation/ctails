@@ -16,6 +16,25 @@
 	}
 }
 
+/* One preference supplies timing for moving effects, loops and finite opacity fades. */
+:root {
+	--motion-preference: full;
+	--motion-share: 1;
+	--fade-share: 1;
+	--motion-loop-count: infinite;
+	/* The default lets a looping drawing supply its name through the fallback. */
+	--motion-loop-name: initial;
+}
+@media (--condition-reduced-motion) {
+	:root {
+		--motion-preference: reduce;
+		--motion-share: 0;
+		--fade-share: 1;
+		--motion-loop-count: 1;
+		--motion-loop-name: none;
+	}
+}
+
 [data-animated-press] {
 	cursor: pointer;
 }

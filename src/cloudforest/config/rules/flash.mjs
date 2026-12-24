@@ -1,10 +1,8 @@
+// Each value is a rule a player reads on docs/cloudforest/rules/flash.md.
 export default {
 	caption: "area",
-	// Flash is offered to one through four seats.
 	seats: ["1", "2", "3", "4"],
-	// Both picking and spoken answers are offered.
 	ways: ["pick", "aloud"],
-	// Each question type selects from its printed bands.
 	answerBandsByType: {
 		simple: ["low", "middle"],
 		middle: ["court"],
@@ -25,11 +23,8 @@ export default {
 		court: 300,
 		ace: 300,
 	},
-	// Seats begin without points.
 	initialScore: 0,
-	// Every board reserves at least this many independent hard questions.
 	hardPlacesPerBoard: 1,
-	// The seat count selects the number of boards played before the end.
 	boardCountBySeats: {
 		forSeats1: 1,
 		forSeats2: 1,

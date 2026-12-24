@@ -27,10 +27,12 @@
 	--glass: var(--glass-out);
 }
 .motion-lit .dark {
-	animation: dark-lift var(--dur-lit) var(--easing-in-out) both;
+	animation: dark-lift calc(var(--dur-lit) * var(--fade-share))
+		var(--easing-in-out) both;
 }
 .motion-lit .rays {
-	animation: rays-widen var(--dur-lit) var(--easing-out) both;
+	animation: rays-widen calc(var(--dur-lit) * var(--motion-share))
+		var(--easing-out) both;
 }
 .motion-light:not(.motion-lit) .rays {
 	opacity: 0;

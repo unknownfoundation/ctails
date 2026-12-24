@@ -27,10 +27,12 @@
 	font-variant-numeric: tabular-nums;
 }
 .question-window[data-signal="60"] .timer-figure {
-	animation: pulse var(--dur-pulse) var(--easing-in-out) 2 alternate;
+	animation: pulse calc(var(--dur-pulse) * var(--motion-share))
+		var(--easing-in-out) 2 alternate;
 }
 .question-window[data-signal="30"] .timer-figure {
-	animation: pulse var(--dur-pulse) var(--easing-in-out) 4 alternate;
+	animation: pulse calc(var(--dur-pulse) * var(--motion-share))
+		var(--easing-in-out) 4 alternate;
 }
 @media (--condition-forced-colors) {
 	.choices .choice-item:has(button[aria-checked="true"]) {
@@ -94,7 +96,8 @@
 	color: var(--paper-ink);
 	font-weight: 700;
 	box-shadow: 0 var(--control-press-depth) 0 0 var(--paper-edge);
-	transition: translate var(--dur-press) var(--easing-out);
+	transition: translate calc(var(--dur-press) * var(--motion-share))
+		var(--easing-out);
 }
 .toggle[aria-pressed="true"] {
 	translate: 0 var(--control-press-depth);
@@ -236,7 +239,8 @@
 	padding-block: var(--space-1);
 }
 .question-verdict .verdict {
-	animation: stamp var(--dur-verdict) var(--easing-settle) both;
+	animation: stamp calc(var(--dur-verdict) * var(--motion-share))
+		var(--easing-settle) both;
 }
 .question-window .question-actions {
 	margin-block-start: calc(-1 * var(--line));

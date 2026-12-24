@@ -66,19 +66,24 @@
 /* The heron tilts and reaches down to the line (duration-4) and comes back (duration-4): one peck a trigger, then it rests. */
 /* the foot's heron leaves: the world's tempo twice over, so the flight is watched; eight beats of the wing in it */
 .close-heron.is-off {
-	animation: fly-off calc(var(--duration-7) * 2) var(--easing-in-out) forwards;
+	animation: fly-off calc((var(--duration-7) * 2) * var(--motion-share))
+		var(--easing-in-out) forwards;
 }
 .hero-heron.is-off {
-	animation: fly-up calc(var(--duration-7) * 2) var(--easing-in-out) forwards;
+	animation: fly-up calc((var(--duration-7) * 2) * var(--motion-share))
+		var(--easing-in-out) forwards;
 }
 :is(.hero-heron, .close-heron).is-off .heron-wing {
-	animation: heron-wing-beat var(--duration-4) var(--easing-in-out) 8 alternate;
+	animation: heron-wing-beat calc(var(--duration-4) * var(--motion-share))
+		var(--easing-in-out) 8 alternate;
 }
 .is-peck .heron-tilt {
-	animation: peck-tilt calc(var(--duration-4) * 2) var(--easing-in-out) 1;
+	animation: peck-tilt calc((var(--duration-4) * 2) * var(--motion-share))
+		var(--easing-in-out) 1;
 }
 .is-peck .heron-reach {
-	animation: peck-reach calc(var(--duration-4) * 2) var(--easing-in-out) 1;
+	animation: peck-reach calc((var(--duration-4) * 2) * var(--motion-share))
+		var(--easing-in-out) 1;
 }
 @keyframes fly-off {
 	to {

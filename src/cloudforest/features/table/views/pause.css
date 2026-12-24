@@ -73,11 +73,13 @@
 }
 .pause-open-eye {
 	opacity: var(--pause-eye-opacity, 0);
-	transition: opacity var(--pause-eye-transition) var(--easing-out);
+	transition: opacity calc(var(--pause-eye-transition) * var(--fade-share))
+		var(--easing-out);
 }
 .pause-lid {
 	opacity: var(--pause-lid-opacity, 1);
-	transition: opacity var(--pause-eye-transition) var(--easing-out);
+	transition: opacity calc(var(--pause-eye-transition) * var(--fade-share))
+		var(--easing-out);
 }
 .pause-frown {
 	opacity: var(--pause-frown-opacity, 0);

@@ -27,6 +27,19 @@ it("selects the complete build and the default or requested assembly destination
 	assert.equal(lines.length, 3);
 });
 
+it("prints the block of what the build left out before the summary, which stays the last line", () => {
+	const lines = [];
+	const inputs = {
+		root: "/example",
+		build: () => "site: summary",
+		readLeftOutBlock: () => ["build: left out 0"],
+		writeLine: (line) => lines.push(line),
+		writeProblem: (line) => assert.fail(line),
+	};
+	assert.equal(runSiteCommand(["--build"], inputs), 0);
+	assert.deepEqual(lines, ["build: left out 0", "site: summary"]);
+});
+
 it("reports bad arguments and an assembly failure with different exits", () => {
 	const problems = [];
 	const inputs = {

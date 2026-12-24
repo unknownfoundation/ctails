@@ -1,7 +1,9 @@
+import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Cloud Sunset's build: writes dist/cloudsunset/index.html as static HTML from the site's data/, locales/ and
 // config/, for the day the register was checked, or the day given (it reads no clock),
 // checks it, and fails on any problem.
 
+import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -79,7 +81,9 @@ function build(checkedOn, buildStamp, pageAssets) {
 	const standing = buildRegisterModel(checkedOn);
 	const { icons } = standing;
 	const html = renderPageWithRobotsMetadata(
-		renderPage(checkedOn, standing, icons, buildStamp, pageAssets),
+		renderPageWithContentPolicy(
+			renderPage(checkedOn, standing, icons, buildStamp, pageAssets),
+		),
 		robotsAgents,
 	);
 	checkFiguresInWords(
@@ -132,5 +136,6 @@ export function renderPages(
 	const checkedOn = resolveRequestedDay(argumentsList);
 	if (!checkedOn) return 2;
 	build(checkedOn, buildStamp, pageAssets);
+	writeLeftOutReport("cloudsunset");
 	return readBuildProblemCount() ? 1 : 0;
 }

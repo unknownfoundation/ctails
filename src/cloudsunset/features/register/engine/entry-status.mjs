@@ -3,6 +3,7 @@ import {
 	DAY_ANNOUNCED,
 	DAY_CLOSED,
 	DAY_END,
+	DAY_FIELD,
 	DAY_RENAMED,
 	FIELD_ENDS,
 	GROUP_AHEAD,
@@ -58,7 +59,22 @@ export function resolveKeyDay(registerEntry) {
 		const { day, kind } = registerEntry.keyDay;
 		return [day, kind];
 	}
-	return [registerEntry.record.key_day, registerEntry.record.key_day_kind];
+	const { id, record } = registerEntry;
+	const kind = record.key_day_kind;
+	// The row shows key_day under the word of its kind and the card hides the field of that kind, so the two must name one day.
+	const dayField = DAY_FIELD[kind];
+	if (
+		record.key_day !== null &&
+		Object.hasOwn(record, dayField) &&
+		record[dayField] !== record.key_day
+	)
+		throw new Error(
+			`${id}: key_day ${record.key_day} is not the ${kind} day ${record[dayField]}`,
+		);
+	// Day arithmetic and the date word follow the end day, so a row that has one shows it.
+	if (record[FIELD_ENDS] && kind !== DAY_END)
+		throw new Error(`${id}: has an end day but shows its ${kind} day`);
+	return [record.key_day, kind];
 }
 
 // the key of the words before a row's date

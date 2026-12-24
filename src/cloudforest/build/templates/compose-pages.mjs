@@ -26,7 +26,10 @@ import {
 	renderTableSetup,
 } from "../../features/setup/setup.mjs";
 import { renderEndingScreen } from "../../features/ending/ending.mjs";
-import { renderAbout } from "../../features/about/about.mjs";
+import {
+	renderAbout,
+	renderAboutNotices,
+} from "../../features/about/about.mjs";
 import {
 	resolveRulesFileName,
 	renderGameCards,
@@ -107,6 +110,12 @@ const renderRulesPage = (game, buildStamp, pageAssets) =>
 			renderRulesReading(game, ruleBook, readRulesMarkup()) +
 			"</section>\n",
 		renderGameCards(game, ruleBook, readRulesMarkup()),
+		renderAboutNotices({
+			aboutCredits,
+			readSiteWord: readSiteWord,
+			renderWord,
+			use: renderDrawingUse,
+		}) + "\n",
 		"</main>\n",
 		renderPageFoot({
 			isAboutLink: true,

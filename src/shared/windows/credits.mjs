@@ -124,7 +124,7 @@ export const renderBundledCredits = ({
 			iconLicence +
 			" " +
 			terms +
-			renderAssetCredit(icon),
+			(icon ? renderAssetCredit(icon) : ""),
 		"icons",
 	);
 

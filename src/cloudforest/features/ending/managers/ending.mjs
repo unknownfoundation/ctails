@@ -68,6 +68,10 @@ function stopEndCeremony() {
 	stopEndCeremonyTimers();
 }
 
+export const applyReducedEndingMotion = () => {
+	if (isAwardMotionShown(end)) paintAwardMotionEnd(end);
+};
+
 export function readEndingAction() {
 	if (isAwardMotionShown(end)) return stopEndCeremony;
 	if (isEndingScreenShown(main)) return readReplayControl(pageDocument);

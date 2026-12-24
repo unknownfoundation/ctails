@@ -1,6 +1,10 @@
 // Builds one product through pages, styles, browser scripts and delivery, stopping at the first failed stage.
 // Usage: <site>
-import { writeProblemLine } from "../../shared/repository/output-lines.mjs";
+import {
+	writeOutputLine,
+	writeProblemLine,
+} from "../../shared/repository/output-lines.mjs";
+import { formatLeftOutBlock } from "../../../src/shared/build/select-held-records.mjs";
 import "../../shared/node/require-node-version.mjs";
 import { DELIVERY } from "../site/settings.mjs";
 import { BUILD_STAGES } from "../site/list-build-stages.mjs";
@@ -31,11 +35,13 @@ export const runProductCommand = (
 if (import.meta.main) {
 	const { code, problem } = runProductCommand(process.argv.slice(2), {
 		products: listProductsByName(),
-		publish: (product) =>
+		publish: (product) => {
 			buildProductWithOwnership(ROOT, product, {
 				stages: BUILD_STAGES,
 				delivery: DELIVERY,
-			}),
+			});
+			for (const line of formatLeftOutBlock([product])) writeOutputLine(line);
+		},
 	});
 	if (code !== 0) writeProblemLine(problem);
 	process.exitCode = code;

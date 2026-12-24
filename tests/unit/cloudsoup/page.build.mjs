@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { runInNewContext } from "node:vm";
+import { probeBundleFallback } from "../../support/shared/probe-bundle-fallback.mjs";
 import { PART_DELIVERY } from "../../../scripts/shared/config/part-delivery.mjs";
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { readPart } from "../../../scripts/shared/delivery/write-parts.mjs";
@@ -342,17 +342,17 @@ describe("the integrated pages", () => {
 			node.attributes.src?.startsWith("app."),
 		);
 		const classes = new Set();
-		const document = {
-			documentElement: {
-				classList: {
-					add: (name) => classes.add(name),
-					remove: (name) => classes.delete(name),
-				},
-			},
+		const classList = {
+			add: (name) => classes.add(name),
+			remove: (name) => classes.delete(name),
 		};
-		runInNewContext(early.children[0].text, { document });
+		// The content policy refuses an inline handler, so the early script registers the fallback.
+		assert.equal(pageScript.attributes.onerror, undefined);
+		const probe = probeBundleFallback(early.children[0].text, { classList });
 		assert.equal(classes.has("script-ready"), true);
-		runInNewContext(pageScript.attributes.onerror, { document });
+		probe.failScript({});
+		assert.equal(classes.has("script-ready"), true);
+		probe.failScript(pageScript.attributes);
 		assert.equal(classes.has("script-ready"), false);
 	});
 	it("ships the cross-product-built heading id for each search result group", () => {

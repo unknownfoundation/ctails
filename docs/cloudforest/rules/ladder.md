@@ -17,7 +17,7 @@ Pick a card with a free question in its area. Try the card’s own band first. T
 
 ## Finish And Place
 
-Reaching the top ends the game. When a seat must draw and the last deck is spent, the game ends. A move past the top stops there. A higher rung places you higher. More right answers break ties, and seats still equal share a place. When two seats share first, the next seat is third.
+Reaching the top ends the game. When a seat must draw and the last deck is spent, the game ends. A move past the top stops there. A higher rung places you higher. More right answers break ties, and seats still equal share a place. Seats that finish before play stops are ranked by right answers, and equal seats share the highest place. When two seats share first, the next seat is third.
 
 ## Answer Clock And Keeping
 

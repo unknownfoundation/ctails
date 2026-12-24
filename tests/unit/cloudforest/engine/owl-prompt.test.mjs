@@ -21,6 +21,13 @@ it("draws a different line when woken again even if the next random value repeat
 	);
 });
 
+it("shows the only line of a mood again when it was the line shown last", () => {
+	assert.equal(
+		selectNextOwlLine(["Only line"], 0, () => 0.5),
+		0,
+	);
+});
+
 it("keeps the active owl line while a prompt's key stays the same", () => {
 	const previous = {
 		key: "choose",

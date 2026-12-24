@@ -431,10 +431,12 @@ textarea.name-in {
 /* a page of "Set the table" slides in by space-6 and fades, within 320 ms, from the side it is paged from; the
      dialog and its foot stay */
 .set.page-turn-forward .table-setup-page {
-	animation: page-step-forward var(--dur-arrive) var(--easing-out) both;
+	animation: page-step-forward calc(var(--dur-arrive) * var(--motion-share))
+		var(--easing-out) both;
 }
 .set.page-turn-back .table-setup-page {
-	animation: page-step-back var(--dur-arrive) var(--easing-out) both;
+	animation: page-step-back calc(var(--dur-arrive) * var(--motion-share))
+		var(--easing-out) both;
 }
 @media (--condition-forced-colors) {
 	.chip[aria-pressed="false"] > span {

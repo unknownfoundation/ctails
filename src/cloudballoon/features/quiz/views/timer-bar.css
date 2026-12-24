@@ -20,7 +20,8 @@
 	inline-size: calc(var(--left) * 100%);
 	border-radius: var(--meter-corner);
 	transform: none;
-	transition: inline-size calc(var(--run, 0) * var(--duration-millisecond))
+	transition: inline-size
+		calc((var(--run, 0) * var(--duration-millisecond)) * var(--motion-share))
 		var(--easing-linear);
 }
 .question .timer[data-signal="up"] .bar-fill {

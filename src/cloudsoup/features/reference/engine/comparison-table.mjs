@@ -35,19 +35,26 @@ export function buildComparisonTable(
 		const type = detailsById.get(row.type);
 		if (items && !type) reportProblem("no type " + row.type);
 		const rowId = rowPrefix + row.type;
-		const cells = row.cells.map((value, index) => {
-			const column = table.columns[index];
-			return {
-				value,
-				column,
-				cellForm: resolveComparisonCellForm(
+		// A cell beyond the columns has no heading to belong to, and a missing cell leaves its column empty: the build refuses both.
+		if (row.cells.length !== table.columns.length)
+			reportProblem(
+				`the row ${row.type} has ${row.cells.length} cells for ${table.columns.length} columns`,
+			);
+		const cells = row.cells
+			.slice(0, table.columns.length)
+			.map((value, index) => {
+				const column = table.columns[index];
+				return {
 					value,
 					column,
-					figureColumnsByIndex[index],
-				),
-				pointer: rowId + ":" + column.attribute,
-			};
-		});
+					cellForm: resolveComparisonCellForm(
+						value,
+						column,
+						figureColumnsByIndex[index],
+					),
+					pointer: rowId + ":" + column.attribute,
+				};
+			});
 		return { row, type, rowId, cells };
 	});
 	return {

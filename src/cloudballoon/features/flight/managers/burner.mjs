@@ -1,5 +1,6 @@
 // A burn lifts the aerostat temporarily so the score position remains independent of presses.
 import { buildBurnerMotion } from "../adapters/burner-adapter.mjs";
+import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
 import {
 	calculateFallShare,
 	calculateBurnLift,
@@ -22,14 +23,21 @@ export function buildBurner(
 			motion.readTokenNumber("--puff-fall-most"),
 		);
 		motion.paintLiftHeight(0, share);
+		if (readReducedMotion()) motion.endLift();
 	};
 	motion.bindLiftEnd(() => {
 		if (streak) {
 			const { bottom, edge } = motion.readEdges();
-			if (isAboveVisibleEdge(bottom, edge)) showScorePosition();
+			if (readReducedMotion() || isAboveVisibleEdge(bottom, edge))
+				showScorePosition();
 		} else if (motion.readLiftHeight() === 0) motion.endLift();
 	});
 	return function startBurn(height) {
+		if (readReducedMotion()) {
+			if (streak) showScorePosition();
+			sound.play("puff");
+			return;
+		}
 		const from = motion.readLiftHeight();
 		motion.startLift();
 		motion.paintLiftHeight(

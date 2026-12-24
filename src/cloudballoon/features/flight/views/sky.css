@@ -109,7 +109,8 @@
 	}
 }
 .entering .aerostat {
-	animation: rise var(--dur-part) var(--easing-in-out) both;
+	animation: rise calc(var(--dur-part) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 /* on a phone the aerostat rises from under the band's foot; it passes behind the panel, so it never crosses the
    masthead and the logo's own aerostat rising there */

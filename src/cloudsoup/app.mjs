@@ -1,6 +1,7 @@
 // Start the reference page in the order its controls and address depend on.
 
 import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
+import { bindMotionPreference } from "../shared/motion/motion.mjs";
 import { bindSiteBar } from "../shared/navigation/bind-site-bar.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/windows/page-notices.mjs";
@@ -66,6 +67,7 @@ export function startPage(settings, browser = window, services = family) {
 	);
 	if (!page) return;
 	services.bindKeyboard(settings.familyBindings, settings.productBindings);
+	bindMotionPreference(browser);
 	services.bindScrollbarRoom();
 	services.bindPageNotices();
 	services.bindSiteBar();

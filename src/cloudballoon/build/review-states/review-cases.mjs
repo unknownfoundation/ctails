@@ -19,6 +19,7 @@ export function selectReviewCases(
 	parts,
 	homePool,
 	length,
+	report = { leftOut: [] },
 ) {
 	const convertedQuestions = new Map(
 		areaFiles
@@ -33,8 +34,15 @@ export function selectReviewCases(
 	const reviewCases = {};
 	for (const [state, id] of Object.entries(reviewIds)) {
 		const question = convertedQuestions.get(id);
-		if (!question)
-			throw new Error("No review question for " + state + ": " + id);
+		// A question that was left out leaves its review state without an example, and the report names the state.
+		if (!question) {
+			report.leftOut.push({
+				file: "review-cases.mjs reviewIds",
+				id: state,
+				followed: [id],
+			});
+			continue;
+		}
 		if (playableQuestions.has(id))
 			reviewCases[state] = { id, area: question.area };
 	}

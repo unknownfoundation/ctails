@@ -1,33 +1,38 @@
 /* The sun descends while the period counts rise; the script exposes the period buttons after the static facts. */
 :root:not(.is-entered) .sun-disc,
 .sun-disc.is-again {
-	animation: sun-sink var(--duration-7) var(--easing-in-out) both;
+	animation: sun-sink calc(var(--duration-7) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 /* is-again: a press on the sun plays its fall once more, the sun alone */
 /* the masthead's logo does the same in small (the family's rule: the cloud stands, the product's thing moves): its
    sun sinks 10 of the logo's 64 units (--masthead-sun-rise) to its place with the large sun, and again at a press on the
    logo */
 :root:not(.is-entered) .masthead-sun {
-	animation: masthead-sun-sink var(--duration-7) var(--easing-in-out)
-		var(--logo-start) both;
+	animation: masthead-sun-sink calc(var(--duration-7) * var(--motion-share))
+		var(--easing-in-out) calc(var(--logo-start) * var(--motion-share)) both;
 }
 .masthead-logo.is-again .masthead-sun {
-	animation: masthead-sun-sink var(--duration-7) var(--easing-in-out) both;
+	animation: masthead-sun-sink calc(var(--duration-7) * var(--motion-share))
+		var(--easing-in-out) both;
 }
 /* The date controls and counts settle on the new day before the sun travels. */
 .is-live .sun-carrier,
 .is-live .sun {
-	transition: transform var(--duration-5) var(--easing-in-out);
+	transition: transform calc(var(--duration-5) * var(--motion-share))
+		var(--easing-in-out);
 }
 /* A drag keeps the sun close to the pointer. */
 .is-live.is-held .sun-carrier,
 .is-live.is-held .sun {
-	transition: transform var(--duration-1) var(--easing-out);
+	transition: transform calc(var(--duration-1) * var(--motion-share))
+		var(--easing-out);
 }
 .is-live .sky-background::after,
 .is-live .heron-awake,
 .is-live .heron-asleep {
-	transition: opacity var(--duration-5) var(--easing-in-out);
+	transition: opacity calc(var(--duration-5) * var(--fade-share))
+		var(--easing-in-out);
 }
 @keyframes sun-sink {
 	from {

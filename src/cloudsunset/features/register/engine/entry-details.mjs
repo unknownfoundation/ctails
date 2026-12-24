@@ -6,10 +6,7 @@ import {
 } from "../../../../shared/consts/replacement-status.mjs";
 import {
 	CATEGORY_WORDS,
-	DAY_ANNOUNCED,
-	DAY_CLOSED,
 	DAY_END,
-	DAY_RENAMED,
 	FIELD_ANNOUNCEMENT,
 	FIELD_ANNOUNCEMENT_READ_ON,
 	FIELD_CLOSED,
@@ -27,6 +24,7 @@ import {
 	KIND_RENAME,
 	KIND_VERSION,
 	PRODUCT_ID,
+	DAY_FIELD,
 	FIELD_ANNOUNCED,
 	FIELD_KEY_DAY,
 	FIELD_NAME,
@@ -46,14 +44,6 @@ const dateFields = [
 	[FIELD_CLOSED, "row.since"],
 	[FIELD_ENDS, "row.ends"],
 ];
-
-// the field of the record that holds each kind of day
-const DAY_FIELD = Object.freeze({
-	[DAY_END]: FIELD_ENDS,
-	[DAY_CLOSED]: FIELD_CLOSED,
-	[DAY_ANNOUNCED]: FIELD_ANNOUNCED,
-	[DAY_RENAMED]: FIELD_ANNOUNCED,
-});
 
 const pageRoleLabels = {
 	documentation: "source.awsPage",

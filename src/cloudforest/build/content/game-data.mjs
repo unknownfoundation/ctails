@@ -15,6 +15,7 @@ import {
 import { config, tableLayout } from "./page-settings.mjs";
 import { animals, owlBoardLines, typing } from "./content.mjs";
 import { resolveRulesFileName } from "../../features/rules/rules.mjs";
+import { listSupportingServices } from "./supporting-services.mjs";
 
 let serviceNames;
 
@@ -55,16 +56,10 @@ export const buildAreaCardRecords = (cards) =>
 			right,
 			wrong,
 		} = record;
-		const soup = [
-			...new Map(
-				thread.map(({ card, pointer }) => {
-					const name = serviceNames.get(card.service);
-					if (!name)
-						throw new Error("No name for supporting service " + card.service);
-					return [buildSoupCardAddress(card, pointer), name];
-				}),
-			),
-		];
+		const soup = listSupportingServices(thread, {
+			serviceNames,
+			buildCardAddress: buildSoupCardAddress,
+		});
 		return {
 			id,
 			area,

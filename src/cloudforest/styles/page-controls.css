@@ -33,7 +33,8 @@ svg.out {
 	}
 }
 .table[data-signal="10"] .heap .lantern {
-	animation: pulse var(--dur-pulse) var(--easing-in-out) 6 alternate;
+	animation: pulse calc(var(--dur-pulse) * var(--motion-share))
+		var(--easing-in-out) 6 alternate;
 }
 @scope (
 	:root:is(

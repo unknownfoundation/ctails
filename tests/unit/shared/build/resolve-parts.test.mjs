@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveParts } from "../../../../src/shared/build/resolve-parts.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
@@ -64,4 +64,27 @@ it("preserves preconfigured parts when no area list is registered", () => {
 
 	assert.equal(resolveParts("/checkout", parts, "/publish"), parts);
 	assert.equal(resolveParts("/checkout", undefined, "/publish"), undefined);
+});
+
+it("declares no part for an area row that the report of the build names as left out", (test) => {
+	const root = writeAreaRecords(test, []);
+	mkdirSync(join(root, "data/cloudforest/deck"), { recursive: true });
+	mkdirSync(join(root, "reports/build"), { recursive: true });
+	writeFileSync(
+		join(root, "data/cloudforest/deck/areas.json"),
+		JSON.stringify([{ id: "storage" }, { id: "left-out" }]),
+	);
+	writeFileSync(
+		join(root, "reports/build/left-out-records.json"),
+		JSON.stringify({
+			cloudforest: { files: { "deck/areas.json": [{ id: "left-out" }] } },
+		}),
+	);
+	const parts = {
+		out: "parts",
+		areaRecords: { file: "data/cloudforest/deck/areas.json" },
+	};
+	assert.deepEqual(resolveParts(root, parts, "/publish").files, [
+		{ name: "storage", source: "/publish/parts/storage.js" },
+	]);
 });

@@ -80,17 +80,18 @@
 	transform-origin: center;
 }
 .firefly {
-	animation: var(--firefly-motion, none) var(--dur-fly-unlit)
-		var(--easing-in-out) infinite alternate;
+	animation: var(--firefly-motion, none)
+		calc(var(--dur-fly-unlit) * var(--motion-share)) var(--easing-in-out)
+		var(--motion-loop-count) alternate;
 }
 .firefly-two,
 .firefly-five {
-	animation-duration: var(--dur-fly-lit);
+	animation-duration: calc(var(--dur-fly-lit) * var(--motion-share));
 	animation-direction: alternate-reverse;
 }
 .firefly-three,
 .firefly-six {
-	animation-duration: var(--dur-fly-lit);
+	animation-duration: calc(var(--dur-fly-lit) * var(--motion-share));
 }
 .forest-band-sky {
 	fill: var(--night-deep);
@@ -162,6 +163,11 @@
 	}
 }
 :is(.forest-row, .forest-side, .forest-band).motion-grow use[href="#fir"] {
-	animation: fir-grow var(--grow-one) var(--easing-out)
-		calc(var(--grow-step) * (var(--step-index) + var(--far))) both;
+	animation: fir-grow calc(var(--grow-one) * var(--motion-share))
+		var(--easing-out)
+		calc(
+			(var(--grow-step) * (var(--step-index) + var(--far))) *
+			var(--motion-share)
+		)
+		both;
 }

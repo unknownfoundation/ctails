@@ -79,13 +79,11 @@
 	--firefly-five: var(--firefly-on);
 	--firefly-six: var(--firefly-on);
 }
+.lantern {
+	--firefly-motion: var(--motion-loop-name, drift);
+}
 .timer .lantern {
 	transform-origin: 50% calc(50% + var(--lantern-foot-offset));
-}
-@media (--condition-full-motion) {
-	.lantern {
-		--firefly-motion: drift;
-	}
 }
 .lantern[data-look="1"] {
 	--firefly-three: var(--firefly-off);
@@ -258,8 +256,8 @@
 	block-size: 100%;
 }
 .deck-arrow[data-bobs] {
-	animation: deck-arrow-bob var(--dur-card-move) var(--easing-out) infinite
-		alternate;
+	animation: deck-arrow-bob calc(var(--dur-card-move) * var(--motion-share))
+		var(--easing-out) var(--motion-loop-count) alternate;
 }
 @keyframes deck-arrow-bob {
 	to {

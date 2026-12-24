@@ -30,6 +30,7 @@ import {
 	SIGNAL_LOG,
 	AWAY_DIALOG_ID,
 } from "../consts/quiz-selectors.mjs";
+import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
 let isAway = false;
 let clockInterval = null;
 const pendingSignals = [];
@@ -114,13 +115,16 @@ export function bindQuizClock(dispatchCallback, openDialogCallback) {
 	showDialog = openDialogCallback;
 }
 
-export function showTimerBar(timer, sitting) {
+export function showTimerBar(timer, sitting, browser = globalThis) {
 	const { remainingMs: remainingMilliseconds, isRunning, phase } = sitting;
 	paintTimerBar(timer, {
 		left: remainingMilliseconds / readSittingDuration(sitting),
 		duration: remainingMilliseconds,
 		isRunning:
-			isRunning && phase === "question" && Boolean(remainingMilliseconds),
+			isRunning &&
+			phase === "question" &&
+			Boolean(remainingMilliseconds) &&
+			!readReducedMotion(browser),
 	});
 }
 

@@ -96,7 +96,8 @@ html:has(.is-current .question-actions > .next:not([hidden])) {
 	display: none;
 }
 .settled .is-right .verdict-right {
-	animation: say var(--dur-say) var(--easing-settle) both;
+	animation: say calc(var(--dur-say) * var(--motion-share)) var(--easing-settle)
+		both;
 }
 @keyframes say {
 	from {
@@ -116,5 +117,6 @@ html:has(.is-current .question-actions > .next:not([hidden])) {
 }
 .landing .question.is-current {
 	position: relative;
-	animation: land var(--dur-open) var(--easing-settle) both;
+	animation: land calc(var(--dur-open) * var(--motion-share))
+		var(--easing-settle) both;
 }

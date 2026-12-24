@@ -79,7 +79,7 @@ export function paintSeatPlacement(element, seat, findElement) {
 	paintLayoutLengths(element, {
 		"row-x": x,
 		"row-y": y,
-		"row-w": width,
+		"row-width": width,
 		"row-step": step,
 		"hand-card-width": cardWidth,
 		"hand-exposed-width": exposedWidth,
@@ -96,13 +96,13 @@ export function paintCentrePlacement(
 		paintLayoutBox(element, "deck", centre.deck);
 		paintLayoutBox(element, "lantern", centre.lantern);
 		paintLayoutBox(element, "pile", centre.pile);
-		paintLayoutLengths(element, { "label-h": labelHeight });
+		paintLayoutLengths(element, { "label-height": labelHeight });
 	}
 	if (board) {
 		paintLayoutBox(element, "board", board);
 		paintLayoutLengths(element, {
 			"board-gap": board.gap,
-			"board-w": boardWidth,
+			"board-width": boardWidth,
 		});
 		paintFlashColumns(table, board.columns);
 	}
@@ -118,7 +118,7 @@ export function paintCreaturePlacement(table, findElement, creatures) {
 			paintLayoutLengths(group ?? element, {
 				"critter-x": rect.x,
 				"critter-y": rect.y,
-				"critter-w": rect.width,
+				"critter-width": rect.width,
 			});
 	}
 }

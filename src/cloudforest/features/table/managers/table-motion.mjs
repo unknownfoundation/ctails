@@ -35,7 +35,7 @@ import {
 	paintFlightRemoval,
 	showDrawingCard,
 } from "../views/card-flight.mjs";
-import { startElementAnimation } from "../views/element-motion.mjs";
+import { startMotionAnimation } from "../../../../shared/motion/motion.mjs";
 import { paintCardMarkup } from "../views/question-panel.mjs";
 import { buildCollectFaceMarkup } from "./collect-face-markup.mjs";
 
@@ -76,12 +76,13 @@ export let isMotionBusy;
 let motionFrozen;
 let motionSnapped;
 export function startTrackedMotion(element, frames, timing) {
-	return bindTableAnimation(startElementAnimation(element, frames, timing));
+	return bindTableAnimation(startMotionAnimation(element, frames, timing));
 }
 export function bindTableAnimation(animation) {
 	tableAnimations.add(animation);
 	if (motionSnapped) animation.finish();
-	else if (motionFrozen) animation.pause();
+	else if (motionFrozen && animation.playState !== "finished")
+		animation.pause();
 	const clearTrackedAnimation = () => tableAnimations.delete(animation);
 	animation.finished.then(clearTrackedAnimation, clearTrackedAnimation);
 	return animation;
@@ -119,12 +120,7 @@ export function startHandoverDelay() {
 		}).finished;
 }
 export function paintDeckArrow(shown) {
-	paintDeckArrowState(
-		table,
-		findElement,
-		shown,
-		() => shown && !shouldSkipCardFlight(),
-	);
+	paintDeckArrowState(table, findElement, shown);
 }
 
 export async function startPileShuffle({

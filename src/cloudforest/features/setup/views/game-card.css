@@ -14,7 +14,8 @@
 	text-align: center;
 	text-wrap: balance;
 	cursor: pointer;
-	transition: translate var(--dur-press) var(--easing-out);
+	transition: translate calc(var(--dur-press) * var(--motion-share))
+		var(--easing-out);
 }
 .game h3 {
 	font-size: var(--type-3);

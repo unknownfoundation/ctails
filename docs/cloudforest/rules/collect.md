@@ -16,7 +16,7 @@ A card with a service icon fills one entry of that service. A joker fills one mi
 
 ## Finish and Place
 
-When a seat fills its list, the remaining seats finish their turns in the round. When the deck is spent, the pile is shuffled to make the next deck. If the last deck runs out, the game ends. Places go by entries filled and then by right answers. Equal seats share the place.
+When a seat fills its list, the remaining seats finish their turns in the round. When the deck is spent, the pile is shuffled to make the next deck. If the last deck runs out, the game ends. Places go by entries filled and then by right answers. Equal seats share the place. Seats that finish before play stops are ranked by right answers, and equal seats share the highest place.
 
 The [answer clock](../../../src/cloudforest/config/site.mjs) starts when the question opens. Reloading keeps the hand, deck and answer behind Pause.
 

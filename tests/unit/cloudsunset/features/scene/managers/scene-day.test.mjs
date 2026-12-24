@@ -10,7 +10,6 @@ test("the public scene entry draws the supplied day at the same precision", (t) 
 	assert.deepEqual(
 		[...page.properties],
 		[
-			["--share", "0.2500"],
 			["--rise-fraction", "0.5000"],
 			["--night", "0.500"],
 		],

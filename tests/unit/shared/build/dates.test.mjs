@@ -20,3 +20,15 @@ it("uses the supplied month words in calendar order", () => {
 it("renders a year as both the time value and its visible text", () => {
 	assert.equal(renderYearTime(2030), '<time datetime="2030">2030</time>');
 });
+
+it("refuses a day that does not exist instead of shifting it into the next month", () => {
+	assert.throws(
+		() => formatDayMonthYear("2026-02-30"),
+		/2026-02-30 is no calendar day/,
+	);
+	assert.throws(
+		() => formatDayMonthYear("2026-13-01"),
+		/2026-13-01 is no calendar day/,
+	);
+	assert.equal(formatDayMonthYear("2028-02-29"), "29 Feb 2028");
+});

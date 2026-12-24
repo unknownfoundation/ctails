@@ -137,7 +137,8 @@ html:not(.script-ready) .row .row-knob {
 /* the rows after an entry that opens or closes slide from where they stood to their new place (the script
    measures the distance into --flip) */
 .rows > li {
-	transition: transform var(--duration-3) var(--easing-out);
+	transition: transform calc(var(--duration-3) * var(--motion-share))
+		var(--easing-out);
 }
 .rows > li.is-flip {
 	transform: translateY(var(--flip));

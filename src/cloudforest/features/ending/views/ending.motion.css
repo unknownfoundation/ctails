@@ -7,34 +7,46 @@
 	)
 ) {
 	.end-animated [data-cheers] .podium-animal {
-		animation: award-cheer calc(var(--award-unit) * var(--award-length))
-			var(--easing-out) calc(var(--award-unit) * var(--award-at)) both;
+		animation: award-cheer
+			calc((var(--award-unit) * var(--award-length)) * var(--motion-share))
+			var(--easing-out)
+			calc((var(--award-unit) * var(--award-at)) * var(--motion-share)) both;
 	}
 	.end-animated .end-arms-down {
-		animation: end-arms-down var(--duration-1) var(--easing-out)
-			calc(var(--award-unit) * var(--award-at)) both;
+		animation: end-arms-down calc(var(--duration-1) * var(--fade-share))
+			var(--easing-out)
+			calc((var(--award-unit) * var(--award-at)) * var(--fade-share)) both;
 	}
 	.end-animated .end-arms-up {
-		animation: end-arms-up var(--duration-1) var(--easing-out)
-			calc(var(--award-unit) * var(--award-at)) both;
+		animation: end-arms-up calc(var(--duration-1) * var(--fade-share))
+			var(--easing-out)
+			calc((var(--award-unit) * var(--award-at)) * var(--fade-share)) both;
 	}
 	.end-animated .podium-star {
-		animation: end-star calc(var(--award-unit) * var(--award-length))
-			var(--easing-out) calc(var(--award-unit) * var(--award-at)) both;
+		animation: end-star
+			calc((var(--award-unit) * var(--award-length)) * var(--motion-share))
+			var(--easing-out)
+			calc((var(--award-unit) * var(--award-at)) * var(--motion-share)) both;
 	}
 	.end-animated .podium-firefly {
-		animation: end-firefly var(--duration-3) var(--easing-out)
+		animation: end-firefly calc(var(--duration-3) * var(--motion-share))
+			var(--easing-out)
 			calc(
-				var(--award-unit) *
-				var(--award-at) +
-				var(--duration-stagger) *
-				var(--firefly-step)
+				(
+					var(--award-unit) *
+					var(--award-at) +
+					var(--duration-stagger) *
+					var(--firefly-step)
+				) *
+				var(--motion-share)
 			)
 			both;
 	}
 	.end-animated [data-cheers] .podium-animal-parts {
-		animation: award-all calc(var(--award-unit) * var(--award-all-length))
-			var(--easing-out) calc(var(--award-unit) * var(--award-all-at)) both;
+		animation: award-all
+			calc((var(--award-unit) * var(--award-all-length)) * var(--motion-share))
+			var(--easing-out)
+			calc((var(--award-unit) * var(--award-all-at)) * var(--motion-share)) both;
 	}
 }
 @keyframes award-cheer {
@@ -81,7 +93,8 @@
 	.end-animated [data-cheers] .podium-animal {
 		transform-origin: center;
 		transform-box: fill-box;
-		animation: winner-hop var(--winner-moment) var(--winner-curve) both;
+		animation: winner-hop calc(var(--winner-moment) * var(--motion-share))
+			var(--winner-curve) both;
 	}
 }
 @keyframes winner-hop {
