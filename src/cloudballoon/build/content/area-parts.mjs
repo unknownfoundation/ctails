@@ -1,8 +1,11 @@
 // The generated payload retains the field order used for the published part checksums.
 
 import { join } from "node:path";
-import { gzipSync } from "node:zlib";
-import { formatPartRegistration } from "../../../shared/build/packed-parts.mjs";
+import { constants } from "node:zlib";
+import {
+	formatPackedJson,
+	formatPartRegistration,
+} from "../../../shared/build/packed-parts.mjs";
 import { AWS_ICON_ASSET_DIRECTORY } from "../../../shared/consts/icon-paths.mjs";
 import { readFamilySourcePath } from "../../../shared/build/places.mjs";
 import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
@@ -108,14 +111,15 @@ export const formatAreaPart = (id, questions) => {
 	const groups = Object.fromEntries(
 		Object.entries(serviceGroupsById).filter(([, group]) => group.area === id),
 	);
-	const bytes = gzipSync(
-		JSON.stringify({
+	const packed = formatPackedJson(
+		{
 			id,
 			areaName: areaNamesById[id],
 			groups,
 			questions: questions.map(buildAreaPartQuestion),
 			services,
-		}),
+		},
+		{ level: constants.Z_DEFAULT_COMPRESSION },
 	);
-	return formatPartRegistration(id, bytes.toString("base64"));
+	return formatPartRegistration(id, packed);
 };

@@ -6,21 +6,18 @@ import {
 	formatPartRegistration,
 } from "../../../../src/shared/build/packed-parts.mjs";
 
-it("packs the input JSON in field order using the best compression level", () => {
+it("packs the input JSON in field order using the best compression level and a portable gzip header", () => {
 	const value = { area: ["s3", "ec2"], note: "line\n" };
 	const serialized = '{"area":["s3","ec2"],"note":"line\\n"}';
-	const packed = formatPackedJson(value);
+	const packed = Buffer.from(formatPackedJson(value), "base64");
+	const expected = gzipSync(serialized, {
+		level: constants.Z_BEST_COMPRESSION,
+	});
+	expected[9] = 255;
 
-	assert.equal(
-		gunzipSync(Buffer.from(packed, "base64")).toString(),
-		serialized,
-	);
-	assert.equal(
-		packed,
-		gzipSync(serialized, { level: constants.Z_BEST_COMPRESSION }).toString(
-			"base64",
-		),
-	);
+	assert.equal(gunzipSync(packed).toString(), serialized);
+	assert.equal(packed[9], 255);
+	assert.deepEqual(packed, expected);
 });
 
 it("registers both strings and records with the loader's exact syntax", () => {

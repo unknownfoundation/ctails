@@ -47,6 +47,7 @@ jobs:
           SITE_REVIEW_ADDRESSES: "1"
         run: npm run check:review-build
       - name: Build for publication
+        if: github.event_name != 'pull_request'
         env:
           SITE_REVIEW_ADDRESSES: "0"
         run: npm run build
