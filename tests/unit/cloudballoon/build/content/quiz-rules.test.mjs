@@ -1,5 +1,5 @@
-// The quiz rules refuse a start time the setup does not offer: config.md says the time a new visit starts with is one of
-// the time choices.
+// The quiz rules refuse a start time the setup does not offer: the time a new visit starts with is one of the time
+// choices.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {

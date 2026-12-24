@@ -203,14 +203,14 @@ describe("Last card", () => {
 		assert.deepEqual(game.table.zones.deck, stock.slice(1));
 	});
 
-	it("2.01 the seat that plays the ordinary card answers its question", () => {
+	it("the seat that plays the ordinary card answers its question", () => {
 		const game = fixture();
 		const seat = game.table.turnSeat;
 		game.press("play");
 		assert.deepEqual(game.table.question.seats, [seat]);
 	});
 
-	it("2.02 a right answer leaves the other card and draws no penalty", () => {
+	it("a right answer leaves the other card and draws no penalty", () => {
 		const game = fixture();
 		const [seat] = game.arrange({
 			hands: [[cone, leaf], [cone]],
@@ -225,7 +225,7 @@ describe("Last card", () => {
 		assert.deepEqual(game.table.zones.deck, stock);
 	});
 
-	it("2.03 on a wrong or late ordinary answer the played card stays on the pile, the player takes the top and follows its suit", () => {
+	it("on a wrong or late ordinary answer the played card stays on the pile, the player takes the top and follows its suit", () => {
 		for (const outcome of ["wrong", "late"]) {
 			const game = fixture();
 			const [seat] = game.arrange({
@@ -245,7 +245,7 @@ describe("Last card", () => {
 		}
 	});
 
-	it("2.04 a missed special takes its configured penalty and keeps its suit and direction", () => {
+	it("a missed special takes its configured penalty and keeps its suit and direction", () => {
 		for (const kind of special) {
 			const game = fixture({ seats: 3 });
 			const [seat, , next] = game.arrange({
@@ -273,7 +273,7 @@ describe("Last card", () => {
 		}
 	});
 
-	it("RM.01 / 2.05 a seat with no card that fits draws until one fits, and an unfit draw keeps the turn", () => {
+	it("/ 2.05 a seat with no card that fits draws until one fits, and an unfit draw keeps the turn", () => {
 		const game = fixture();
 		const [, next] = game.arrange({
 			hands: [[cone, cone], [leaf]],
@@ -319,7 +319,7 @@ describe("Last card", () => {
 		assert.equal(game.table.completedTurns, before + 1);
 	});
 
-	it("2.05b a drawn card that fits stays in the turn and can be played at once", () => {
+	it("a drawn card that fits stays in the turn and can be played at once", () => {
 		const game = fixture();
 		const [, next] = game.arrange({
 			hands: [[cone, leaf], [leaf]],
@@ -341,7 +341,7 @@ describe("Last card", () => {
 		assert.equal(game.table.takenThisTurn, 1);
 	});
 
-	it("2.06 an empty draw pile lays a fitting card and keeps the table live", () => {
+	it("an empty draw pile lays a fitting card and keeps the table live", () => {
 		const game = fixture();
 		const [, next] = game.arrange({ hands: [[cone, leaf], [leaf]] });
 		game.press("play");
@@ -375,7 +375,7 @@ describe("Last card", () => {
 		);
 	});
 
-	it("2.07 a right jack skips the next seat in either direction", () => {
+	it("a right jack skips the next seat in either direction", () => {
 		for (const direction of [1, -1]) {
 			const game = fixture({ seats: 4 });
 			const seats = game.arrange({
@@ -390,7 +390,7 @@ describe("Last card", () => {
 		}
 	});
 
-	it("2.08 the actor chooses which extra card leaves and the queen stays on the pile", () => {
+	it("the actor chooses which extra card leaves and the queen stays on the pile", () => {
 		const game = fixture();
 		const [seat] = game.arrange({
 			hands: [[["queen", "cone"], leaf, cone], [cone]],
@@ -410,7 +410,7 @@ describe("Last card", () => {
 		assert.equal(game.table.completedTurns, 1);
 	});
 
-	it("2.09 a queen alone wins without an extra choice", () => {
+	it("a queen alone wins without an extra choice", () => {
 		const game = fixture();
 		const [seat] = game.arrange({ hands: [[["queen", "cone"]], [cone]] });
 		game.press("play");
@@ -421,7 +421,7 @@ describe("Last card", () => {
 		assert.deepEqual(game.actions("remove"), []);
 	});
 
-	it("2.10 a right king gives the next seat the configured top cards before playing", () => {
+	it("a right king gives the next seat the configured top cards before playing", () => {
 		const game = fixture();
 		const [, next] = game.arrange({
 			hands: [[["king", "cone"], leaf], [cone]],
@@ -438,7 +438,7 @@ describe("Last card", () => {
 		assert.equal(game.table.turnSeat, next);
 	});
 
-	it("2.10b a king refills a short pile and gives the next seat two draws", () => {
+	it("a king refills a short pile and gives the next seat two draws", () => {
 		for (const stock of [[leaf], []]) {
 			const game = fixture();
 			const [, next] = game.arrange({
@@ -460,7 +460,7 @@ describe("Last card", () => {
 		}
 	});
 
-	it("2.10b a king draws two cards even when the next question pass contains one", () => {
+	it("a king draws two cards even when the next question pass contains one", () => {
 		const game = fixture();
 		const [, next] = game.arrange({
 			hands: [[["king", "cone"], leaf], [cone]],
@@ -491,7 +491,7 @@ describe("Last card", () => {
 		]);
 	});
 
-	it("2.11 a right ace reverses the direction either way", () => {
+	it("a right ace reverses the direction either way", () => {
 		for (const direction of [1, -1]) {
 			const game = fixture({ seats: 3 });
 			const seats = game.arrange({
@@ -506,7 +506,7 @@ describe("Last card", () => {
 		}
 	});
 
-	it("2.12 at two seats the ace player acts again", () => {
+	it("at two seats the ace player acts again", () => {
 		const game = fixture();
 		const [seat] = game.arrange({ hands: [[["ace", "cone"], cone], [cone]] });
 		game.press("play");
@@ -516,7 +516,7 @@ describe("Last card", () => {
 		assert.equal(game.actions("play")[0].seat, seat);
 	});
 
-	it("2.13 the four jokers have distinct pictures and a ready joker fits each suit", () => {
+	it("the four jokers have distinct pictures and a ready joker fits each suit", () => {
 		for (const follow of suits) {
 			const game = fixture();
 			const jokers = Object.values(game.table.cardPlaces ?? {}).filter(
@@ -531,7 +531,7 @@ describe("Last card", () => {
 		}
 	});
 
-	it("2.14 the actor chooses the suit after a right joker and keeps control until choosing", () => {
+	it("the actor chooses the suit after a right joker and keeps control until choosing", () => {
 		const game = fixture();
 		const [seat, next] = game.arrange({ hands: [[joker, leaf], [leaf]] });
 		game.press("play");
@@ -547,7 +547,7 @@ describe("Last card", () => {
 		assert.equal(game.table.turnSeat, next);
 	});
 
-	it("2.15 the followed card and suit survive a missed special verdict", () => {
+	it("the followed card and suit survive a missed special verdict", () => {
 		const game = fixture();
 		game.arrange({
 			hands: [[["king", "leaf"], cone], [leaf]],
@@ -562,7 +562,7 @@ describe("Last card", () => {
 		assert.equal(game.table.lastCard.followSuit, "leaf");
 	});
 
-	it("N075 restores a wrong special with a refilled penalty and keeps the original suit through Next", () => {
+	it("restores a wrong special with a refilled penalty and keeps the original suit through Next", () => {
 		const game = fixture();
 		const [seat] = game.arrange({
 			hands: [[joker, cone], [cone]],
@@ -602,7 +602,7 @@ describe("Last card", () => {
 		assert.equal(hand(game.table, seat).length, 2);
 	});
 
-	it("2.16 the empty hand wins and equally ranked seats share second before fourth", () => {
+	it("the empty hand wins and equally ranked seats share second before fourth", () => {
 		for (const finishingCard of [cone, ["king", "cone"]]) {
 			const game = fixture({ seats: 4 });
 			const firstLoser = finishingCard === cone ? [cone] : [cone, cone, cone];
@@ -623,7 +623,7 @@ describe("Last card", () => {
 		}
 	});
 
-	it("2.17 a miss on the last card draws a new card and keeps the turn legal", () => {
+	it("a miss on the last card draws a new card and keeps the turn legal", () => {
 		for (const outcome of ["wrong", "late"]) {
 			const game = fixture();
 			const [seat, next] = game.arrange({
@@ -646,7 +646,7 @@ describe("Last card", () => {
 		}
 	});
 
-	it("2.18 a selection without aces still deals its four jokers", () => {
+	it("a selection without aces still deals its four jokers", () => {
 		const cards = lastCardQuestions.filter((record) => record.band !== "ace");
 		const offer = resolveSelectedOffer({
 			rule: rule(id),
@@ -664,7 +664,7 @@ describe("Last card", () => {
 		);
 	});
 
-	it("2.19 caption settings do not change the game or its seed stream", () => {
+	it("caption settings do not change the game or its seed stream", () => {
 		const on = fixture({ captionShown: true });
 		const off = fixture({ captionShown: false });
 		for (const game of [on, off]) {
@@ -676,7 +676,7 @@ describe("Last card", () => {
 		assert.equal(rule(id).captionShown, true);
 	});
 
-	it("2.20 the last joker wins without opening a suit choice", () => {
+	it("the last joker wins without opening a suit choice", () => {
 		const game = fixture();
 		game.arrange({ hands: [[joker], [cone]] });
 		game.press("play");
@@ -687,7 +687,7 @@ describe("Last card", () => {
 		assert.deepEqual(game.actions("nameSuit"), []);
 	});
 
-	it("2.22b a full hand trades for a card that fits by the top card\u2019s rank, as a play would", () => {
+	it("a full hand trades for a card that fits by the top card\u2019s rank, as a play would", () => {
 		const game = fixture();
 		const [seat] = game.arrange({
 			hands: [
@@ -705,7 +705,7 @@ describe("Last card", () => {
 		assert.deepEqual(game.table.zones.deck, []);
 	});
 
-	it("2.22 a card of the top card\u2019s rank fits though its suit differs, and sets the suit to follow", () => {
+	it("a card of the top card\u2019s rank fits though its suit differs, and sets the suit to follow", () => {
 		const game = fixture();
 		const [seat, next] = game.arrange({
 			hands: [
@@ -738,7 +738,7 @@ describe("Last card", () => {
 		assert.equal(seat === next, false);
 	});
 
-	it("2.21 a search that still cannot play after the last draw ends the game by right answers", () => {
+	it("a search that still cannot play after the last draw ends the game by right answers", () => {
 		const game = fixture();
 		const [, next] = game.arrange({
 			hands: [[cone, leaf], [leaf]],
@@ -759,7 +759,7 @@ describe("Last card", () => {
 		assert.equal(hand(game.table, next).length, 2);
 	});
 
-	it("2.21c a wrong answer that draws the last card of the last deck leaves a valid table that ends as the turn closes", () => {
+	it("a wrong answer that draws the last card of the last deck leaves a valid table that ends as the turn closes", () => {
 		const game = fixture();
 		game.arrange({ hands: [[cone, leaf], [leaf]], stock: [leaf] });
 		const { deckRebuildLimit } = game.table.rules.game;
@@ -774,7 +774,7 @@ describe("Last card", () => {
 		assert.equal(game.table.endReason, "decks-spent");
 	});
 
-	it("2.21b a deck ends after its configured number of cards and the count of decks left falls by one", () => {
+	it("a deck ends after its configured number of cards and the count of decks left falls by one", () => {
 		const game = fixture();
 		const [, next] = game.arrange({
 			hands: [[cone, leaf], [leaf]],
@@ -798,7 +798,7 @@ describe("Last card", () => {
 		assert.equal(decksLeft(game.table), 1);
 	});
 
-	it("2.23 the seed chooses the starter over an empty pile, and the starter plays any card, whose suit is the first to follow", () => {
+	it("the seed chooses the starter over an empty pile, and the starter plays any card, whose suit is the first to follow", () => {
 		const first = fixture({ seed: 17 }).table;
 		assert.equal(first.lastCard.followSuit, null);
 		assert.deepEqual(first.zones.pile, []);
@@ -830,7 +830,7 @@ describe("Last card", () => {
 		);
 	});
 
-	it("L.A2 each suited special is illegal on every other suit", () => {
+	it("each suited special is illegal on every other suit", () => {
 		for (const kind of special.filter((kind) => kind !== "joker"))
 			for (const printed of suits) {
 				for (const follow of suits.filter((suit) => suit !== printed)) {
@@ -863,7 +863,7 @@ describe("Last card", () => {
 			}
 	});
 
-	it("L.A3 Last card has one game and its primary standing counts right answers", () => {
+	it("Last card has one game and its primary standing counts right answers", () => {
 		const game = fixture({ seats: 3 });
 		const seats = game.arrange({
 			hands: [[cone, leaf], [cone], [cone, leaf, leaf]],
@@ -884,7 +884,7 @@ describe("Last card", () => {
 		assert.equal(rule(id).length, undefined);
 	});
 
-	it("2.24 a king played last gives the next seat two cards before placing everyone", () => {
+	it("a king played last gives the next seat two cards before placing everyone", () => {
 		const game = fixture({ seats: 3 });
 		const [seat, next] = game.arrange({
 			hands: [[["king", "cone"]], [cone], [cone]],
@@ -905,7 +905,7 @@ describe("Last card", () => {
 		assert.equal(game.table.endReason, "empty-hand");
 	});
 
-	it("N074 a restored last king refills and gives both draws once before final places", () => {
+	it("a restored last king refills and gives both draws once before final places", () => {
 		const game = fixture({ seats: 3 });
 		const [seat, next, third] = game.arrange({
 			hands: [[["king", "cone"]], [cone], [cone]],
@@ -953,7 +953,7 @@ describe("Last card", () => {
 		assert.deepEqual(repeated.events, []);
 	});
 
-	it("N076 the drawn card binds the least-used question across areas after the last fresh play", () => {
+	it("the drawn card binds the least-used question across areas after the last fresh play", () => {
 		const areas = ["one", "two"];
 		const cards = areas.flatMap((area) =>
 			lastCardQuestions.map((q) => ({
@@ -1003,7 +1003,7 @@ describe("Last card", () => {
 		);
 	});
 
-	it("2.25 a saved right joker restores with its actor, suit choices and revision", () => {
+	it("a saved right joker restores with its actor, suit choices and revision", () => {
 		const game = fixture();
 		game.arrange({ hands: [[joker, cone], [cone]] });
 		game.press("play");
@@ -1238,7 +1238,7 @@ describe("Last card", () => {
 });
 
 describe("Restoring the suit to follow", () => {
-	it("S1.10 an empty v17 pile restores only with no suit to follow", async () => {
+	it("an empty v17 pile restores only with no suit to follow", async () => {
 		const { engine, table } = startTable({ seed: 17 });
 		for (const suit of [...suits, "obsolete", null]) {
 			const old = {
@@ -1299,7 +1299,7 @@ describe("Restoring the suit to follow", () => {
 			assert.equal(restoredCount, phase === "shown" ? 120 : expectedJokerSaves);
 		});
 	}
-	it("S1.11 a settled suited play requires a suit to follow", async () => {
+	it("a settled suited play requires a suit to follow", async () => {
 		for (const seed of [17, 8]) {
 			const { engine, table } = startTable({ seed, seatCount: 4 });
 			const { id } = engine

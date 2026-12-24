@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Hare</title>
-  <desc id="d">A tan hare's head with two tall ears that rise out of the ring; one ear stands straight, the other is bent at a right angle like a signpost.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Hare</title>
+  <desc id="drawing-description">A tan hare's head with two tall ears that rise out of the ring; one ear stands straight, the other is bent at a right angle like a signpost.</desc>
   <!-- Parts: straight ear and bent ear (round tips, square roots; they break the ring), rose stripes inside them, head, eyes, nose. -->
   <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
   <circle cx="36" cy="40" r="26.5" fill="#3a93dd"/>

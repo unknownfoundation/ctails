@@ -48,7 +48,7 @@ const siblings = ["cloudballoon", "cloudforest", "cloudsunset"];
 const rawAddress = /(?:https?:\/\/|\bgithub\.com\/)[^\s<]+/i;
 
 describe("Cloud Soup family adoption", () => {
-	it("R11 keeps source marks out of every service card heading", () => {
+	it("keeps source marks out of every service card heading", () => {
 		for (const area of AREAS)
 			for (const card of area.services) {
 				const article = cardArticle(built(cardPage(area.id, card.id)), card);
@@ -85,7 +85,7 @@ describe("Cloud Soup family adoption", () => {
 		t.diagnostic(`${linksRead} source links read, none repeated within a card`);
 	});
 
-	it("L4 lists the evidence and the pricing page once per card, with the full address visible", (t) => {
+	it("lists the evidence and the pricing page once per card, with the full address visible", (t) => {
 		let cards = 0,
 			pages = 0;
 		for (const area of AREAS)
@@ -170,7 +170,7 @@ describe("Cloud Soup family adoption", () => {
 			for (const card of area.services) {
 				const article = cardArticle(built(cardPage(area.id, card.id)), card);
 				const nodes = [...readNodes(article)];
-				const labels = nodes.filter((node) => hasClass(node, "lab"));
+				const labels = nodes.filter((node) => hasClass(node, "label"));
 				for (const label of labels)
 					assert.equal(
 						label.attributes["data-label"],
@@ -325,7 +325,7 @@ describe("Cloud Soup family adoption", () => {
 		const nodes = [
 			...readNodes(cardArticle(built(cardPage(storage.id, s3.id)), s3)),
 		];
-		for (const node of nodes.filter((node) => hasClass(node, "lab"))) {
+		for (const node of nodes.filter((node) => hasClass(node, "label"))) {
 			assert.doesNotMatch(
 				nameOf(node),
 				/^(Definition|Picture|Purpose|Type tables|Cost)$/i,
@@ -361,7 +361,7 @@ describe("Cloud Soup family adoption", () => {
 			assert.equal(row?.name, "tr", item.id);
 			assert.ok(
 				[...readNodes(row.children.find((node) => node.name === "th"))].some(
-					(node) => hasClass(node, "ty-def"),
+					(node) => hasClass(node, "type-definition"),
 				),
 				item.id,
 			);

@@ -7,7 +7,7 @@ export function buildComparisonProbe(pageDocument, element) {
 		node,
 		minimize: () => node.classList.add("probe-minimum"),
 		paintWidth(width) {
-			node.style.setProperty("--col-width", width + "px");
+			node.style.setProperty("--column-width", width + "px");
 			node.classList.remove("probe-minimum");
 		},
 		remove: () => node.remove(),
@@ -25,7 +25,7 @@ export function buildComparisonFitView({ pageDocument, findElement }) {
 			const group = pageDocument.createElement("colgroup");
 			for (const width of widths) {
 				const column = pageDocument.createElement("col");
-				column.style.setProperty("--col-width", width + "px");
+				column.style.setProperty("--column-width", width + "px");
 				group.appendChild(column);
 			}
 			table.prepend(group);

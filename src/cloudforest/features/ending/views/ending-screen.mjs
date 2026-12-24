@@ -18,8 +18,8 @@ const renderEndingSection = ({
       <a class="action-button leave-button" id="${END_OTHER}" href="index.html"><span data-label="leave.other">${renderWord("leave.other")}</span></a>
       <button class="action-button" id="${END_AGAIN}" type="button"><span data-label="leave.again">${renderWord("leave.again")}</span></button>
     </div>
-    <section class="panel end-misses" aria-labelledby="ms-h" hidden>
-      <h2 id="ms-h" data-label="end.missed">${renderWord("end.missed")}</h2>
+    <section class="panel end-misses" aria-labelledby="missed-heading" hidden>
+      <h2 id="missed-heading" data-label="end.missed">${renderWord("end.missed")}</h2>
       <ol class="missed"></ol>
     </section>
   </div>

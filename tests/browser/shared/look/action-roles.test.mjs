@@ -29,7 +29,7 @@ const PAGES = {
 // not actions of a role: the options of a set (a chip), the cells of Sunset's dial, the table's tools and wood plates, a field's
 // clear mark, and the dial's own back button, which stands on the dial's plate and takes that plate's layer
 const NOT_A_ROLE =
-	".len-choice, .cell-press, .tool, .wood, .find-clear, .dial-back, .r-play, .step";
+	".length-choice, .cell-press, .tool, .wood, .find-clear, .dial-back, .r-play, .step";
 const ROLES = ["main", "danger", "quiet"];
 const MAIN_ACTIONS_OF_BALLOON = 4;
 // The end screen uses the Leave role for New game.

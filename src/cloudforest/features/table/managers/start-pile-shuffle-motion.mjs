@@ -39,17 +39,17 @@ export async function startPileShuffleMotion(
 	const reduced = shouldSkipCardFlight();
 	const lengths = (
 		reduced
-			? ["--d-3"]
+			? ["--duration-3"]
 			: [
-					"--d-5",
-					"--d-3",
-					"--d-3",
-					"--d-4",
-					"--d-3",
-					"--d-4",
-					"--d-2",
-					"--d-5",
-					"--d-2",
+					"--duration-5",
+					"--duration-3",
+					"--duration-3",
+					"--duration-4",
+					"--duration-3",
+					"--duration-4",
+					"--duration-2",
+					"--duration-5",
+					"--duration-2",
 				]
 	).map(readMilliseconds);
 	const edges = [0];
@@ -68,7 +68,7 @@ export async function startPileShuffleMotion(
 	);
 	const count = gathered.length;
 	for (let i = 0; i < count; i++) {
-		const layer = buildTableElement("span", "cb shuffle-card");
+		const layer = buildTableElement("span", "card-back shuffle-card");
 		const card = position.cardPlaces[gathered[i]];
 		const face = paintShuffleFace(
 			stage,
@@ -207,7 +207,7 @@ function buildShuffleFrames({
 		: path.map((position, index) => ({
 				transform: position,
 				offset: edges[index] / duration,
-				easing: index === 0 ? "linear" : readToken("--e-out"),
+				easing: index === 0 ? "linear" : readToken("--easing-out"),
 			}));
 	if (!reduced) {
 		const release =
@@ -217,7 +217,7 @@ function buildShuffleFrames({
 			frames.push({
 				transform: path[beat],
 				offset: (edges[beat] + lengths[beat] * release) / duration,
-				easing: readToken("--e-out"),
+				easing: readToken("--easing-out"),
 			});
 		}
 		frames.sort((first, second) => first.offset - second.offset);

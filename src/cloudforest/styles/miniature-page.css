@@ -2,16 +2,16 @@
 	position: relative;
 	container: mini / inline-size;
 	overflow: hidden;
-	border-radius: var(--r-3);
+	border-radius: var(--radius-3);
 	background: var(--ground);
 	color: var(--ink);
-	min-block-size: calc(var(--s-8) * 7);
+	min-block-size: calc(var(--space-8) * 7);
 }
 .sample-page-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: var(--s-3) var(--panel-padding);
+	padding: var(--space-3) var(--panel-padding);
 }
 .sample-page-name {
 	font: var(--type-section);
@@ -21,8 +21,8 @@
 	padding: 0 var(--panel-padding) var(--panel-padding);
 }
 .sample-page-line {
-	block-size: var(--s-6);
-	border-radius: var(--r-2);
+	block-size: var(--space-6);
+	border-radius: var(--radius-2);
 	background: var(--surface);
 }
 .sample-page-line.short {

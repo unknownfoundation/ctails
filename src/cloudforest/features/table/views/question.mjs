@@ -25,7 +25,7 @@ function renderTimeBar(
 			}),
 		)
 		.join("");
-	return `<div class="t-bar" role="timer"><span class="t-word" aria-live="polite"><span class="s0" data-label="timer.toAnswer">${renderWord("timer.toAnswer")}</span>${words}</span><span class="t-fig">${renderClockReading(timer.chosen, { className: "s0", setting: "cloudforest/config#shared.timer.chosen" })}${figures}</span></div>`;
+	return `<div class="timer-bar" role="timer"><span class="timer-word" aria-live="polite"><span class="timer-chosen" data-label="timer.toAnswer">${renderWord("timer.toAnswer")}</span>${words}</span><span class="timer-figure">${renderClockReading(timer.chosen, { className: "timer-chosen", setting: "cloudforest/config#shared.timer.chosen" })}${figures}</span></div>`;
 }
 
 export const buildQuestionPart = (timer, words) => ({

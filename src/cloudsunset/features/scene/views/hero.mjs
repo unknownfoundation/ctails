@@ -26,7 +26,7 @@ function renderHero({
   <div class="hero-title">
     ${renderMasthead({ readLogo, drawing, renderWord, writeBuildProblem })}
     <div class="head-lines">
-      <p class="page-meta">${unofficialWords}</p>
+      <p class="page-metadata">${unofficialWords}</p>
       <p class="checked">${checked}</p>
     </div>
     ${renderLabelledWord("page.lede", { tag: "p", attrs: ' class="lede"' })}

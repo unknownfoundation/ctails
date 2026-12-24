@@ -2,12 +2,12 @@
 const OPEN = "<defs>";
 const CLOSE = "</defs>";
 const crossProductParts = new Set([
-	"w-in",
-	"w-bite",
-	"w-trunk",
-	"w-arms",
-	"w-arms-up",
-	"w-star",
+	"podium-in",
+	"podium-bite",
+	"podium-trunk",
+	"podium-arms",
+	"podium-arms-up",
+	"podium-star",
 ]);
 const figurePart = /^ {4}<\w+ id="([^"]+)"/;
 
@@ -23,7 +23,7 @@ export function readEndingFigures(drawing, animals) {
 			if (part)
 				isIncluded =
 					crossProductParts.has(part) ||
-					animals.some((animal) => part.startsWith("w-" + animal + "-"));
+					animals.some((animal) => part.startsWith("podium-" + animal + "-"));
 			return isIncluded && line.trim();
 		})
 		.join("\n");

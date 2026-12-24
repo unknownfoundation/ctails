@@ -48,4 +48,4 @@ These values come from the product’s rules configuration.
 | `ways` | pick, aloud |
 | `wrongDrawCount` | 1 |
 
-The [configuration reference](../config.md) describes the settings.
+The values come from the [rule settings](../../../src/cloudforest/config/rules/last-card.mjs).

@@ -136,11 +136,11 @@ function page() {
 	const notices = [];
 	document.querySelector = element;
 	document.querySelectorAll = (selector) =>
-		selector === ".qz"
+		selector === ".quiz-row"
 			? [firstQuiz]
 			: selector === ".question"
 				? [element("card")]
-				: selector === "#d-set, #d-leave, #d-away"
+				: selector === "#dialog-set, #dialog-leave, #dialog-away"
 					? selector.split(", ").map(element)
 					: [];
 	element("#rules").textContent = JSON.stringify(rules);
@@ -243,7 +243,7 @@ describe("A question behind a dialog", () => {
 
 				click(modifiers);
 				assert.equal(prevented, 0);
-				assert.equal(p.element("#d-leave").open, undefined);
+				assert.equal(p.element("#dialog-leave").open, undefined);
 				assert.equal(p.run("sittingState.sitting"), sitting);
 				assert.equal(p.ticking(), true);
 				p.advance(1000);
@@ -252,7 +252,7 @@ describe("A question behind a dialog", () => {
 
 				click({});
 				assert.equal(prevented, 1);
-				assert.equal(p.element("#d-leave").open, true);
+				assert.equal(p.element("#dialog-leave").open, true);
 				assert.equal(p.ticking(), false);
 				p.advance(1000);
 				p.tick();
@@ -264,21 +264,23 @@ describe("A question behind a dialog", () => {
 			},
 		);
 	}
-	for (const id of ["d-leave", "d-about"]) {
+	for (const id of ["dialog-leave", "dialog-about"]) {
 		it(
 			id +
 				" settles the elapsed time and delivers a due signal once after dismissal",
 			() => {
 				const p = page();
 				p.advance(20000); // Ten seconds left just before the next display tick.
-				p.run(id === "d-about" ? "openAbout()" : 'showDialog("d-leave")');
+				p.run(
+					id === "dialog-about" ? "openAbout()" : 'showDialog("dialog-leave")',
+				);
 				assert.equal(p.left(), 10000);
 				assert.equal(p.ticking(), false);
 				assert.deepEqual(p.announcements, []);
 				p.advance(90000);
 				p.document.visibilitychange();
 				assert.equal(p.ticking(), false);
-				if (id === "d-about") p.element("#d-about").close();
+				if (id === "dialog-about") p.element("#dialog-about").close();
 				else p.run("hideOpenDialog()");
 				assert.equal(p.left(), 10000);
 				assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
@@ -317,10 +319,10 @@ describe("A question behind a dialog", () => {
 		p.advance(90000);
 		p.document.hidden = false;
 		p.document.visibilitychange();
-		assert.equal(p.element("#d-away").open, true);
+		assert.equal(p.element("#dialog-away").open, true);
 		assert.equal(p.ticking(), false);
-		p.element("#d-away").cancel({ preventDefault() {} });
-		assert.equal(p.element("#d-away").open, false);
+		p.element("#dialog-away").cancel({ preventDefault() {} });
+		assert.equal(p.element("#dialog-away").open, false);
 		assert.equal(p.left(), 30000);
 		assert.equal(p.ticking(), true);
 	});
@@ -348,10 +350,10 @@ describe("A question behind a dialog", () => {
 		p.advance(90000);
 		p.document.hidden = false;
 		p.document.visibilitychange();
-		assert.equal(p.run("dialogState.dialog.id"), "d-about");
-		p.element("#d-about").close();
+		assert.equal(p.run("dialogState.dialog.id"), "dialog-about");
+		p.element("#dialog-about").close();
 		p.run("hideOpenDialog()");
-		assert.equal(p.run("dialogState.dialog.id"), "d-away");
+		assert.equal(p.run("dialogState.dialog.id"), "dialog-away");
 		assert.equal(p.ticking(), false);
 		p.advance(90000);
 		p.element('[data-do="resume"]').click();

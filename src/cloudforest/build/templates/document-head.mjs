@@ -20,7 +20,7 @@ import { renderScreenClassScript } from "../../features/layout/layout.mjs";
 
 function renderDocumentHead({ title, description, isGamePage }) {
 	return `<!DOCTYPE html>
-<html style="${tableDimensionsStyle}" lang="en" class="no-js" data-product="cloudforest"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
+<html style="${tableDimensionsStyle}" lang="en" class="script-not-ready" data-product="cloudforest"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

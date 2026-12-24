@@ -65,7 +65,7 @@ function ruleDeclarations(css, selector) {
 }
 
 describe("The built question window", () => {
-	it("AR.03 uses one question scroll body and a separate action footer", () => {
+	it("uses one question scroll body and a separate action footer", () => {
 		const { markup } = registeredPart("game-last-card");
 		const windows = [...listMarkupNodes(parseHtml(markup))].filter(
 			(node) => node.attributes?.id === "question-window",
@@ -98,7 +98,7 @@ describe("The built question window", () => {
 	it("ships the pause, its distinct table confirmation and results", () => {
 		const table = registeredPart("table");
 		const nodes = [...listMarkupNodes(parseHtml(table.cover))];
-		assert.ok(nodes.some((node) => node.attributes?.id === "cover-h"));
+		assert.ok(nodes.some((node) => node.attributes?.id === "cover-heading"));
 		const leave = nodes.find(
 			(node) => node.name === "dialog" && node.attributes?.id === "leave",
 		);
@@ -137,14 +137,14 @@ describe("The built question window", () => {
 		);
 	});
 
-	it("9.43 Play again is a native button for Space activation", () => {
+	it("Play again is a native button for Space activation", () => {
 		const nodes = [...listMarkupNodes(parseHtml(registeredPart("end").markup))];
 		const again = nodes.find((node) => node.attributes?.id === "end-again");
 		assert.equal(again?.name, "button");
 		assert.equal(again.attributes.type, "button");
 	});
 
-	it("T.19 OX.21 keeps the owl and the three pause actions in one window", () => {
+	it("keeps the owl and the three pause actions in one window", () => {
 		const cover = [
 			...listMarkupNodes(parseHtml(registeredPart("table").cover)),
 		].find((node) => node.attributes?.id === "cover");
@@ -189,7 +189,7 @@ describe("The built question window", () => {
 				(rule) =>
 					/^minmax\(\s*0\s*,\s*1fr\s*\)$/.test(
 						rule["grid-template-columns"] ?? "",
-					) && rule.gap === "var(--s-3)",
+					) && rule.gap === "var(--space-3)",
 			),
 			"one column of choices uses the spacing token",
 		);
@@ -309,7 +309,7 @@ describe("The built question window", () => {
 		assert.equal(scene?.page, "cloudforest/index.html");
 		assert.deepEqual(
 			scene.steps.map((step) => step.press),
-			["button.confirm", "button[data-g-go='next']"],
+			["button.confirm", "button[data-game-go='next']"],
 		);
 	});
 });

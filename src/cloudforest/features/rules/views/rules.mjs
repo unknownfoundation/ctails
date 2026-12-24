@@ -37,9 +37,9 @@ export function renderRulesSheet(gameId, book, services, markup) {
 		services,
 	);
 	return (
-		'<p class="r-lead">' +
+		'<p class="rules-lead">' +
 		renderRuleLine(lead, values, markup) +
-		'</p><div class="r-sections">' +
+		'</p><div class="rules-sections">' +
 		sections
 			.map((group) => renderRuleSection(group, values, gameId, book, markup))
 			.join("") +
@@ -50,7 +50,7 @@ export function renderRulesSheet(gameId, book, services, markup) {
 export function renderRulesReading(game, ruleBook, markup) {
 	const rule = ruleBook.games[game];
 	const standard =
-		'<div class="r-body"' +
+		'<div class="rules-body"' +
 		(rule.listKits ? " data-collect-default" : "") +
 		">" +
 		renderRulesSheet(game, ruleBook, undefined, markup) +
@@ -63,7 +63,7 @@ export function renderRulesReading(game, ruleBook, markup) {
 		variants
 			.map(
 				({ services }) =>
-					`<span class="collect-list-choice" id="services-${services}" aria-hidden="true"></span><div class="r-body">${renderRulesSheet(game, ruleBook, services, markup)}</div>`,
+					`<span class="collect-list-choice" id="services-${services}" aria-hidden="true"></span><div class="rules-body">${renderRulesSheet(game, ruleBook, services, markup)}</div>`,
 			)
 			.join("") + standard
 	);

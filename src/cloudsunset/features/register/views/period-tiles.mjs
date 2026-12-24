@@ -26,11 +26,11 @@ function renderTiles(
 	});
 	const goneWord = `<span class="cell-word">${renderLabelledWord("tile.gone")} ${goneDay}</span>`;
 	const cells = [
-		`<li class="cell is-gone"><div class="cell-facts"><span class="cell-n" data-count="gone">${gone}</span>` +
+		`<li class="cell is-gone"><div class="cell-facts"><span class="cell-count" data-count="gone">${gone}</span>` +
 			` ${goneWord}</div></li>`,
 	];
 	for (const group of periods) {
-		const inner = `<span class="cell-n" data-count="ending">${group.count}</span> <span class="cell-word">${renderLabelledWord("group.ends", { attrs: ' class="cell-in"' })} <span class="cell-when">${group.label}</span></span>`;
+		const inner = `<span class="cell-count" data-count="ending">${group.count}</span> <span class="cell-word">${renderLabelledWord("group.ends", { attrs: ' class="cell-in"' })} <span class="cell-when">${group.label}</span></span>`;
 		const action = renderLabelledWord("tile.moveTo", {
 			attrs: ' class="visually-hidden"',
 			fill: { date: formatDayMonthYear(group.last) },

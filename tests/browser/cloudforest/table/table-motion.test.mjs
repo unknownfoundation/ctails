@@ -339,7 +339,7 @@ test.describe("The Forest table in motion", () => {
 					await resumeSaved(page);
 					await pressKeyboard(
 						page,
-						'#question-window [data-g-go=next], #question-window button[data-move*="next"]',
+						'#question-window [data-game-go=next], #question-window button[data-move*="next"]',
 					);
 					await until(
 						page,
@@ -420,7 +420,7 @@ test.describe("The Forest table in motion", () => {
 					pile.every((value, axis) => Math.abs(value - landed[axis]) < 2),
 				);
 				const figure =
-					"document.querySelector('#question-window .t-fig .s0').textContent";
+					"document.querySelector('#question-window .timer-figure .timer-chosen').textContent";
 				const full = await page.js(figure);
 				assert.ok(full);
 				await until(page, figure + "!==" + JSON.stringify(full));
@@ -432,7 +432,7 @@ test.describe("The Forest table in motion", () => {
 				);
 				await press("[data-verdict-pick=" + outcome + "]");
 				await press(
-					'#question-window [data-g-go=next], #question-window button[data-move*="next"]',
+					'#question-window [data-game-go=next], #question-window button[data-move*="next"]',
 				);
 				await until(
 					page,
@@ -465,7 +465,7 @@ test.describe("The Forest table in motion", () => {
 					"document.querySelector('.dealing-card')?.getAnimations().length>0",
 				);
 				assert.equal(
-					await page.js("document.querySelector('.seat.is-turn').dataset.p"),
+					await page.js("document.querySelector('.seat.is-turn').dataset.seat"),
 					receiver,
 				);
 				await page.js(drawButton + ".click()");
@@ -476,7 +476,9 @@ test.describe("The Forest table in motion", () => {
 						"document.activeElement?.hasAttribute('data-quiet-focus')",
 					);
 					assert.equal(
-						await page.js("document.activeElement.closest('.seat').dataset.p"),
+						await page.js(
+							"document.activeElement.closest('.seat').dataset.seat",
+						),
 						next,
 					);
 					assert.equal(
@@ -696,7 +698,7 @@ test.describe("The Forest table in motion", () => {
 			flight + "?.playState==='paused' && !" + flight + ".pending",
 		);
 		await pressKeyboard(page, "#leave .leave-button");
-		await until(page, "document.activeElement.id==='setup-h'");
+		await until(page, "document.activeElement.id==='setup-heading'");
 		assert.equal(
 			await page.js("document.querySelectorAll('.dealing-card').length"),
 			0,
@@ -753,7 +755,7 @@ test.describe("The Forest table in motion", () => {
 		assert.ok(play);
 		const player = table.turnSeat;
 		const next = table.seats.find((seat) => seat.id !== player).id;
-		const hand = '.seat[data-p="' + player + '"] .hand > li';
+		const hand = '.seat[data-seat="' + player + '"] .hand > li';
 		const ids =
 			"[...document.querySelectorAll(" +
 			JSON.stringify(hand) +
@@ -771,7 +773,7 @@ test.describe("The Forest table in motion", () => {
 			return [box.x + box.width / 2, box.y + box.height / 2];
 		};
 		const deck = await page.js("(" + centre + ')(".deck .stack")');
-		await pressKeyboard(page, "#question-window [data-g-go=next]");
+		await pressKeyboard(page, "#question-window [data-game-go=next]");
 		const flight = pileFlight(top);
 		await until(page, flight + "?.playState==='running'");
 		assert.equal(await page.js(flight + ".effect.getTiming().duration"), 900);

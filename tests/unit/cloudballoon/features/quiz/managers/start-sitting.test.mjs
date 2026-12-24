@@ -7,6 +7,6 @@ it("opens the selected topic and time with a newly drawn question", async () => 
 	await page.ready;
 	await page.start.click();
 	assert.equal(page.select(".world").dataset.state, "question");
-	assert.equal(page.select(".timer-fig").textContent, "1:00");
+	assert.equal(page.select(".timer-figure").textContent, "1:00");
 	assert.ok(page.select(".question.is-current").dataset.question);
 });

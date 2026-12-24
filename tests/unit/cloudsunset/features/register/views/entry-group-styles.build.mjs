@@ -10,6 +10,9 @@ it("Sunset’s schedule links fill their tiles instead of shrinking to their wor
 		),
 		"utf8",
 	);
-	assert.match(css, /\.sec-lists ul \{[^}]*--source-link-inline-size: auto/);
+	assert.match(
+		css,
+		/\.section-lists ul \{[^}]*--source-link-inline-size: auto/,
+	);
 	assert.doesNotMatch(css, /\.source-link \{[^}]*inline-size/);
 });

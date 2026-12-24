@@ -28,7 +28,7 @@ Start at the score floor and get a low card right. If you then miss a court card
 
 ## Answer Clock And Keeping
 
-Choose the [answer timer](../config.md#answer-clock) in setup. It starts when you pick a card, and confirming or pressing Show answer stops it. If time runs out, the game reveals the answer and records a miss. Pause stops both clocks. Press Space or click outside the owl to keep playing. Reopening puts you behind Pause with the same board, scores and question.
+Choose the [answer timer](../../../src/cloudforest/config/site.mjs) in setup. It starts when you pick a card, and confirming or pressing Show answer stops it. If time runs out, the game reveals the answer and records a miss. Pause stops both clocks. Press Space or click outside the owl to keep playing. Reopening puts you behind Pause with the same board, scores and question.
 
 Opening Rules holds both clocks. Back returns directly to play. End game on the table asks whether to keep playing, restart or leave; End game in Pause returns to game choice at once.
 
@@ -51,4 +51,4 @@ These values come from the product’s rules configuration.
 | `seats` | 1, 2, 3, 4 |
 | `ways` | pick, aloud |
 
-The [configuration reference](../config.md) describes the settings.
+The values come from the [rule settings](../../../src/cloudforest/config/rules/flash.mjs).

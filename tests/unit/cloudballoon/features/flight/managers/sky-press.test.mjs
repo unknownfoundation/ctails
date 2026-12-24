@@ -39,7 +39,7 @@ it("reads the current report projection and only replays finished rays in the su
 	const document = supplyQuizDocument(test, {
 		nodes: {
 			".world": world,
-			".flyer .aero": aero,
+			".flyer .aerostat": aero,
 			".sun": sun,
 			".rays": rays,
 			".pass": element,

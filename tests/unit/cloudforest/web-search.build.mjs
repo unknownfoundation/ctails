@@ -171,7 +171,7 @@ function assertPauseOwlWake() {
 }
 
 describe("The Forest web search in built files", () => {
-	it("FW.09 writes hours, minutes and advancing seconds in the heading", () => {
+	it("writes hours, minutes and advancing seconds in the heading", () => {
 		const readings = [];
 		const title = recordingHeading(readings);
 		const pause = { textContent: "" };
@@ -209,17 +209,17 @@ describe("The Forest web search in built files", () => {
 		);
 	});
 
-	it("FW.20 sets equal, wider block padding on a Collect seat plate", () => {
+	it("sets equal, wider block padding on a Collect seat plate", () => {
 		assert.equal(
 			declaration(
 				/^\.table\[data-engine=(?:collect|"collect"|'collect')\]\s+\.plate$/,
 				"padding-block",
 			),
-			"var(--s-2)",
+			"var(--space-2)",
 		);
 	});
 
-	it("RM.02 leaves the opening pile unmarked and ships the Mushroom symbol", () => {
+	it("leaves the opening pile unmarked and ships the Mushroom symbol", () => {
 		let markup;
 		runInNewContext(read("parts/table.js"), {
 			window: {
@@ -238,12 +238,12 @@ describe("The Forest web search in built files", () => {
 		assert.equal(marker, undefined);
 		assert.ok(
 			[...listMarkupNodes(parseHtml(read("index.html")))].some(
-				(node) => node.attributes?.id === "s-mushroom",
+				(node) => node.attributes?.id === "suit-mushroom",
 			),
 		);
 	});
 
-	it("RM.09 / FW.21 draws one cloud in the left grove and one, the front one, in the right", () => {
+	it("draws one cloud in the left grove and one, the front one, in the right", () => {
 		let markup;
 		runInNewContext(read("parts/table.js"), {
 			window: {
@@ -258,7 +258,7 @@ describe("The Forest web search in built files", () => {
 		});
 		const clouds = [
 			...markup.matchAll(
-				/<use class="m-(back|front)" href="#fc" transform="translate\(\d+ (\d+)\)/g,
+				/<use class="moss-(back|front)" href="#family-cloud" transform="translate\(\d+ (\d+)\)/g,
 			),
 		];
 		assert.deepEqual(
@@ -274,7 +274,7 @@ describe("The Forest web search in built files", () => {
 		);
 	});
 
-	it("FW.22 gives the table windows a sheet layer above live table paint", () => {
+	it("gives the table windows a sheet layer above live table paint", () => {
 		const layers = [
 			/^\.question-window\[open\]$/,
 			/^\.name-suit$/,
@@ -290,7 +290,7 @@ describe("The Forest web search in built files", () => {
 	});
 
 	it(
-		"FW.23 uses the configured three-second wake and then returns the owl to sleep",
+		"uses the configured three-second wake and then returns the owl to sleep",
 		assertPauseOwlWake,
 	);
 });

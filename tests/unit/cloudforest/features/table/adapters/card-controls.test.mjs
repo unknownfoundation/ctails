@@ -61,11 +61,11 @@ it("selects the first visible matching action inside each action's own scope", (
 			<button>Unrelated</button>
 			<button class="show-ans" hidden>Reveal</button>
 			<button class="confirm">Confirm</button>
-			<button data-g-go="next">Next</button>
+			<button data-game-go="next">Next</button>
 		</dialog>
 		<section id="table">
 			<button data-move="draw">Outside the Collect board</button>
-			<div class="g-collect">
+			<div class="game-panel-collect">
 				<button data-move="ask" hidden>Ask</button>
 				<button data-move="pick">Pick</button>
 				<button data-move="pass">Pass</button>

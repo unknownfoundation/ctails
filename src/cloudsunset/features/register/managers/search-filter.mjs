@@ -21,6 +21,7 @@ import {
 	paintSearchMatches,
 	paintSearchStatus,
 	paintSearchYear,
+	paintSearchYearKept,
 } from "../views/search-results.mjs";
 import { showRegisterCounts } from "./counts.mjs";
 
@@ -33,9 +34,17 @@ export function applySearchFilter(raw, animate = true) {
 	paintSearchMatches(readSearchRows(), matches);
 	for (const holder of readSearchHolders())
 		paintNoMatches(holder, filtering && !hasSearchRows(holder));
-	for (const { target, open, openedForSearch } of readSearchYears()) {
+	for (const {
+		target,
+		open,
+		openedForSearch,
+		holdsAddressedEntry,
+	} of readSearchYears()) {
 		if (filtering && !open && hasSearchRows(target))
 			paintSearchYear(target, true);
+		// The year of the entry the address names stays open and stops being the search's to fold: the reader came there by that address.
+		else if (!filtering && openedForSearch && holdsAddressedEntry)
+			paintSearchYearKept(target);
 		else if (!filtering && openedForSearch) paintSearchYear(target, false);
 	}
 	const text = !query

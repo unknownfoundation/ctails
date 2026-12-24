@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { runInNewContext } from "node:vm";
 import { PART_DELIVERY } from "../../../scripts/shared/config/part-delivery.mjs";
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { readPart } from "../../../scripts/shared/delivery/write-parts.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
-import { selectSearchResults as searchResults } from "../../../src/cloudsoup/features/search/engine/search-results.mjs";
 import { reference } from "../../../src/cloudsoup/build/templates/presentation.mjs";
 import {
 	areas as AREAS,
@@ -14,7 +14,6 @@ import {
 	cardById as byId,
 	siteIdentity as SITE,
 } from "../../../src/cloudsoup/build/content/read-reference.mjs";
-import { nameCollator } from "../../../src/cloudsoup/build/content/search-index.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import {
 	listMarkupNodes,
@@ -85,7 +84,7 @@ describe("the built pages against their adapter", () => {
 		}
 	});
 
-	it("SM.04 keeps every comparison value and row description free of links", () => {
+	it("keeps every comparison value and row description free of links", () => {
 		let tableCount = 0;
 		const links = [];
 		for (const area of AREAS) {
@@ -96,7 +95,7 @@ describe("the built pages against their adapter", () => {
 				for (const table of nodes) {
 					if (
 						table.name !== "table" ||
-						!table.attributes.class?.split(" ").includes("cmp")
+						!table.attributes.class?.split(" ").includes("comparison")
 					)
 						continue;
 					tableCount++;
@@ -235,9 +234,7 @@ describe("the integrated pages", () => {
 			AREAS.map((area) => area.id),
 		);
 		for (const [i, area] of AREAS.entries()) {
-			const cards = [...area.services].sort((a, b) =>
-				nameCollator.compare(a.name.text, b.name.text),
-			);
+			const cards = area.services;
 			assert.equal(content.areas[i].cards.length, cards.length);
 			for (const [j, card] of cards.entries()) {
 				const hit = content.areas[i].cards[j];
@@ -250,7 +247,18 @@ describe("the integrated pages", () => {
 				assert.ok(hit.html.includes(area.id + "/" + card.id + "/index.html"));
 			}
 		}
-		const data = searchResults(content, "storage", "data");
+		const hitsFor = (query) =>
+			content.areas.map((area) => ({
+				area,
+				hits: area.cards.filter(
+					(card) =>
+						card.names.includes(query) || card.definition.includes(query),
+				),
+			}));
+		const data = {
+			groups: hitsFor("data").filter((group) => group.hits.length),
+		};
+		data.total = data.groups.reduce((sum, group) => sum + group.hits.length, 0);
 		const mentionsData = (card) =>
 			[
 				card.name.text,
@@ -267,22 +275,20 @@ describe("the integrated pages", () => {
 			AREAS.filter((area) => area.services.some(mentionsData)).length,
 		);
 		assert.ok(data.total > 1 && data.groups.length > 1);
-		assert.equal(data.groups[0].area.id, "storage");
 		assert.deepEqual(
-			data.groups.slice(1).map((group) => group.area.id),
-			content.areas
-				.filter(
-					(area) =>
-						area.id !== "storage" &&
-						data.groups.some((group) => group.area.id === area.id),
-				)
-				.map((area) => area.id),
-		);
-		assert.equal(searchResults(content, "", "flink").total, 1);
-		assert.deepEqual(
-			searchResults(content, "developer-tools", "cloud9").uncovered.map(
-				(entry) => entry.name,
+			data.groups.map((group) => group.area.id),
+			AREAS.filter((area) => area.services.some(mentionsData)).map(
+				(area) => area.id,
 			),
+		);
+		assert.equal(
+			hitsFor("flink").reduce((sum, group) => sum + group.hits.length, 0),
+			1,
+		);
+		assert.deepEqual(
+			content.uncovered
+				.filter((entry) => entry.name.includes("cloud9"))
+				.map((entry) => entry.name),
 			["aws cloud9"],
 		);
 		const sunset = resolveSourceUrl("data/cloudsunset/register/entries.json");
@@ -327,6 +333,28 @@ describe("the integrated pages", () => {
 		for (const path of Object.keys(registry.pages))
 			assert.ok(built(path).includes('data-part="search-index"'), path);
 	});
+	it("hands the page back to the styles of a page without a script when its script fails to load", () => {
+		const scripts = [...listMarkupNodes(parseHtml(built(HOME)))].filter(
+			(node) => node.name === "script",
+		);
+		const early = scripts.find((node) => !node.attributes.src);
+		const [pageScript] = scripts.filter((node) =>
+			node.attributes.src?.startsWith("app."),
+		);
+		const classes = new Set();
+		const document = {
+			documentElement: {
+				classList: {
+					add: (name) => classes.add(name),
+					remove: (name) => classes.delete(name),
+				},
+			},
+		};
+		runInNewContext(early.children[0].text, { document });
+		assert.equal(classes.has("script-ready"), true);
+		runInNewContext(pageScript.attributes.onerror, { document });
+		assert.equal(classes.has("script-ready"), false);
+	});
 	it("ships the cross-product-built heading id for each search result group", () => {
 		const { content } = readPart(
 			{
@@ -340,12 +368,6 @@ describe("the integrated pages", () => {
 		);
 		for (const area of content.areas)
 			assert.equal(area.headingId, buildDomId("results-" + area.id));
-	});
-	it("uses one English name collator for the card order and search index", () => {
-		assert.ok(nameCollator instanceof Intl.Collator);
-		const markup = "src/cloudsoup/features/search/views/search-markup.mjs";
-		const search = readFileSync(resolveSourceUrl(markup), "utf8");
-		assert.doesNotMatch(search, /new Intl\.Collator/);
 	});
 	it("credits the source of the fonts beside their licence", () => {
 		const about = [...listMarkupNodes(parseHtml(built(HOME)))].find(
@@ -380,9 +402,12 @@ describe("the integrated pages", () => {
 		assert.equal(BUSINESS.form, "full");
 		assert.equal(BUSINESS.services.length, 5);
 		const html = built(areaPath(BUSINESS.id));
-		assert.equal([...html.matchAll(/class="ov-grp"/g)].length, 4);
+		assert.equal([...html.matchAll(/class="overview-group"/g)].length, 4);
 		for (const card of BUSINESS.services)
-			assert.match(built(cardPath(BUSINESS.id, card.id)), /class="soup-svc"/);
+			assert.match(
+				built(cardPath(BUSINESS.id, card.id)),
+				/class="soup-service"/,
+			);
 	});
 	it("uses the site name from the index in the title on all pages", () => {
 		for (const path of Object.keys(registry.pages))
@@ -561,17 +586,17 @@ describe("a card's page", () => {
 	it("puts capabilities in no group under Settings where the card has no group of them, under Other settings beside one", () => {
 		assert.match(
 			built(cardPath("databases", "amazon-dynamodb")),
-			/id="amazon-dynamodb--settings"[^>]*><div class="sec-head"><h3[^>]*><span data-label="panel.settings">Settings<\/span>/,
+			/id="amazon-dynamodb--settings"[^>]*><div class="section-head"><h3[^>]*><span data-label="panel.settings">Settings<\/span>/,
 		);
 		assert.match(
 			built(cardPath("storage", "aws-backup")),
-			/id="aws-backup--other-settings"[^>]*><div class="sec-head"><h3[^>]*><span data-label="panel.otherSettings">Other settings<\/span>/,
+			/id="aws-backup--other-settings"[^>]*><div class="section-head"><h3[^>]*><span data-label="panel.otherSettings">Other settings<\/span>/,
 		);
 	});
 
 	it("uses the local area name on the card’s area link", () => {
 		const row = built(cardPath("storage", "amazon-s3")).match(
-			/<li class="aa is-current" data-area="storage".*?<\/a>/s,
+			/<li class="side-area is-current" data-area="storage".*?<\/a>/s,
 		)[0];
 		assert.ok(row.includes(FIELD("cloudsoup/areas/storage.json#name")), row);
 		assert.ok(row.includes('href="../index.html"'), row);

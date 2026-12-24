@@ -341,11 +341,11 @@ describe("rules check", () => {
 		);
 	});
 
-	it("refuses an unread setting even when the guide describes it", () => {
+	it("refuses an unread setting even when a rules document describes it", () => {
 		const root = {
 			"src/soup/config/rules/throw.json": { spare: 6 },
 			"src/soup/build/content/rules.mjs": 'const KEYS = ["spare"];',
-			"docs/soup/config.md": "| `spare` | For the logic |",
+			"docs/soup/rules/throw.md": "| `spare` | For the logic |",
 		};
 		const result = inspectRules(root, { args: ["soup"] });
 

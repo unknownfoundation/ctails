@@ -78,7 +78,7 @@ export const reachedState = (request, ...visit) => {
 			);
 		}
 		if (
-			!document.documentElement.classList.contains("js") ||
+			!document.documentElement.classList.contains("script-ready") ||
 			document.documentElement.hasAttribute("data-opening-table") ||
 			visible(".page-notice[data-kind=error]:popover-open")
 		)
@@ -211,7 +211,7 @@ export const reachedState = (request, ...visit) => {
 				);
 			}
 			return (
-				visible(".g-open[data-game=last-card]") &&
+				visible(".game-open[data-game=last-card]") &&
 				(query.get("notice") !== "unavailable" ||
 					visible('.page-notice:popover-open [data-label="notice.store"]')) &&
 				(query.get("notice") !== "tabs" ||
@@ -219,11 +219,11 @@ export const reachedState = (request, ...visit) => {
 			);
 		}
 		const table = find("#table")?.dataset;
-		if (table?.engine !== game || !table.gstate) return false;
+		if (table?.engine !== game || !table.gameState) return false;
 		if (seats && table.seats !== seats) return false;
 		if (
 			query.has("turn") &&
-			find("#table .seat.is-turn")?.dataset.p !== query.get("turn")
+			find("#table .seat.is-turn")?.dataset.seat !== query.get("turn")
 		)
 			return false;
 		if (["paused", "away", "back", "slept"].includes(state))
@@ -254,14 +254,14 @@ export const reachedState = (request, ...visit) => {
 			if (game === "ladder")
 				return !find(".seat.is-turn .hand li:not(.gone,.drawn)");
 			return (
-				table.gstate === "owing" &&
+				table.gameState === "owing" &&
 				(game === "collect" ? owlSays("take.refill") : owlSays("take.penalty"))
 			);
 		}
 		if (state === "king-take")
-			return draw && table.gstate === "owing" && owlSays("take.king");
+			return draw && table.gameState === "owing" && owlSays("take.king");
 		if (state === "no-deck")
-			return !deck && !draw && play && table.gstate === "choose";
+			return !deck && !draw && play && table.gameState === "choose";
 		if (state === "last-deck")
 			return (
 				deck && visible(".decks-left[data-last-deck]") && matchesDeckCount(1)
@@ -318,23 +318,23 @@ export const reachedState = (request, ...visit) => {
 			flash: { signal30: "question", "board-two": "pick" },
 			all: { signal60: "question" },
 		};
-		if (table.gstate !== (aliases[game]?.[state] ?? state)) return false;
+		if (table.gameState !== (aliases[game]?.[state] ?? state)) return false;
 		if (
 			game === "flash" &&
 			seats === "4" &&
 			["pick", "board-two"].includes(state)
 		) {
-			const figure = find(".c-fig");
+			const figure = find(".card-figure");
 			return (
 				visible(".flash-board") &&
-				visible(".c-fig") &&
+				visible(".card-figure") &&
 				figure.dataset.board === (state === "pick" ? "1" : "2") &&
 				figure.dataset.boardCount === "2"
 			);
 		}
 		if (
 			["choose", "suit", "remove", "ready", "pick", "turn"].includes(
-				table.gstate,
+				table.gameState,
 			)
 		)
 			return true;
@@ -361,11 +361,12 @@ export const reachedState = (request, ...visit) => {
 		const world = find(".world");
 		if (state === "noscript")
 			return (
-				document.documentElement.classList.contains("no-js") && visible("#home")
+				document.documentElement.classList.contains("script-not-ready") &&
+				visible("#home")
 			);
 		if (!world?.classList.contains("settled")) return false;
 		if (state === "setup") {
-			if (!visible("#d-set")) return false;
+			if (!visible("#dialog-set")) return false;
 			const load = query.get("load");
 			if (load === "failed")
 				return Boolean(
@@ -374,28 +375,32 @@ export const reachedState = (request, ...visit) => {
 			if (load === "loading")
 				return Boolean(
 					find(
-						'#d-set [role=status]:is([data-label="setup.loading"], [data-label="setup.loadingAll"])',
+						'#dialog-set [role=status]:is([data-label="setup.loading"], [data-label="setup.loadingAll"])',
 					),
 				);
 			if (
 				query.has("length") &&
-				find("#d-set input[name=len]:checked")?.value !== query.get("length")
+				find("#dialog-set input[name=len]:checked")?.value !==
+					query.get("length")
 			)
 				return false;
 			if (
 				query.has("time") &&
-				find("#d-set input[name=time]:checked")?.value !== query.get("time")
+				find("#dialog-set input[name=time]:checked")?.value !==
+					query.get("time")
 			)
 				return false;
 			return (
-				!query.has("area") || find("#d-set").dataset.area === query.get("area")
+				!query.has("area") ||
+				find("#dialog-set").dataset.area === query.get("area")
 			);
 		}
-		if (query.get("dialog") === "away" && !visible("#d-away")) return false;
+		if (query.get("dialog") === "away" && !visible("#dialog-away"))
+			return false;
 		if (
 			query.has("dialog") &&
 			query.get("dialog") !== "away" &&
-			!visible("#d-" + CSS.escape(query.get("dialog")))
+			!visible("#dialog-" + CSS.escape(query.get("dialog")))
 		)
 			return false;
 		if (query.get("notice") === "1" && !visible(".page-notice:popover-open"))
@@ -417,7 +422,9 @@ export const reachedState = (request, ...visit) => {
 			return (
 				length === catalogue.review.length &&
 				countOf(
-					find(state === "end" ? "#end-h .e-up" : "#summit-h .e-up"),
+					find(
+						state === "end" ? "#end-heading .e-up" : "#summit-heading .e-up",
+					),
 				)[0] ===
 					length - misses &&
 				countOf(find("#end .e-miss"))[0] === misses
@@ -598,7 +605,7 @@ export const reachedState = (request, ...visit) => {
 				!find("#search-status")?.textContent.trim() ||
 				!find("#drop[data-part-state=ready]") ||
 				!visible(
-					"#results .results > li, #no-cards:not([hidden]) .nocard, #empty:not([hidden])",
+					"#results .results > li, #no-cards:not([hidden]) .no-card, #empty:not([hidden])",
 				))
 		)
 			return false;
@@ -615,7 +622,9 @@ export const reachedState = (request, ...visit) => {
 		const wanted = resultPaths[query.get("q")];
 		if (wanted) {
 			const links = [
-				...document.querySelectorAll("#results .results > li a.ov-name"),
+				...document.querySelectorAll(
+					"#results .results > li a.overview-service-link",
+				),
 			];
 			const root = new URL("../", location.href);
 			if (
@@ -649,7 +658,7 @@ export const reachedState = (request, ...visit) => {
 			if (!target || location.hash !== url.hash) return false;
 			if (
 				fragment.startsWith("term-") &&
-				!target.querySelector(".row-btn[aria-expanded=true]")
+				!target.querySelector(".row-button[aria-expanded=true]")
 			)
 				return false;
 		}
@@ -692,7 +701,8 @@ export const reachedState = (request, ...visit) => {
 			!find("main h2")
 		)
 			return false;
-		if (query.has("q") && find("#q")?.value !== query.get("q")) return false;
+		if (query.has("q") && find("#find-input")?.value !== query.get("q"))
+			return false;
 		if (query.get("dialog") === "about" && !find("#about")?.open) return false;
 		const words = readJson("sunset-words");
 		const date = query.get("walk") ?? query.get("at") ?? words.checkedOn;

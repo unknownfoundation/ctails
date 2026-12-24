@@ -37,48 +37,45 @@ const areas = forest.parts.map((part) => part.id);
 
 describe("The opening deal", () => {
 	for (const game of [lastCardGame, ladder, collect, flash]) {
-		it(
-			"AF.06 " + game.id + " sends all opening places to the flight once",
-			() => {
-				const rule = ruleBook.games[game.id],
-					shared = ruleBook.shared;
-				const engine = tableEngine({
-					game,
-					rule,
-					cards: forest.cards,
-					shared,
-					seeded: buildSeededRandom,
-					areaOrder: areas,
-					fingerprint: forest.fingerprint,
-				});
-				const seats = [
-					{ id: "1", slots: [0], animals: ["fox"] },
-					{ id: "3", slots: [1], animals: ["owl"] },
-				];
-				const { table, events } = engine.start(
-					{
-						game: game.id,
-						seats,
-						areas,
-						way: rule.ways[0],
-						height: rule.heights?.[0],
-						answerSeconds: shared.timer.chosen,
-					},
-					{ seed: OPENING_SEED, tableId: "opening", now: 0 },
-				);
-				assert.ok(table, game.id);
-				const laid = tableSceneFor(table, [], events).moves.map(
-					(move) => move.card,
-				);
-				const expected =
-					game === flash
-						? table.zones.laid
-						: seats.flatMap(({ id }) => table.zones["hand:" + id]);
-				assert.ok(expected.length > 0);
-				assert.deepEqual([...laid].sort(), [...expected].sort());
-				assert.equal(new Set(laid).size, expected.length);
-			},
-		);
+		it(game.id + " sends all opening places to the flight once", () => {
+			const rule = ruleBook.games[game.id],
+				shared = ruleBook.shared;
+			const engine = tableEngine({
+				game,
+				rule,
+				cards: forest.cards,
+				shared,
+				seeded: buildSeededRandom,
+				areaOrder: areas,
+				fingerprint: forest.fingerprint,
+			});
+			const seats = [
+				{ id: "1", slots: [0], animals: ["fox"] },
+				{ id: "3", slots: [1], animals: ["owl"] },
+			];
+			const { table, events } = engine.start(
+				{
+					game: game.id,
+					seats,
+					areas,
+					way: rule.ways[0],
+					height: rule.heights?.[0],
+					answerSeconds: shared.timer.chosen,
+				},
+				{ seed: OPENING_SEED, tableId: "opening", now: 0 },
+			);
+			assert.ok(table, game.id);
+			const laid = tableSceneFor(table, [], events).moves.map(
+				(move) => move.card,
+			);
+			const expected =
+				game === flash
+					? table.zones.laid
+					: seats.flatMap(({ id }) => table.zones["hand:" + id]);
+			assert.ok(expected.length > 0);
+			assert.deepEqual([...laid].sort(), [...expected].sort());
+			assert.equal(new Set(laid).size, expected.length);
+		});
 	}
 
 	for (const game of [lastCardGame, ladder, collect, flash]) {
@@ -163,7 +160,7 @@ describe("The opening deal", () => {
 		);
 	}
 
-	it("AF.06 a started event alone does not sound a deal without a flight", () => {
+	it("a started event alone does not sound a deal without a flight", () => {
 		const cues = [];
 		const noop = () => {};
 		const listener = { addEventListener: noop };

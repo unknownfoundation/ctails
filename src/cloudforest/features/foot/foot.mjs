@@ -18,8 +18,8 @@ function renderFoot({
 }) {
 	const aboutLabel = `<span class="press-face" data-label="about.title">${aboutTitle}</span>`;
 	const about = isAboutLink
-		? `<a class="press-control ft-about" href="${ABOUT_PAGE}">${aboutLabel}</a>`
-		: `<button class="press-control ft-about" type="button" data-opens="about" aria-haspopup="dialog">${aboutLabel}</button>`;
+		? `<a class="press-control foot-about" href="${ABOUT_PAGE}">${aboutLabel}</a>`
+		: `<button class="press-control foot-about" type="button" data-opens="about" aria-haspopup="dialog">${aboutLabel}</button>`;
 	return (
 		renderFamilyFoot({
 			templatePath,

@@ -179,7 +179,7 @@ describe("Flash checkpoint", () => {
 		[collect, COLLECT_SETUP_COUNT],
 	]) {
 		it(
-			"F04 restores current " +
+			"restores current " +
 				game.id +
 				" rules and rejects an unsigned fingerprint",
 			async () => {
@@ -233,7 +233,7 @@ describe("Flash checkpoint", () => {
 		turnInRound: 0,
 		completed: 0,
 	})) {
-		it("F06 rejects the retired Flash checkpoint field " + field, async () => {
+		it("rejects the retired Flash checkpoint field " + field, async () => {
 			const position = startBoardGame(flash, {
 				seats: 2,
 				cards: makeDeck(FLASH_BOARD_SIZE),

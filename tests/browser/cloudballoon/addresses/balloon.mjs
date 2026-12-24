@@ -381,7 +381,7 @@ const dragChoiceThenClick = async ({ page, tab }) => {
 	}
 };
 const refuseSavedAnswers = (keepQuizFocus) => {
-	if (keepQuizFocus) document.querySelector(".qz").focus();
+	if (keepQuizFocus) document.querySelector(".quiz-row").focus();
 	const read = Storage.prototype.getItem;
 	Storage.prototype.getItem = {
 		getItem(key) {
@@ -468,10 +468,10 @@ const BALLOON_ACTIONS = Object.freeze([
 						.querySelector(".question.is-current .counter")
 						?.textContent.includes("Question 1 of 8") &&
 					/^(?:1:59|2:00)$/.test(
-						document.querySelector(".question.is-current .timer-fig")
+						document.querySelector(".question.is-current .timer-figure")
 							?.textContent ?? "",
 					) &&
-					!document.querySelector("#d-set").open,
+					!document.querySelector("#dialog-set").open,
 				"Start new did not begin the same length and time at question one",
 			);
 			const restart = await page.read(() => ({
@@ -485,9 +485,9 @@ const BALLOON_ACTIONS = Object.freeze([
 				"Start new drew a question from Storage outside the previous sitting",
 			);
 			await open("?state=home");
-			await press('.qz[data-area="storage"]', { scroll: true });
+			await press('.quiz-row[data-area="storage"]', { scroll: true });
 			await page.until(
-				() => document.querySelector("#d-set").open,
+				() => document.querySelector("#dialog-set").open,
 				"A topic did not open setup",
 			);
 		},
@@ -603,11 +603,11 @@ const BALLOON_ACTIONS = Object.freeze([
 		[
 			"R089 pressing the masthead lifts its own aerostat alone",
 			".masthead-large .masthead-logo",
-			"mh-again",
+			"masthead-again",
 		],
 		[
 			"R090 pressing the score aerostat lights its burner alone",
-			".flyer .aero",
+			".flyer .aerostat",
 			"flame",
 		],
 	].map(([name, target, expected]) => [
@@ -645,7 +645,9 @@ const BALLOON_ACTIONS = Object.freeze([
 				document
 					.getAnimations()
 					.map((animation) => animation.animationName)
-					.filter((name) => ["rays-turn", "mh-again", "flame"].includes(name)),
+					.filter((name) =>
+						["rays-turn", "masthead-again", "flame"].includes(name),
+					),
 			);
 			assert.deepEqual(replays, [expected]);
 		},
@@ -683,10 +685,10 @@ const BALLOON_ACTIONS = Object.freeze([
 		"Stay preserves the question",
 		async ({ open, press, page }) => {
 			await open("?state=question&dialog=leave");
-			await press("#d-leave [data-do=stay]");
+			await press("#dialog-leave [data-do=stay]");
 			await page.until(
 				() =>
-					!document.querySelector("#d-leave").open &&
+					!document.querySelector("#dialog-leave").open &&
 					document.activeElement.matches(".masthead-small a") &&
 					document.querySelector(".world").dataset.state === "question",
 				"Stay must keep the question and restore focus",
@@ -697,7 +699,7 @@ const BALLOON_ACTIONS = Object.freeze([
 		"Start opens the selected length",
 		async ({ open, press, page }) => {
 			await open("?state=setup&area=compute&length=60");
-			await press("#d-set [data-do=start]");
+			await press("#dialog-set [data-do=start]");
 			await page.until(
 				() =>
 					document
@@ -750,8 +752,9 @@ const BALLOON_ACTIONS = Object.freeze([
 		async ({ open, page }) => {
 			const clockLayout = () =>
 				page.read(() => ({
-					digits: document.querySelector(".timer-fig").getBoundingClientRect()
-						.right,
+					digits: document
+						.querySelector(".timer-figure")
+						.getBoundingClientRect().right,
 					stem: document.querySelector(".stem").getBoundingClientRect().top,
 				}));
 			await open("?state=question&time=120");
@@ -986,9 +989,9 @@ const BALLOON_ACTIONS = Object.freeze([
 				"This browser won’t keep the questions you answered right, so each visit starts over.",
 			);
 			assert.equal(status.modal, false);
-			await press(".qz[data-area=storage]", { scroll: true });
+			await press(".quiz-row[data-area=storage]", { scroll: true });
 			await page.until(
-				() => document.querySelector("#d-set").open,
+				() => document.querySelector("#dialog-set").open,
 				"Storage setup opens while saving is unavailable",
 			);
 		},
@@ -1002,7 +1005,7 @@ const BALLOON_ACTIONS = Object.freeze([
 			await page.until(
 				() =>
 					!document.querySelector(".page-notice:popover-open") &&
-					document.activeElement.matches(".qz"),
+					document.activeElement.matches(".quiz-row"),
 				"the notice action must dismiss the notice and return focus",
 			);
 		},
@@ -1106,7 +1109,7 @@ export const balloonAddressFindings = (address, whole) => {
 	const modal = find("dialog:modal");
 	if (expectedModal)
 		require(modal?.id ===
-			"d-" + expectedModal, "the requested native window is open");
+			"dialog-" + expectedModal, "the requested native window is open");
 	if (modal) {
 		const heading = document.getElementById(
 			modal.getAttribute("aria-labelledby"),
@@ -1116,11 +1119,11 @@ export const balloonAddressFindings = (address, whole) => {
 			...modal.querySelectorAll(".dialog-sheet-actions button, header button"),
 		].filter((button) => !button.hidden);
 		const order = {
-			"d-set": ["back", "start"],
-			"d-clear": ["keep", "clear"],
-			"d-leave": ["stay", "leave"],
-			"d-away": ["resume"],
-			"d-about": ["close"],
+			"dialog-set": ["back", "start"],
+			"dialog-clear": ["keep", "clear"],
+			"dialog-leave": ["stay", "leave"],
+			"dialog-away": ["resume"],
+			"dialog-about": ["close"],
 		};
 		const inOrder =
 			order[modal.id]?.join("/") ===
@@ -1130,7 +1133,7 @@ export const balloonAddressFindings = (address, whole) => {
 			require(pressable(action), action.dataset.do +
 				" is whole and uncovered in its window");
 		}
-		if (modal.id === "d-leave") {
+		if (modal.id === "dialog-leave") {
 			require(document.activeElement ===
 				actions[0], "the confirmation gives initial focus to the safe action");
 		}
@@ -1146,10 +1149,10 @@ export const balloonAddressFindings = (address, whole) => {
 				second.top >= first.bottom && close(first.left, second.left);
 			require(close(first.height, second.height) &&
 				(sameRow ||
-					(modal.id !== "d-set" &&
+					(modal.id !== "dialog-set" &&
 						width <= PHONE_WIDTH &&
 						stacked)), "the painted window faces share height and follow the action row or stack");
-			if (sameRow || modal.id === "d-leave") {
+			if (sameRow || modal.id === "dialog-leave") {
 				const lineTop = (action) => {
 					const words = document.createTreeWalker(action, NodeFilter.SHOW_TEXT);
 					for (let node = words.nextNode(); node; node = words.nextNode()) {
@@ -1163,12 +1166,12 @@ export const balloonAddressFindings = (address, whole) => {
 				};
 				const baseline = "the window action labels share a baseline";
 				require(close(lineTop(actions[0]), lineTop(actions[1])), modal.id ===
-					"d-leave"
+					"dialog-leave"
 					? "LM.01 " + baseline
 					: baseline);
 			}
 		}
-		if (modal.id === "d-set" && inOrder) {
+		if (modal.id === "dialog-set" && inOrder) {
 			require(!visible(
 				find("#home .masthead-large"),
 			), "setup covers the background masthead");
@@ -1177,7 +1180,7 @@ export const balloonAddressFindings = (address, whole) => {
 				form,
 				actions[0],
 			), "setup fields scroll independently of Back and Start");
-			const radios = all(".len-choice").filter(visible);
+			const radios = all(".length-choice").filter(visible);
 			require(radios.length > 0 &&
 				new Set(radios.map((radio) => radio.offsetHeight)).size ===
 					1, "the setup choices have the same height");
@@ -1227,8 +1230,8 @@ export const balloonAddressFindings = (address, whole) => {
 	}
 	if (state === "summit") {
 		const card = find(".end-card");
-		const footer = find(".ft");
-		const scene = find(".ft-scene");
+		const footer = find(".foot");
+		const scene = find(".foot-scene");
 		require(card &&
 			footer &&
 			scene, "the summit report has its footer and scene");
@@ -1264,7 +1267,7 @@ export const balloonAddressFindings = (address, whole) => {
 				expected.id, "the card is the registered question");
 	}
 	if (card) {
-		const balloon = find(".flyer .aero");
+		const balloon = find(".flyer .aerostat");
 		if (width <= PHONE_WIDTH && sky && balloon) {
 			const band = sky.getBoundingClientRect();
 			const box = balloon.getBoundingClientRect();
@@ -1659,8 +1662,8 @@ export const balloonStaticReading = () => {
 	const visible = (element) =>
 		element?.checkVisibility({ visibilityProperty: true }) &&
 		!element.closest("[hidden]");
-	const sections = ["#home", ".questions", "#end", "#d-about"].map((selector) =>
-		document.querySelector(selector),
+	const sections = ["#home", ".questions", "#end", "#dialog-about"].map(
+		(selector) => document.querySelector(selector),
 	);
 	const samples = [...document.querySelectorAll(".question")];
 	return (
@@ -1697,7 +1700,7 @@ export const balloonStaticReading = () => {
 				})
 			);
 		}) &&
-		!visible(document.querySelector("#d-about header button")) &&
+		!visible(document.querySelector("#dialog-about header button")) &&
 		!visible(document.querySelector(".fam-sound"))
 	);
 };
@@ -1736,14 +1739,14 @@ export const checkBalloonReading = async (tab, page, url) => {
 		await page.until(
 			() =>
 				document.readyState === "complete" &&
-				document.documentElement.classList.contains("no-js"),
+				document.documentElement.classList.contains("script-not-ready"),
 			"the quiz did not open with scripts off",
 		);
 		if (!(await page.read(balloonStaticReading)))
 			throw new Error(
 				"the eight static questions and marked sources must read in order",
 			);
-		const covered = await page.read(coveredReadingLinks, "#d-about");
+		const covered = await page.read(coveredReadingLinks, "#dialog-about");
 		if (covered.length)
 			throw new Error(
 				"the drawing covers links of About: " + covered.join(" "),

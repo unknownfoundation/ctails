@@ -1,4 +1,4 @@
-// What sets the page: config/site.mjs, read here alone (docs/cloudsunset/config.md names each key).
+// What sets the page: config/site.mjs, read here alone.
 import { readSourceRecord } from "../../../shared/build/source-record.mjs";
 import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
 import { join } from "node:path";

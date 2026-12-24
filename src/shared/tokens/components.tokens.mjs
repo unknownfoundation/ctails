@@ -1,6 +1,6 @@
 export default {
 	$description:
-		"The family's shared parts, drawn once. It comes after the faces and the scale's and the palettes'\n   tokens. Every length, radius, size and duration names a step of the scale; every colour is a role of the\n   palettes, read through the layer a part sits on (the --l-* names below). Motion is transform and opacity\n   only. Part one: the parts (carried into the products).\n   Part two, at the end: the design system's sheet itself, not for the products.",
+		"The family's shared parts, drawn once. It comes after the faces and the scale's and the palettes'\n   tokens. Every length, radius, size and duration names a step of the scale; every colour is a role of the\n   palettes, read through the layer a part sits on (the --local-* names below). Motion is transform and opacity\n   only. Part one: the parts (carried into the products).\n   Part two, at the end: the design system's sheet itself, not for the products.",
 	items: [
 		{
 			selector: ":root",
@@ -10,23 +10,23 @@ export default {
 				},
 				{
 					name: "--heading-gap",
-					$value: "var(--s-2)",
+					$value: "var(--space-2)",
 				},
 				{
 					name: "--list-gap",
-					$value: "var(--s-2)",
+					$value: "var(--space-2)",
 				},
 				{
 					name: "--control-gap",
-					$value: "var(--s-3)",
+					$value: "var(--space-3)",
 				},
 				{
 					name: "--panel-padding",
-					$value: "var(--s-4)",
+					$value: "var(--space-4)",
 				},
 				{
 					name: "--window-row-gap",
-					$value: "var(--s-4)",
+					$value: "var(--space-4)",
 				},
 				{
 					$comment: "The bar stays above the page within the document layer",
@@ -39,13 +39,13 @@ export default {
 				},
 				{
 					name: "--sheet-corner",
-					$value: "var(--r-3)",
+					$value: "var(--radius-3)",
 					$description:
 						"The corner of every window; a product may give its windows their own shape",
 				},
 				{
 					name: "--sheet-shadow-offset",
-					$value: "var(--s-3) var(--s-3) 0 0",
+					$value: "var(--space-3) var(--space-3) 0 0",
 				},
 				{
 					name: "--sheet-shadow",
@@ -60,13 +60,13 @@ export default {
 				},
 				{
 					name: "--target-large",
-					$value: "calc(var(--target) + var(--s-2))",
+					$value: "calc(var(--target) + var(--space-2))",
 					$description:
 						"The height of a window's main action, a step above an option",
 				},
 				{
 					name: "--compact-sheet-width",
-					$value: "calc(var(--s-8) * 7)",
+					$value: "calc(var(--space-8) * 7)",
 					$description: "Width cap of the confirmation shell",
 				},
 				{
@@ -132,7 +132,7 @@ export default {
 				},
 				{
 					name: "--control-press-depth",
-					$value: "var(--s-1)",
+					$value: "var(--space-1)",
 					$description: "the block under a control: how far a press goes",
 				},
 				{
@@ -154,7 +154,7 @@ export default {
 					$description: "the sample mark's small capitals, opened a little",
 				},
 				{
-					name: "--ghost-o",
+					name: "--ghost-opacity",
 					$value: "0.3",
 					$type: "number",
 					$description:
@@ -162,41 +162,41 @@ export default {
 				},
 				{
 					name: "--ring-gap",
-					$value: "calc(var(--s-1) / 2)",
+					$value: "calc(var(--space-1) / 2)",
 				},
 				{
-					name: "--choice-h",
-					$value: "calc(var(--target) + var(--s-3))",
+					name: "--choice-height",
+					$value: "calc(var(--target) + var(--space-3))",
 					$description:
 						"56 px: a choice; holds a name of two lines, so no state grows it",
 				},
 				{
 					name: "--service-icon-base",
-					$value: "var(--s-6)",
+					$value: "var(--space-6)",
 					$description: "AWS's icon, 32 px, on its backing",
 				},
 				{
-					name: "--icon-s",
-					$value: "var(--s-5)",
+					name: "--icon-small",
+					$value: "var(--space-5)",
 					$description: "24 px, inside a chip or a row",
 				},
 				{
 					name: "--verdict-mark-base",
-					$value: "var(--s-5)",
+					$value: "var(--space-5)",
 					$description: "a tick or a cross, 24 px",
 				},
 				{
 					name: "--sign",
-					$value: "var(--s-4)",
+					$value: "var(--space-4)",
 					$description: "one of the four shapes beside its words",
 				},
 				{
 					name: "--portrait-size",
-					$value: "var(--s-8)",
+					$value: "var(--space-8)",
 					$description: "a player's medallion, 64 px",
 				},
 				{
-					name: "--name-w",
+					name: "--name-width",
 					$value: "13ch",
 					$type: "dimension",
 					$description: "a player's name: two lines of at most 13 characters",
@@ -227,7 +227,7 @@ export default {
 				},
 				{
 					name: "--pulse",
-					$value: "var(--d-6)",
+					$value: "var(--duration-6)",
 					$description: "the slow pulse of the last ten seconds, once in 1.4 s",
 				},
 				{
@@ -236,12 +236,12 @@ export default {
 					$type: "number",
 				},
 				{
-					name: "--bar-h",
-					$value: "var(--s-3)",
+					name: "--timer-bar-height",
+					$value: "var(--space-3)",
 				},
 				{
-					name: "--bar-h-late",
-					$value: "var(--s-4)",
+					name: "--timer-bar-height-late",
+					$value: "var(--space-4)",
 				},
 				{
 					$comment: "Aliases used by product styles for family roles",
@@ -272,11 +272,11 @@ export default {
 				},
 				{
 					name: "--notice-inset",
-					$value: "var(--s-5)",
+					$value: "var(--space-5)",
 				},
 				{
 					name: "--notice-inset-phone",
-					$value: "var(--s-2)",
+					$value: "var(--space-2)",
 				},
 				{
 					name: "--notice-padding",
@@ -288,14 +288,14 @@ export default {
 				},
 				{
 					name: "--notice-corner",
-					$value: "var(--r-2)",
+					$value: "var(--radius-2)",
 				},
 				{
 					name: "--notice-offset",
-					$value: "var(--s-2)",
+					$value: "var(--space-2)",
 				},
 				{
-					name: "--notice-edge-info",
+					name: "--notice-edge-information",
 					$value: "var(--surface-hair)",
 				},
 				{
@@ -308,12 +308,12 @@ export default {
 				},
 				{
 					name: "--notice-close-mark",
-					$value: "var(--s-4)",
+					$value: "var(--space-4)",
 				},
 				{
 					name: "--notice-close-pull",
 					$value:
-						"calc((var(--t-1) * var(--lh-text) - var(--notice-close)) / 2)",
+						"calc((var(--type-1) * var(--line-height-text) - var(--notice-close)) / 2)",
 				},
 				{
 					name: "--notice-cross-line",
@@ -321,15 +321,15 @@ export default {
 				},
 				{
 					name: "--notice-rise",
-					$value: "var(--s-5)",
+					$value: "var(--space-5)",
 				},
 				{
 					name: "--notice-enter",
-					$value: "var(--d-3)",
+					$value: "var(--duration-3)",
 				},
 				{
 					name: "--notice-leave",
-					$value: "var(--d-2)",
+					$value: "var(--duration-2)",
 				},
 				{
 					name: "--notice-room",
@@ -346,15 +346,18 @@ export default {
 				},
 				{
 					name: "--type-title",
-					$value: "var(--w-head) var(--t-4)/var(--lh-tight) var(--face-head)",
+					$value:
+						"var(--weight-head) var(--type-4)/var(--line-height-tight) var(--face-head)",
 				},
 				{
 					name: "--type-section",
-					$value: "var(--w-head) var(--t-3)/var(--lh-tight) var(--face-head)",
+					$value:
+						"var(--weight-head) var(--type-3)/var(--line-height-tight) var(--face-head)",
 				},
 				{
 					name: "--type-secondary",
-					$value: "var(--text-w) var(--t-1)/var(--lh-wrap) var(--face-text)",
+					$value:
+						"var(--text-weight) var(--type-1)/var(--line-height-wrap) var(--face-text)",
 				},
 				{
 					name: "--sheet-veil",

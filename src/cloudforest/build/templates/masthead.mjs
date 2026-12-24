@@ -34,9 +34,11 @@ function renderInlineLogo(size, logosFolder) {
 	// the catalogue, the opening and the table's heads stand on one page: every drawing keeps ids of its own, numbered
 	// in the build's fixed order so two builds give the same bytes
 	drawnLogoCount += 1;
-	const prefix = `mh-${drawnLogoCount}-`;
+	const prefix = `masthead-${drawnLogoCount}-`;
 	const [logo, star] = parts.map((part) =>
-		part.replaceAll('"mh-', `"${prefix}`).replaceAll("#mh-", `#${prefix}`),
+		part
+			.replaceAll('"masthead-', `"${prefix}`)
+			.replaceAll("#masthead-", `#${prefix}`),
 	);
 	return drawing("masthead-logo", { logo, star, size });
 }

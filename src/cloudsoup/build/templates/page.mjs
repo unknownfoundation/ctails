@@ -32,7 +32,9 @@ import { siteIdentity } from "../content/read-reference.mjs";
 const leavingMark = encodeURIComponent(drawing("leaving-mark"));
 
 // the one line that runs before the page is drawn: the styles for a page with its script
-const EARLY = `document.documentElement.classList.add('js');`;
+const EARLY = `document.documentElement.classList.add('script-ready');`;
+// a page whose script never arrives falls back to the styles of a page without one, so no row or column stays hidden
+const SCRIPT_FAILED = `document.documentElement.classList.remove('script-ready')`;
 
 function renderPage(view, folder, buildStamp, pageAssets) {
 	const { at: pagePath } = view;
@@ -52,13 +54,13 @@ ${view.description ? `<meta name="description" content="${view.description}">\n`
 <link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, FONTS_STYLESHEET_PATH))}">
 <link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, stylesheetPath))}">
 <script>${EARLY}</script>
-<script src="${formatHtmlText(buildRelativeAddress(pagePath, scriptPath))}" defer></script>
+<script src="${formatHtmlText(buildRelativeAddress(pagePath, scriptPath))}" defer onerror="${SCRIPT_FAILED}"></script>
 <script src="${formatHtmlText(buildRelativeAddress(pagePath, PRESS_SOUND_PATH))}" defer></script>
 </head>
-<body class="ft-page">
+<body class="foot-page">
 <a class="skip" href="#main" data-label="common.skip">${renderWord("common.skip")}</a>
 ${renderBar(folder, { used: usedWordKeys, templatePath: pageAssets.bar })}
-<div class="app">
+<div class="application">
 ${search.renderSearchBlock(pagePath, view.area)}
 <div class="drawer" id="${DRAWER_ID}">
 ${renderPagePhoneHead()}

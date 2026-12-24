@@ -54,7 +54,7 @@ const isFullCard = (html) => {
 	const article = [...listMarkupNodes(parseHtml(html))].find(
 		(node) =>
 			node.name === "article" &&
-			node.attributes.class?.split(" ").includes("soup-svc"),
+			node.attributes.class?.split(" ").includes("soup-service"),
 	);
 	if (!article)
 		throw Error("Cloud Soup frame sample: page has no service card");

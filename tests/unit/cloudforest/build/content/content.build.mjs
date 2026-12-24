@@ -39,7 +39,7 @@ describe("Forest content", () => {
 		assert.equal(queen.svc.id, "amazon-s3");
 		assert.equal(queen.height, "court");
 	});
-	it("2 and 4 dealt records retain their area, rank, clue and strip rules when read with their printed faces", () => {
+	it("dealt records retain their area, rank, clue and strip rules when read with their printed faces", () => {
 		const { cards, parts, pages, names, nameLimit } = readForest();
 		assert.ok(parts.length);
 		assert.ok(parts.every((p) => p.cards.every((c) => c.area === p.id)));

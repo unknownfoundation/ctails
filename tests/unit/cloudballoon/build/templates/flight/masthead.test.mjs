@@ -15,7 +15,7 @@ it("draws the supplied large logo and keeps the small masthead a home link with 
 	});
 	assert.match(
 		large,
-		/<h1 class="masthead-content" id="home-h" tabindex="-1"><svg><\/svg>/,
+		/<h1 class="masthead-content" id="home-heading" tabindex="-1"><svg><\/svg>/,
 	);
 	assert.match(
 		small,

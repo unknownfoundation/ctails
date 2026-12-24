@@ -18,7 +18,7 @@ A card with a service icon fills one entry of that service. A joker fills one mi
 
 When a seat fills its list, the remaining seats finish their turns in the round. When the deck is spent, the pile is shuffled to make the next deck. If the last deck runs out, the game ends. Places go by entries filled and then by right answers. Equal seats share the place.
 
-The [answer clock](../config.md#answer-clock) starts when the question opens. Reloading keeps the hand, deck and answer behind Pause.
+The [answer clock](../../../src/cloudforest/config/site.mjs) starts when the question opens. Reloading keeps the hand, deck and answer behind Pause.
 
 Opening Rules holds both clocks. Back returns directly to play. End game on the table asks whether to keep playing, restart or leave; End game in Pause returns to game choice at once.
 
@@ -43,4 +43,4 @@ These values come from the product’s rules configuration.
 | `spareCardsPerSeat` | 5 |
 | `ways` | pick, aloud |
 
-The [configuration reference](../config.md) describes the settings.
+The values come from the [rule settings](../../../src/cloudforest/config/rules/collect.mjs).

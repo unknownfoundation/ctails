@@ -3,5 +3,5 @@
 	transform: translateY(var(--row-shift));
 }
 .row-shifting {
-	transition: transform var(--dur-open) var(--e-out);
+	transition: transform var(--dur-open) var(--easing-out);
 }

@@ -22,6 +22,7 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 	const gain = {
 		gain: audioParameter(),
 		connect: (node) => connections.push(["gain", node]),
+		disconnect: () => connections.push(["gain", "disconnected"]),
 	};
 	class AudioContext {
 		currentTime = 2;
@@ -86,7 +87,7 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 						fromHz: 220,
 						toHz: 220,
 						levelRatio: 1,
-						length: "--snd-tap",
+						length: "--sound-tap",
 					},
 				],
 			},
@@ -134,20 +135,20 @@ it("overlapping cues use visual timing first and fall back to settings for their
 		fromHz: 220,
 		toHz: 220,
 		levelRatio: 1,
-		length: "--snd-tap",
+		length: "--sound-tap",
 	};
 	const { player, toneStarts } = openSoundPlayer(
 		test,
 		() => Promise.resolve(),
 		{
-			readVisualToken: (name) => (name === "--snd-tap" ? "125ms" : ""),
-			layers: [tone, { ...tone, after: "--snd-gap" }],
+			readVisualToken: (name) => (name === "--sound-tap" ? "125ms" : ""),
+			layers: [tone, { ...tone, after: "--sound-gap" }],
 			lengths: {
-				"--snd-tap": "500ms",
-				"--snd-gap": "0.25s",
-				"--snd-lim-attack": "5ms",
-				"--snd-lim-release": "100ms",
-				"--snd-strike": "10ms",
+				"--sound-tap": "500ms",
+				"--sound-gap": "0.25s",
+				"--sound-limiter-attack": "5ms",
+				"--sound-limiter-release": "100ms",
+				"--sound-strike": "10ms",
 			},
 		},
 	);
@@ -222,14 +223,14 @@ it("dispatches each configured noise and pitched layer of a cue", (test) => {
 			layers: [
 				{
 					kind: "noise",
-					length: "--snd-tap",
+					length: "--sound-tap",
 					bandHz: 700,
 					qualityRatio: 1,
 					levelRatio: 1,
 				},
 				{
 					kind: "soft",
-					length: "--snd-tap",
+					length: "--sound-tap",
 					bandHz: 500,
 					qualityRatio: 1,
 					levelRatio: 1,
@@ -239,7 +240,7 @@ it("dispatches each configured noise and pitched layer of a cue", (test) => {
 				{
 					kind: "notes",
 					pitchesHz: [330, 550],
-					step: "--snd-tap",
+					step: "--sound-tap",
 					levelRatio: 1,
 				},
 			],
@@ -248,4 +249,23 @@ it("dispatches each configured noise and pitched layer of a cue", (test) => {
 	player.play("press");
 	assert.deepEqual(noiseStarts, [2.01, 2.01]);
 	assert.deepEqual(toneStarts, [2.01, 2.01, 2.01, 2.01 + 0.01]);
+});
+
+it("silences the cues already scheduled when asked to stop and keeps the player usable", (test) => {
+	const { player, connections, limiter, toneStarts } = openSoundPlayer(
+		test,
+		() => Promise.resolve(),
+	);
+	const countOutputs = (to) =>
+		connections.filter(([from, node]) => from === "gain" && node === to).length;
+	player.stop();
+	assert.deepEqual(connections, []);
+	player.play("press");
+	assert.equal(countOutputs(limiter), 1);
+	assert.equal(countOutputs("disconnected"), 0);
+	player.stop();
+	assert.equal(countOutputs("disconnected"), 1);
+	assert.equal(countOutputs(limiter), 2);
+	player.play("press");
+	assert.equal(toneStarts.length, 2);
 });

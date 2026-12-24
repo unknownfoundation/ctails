@@ -1,0 +1,66 @@
+@media (--condition-under-desktop) {
+	.drawer-open .application {
+		padding-block-start: var(--top-height);
+	}
+	.drawer-open .drawer {
+		position: fixed;
+		inset: var(--bar-end) 0 0;
+		z-index: var(--layer-sheet);
+		background: var(--paper);
+	}
+}
+
+@media (--condition-under-desktop) {
+	.has-open-layer {
+		overflow: hidden;
+	}
+}
+
+@media (--condition-desktop) {
+	.drawer {
+		display: contents;
+	}
+}
+
+@media (--condition-under-desktop) {
+	.script-ready .side {
+		position: fixed;
+		top: calc(var(--bar-end) + var(--top-height));
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 30;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		transform: translateX(-100%);
+	}
+	.drawer-open .side {
+		position: absolute;
+		top: var(--top-height);
+	}
+	.script-ready .side.open {
+		transform: none;
+	}
+	.script-ready .side .site {
+		display: none;
+	}
+}
+
+/* On phones, the masthead and search field have their own places outside the drawer. */
+@media (--condition-under-desktop) {
+	.script-ready .side-column-top {
+		display: none;
+	}
+}
+
+.script-ready .side {
+	scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.script-ready .side {
+	scrollbar-width: var(--thin-scrollbar-width);
+	transition: transform var(--dur-open) var(--easing-out);
+}
+.still .side {
+	transition: none;
+}

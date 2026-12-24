@@ -101,7 +101,7 @@ export const openTable = async (
 export const setSeatInTurn = async (page, seat) => {
 	await page.js(`(() => {
     for (const el of document.querySelectorAll('.seat')) {
-      const isTurn = el.dataset.p === '${seat}';
+      const isTurn = el.dataset.seat === '${seat}';
       el.classList.toggle('is-turn',isTurn);
       if (isTurn) el.setAttribute('aria-current','true'); else el.removeAttribute('aria-current');
     }
@@ -114,7 +114,7 @@ export const setSeatInTurn = async (page, seat) => {
 // out again as it does when the window changes; the other seats keep the hands the address shows.
 export const setHandCount = async (page, { seat, count, playable = false }) => {
 	const selector =
-		seat === "turn" ? ".seat.is-turn" : `.seat[data-p="${seat}"]`;
+		seat === "turn" ? ".seat.is-turn" : `.seat[data-seat="${seat}"]`;
 	const card = playable
 		? "li:not(.gone,.drawn):has(button.pick:enabled)"
 		: "li:not(.gone,.drawn):has(.card)";
@@ -123,8 +123,8 @@ export const setHandCount = async (page, { seat, count, playable = false }) => {
     const source = hand.querySelector('${card}') ?? document.querySelector('.seat .hand ${card}');
     if (!source) return false;
     hand.replaceChildren(...Array.from({length:${count}},() => source.cloneNode(true)));
-    hand.querySelectorAll(':scope > li').forEach((card,index) => card.style.setProperty('--i',index));
-    hand.style.setProperty('--n',${count});
+    hand.querySelectorAll(':scope > li').forEach((card,index) => card.style.setProperty('--index',index));
+    hand.style.setProperty('--hand-count',${count});
     window.dispatchEvent(new Event('resize'));
     return hand.children.length;
   })()`);

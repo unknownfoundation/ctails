@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Fox</title>
-  <desc id="d">An orange fox's head, a triangle to a pointed chin, eyes half-closed and pleased with itself; the tip of one ear folded over.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Fox</title>
+  <desc id="drawing-description">An orange fox's head, a triangle to a pointed chin, eyes half-closed and pleased with itself; the tip of one ear folded over.</desc>
   <!-- Parts: left ear, right ear cut at its fold, folded tip, face triangle, cream cheeks with a V, smug half-disc eyes, nose diamond. -->
   <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
   <circle cx="36" cy="40" r="26.5" fill="#3d9b69"/>

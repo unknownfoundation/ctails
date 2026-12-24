@@ -131,7 +131,7 @@ function measure(t, runner, browserCode, flags) {
 }
 
 describe("review runners", () => {
-	it("C11 settles the Sunset registered arrival before every frame take", (t) => {
+	it("settles the Sunset registered arrival before every frame take", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"frames",
@@ -151,7 +151,7 @@ describe("review runners", () => {
 		assert.deepEqual(pairs, []);
 	});
 
-	it("C11 refuses a Sunset candidate whose first settled capture differs from its next", (t) => {
+	it("refuses a Sunset candidate whose first settled capture differs from its next", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"frames",
@@ -167,7 +167,7 @@ describe("review runners", () => {
 		assert.equal(pairs.length, 1);
 	});
 
-	it("N049 locates a stable one-pixel difference at the selected address and width", (t) => {
+	it("locates a stable one-pixel difference at the selected address and width", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"frames",
@@ -189,7 +189,7 @@ describe("review runners", () => {
 		);
 	});
 
-	it("N050 refuses an unsteady reference even when its first frame matched the candidate", (t) => {
+	it("refuses an unsteady reference even when its first frame matched the candidate", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"frames",
@@ -212,7 +212,7 @@ describe("review runners", () => {
 		);
 	});
 
-	it("N050 verifies the slower reference again before accepting a matching retake", (t) => {
+	it("verifies the slower reference again before accepting a matching retake", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"frames",
@@ -227,7 +227,7 @@ describe("review runners", () => {
 		);
 	});
 
-	it("N050 credits a slow state when the settled candidate and both settled references agree", (t) => {
+	it("credits a slow state when the settled candidate and both settled references agree", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"frames",
@@ -241,7 +241,7 @@ describe("review runners", () => {
 		assert.deepEqual(pairs, []);
 	});
 
-	it("N050 refuses an unreadable reference on the required second load", (t) => {
+	it("refuses an unreadable reference on the required second load", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"frames",
@@ -253,7 +253,7 @@ describe("review runners", () => {
 		assert.deepEqual(pairs, []);
 	});
 
-	it("N050 refuses a slow retake with a script error", (t) => {
+	it("refuses a slow retake with a script error", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"frames",
@@ -268,7 +268,7 @@ describe("review runners", () => {
 		assert.deepEqual(pairs, []);
 	});
 
-	it("N051 refuses to press a different control when a fresh load reorders the list", (t) => {
+	it("refuses to press a different control when a fresh load reorders the list", (t) => {
 		const play = "button · Play · ";
 		const quit = "button · Quit · ";
 		const controls = `capture === 1 ? ${JSON.stringify([play, quit])} : ${JSON.stringify([quit, play])}`;
@@ -287,7 +287,7 @@ describe("review runners", () => {
 		);
 	});
 
-	it("N052 names the first changed sound when the pixels after a press agree", (t) => {
+	it("names the first changed sound when the pixels after a press agree", (t) => {
 		const { output, pairs } = measure(t, "presses", {}, [
 			"--sound",
 			"--no-scenes",
@@ -306,7 +306,7 @@ describe("review runners", () => {
 		);
 	});
 
-	it("N053 finds the changed middle instant while the first and last instants agree", (t) => {
+	it("finds the changed middle instant while the first and last instants agree", (t) => {
 		const { output, pairs } = measure(
 			t,
 			"motion",
@@ -329,7 +329,7 @@ describe("review runners", () => {
 		);
 	});
 
-	it("SV.03 removes the loader fixture when the supplied script cannot be read", (t) => {
+	it("removes the loader fixture when the supplied script cannot be read", (t) => {
 		const scratch = folder(t);
 		const loader = join(scratch, "missing-loader.js");
 		const result = spawnSync(
@@ -345,7 +345,7 @@ describe("review runners", () => {
 		assert.deepEqual(readdirSync(scratch), []);
 	});
 
-	it("N055 restores the advertised bytes for retry and puts the integrity plant back afterwards", async (t) => {
+	it("restores the advertised bytes for retry and puts the integrity plant back afterwards", async (t) => {
 		const { tamperedPart } = await import("../../e2e/loader/run.mjs");
 		assert.equal(typeof tamperedPart, "function");
 		const file = join(folder(t), "tampered.js");
@@ -409,7 +409,7 @@ describe("review runners", () => {
 		assert.equal(readFileSync(file, "utf8"), broken);
 	});
 
-	it("N058 keeps equal frame filenames with their own view, state and image pair", (t) => {
+	it("keeps equal frame filenames with their own view, state and image pair", (t) => {
 		const first = measure(
 			t,
 			"frames",
@@ -590,7 +590,7 @@ describe("review runners", () => {
 	}
 });
 
-it("P106 captures every selected arrival and timed interaction and sweeps only the declared sample", (t) => {
+it("captures every selected arrival and timed interaction and sweeps only the declared sample", (t) => {
 	const dir = folder(t);
 	for (const runner of ["motion", "presses"]) plant(dir, runner);
 	const sweepPage = "site/sweep.html";

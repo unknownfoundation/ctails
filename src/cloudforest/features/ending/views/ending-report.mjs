@@ -78,9 +78,9 @@ function renderEndFigure(animal, place, first) {
 	const head = renderFilledDrawing("place-head", {
 		x,
 		y,
-		head: renderFigurePart("w-" + animal + "-head"),
+		head: renderFigurePart("podium-" + animal + "-head"),
 		arms: figure.body ? "" : arms,
-		eyes: renderFigurePart("w-" + animal + "-eyes"),
+		eyes: renderFigurePart("podium-" + animal + "-eyes"),
 	});
 	const star = first
 		? renderFilledDrawing("place-star", {
@@ -238,7 +238,7 @@ function paintEndMiss(
 	rank.dataset.suit = suit;
 	rank.insertAdjacentHTML(
 		"beforeend",
-		'<svg class="sign" aria-hidden="true"><use href="#s-' +
+		'<svg class="sign" aria-hidden="true"><use href="#suit-' +
 			suit +
 			'"></use></svg>',
 	);

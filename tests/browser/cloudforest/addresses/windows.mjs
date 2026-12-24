@@ -755,13 +755,14 @@ export const forestWindowCases = ({ test, testAtViews, page, tab, built }) => {
 				const link = document.querySelector(".source-link");
 				const style = getComputedStyle(link);
 				const probe = document.createElement("span");
-				probe.style.cssText = "color:var(--l-ink);background:var(--l-bg)";
+				probe.style.cssText =
+					"color:var(--local-ink);background:var(--local-background)";
 				link.parentElement.append(probe);
 				const roles = {
 					colour: getComputedStyle(probe).color,
 					background: getComputedStyle(probe).backgroundColor,
 				};
-				probe.style.background = "var(--l-well)";
+				probe.style.background = "var(--local-well)";
 				const optionGround = getComputedStyle(probe).backgroundColor;
 				probe.remove();
 				let faded = 1;
@@ -854,7 +855,7 @@ export const forestWindowCases = ({ test, testAtViews, page, tab, built }) => {
 				}
 				const probe = document.createElement("span");
 				probe.style.cssText =
-					"border-radius:var(--sheet-corner);box-shadow:var(--window-shadow-on-veil);padding:var(--s-5)";
+					"border-radius:var(--sheet-corner);box-shadow:var(--window-shadow-on-veil);padding:var(--space-5)";
 				document.body.append(probe);
 				const token = getComputedStyle(probe);
 				const step = parseFloat(token.paddingLeft);
@@ -898,11 +899,13 @@ export const forestWindowCases = ({ test, testAtViews, page, tab, built }) => {
 							card.getBoundingClientRect().left +
 							card.getBoundingClientRect().width / 2;
 						return [
-							...card.querySelectorAll(".g-mark, h3, .g-how, .g-seats"),
+							...card.querySelectorAll(
+								".game-mark, h3, .game-how, .game-seats",
+							),
 						].map((part) => {
 							const range = document.createRange();
 							range.selectNodeContents(part);
-							const box = part.matches(".g-mark")
+							const box = part.matches(".game-mark")
 								? part.getBoundingClientRect()
 								: range.getBoundingClientRect();
 							return Math.abs(box.left + box.width / 2 - mid);
@@ -1019,13 +1022,13 @@ export const forestWindowCases = ({ test, testAtViews, page, tab, built }) => {
 			await page.open("", { file: "rules-last-card.html" });
 			const rules = await page.read(() => {
 				const sections = [
-					...document.querySelectorAll(".rules-page .r-sections section"),
+					...document.querySelectorAll(".rules-page .rules-sections section"),
 				];
 				const boxes = sections.map((section) =>
 					section.getBoundingClientRect(),
 				);
 				const rows = [
-					...document.querySelectorAll(".rules-page .r-sections ul > li"),
+					...document.querySelectorAll(".rules-page .rules-sections ul > li"),
 				];
 				return {
 					columns: new Set(boxes.map((box) => box.left)).size,
@@ -1096,15 +1099,16 @@ export const balloonWindowCases = ({ page, url, width }) => {
 					setup,
 					() =>
 						document.querySelector("dialog:modal") !== null &&
-						document.querySelector("#d-set [data-do=start]:not(:disabled)") !==
-							null,
+						document.querySelector(
+							"#dialog-set [data-do=start]:not(:disabled)",
+						) !== null,
 				);
 				assertWindowActions(
 					await page.read(
 						windowBoxes,
-						"#d-set",
-						"#d-set .len-choice",
-						"#d-set .len-choice:has(:checked)",
+						"#dialog-set",
+						"#dialog-set .length-choice",
+						"#dialog-set .length-choice:has(:checked)",
 					),
 					"Set the quiz at " + width,
 					{ settings: true },
@@ -1116,9 +1120,9 @@ export const balloonWindowCases = ({ page, url, width }) => {
 			async () => {
 				await opened(
 					at("?state=question&dialog=away"),
-					() => document.querySelector("#d-away")?.open === true,
+					() => document.querySelector("#dialog-away")?.open === true,
 				);
-				const window = await page.read(windowBoxes, "#d-away", null, null);
+				const window = await page.read(windowBoxes, "#dialog-away", null, null);
 				assert.equal(window.actions.length, 1, "the window holds one action");
 				const [action] = window.actions;
 				assert.ok(
@@ -1144,7 +1148,7 @@ export const balloonWindowCases = ({ page, url, width }) => {
 			async () => {
 				await opened(setup, ready);
 				const look = await page.read(() => {
-					const dialog = document.querySelector("#d-set");
+					const dialog = document.querySelector("#dialog-set");
 					const probe = document.createElement("span");
 					probe.style.boxShadow = "var(--sheet-shadow)";
 					document.body.append(probe);
@@ -1189,11 +1193,11 @@ export const balloonWindowCases = ({ page, url, width }) => {
 				await opened(short, ready);
 				const options = await page.read(() => {
 					const available = document.querySelector(
-						"#d-set .len-choice:not([aria-disabled]) > span",
+						"#dialog-set .length-choice:not([aria-disabled]) > span",
 					);
 					return [
 						...document.querySelectorAll(
-							'#d-set .len-choice[aria-disabled="true"]',
+							'#dialog-set .length-choice[aria-disabled="true"]',
 						),
 					].map((label) => {
 						const input = label.querySelector("input");
@@ -1227,17 +1231,18 @@ export const balloonWindowCases = ({ page, url, width }) => {
 			async () => {
 				await opened(
 					home,
-					() => document.querySelector(".qz:not(:disabled)") !== null,
+					() => document.querySelector(".quiz-row:not(:disabled)") !== null,
 				);
-				await page.pointer(".qz");
+				await page.pointer(".quiz-row");
 				await page.until(
 					() =>
-						document.querySelector("#d-set [data-do=start]:not(:disabled)") !==
-						null,
+						document.querySelector(
+							"#dialog-set [data-do=start]:not(:disabled)",
+						) !== null,
 					"Start did not become available",
 				);
 				{
-					await page.pointer("#d-set [data-do=start]");
+					await page.pointer("#dialog-set [data-do=start]");
 					await page.until(
 						() =>
 							document.querySelector(".question.is-current .bar-fill") !== null,
@@ -1280,7 +1285,7 @@ export const balloonWindowCases = ({ page, url, width }) => {
 			async () => {
 				await opened(
 					home,
-					() => document.querySelector(".qz:not(:disabled)") !== null,
+					() => document.querySelector(".quiz-row:not(:disabled)") !== null,
 				);
 				const rows = await page.read(() => {
 					const list = document.querySelector(".quizzes");
@@ -1293,9 +1298,11 @@ export const balloonWindowCases = ({ page, url, width }) => {
 						list: parseFloat(getComputedStyle(probe).paddingRight),
 					};
 					probe.remove();
-					const all = [...document.querySelectorAll(".qz")].map((row) => {
-						const name = row.querySelector(".qz-name").getBoundingClientRect();
-						const count = row.querySelector(".qz-count");
+					const all = [...document.querySelectorAll(".quiz-row")].map((row) => {
+						const name = row
+							.querySelector(".quiz-name")
+							.getBoundingClientRect();
+						const count = row.querySelector(".quiz-count");
 						const box = count.getBoundingClientRect();
 						return {
 							count: count.textContent.trim(),
@@ -1304,7 +1311,9 @@ export const balloonWindowCases = ({ page, url, width }) => {
 							visible: box.width > 0,
 						};
 					});
-					const firstScreen = [...document.querySelectorAll(".qz")].filter(
+					const firstScreen = [
+						...document.querySelectorAll(".quiz-row"),
+					].filter(
 						(row) => row.getBoundingClientRect().bottom <= innerHeight,
 					).length;
 					return {
@@ -1442,15 +1451,18 @@ export const balloonWindowCases = ({ page, url, width }) => {
 				await opened(
 					at("?state=setup&area=storage"),
 					() =>
-						document.querySelector("#d-set [data-do=start]:not(:disabled)") !==
-						null,
+						document.querySelector(
+							"#dialog-set [data-do=start]:not(:disabled)",
+						) !== null,
 				);
 				const window = await page.read(() => ({
 					folds: document.querySelectorAll(
-						"#d-set details, #d-set .set-groups, #d-set ul, #d-set ol",
+						"#dialog-set details, #dialog-set .set-groups, #dialog-set ul, #dialog-set ol",
 					).length,
-					name: document.querySelector("#d-set .set-name").textContent.trim(),
-					settings: document.querySelectorAll("#d-set fieldset").length,
+					name: document
+						.querySelector("#dialog-set .set-name")
+						.textContent.trim(),
+					settings: document.querySelectorAll("#dialog-set fieldset").length,
 				}));
 				assert.equal(window.folds, 0);
 				assert.ok(
@@ -1629,22 +1641,23 @@ export const balloonWindowCases = ({ page, url, width }) => {
 				await opened(
 					at("?state=setup&area=cost"),
 					() =>
-						document.querySelector("#d-set [data-do=start]:not(:disabled)") !==
-						null,
+						document.querySelector(
+							"#dialog-set [data-do=start]:not(:disabled)",
+						) !== null,
 				);
 				const shown = await page.read(() => ({
-					dialog: document.querySelector("#d-set").innerText,
+					dialog: document.querySelector("#dialog-set").innerText,
 					times: [
-						...document.querySelectorAll("#d-set .time-choices label"),
+						...document.querySelectorAll("#dialog-set .time-choices label"),
 					].map((option) => option.innerText.trim()),
 					lengths: [
 						...document.querySelectorAll(
-							"#d-set .len-choices:not(.time-choices) .len-choice",
+							"#dialog-set .length-choices:not(.time-choices) .length-choice",
 						),
 					].filter((option) => option.checkVisibility()).length,
-					row: [...document.querySelectorAll(".qz")]
+					row: [...document.querySelectorAll(".quiz-row")]
 						.find((row) => row.dataset.area === "cost")
-						?.querySelector(".qz-count")
+						?.querySelector(".quiz-count")
 						.textContent.trim(),
 				}));
 				assert.equal(shown.lengths, 0);

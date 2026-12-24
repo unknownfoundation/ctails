@@ -12,14 +12,14 @@ export const elementBoxes = (selectors) => {
 };
 
 export const headSelectors = {
-	masthead: ".svc-head > .masthead",
-	defs: ".svc-head > .defs",
-	pic: ".svc-head > .pic",
-	bowl: ".svc-head > .card-mascot > .bowl",
-	lead: ".svc-head > .lead",
+	masthead: ".service-head > .masthead",
+	defs: ".service-head > .definitions",
+	pic: ".service-head > .pictures",
+	bowl: ".service-head > .card-mascot > .bowl",
+	lead: ".service-head > .lead",
 };
 
 export const plateAndNoteSelectors = {
-	plate: ".svc-head > .masthead .plate",
-	note: ".col-main .retire",
+	plate: ".service-head > .masthead .plate",
+	note: ".column-main .retire",
 };

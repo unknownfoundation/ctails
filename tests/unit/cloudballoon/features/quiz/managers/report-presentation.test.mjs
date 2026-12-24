@@ -7,9 +7,12 @@ it("selects the summit heading and publishes the full score for a perfect review
 	await page.ready;
 	const world = page.select(".world");
 	assert.equal(world.dataset.state, "summit");
-	assert.equal(page.select("#end").getAttribute("aria-labelledby"), "summit-h");
 	assert.equal(
-		Number(page.select(".flag-n").textContent.match(/\d+/)[0]),
+		page.select("#end").getAttribute("aria-labelledby"),
+		"summit-heading",
+	);
+	assert.equal(
+		Number(page.select(".flag-number").textContent.match(/\d+/)[0]),
 		Number(world.style.getPropertyValue("--steps")),
 	);
 });

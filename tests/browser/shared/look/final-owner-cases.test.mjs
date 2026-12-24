@@ -62,7 +62,7 @@ const FAULTS = {
 	"OX.06":
 		'.table[data-engine="ladder"] .table-speech {inset-inline-end:0 !important;inset-block-end:calc(100% + 8px) !important}',
 	"OX.07":
-		".rules .rule-picture .cb::before {box-shadow:0 2px 2px black !important}",
+		".rules .rule-picture .card-back::before {box-shadow:0 2px 2px black !important}",
 	"OX.08":
 		"#amazon-chime .source-links > li:last-child {flex-basis:100%}" +
 		"@media (max-width:24rem) { #amazon-chime .source-links {display:flex;flex-wrap:nowrap} }",
@@ -92,7 +92,7 @@ const handFaces = () => {
 			const clipped = cards.flatMap((card, index) => {
 				const rail = hand.getBoundingClientRect();
 				const next = cards[index + 1]?.getBoundingClientRect();
-				return [...card.querySelectorAll(".corner :is(.rk,.sign)")]
+				return [...card.querySelectorAll(".corner :is(.rank,.sign)")]
 					.filter((mark) => {
 						const bounds = mark.getBoundingClientRect();
 						if (
@@ -127,8 +127,8 @@ const retirementRows = () => {
 			return {
 				cells,
 				name: row.firstElementChild.textContent.trim(),
-				state: row.querySelector(".st").textContent.trim(),
-				replacement: row.querySelector(".repl").textContent.trim(),
+				state: row.querySelector(".status-mark").textContent.trim(),
+				replacement: row.querySelector(".replacement").textContent.trim(),
 				href: link?.hash,
 			};
 		},
@@ -163,14 +163,14 @@ const linkPaint = () => {
 					parseFloat(style.paddingLeft),
 					parseFloat(style.paddingRight),
 				],
-				stretched: Boolean(link.closest(".sec-lists")),
+				stretched: Boolean(link.closest(".section-lists")),
 				compact: Boolean(link.closest(".source-links-compact")),
 			};
 		});
 };
 
 const owlPlacement = () => {
-	const owl = document.querySelector(".c-owl").getBoundingClientRect();
+	const owl = document.querySelector(".creature-owl").getBoundingClientRect();
 	const speech = document.querySelector(".owl-line").getBoundingClientRect();
 	const overlaps = (box) =>
 		speech.left < box.right &&
@@ -195,7 +195,7 @@ const owlPlacement = () => {
 const rulePaint = () => {
 	const sheet = document.querySelector("main .rules-page");
 	const cardParts =
-		".rule-picture, .rule-picture :is(.card, .cb, .corner, .field, .art, .sign, .effect-sign, .rule-deck-example, .rule-levels)";
+		".rule-picture, .rule-picture :is(.card, .card-back, .corner, .field, .art, .sign, .effect-sign, .rule-deck-example, .rule-levels)";
 	const pieces = [...sheet.querySelectorAll(cardParts)];
 	const painted = [];
 	for (const piece of pieces) {
@@ -224,7 +224,7 @@ const rulePaint = () => {
 	}
 	return {
 		painted: [...new Set(painted)],
-		cards: sheet.querySelectorAll(".rule-picture :is(.card,.cb)").length,
+		cards: sheet.querySelectorAll(".rule-picture :is(.card,.card-back)").length,
 		pieces: pieces.length,
 	};
 };
@@ -524,16 +524,22 @@ test.describe("Final owners’ remarks", () => {
 					).textContent = "Leave";
 				});
 			const words = await read(() =>
-				[...document.querySelectorAll("#cover-h, .pause-actions > *")].map(
-					(element) => element.textContent.trim(),
-				),
+				[
+					...document.querySelectorAll("#cover-heading, .pause-actions > *"),
+				].map((element) => element.textContent.trim()),
 			);
 			await frame(id, view, "cloudforest");
 			assert.deepEqual(words, ["Paused", "End game", "Rules", "Play on"]);
-			assert.equal(await read(() => document.activeElement.id), "cover-h");
+			assert.equal(
+				await read(() => document.activeElement.id),
+				"cover-heading",
+			);
 			await press("#cover [data-paused-tool=end]");
-			await waitFor('main[data-screen="setup"] #setup-h:focus');
-			assert.equal(await read(() => document.activeElement.id), "setup-h");
+			await waitFor('main[data-screen="setup"] #setup-heading:focus');
+			assert.equal(
+				await read(() => document.activeElement.id),
+				"setup-heading",
+			);
 		},
 	);
 
@@ -794,10 +800,10 @@ test.describe("Final owners’ remarks", () => {
 					[-1, "true"],
 				],
 			);
-			await read(() => document.querySelector(".c-owl").focus());
+			await read(() => document.querySelector(".creature-owl").focus());
 			await frame(id, view, "owl-focus");
 			assert.equal(
-				await read(() => document.activeElement.matches(".c-owl")),
+				await read(() => document.activeElement.matches(".creature-owl")),
 				true,
 			);
 		},

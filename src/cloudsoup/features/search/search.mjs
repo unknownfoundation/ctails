@@ -34,13 +34,11 @@ export function buildRenderedSearchIndex({
 	uncovered,
 	home,
 	resolveAreaCycle,
-	compareNames,
 	renderServiceRow,
 	renderUncoveredService,
 }) {
 	const prepared = buildPreparedSearchIndex(areas, uncovered, {
 		resolveAreaCycle,
-		compareNames,
 	});
 	return {
 		areas: prepared.areas.map(({ area, cards, headingId, name, cycle }) => ({

@@ -55,7 +55,7 @@ import { forest, ruleBook } from "../content/page-data.mjs";
 
 // The card creatures first appear on the table. Keep their original SVG paths
 // beside that part and leave the symbols used at Choose in the opening page.
-const creatures = /<symbol id="gi-[^"]+"[\s\S]*?<\/symbol>/g;
+const creatures = /<symbol id="game-icon-[^"]+"[\s\S]*?<\/symbol>/g;
 let sprite, rulesSprite;
 
 export function startPageDrawings() {
@@ -63,7 +63,7 @@ export function startPageDrawings() {
 	// a rules page draws its cards and the rules' pictures exactly as the table and its rules window do, from the table's own sprite:
 	// the creatures, the suit and effect signs, the rules' marks, the verdicts, the games' marks and the Back arrow
 	rulesSprite = sprite.replace(
-		/<symbol id="(?!gi-|s-|mk-|effect-|rule-|v-|gm-|i-back")[^"]+"[\s\S]*?<\/symbol>\n?/g,
+		/<symbol id="(?!game-icon-|suit-|mark-|effect-|rule-|verdict-|game-mark-|icon-back")[^"]+"[\s\S]*?<\/symbol>\n?/g,
 		"",
 	);
 }
@@ -101,7 +101,7 @@ const renderRulesPage = (game, buildStamp, pageAssets) =>
 		rulesSprite + "\n",
 		renderRulesHeading(game, readRulesMarkup()),
 		`  <script>${renderRulesNavigationScript()}</script>\n\n`,
-		'  <section class="rules rules-page" aria-labelledby="rules-text-h"><h2 id="rules-text-h" class="visually-hidden" data-label="tool.rules">' +
+		'  <section class="rules rules-page" aria-labelledby="rules-text-heading"><h2 id="rules-text-heading" class="visually-hidden" data-label="tool.rules">' +
 			renderWord("tool.rules") +
 			"</h2>" +
 			renderRulesReading(game, ruleBook, readRulesMarkup()) +

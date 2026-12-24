@@ -57,10 +57,10 @@ it("keeps registered scale tokens, generated filenames and coordinate and index 
 	const scalePath = "src/shared/tokens/scale.tokens.mjs";
 	const usePath = "src/cloudsoup/views/scale.css";
 	const rows = [
-		{ path: scalePath, name: "--s-1", kind: "custom-property" },
-		{ path: scalePath, name: "--e-in-out", kind: "custom-property" },
-		{ path: usePath, name: "--s-1", kind: "custom-property" },
-		{ path: usePath, name: "--e-in-out", kind: "custom-property" },
+		{ path: scalePath, name: "--space-1", kind: "custom-property" },
+		{ path: scalePath, name: "--easing-in-out", kind: "custom-property" },
+		{ path: usePath, name: "--space-1", kind: "custom-property" },
+		{ path: usePath, name: "--easing-in-out", kind: "custom-property" },
 		{ path: "src/cloudsoup/data.js", name: "data.js", kind: "file" },
 		{ path: "src/cloudsoup/views/scale.mjs", name: "x", kind: "binding" },
 		{ path: "src/cloudsoup/views/scale.mjs", name: "i", kind: "binding" },

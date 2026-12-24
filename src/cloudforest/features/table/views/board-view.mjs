@@ -1,9 +1,22 @@
 // A view receives the engine's legal controls and the text/face of each dealt card.
+import {
+	VERDICT_LATE,
+	VERDICT_RIGHT,
+	VERDICT_WRONG,
+} from "../../../consts/game-vocabulary.mjs";
 import { BOARD_ACTION_ATTRIBUTE } from "../consts/table-markup.mjs";
 import { requireCardChoiceLabel } from "../../../engine/deck/deck-vocabulary.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import { renderSourceRow } from "../../../shared/source-topic.mjs";
 import { buildBoardQuestionView } from "./build-board-question-view.mjs";
+
+// The stylesheet names each verdict's class, so the classes are written whole where it can find them.
+const VERDICT_STAMP_CLASSES = Object.freeze({
+	[VERDICT_RIGHT]: "verdict-right",
+	[VERDICT_WRONG]: "verdict-wrong",
+	[VERDICT_LATE]: "verdict-late",
+});
+
 export function buildBoardView(
 	{
 		table: tablePosition,
@@ -98,9 +111,11 @@ export function buildBoardView(
 	const choice = requireCardChoiceLabel;
 	const { question: activeQuestion, card: current, result } = presentation;
 	function renderVerdictStamp(outcome, label = "verdict." + outcome) {
+		if (!Object.hasOwn(VERDICT_STAMP_CLASSES, outcome))
+			throw new Error(`No verdict stamp for the outcome ${outcome}`);
 		return (
-			'<span class="verdict verdict-' +
-			outcome +
+			'<span class="verdict ' +
+			VERDICT_STAMP_CLASSES[outcome] +
 			'" data-label="' +
 			formatHtmlText(label) +
 			'">' +

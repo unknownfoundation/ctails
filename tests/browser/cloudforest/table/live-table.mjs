@@ -17,7 +17,7 @@ const FIND_NEXT_CONTROL = `(() => {
   const ordered = ['next','confirm','show','ask','choose','pay','take','remove'];
   let control = ordered.map(type => available.find(button => move(button).type === type)).find(Boolean);
   // The deck is an offered action only while the acting hand has no play.
-  control ??= available.find(button => button.matches('#draw-card,[data-g-go=next],.suits button,.hand .pick:has([data-playable]),[data-verdict-pick=right]'));
+  control ??= available.find(button => button.matches('#draw-card,[data-game-go=next],.suits button,.hand .pick:has([data-playable]),[data-verdict-pick=right]'));
   control ??= available.find(button => move(button).type === 'pick' && move(button).choice === 'answer' && button.getAttribute('aria-checked') !== 'true');
   control ??= available.find(button => move(button).type === 'pick' && button.getAttribute('aria-checked') !== 'true');
   control ??= available.find(button => move(button).type === 'mark' && move(button).outcome === 'right');
@@ -28,7 +28,7 @@ const FIND_NEXT_CONTROL = `(() => {
 
 export const waitForReadyTable = async (page) => {
 	const selector =
-		'#main[data-screen="play"] #table:is([data-gstate="ready"],[data-gstate="choose"],[data-engine="flash"][data-gstate="pick"]):not([data-moving],[data-opening-deal])';
+		'#main[data-screen="play"] #table:is([data-game-state="ready"],[data-game-state="choose"],[data-engine="flash"][data-game-state="pick"]):not([data-moving],[data-opening-deal])';
 	for (let attempt = 0; attempt < TABLE_TRIES; attempt++) {
 		if (
 			await page.js(
@@ -53,7 +53,7 @@ const pressSelector = async (page, selector, settled = false) => {
     if (!control) return null;
     control.focus();
     return {focused:document.activeElement===control,control:control.outerHTML.slice(0,200),
-      phase:document.querySelector('#table').dataset.gstate,cover:document.querySelector('#table').dataset.cover};
+      phase:document.querySelector('#table').dataset.gameState,cover:document.querySelector('#table').dataset.cover};
   })()`);
 	assert.ok(focus?.focused, selector + " " + JSON.stringify(focus));
 	await page.key("Enter");

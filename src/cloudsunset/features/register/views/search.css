@@ -1,12 +1,12 @@
 /* The finder follows the period key and shares the register's gutters. */
 .finder {
 	margin-inline: var(--gutter);
-	padding-block-start: var(--s-4);
+	padding-block-start: var(--space-4);
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-items: start;
 	gap: var(--panel-padding);
-	scroll-margin-top: var(--s-4);
+	scroll-margin-top: var(--space-4);
 }
 .find {
 	display: grid;
@@ -14,14 +14,14 @@
 	gap: var(--heading-gap);
 }
 .find label {
-	font-weight: var(--label-w);
+	font-weight: var(--label-weight);
 }
 .find input {
 	width: 100%;
 	min-height: var(--target);
-	padding: 0 var(--s-4);
+	padding: 0 var(--space-4);
 	border: 0;
-	border-radius: var(--r-1);
+	border-radius: var(--radius-1);
 	font: inherit;
 	color: var(--input-ink);
 	background: var(--input);
@@ -42,26 +42,26 @@
 /* a search with no result: the family's empty shelf and its hurrying snail (assets/drawings/empty-shelf.svg) */
 .find-empty {
 	display: grid;
-	grid-template-columns: minmax(0, var(--empty-w)) auto;
-	gap: var(--s-4);
+	grid-template-columns: minmax(0, var(--empty-width)) auto;
+	gap: var(--space-4);
 	align-items: center;
 	justify-content: start;
 	inline-size: fit-content;
 	max-inline-size: 100%;
-	padding: var(--s-4);
+	padding: var(--space-4);
 	background: var(--row);
-	border-radius: var(--r-3);
+	border-radius: var(--radius-3);
 }
 .empty-drawing {
 	width: 100%;
-	max-width: var(--empty-w);
+	max-width: var(--empty-width);
 	height: auto;
 	display: block;
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.finder {
-		grid-template-columns: var(--rail-w) minmax(0, 1fr);
-		column-gap: var(--s-5);
+		grid-template-columns: var(--rail-width) minmax(0, 1fr);
+		column-gap: var(--space-5);
 	}
 	.finder > * {
 		grid-column: 2;
@@ -69,7 +69,7 @@
 }
 
 /* On a phone, search results follow the field while the summary controls step aside. */
-@media (--q-under-desktop) {
+@media (--condition-under-desktop) {
 	.is-finding :is(.next, .ends-bar, .soon-key) {
 		display: none;
 	}
@@ -77,12 +77,12 @@
 
 .is-finding main .rows > li,
 .find-empty {
-	animation: row-in var(--d-2) var(--e-out) both;
+	animation: row-in var(--duration-2) var(--easing-out) both;
 }
 @keyframes row-in {
 	from {
 		opacity: 0;
-		transform: translateY(calc(var(--s-1) * -1));
+		transform: translateY(calc(var(--space-1) * -1));
 	}
 	to {
 		opacity: 1;

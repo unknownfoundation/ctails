@@ -15,7 +15,7 @@ const STRING_CONSTANT =
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const INLINE_SCRIPT = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
 const ANCHOR_CREATION =
-	/(?:const|let|var)\s+(\w+)\s*=\s*(?:[\w.]+\.)?(?:createElement|playElement|make)\(\s*(['"])[Aa]\2/g;
+	/(?:const|let|var)\s+(\w+)\s*=\s*(?:[\w.]+\.)?(?:createElement|buildTableElement|make)\(\s*(['"])[Aa]\2/g;
 const ANCHOR_PROPERTIES = [
 	"href",
 	"target",

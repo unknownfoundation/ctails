@@ -1,6 +1,6 @@
 /* The panel stays pressable above the entrance clouds. Without scripts, About shares its stacking level above the fixed sky. */
 main,
-.no-js #d-about {
+.script-not-ready #dialog-about {
 	position: relative;
 	z-index: 41;
 }
@@ -13,7 +13,7 @@ main {
 .card.card-surface {
 	display: block;
 	position: relative;
-	max-width: var(--card-w);
+	max-width: var(--card-width);
 	margin-inline: auto;
 	padding: var(--section-gap) var(--card-inset);
 }
@@ -25,42 +25,42 @@ main {
 	margin: 0;
 	padding: 0;
 }
-.no-js .screen,
-.no-js .question {
-	margin-bottom: var(--s-6);
+.script-not-ready .screen,
+.script-not-ready .question {
+	margin-bottom: var(--space-6);
 }
-.js .screen,
-.js .question,
-.no-js .confirm-two,
-.no-js .home-tools,
-.no-js .ft-about-li,
-.no-js .timer,
-.no-js .retry,
-.no-js .again,
-.no-js #page-h,
-.js [data-state="home"] #page-h {
+.script-ready .screen,
+.script-ready .question,
+.script-not-ready .confirm-two,
+.script-not-ready .home-tools,
+.script-not-ready .foot-about-list-item,
+.script-not-ready .timer,
+.script-not-ready .retry,
+.script-not-ready .again,
+.script-not-ready #page-heading,
+.script-ready [data-state="home"] #page-heading {
 	display: none;
 }
 html:not(.controls-ready) .fam-sound {
 	visibility: hidden;
 }
-.js [data-state="home"] #home,
-.js [data-state="end"] #end,
-.js [data-state="summit"] #end,
-.js [data-state="question"] .question.is-current,
-.js [data-state="right"] .question.is-current,
-.js [data-state="wrong"] .question.is-current {
+.script-ready [data-state="home"] #home,
+.script-ready [data-state="end"] #end,
+.script-ready [data-state="summit"] #end,
+.script-ready [data-state="question"] .question.is-current,
+.script-ready [data-state="right"] .question.is-current,
+.script-ready [data-state="wrong"] .question.is-current {
 	display: block;
 }
 
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	main {
 		--main-gutter: var(--page-edge);
-		--card-inset: var(--s-6);
-		padding-block-start: var(--s-4);
+		--card-inset: var(--space-6);
+		padding-block-start: var(--space-4);
 	}
 	.card.card-surface {
 		margin-inline: 0;
-		padding-block: var(--s-5) var(--s-6);
+		padding-block: var(--space-5) var(--space-6);
 	}
 }

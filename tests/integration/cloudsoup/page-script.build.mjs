@@ -121,9 +121,10 @@ it("renders the cross-product-built heading id in the search results", async () 
 		id,
 		headingId,
 		name: { text: "Area", ref: "index#name" },
+		cycle: 1,
 		cards: [
 			{
-				names: ["fixture"],
+				names: "fixture",
 				definition: "",
 				html: '<li><a href="storage/index.html">Fixture</a></li>',
 			},
@@ -142,7 +143,7 @@ it("renders the cross-product-built heading id in the search results", async () 
 	assert.equal(group.getAttribute("aria-labelledby"), headingId);
 });
 
-it("LX.02 opens About after a malformed fragment and recovers when the hash changes to a valid tab", async () => {
+it("opens About after a malformed fragment and recovers when the hash changes to a valid tab", async () => {
 	const { document, window, events, pending } = startPage(
 		CARD_PAGE,
 		"?dialog=about#%",
@@ -180,7 +181,7 @@ it("LX.02 opens About after a malformed fragment and recovers when the hash chan
 	);
 });
 
-it("LX.02 marks an encoded tab on startup and focuses its heading when selected", async () => {
+it("marks an encoded tab on startup and focuses its heading when selected", async () => {
 	const { document, events, pending } = startPage(
 		CARD_PAGE,
 		"#%61mazon-s3--parts",
@@ -196,7 +197,7 @@ it("LX.02 marks an encoded tab on startup and focuses its heading when selected"
 	assert.equal(document.activeElement, section.querySelector("h2"));
 });
 
-it("LX.02 ships one family decoder for target resolution, the current tab and About", () => {
+it("ships one family decoder for target resolution, the current tab and About", () => {
 	const decoder = "src/shared/addresses/read-fragment-id.mjs";
 	const callers = listBrowserModulePaths(ROOT, mainScript.entry).flatMap(
 		(file) => {
@@ -253,7 +254,7 @@ it("starts the built Soup bundle on the markup for every registered address", as
 						decodeURIComponent(window.location.hash.slice(1)),
 					);
 				const readingOrder = document.getElementById("bar");
-				const isCard = document.querySelector("article.soup-svc");
+				const isCard = document.querySelector("article.soup-service");
 				if (isCard)
 					assert.equal(
 						readingOrder.hidden,
@@ -267,7 +268,7 @@ it("starts the built Soup bundle on the markup for every registered address", as
 						"the bottom bar is absent elsewhere",
 					);
 				assert.equal(
-					document.getElementById("topbar").hidden,
+					document.getElementById("top-bar").hidden,
 					false,
 					"the phone bar starts",
 				);
@@ -275,7 +276,7 @@ it("starts the built Soup bundle on the markup for every registered address", as
 					assert.ok(target, "the anchor survives startup");
 				if (state.includes("#term-"))
 					assert.equal(
-						target.querySelector(".row-btn").getAttribute("aria-expanded"),
+						target.querySelector(".row-button").getAttribute("aria-expanded"),
 						"true",
 					);
 				if (state.includes("?q=")) {
@@ -333,7 +334,7 @@ it("starts the built Soup bundle on the markup for every registered address", as
 	);
 });
 
-it("M4 keeps a direct service destination keyboard-reachable from the phone drawer", () => {
+it("keeps a direct service destination keyboard-reachable from the phone drawer", () => {
 	const { document, window } = startPage(
 		"cloudsoup/storage/amazon-efs/index.html",
 		"?drawer=open",
@@ -363,16 +364,21 @@ async function scrollsOf(navigationType, state = "") {
 	return window.scrolls;
 }
 
-it("SP.21 the browser alone places a new page and restores one the reader comes back to", async () => {
+it("the browser alone places a new page and restores one the reader comes back to", async () => {
 	assert.deepEqual(await scrollsOf("navigate"), []);
 	assert.deepEqual(await scrollsOf("back_forward"), []);
 	assert.deepEqual(await scrollsOf("reload"), []);
 });
 
-it("SP.21 a sidebar link requests one smooth scroll to a hidden heading and preserves its box", async (context) => {
+it("a sidebar link requests one smooth scroll to a hidden heading and preserves its box", async (context) => {
 	for (const isNarrow of [true, false]) {
 		for (const [kind, page, selector, id, localFragment] of [
-			["area", AREA_PAGE, '.side .go-aa[aria-current="page"]', "storage--name"],
+			[
+				"area",
+				AREA_PAGE,
+				'.side .go-side-area[aria-current="page"]',
+				"storage--name",
+			],
 			[
 				"service",
 				CARD_PAGE,

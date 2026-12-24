@@ -96,7 +96,7 @@ export function renderEntryRow(
 	const head =
 		`<div class="row-head" data-press>${renderIcon(icon, { name, field, deferArtwork }, words)}` +
 		`<span class="row-main"><span class="row-name" id="${id}-name" data-field="${formatHtmlText(registerEntry.ref)}.${nameField}">${formatHtmlText(name)}</span>` +
-		`<span class="row-meta"><span class="row-when">${renderWhen(date, words)}</span>` +
+		`<span class="row-metadata"><span class="row-when">${renderWhen(date, words)}</span>` +
 		`${renderMove(registerEntry, replacement, words)}` +
 		'</span></span><button type="button" class="row-knob" aria-expanded="false" ' +
 		`aria-controls="${id}-card" aria-labelledby="${id}-name"><span class="plus" aria-hidden="true"></span></button></div>`;

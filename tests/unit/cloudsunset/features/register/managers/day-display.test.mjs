@@ -16,7 +16,7 @@ test("a displayed day paints counts before handing the scene continuous values",
 			ahead,
 			total,
 			share,
-			page.properties.get("--now-t"),
+			page.properties.get("--now-position"),
 			page.find('[data-count="gone"]').textContent,
 		]),
 	);
@@ -90,7 +90,7 @@ test("opening an addressed day paints its labels, counts and groups in place", (
 		/ended/,
 	);
 	assert.equal(page.find(".next-none").hidden, true);
-	assert.equal(page.find(".cell-n").textContent, "1");
+	assert.equal(page.find(".cell-count").textContent, "1");
 	assert.equal(page.find(".cell-when").textContent, "Jan 2027");
 	assert.equal(page.select("ends-january").dataset.soon, "near");
 });

@@ -175,7 +175,7 @@ test.describe("Live Forest answer verdicts", () => {
 						assert.ok(selected);
 						await page.key("Enter");
 					}
-					await waitFor(QUESTION + " [data-g-go=confirm]:enabled");
+					await waitFor(QUESTION + " [data-game-go=confirm]:enabled");
 					assert.equal(
 						await page.js(
 							"document.querySelectorAll('#question-window button[aria-checked=true]').length",
@@ -188,7 +188,7 @@ test.describe("Live Forest answer verdicts", () => {
           const now=performance.now.bind(performance);
           Object.defineProperty(performance,'now',{configurable:true,value:()=>now()+${TIMES.clockJump}});
         })()`);
-					} else await press(QUESTION + " [data-g-go=confirm]:enabled");
+					} else await press(QUESTION + " [data-game-go=confirm]:enabled");
 					await waitFor(QUESTION + " .verdict-" + outcome);
 					assert.equal(
 						await page.js(
@@ -207,7 +207,7 @@ test.describe("Live Forest answer verdicts", () => {
 					);
 					if (outcome !== "late") await frame(outcome + "-verdict");
 					assert.ok(
-						await page.js(`([...document.querySelectorAll('#question-window a[href],#question-window [data-g-go=next]')].every(control=>{
+						await page.js(`([...document.querySelectorAll('#question-window a[href],#question-window [data-game-go=next]')].every(control=>{
         control.scrollIntoView({block:'nearest'});
         const box=control.getBoundingClientRect();
         return control.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
@@ -216,7 +216,7 @@ test.describe("Live Forest answer verdicts", () => {
 					);
 					if (width === 360 && outcome === "right")
 						await frame("right-sources");
-					await press(QUESTION + " [data-g-go=next]:enabled");
+					await press(QUESTION + " [data-game-go=next]:enabled");
 					await waitForReadyTable(page);
 				}
 				assert.deepEqual(await board(), places);
@@ -230,7 +230,7 @@ test.describe("Live Forest answer verdicts", () => {
 				// the right answer's 300 stays: the misses after it take nothing away
 				assert.equal(
 					await page.js(
-						"Number(document.querySelector('.seat .score .fig').textContent)",
+						"Number(document.querySelector('.seat .score .figure').textContent)",
 					),
 					300,
 				);
@@ -261,7 +261,7 @@ test.describe("Live Forest answer verdicts", () => {
         const choices=[...document.querySelectorAll('#question-window .choice-item button')];
         const choose = document.querySelector('#question-window .question-actions button');
         return {scrolled:window.scrollY>0,choices:choices.map(hit),choose:hit(choose),
-          background:[...document.querySelectorAll('.ft button,.fam a,.title a')].map(control=>{
+          background:[...document.querySelectorAll('.foot button,.fam a,.title a')].map(control=>{
             control.focus({preventScroll:true});
             return document.activeElement===control;
           }),tools:[...document.querySelectorAll('#table .tools :is(button,a)')]
@@ -283,10 +283,10 @@ test.describe("Live Forest answer verdicts", () => {
 					await press(
 						QUESTION + ' .choice-item button[aria-checked="false"]:enabled',
 					);
-				await press(QUESTION + ' [data-g-go="confirm"]:enabled');
+				await press(QUESTION + ' [data-game-go="confirm"]:enabled');
 				await waitFor(QUESTION + " :is(.verdict-right,.verdict-wrong)");
-				await press(QUESTION + ' [data-g-go="next"]:enabled');
-				await waitFor(".ft:not([inert])");
+				await press(QUESTION + ' [data-game-go="next"]:enabled');
+				await waitFor(".foot:not([inert])");
 			});
 		}
 	for (const [game, card] of GAMES)
@@ -321,7 +321,7 @@ test.describe("Live Forest answer verdicts", () => {
 					if (outcome === "late") {
 						const reading = () =>
 							page.js(
-								"document.querySelector('#question-window .t-fig').textContent.trim()",
+								"document.querySelector('#question-window .timer-figure').textContent.trim()",
 							);
 						const initial = await reading();
 						for (
@@ -346,7 +346,7 @@ test.describe("Live Forest answer verdicts", () => {
 					}
 					await waitFor(QUESTION + " .verdict-" + outcome);
 					await waitFor(ANNOUNCER, ANNOUNCEMENTS[outcome]);
-					await press(QUESTION + ' [data-g-go="next"]:enabled');
+					await press(QUESTION + ' [data-game-go="next"]:enabled');
 					for (
 						let attempt = 0;
 						attempt < TIMES.attempts &&

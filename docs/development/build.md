@@ -6,15 +6,15 @@ Build runners require a package manifest in the source tree being built; they do
 
 ## Build a Product
 
-Choose a product and use its configuration guide to find its settings. Open the listed page under the root `dist/` directory. The product writes its own directory and the shared family files it uses. Use the [assembled site](#assemble-and-serve) to follow the bar between products.
+Choose a product; its settings stand in the folder listed. Open the listed page under the root `dist/` directory. The product writes its own directory and the shared family files it uses. Use the [assembled site](#assemble-and-serve) to follow the bar between products.
 
 
 | Command | Home Page | Settings |
 |---|---|---|
-| `node scripts/build/product/product.mjs cloudsoup` | `cloudsoup/index.html` | [Cloud Soup](../cloudsoup/config.md) |
-| `node scripts/build/product/product.mjs cloudballoon` | `cloudballoon/index.html` | [Cloud Balloon](../cloudballoon/config.md) |
-| `node scripts/build/product/product.mjs cloudforest` | `cloudforest/index.html` | [Cloud Forest](../cloudforest/config.md) |
-| `node scripts/build/product/product.mjs cloudsunset` | `cloudsunset/index.html` | [Cloud Sunset](../cloudsunset/config.md) |
+| `node scripts/build/product/product.mjs cloudsoup` | `cloudsoup/index.html` | [Cloud Soup](../../src/cloudsoup/config/) |
+| `node scripts/build/product/product.mjs cloudballoon` | `cloudballoon/index.html` | [Cloud Balloon](../../src/cloudballoon/config/) |
+| `node scripts/build/product/product.mjs cloudforest` | `cloudforest/index.html` | [Cloud Forest](../../src/cloudforest/config/) |
+| `node scripts/build/product/product.mjs cloudsunset` | `cloudsunset/index.html` | [Cloud Sunset](../../src/cloudsunset/config/) |
 
 ## Build Manifest
 

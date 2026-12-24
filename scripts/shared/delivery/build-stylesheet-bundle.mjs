@@ -12,8 +12,8 @@ const EMBEDDED_OR_REMOTE_URL = /^(data|https?):/i;
 const STYLE_INPUT_EXTENSION = /\.(?:css|json|mjs)$/;
 
 const IMPORT = /\s*@import\s+["'](\.{1,2}\/[^"'\r\n]+)["']\s*;/gy;
-const QUERY = /^--q-[a-z-]+$/;
-const NAMED_QUERY = /\((--q-[a-z-]+)\)/g;
+const QUERY = /^--condition-[a-z-]+$/;
+const NAMED_QUERY = /\((--condition-[a-z-]+)\)/g;
 const STYLESHEET_QUERY = /@(media|container) ([^{]+)/g;
 
 const parseStylesheetEntry = (sources, entry, tokenSuffixes) => {

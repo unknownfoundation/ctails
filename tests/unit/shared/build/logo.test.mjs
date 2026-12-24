@@ -18,12 +18,12 @@ it("inlines only the drawing and prefixes each identifier and its references", (
 			'<use href="#cover" fill="url(#cover)"/></svg>',
 	);
 	const drawing =
-		'<defs><pattern id="mh-cover"></pattern></defs><use href="#mh-cover" fill="url(#mh-cover)"/>';
+		'<defs><pattern id="masthead-cover"></pattern></defs><use href="#masthead-cover" fill="url(#masthead-cover)"/>';
 
 	assert.equal(readLogoBody("example", folder), drawing);
 	assert.deepEqual(buildLogoParts("example", "<use", folder), [
-		'<defs><pattern id="mh-cover"></pattern></defs>',
-		'<use href="#mh-cover" fill="url(#mh-cover)"/>',
+		'<defs><pattern id="masthead-cover"></pattern></defs>',
+		'<use href="#masthead-cover" fill="url(#masthead-cover)"/>',
 	]);
 	assert.equal(buildLogoParts("example", "<rect", folder), null);
 	assert.deepEqual(buildLogoParts("example", "<defs>", folder), ["", drawing]);

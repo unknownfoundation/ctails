@@ -81,9 +81,9 @@ it("derives the agreed surface from the real drawing and refuses a drawing witho
 		radiusY: 0.465,
 	});
 	const drawing =
-		'<svg viewBox="0 0 1200 800"><ellipse class="st-a" cx="600" cy="420" rx="548" ry="372"/></svg>';
+		'<svg viewBox="0 0 1200 800"><ellipse class="stump-wood" cx="600" cy="420" rx="548" ry="372"/></svg>';
 	assert.throws(
 		() => readLayoutFixture({ drawing }),
-		/assets\/drawings\/stump\.svg: missing st-bark ellipse/,
+		/assets\/drawings\/stump\.svg: missing stump-bark ellipse/,
 	);
 });

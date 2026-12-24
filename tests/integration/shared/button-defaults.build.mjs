@@ -66,7 +66,7 @@ const resolveRadius = (value, properties) => {
 
 const radii = [
 	[".close.press-control", "close", ROUND_CONTROL_RADIUS_PIXELS],
-	[".icon-btn.press-control", "icon-btn", ROUND_CONTROL_RADIUS_PIXELS],
+	[".icon-button.press-control", "icon-button", ROUND_CONTROL_RADIUS_PIXELS],
 	[".action-button", "action-button", ACTION_BUTTON_RADIUS_PIXELS],
 ];
 

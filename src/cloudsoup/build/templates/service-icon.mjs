@@ -28,6 +28,6 @@ export function buildServiceSigns({
 		});
 	// not a link and not a boxed badge: the half sun on a horizon, then the status's words in the soft ink
 	const renderStatusMark = (status) =>
-		`<span class="st">${drawing("half-sun")}${renderStatusWord(status)}</span>`;
+		`<span class="status-mark">${drawing("half-sun")}${renderStatusWord(status)}</span>`;
 	return { renderServiceIcon, renderStatusMark };
 }

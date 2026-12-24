@@ -6,7 +6,7 @@ it("keeps the normal home available after waiting for the catalogue", async () =
 	const page = madePage("");
 	await page.ready;
 	assert.equal(page.select(".world").dataset.state, "home");
-	assert.equal(page.select(".qz").disabled, false);
+	assert.equal(page.select(".quiz-row").disabled, false);
 	assert.ok(page.select(".world").classList.contains("entering"));
 });
 

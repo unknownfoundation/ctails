@@ -99,7 +99,7 @@ it("draws the comparison after the panel's own sections and anchors it to this g
 	);
 	assert.match(
 		markup,
-		/class="sec group-comparison" id="service--storage-comparison"/,
+		/class="section group-comparison" id="service--storage-comparison"/,
 	);
 	assert.match(
 		markup,

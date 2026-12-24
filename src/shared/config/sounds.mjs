@@ -7,18 +7,18 @@ export default {
 	silenceShare: 0.0001,
 	// These duration tokens supply the fallback when the stylesheet has no value.
 	lengths: {
-		"--snd-attack": "6ms",
-		"--snd-lim-attack": "3ms",
-		"--snd-lim-release": "120ms",
-		"--snd-tap": "30ms",
-		"--snd-tick": "60ms",
+		"--sound-attack": "6ms",
+		"--sound-limiter-attack": "3ms",
+		"--sound-limiter-release": "120ms",
+		"--sound-tap": "30ms",
+		"--sound-tick": "60ms",
 	},
 	sounds: {
 		// The family press plays a brief filtered noise at this gain.
 		press: [
 			{
 				kind: "noise",
-				length: "--snd-tick",
+				length: "--sound-tick",
 				bandHz: 2000,
 				qualityRatio: 1,
 				levelRatio: 0.11,

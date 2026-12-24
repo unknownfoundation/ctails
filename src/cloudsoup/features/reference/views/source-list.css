@@ -1,0 +1,70 @@
+.source-list h2 {
+	font:
+		var(--weight-heavy) var(--type-4) / var(--heading-leading)
+		var(--face-display);
+}
+
+.source-list ol {
+	counter-reset: source;
+	display: grid;
+	gap: var(--gap-row-sources);
+}
+.source-list li {
+	counter-increment: source;
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	column-gap: var(--list-gap);
+	min-inline-size: 0;
+	font:
+		var(--weight-text) var(--type-1) / var(--line-height-inline-link)
+		var(--face);
+}
+.source-list li::before {
+	content: counter(source) ")";
+	pointer-events: none;
+	font-variant-numeric: tabular-nums;
+}
+.source-list-link {
+	display: block;
+	min-block-size: var(--space-5);
+	color: var(--ink);
+	font: inherit;
+	text-decoration: none;
+}
+.source-address {
+	overflow-wrap: anywhere;
+	box-decoration-break: clone;
+	text-decoration: underline;
+	text-decoration-thickness: var(--underline-thickness);
+	text-underline-offset: var(--underline-offset);
+}
+.source-list-link svg {
+	display: inline-block;
+	vertical-align: middle;
+	margin-inline-start: var(--space-2);
+	inline-size: var(--mark-glyph);
+	block-size: var(--mark-glyph);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--line-2);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.source-list-link:focus-visible {
+	outline: none;
+}
+.source-list-link:focus-visible .source-address {
+	box-shadow:
+		0 0 0 var(--focus-off) var(--source-focus-ground, var(--paper)),
+		0 0 0 calc(var(--focus-width) + var(--focus-off))
+		var(--source-focus-ink, var(--ink));
+}
+
+@media (--condition-forced-colors) {
+	.source-list-link:focus-visible .source-address {
+		forced-color-adjust: none;
+		--source-focus-ground: Canvas;
+		--source-focus-ink: LinkText;
+		color: LinkText;
+	}
+}

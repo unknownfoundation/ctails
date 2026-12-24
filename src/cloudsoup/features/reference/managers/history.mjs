@@ -23,6 +23,7 @@ export function bindHistory(
 	layout,
 	{ rows, applyCurrentPanel, stopOpeningLayout },
 	onLocalTarget,
+	onAddressChange,
 ) {
 	if (layout.isCard()) layout.bindReadingPosition();
 
@@ -62,6 +63,8 @@ export function bindHistory(
 		}
 	});
 	layout.onHashChange(() => {
+		// A window left open would cover the place the address names.
+		onAddressChange();
 		const target = layout.resolveViewFragment(layout.readHash());
 		if (!target) return;
 		if (layout.isRow(target)) rows.applyRowOpen(target, true, false);

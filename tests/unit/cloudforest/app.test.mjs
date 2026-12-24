@@ -93,7 +93,7 @@ describe("The playing table at the page boundary", () => {
 		const screen = { dataset: { screen: "play" } };
 		const question = new Map([
 			["main", screen],
-			["#table", { dataset: { engine: "collect", gstate: "question" } }],
+			["#table", { dataset: { engine: "collect", gameState: "question" } }],
 		]);
 		const document = {
 			documentElement: {

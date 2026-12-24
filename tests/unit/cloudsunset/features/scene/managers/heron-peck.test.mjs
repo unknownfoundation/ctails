@@ -36,16 +36,35 @@ function scene(options = {}) {
 }
 
 describe("observeHeronPeck", () => {
-	it("the natural peck starts 8 to 12 seconds after opening, including below the fold", () => {
+	it("the natural peck starts 8 to 12 seconds after opening while the heron is in view", () => {
 		const heron = scene();
-		heron.visible(false);
+		heron.visible(true);
 		heron.advanceTo(BEFORE_WINDOW);
 		assert.deepEqual(heron.starts, []);
 		heron.advanceTo(LAST_ALLOWED);
-		assert.equal(heron.starts.length, 1);
 		assert.deepEqual(heron.starts, [10_000]);
 		heron.visible(true);
 		assert.equal(heron.starts.length, 1);
+	});
+
+	it("a natural peck that comes due below the fold plays when the heron next comes into view", () => {
+		const heron = scene();
+		heron.visible(false);
+		heron.advanceTo(LAST_ALLOWED);
+		assert.deepEqual(heron.starts, []);
+		heron.visible(true);
+		assert.deepEqual(heron.starts, [LAST_ALLOWED]);
+	});
+
+	it("asking again with no new sight uses the sight the heron last had", () => {
+		let awake = false;
+		const heron = scene({ awake: () => awake });
+		heron.advanceTo(LAST_ALLOWED);
+		heron.visible(true);
+		assert.deepEqual(heron.starts, []);
+		awake = true;
+		heron.visible();
+		assert.deepEqual(heron.starts, [LAST_ALLOWED]);
 	});
 
 	it("leaving the scene interrupts a playing peck, and returning does not replay it", () => {

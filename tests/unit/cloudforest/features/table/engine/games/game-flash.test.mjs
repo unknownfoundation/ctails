@@ -111,7 +111,7 @@ function finish(position) {
 }
 
 describe("Flash cards", () => {
-	it("F2 Choose scores right, wrong and late answers and restores each question and verdict", async () => {
+	it("Choose scores right, wrong and late answers and restores each question and verdict", async () => {
 		const position = start({ seats: 1, way: "pick" });
 		assert.ok(position.table, "Flash is offered with Choose");
 		for (const [id, outcome, delta] of [
@@ -163,7 +163,7 @@ describe("Flash cards", () => {
 		]);
 	});
 
-	it("F4 restores an old aloud checkpoint and keeps playing aloud", async () => {
+	it("restores an old aloud checkpoint and keeps playing aloud", async () => {
 		const old = start({ seats: 1, ruleChanges: { ways: ["aloud"] } });
 		next(old, "right", ACE);
 		old.act("choose", { id: LOW });
@@ -189,7 +189,7 @@ describe("Flash cards", () => {
 		assert.equal(table.results.at(-1).delta, 0);
 	});
 
-	it("F027 asks the printed kind and preserves the binding and points through a checkpoint", async () => {
+	it("asks the printed kind and preserves the binding and points through a checkpoint", async () => {
 		const cards = makeDeck(20);
 		cards[8].kind = "when";
 		cards[12].kind = "when";
@@ -213,7 +213,7 @@ describe("Flash cards", () => {
 		assert.equal(position.table.question.id, "12");
 	});
 
-	it("F027 withholds a slot when its kind has no unused question in the active pass", () => {
+	it("withholds a slot when its kind has no unused question in the active pass", () => {
 		const cards = makeDeck(20);
 		cards[8].kind = "when";
 		const position = start({ cards });
@@ -237,12 +237,8 @@ describe("Flash cards", () => {
 	});
 
 	for (const [seats, size] of BOARD_COUNTS) {
-		const caseId = "5.0" + seats;
 		it(
-			caseId +
-				" lays the configured opening board and no hands for " +
-				seats +
-				" seats",
+			"lays the configured opening board and no hands for " + seats + " seats",
 			() => {
 				const { table } = start({ seats });
 				assert.equal(table.zones.laid.length, size);
@@ -257,7 +253,7 @@ describe("Flash cards", () => {
 		);
 	}
 
-	it("FR.11 F027 binds a matching, unused question only when a Flash place is picked", () => {
+	it("binds a matching, unused question only when a Flash place is picked", () => {
 		const position = start();
 		const opening = position.table;
 		assert.deepEqual(opening.flash.slots, {});
@@ -285,7 +281,7 @@ describe("Flash cards", () => {
 		assert.equal(position.engine.isCheckpointValid(position.table), true);
 	});
 
-	it("5.07 rejects another seat’s pick and preserves the current seat’s revision", () => {
+	it("rejects another seat’s pick and preserves the current seat’s revision", () => {
 		const position = start();
 		const choice = actionFor(position, "choose");
 		rejected(position, { ...choice, seat: "seat-1" });
@@ -295,7 +291,7 @@ describe("Flash cards", () => {
 		assert.equal(position.table.length, undefined);
 	});
 
-	it("5.08 only the picker may reveal and mark the answer", () => {
+	it("only the picker may reveal and mark the answer", () => {
 		const position = start();
 		position.act("choose");
 		assert.deepEqual(position.table.question.seats, ["seat-0"]);
@@ -319,7 +315,7 @@ describe("Flash cards", () => {
 		[COURT, HIGH_POINTS],
 		[ACE, HIGH_POINTS],
 	]) {
-		it("5.09 awards the printed points to the answering seat for " + id, () => {
+		it("awards the printed points to the answering seat for " + id, () => {
 			const position = start();
 			position.answer("right", { id });
 			assert.equal(position.table.results.at(-1).delta, points);
@@ -330,7 +326,7 @@ describe("Flash cards", () => {
 		});
 	}
 
-	it("5.10 points only go up: a miss costs nothing, whatever the seat holds", () => {
+	it("points only go up: a miss costs nothing, whatever the seat holds", () => {
 		const position = start({ seats: 1 });
 		next(position, "wrong", MIDDLE);
 		assert.equal(position.table.results.at(-1).delta, 0);
@@ -340,7 +336,7 @@ describe("Flash cards", () => {
 		assert.equal(flash.standings(position.table)[0].keys[0], HIGH_POINTS);
 	});
 
-	it("5.12 expiry costs nothing, as a wrong mark costs nothing", () => {
+	it("expiry costs nothing, as a wrong mark costs nothing", () => {
 		const late = start({ seats: 1 });
 		const wrong = start({ seats: 1 });
 		for (const position of [late, wrong]) next(position, "right", ACE);
@@ -356,7 +352,7 @@ describe("Flash cards", () => {
 		assert.deepEqual(flash.standings(late.table), flash.standings(wrong.table));
 	});
 
-	it("5.13 a spent place keeps its position and cannot be picked again", () => {
+	it("a spent place keeps its position and cannot be picked again", () => {
 		const position = start();
 		const slots = position.table.zones.laid;
 		next(position, "wrong", LOW);
@@ -366,7 +362,7 @@ describe("Flash cards", () => {
 		assert.equal(position.table.length, undefined);
 	});
 
-	it("5.14 finishes the largest board after the last verdict with scores and right-answer counts", async () => {
+	it("finishes the largest board after the last verdict with scores and right-answer counts", async () => {
 		const position = start({ seats: 3 });
 		next(position, "right", ACE);
 		for (let turn = 1; turn < 29; turn++) next(position, "wrong");
@@ -397,7 +393,7 @@ describe("Flash cards", () => {
 		);
 	});
 
-	it("5.15 the higher score ranks first, and equal scores rank by right answers", () => {
+	it("the higher score ranks first, and equal scores rank by right answers", () => {
 		const ranked = start({ seats: 3 });
 		next(ranked, "right", LOW);
 		next(ranked, "right", MIDDLE);
@@ -417,7 +413,7 @@ describe("Flash cards", () => {
 		);
 	});
 
-	it("5.19 a miss keeps the score, and a later right answer adds to it", () => {
+	it("a miss keeps the score, and a later right answer adds to it", () => {
 		const position = start({ seats: 1 });
 		next(position, "right", LOW);
 		next(position, "wrong", COURT);
@@ -429,7 +425,7 @@ describe("Flash cards", () => {
 		);
 	});
 
-	it("5.20 spends a missed place once and finishes with the original board size", () => {
+	it("spends a missed place once and finishes with the original board size", () => {
 		const position = start({ seats: 2, cards: makeDeck(40) });
 		const laid = position.table.zones.laid;
 		next(position, "wrong", laid[0]);
@@ -441,7 +437,7 @@ describe("Flash cards", () => {
 		assert.ok(table.results.every(({ slotId }) => laid.includes(slotId)));
 	});
 
-	it("F.A1 caption visibility preserves the seed, choices and verdicts", () => {
+	it("caption visibility preserves the seed, choices and verdicts", () => {
 		const withCaptions = start({ captionShown: true });
 		const pointsOnly = start({ captionShown: false });
 		for (const position of [withCaptions, pointsOnly]) {
@@ -452,7 +448,7 @@ describe("Flash cards", () => {
 		assert.equal(withCaptions.table.length, undefined);
 	});
 
-	it("F.A3 offers and explains thirty places and rejects a retired rule fingerprint", async () => {
+	it("offers and explains thirty places and rejects a retired rule fingerprint", async () => {
 		const position = start({ seats: 3 });
 		assert.equal(position.table.zones.laid.length, 30);
 		const offer = offerFor(flash, makeDeck(60), 3);
@@ -469,7 +465,7 @@ describe("Flash cards", () => {
 		assert.deepEqual(restore, { table: null, events: [] });
 	});
 
-	it("F.X2 the starter and every subsequent turn advance clockwise without a round boundary", () => {
+	it("the starter and every subsequent turn advance clockwise without a round boundary", () => {
 		const position = start({ seats: 3, random: () => () => 0.999 });
 		assert.deepEqual(
 			position.events.filter((event) => event.type === "turnOpened"),
@@ -504,7 +500,7 @@ describe("Flash cards", () => {
 		]);
 	});
 
-	it("F.X3 restores an unanswered question and keeps its answer clock paused", async () => {
+	it("restores an unanswered question and keeps its answer clock paused", async () => {
 		const position = start({ seats: 1 });
 		position.act("choose", { id: ACE });
 		const saved = position.table;
@@ -518,7 +514,7 @@ describe("Flash cards", () => {
 		});
 	});
 
-	it("F06 rejects a checkpoint with a forged score", async () => {
+	it("rejects a checkpoint with a forged score", async () => {
 		const position = start({ seats: 1 });
 		position.answer("right", { id: ACE });
 		const saved = position.table;
@@ -575,7 +571,7 @@ describe("Flash cards", () => {
 		},
 	};
 	for (const [description, damage] of Object.entries(malformedBoards)) {
-		it("F06 rejects " + description, () => {
+		it("rejects " + description, () => {
 			const cards = makeDeck(20);
 			const { table, engine } = start({ cards });
 			assert.equal(engine.isCheckpointValid(table), true);
@@ -939,7 +935,7 @@ describe("Flash cards", () => {
 		}
 	});
 
-	it("F06 rejects a question whose ID is outside the board", () => {
+	it("rejects a question whose ID is outside the board", () => {
 		const cards = makeDeck(20);
 		const position = start({ cards });
 		position.act("choose");
@@ -953,7 +949,7 @@ describe("Flash cards", () => {
 		);
 	});
 
-	it("F06 rejects a live position after the last Continue", () => {
+	it("rejects a live position after the last Continue", () => {
 		const cards = makeDeck(20);
 		const ended = finish(start({ cards, seats: 1 }));
 		const live = { ...ended, report: null, endReason: null, phase: "choose" };
@@ -1018,7 +1014,7 @@ describe("Flash cards", () => {
 		);
 	});
 
-	it("FN.14 a conflict and resume preserve the time left on the answer", async () => {
+	it("a conflict and resume preserve the time left on the answer", async () => {
 		const { engine, draft, inputs } = makeTable({
 			cards: makeCards(Array(BOARD_SIZE).fill("low")),
 		});

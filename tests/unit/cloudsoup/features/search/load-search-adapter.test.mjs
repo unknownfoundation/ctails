@@ -27,6 +27,21 @@ it("opens the part list once and retries the registered part by name", async () 
 	]);
 });
 
+it("tells the loader to clear the registered part by name", async () => {
+	const observations = [];
+	const library = {
+		start: () => ({
+			retry: async () => ({ state: "ready", content: [] }),
+			clear: (name) => observations.push(name),
+		}),
+	};
+	const drop = { dataset: { part: "search-index", partList: "parts.js" } };
+	const adapter = bindSearchPart({}, () => library, drop);
+	await adapter.loadAgain();
+	adapter.clearPart();
+	assert.deepEqual(observations, ["search-index"]);
+});
+
 it("removes the script tag after the separately loaded part library is available", async () => {
 	const actions = [];
 	const tag = { remove: () => actions.push("removed") };

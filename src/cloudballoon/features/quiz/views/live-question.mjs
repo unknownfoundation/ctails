@@ -1,4 +1,4 @@
-import { writeLiveScore } from "../../../shared/live-score.mjs";
+import { writeLiveScore } from "../../../shared/write-live-score.mjs";
 import {
 	ANSWER,
 	CHOICE,

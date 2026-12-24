@@ -371,7 +371,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 			name: "RR.04 Enter opens the first card or the Sunset entry",
 			async run() {
 				for (const [query, selector] of [
-					["storage", "#results a.ov-name"],
+					["storage", "#results a.overview-service-link"],
 					["amazon chime", '#no-cards a[href*="#amazon-chime"]'],
 				]) {
 					await page.open(url(STORAGE + "?q=" + encodeURIComponent(query)));
@@ -417,7 +417,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 				await visit("index.html");
 				const letters = async () =>
 					page.read(() =>
-						[...document.querySelectorAll(".mh-home .soup-bits b")].map(
+						[...document.querySelectorAll(".masthead-home .soup-bits b")].map(
 							(bit) => ({
 								name: bit.textContent,
 								plays: bit
@@ -432,7 +432,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 				}));
 				await page.until(() => {
 					const names = [
-						...document.querySelectorAll(".mh-home .soup-bits b"),
+						...document.querySelectorAll(".masthead-home .soup-bits b"),
 					].map((bit) => bit.textContent);
 					return names.length && names;
 				}, "The bowl did not play at the end of the entrance");
@@ -441,7 +441,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					() => !document.querySelector(".soup-bits"),
 					"The entrance letters did not sink back",
 				);
-				await page.pointer(".mh-home .masthead-logo");
+				await page.pointer(".masthead-home .masthead-logo");
 				assert.deepEqual(await letters(), expected);
 				await page.until(
 					() => !document.querySelector(".soup-bits"),
@@ -549,7 +549,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					await page.until(
 						reachablePoint,
 						"The heading is covered after the initial jump",
-						id + " > .sec-head h3",
+						id + " > .section-head h3",
 					);
 					const selector = id + " " + link;
 					await page.until(
@@ -630,7 +630,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 				await visit(S3);
 				const measured = await page.read(() => {
 					const row = document.querySelector(".marks");
-					const card = row.closest(".soup-svc");
+					const card = row.closest(".soup-service");
 					// Search the web is the control for this measurement.
 					const link = card.querySelector(
 						"#amazon-s3--limits [data-web-search]",
@@ -722,7 +722,8 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					await page.open(url(S3));
 					assert.ok(
 						await page.read(
-							() => !document.documentElement.classList.contains("js"),
+							() =>
+								!document.documentElement.classList.contains("script-ready"),
 						),
 					);
 					assert.ok(
@@ -730,7 +731,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 						"The scripts-off main is hidden",
 					);
 					assert.ok(
-						await page.read(paintedReading, ".defs .claim", true),
+						await page.read(paintedReading, ".definitions .claim", true),
 						"The scripts-off claim is hidden",
 					);
 					await page.open(url("index.html#ab-facts"));
@@ -836,7 +837,9 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					const link = document.querySelector(
 						'#no-cards a:has([data-label="source.cloudSunset"])',
 					);
-					const card = document.querySelector("#results a.ov-name");
+					const card = document.querySelector(
+						"#results a.overview-service-link",
+					);
 					return {
 						visible: Boolean(
 							card?.checkVisibility() && link?.checkVisibility(),
@@ -852,7 +855,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 				});
 				await page.read(() => {
 					for (const link of document.querySelectorAll(
-						"#results a.ov-name, #no-cards a",
+						"#results a.overview-service-link, #no-cards a",
 					)) {
 						link.addEventListener(
 							"click",
@@ -1039,12 +1042,14 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 						url(STORAGE + "?q=" + encodeURIComponent(SERVICE_SEARCH)),
 					);
 					await page.until(
-						() => document.querySelector("#results a.ov-name"),
+						() => document.querySelector("#results a.overview-service-link"),
 						"The expected result did not appear",
 					);
 					const search = () =>
 						page.read(() => {
-							const first = document.querySelector("#results a.ov-name");
+							const first = document.querySelector(
+								"#results a.overview-service-link",
+							);
 							const visible = first?.checkVisibility({
 								visibilityProperty: true,
 							});
@@ -1078,7 +1083,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 							address,
 							count: [
 								...readFileSync(resolve(built, address), "utf8").matchAll(
-									/<table class="cmp"/g,
+									/<table class="comparison"/g,
 								),
 							].length,
 						}))
@@ -1137,7 +1142,9 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 								) {
 									const focused = await page.read(() => {
 										const frame = [
-											...document.querySelectorAll('.tframe[tabindex="0"]'),
+											...document.querySelectorAll(
+												'.table-frame[tabindex="0"]',
+											),
 										].find((region) => region.scrollWidth > region.clientWidth);
 										frame.scrollLeft = 0;
 										frame.focus();
@@ -1194,11 +1201,11 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 								const bodySize = await page.read((token) => {
 									const probe = document.createElement("span");
 									probe.style.fontSize = `var(${token})`;
-									document.querySelector(".soup-svc").append(probe);
+									document.querySelector(".soup-service").append(probe);
 									const size = parseFloat(getComputedStyle(probe).fontSize);
 									probe.remove();
 									return size;
-								}, "--t-1");
+								}, "--type-1");
 								assert.equal(result.bodySize, bodySize, label);
 								assert.ok(
 									result.tabSize === result.bodySize &&
@@ -1255,7 +1262,9 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 										active.focus();
 										const focus = getComputedStyle(active);
 										const rows = [
-											...document.querySelectorAll(".side :is(.go-aa, .go)"),
+											...document.querySelectorAll(
+												".side :is(.go-side-area, .go)",
+											),
 										];
 										return (
 											document.activeElement === active &&
@@ -1290,7 +1299,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					assert.ok(
 						await page.read(() => {
 							const frame = document.querySelector(
-								"#amazon-s3--storage-classes .tframe",
+								"#amazon-s3--storage-classes .table-frame",
 							);
 							return (
 								frame?.clientWidth > 0 &&
@@ -1310,7 +1319,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 							assert.ok(
 								await page.read(
 									(count, expected, total) => {
-										const groups = document.querySelector(".ov-groups");
+										const groups = document.querySelector(".overview-groups");
 										const last = groups.lastElementChild;
 										return (
 											groups.children.length === total &&

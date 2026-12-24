@@ -41,11 +41,11 @@ const names = ["Last card", "Ladder", "Collect", "Flash cards"];
 const retired = /(?:^|[/.-])(?:throw|sets|talk|all)(?:[./-]|$)/;
 
 describe("Forest game catalogue and identities", () => {
-	it("6.01 opens the four games in catalogue order", () => {
+	it("opens the four games in catalogue order", () => {
 		assert.deepEqual(json(forest + "config/site.mjs").games, ids);
 	});
 
-	it("6.02 builds only the four game engines and a rules page for each game", () => {
+	it("builds only the four game engines and a rules page for each game", () => {
 		const pages = Object.keys(
 			readPageRegistry(resolveSourceUrl(forest + "page-registry.mjs")).pages,
 		).filter((page) => page.startsWith("cloudforest/rules-"));
@@ -65,21 +65,21 @@ describe("Forest game catalogue and identities", () => {
 		);
 	});
 
-	it("W4 renders each of the four offers and its opening control exactly once in catalogue order", () => {
+	it("renders each of the four offers and its opening control exactly once in catalogue order", () => {
 		const markup = gameChoice(PAGE_ASSETS.logos);
 		const games = [
 			...markup.matchAll(/<li class="game(?: is-off)?" data-game="([^"]+)"/g),
 		].map((match) => match[1]);
 		const controls = [
 			...markup.matchAll(
-				/<button class="g-open" type="button" data-game="([^"]+)"/g,
+				/<button class="game-open" type="button" data-game="([^"]+)"/g,
 			),
 		].map((match) => match[1]);
 		assert.deepEqual(games, ids);
 		assert.deepEqual(controls, ids);
 	});
 
-	it("6.03 accepts only the four game state namespaces", () => {
+	it("accepts only the four game state namespaces", () => {
 		assert.deepEqual(
 			Object.keys(
 				json(forest + "../../data/cloudforest/content/game-states.schema.json")
@@ -89,7 +89,7 @@ describe("Forest game catalogue and identities", () => {
 		);
 	});
 
-	it("6.04 has no dedicated rules or locale keys for deleted games", () => {
+	it("has no dedicated rules or locale keys for deleted games", () => {
 		assert.deepEqual(
 			files(forest + "config/rules").filter((name) =>
 				/^(all|talk)\./.test(name),
@@ -104,7 +104,7 @@ describe("Forest game catalogue and identities", () => {
 		);
 	});
 
-	it("6.05 generates review scenes for only the four games", () => {
+	it("generates review scenes for only the four games", () => {
 		assert.deepEqual(
 			Object.keys(
 				json(forest + "../../data/cloudforest/review/game-states.json"),
@@ -113,7 +113,7 @@ describe("Forest game catalogue and identities", () => {
 		);
 	});
 
-	it("6.06 removes dedicated tests and fixture branches for deleted games", () => {
+	it("removes dedicated tests and fixture branches for deleted games", () => {
 		assert.deepEqual(
 			files("tests/unit/cloudforest").filter((name) =>
 				/(?:^|\/)game-(all|talk)\./.test(name),
@@ -122,14 +122,14 @@ describe("Forest game catalogue and identities", () => {
 		);
 	});
 
-	it("6.07 records four offers in the rules book", () => {
+	it("records four offers in the rules book", () => {
 		assert.equal(
 			json(forest + "../../data/cloudforest/rules/book.json").games.length,
 			exportIds.length,
 		);
 	});
 
-	it("6.08 registers the same games in the current rule book and schema", () => {
+	it("registers the same games in the current rule book and schema", () => {
 		const book = json(forest + "../../data/cloudforest/rules/book.json");
 		const schema = json(
 			forest + "../../data/cloudforest/schemas/rules/book.schema.json",
@@ -144,7 +144,7 @@ describe("Forest game catalogue and identities", () => {
 		);
 	});
 
-	it("6.10 registers the renamed rules and review addresses", () => {
+	it("registers the renamed rules and review addresses", () => {
 		const { states } = readPageRegistry(
 			resolveSourceUrl(forest + "page-registry.mjs"),
 		);
@@ -165,7 +165,7 @@ describe("Forest game catalogue and identities", () => {
 		}
 	});
 
-	it("6.11 has no obsolete game address in the page registry", () => {
+	it("has no obsolete game address in the page registry", () => {
 		const states = readPageRegistry(
 			resolveSourceUrl(forest + "page-registry.mjs"),
 		).states.map((row) => new URLSearchParams(row.state));
@@ -181,7 +181,7 @@ describe("Forest game catalogue and identities", () => {
 		);
 	});
 
-	it("6.12 and 6.22 no longer use the old save key to open a game", () => {
+	it("no longer use the old save key to open a game", () => {
 		const keys = json("src/shared/config/storage-keys.mjs").keys.map(
 			(row) => row.key,
 		);
@@ -196,7 +196,7 @@ describe("Forest game catalogue and identities", () => {
 		}
 	});
 
-	it("6.13 registers the stable save key and current pointer", () => {
+	it("registers the stable save key and current pointer", () => {
 		const keys = json("src/shared/config/storage-keys.mjs").keys;
 		for (const [key, format] of [
 			["cloudforest.table-checkpoint.last-card", 18],
@@ -209,12 +209,12 @@ describe("Forest game catalogue and identities", () => {
 		assert.ok(keys.some((row) => row.key === "cloudforest.current-table-key"));
 	});
 
-	it("6.14 and 6.20 resolve the recorded offers to the site game identities", () => {
+	it("resolve the recorded offers to the site game identities", () => {
 		const book = json(forest + "../../data/cloudforest/rules/book.json");
 		assert.deepEqual(Object.keys(effectiveRules(book).games), ids);
 	});
 
-	it("6.15 and 6.21 remove all retired game filenames from the Forest application", () => {
+	it("remove all retired game filenames from the Forest application", () => {
 		assert.deepEqual(
 			files(forest).filter(
 				(name) =>
@@ -226,7 +226,7 @@ describe("Forest game catalogue and identities", () => {
 		);
 	});
 
-	it("6.16 and 6.19 give each renamed game its own rules source and words", () => {
+	it("give each renamed game its own rules source and words", () => {
 		const sections = json(
 			forest + "../../data/cloudforest/content/rule-sections.json",
 		);
@@ -239,7 +239,7 @@ describe("Forest game catalogue and identities", () => {
 		}
 	});
 
-	it("6.18 names the four games on catalogue tiles", () => {
+	it("names the four games on catalogue tiles", () => {
 		const words = json(forest + "locales/game.mjs");
 		assert.deepEqual(
 			ids.map((id) => words[id]),

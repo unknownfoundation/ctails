@@ -41,7 +41,7 @@ const writeScaleToken = (token, { scale, curveSamples, policy }) => {
 
 	const curveMatch = CUBIC_BEZIER_VALUE.exec(token.$value);
 
-	if (token.name.startsWith("--e-") && curveMatch)
+	if (token.name.startsWith("--easing-") && curveMatch)
 		curveSamples.push([token.name, curveMatch[1].split(",").map(Number)]);
 };
 
@@ -84,7 +84,7 @@ const readCurveNumberKinds = (curveValues, written, { curves, policy }) => {
 	if (written.trim() === "linear")
 		return [
 			"no step",
-			"linear moves without ease: take `--e-out` (or `--e-in-out` for a move from place to place)",
+			"linear moves without ease: take `--easing-out` (or `--easing-in-out` for a move from place to place)",
 		];
 	for (const [curveName, curvePoints] of curves)
 		if (
@@ -101,7 +101,7 @@ const readCurveNumberKinds = (curveValues, written, { curves, policy }) => {
 
 	return [
 		"no step",
-		`take \`${hasOvershoot ? "--e-settle" : isSymmetric ? "--e-in-out" : "--e-out"}\``,
+		`take \`${hasOvershoot ? "--easing-settle" : isSymmetric ? "--easing-in-out" : "--easing-out"}\``,
 	];
 };
 
@@ -166,7 +166,7 @@ const readAbsoluteLength = (category, length, { steps, policy }) => {
 		isOffScale = true;
 		action =
 			category === "type" && length.px < policy.typeFloor
-				? "under the floor: take `--t-1`"
+				? "under the floor: take `--type-1`"
 				: `take \`${nearestLength[0]}\` (${nearestLength[1]})`;
 	}
 
@@ -183,14 +183,14 @@ export const readLengthKind = (category, value, { steps, policy }) => {
 			(length && length.px >= policy.roundRadius))
 	) {
 		judgment = {
-			step: "`--r-round`",
+			step: "`--radius-round`",
 			action: "on the scale",
 			isOffScale: false,
 		};
 	} else if (category === "radius" && length && length.px >= policy.bigRadius) {
 		judgment = {
 			step: "no step",
-			action: "a disc drawn by a radius: take `--r-round`",
+			action: "a disc drawn by a radius: take `--radius-round`",
 			isOffScale: true,
 		};
 	} else if (value === "inherit") {
@@ -253,7 +253,7 @@ export const readDurationKind = (
 
 	if (kind === "computed") {
 		tempo = "world";
-		take = "spread within `--d-6`";
+		take = "spread within `--duration-6`";
 		what = what || "a stagger (a computed delay)";
 		verdict = "keep the whole spread inside its scene's step";
 		isOffScale = true;
@@ -266,7 +266,7 @@ export const readDurationKind = (
 	} else if (kind === "delay" || take === "none") {
 		verdict = exact
 			? "a delay on a step"
-			: "a delay off the scale: none, or `--d-1`";
+			: "a delay off the scale: none, or `--duration-1`";
 		if (!exact) isOffScale = true;
 	} else {
 		({ verdict, isOffScale } = readTempoVerdict(ms, {
@@ -293,7 +293,7 @@ export const readCurveKind = (value, { curves, policy }) => {
 	const curve = readCurve(value);
 	const [step, action] = curve
 		? readCurveNumberKinds(curve, value, { curves, policy })
-		: ["no step", "steps(): take `--e-out`"];
+		: ["no step", "steps(): take `--easing-out`"];
 
 	return { step, action, isOffScale: step === "no step" };
 };

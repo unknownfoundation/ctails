@@ -12,6 +12,6 @@ it("draws its own accessible heading, aliases and neighbours in order", () => {
 			body: "<p>Usage</p>",
 			afterBody: "<a>Source</a>",
 		}),
-		'<section class="sec" id="cost" aria-labelledby="cost--h"><span id="pricing" class="section-alias"></span><div class="sec-head"><h2 id="cost--h" tabindex="-1">Cost</h2></div><p>Usage</p><a>Source</a></section>',
+		'<section class="section" id="cost" aria-labelledby="cost--h"><span id="pricing" class="section-alias"></span><div class="section-head"><h2 id="cost--h" tabindex="-1">Cost</h2></div><p>Usage</p><a>Source</a></section>',
 	);
 });

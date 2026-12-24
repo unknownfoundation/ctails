@@ -1,17 +1,17 @@
 // The player schedules the cue; these functions synthesize its audio layers.
 import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
-const SOUND_ATTACK = "--snd-attack";
-const SOUND_BAR = "--snd-bar";
-const SOUND_CLICK = "--snd-click";
-const SOUND_HORN = "--snd-horn";
-const SOUND_KNOCK = "--snd-knock";
-const SOUND_NOTE = "--snd-note";
-const SOUND_RAIN = "--snd-rain";
-const SOUND_SOFT = "--snd-soft";
-export const SOUND_STRIKE = "--snd-strike";
-const SOUND_SWISH = "--snd-swish";
-export const SOUND_TAP = "--snd-tap";
-const SOUND_TICK = "--snd-tick";
+const SOUND_ATTACK = "--sound-attack";
+const SOUND_BAR = "--sound-bar";
+const SOUND_CLICK = "--sound-click";
+const SOUND_HORN = "--sound-horn";
+const SOUND_KNOCK = "--sound-knock";
+const SOUND_NOTE = "--sound-note";
+const SOUND_RAIN = "--sound-rain";
+const SOUND_SOFT = "--sound-soft";
+export const SOUND_STRIKE = "--sound-strike";
+const SOUND_SWISH = "--sound-swish";
+export const SOUND_TAP = "--sound-tap";
+const SOUND_TICK = "--sound-tick";
 
 const buildNoiseBuffer = (context, duration) => {
 	return context.createBuffer(
@@ -85,7 +85,7 @@ const buildLayerSynthesis = (
 		filter.connect(gainNode);
 		source.start(time);
 	};
-	// a soft burst: noise kept to a low band (band-pass at `frequency`, then a low-pass: no hiss), a soft attack (--snd-soft)
+	// a soft burst: noise kept to a low band (band-pass at `frequency`, then a low-pass: no hiss), a soft attack (--sound-soft)
 	// and an exponential decay to silence, so no click at either end
 	const startSoftBurst = (
 		context,
@@ -133,8 +133,9 @@ const buildCompositeSynthesis = (
 	},
 ) => {
 	const { volumeShare: volume, silenceShare: silence } = settings;
+	// no deal has sounded yet, so the first one always opens a new burst whatever the clock reads
 	let dealIndex = 0,
-		lastDealTime = 0;
+		lastDealTime = Number.NEGATIVE_INFINITY;
 	// within one deal each next card is a little quieter and a little lower, so a long deal does not hammer: the calls of
 	// one deal come in one burst (the page lays them along the deal with `after`), a new burst starts the count again
 	const calculateDealStep = (now) => {

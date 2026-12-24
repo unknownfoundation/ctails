@@ -88,13 +88,13 @@ const formatWordmarkRule = (name, cloud, { word, precision }) => {
 
 	return [
 		`.fam-${name} {`,
-		`\t--wm-cloud-w: ${formatMetric(cloud.width)};`,
-		`\t--wm-word-w: ${formatMetric(word.width)};`,
-		`\t--wm-h: ${formatMetric(cloud.height)};`,
-		`\t--wm-d: ${formatMetric(cloud.descent)};`,
-		`\t--wm-sp: ${formatMetric(cloud.space)};`,
-		`\t--wm-cloud: url("${formatDrawingAddress(cloud.svg)}");`,
-		`\t--wm-word: url("${formatDrawingAddress(word.svg)}");`,
+		`\t--wordmark-cloud-width: ${formatMetric(cloud.width)};`,
+		`\t--wordmark-word-width: ${formatMetric(word.width)};`,
+		`\t--wordmark-height: ${formatMetric(cloud.height)};`,
+		`\t--wordmark-descent: ${formatMetric(cloud.descent)};`,
+		`\t--wordmark-space: ${formatMetric(cloud.space)};`,
+		`\t--wordmark-cloud: url("${formatDrawingAddress(cloud.svg)}");`,
+		`\t--wordmark-word: url("${formatDrawingAddress(word.svg)}");`,
 		"}",
 	].join("\n");
 };

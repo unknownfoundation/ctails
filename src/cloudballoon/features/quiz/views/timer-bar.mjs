@@ -19,7 +19,7 @@ export function paintTimerBar(timer, { left, duration, isRunning }) {
 }
 
 export function paintTimerReading(timer, figure) {
-	timer.querySelector(".timer-fig").textContent = figure;
+	timer.querySelector(".timer-figure").textContent = figure;
 }
 
 export function paintClockSignal(

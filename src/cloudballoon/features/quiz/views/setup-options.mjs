@@ -9,7 +9,7 @@ export function renderRadios(name, choices, formatWord) {
 	return choices
 		.map(
 			({ value, label, checked, disabled }) =>
-				'<label class="len-choice action-button quiet-button"' +
+				'<label class="length-choice action-button quiet-button"' +
 				(disabled ? ' aria-disabled="true"' : "") +
 				'><input type="radio" name="' +
 				name +

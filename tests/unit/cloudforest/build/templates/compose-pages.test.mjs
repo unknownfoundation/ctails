@@ -100,7 +100,7 @@ describe("The rules pages", () => {
 				index.some(
 					(node) =>
 						node.name === "a" &&
-						classOf(node).includes("g-rules") &&
+						classOf(node).includes("game-rules") &&
 						node.attributes.href === rulesFile(game),
 				),
 				game,

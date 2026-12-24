@@ -21,103 +21,104 @@ it("rejects a debt stored against a resting turn", () => {
 
 // Each damaged position differs from a reachable checkpoint in one invariant.
 
+const damages = [
+	["duplicate physical ownership", (t) => t.zones.pile.push(t.zones.deck[0])],
+	[
+		"a transient phase",
+		(t) => {
+			t.phase = "rebuild";
+		},
+	],
+	[
+		"an unknown debt reason",
+		(t) => {
+			t.owed[t.turnSeat] = [{ reason: "search", count: 1 }];
+		},
+	],
+	[
+		"a missing debt list",
+		(t) => {
+			delete t.owed[t.turnSeat];
+		},
+	],
+	[
+		"an owed take outside owing",
+		(t) => t.owed[t.turnSeat].push({ reason: "king", count: 2 }),
+	],
+	[
+		"a nonpositive take",
+		(t) => t.owed[t.turnSeat].push({ reason: "king", count: 0 }),
+	],
+	[
+		"a deck game with no rebuild remaining but an extra rebuild recorded",
+		(t) => {
+			t.rebuilds = t.rules.game.deckRebuildLimit;
+		},
+	],
+	[
+		"an unrelated game state",
+		(t) => {
+			t.ladder = {};
+		},
+	],
+	[
+		"a direction saved as text",
+		(t) => {
+			t.lastCard.direction = "1";
+		},
+	],
+	[
+		"an unknown followed card",
+		(t) => {
+			t.lastCard.followSuit = "cone";
+			t.lastCard.followCard = "unknown";
+		},
+	],
+	[
+		"a missing binding",
+		(t) => {
+			delete t.cardQuestions[t.zones["hand:" + t.turnSeat][0]];
+		},
+	],
+	[
+		"a binding outside the pool",
+		(t) => {
+			t.cardQuestions[t.zones["hand:" + t.turnSeat][0]] = "unknown";
+		},
+	],
+	[
+		"a phantom completed turn",
+		(t) => {
+			t.completedTurns++;
+		},
+	],
+	[
+		"a duplicate finisher",
+		(t) => {
+			t.finishingRound = { reached: [t.turnSeat, t.turnSeat], toPlay: [] };
+		},
+	],
+	[
+		"a pending play before the first question",
+		(t) => {
+			t.lastCard.pending = { id: t.zones.deck[0], dropsLeft: 0 };
+		},
+	],
+	[
+		"a draw counter with a fraction",
+		(t) => {
+			t.takenThisTurn = 0.5;
+		},
+	],
+	[
+		"a retired counter",
+		(t) => {
+			t.lastCard.passedTurns = 0;
+		},
+	],
+];
+
 describe("Restoring the table cycle", () => {
-	const damages = [
-		["duplicate physical ownership", (t) => t.zones.pile.push(t.zones.deck[0])],
-		[
-			"a transient phase",
-			(t) => {
-				t.phase = "rebuild";
-			},
-		],
-		[
-			"an unknown debt reason",
-			(t) => {
-				t.owed[t.turnSeat] = [{ reason: "search", count: 1 }];
-			},
-		],
-		[
-			"a missing debt list",
-			(t) => {
-				delete t.owed[t.turnSeat];
-			},
-		],
-		[
-			"an owed take outside owing",
-			(t) => t.owed[t.turnSeat].push({ reason: "king", count: 2 }),
-		],
-		[
-			"a nonpositive take",
-			(t) => t.owed[t.turnSeat].push({ reason: "king", count: 0 }),
-		],
-		[
-			"a deck game with no rebuild remaining but an extra rebuild recorded",
-			(t) => {
-				t.rebuilds = t.rules.game.deckRebuildLimit;
-			},
-		],
-		[
-			"an unrelated game state",
-			(t) => {
-				t.ladder = {};
-			},
-		],
-		[
-			"a direction saved as text",
-			(t) => {
-				t.lastCard.direction = "1";
-			},
-		],
-		[
-			"an unknown followed card",
-			(t) => {
-				t.lastCard.followSuit = "cone";
-				t.lastCard.followCard = "unknown";
-			},
-		],
-		[
-			"a missing binding",
-			(t) => {
-				delete t.cardQuestions[t.zones["hand:" + t.turnSeat][0]];
-			},
-		],
-		[
-			"a binding outside the pool",
-			(t) => {
-				t.cardQuestions[t.zones["hand:" + t.turnSeat][0]] = "unknown";
-			},
-		],
-		[
-			"a phantom completed turn",
-			(t) => {
-				t.completedTurns++;
-			},
-		],
-		[
-			"a duplicate finisher",
-			(t) => {
-				t.finishingRound = { reached: [t.turnSeat, t.turnSeat], toPlay: [] };
-			},
-		],
-		[
-			"a pending play before the first question",
-			(t) => {
-				t.lastCard.pending = { id: t.zones.deck[0], dropsLeft: 0 };
-			},
-		],
-		[
-			"a draw counter with a fraction",
-			(t) => {
-				t.takenThisTurn = 0.5;
-			},
-		],
-		[
-			"a retired counter",
-			(t) => {
-				t.lastCard.passedTurns = 0;
-			},
-		],
-	];
 	for (const [name, damage] of damages)
 		it("refuses " + name, () => {
 			const match = game("last-card", 3);

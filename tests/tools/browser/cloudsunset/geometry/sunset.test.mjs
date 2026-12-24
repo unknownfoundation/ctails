@@ -37,7 +37,7 @@ function measure(html, address, positions) {
 
 const head =
 	'<div id="qldb"><div class="row-head"><div class="row-main"><b class="row-name">QLDB</b>' +
-	'<div class="row-meta"><b class="row-when">Ends</b><b class="row-move">Move to</b></div></div></div></div>';
+	'<div class="row-metadata"><b class="row-when">Ends</b><b class="row-move">Move to</b></div></div></div></div>';
 const headFields = ".row-name, .row-when, .row-move";
 it("measures both gaps in the narrow entry head and rejects an overlap or extra name margin", () => {
 	const spacing = (points) => measure(head, "#qldb", [[headFields, points]]);

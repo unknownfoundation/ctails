@@ -30,7 +30,7 @@ it("rejects a draw during motion but admits the matching Pause action", async ()
 });
 
 describe("The playing table at the page boundary", () => {
-	it("FR.11 F045 the returning tab explains its pause until the player resumes", async () => {
+	it("the returning tab explains its pause until the player resumes", async () => {
 		const table = { dataset: {}, setAttribute() {} };
 		const context = { dataset: {}, textContent: "", hidden: true };
 		const paint = runForestModules(

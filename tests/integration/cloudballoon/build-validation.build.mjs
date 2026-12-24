@@ -34,9 +34,9 @@ for (const { name, file, change, diagnostic } of [
 		change: (source) =>
 			source.replace(
 				'<main id="round"',
-				'<span id="home-h" hidden></span><main id="round"',
+				'<span id="home-heading" hidden></span><main id="round"',
 			),
-		diagnostic: /duplicate id home-h/,
+		diagnostic: /duplicate id home-heading/,
 	},
 	{
 		name: "a logo missing its animated aerostat group",

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
-  <title id="t">Cloud Balloon</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="drawing-title">
+  <title id="drawing-title">Cloud Balloon</title>
   <!-- The family's rule: the cloud is the ground, the product's item stands in front of it.
        Cloud Balloon: a hot-air balloon — envelope, a throat, two ropes and a basket — before the family cloud
        (64 grid, lowered by 8). -->

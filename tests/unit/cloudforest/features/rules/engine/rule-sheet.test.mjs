@@ -15,7 +15,7 @@ import { gameCards } from "../../../../../support/cloudforest/build-markup.mjs";
 startPageInputs();
 
 describe("Forest rule sheets", () => {
-	it("FN.06 every game reads in the same three sections, and teaches the game, not the site", () => {
+	it("every game reads in the same three sections, and teaches the game, not the site", () => {
 		const readings = [
 			["last-card", "A joker fits any suit."],
 			["ladder", "Choose 5, 10 or 15 rungs."],
@@ -54,7 +54,7 @@ describe("Forest rule sheets", () => {
 		assert.doesNotMatch(text, /holds up to|full hand|past that limit/);
 	});
 
-	it("D.A2 Ladder teaches the card weights, final rung and tie-break without rounds", () => {
+	it("Ladder teaches the card weights, final rung and tie-break without rounds", () => {
 		const html = shortSheet("ladder");
 		assert.match(
 			gameCards("ladder"),
@@ -88,19 +88,19 @@ describe("Forest rule sheets", () => {
 			/The higher rung ranks higher, then more right answers\. Equal seats share a place\./,
 		],
 	]) {
-		it("LR-05 teaches " + rule + " in Ladder Rules", () => {
+		it("teaches " + rule + " in Ladder Rules", () => {
 			assert.match(shortSheet("ladder"), words);
 		});
 	}
 
-	it("LR-10d maps a Ladder rule field without taking inherited game or field names", () => {
+	it("maps a Ladder rule field without taking inherited game or field names", () => {
 		assert.equal(numericRuleLine("ladder", "aceWeight"), "ladder.ace");
 		assert.equal(numericRuleLine("ladder", "wrongDrawCount"), null);
 		assert.equal(numericRuleLine("ladder", "toString"), null);
 		assert.equal(numericRuleLine("constructor", "name"), null);
 	});
 
-	it("F06 links Flash point values and the quota to the lines that explain them", () => {
+	it("links Flash point values and the quota to the lines that explain them", () => {
 		assert.equal(
 			numericRuleLine("flash", "pointsByPrintedBand.low"),
 			"flash.chooseCard",
@@ -110,7 +110,7 @@ describe("Forest rule sheets", () => {
 		assert.equal(numericRuleLine("flash", "unlisted"), null);
 	});
 
-	it("CS.07 and F02 teach Flash boards, fallback, timer and score", () => {
+	it("teach Flash boards, fallback, timer and score", () => {
 		const html = shortSheet("flash");
 		const text = html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
 		assert.match(text, /Pick\s+a lit card and answer it/);
@@ -127,7 +127,7 @@ describe("Forest rule sheets", () => {
 		);
 		// the turn's card is the board's card: what it is worth in its corner, where the other games print its height
 		assert.deepEqual(
-			[...html.matchAll(/class="rk[^"]*"[^>]*>([^<]+)</g)].map(
+			[...html.matchAll(/class="rank[^"]*"[^>]*>([^<]+)</g)].map(
 				(match) => match[1],
 			),
 			["200"],

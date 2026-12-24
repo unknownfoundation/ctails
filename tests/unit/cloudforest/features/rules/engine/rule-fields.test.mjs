@@ -56,7 +56,7 @@ const json = (path) => readSourceRecord(readFileSync(path, "utf8"));
 const write = (path, value) => writeFileSync(path, renderSourceRecord(value));
 
 describe("Shared Forest rules", () => {
-	it("1.10 a consumed numeric key needs a rules mapping with its file and full path", (t) => {
+	it("a consumed numeric key needs a rules mapping with its file and full path", (t) => {
 		const root = scratch(t);
 		const target = join(root, "src", "cloudforest");
 		mkdirSync(target, { recursive: true });
@@ -90,7 +90,7 @@ describe("Shared Forest rules", () => {
 			/last-card\.mjs.*unmappedTurnAllowance.*mapping/,
 		);
 	});
-	it("M.01 the rule files load and their schemas reject an extra turn bound", (t) => {
+	it("the rule files load and their schemas reject an extra turn bound", (t) => {
 		const rulesFolder = scratch(t);
 		copySourceFolder(new URL("config/rules/", app), rulesFolder);
 		for (const game of ["last-card", "ladder", "collect", "flash"]) {
@@ -122,7 +122,7 @@ describe("Shared Forest rules", () => {
 		}
 	});
 
-	it("M.03 the rules show how the deck is laid again and when the decks end the game", () => {
+	it("the rules show how the deck is laid again and when the decks end the game", () => {
 		assert.match(shortSheet("last-card"), /The game ends with the last deck/);
 		assert.doesNotMatch(shortSheet("last-card"), /draw pile|new pile/);
 		assert.doesNotMatch(shortSheet("last-card"), /at its last turn/);
@@ -134,9 +134,8 @@ describe("Shared Forest rules", () => {
 		);
 	});
 
-	it("M.04 the Forest rule reference describes supply and has no turn bound", () => {
+	it("the Forest rule reference describes supply and has no turn bound", () => {
 		const docs = [
-			new URL("../../../../../../docs/cloudforest/config.md", import.meta.url),
 			new URL(
 				"../../../../../../docs/cloudforest/rules/last-card.md",
 				import.meta.url,
@@ -154,8 +153,7 @@ describe("Shared Forest rules", () => {
 				import.meta.url,
 			),
 		].map((path) => readFileSync(path, "utf8"));
-		const [config, lastCard] = docs;
-		assert.match(config, /Ladder offers three heights for any selected area/);
+		const [lastCard] = docs;
 		assert.match(
 			lastCard,
 			/Unasked questions come before any answered question returns/,
@@ -167,7 +165,7 @@ describe("Shared Forest rules", () => {
 			);
 		}
 	});
-	it("1.24 the rules leave the clocks to the table, which shows them", () => {
+	it("the rules leave the clocks to the table, which shows them", () => {
 		const sheet = shortSheet("ladder");
 		assert.doesNotMatch(
 			sheet,

@@ -2,8 +2,8 @@
 /* and answers as a button does: it lifts under the pointer and sinks onto its edge when pressed */
 .year > summary,
 .gone-by > summary {
-	box-shadow: 0 var(--btn-off) 0 var(--violet);
-	transition: transform var(--d-1) var(--e-out);
+	box-shadow: 0 var(--button-offset) 0 var(--violet);
+	transition: transform var(--duration-1) var(--easing-out);
 }
 .year > summary:hover,
 .gone-by > summary:hover {
@@ -11,7 +11,7 @@
 }
 .year > summary:active,
 .gone-by > summary:active {
-	transform: translateY(var(--btn-off));
+	transform: translateY(var(--button-offset));
 	box-shadow: 0 0 0 var(--violet);
 }
 .group-knob {
@@ -19,7 +19,7 @@
 	position: relative;
 	inline-size: var(--group-knob);
 	block-size: var(--group-knob);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	background: var(--inset);
 }
 .group-knob::before,
@@ -31,7 +31,7 @@
 	width: var(--bar-plus);
 	height: var(--stroke);
 	margin: calc(var(--stroke) / -2) 0 0 calc(var(--bar-plus) / -2);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	background: var(--ink);
 }
 .group-knob::after {
@@ -39,7 +39,7 @@
 }
 
 .group-knob::after {
-	transition: transform var(--d-2) var(--e-out);
+	transition: transform var(--duration-2) var(--easing-out);
 }
 details[open] > summary .group-knob::after {
 	transform: rotate(0deg);

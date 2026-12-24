@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Owl</title>
-  <desc id="d">A gold owl's head, square at the top with two ear tufts; one eye open, the other half shut under a slanted lid: unconvinced.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Owl</title>
+  <desc id="drawing-description">A gold owl's head, square at the top with two ear tufts; one eye open, the other half shut under a slanted lid: unconvinced.</desc>
   <!-- Medallion: cream ring r30, disc r26.5 at 36,40. Parts: tufts (break the ring), head (square top, round chin), eyes, lid, beak. -->
   <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>
   <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>

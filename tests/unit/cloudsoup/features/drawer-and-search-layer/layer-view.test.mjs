@@ -33,7 +33,7 @@ it("leaves the drawer's controls available and releases the rest of the page on 
 		"data-window-open": "",
 		"aria-labelledby": "services",
 	});
-	assert.deepEqual(heights, [["--top-h", "36px"]]);
+	assert.deepEqual(heights, [["--top-height", "36px"]]);
 	assert.equal(side.classList.contains("open"), true);
 	assert.equal(root.classList.contains("drawer-open"), true);
 	assert.equal(root.classList.contains("has-open-layer"), true);

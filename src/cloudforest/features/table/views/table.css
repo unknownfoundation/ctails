@@ -1,8 +1,8 @@
-.centre:has(> .heap[hidden]):not(:has(> .g:not(:empty))) {
+.centre:has(> .heap[hidden]):not(:has(> .game-panel:not(:empty))) {
 	display: none;
 }
 .table:not([data-hand-table]) {
-	row-gap: var(--s-1);
+	row-gap: var(--space-1);
 }
 /* Custom properties supplied by the table layout position every seat, the middle, the board and the creatures.
    The grid holds the head alone; the layers covering the table let a press through between them. */
@@ -11,7 +11,7 @@
 ) {
 	.table {
 		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-rows: var(--head-h) minmax(0, 1fr);
+		grid-template-rows: var(--head-height) minmax(0, 1fr);
 		grid-template-areas: "head tools" "centre centre";
 	}
 	.centre {
@@ -26,17 +26,17 @@
 	.centre > * {
 		pointer-events: auto;
 	}
-	.heap:not([hidden]) + .g {
+	.heap:not([hidden]) + .game-panel {
 		margin-block-start: 0;
 	}
-	.table[data-engine="collect"] .g-collect:not(:empty) {
+	.table[data-engine="collect"] .game-panel-collect:not(:empty) {
 		position: absolute;
 		z-index: 4;
-		inset-block-end: var(--s-5);
+		inset-block-end: var(--space-5);
 		inset-inline: 0;
 		pointer-events: none;
 	}
-	.table[data-engine="collect"] .g-collect > button {
+	.table[data-engine="collect"] .game-panel-collect > button {
 		pointer-events: auto;
 	}
 }
@@ -49,7 +49,7 @@
 	z-index: -2;
 	inset-block-start: var(--stump-top);
 	inset-inline-start: var(--stump-x);
-	inline-size: var(--stump-w);
+	inline-size: var(--stump-width);
 	block-size: calc(100% - var(--stump-top));
 	overflow: visible;
 }
@@ -63,25 +63,25 @@
 .stump-shadow {
 	fill: var(--night-deep);
 }
-.st-bark {
+.stump-bark {
 	fill: var(--bark);
 }
-.st-a {
+.stump-wood {
 	fill: var(--wood);
 }
-.st-b {
-	fill: var(--wood-d);
+.stump-wood-dark {
+	fill: var(--wood-dark);
 }
 .stump-crack {
 	fill: var(--night);
 }
 .moss use {
-	filter: drop-shadow(var(--s-1) var(--s-1) 0 var(--shade-wood));
+	filter: drop-shadow(var(--space-1) var(--space-1) 0 var(--shade-wood));
 }
-.moss .m-back {
-	fill: var(--green-d);
+.moss .moss-back {
+	fill: var(--green-dark);
 }
-.moss .m-front {
+.moss .moss-front {
 	fill: var(--green);
 }
 .moss > [data-cloud-hidden] {
@@ -92,13 +92,13 @@
 	position: absolute;
 	z-index: -1;
 	inset: 0 auto auto 0;
-	inline-size: var(--turn-light-w, 0px);
-	block-size: var(--turn-light-h, 0px);
-	border-radius: var(--r-ellipse);
+	inline-size: var(--turn-light-width, 0px);
+	block-size: var(--turn-light-height, 0px);
+	border-radius: var(--radius-ellipse);
 	background: var(--turn-light-color);
 	pointer-events: none;
-	translate: calc(var(--lx, 0px) - var(--turn-light-w, 0px) / 2)
-		calc(var(--ly, 0px) - var(--turn-light-h, 0px) / 2);
+	translate: calc(var(--turn-light-x, 0px) - var(--turn-light-width, 0px) / 2)
+		calc(var(--turn-light-y, 0px) - var(--turn-light-height, 0px) / 2);
 }
 /* a dim pool is the bark without the table's shade: the seat in turn whose own cards wait for a press elsewhere; a bright pool
    adds the light's colour where a press is wanted */
@@ -144,15 +144,15 @@
 	z-index: 35;
 	display: grid;
 	grid-template-columns: auto auto;
-	column-gap: var(--s-4);
+	column-gap: var(--space-4);
 	align-items: center;
 	margin-inline-start: var(--gutter);
-	min-block-size: var(--head-h);
+	min-block-size: var(--head-height);
 }
 .table > .title {
 	margin-inline-start: 0;
 	min-block-size: 0;
-	padding-block-start: var(--s-1);
+	padding-block-start: var(--space-1);
 }
 .title .masthead-block {
 	grid-row: span 2;
@@ -160,7 +160,7 @@
 .title h1 {
 	grid-column: 2;
 	font-weight: 800;
-	font-size: var(--t-3);
+	font-size: var(--type-3);
 }
 .table-owl {
 	grid-area: prompt;
@@ -169,12 +169,12 @@
 	display: flex;
 	align-items: center;
 	justify-self: end;
-	gap: var(--s-2);
+	gap: var(--space-2);
 	max-inline-size: 100%;
 }
 @scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
 	.table-owl {
-		margin-block: calc(-1 * var(--s-1));
+		margin-block: calc(-1 * var(--space-1));
 	}
 	/* The owl's box reserves the row. Its words can change without shifting the deck or discard. */
 	.table .table-speech {
@@ -183,7 +183,7 @@
 		inline-size: max-content;
 		max-inline-size: min(
 			var(--owl-line-width),
-			calc(100vw - 2 * var(--gutter) - var(--critter-w) - var(--s-2))
+			calc(100vw - 2 * var(--gutter) - var(--critter-width) - var(--space-2))
 		);
 	}
 }
@@ -194,11 +194,11 @@
 /* the owl's bubble, one for every word it says, at the table and on the pause cover: its paper, edge, corner, type and
    shadow are set here alone */
 :is(.table-speech > p, .pause-bubble) {
-	padding: var(--s-2);
-	border-radius: var(--r-2);
+	padding: var(--space-2);
+	border-radius: var(--radius-2);
 	background: var(--paper);
 	color: var(--paper-ink);
-	font: 700 var(--pause-bubble-type) / var(--lh-tight) var(--text);
+	font: 700 var(--pause-bubble-type) / var(--line-height-tight) var(--text);
 	box-shadow: var(--shadow-lying);
 	outline: var(--edge-play) solid var(--owl-bubble-edge);
 	pointer-events: none;
@@ -215,7 +215,7 @@
 }
 .clock {
 	font-weight: 700;
-	line-height: var(--lh-tight);
+	line-height: var(--line-height-tight);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
@@ -223,7 +223,7 @@
 	grid-column: 2;
 	display: flex;
 	flex-wrap: wrap;
-	column-gap: var(--s-2);
+	column-gap: var(--space-2);
 }
 .tools {
 	grid-area: var(--table-tools-slot, head);
@@ -231,7 +231,7 @@
 	justify-self: end;
 	z-index: 35;
 	display: flex;
-	gap: var(--table-tools-gap, var(--s-1));
+	gap: var(--table-tools-gap, var(--space-1));
 	margin-inline-end: var(--table-tools-inset, var(--gutter));
 }
 .table:is([data-question-open], :has(.name-suit[data-window-open])) .tools {
@@ -245,14 +245,16 @@
 	justify-content: center;
 }
 /* while paused the head's button is "Play on", with the play glyph */
-#pause .ic-play,
-#pause .w-play,
+#pause .icon-play,
+#pause .tool-word-resume,
 .table[data-cover]:not([data-cover=""])
 	#pause
-	:is(.ic-pause, .tool-word-pause) {
+	:is(.icon-pause, .tool-word-pause) {
 	display: none;
 }
-.table[data-cover]:not([data-cover=""]) #pause :is(.ic-play, .w-play) {
+.table[data-cover]:not([data-cover=""])
+	#pause
+	:is(.icon-play, .tool-word-resume) {
 	display: revert;
 }
 .tool-word {
@@ -265,14 +267,16 @@
 }
 
 .grove {
-	filter: drop-shadow(var(--sh) var(--sh) 0 var(--shade-night));
+	filter: drop-shadow(
+		var(--drop-offset) var(--drop-offset) 0 var(--shade-night)
+	);
 	pointer-events: none;
 }
 @scope (:root[data-screen-class="phone"]) {
 	/* A taller bubble grows towards the deck, clear of the head. */
 	.table .table-speech {
 		inset-block-start: 50%;
-		translate: 0 max(-50%, calc(var(--critter-w) / -2));
+		translate: 0 max(-50%, calc(var(--critter-width) / -2));
 	}
 	.table .title .masthead-block {
 		display: none;
@@ -281,9 +285,9 @@
 		margin-inline-end: calc(
 			var(--target) *
 			3 +
-			var(--s-2) *
+			var(--space-2) *
 			2 +
-			var(--s-3) +
+			var(--space-3) +
 			var(--gutter)
 		);
 	}
@@ -294,13 +298,13 @@
 		grid-column: 1;
 	}
 	.table .title h1 {
-		font-size: var(--t-2);
+		font-size: var(--type-2);
 	}
 	.tools {
-		gap: var(--s-2);
+		gap: var(--space-2);
 	}
 	.tool {
-		--button-padding: var(--s-2);
+		--button-padding: var(--space-2);
 	}
 }
 @scope (
@@ -311,7 +315,7 @@
 	)
 ) {
 	.title h1 {
-		font-size: var(--t-4);
+		font-size: var(--type-4);
 	}
 	.tool-word {
 		position: static;
@@ -333,26 +337,26 @@
 	}
 	.grove-left {
 		inset-inline-start: 0;
-		inline-size: calc(var(--s-8) * 4 - var(--s-2));
+		inline-size: calc(var(--space-8) * 4 - var(--space-2));
 	}
 	.grove-right {
 		inset-inline-end: 0;
-		inline-size: calc(var(--s-8) * 3 - var(--s-4));
+		inline-size: calc(var(--space-8) * 3 - var(--space-4));
 	}
 	.title:where(:not(.table > *)) {
 		position: absolute;
-		inset-block-start: var(--s-4);
+		inset-block-start: var(--space-4);
 		inset-inline-start: var(--gutter);
 		margin: 0;
 	}
 	.title:where(:not(.table > *)) h1 {
-		font-size: var(--t-5);
+		font-size: var(--type-5);
 	}
 	/* The wide title leaves the grid's reserved head row for the tools and middle. */
 	.table > .title {
 		grid-area: auto;
 		position: absolute;
-		inset-block-start: var(--s-4);
+		inset-block-start: var(--space-4);
 		inset-inline-start: var(--gutter);
 		grid-template-columns: auto;
 		min-block-size: 0;
@@ -364,15 +368,16 @@
 	/* the tools stand at the title's top, clear of the family bar above, where the layout's head reserves them */
 	.table > .tools {
 		align-self: start;
-		margin-block-start: var(--s-4);
+		margin-block-start: var(--space-4);
 	}
 	.table > .table-owl {
 		position: absolute;
-		inset: var(--critter-y, var(--s-8)) var(--s-5) auto var(--critter-x, auto);
+		inset: var(--critter-y, var(--space-8)) var(--space-5) auto
+			var(--critter-x, auto);
 		justify-self: start;
 		inline-size: max-content;
 	}
-	.table > .table-owl:has(.c-owl[data-left-out]) {
+	.table > .table-owl:has(.creature-owl[data-left-out]) {
 		display: none;
 	}
 	.table-speech {
@@ -384,9 +389,9 @@
 		grid-column: 1;
 	}
 	.table > .title h1 {
-		max-inline-size: calc(var(--s-8) * 3 + var(--s-5));
+		max-inline-size: calc(var(--space-8) * 3 + var(--space-5));
 		text-wrap: balance;
-		font-size: var(--t-5);
+		font-size: var(--type-5);
 	}
 }
 
@@ -430,19 +435,19 @@
 .owl-line:has(> .owl-actor:first-child) {
 	display: flex;
 	align-items: center;
-	gap: var(--s-2);
+	gap: var(--space-2);
 }
 .owl-actor {
-	inline-size: var(--s-6);
-	block-size: var(--s-6);
+	inline-size: var(--space-6);
+	block-size: var(--space-6);
 	flex: none;
 }
 .owl-line :is(img, svg) {
 	vertical-align: middle;
 }
 .owl-line :is(.suit-sign, .owl-joker) {
-	inline-size: var(--s-5);
-	block-size: var(--s-5);
+	inline-size: var(--space-5);
+	block-size: var(--space-5);
 	flex: none;
 }
 .owl-joker {
@@ -455,8 +460,8 @@
 	inset-inline-start: 100%;
 	inset-block-start: 50%;
 	translate: 0 -50%;
-	inline-size: var(--s-2);
-	block-size: var(--s-3);
+	inline-size: var(--space-2);
+	block-size: var(--space-3);
 	background: var(--paper);
 	clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
@@ -471,10 +476,10 @@
 }
 
 /* decks left or Flash's board count: a line of their own under the clock */
-.title .clock:has(.decks-left:not([hidden]), .c-fig:not([hidden])) {
+.title .clock:has(.decks-left:not([hidden]), .card-figure:not([hidden])) {
 	display: grid;
 	justify-items: start;
-	gap: var(--s-1);
+	gap: var(--space-1);
 }
 .decks-left {
 	display: inline-flex;
@@ -484,12 +489,12 @@
 .decks-portrait {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--s-2);
+	gap: var(--space-2);
 }
-.decks-portrait .cb {
+.decks-portrait .card-back {
 	block-size: var(--game-clock-size);
 	inline-size: auto;
 }
-:is(.decks-left[data-last-deck] .decks-count, .c-fig[data-last-deck]) {
+:is(.decks-left[data-last-deck] .decks-count, .card-figure[data-last-deck]) {
 	color: var(--gold);
 }

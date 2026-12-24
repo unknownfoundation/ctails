@@ -1,9 +1,9 @@
 // These hooks are owned by the feature that reads them.
 export const SETUP_DIALOG_ID = "set";
-export const SETUP_DIALOG_HEADING_ID = "set-h";
-export const SETUP_HEADING_ID = "setup-h";
+export const SETUP_DIALOG_HEADING_ID = "set-heading";
+export const SETUP_HEADING_ID = "setup-heading";
 export const PORTRAIT_CHOICES_ID = "portrait-choices";
-export const GAME_OPEN_CLASS = "g-open";
+export const GAME_OPEN_CLASS = "game-open";
 export const AREA_CHIP_CLASS = "chip";
 export const AREA_BOX_CLASS = "areas";
 export const SET_CHOICE_CLASS = "set-choice";
@@ -17,7 +17,7 @@ export const GAME_OPEN = "." + GAME_OPEN_CLASS;
 export const AREA_CHIP = "." + AREA_CHIP_CLASS;
 export const AREA_BOX = "." + AREA_BOX_CLASS;
 
-export const LENGTH_FIELD = ".len";
+export const LENGTH_FIELD = ".length";
 
 export const DECKS_FIELD = ".decks-choice";
 

@@ -44,7 +44,7 @@ export const readGameCard = (setup, findElement, game) =>
 	findElement('.game[data-game="' + game + '"] ' + GAME_OPEN, setup);
 
 export const readSetupDialogHeading = (page, section = "set") =>
-	page.getElementById(section + "-h");
+	page.getElementById(section + "-heading");
 
 export const readSetupOpener = (page) => page.activeElement;
 

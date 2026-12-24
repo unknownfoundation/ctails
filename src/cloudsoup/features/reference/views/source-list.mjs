@@ -29,7 +29,7 @@ export function buildSourceListView({
 			id: buildDomId(cardId, "sources"),
 			title: renderLabelledWord("source.pages"),
 			heading: "h2",
-			attrs: ' class="sec source-list"',
+			attrs: ' class="section source-list"',
 			body: `<ol role="list">${rows.join("")}</ol>`,
 		});
 	}

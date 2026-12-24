@@ -29,7 +29,7 @@ it("keeps definitions and purposes distinct in their original order", () => {
 		definitions: [definition, purpose],
 	};
 	assert.deepEqual(buildCardHeading(card, { form: "full" }).definitions, [
-		{ record: definition, kind: "def" },
+		{ record: definition, kind: "definition" },
 		{ record: purpose, kind: "purpose" },
 	]);
 });

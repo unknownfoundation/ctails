@@ -1,6 +1,8 @@
 // A popover outside a native modal is inert even when it paints above the modal.
 import { bindViewportResize } from "../adapters/screen.mjs";
 
+const PAGE_HEADING = "h1";
+
 export const bindNotices = (document) => {
 	const root = document.documentElement;
 	const view = document.defaultView;
@@ -57,8 +59,8 @@ export const bindNotices = (document) => {
 	};
 
 	const applyNoticeFocus = () => {
-		if (plate.contains(document.activeElement))
-			returnFocus?.focus({ preventScroll: true });
+		if (plate.contains(document.activeElement) && returnFocus)
+			applyOpenerFocus(returnFocus, document);
 	};
 
 	plate.addEventListener("animationend", (event) => {
@@ -107,7 +109,8 @@ export const bindNotices = (document) => {
 		} catch (failure) {
 			// biome-ignore lint/suspicious/noConsole: Keep the retry failure available in the browser diagnostics.
 			console.error(failure);
-			if (error === message) paintNoticeAnnouncement(message);
+			// A failure after the notice was closed is still announced; only a newer error already speaks for itself.
+			if (!error || error === message) paintNoticeAnnouncement(message);
 		} finally {
 			if (error === message) retry.removeAttribute("aria-disabled");
 			message.isRetryPending = false;
@@ -148,12 +151,29 @@ export const bindNotices = (document) => {
 			}
 			if (error && error.owner === owner) onNoticeDismiss();
 		},
+		hasNoticeFrom: (owner) =>
+			error?.owner === owner || informationNotice?.owner === owner,
 		controls: () => {
 			return readCurrentNotice()
 				? [...plate.querySelectorAll("button:not([hidden])")]
 				: [];
 		},
 	};
+};
+
+// An opener that left the page cannot take focus back, so the page's heading does.
+const applyOpenerFocus = (opener, document) => {
+	if (opener.isConnected !== false) {
+		opener.focus({ preventScroll: true });
+
+		return;
+	}
+
+	const heading = document.querySelector(PAGE_HEADING);
+
+	if (!heading) return;
+	if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+	heading.focus({ preventScroll: true });
 };
 
 const bindNoticePlacement = (document, { host, plate, isOpen }) => {

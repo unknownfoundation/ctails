@@ -87,7 +87,7 @@ it("marks both the provenance of a named source and the field supplying its href
 		name,
 		hrefRef: "service.guide_url",
 	});
-	assert.match(markup, /data-href-field="service.guide_url"/);
+	assert.match(markup, /data-link-address-field="service.guide_url"/);
 	assert.match(markup, /data-field-aria="service.guide_name"/);
 	assert.match(
 		markup,

@@ -5,8 +5,8 @@ export const readSectionId = (section) => section.id;
 export function readSectionContext(section, group) {
 	return {
 		group,
-		title: section.querySelector(".sec-head h2").textContent.trim(),
-		meaning: section.querySelector(".sec-meaning").textContent.trim(),
+		title: section.querySelector(".section-head h2").textContent.trim(),
+		meaning: section.querySelector(".section-meaning").textContent.trim(),
 	};
 }
 

@@ -103,7 +103,7 @@ it("keeps the previous hand light through a flight while refreshing the lantern"
 				}
 	});
 
-	it("OX.17 gives every acting hand the same proportional spotlight in all hand games", () => {
+	it("gives every acting hand the same proportional spotlight in all hand games", () => {
 		const handAndLight = [];
 		for (const game of gamesWithHands)
 			for (const seatCount of [2, 3, 4]) {

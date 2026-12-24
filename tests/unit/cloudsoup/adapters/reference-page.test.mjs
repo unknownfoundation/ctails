@@ -28,7 +28,7 @@ it("returns the bound controls by role", (context) => {
 		[page.main, "#main"],
 		[page.side, "#side"],
 		[page.cardNavigationBar, "#bar"],
-		[page.topbar, "#topbar"],
+		[page.topbar, "#top-bar"],
 		[page.foot, "#foot"],
 		[page.search, "#search"],
 		[page.find, "#find"],
@@ -38,7 +38,7 @@ it("returns the bound controls by role", (context) => {
 		[page.sideMastheadSlot, ".side-column-top"],
 		[page.phoneMastheadSlot, ".phone-head-masthead"],
 		[page.slot, ".search-slot"],
-		[page.app, ".app"],
+		[page.app, ".application"],
 	])
 		assert.equal(element, document.querySelector(selector), selector);
 	assert.equal(page.narrowScreenCondition.matches, false);
@@ -101,10 +101,10 @@ it("resolves an encoded reading target inside the view and rejects an unrelated 
 
 it("the shared page selectors keep their delivered values", () => {
 	assert.equal(LINK, "a[href]");
-	assert.equal(OVERVIEW_SERVICE_LINK, "a.ov-name");
+	assert.equal(OVERVIEW_SERVICE_LINK, "a.overview-service-link");
 	assert.equal(SIDE, "#side");
 	assert.equal(DRAWER, "#drawer");
-	assert.equal(TOPBAR, "#topbar");
+	assert.equal(TOPBAR, "#top-bar");
 	assert.equal(SERVICES, "#services");
 	assert.equal(SEARCH_OPEN, "#search-open");
 	assert.equal(SEARCH, "#search");

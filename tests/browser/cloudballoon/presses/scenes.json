@@ -4,7 +4,10 @@
 		"page": "cloudballoon/index.html",
 		"state": "?state=home",
 		"steps": [
-			{ "press": ".qz[data-area=\"compute\"]", "instruction": "Open Compute." },
+			{
+				"press": ".quiz-row[data-area=\"compute\"]",
+				"instruction": "Open Compute."
+			},
 			{ "press": "[data-do=\"start\"]", "instruction": "Press Start." }
 		]
 	},
@@ -184,22 +187,25 @@
 		"state": "?state=setup",
 		"steps": [
 			{
-				"press": ".len-choice:has(input[name=len][value=\"40\"])",
+				"press": ".length-choice:has(input[name=len][value=\"40\"])",
 				"instruction": "Choose a length of 40 questions."
 			},
 			{
-				"expect": "#d-set[open] input[name=len][value=\"40\"]:checked",
+				"expect": "#dialog-set[open] input[name=len][value=\"40\"]:checked",
 				"instruction": "Check that 40 is selected in Storage."
 			},
 			{ "press": "[data-do=\"back\"]", "instruction": "Press Back." },
 			{
-				"press": ".qz[data-area=\"cost\"]",
+				"press": ".quiz-row[data-area=\"cost\"]",
 				"instruction": "Open Cost, where the entire 18-question pool is offered."
 			},
 			{ "press": "[data-do=\"back\"]", "instruction": "Press Back." },
-			{ "press": ".qz[data-area=\"compute\"]", "instruction": "Open Compute." },
 			{
-				"expect": "#d-set[open] input[name=len][value=\"40\"]:checked",
+				"press": ".quiz-row[data-area=\"compute\"]",
+				"instruction": "Open Compute."
+			},
+			{
+				"expect": "#dialog-set[open] input[name=len][value=\"40\"]:checked",
 				"instruction": "Check that Compute restores 40."
 			}
 		]

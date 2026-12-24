@@ -78,7 +78,7 @@ const renderBar = (page, { banner = false, used = null, templatePath }) => {
 			(_all, mark) => ` aria-label="${formatHtmlText(formatBarWords(mark))}"`,
 		)
 		.replace(
-			/ data-word-href="([^"]+)"/g,
+			/ data-word-link-address="([^"]+)"/g,
 			(_all, key) => ` href="${formatHtmlText(formatBarWords(key))}"`,
 		)
 		.replace(word, (_all, open, ...captures) => {

@@ -133,7 +133,9 @@ export const isShown = (node) => {
 	return !(
 		readClasses(svg).includes("bowl") &&
 		svg.attributes[HIDDEN_FROM_READER] === "true" &&
-		ancestors.some((ancestor) => readClasses(ancestor).includes("bowl-l")) &&
+		ancestors.some((ancestor) =>
+			readClasses(ancestor).includes("bowl-letter"),
+		) &&
 		node.parent.children.length === 1
 	);
 };
@@ -197,7 +199,7 @@ const countOf = (node, byId) => {
 				"row",
 			);
 		case "terms of the area":
-			return countClass(findClosestClass(node, "res-area"), "term");
+			return countClass(findClosestClass(node, "result-area"), "term");
 		case "AWS's texts of the section": {
 			if (!section) return;
 

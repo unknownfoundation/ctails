@@ -22,14 +22,14 @@ export function renderCollectFace(
 	if (!joker && place.service && !service?.tile)
 		throw new Error("Collect card " + id + " has no icon for " + place.service);
 	const sign = suit
-		? '<svg class="sign" aria-hidden="true"><use href="#s-' +
+		? '<svg class="sign" aria-hidden="true"><use href="#suit-' +
 			formatHtmlText(suit) +
 			'"></use></svg>'
 		: "";
 	const portrait = artId ?? suit;
 	const art =
 		'<svg class="art" aria-hidden="true"><use href="#' +
-		(joker ? "gi-" : "s-") +
+		(joker ? "game-icon-" : "suit-") +
 		formatHtmlText(portrait) +
 		'"></use></svg>';
 	const icon = !service
@@ -60,7 +60,7 @@ export function renderCollectFace(
 		formatHtmlText(name) +
 		'"><span class="' +
 		CARD_CORNER_CLASS +
-		'"><b class="rk"' +
+		'"><b class="rank"' +
 		(joker ? ' data-label="card.jokerMark"' : markRank(rank)) +
 		">" +
 		formatHtmlText(label) +

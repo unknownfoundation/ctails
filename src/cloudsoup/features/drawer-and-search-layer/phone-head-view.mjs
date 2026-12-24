@@ -9,8 +9,8 @@ export const renderPhoneHead = ({
 	renderWord,
 	renderLabelledWord,
 	drawing,
-}) => `<header class="topbar" id="${TOPBAR_ID}" hidden>
+}) => `<header class="top-bar" id="${TOPBAR_ID}" hidden>
 <button class="press-control areas-button" id="${SERVICES_ID}" type="button" aria-label="${renderWord("areas.heading")}" data-label-aria="areas.heading" aria-expanded="false" aria-controls="${SIDE_ID}"><span class="press-face">${renderLabelledWord("areas.heading")}</span></button>
 <div class="phone-head-masthead"></div>
-<button class="icon-btn press-control" id="${SEARCH_OPEN_ID}" type="button" aria-label="${renderWord("search.label")}" data-label-aria="search.label" aria-expanded="false" aria-controls="${SEARCH_ID}"><span class="press-face">${drawing("magnifier")}</span></button>
+<button class="icon-button press-control" id="${SEARCH_OPEN_ID}" type="button" aria-label="${renderWord("search.label")}" data-label-aria="search.label" aria-expanded="false" aria-controls="${SEARCH_ID}"><span class="press-face">${drawing("magnifier")}</span></button>
 </header>`;

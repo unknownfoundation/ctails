@@ -57,7 +57,7 @@ it("preserves service order and marks only the matched list entry", () => {
 			const corner = face.match(
 				/<span class="corner">(.*?)<\/span><span class="field">/,
 			)[1];
-			assert.match(corner, /^<b class="rk"[^>]*>★<\/b>$/);
+			assert.match(corner, /^<b class="rank"[^>]*>★<\/b>$/);
 		}
 	});
 }

@@ -46,9 +46,9 @@ const renderDialogs = ({
     ${renderLabelledWord("setup.title", {}, "h2", ` id="${SETUP_DIALOG_ID}-heading" tabindex="-1"`)}
     <div class="set-fields">
       <div class="set-load"><span class="setup-load-space" aria-hidden="true">${renderLabelledWord("setup.loading")}</span><span role="status"></span></div>
-      <p class="set-what"><span class="qz-icons" aria-hidden="true"></span><b class="set-name" data-field="${formatHtmlText(defaultRow.field)}">${formatHtmlText(defaultRow.name)}</b></p>
-      <fieldset class="setup-length" hidden>${renderLabelledWord("setup.length", {}, "legend")}<div class="len-choices"></div></fieldset>
-      <fieldset class="setup-length set-time">${renderLabelledWord("timer.toAnswer", {}, "legend")}<div class="len-choices time-choices"></div></fieldset>
+      <p class="set-what"><span class="quiz-icons" aria-hidden="true"></span><b class="set-name" data-field="${formatHtmlText(defaultRow.field)}">${formatHtmlText(defaultRow.name)}</b></p>
+      <fieldset class="setup-length" hidden>${renderLabelledWord("setup.length", {}, "legend")}<div class="length-choices"></div></fieldset>
+      <fieldset class="setup-length set-time">${renderLabelledWord("timer.toAnswer", {}, "legend")}<div class="length-choices time-choices"></div></fieldset>
     </div>
     ${renderSetupActions(renderLabelledWord)}
   </dialog>

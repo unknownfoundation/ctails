@@ -6,11 +6,11 @@ export function startCreatureAnimation(
 	findElement,
 	Animation = globalThis.CSSAnimation,
 ) {
-	creature.classList.add("act");
+	creature.classList.add("acting");
 	const drawing = findElement(
 		creature.classList.contains(CREATURE_CLASS_PREFIX + CREATURE_HEDGEHOG)
-			? ".h-ball"
-			: ".c-body",
+			? ".hedgehog-ball"
+			: ".creature-body",
 		creature,
 	);
 	return drawing
@@ -19,4 +19,4 @@ export function startCreatureAnimation(
 }
 
 export const stopCreatureAnimation = (creature) =>
-	creature.classList.remove("act");
+	creature.classList.remove("acting");

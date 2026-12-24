@@ -10,13 +10,13 @@ it("uses the hedgehog ball's CSS motion and ignores a different kind of animatio
 	const creature = {
 		classList: {
 			add: (name) => calls.push(name),
-			contains: (name) => name === "c-hedgehog",
+			contains: (name) => name === "creature-hedgehog",
 		},
 	};
 	const lookup = (selector) => {
-		assert.equal(selector, ".h-ball");
+		assert.equal(selector, ".hedgehog-ball");
 		return { getAnimations: () => [{}, gesture] };
 	};
 	assert.equal(startCreatureAnimation(creature, lookup, CSSAnimation), gesture);
-	assert.deepEqual(calls, ["act"]);
+	assert.deepEqual(calls, ["acting"]);
 });

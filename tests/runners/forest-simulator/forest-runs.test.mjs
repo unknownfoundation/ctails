@@ -87,7 +87,7 @@ const listRecordStrings = (value) => {
 };
 
 describe("forest-runs command", () => {
-	it("7.01 repeats the same rows and status for identical inputs", () => {
+	it("repeats the same rows and status for identical inputs", () => {
 		const args = [...SETUP, "--accuracy=right"];
 		const first = run(args);
 		assert.deepEqual(run(args).stdout, first.stdout);
@@ -102,7 +102,7 @@ describe("forest-runs command", () => {
 		);
 	});
 
-	it("7.02 replays an exact cell with a game index beyond the default batch", () => {
+	it("replays an exact cell with a game index beyond the default batch", () => {
 		const [cell, seed, gameIndex] = [
 			"ladder/2/5/cost/aloud/60/right/0.5/none/strategic/plain",
 			23,
@@ -118,7 +118,7 @@ describe("forest-runs command", () => {
 		assert.deepEqual(replay, explicit);
 	});
 
-	it("7.03 rejects an invalid cell, seed or index before starting a table", () => {
+	it("rejects an invalid cell, seed or index before starting a table", () => {
 		const startTripwire = plantHook(
 			"build-table-opening.mjs",
 			({ node }) =>
@@ -141,7 +141,7 @@ describe("forest-runs command", () => {
 		}
 	});
 
-	it("R.A2 ends an all-wrong Ladder when its last deck runs out, and replays it from its coordinates", () => {
+	it("ends an all-wrong Ladder when its last deck runs out, and replays it from its coordinates", () => {
 		// Nobody climbs, so only the decks can end this game; it ends there, inside the step limit.
 		const row = result(run([...SETUP, "--accuracy=wrong"]));
 		assert.equal(row.finished, 1);
@@ -160,7 +160,7 @@ describe("forest-runs command", () => {
 		assert.deepEqual(replay, row);
 	});
 
-	it("7.02 and R.A2 replay a broken turn order at its first incorrect step", () => {
+	it("replay a broken turn order at its first incorrect step", () => {
 		const brokenTurn = plantHook(
 			"game-ladder.mjs",
 			({ node }) => node.type === "Property" && node.key.name === "nextSeat",
@@ -276,7 +276,7 @@ describe("forest-runs command", () => {
 		assert.equal(JSON.parse(failure.stderr).invariant, "turn pass");
 	});
 
-	it("6.09 retires round words, records and the saved calibration command", () => {
+	it("retires round words, records and the saved calibration command", () => {
 		const app = new URL("../../../src/cloudforest/", import.meta.url);
 		const view = "features/table/views/table.mjs";
 		for (const [file, retiredWords] of [
@@ -326,7 +326,7 @@ describe("forest-runs command", () => {
 		);
 	});
 
-	it("7.16 keeps the played-game command out of the ordinary project check", () => {
+	it("keeps the played-game command out of the ordinary project check", () => {
 		const gate = readFileSync(
 			new URL("../../../scripts/run/gates/gates.mjs", import.meta.url),
 			"utf8",

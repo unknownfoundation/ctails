@@ -46,14 +46,14 @@ export function startPage(settings) {
 	bindKeyboard(settings.familyBindings, settings.productBindings);
 	bindScrollbarRoom();
 	bindFocusRing();
-	bindRegisterControls(buildLayout());
+	bindRegisterControls(buildLayout(), () => about.hide());
 	bindSceneReplay(reviewQuery.has(parameters.peck), {
 		readFootHeron,
 		readGroupDrawings,
 	});
 	bindEntryDisclosure();
 	bindRegisterSearch();
-	bindAboutDialog(reviewQuery.get(parameters.dialog) === "about");
+	const about = bindAboutDialog(reviewQuery.get(parameters.dialog) === "about");
 	bindRegisterFocus();
 	bindGroupDrawings(readGroupDrawings);
 

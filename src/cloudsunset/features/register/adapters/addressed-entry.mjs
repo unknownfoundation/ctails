@@ -1,5 +1,7 @@
 // Resolve native links and preserve focus while the addressed row is moved.
+import { readFragmentId } from "../../../../shared/addresses/read-fragment-id.mjs";
 import {
+	NEXT_NAME,
 	ROW,
 	ROW_KNOB,
 	SECTION,
@@ -24,8 +26,7 @@ export const readActiveElement = () =>
 export const focusEntryTarget = (target) =>
 	target.focus({ preventScroll: true });
 
-export const readEntryId = (id) =>
-	readRegisterBrowser().document.getElementById(id);
+const readEntryId = (id) => readRegisterBrowser().document.getElementById(id);
 export const readHash = () => readRegisterBrowser().location.hash;
 export function readAddressDay() {
 	const reviewParameters = readRegister().params;
@@ -36,6 +37,34 @@ export function readAddressDay() {
 }
 export const bindHashChange = (open) =>
 	readRegisterBrowser().window.addEventListener("hashchange", open);
+
+// The element the address names, through the alias the register keeps for a renamed entry.
+export function readAddressedEntry() {
+	const { registerPayload } = readRegister();
+	const asked = readFragmentId(readHash());
+
+	return asked && readEntryId(registerPayload.anchors[asked] ?? asked);
+}
+
+// A link to the fragment the address already holds fires no hashchange, so its press opens the entry itself.
+export function bindNextToGoPress(open) {
+	readRegisterBrowser().document.addEventListener("click", (event) => {
+		const link = event.target.closest(NEXT_NAME);
+
+		if (
+			!link ||
+			event.defaultPrevented ||
+			event.button ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.shiftKey ||
+			event.altKey
+		)
+			return;
+		// An entry's address holds only characters a browser keeps as written, so the two strings compare exactly.
+		if (link.getAttribute("href") === readHash()) open();
+	});
+}
 export const isRegisterEntry = (target) => target?.classList.contains("row");
 export const isFilteredEntry = (row) => row.parentElement.hidden;
 export const scrollToEntry = (row) => row.scrollIntoView({ block: "start" });

@@ -21,5 +21,5 @@ it("A small Ladder deck leaves its catalogue control open", () => {
 	assert.deepEqual(catalogueOffer(rule, cards).reasons, []);
 	const html = catalogueRow("ladder", ruleBook, cards);
 	assert.match(html, /data-game="ladder"/);
-	assert.doesNotMatch(html, /disabled|g-reason|too few/i);
+	assert.doesNotMatch(html, /disabled|game-reason|too few/i);
 });

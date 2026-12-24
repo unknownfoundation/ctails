@@ -9,7 +9,7 @@ test("a group plays at its threshold and resets only once fully out of sight", (
 	const page = registerFixture(t, { observes: true });
 	bindGroupDrawings(readGroupDrawings, page.browser);
 	const [observer] = page.observers;
-	const drawing = page.find(".sec-drawing");
+	const drawing = page.find(".section-drawing");
 	assert.equal(drawing.classList.contains("is-armed"), true);
 	observer.receive([
 		{ target: drawing, intersectionRatio: 0.59, isIntersecting: true },
@@ -28,7 +28,10 @@ test("a group plays at its threshold and resets only once fully out of sight", (
 test("a browser with no observer leaves group drawings in their initial state", (t) => {
 	const page = registerFixture(t);
 	bindGroupDrawings(readGroupDrawings, page.browser);
-	assert.equal(page.find(".sec-drawing").classList.contains("is-armed"), false);
+	assert.equal(
+		page.find(".section-drawing").classList.contains("is-armed"),
+		false,
+	);
 });
 
 test("the observer reports a full exit as well as the playing threshold", (t) => {

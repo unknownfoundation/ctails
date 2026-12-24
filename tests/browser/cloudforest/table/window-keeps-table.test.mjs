@@ -38,7 +38,7 @@ const watchTable = () => {
 		const question = document.querySelector("#question-window");
 		const hands = [...table.querySelectorAll(".seat:not([hidden])")].map(
 			(seat) => ({
-				id: seat.dataset.p,
+				id: seat.dataset.seat,
 				acting: seat.classList.contains("is-turn"),
 				cards: [
 					...seat.querySelectorAll(".hand > li:not(.gone,.drawn):has(.card)"),

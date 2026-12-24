@@ -316,8 +316,10 @@ describe("Cloud Sunset accessibility", () => {
 		assert.equal(buttons.length, PERIOD_BUTTON_COUNT);
 		for (const button of buttons) {
 			assert.ok("hidden" in button.attributes);
-			assert.ok(elements(button.parent).some((node) => has(node, "cell-n")));
-			assert.ok(!elements(button).some((node) => has(node, "cell-n")));
+			assert.ok(
+				elements(button.parent).some((node) => has(node, "cell-count")),
+			);
+			assert.ok(!elements(button).some((node) => has(node, "cell-count")));
 		}
 		const hidden = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
 			.filter(([, , body]) => /(?:^|;)\s*display:\s*none\s*(?:;|$)/.test(body))
@@ -325,8 +327,8 @@ describe("Cloud Sunset accessibility", () => {
 				selectors.split(/,(?![^()]*\))/).map((selector) => selector.trim()),
 			);
 		for (const [name, readyClass] of [
-			["find", "js"],
-			["about-open", "js"],
+			["find", "script-ready"],
+			["about-open", "script-ready"],
 			["fam-sound", "has-sound"],
 		]) {
 			const missing = `html:not(.${readyClass})`;
@@ -355,7 +357,7 @@ describe("Cloud Sunset accessibility", () => {
 		for (const selector of [
 			".row .row-knob",
 			".next-name",
-			".ft-maker",
+			".foot-maker",
 			".skip-link",
 		]) {
 			const rules = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
@@ -399,7 +401,9 @@ describe("Cloud Sunset accessibility", () => {
 			assert.match(readTextContent(summary), /\d{4}/);
 		}
 		assert.ok(
-			withClass("sub").every((node) => !("aria-labelledby" in node.attributes)),
+			withClass("entry-group").every(
+				(node) => !("aria-labelledby" in node.attributes),
+			),
 		);
 		const main = elements(all.find((node) => node.name === "main"));
 		for (const name of ["next", "dial", "ends-bar", "finder"])

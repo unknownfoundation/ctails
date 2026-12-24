@@ -1,5 +1,5 @@
 .table-setup-kicker {
-	font: 700 var(--t-1) / var(--lh-tight) var(--text);
+	font: 700 var(--type-1) / var(--line-height-tight) var(--text);
 	color: var(--paper-muted);
 }
 /* only the seats the game allows, each a plain switching button: one width, one row at every width */
@@ -9,26 +9,26 @@
 	grid-auto-columns: minmax(0, 1fr);
 }
 /* On a narrow screen the example picture stays above the label so it cannot crowd the words. */
-.set-choices.pics {
-	--pic-w: var(--pic-w-wide);
+.set-choices.pictures {
+	--picture-width: var(--picture-width-wide);
 }
-.set-choices.pics b {
+.set-choices.pictures b {
 	align-self: end;
-	font: 800 var(--t-3) / var(--lh-tight) var(--display);
+	font: 800 var(--type-3) / var(--line-height-tight) var(--display);
 }
-.set-choices.pics b + span {
+.set-choices.pictures b + span {
 	align-self: start;
-	font: 400 var(--t-1) / var(--lh-tight) var(--text);
+	font: 400 var(--type-1) / var(--line-height-tight) var(--text);
 }
 @scope (:root[data-screen-class="phone"]) {
-	.set-choices.pics {
-		--pic-w: var(--pic-w-phone);
+	.set-choices.pictures {
+		--picture-width: var(--picture-width-phone);
 	}
-	.set-choices.pics b {
+	.set-choices.pictures b {
 		align-self: auto;
-		font-size: var(--t-2);
+		font-size: var(--type-2);
 	}
-	.set-choices.pics b + span {
+	.set-choices.pictures b + span {
 		display: none;
 	}
 }

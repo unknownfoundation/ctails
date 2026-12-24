@@ -25,8 +25,8 @@ it("shows only the recorded picked choice and the correct choice for a missed qu
 		escape: (value) => value,
 		render: () => "",
 	});
-	assert.match(missed, /class="mi-pick"><span>a<\/span>/);
-	assert.match(missed, /class="mi-correct"><li><span>c<\/span>/);
+	assert.match(missed, /class="missed-pick"><span>a<\/span>/);
+	assert.match(missed, /class="missed-correct"><li><span>c<\/span>/);
 	assert.doesNotMatch(missed, /<span>b<\/span>/);
 });
 
@@ -52,7 +52,7 @@ const missedPickLine = (question, choice) => {
 	});
 	return readTextContent(
 		parseHtml(missed).children.flatMap(function find(node) {
-			return node.attributes?.class === "mi-pick"
+			return node.attributes?.class === "missed-pick"
 				? [node]
 				: (node.children ?? []).flatMap(find);
 		})[0],
@@ -173,7 +173,7 @@ it("a missed two-answer review places evidence under each correct choice without
 		render: renderSourceLinks,
 	});
 	const tree = parseHtml(view.missed);
-	const [correct] = byClass(tree, "mi-correct");
+	const [correct] = byClass(tree, "missed-correct");
 	for (const [index, row] of correct.children.entries()) {
 		assert.match(readTextContent(row), new RegExp("^" + right[index].text));
 		assert.equal(readTextContent(tree).split(right[index].text).length, 2);

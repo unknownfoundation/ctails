@@ -1,32 +1,32 @@
-.a-card,
-.a-aws {
-	color: var(--l-link);
-	font-weight: var(--label-w);
+.card-link,
+.aws-link {
+	color: var(--local-link);
+	font-weight: var(--label-weight);
 	text-decoration-thickness: var(--line);
-	text-underline-offset: var(--s-1);
+	text-underline-offset: var(--space-1);
 }
-.a-card:hover,
-.a-aws:hover,
-.a-card.is-hover {
+.card-link:hover,
+.aws-link:hover,
+.card-link.is-hover {
 	text-decoration-thickness: calc(var(--line) * 2);
 }
-.a-card:focus-visible,
-.a-aws:focus-visible,
-.a-card.is-focus {
-	outline: var(--line) solid var(--l-focus);
+.card-link:focus-visible,
+.aws-link:focus-visible,
+.card-link.is-focus {
+	outline: var(--line) solid var(--local-focus);
 	outline-offset: var(--ring-gap);
-	border-radius: var(--r-1);
+	border-radius: var(--radius-1);
 }
-.a-aws svg,
-.a-card svg {
+.aws-link svg,
+.card-link svg {
 	display: inline-block;
 	inline-size: var(--sign);
 	block-size: var(--sign);
-	margin-inline-start: var(--s-1);
+	margin-inline-start: var(--space-1);
 	vertical-align: var(--icon-drop);
 	fill: currentColor;
 }
 .host {
-	color: var(--l-soft);
-	font-weight: var(--text-w);
+	color: var(--local-soft);
+	font-weight: var(--text-weight);
 }

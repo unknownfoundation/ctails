@@ -9,7 +9,7 @@ import {
 import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { tableSceneFor } from "../../../support/cloudforest/scene-fixture.mjs";
 
-it("T.17 draws a different line when woken again even if the next random value repeats", () => {
+it("draws a different line when woken again even if the next random value repeats", () => {
 	const lines = ["Stop it", "What do you want?", "I was asleep"];
 	const first = selectNextOwlLine(lines, -1, () => 0);
 	const second = selectNextOwlLine(lines, first, () => 0);
@@ -71,7 +71,7 @@ it("names an owl prompt that has no authored line", () => {
 	const start = startLiveTable;
 
 	describe("Shared live table", () => {
-		it("F06 repeats the only owl line and avoids the last line when two are available", () => {
+		it("repeats the only owl line and avoids the last line when two are available", () => {
 			const key = "flashChoose";
 			const previous = { key: "shown", last: { [key]: 0 } };
 			const entry = { key, fields: { seat: "seat-0" }, random: () => 0 };
@@ -91,7 +91,7 @@ it("names an owl prompt that has no authored line", () => {
 			);
 		});
 
-		it("1.13 a prompt persists within a phase and rotates on return to that phase", () => {
+		it("a prompt persists within a phase and rotates on return to that phase", () => {
 			const variants = {
 				"question.say": [
 					"{name}, say it.",
@@ -131,7 +131,7 @@ it("names an owl prompt that has no authored line", () => {
 			);
 		});
 
-		it("1.20 owl variants use their own stream and describe the same legal action", () => {
+		it("owl variants use their own stream and describe the same legal action", () => {
 			const { table, engine } = start();
 			const rearranged = structuredClone(table);
 			for (let i = 0; i < 5; i++) tableSceneFor(rearranged);

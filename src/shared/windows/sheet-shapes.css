@@ -114,14 +114,14 @@
 .dialog-sheet-actions > .action-button:not(.quiet-button) {
 	--button-min-block: var(--target-large);
 }
-@media (--q-under-tablet) {
+@media (--condition-under-tablet) {
 	.dialog-sheet-actions > .action-button {
 		--button-padding: var(--button-compact-padding);
 	}
 	.dialog-sheet-actions:has(
 		> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))
 	) {
-		gap: var(--s-2);
+		gap: var(--space-2);
 	}
 	.dialog-sheet-actions:has(
 			> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))
@@ -133,13 +133,13 @@
 .dialog-sheet-foot,
 .question .question-actions:has(> .next:not([hidden])) {
 	padding-block-start: var(--window-row-gap);
-	border-block-start: var(--line) solid var(--l-well);
+	border-block-start: var(--line) solid var(--local-well);
 }
 /* a main action not yet available stands on the window's own ground in its quiet outline, so it never wears the fill of an option */
 :is(.dialog-sheet-foot, .dialog-sheet-foot > .dialog-sheet-actions)
 	> .action-button:not(.quiet-button):is(:disabled, [aria-disabled="true"])
 	> span {
-	background: var(--l-bg);
+	background: var(--local-background);
 }
 /* A question about losing something carries the danger role on the action that loses it, in every product. */
 :is(
@@ -148,9 +148,9 @@
 		> .action-button:not(.quiet-button),
 	.leave-button
 ) {
-	--button-face: var(--verdict-wrong, var(--act));
-	--button-ink: var(--verdict-wrong-ink, var(--act-ink));
-	--button-edge: var(--l-edge);
+	--button-face: var(--verdict-wrong, var(--action));
+	--button-ink: var(--verdict-wrong-ink, var(--action-ink));
+	--button-edge: var(--local-edge);
 }
 .dialog-sheet-reading:modal {
 	grid-template-rows: auto minmax(0, 1fr) auto;
@@ -165,7 +165,7 @@
 	/* biome-ignore lint/suspicious/useBaseline: Keep scrolling inside the active sheet on browsers with scroll chaining control. */
 	overscroll-behavior: contain;
 }
-@media (--q-phone) {
+@media (--condition-phone) {
 	/* A retry inside a window remains reachable alongside that window's own actions. */
 	:is(
 		dialog.dialog-sheet:modal,
@@ -204,7 +204,7 @@
 }
 
 .dialog-sheet-body p:has(> a:not(.source-link)) {
-	line-height: var(--lh-inline-link);
+	line-height: var(--line-height-inline-link);
 }
 .about-sheet-body a:any-link {
 	display: inline;
@@ -214,7 +214,7 @@
 	box-shadow: none;
 	color: inherit;
 	font: inherit;
-	line-height: var(--lh-inline-link);
+	line-height: var(--line-height-inline-link);
 	text-decoration: underline;
 	/* biome-ignore lint/suspicious/useBaseline: Carry the existing decoration across every fragment of a wrapped label. */
 	box-decoration-break: clone;

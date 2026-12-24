@@ -5,38 +5,38 @@ export default {
 			group: "width",
 			tokens: [
 				{
-					name: "--q-compact",
+					name: "--condition-compact",
 					$value: "(max-width: 24rem)",
 					$description:
 						"Width limit for controls to fit on the narrowest screens.",
 				},
 				{
-					name: "--q-phone",
+					name: "--condition-phone",
 					$value: "(max-width: 40rem)",
 					$description: "Width limit for compact navigation and windows.",
 				},
 				{
-					name: "--q-under-tablet",
+					name: "--condition-under-tablet",
 					$value: "(max-width: 47.99rem)",
 					$description: "Widths below the tablet layout.",
 				},
 				{
-					name: "--q-tablet",
+					name: "--condition-tablet",
 					$value: "(min-width: 48rem)",
 					$description: "Width where the tablet spacing applies.",
 				},
 				{
-					name: "--q-under-desktop",
+					name: "--condition-under-desktop",
 					$value: "(max-width: 63.99rem)",
 					$description: "Width limit for the layout below desktop.",
 				},
 				{
-					name: "--q-desktop",
+					name: "--condition-desktop",
 					$value: "(min-width: 64rem)",
 					$description: "Width where the desktop layout applies.",
 				},
 				{
-					name: "--q-small-screen",
+					name: "--condition-small-screen",
 					$value: "(min-width: 40rem)",
 					$description: "Width where small-screen controls gain room.",
 				},
@@ -45,24 +45,30 @@ export default {
 		{
 			group: "preference",
 			tokens: [
-				{ name: "--q-forced-colors", $value: "(forced-colors: active)" },
-				{ name: "--q-no-forced-colors", $value: "(forced-colors: none)" },
-				{ name: "--q-hover", $value: "(hover: hover)" },
 				{
-					name: "--q-precise-hover",
+					name: "--condition-forced-colors",
+					$value: "(forced-colors: active)",
+				},
+				{
+					name: "--condition-no-forced-colors",
+					$value: "(forced-colors: none)",
+				},
+				{ name: "--condition-hover", $value: "(hover: hover)" },
+				{
+					name: "--condition-precise-hover",
 					$value: "(hover: hover) and (pointer: fine)",
 				},
-				{ name: "--q-coarse-pointer", $value: "(pointer: coarse)" },
+				{ name: "--condition-coarse-pointer", $value: "(pointer: coarse)" },
 				{
-					name: "--q-imprecise-input",
+					name: "--condition-imprecise-input",
 					$value: "(hover: none), (pointer: coarse)",
 				},
 				{
-					name: "--q-full-motion",
+					name: "--condition-full-motion",
 					$value: "(prefers-reduced-motion: no-preference)",
 				},
 				{
-					name: "--q-reduced-motion",
+					name: "--condition-reduced-motion",
 					$value: "(prefers-reduced-motion: reduce)",
 				},
 			],

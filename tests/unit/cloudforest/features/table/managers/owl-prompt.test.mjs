@@ -28,7 +28,7 @@ const read = (path) =>
 	);
 
 describe("The accepted owl presentation", () => {
-	it("T.16 schedules the next peek within the full 20 to 40 second interval", () => {
+	it("schedules the next peek within the full 20 to 40 second interval", () => {
 		assert.equal(typeof owl.calculateOwlPeekDelay, "function");
 		assert.equal(
 			owl.calculateOwlPeekDelay(() => 0, 20000, 40000),
@@ -37,7 +37,7 @@ describe("The accepted owl presentation", () => {
 		assert.ok(owl.calculateOwlPeekDelay(() => 0.99999, 20000, 40000) >= 39999);
 	});
 
-	it("T.20 keeps approved prompts and both sets of wake lines in the locale", () => {
+	it("keeps approved prompts and both sets of wake lines in the locale", () => {
 		const { table, pause, verdict } = read("locales/owl.mjs");
 		for (const lines of Object.values(verdict))
 			for (const line of lines)
@@ -50,7 +50,7 @@ describe("The accepted owl presentation", () => {
 		assert.equal(pause?.wake.length, 5);
 	});
 
-	it("T.21 uses Play on for the table action and keeps Resume out of the displayed pause and rules words", () => {
+	it("uses Play on for the table action and keeps Resume out of the displayed pause and rules words", () => {
 		assert.equal(read("locales/action.mjs").resume, "Play on");
 		for (const path of ["owl", "cover", "rules"])
 			assert.doesNotMatch(
@@ -59,7 +59,7 @@ describe("The accepted owl presentation", () => {
 			);
 	});
 
-	it("T.23 names the fourth joker for the accepted crow", () => {
+	it("names the fourth joker for the accepted crow", () => {
 		assert.deepEqual(read("config/deck.mjs").jokerPictureIds, [
 			"moth",
 			"firefly",
@@ -193,7 +193,7 @@ describe("The visible owl line", () => {
 		assert.equal(parts[0].src, "../shared/animals/hare.svg");
 		assert.equal(parts[1].text, "Take two and then play");
 	});
-	it("S1.13 the opening invites any card without asking for a suit", async () => {
+	it("the opening invites any card without asking for a suit", async () => {
 		const parts = await draw({ key: "choose" });
 		assert.match(parts.map((part) => part.text).join(" "), /any card/i);
 		assert.doesNotMatch(
@@ -234,13 +234,13 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 
 	const read = readOwnedSource;
 
-	it("OW.12 Ladder uses the owl’s table place, and on a wide screen its speech is placed as Last card’s", () => {
+	it("Ladder uses the owl’s table place, and on a wide screen its speech is placed as Last card’s", () => {
 		const css = read("features/table/views/table.css");
 		assert.doesNotMatch(css, /data-engine="ladder"\] \.table-owl\s*\{/);
 		assert.doesNotMatch(css, /--ladder-w/);
 	});
 
-	it("OW.13 every game can replay the timed speech by pressing the owl", () => {
+	it("every game can replay the timed speech by pressing the owl", () => {
 		const nodes = (path) =>
 			[...readScriptNodes(parseScript(read(path), path))].map(
 				({ node }) => node,
@@ -463,7 +463,7 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 
 	const sampleDuration = 800;
 
-	it("OX.23 a showing of the owl speech plays the branch sound once while enabled", () => {
+	it("a showing of the owl speech plays the branch sound once while enabled", () => {
 		const heard = [];
 		const speech = { getAnimations: () => [], animate: () => {} };
 		const makeShow = (soundOn) =>

@@ -21,22 +21,22 @@ it("labels the owl control with the supplied words", () => {
 {
 	const read = readOwnedSource;
 
-	it("OX.12 removes the grove cloud and keeps its trees and the hedgehog’s cloud", () => {
+	it("removes the grove cloud and keeps its trees and the hedgehog’s cloud", () => {
 		const grove = read("assets/drawings/grove-left.svg");
-		assert.doesNotMatch(grove, /href="#fc"/);
+		assert.doesNotMatch(grove, /href="#family-cloud"/);
 		assert.match(grove, /pine-back.*pine-gold.*pine-green/s);
 		assert.match(
 			read("features/table/views/creatures.mjs"),
-			/class="hog-cloud"[^>]*><use href="#fc"/,
+			/class="hedgehog-cloud"[^>]*><use href="#family-cloud"/,
 		);
 	});
 
-	it("OX.24 hides the pointing-only Forest animals from the Tab order and accessibility tree", () => {
+	it("hides the pointing-only Forest animals from the Tab order and accessibility tree", () => {
 		const drawing = () => "<svg/>";
 		const markup = renderCreatures({ drawing });
 		const decorative = markup
 			.split("\n")
-			.filter((line) => line.includes('class="critter c-'));
+			.filter((line) => line.includes('class="critter creature-'));
 		assert.equal(
 			decorative.filter((line) =>
 				line.includes('tabindex="-1" aria-hidden="true"'),
@@ -45,11 +45,11 @@ it("labels the owl control with the supplied words", () => {
 		);
 		assert.match(
 			renderTableOwl({ renderWord: () => "Replay speech", drawing }),
-			/class="critter c-owl"[^>]* type="button" aria-label/,
+			/class="critter creature-owl"[^>]* type="button" aria-label/,
 		);
 	});
 
-	it("OX.11 declares the animated pointer targets on all four sites", () => {
+	it("declares the animated pointer targets on all four sites", () => {
 		const sources = [
 			["cloudsoup", "features/masthead/masthead-view.mjs"],
 			["cloudballoon", "assets/drawings/aerostat.svg"],

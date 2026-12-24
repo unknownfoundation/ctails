@@ -5,7 +5,7 @@
 		"state": "?drawer=open",
 		"steps": [
 			{
-				"call": "(() => { document.querySelector('.go-aa[aria-current=\"page\"]').focus(); })()",
+				"call": "(() => { document.querySelector('.go-side-area[aria-current=\"page\"]').focus(); })()",
 				"instruction": "Focus the current area."
 			},
 			{
@@ -13,7 +13,7 @@
 				"instruction": "Move to the first service in Storage."
 			},
 			{
-				"call": "setTimeout(() => { const service = document.querySelector('.aa.is-current > .side-rows a[href]'); if (!service?.getClientRects().length || document.activeElement !== service) throw new Error('Tab must reach a service directly.'); }, 0)",
+				"call": "setTimeout(() => { const service = document.querySelector('.side-area.is-current > .side-rows a[href]'); if (!service?.getClientRects().length || document.activeElement !== service) throw new Error('Tab must reach a service directly.'); }, 0)",
 				"instruction": "Check that the service link has focus."
 			}
 		]
@@ -35,7 +35,7 @@
 		"state": "",
 		"steps": [
 			{
-				"call": "setTimeout(() => { const groups = document.querySelector('.ov-groups'); const expected = innerWidth >= 1280 ? 3 : innerWidth >= 768 ? 2 : 1; const style = getComputedStyle(groups); if (Number(style.columnCount) !== expected || groups.children.length !== 4) throw new Error('Expected 4 groups and ' + expected + ' columns.'); const last = groups.lastElementChild; if (expected === 3) { const bounds = last.getBoundingClientRect(); const rest = [...groups.children].slice(0, -1).map(group => group.getBoundingClientRect()); if (getComputedStyle(last).columnSpan !== 'all' || Math.abs(bounds.left - groups.getBoundingClientRect().left) > 1 || bounds.top - Math.max(...rest.map(box => box.bottom)) < parseFloat(style.columnGap) - 1) throw new Error('The trailing group must start at the first column, one gap below the preceding band.'); } }, 0)",
+				"call": "setTimeout(() => { const groups = document.querySelector('.overview-groups'); const expected = innerWidth >= 1280 ? 3 : innerWidth >= 768 ? 2 : 1; const style = getComputedStyle(groups); if (Number(style.columnCount) !== expected || groups.children.length !== 4) throw new Error('Expected 4 groups and ' + expected + ' columns.'); const last = groups.lastElementChild; if (expected === 3) { const bounds = last.getBoundingClientRect(); const rest = [...groups.children].slice(0, -1).map(group => group.getBoundingClientRect()); if (getComputedStyle(last).columnSpan !== 'all' || Math.abs(bounds.left - groups.getBoundingClientRect().left) > 1 || bounds.top - Math.max(...rest.map(box => box.bottom)) < parseFloat(style.columnGap) - 1) throw new Error('The trailing group must start at the first column, one gap below the preceding band.'); } }, 0)",
 				"instruction": "Check the column count and the trailing square’s position and gap at 3 columns."
 			}
 		]
@@ -46,7 +46,7 @@
 		"state": "",
 		"steps": [
 			{
-				"call": "setTimeout(() => { const groups = document.querySelector('.ov-groups'); const expected = innerWidth >= 1280 ? 3 : innerWidth >= 768 ? 2 : 1; const style = getComputedStyle(groups); if (Number(style.columnCount) !== expected || groups.children.length !== 5) throw new Error('Expected 5 groups and ' + expected + ' columns.'); const last = groups.lastElementChild; if (expected === 2) { const bounds = last.getBoundingClientRect(); const rest = [...groups.children].slice(0, -1).map(group => group.getBoundingClientRect()); if (getComputedStyle(last).columnSpan !== 'all' || Math.abs(bounds.left - groups.getBoundingClientRect().left) > 1 || bounds.top - Math.max(...rest.map(box => box.bottom)) < parseFloat(style.columnGap) - 1) throw new Error('The trailing group must start at the first column, one gap below the preceding band.'); } }, 0)",
+				"call": "setTimeout(() => { const groups = document.querySelector('.overview-groups'); const expected = innerWidth >= 1280 ? 3 : innerWidth >= 768 ? 2 : 1; const style = getComputedStyle(groups); if (Number(style.columnCount) !== expected || groups.children.length !== 5) throw new Error('Expected 5 groups and ' + expected + ' columns.'); const last = groups.lastElementChild; if (expected === 2) { const bounds = last.getBoundingClientRect(); const rest = [...groups.children].slice(0, -1).map(group => group.getBoundingClientRect()); if (getComputedStyle(last).columnSpan !== 'all' || Math.abs(bounds.left - groups.getBoundingClientRect().left) > 1 || bounds.top - Math.max(...rest.map(box => box.bottom)) < parseFloat(style.columnGap) - 1) throw new Error('The trailing group must start at the first column, one gap below the preceding band.'); } }, 0)",
 				"instruction": "Check the column count and the trailing square’s position and gap at 2 columns."
 			}
 		]
@@ -57,7 +57,7 @@
 		"state": "#amazon-s3--storage-classes",
 		"steps": [
 			{
-				"call": "(() => { const frame = document.querySelector('#amazon-s3--storage-classes .tframe'); if (!frame?.querySelector('tbody .ty-row')) throw new Error('The storage-class table must have type rows.'); if (innerWidth === 1440 && (frame.scrollWidth - frame.clientWidth > 1 || frame.classList.contains('scrolls'))) throw new Error('The S3 storage-class table must fit at 1440px.'); })()",
+				"call": "(() => { const frame = document.querySelector('#amazon-s3--storage-classes .table-frame'); if (!frame?.querySelector('tbody .type-row')) throw new Error('The storage-class table must have type rows.'); if (innerWidth === 1440 && (frame.scrollWidth - frame.clientWidth > 1 || frame.classList.contains('scrolls'))) throw new Error('The S3 storage-class table must fit at 1440px.'); })()",
 				"instruction": "Measure the widest S3 types table at the desktop width."
 			}
 		]

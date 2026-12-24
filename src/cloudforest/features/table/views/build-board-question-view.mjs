@@ -220,7 +220,7 @@ function renderQuestionBody(
 		});
 		answerBody +=
 			beforeAnswer +
-			'<p class="ans answer-line"><span data-label="verdict.answer">' +
+			'<p class="answer answer-line"><span data-label="verdict.answer">' +
 			renderWords("verdict.answer") +
 			"</span> <b>" +
 			(answer ??

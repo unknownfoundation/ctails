@@ -5,7 +5,7 @@ import { markupWindow } from "./markup-window.mjs";
 const controls = `<html><body>
 <a href="#main" class="skip">Skip</a>
 <nav class="fam"><ul></ul></nav>
-<div class="app">
+<div class="application">
 	<section id="search" hidden><form><input id="find"><button id="find-clear"></button></form>
 		<button id="search-close"></button><p id="search-status"></p>
 		<div id="drop" data-part-state="idle" data-part="search-index" data-area="storage">
@@ -16,8 +16,8 @@ const controls = `<html><body>
 		</div>
 	</section>
 	<div id="drawer">
-		<header id="topbar" hidden><button id="services" aria-expanded="false"></button><div class="phone-head-masthead"></div><button id="search-open" aria-expanded="false"></button></header>
-		<aside id="side"><div class="side-column-top"><div id="mast" class="mh-home" data-bowl-names="S3 EBS"><img class="masthead-logo"></div></div><div class="search-slot"></div></aside>
+		<header id="top-bar" hidden><button id="services" aria-expanded="false"></button><div class="phone-head-masthead"></div><button id="search-open" aria-expanded="false"></button></header>
+		<aside id="side"><div class="side-column-top"><div id="mast" class="masthead-home" data-bowl-names="S3 EBS"><img class="masthead-logo"></div></div><div class="search-slot"></div></aside>
 	</div>
 	<main id="main"><article class="overview"><section id="section"><h2>Section</h2></section></article></main>
 	<nav id="bar" hidden></nav>

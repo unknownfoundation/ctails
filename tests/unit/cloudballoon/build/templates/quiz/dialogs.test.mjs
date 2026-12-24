@@ -21,7 +21,7 @@ it("the loading status scrolls with the fields while Back and Start stand in the
 				}),
 			),
 		),
-	].find((node) => node.attributes?.id === "d-set");
+	].find((node) => node.attributes?.id === "dialog-set");
 	const [heading, fields, foot] = setup.children.filter((node) => node.name);
 	assert.equal(heading.name, "h2");
 	const loading = [...listMarkupNodes(fields)].find(
@@ -51,7 +51,7 @@ const byClass = (root, name) =>
 	);
 
 it("About reads inline with the family heading and its storage paragraph", () => {
-	const about = byId("d-about");
+	const about = byId("dialog-about");
 	assert.equal(about.name, "dialog");
 	assert.ok(Object.hasOwn(about.attributes, "open"));
 	assert.equal(byId(about.attributes["aria-labelledby"]).name, "h2");

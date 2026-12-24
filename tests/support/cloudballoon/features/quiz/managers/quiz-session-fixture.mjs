@@ -114,7 +114,7 @@ export function feature(choices = []) {
 		addEventListener() {},
 		replaceChildren() {},
 		getAttribute() {
-			return "q1-progress question-time";
+			return "question-1-progress question-time";
 		},
 		setAttribute() {},
 		remove() {},

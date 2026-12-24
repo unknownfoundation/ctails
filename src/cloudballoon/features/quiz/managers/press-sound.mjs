@@ -28,7 +28,7 @@ export function bindQuizPressSound() {
 				control.contains(selection.anchorNode)
 			)
 				return; // a selection, not a press
-			sound.play(control.matches(`.qz, ${CHOICE}`) ? "choose" : "soft");
+			sound.play(control.matches(`.quiz-row, ${CHOICE}`) ? "choose" : "soft");
 		},
 		true,
 	);

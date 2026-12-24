@@ -12,10 +12,10 @@ function paintLightShape(ellipse, { x, y, width, height }) {
 }
 
 function paintGlow(glow, { x, y, width, height }) {
-	glow.style.setProperty("--lx", formatPixels(x));
-	glow.style.setProperty("--ly", formatPixels(y));
-	glow.style.setProperty("--turn-light-w", formatPixels(width));
-	glow.style.setProperty("--turn-light-h", formatPixels(height));
+	glow.style.setProperty("--turn-light-x", formatPixels(x));
+	glow.style.setProperty("--turn-light-y", formatPixels(y));
+	glow.style.setProperty("--turn-light-width", formatPixels(width));
+	glow.style.setProperty("--turn-light-height", formatPixels(height));
 }
 
 export function paintLanternMask({ table, findElement }, bounds) {

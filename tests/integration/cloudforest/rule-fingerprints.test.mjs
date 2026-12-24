@@ -84,21 +84,21 @@ function restore(table, shared) {
 }
 
 describe("Cloud Forest rule fingerprints", () => {
-	it("VF.04 an owl line leaves the saved game fingerprint unchanged", () => {
+	it("an owl line leaves the saved game fingerprint unchanged", () => {
 		assert.equal(
 			start(NEW_WORDS).ruleFingerprint,
 			start(SHARED).ruleFingerprint,
 		);
 	});
 
-	it("VF.04 a rule value changes the saved-game fingerprint", () => {
+	it("a rule value changes the saved-game fingerprint", () => {
 		assert.notEqual(
 			start(NEW_RULE).ruleFingerprint,
 			start(SHARED).ruleFingerprint,
 		);
 	});
 
-	it("VF.04 restores a current checkpoint made with the previous owl words", () => {
+	it("restores a current checkpoint made with the previous owl words", () => {
 		const table = start(SHARED);
 		const restored = restore(table, NEW_WORDS);
 		assert.deepEqual(restored.events, []);
@@ -116,12 +116,12 @@ describe("Cloud Forest rule fingerprints", () => {
 		assert.equal(next.table.ruleFingerprint, start(NEW_WORDS).ruleFingerprint);
 	});
 
-	it("VF.04 rejects an old checkpoint when its stored rules differ", () => {
+	it("rejects an old checkpoint when its stored rules differ", () => {
 		const table = start(SHARED);
 		assert.deepEqual(restore(table, NEW_RULE), { table: null, events: [] });
 	});
 
-	it("VF.04 rejects a damaged fingerprint on a newly saved checkpoint", () => {
+	it("rejects a damaged fingerprint on a newly saved checkpoint", () => {
 		const table = start(SHARED);
 		for (const ruleFingerprint of ["invalid", -1, 2 ** FINGERPRINT_BITS]) {
 			assert.deepEqual(restore({ ...table, ruleFingerprint }, SHARED), {

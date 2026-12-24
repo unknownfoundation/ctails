@@ -201,7 +201,7 @@ describe("Forest play session", () => {
 			},
 		);
 	}
-	it("FR.11 F030 a flight counts towards table time and answer time starts when the question appears", async () => {
+	it("a flight counts towards table time and answer time starts when the question appears", async () => {
 		const cards = forest.parts.flatMap((part) =>
 			buildAreaCardRecords(part.cards),
 		);
@@ -554,7 +554,7 @@ describe("Forest play session", () => {
 		};
 	}
 
-	it("AF.04 a queued clock checkpoint cannot discard a hide on the same table", async () => {
+	it("a queued clock checkpoint cannot discard a hide on the same table", async () => {
 		const { page, open, at } = await openSession();
 		const revision = page.table.revision;
 		at(5000);
@@ -574,7 +574,7 @@ describe("Forest play session", () => {
 		assert.equal(restored.table.activeMs, 5001);
 	});
 
-	it("N089 a day away leaves the covered question paused at its saved time without repeating a verdict", async () => {
+	it("a day away leaves the covered question paused at its saved time without repeating a verdict", async () => {
 		const { page, open, at } = await openSession();
 		const spentMs = 17000;
 		const dayMs = 86400000;
@@ -640,7 +640,7 @@ describe("Forest play session", () => {
 		assert.deepEqual(replayedEvents, []);
 	});
 
-	it("AF.04 a show queued after hide restores visibility and awaits explicit resume", async () => {
+	it("a show queued after hide restores visibility and awaits explicit resume", async () => {
 		const { page, at } = await openSession();
 		await page.applyPlayAction({ type: "pause" });
 		at(5001);
@@ -654,7 +654,7 @@ describe("Forest play session", () => {
 		assert.equal(page.table.activeMs, 0);
 	});
 
-	it("AF.04 a visibility signal and a player move for a replaced table cannot act on its replacement", async () => {
+	it("a visibility signal and a player move for a replaced table cannot act on its replacement", async () => {
 		const { page, draft } = await openSession();
 		const token = page.table;
 		await Promise.all([
@@ -666,7 +666,7 @@ describe("Forest play session", () => {
 		assert.deepEqual(page.table.covers, []);
 	});
 
-	it("AF.04 queued player input still requires the current revision", async () => {
+	it("queued player input still requires the current revision", async () => {
 		const { page, at } = await openSession();
 		at(5000);
 		await Promise.all([

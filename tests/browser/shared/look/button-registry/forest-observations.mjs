@@ -1,6 +1,6 @@
 // Read the painted rules and sample each opening flight from source to destination.
 export const observeRules = () => {
-	const reading = document.querySelector("#rules .r-body");
+	const reading = document.querySelector("#rules .rules-body");
 	const box = (node) => node.getBoundingClientRect();
 	const transparent = "rgba(0, 0, 0, 0)";
 	const painted = (node, pseudo) => {
@@ -31,7 +31,7 @@ export const observeRules = () => {
 	});
 	const faces = [...reading.querySelectorAll(".rule-picture .card")].map(
 		(card) => {
-			const rank = card.querySelector(".rk");
+			const rank = card.querySelector(".rank");
 			const suit =
 				card.querySelector(".sign") ??
 				card.querySelector('.effect-sign[data-effect="joker"]');
@@ -62,7 +62,7 @@ export const observeRules = () => {
 	);
 	const decks = [...reading.querySelectorAll(".rule-deck-example")].map(
 		(deck) => {
-			const backs = [...deck.querySelectorAll(".cb")];
+			const backs = [...deck.querySelectorAll(".card-back")];
 			return {
 				backs: backs.length,
 				painted: backs.every(
@@ -131,7 +131,7 @@ export const watchDeal = ({ plant, seed }) => {
 			const deck = table.querySelector(".deck .stack");
 			const flight = {
 				id,
-				seat: seat?.dataset.p,
+				seat: seat?.dataset.seat,
 				side: seat?.dataset.place ?? seat?.dataset.at,
 				origin: rect(deck),
 				target: target ? rect(target) : null,
@@ -162,7 +162,7 @@ export const watchDeal = ({ plant, seed }) => {
 		Element.prototype.animate = animate;
 		const hands = [...table.querySelectorAll(".seat:not([hidden])")].map(
 			(seat) => ({
-				seat: seat.dataset.p,
+				seat: seat.dataset.seat,
 				side: seat.dataset.place ?? seat.dataset.at,
 				cards: [...seat.querySelectorAll(".hand > li")].map(
 					(row) => row.dataset.card,

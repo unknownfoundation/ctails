@@ -11,7 +11,7 @@ import { answerOutcome } from "./forest-run-player.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 
 describe("Forest played-game measurements", () => {
-	it("7.08 uses the accuracy endpoints and repeats a mixed seeded answer sequence", () => {
+	it("uses the accuracy endpoints and repeats a mixed seeded answer sequence", () => {
 		const rates = [0, 0.3, 0.6, 1];
 		const draw = () => rates.map((rate) => answerOutcome(rate, () => 0.5));
 		assert.deepEqual(draw(), ["wrong", "wrong", "right", "right"]);
@@ -25,7 +25,7 @@ describe("Forest played-game measurements", () => {
 		assert.ok(replay().includes("right") && replay().includes("wrong"));
 	});
 
-	it("7.11 a Collect game that exceeds its allotted turns has exact replay coordinates", () => {
+	it("a Collect game that exceeds its allotted turns has exact replay coordinates", () => {
 		const inputs = forestRunInputs();
 		for (const seats of ["2", "3", "4"]) {
 			const plan = planForestRuns(inputs, {
@@ -57,7 +57,7 @@ describe("Forest played-game measurements", () => {
 		}
 	});
 
-	it("7.15 divides all configured Flash boards equally among occupied positions", () => {
+	it("divides all configured Flash boards equally among occupied positions", () => {
 		const inputs = forestRunInputs();
 		for (const [seats, expected] of [
 			[1, 20],

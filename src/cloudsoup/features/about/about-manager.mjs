@@ -1,7 +1,7 @@
 import { readFragmentId } from "../../../shared/addresses/read-fragment-id.mjs";
 
 export function bindAboutSheet(
-	{ bind, readTarget, scrollToTarget, isOpen, paintOpen, showOpener },
+	{ bind, readTarget, scrollToTarget, isOpen, hide, paintOpen, showOpener },
 	onOpen,
 ) {
 	const openAbout = bind(
@@ -14,6 +14,7 @@ export function bindAboutSheet(
 	showOpener();
 	return {
 		isOpen,
+		hide,
 		showFromAddress(hash, shouldOpenAbout) {
 			const id = readFragmentId(hash);
 			const target = id ? readTarget(id) : null;

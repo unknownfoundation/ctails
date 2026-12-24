@@ -4,7 +4,7 @@
 	left: 50%;
 	bottom: 50%;
 	display: none;
-	width: var(--flag-w);
+	width: var(--flag-width);
 	transform: translateX(-50%);
 }
 [data-state="end"] .flag,
@@ -23,25 +23,25 @@
 	z-index: 0;
 	left: 50%;
 	bottom: var(--flag-foot);
-	width: var(--flag-pole-w);
-	height: var(--flag-pole-h);
-	border-radius: var(--r-round);
-	background: var(--c-navy);
+	width: var(--flag-pole-width);
+	height: var(--flag-pole-height);
+	border-radius: var(--radius-round);
+	background: var(--color-navy);
 }
 .flag-cloth {
 	position: absolute;
 	z-index: 2;
-	left: calc(50% + var(--flag-pole-w));
-	bottom: calc(var(--flag-foot) + var(--flag-pole-h) - var(--s-6));
-	padding: 0 var(--s-2);
-	border-radius: 0 var(--r-1) var(--r-1) 0;
-	background: var(--c-navy);
-	color: var(--c-on-ink);
+	left: calc(50% + var(--flag-pole-width));
+	bottom: calc(var(--flag-foot) + var(--flag-pole-height) - var(--space-6));
+	padding: 0 var(--space-2);
+	border-radius: 0 var(--radius-1) var(--radius-1) 0;
+	background: var(--color-navy);
+	color: var(--color-on-ink);
 	font-weight: 700;
-	line-height: var(--s-6);
+	line-height: var(--space-6);
 	white-space: nowrap;
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.flag {
 		left: auto;
 		right: calc(var(--page-edge) + var(--rail-gap));
@@ -56,7 +56,7 @@
 }
 @keyframes flag-hoist {
 	from {
-		transform: translateY(var(--flag-pole-h));
+		transform: translateY(var(--flag-pole-height));
 		opacity: 0;
 	}
 }

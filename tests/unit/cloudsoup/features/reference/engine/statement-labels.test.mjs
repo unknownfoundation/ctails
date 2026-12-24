@@ -28,12 +28,12 @@ it("omits a heading that the section already names", () => {
 });
 
 it("gives a definition its dedicated part line", () => {
-	assert.equal(resolvePartLineClass({ kind: "definition" }), "def");
+	assert.equal(resolvePartLineClass({ kind: "definition" }), "definition");
 });
 
 it("gives a purpose its own part line and puts other statements on further lines", () => {
 	assert.equal(resolvePartLineClass({ kind: "purpose" }), "purpose");
-	assert.equal(resolvePartLineClass({ kind: "use" }), "more-ln");
+	assert.equal(resolvePartLineClass({ kind: "use" }), "more-line");
 });
 
 it("omits a kind label when a cost section already supplies it", () => {

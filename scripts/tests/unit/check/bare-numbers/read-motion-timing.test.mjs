@@ -16,18 +16,18 @@ it("requires a traced duration and easing and allows inactive transitions", () =
 				items: [
 					{
 						tokens: [
-							{ name: "--d-arrival", $value: "180ms" },
-							{ name: "--e-arrival", $value: "ease-out" },
+							{ name: "--duration-arrival", $value: "180ms" },
+							{ name: "--easing-arrival", $value: "ease-out" },
 						],
 					},
 				],
 			},
 			[sheet]: [
-				".sample { --d-arrival: var(--time); --e-arrival: var(--curve);",
+				".sample { --duration-arrival: var(--time); --easing-arrival: var(--curve);",
 				"--time: 120ms; --first: var(--second); --second: var(--first);",
 				"transition-duration: var(--time);",
 				"-webkit-animation-duration: var(--first);",
-				"transition: width var(--d-arrival);",
+				"transition: width var(--duration-arrival);",
 				"animation: none; transition-duration: inherit; }",
 			].join("\n"),
 			[script]: "mark.style.transition = motion;",
@@ -37,11 +37,11 @@ it("requires a traced duration and easing and allows inactive transitions", () =
 	const findings = readMotionTimingFindings(context);
 	assert.deepEqual(findings, [
 		`${script}: transition must declare its family timing with CSS variables`,
-		`--d-arrival may only be defined in ${family}`,
-		`--e-arrival may only be defined in ${family}`,
+		`--duration-arrival may only be defined in ${family}`,
+		`--easing-arrival may only be defined in ${family}`,
 		`${sheet}: transition-duration: var(--time) has no family duration`,
 		`${sheet}: -webkit-animation-duration: var(--first) has no family duration`,
-		`${sheet}: transition: width var(--d-arrival) has no family easing`,
+		`${sheet}: transition: width var(--duration-arrival) has no family easing`,
 	]);
 });
 
@@ -53,8 +53,8 @@ const inspectMotion = (declarations) =>
 				items: [
 					{
 						tokens: [
-							{ name: "--d-arrival", $value: "180ms" },
-							{ name: "--e-arrival", $value: "ease-out" },
+							{ name: "--duration-arrival", $value: "180ms" },
+							{ name: "--easing-arrival", $value: "ease-out" },
 						],
 					},
 				],
@@ -79,9 +79,9 @@ it("refuses numerical duration and an easing keyword in an authored inline anima
 it("traces CSS timing from a product alias to the family duration and easing", () => {
 	const result = inspectMotion({
 		[sheet]:
-			".mark { --arrival: var(--d-arrival); animation: arrive var(--arrival) var(--e-arrival); }",
+			".mark { --arrival: var(--duration-arrival); animation: arrive var(--arrival) var(--easing-arrival); }",
 		[script]:
-			'mark.style.transition = "opacity var(--d-arrival) var(--e-arrival)";',
+			'mark.style.transition = "opacity var(--duration-arrival) var(--easing-arrival)";',
 	});
 
 	assert.equal(result.code, 0, result.stderr);

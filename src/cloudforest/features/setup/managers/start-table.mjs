@@ -1,6 +1,6 @@
 // Setup hands the selected game and seats to the table that owns play.
 import { SETUP_PAGE_COUNT } from "../../../config/setup.mjs";
-import { isSetupReviewActive, currentOffer } from "./areas.mjs";
+import { isSetupReviewActive, currentOffer, showAreasLine } from "./areas.mjs";
 import { buildSetupPosition } from "./setup-draft.mjs";
 import { readChosenSetupValue, setupDialogElement } from "./setup.mjs";
 import { seatsParameter, pageDocument } from "../../../board-page.mjs";
@@ -14,7 +14,12 @@ import {
 	showGameProblem,
 } from "../../../adapters/parts.mjs";
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
+import { readStartButton } from "../adapters/area-controls.mjs";
 import { bindStartPress, readStartFields } from "../adapters/setup-fields.mjs";
+import {
+	paintStartAvailability,
+	paintStartDisabled,
+} from "../views/area-offer.mjs";
 
 let loadPlayingCheckpoint;
 let startPlayReview;
@@ -42,17 +47,28 @@ export async function resolveTableOpening({ screen, playView, gameId }) {
 	return startPlayReview(gameId);
 }
 let starting;
+function applyStartPending(isPending) {
+	const start = readStartButton(pageDocument);
+	paintStartDisabled(start, isPending);
+	paintStartAvailability(start, isPending);
+}
 export function startGame(selection = readStart()) {
 	if (!selection || readStart()?.scope !== selection.scope)
 		return Promise.resolve();
-	starting ??= (async () => {
-		if (soundOn) startAudio();
-		await Promise.all([loadTable(selection.game), loadBoardViews()]);
-		if (readStart()?.scope === selection.scope)
-			await startPlaying(selection.game, selection.draft);
-	})().finally(() => {
-		starting = null;
-	});
+	if (!starting) {
+		// A press during the start would find the start pending and do nothing, so Start is held until it settles.
+		applyStartPending(true);
+		starting = (async () => {
+			if (soundOn) startAudio();
+			await Promise.all([loadTable(selection.game), loadBoardViews()]);
+			if (readStart()?.scope === selection.scope)
+				await startPlaying(selection.game, selection.draft);
+		})().finally(() => {
+			starting = null;
+			// The offer line decides again whether Start is available.
+			showAreasLine();
+		});
+	}
 	return starting;
 }
 

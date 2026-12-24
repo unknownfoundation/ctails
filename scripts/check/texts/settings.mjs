@@ -2,7 +2,7 @@
 export default Object.freeze([
 	{
 		site: "cloudforest",
-		element: "g.w-all",
+		element: "g.podium-animal-parts",
 		text: "{{body}}{{head}}",
 		why: "SVG fragment slots replaced by drawing elements when the podium is drawn",
 		files: ["cloudforest/parts/end.js#drawings.place-animal"],
@@ -24,7 +24,7 @@ export default Object.freeze([
 	},
 	{
 		site: "cloudsunset",
-		element: "span.sub-when",
+		element: "span.entry-group-when",
 		text: "⁠–⁠",
 		why: "joins the two months in a group heading",
 		between: "time",

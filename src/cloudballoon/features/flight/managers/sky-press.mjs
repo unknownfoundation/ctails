@@ -35,7 +35,7 @@ function findSkyPress(event) {
 }
 
 export function bindSkyPress(resolveReportFlightScreen) {
-	skyAerostat = readQuizElement(".flyer .aero");
+	skyAerostat = readQuizElement(".flyer .aerostat");
 	skySun = readQuizElement(".sun");
 	startBurn = buildBurner(skyAerostat, {
 		css,

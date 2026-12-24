@@ -23,7 +23,7 @@ it("lists names and flags the documented role, dictionary, binding and vocabular
 	const files = [
 		{
 			path: "src/forest/features/table/views/focus.mjs",
-			source: `export let WORDS; export function bindCreature(g) { WORDS = g; } export function connectPage() {} const name = "--critter-w"; document.addEventListener("click", connectPage);`,
+			source: `export let WORDS; export function bindCreature(g) { WORDS = g; } export function connectPage() {} const name = "--critter-width"; document.addEventListener("click", connectPage);`,
 		},
 		{
 			path: "src/forest/build/templates/focus.mjs",

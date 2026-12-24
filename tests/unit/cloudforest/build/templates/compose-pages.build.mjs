@@ -66,7 +66,7 @@ const params = Object.fromEntries(
 
 const setup = buildSetupFixture({ params, noop, gameData, chunks });
 describe("Forest pages", () => {
-	it("F023 heads a rules page with the game's name and one Back link to the catalogue", () => {
+	it("heads a rules page with the game's name and one Back link to the catalogue", () => {
 		for (const game of ["last-card", "ladder", "collect", "flash"]) {
 			const head = html["rules-" + game + ".html"]
 				.split('<header class="sheet-head">')[1]
@@ -120,7 +120,7 @@ describe("Forest pages", () => {
 		);
 	});
 
-	it("FR.03 gives each game tile its setup action and a separate link to its rules page", () => {
+	it("gives each game tile its setup action and a separate link to its rules page", () => {
 		const catalogue = html["index.html"]
 			.split('<ul class="games"')[1]
 			.split("</ul>")[0];
@@ -139,7 +139,9 @@ describe("Forest pages", () => {
 		);
 		assert.deepEqual(
 			[
-				...catalogue.matchAll(/<a class="g-rules" href="rules-([^"]+)\.html"/g),
+				...catalogue.matchAll(
+					/<a class="game-rules" href="rules-([^"]+)\.html"/g,
+				),
 			].map((match) => match[1]),
 			order,
 		);
@@ -222,7 +224,7 @@ describe("Forest pages", () => {
 		assert.ok(!Object.hasOwn(chunks, "shared-rules"));
 	});
 
-	it("registers only surviving catalogue and rule reviews and records their current appearance", () => {
+	it("registers only surviving catalogue and rule reviews", () => {
 		assert.ok(
 			registry.states.some(
 				(row) => row.page === "cloudforest/rules-last-card.html",
@@ -249,12 +251,6 @@ describe("Forest pages", () => {
 				scene.steps.every((step) => !/r-full/.test(step.press ?? "")),
 			),
 		);
-		const statesDoc = readFileSync(
-			new URL("../../../../../docs/cloudforest/states.md", import.meta.url),
-			"utf8",
-		);
-		assert.match(statesDoc, /\?state=suit/);
-		assert.doesNotMatch(statesDoc, /full=1|Back again|deck’s questions left/);
 	});
 	it("the opening head reserves table routes before the catalogue can paint", () => {
 		// the head holds the screen-class installer first; the route reservation is the script that reads the saved table
@@ -338,7 +334,7 @@ describe("Forest pages", () => {
 			},
 		);
 	}
-	it("9.42 starting from a review keeps its checkpoint in the visit", () => {
+	it("starting from a review keeps its checkpoint in the visit", () => {
 		const table = {
 			game: "flash",
 			v: 18,
@@ -384,16 +380,16 @@ describe("Forest pages", () => {
 			".pine-gold",
 			".pine-green",
 			".pine-back",
-			".ln-glass",
-			".ln-metal",
-			".ln-shade",
-			".ff1",
-			".ff2",
-			".ff3",
-			".ff4",
-			".ff5",
-			".ff6",
-			".mk",
+			".lantern-glass",
+			".lantern-metal",
+			".lantern-shade",
+			".firefly-one",
+			".firefly-two",
+			".firefly-three",
+			".firefly-four",
+			".firefly-five",
+			".firefly-six",
+			".verdict-mark",
 		]) {
 			assert.ok(css.includes("\n" + selector + " {"), selector);
 		}
@@ -609,10 +605,10 @@ describe("Forest pages", () => {
 			html["index.html"].indexOf('id="set"'),
 		);
 		const ordered = [
-			"pg1-h",
+			"page-1-heading",
 			"setup.seats",
 			"setup.players",
-			"pg2-h",
+			"page-2-heading",
 			"setup.answers",
 			"setup.length",
 			"setup.timer",
@@ -628,7 +624,7 @@ describe("Forest pages", () => {
 		);
 		assert.doesNotMatch(html["index.html"], /data-page-of="3"/);
 	});
-	it("RM.08 setup offers only one, two and three minutes in the timer controls", () => {
+	it("setup offers only one, two and three minutes in the timer controls", () => {
 		const dialog = [...listMarkupNodes(parseHtml(html["index.html"]))].find(
 			(node) => node.attributes?.id === "set",
 		);
@@ -718,10 +714,10 @@ describe("Forest pages", () => {
 		for (const game of ["last-card", "ladder", "collect", "flash"])
 			assert.doesNotMatch(
 				html["rules-" + game + ".html"],
-				/class="(?:nm|pre)"/,
+				/class="(?:name|display-lead)"/,
 			);
 	});
-	it("2.18 Start uses admission even though Last card has no length menu", async () => {
+	it("Start uses admission even though Last card has no length menu", async () => {
 		const starts = [];
 		const startGame = runForestModules(
 			["features/setup/managers/start-table.mjs"],
@@ -732,6 +728,9 @@ describe("Forest pages", () => {
 				GAME_LAST_CARD: "last-card",
 				START: "start",
 				pageDocument: { getElementById: () => null },
+				readStartButton: () => ({}),
+				paintStartDisabled: noop,
+				paintStartAvailability: noop,
 				setupDialogElement: { dataset: { game: "last-card", page: "2" } },
 				showAreasLine: noop,
 				soundOn: false,

@@ -47,7 +47,7 @@ it("passes allocated column and table widths to the stylesheet", () => {
 	assert.equal(table.properties.get("--table-width"), "55px");
 	assert.deepEqual(
 		table.children[0].children.map((node) =>
-			node.properties.get("--col-width"),
+			node.properties.get("--column-width"),
 		),
 		["25px", "30px"],
 	);
@@ -93,6 +93,6 @@ it("changes the probe from minimum sizing to the decided width", () => {
 	probe.minimize();
 	assert.equal(probe.node.classes.has("probe-minimum"), true);
 	probe.paintWidth(30);
-	assert.equal(probe.node.properties.get("--col-width"), "30px");
+	assert.equal(probe.node.properties.get("--column-width"), "30px");
 	assert.equal(probe.node.classes.has("probe-minimum"), false);
 });

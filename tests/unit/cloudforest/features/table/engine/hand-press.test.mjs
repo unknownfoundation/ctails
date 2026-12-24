@@ -10,7 +10,7 @@ import { describe, it } from "node:test";
 import { resolveHandPress } from "../../../../../../src/cloudforest/features/table/engine/hand-press.mjs";
 
 describe("Hand cards on touch screens", () => {
-	it("1.16 touch reveals then plays a legal card and leaves a dimmed card fixed", () => {
+	it("touch reveals then plays a legal card and leaves a dimmed card fixed", () => {
 		assert.equal(
 			resolveHandPress({ legal: false, touch: true, revealed: false }),
 			"ignore",
@@ -115,7 +115,7 @@ function flashPressScene(isNarrow = true, withheld = null) {
 			play: noop,
 			formatWord: (key) => key,
 			CARD: ".card",
-			CARD_RANK: ".rk",
+			CARD_RANK: ".rank",
 			CARD_CAPTION: ".caption",
 			findElement: () => ({
 				classList: { contains: () => false },
@@ -171,7 +171,7 @@ describe("Flash board cards", () => {
 			],
 		],
 	]) {
-		it("AF.03 " + label, () => {
+		it(label, () => {
 			const scene = flashPressScene();
 			for (const [index, [id, detail]] of presses.entries()) {
 				if (id === "escape") scene.escape();
@@ -188,7 +188,7 @@ describe("Flash board cards", () => {
 		scene.press("a", 1);
 		assert.deepEqual(scene.state(), [[], ["a"]]);
 	});
-	it("AF.03 a desktop pointer opens a Flash question on its first press", () => {
+	it("a desktop pointer opens a Flash question on its first press", () => {
 		const scene = flashPressScene(false);
 		scene.press("a", 1);
 		assert.deepEqual(scene.state(), [[], ["a"]]);

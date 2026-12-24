@@ -14,10 +14,10 @@ export const readRegister = () => register;
 export const readRegisterBrowser = () => registerBrowser ?? globalThis;
 
 export const readRegisterSelection = () =>
-	readRegisterBrowser().document.querySelector(".sec-lists");
+	readRegisterBrowser().document.querySelector(".section-lists");
 
 export const readGroupDrawings = (browser = globalThis) => [
-	...browser.document.querySelectorAll(".sec-drawing"),
+	...browser.document.querySelectorAll(".section-drawing"),
 ];
 
 export const readDialDay = () => Number(register.input.value);

@@ -236,10 +236,8 @@ export function markupWindow(
 		MutationObserver: class {
 			observe() {}
 		},
-		Element: class {
-			static [Symbol.hasInstance](node) {
-				return node?.type === "element";
-			}
+		Element: {
+			[Symbol.hasInstance]: (node) => node?.type === "element",
 		},
 		history: {
 			replaceState(_data, _unused, address) {

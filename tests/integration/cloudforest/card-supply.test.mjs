@@ -75,7 +75,7 @@ function drawUntilPlayable(position) {
 }
 
 describe("Forest card supply", () => {
-	it("CS.01 Collect starts with a four-entry list for each seat and offers the mover only the cards of its own hand", () => {
+	it("Collect starts with a four-entry list for each seat and offers the mover only the cards of its own hand", () => {
 		const play = startBoardGame(collect, {
 			seats: FOUR_SEATS,
 			cards: fiveQuestions,
@@ -97,7 +97,7 @@ describe("Forest card supply", () => {
 		assert.deepEqual(play.actions("take"), []);
 	});
 
-	it("CS.02 and CS.06 five questions with no ace can start every supported seat count", () => {
+	it("five questions with no ace can start every supported seat count", () => {
 		for (const [game, firstSeat] of [
 			[lastCardGame, 2],
 			[ladder, 1],
@@ -166,8 +166,7 @@ describe("Forest card supply", () => {
 		[collect, "play", { seats: FOUR_SEATS }],
 	]) {
 		it(
-			"CS.04 " +
-				game.id +
+			game.id +
 				" keeps playing through four full passes and restores a live question",
 			async () => {
 				const play = startBoardGame(game, {
@@ -503,7 +502,7 @@ describe("Forest card supply", () => {
 		);
 	}
 
-	it("CS.05 board two enables all three fresh slots before any repeat", () => {
+	it("board two enables all three fresh slots before any repeat", () => {
 		const cards = Array.from({ length: FLASH_QUESTION_COUNT }, (_, index) =>
 			card(String(index), { band: index === 0 ? "ace" : "low" }),
 		);
@@ -546,7 +545,7 @@ describe("Forest card supply", () => {
 		assert.equal(position.table.question.slotId, repeat);
 	});
 
-	it("CS.05 four seats clear two boards of twenty, saving and restoring on the second", async () => {
+	it("four seats clear two boards of twenty, saving and restoring on the second", async () => {
 		const cards = Array.from({ length: FLASH_QUESTION_COUNT }, (_, index) =>
 			card(String(index), { band: index === 0 ? "ace" : "low" }),
 		);

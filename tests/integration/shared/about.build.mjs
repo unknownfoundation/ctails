@@ -45,12 +45,12 @@ describe("The Foundation on the built home pages", () => {
 			const elements = [...listMarkupNodes(parseHtml(html))].filter(
 				(node) => node.type === "element",
 			);
-			for (const section of ["fam", "ft", "about"]) {
+			for (const section of ["fam", "foot", "about"]) {
 				const region = elements.find(
 					(node) =>
 						node.attributes.class?.split(" ").includes(section) ||
 						(section === "about" &&
-							["about", "d-about"].includes(node.attributes.id)),
+							["about", "dialog-about"].includes(node.attributes.id)),
 				);
 				assert.ok(region, section);
 				const anchors = [...listMarkupNodes(region)].filter(
@@ -67,7 +67,7 @@ describe("The Foundation on the built home pages", () => {
 			}
 			const about = elements.find(
 				(node) =>
-					["about", "d-about"].includes(node.attributes.id) ||
+					["about", "dialog-about"].includes(node.attributes.id) ||
 					node.attributes.class?.split(" ").includes("about"),
 			);
 			const body = [...listMarkupNodes(about)].find(
@@ -81,10 +81,10 @@ describe("The Foundation on the built home pages", () => {
 			const foot = elements.find(
 				(node) =>
 					node.name === "footer" &&
-					node.attributes.class?.split(" ").includes("ft"),
+					node.attributes.class?.split(" ").includes("foot"),
 			);
 			const versionItem = [...listMarkupNodes(foot)].find(
-				(node) => node.attributes?.class === "ft-version",
+				(node) => node.attributes?.class === "foot-version",
 			);
 			assert.equal(readTextContent(versionItem), "v" + version);
 			assert.equal(versionItem.attributes["data-label"], "about.foot.version");
@@ -138,7 +138,8 @@ describe("The Foundation on the built home pages", () => {
 			if (product === "cloudballoon" || product === "cloudforest") {
 				const about = elements.find(
 					(node) =>
-						node.attributes.id === "d-about" || node.attributes.id === "about",
+						node.attributes.id === "dialog-about" ||
+						node.attributes.id === "about",
 				);
 				const links = [...listMarkupNodes(about)]
 					.filter((node) => node.name === "a")

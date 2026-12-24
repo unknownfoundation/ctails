@@ -27,7 +27,7 @@ const inside = (node, name) =>
 const readStyleToken = read("../../dist/cloudsoup/cloudsoup.css");
 
 describe("Soup accessibility review", () => {
-	it("N1 reserves scroll padding and lets the kind tabs wrap at their content widths", () => {
+	it("reserves scroll padding and lets the kind tabs wrap at their content widths", () => {
 		assert.ok(/scroll-padding-(top|block-start)\s*:/.test(readStyleToken));
 		assert.ok(
 			/\.marks ul\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap/.test(
@@ -44,7 +44,7 @@ describe("Soup accessibility review", () => {
 			"Amazon Elastic File System",
 		]);
 		for (const letter of [...listMarkupNodes(h1)].filter((n) =>
-			hasClass(n, "dw"),
+			hasClass(n, "display-word"),
 		)) {
 			assert.ok(
 				[...readAncestors(letter)].some(
@@ -77,13 +77,13 @@ describe("Soup accessibility review", () => {
 			".fam-item",
 			".go",
 			".marks",
-			".icon-btn",
+			".icon-button",
 		])
 			assert.ok(rules.includes(selector), selector);
 	});
 	it("gives every panel a second-level heading and each nested section a third-level heading", () => {
 		const groups = card.filter(
-			(n) => hasClass(n, "kind-head") || hasClass(n, "sec-head"),
+			(n) => hasClass(n, "kind-head") || hasClass(n, "section-head"),
 		);
 		assert.ok(groups.length > 0);
 		for (const group of groups) {
@@ -98,8 +98,8 @@ describe("Soup accessibility review", () => {
 			else assert.ok(["h3", "h5"].includes(heading.name), heading.name);
 		}
 	});
-	it("B1 keeps a full target on the footer maker link", () => {
-		for (const s of [".ft-maker", ".ft-link"]) {
+	it("keeps a full target on the footer maker link", () => {
+		for (const s of [".foot-maker", ".foot-link"]) {
 			assert.ok(
 				readStyleToken.split("}").some(
 					(rule) =>
@@ -136,7 +136,7 @@ describe("Soup accessibility review", () => {
 	it("initially hides the script-only About button", () => {
 		assert.ok(
 			Object.hasOwn(
-				card.find((n) => hasClass(n, "ft-about")).attributes,
+				card.find((n) => hasClass(n, "foot-about")).attributes,
 				"hidden",
 			),
 		);

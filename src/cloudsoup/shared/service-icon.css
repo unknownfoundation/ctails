@@ -3,13 +3,13 @@
 	display: inline-flex;
 	flex: none;
 	background: var(--backing);
-	border-radius: var(--r-icon);
-	padding: var(--well-pad);
+	border-radius: var(--radius-icon);
+	padding: var(--well-padding);
 }
 .well img,
 .well .letter-tile-face {
-	width: var(--icon-s);
-	height: var(--icon-s);
+	width: var(--icon-small);
+	height: var(--icon-small);
 }
 /* a service without an AWS icon has AWS's tile form on the same light edge, its
    square in the grey of the tint and its letter in the ink (14.68:1), centred by the capital's own height */
@@ -22,13 +22,13 @@
 .letter-tile-face text {
 	fill: var(--letter-tile-ink);
 	font-family: var(--face-display);
-	font-weight: var(--w-heavy);
+	font-weight: var(--weight-heavy);
 	font-size: var(--letter-tile-type);
 	text-anchor: middle;
 }
 /* the status: the half sun on its horizon and the words in the soft ink, on a
    line of its own under the service's name, inside its one link; never underlined with the name */
-.st {
-	margin-top: var(--s-1);
+.status-mark {
+	margin-top: var(--space-1);
 	text-decoration: none;
 }

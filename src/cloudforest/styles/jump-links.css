@@ -9,16 +9,16 @@
 .jumps a {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--s-2);
+	gap: var(--space-2);
 	min-block-size: var(--target);
-	color: var(--l-link);
-	font-weight: var(--label-w);
+	color: var(--local-link);
+	font-weight: var(--label-weight);
 	text-decoration: none;
 }
 .jumps a .jump-label {
 	text-decoration: underline;
 	text-decoration-thickness: var(--line);
-	text-underline-offset: var(--s-1);
+	text-underline-offset: var(--space-1);
 }
 .jumps a:hover .jump-label,
 .jumps a.is-hover .jump-label {
@@ -29,9 +29,9 @@
 }
 .jumps a:focus-visible,
 .jumps a.is-focus {
-	outline: var(--line) solid var(--l-focus);
+	outline: var(--line) solid var(--local-focus);
 	outline-offset: var(--ring-gap);
-	border-radius: var(--r-1);
+	border-radius: var(--radius-1);
 }
 .jumps a[aria-current] {
 	text-decoration: none;
@@ -39,11 +39,11 @@
 .jumps .jump-count {
 	display: inline-grid;
 	place-items: center;
-	min-inline-size: var(--s-6);
-	block-size: var(--s-6);
-	border-radius: var(--r-round);
-	background: var(--l-well);
-	color: var(--l-ink);
+	min-inline-size: var(--space-6);
+	block-size: var(--space-6);
+	border-radius: var(--radius-round);
+	background: var(--local-well);
+	color: var(--local-ink);
 }
 .jumps a[aria-current] .jump-count {
 	background: var(--here);

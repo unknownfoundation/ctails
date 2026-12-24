@@ -80,9 +80,9 @@ test.describe("The deck games through the page scene", () => {
 					}
 					if (action === "draw") {
 						const seat = await page.js(
-							"document.querySelector('.seat.is-turn').dataset.p",
+							"document.querySelector('.seat.is-turn').dataset.seat",
 						);
-						const hand = '.seat[data-p="' + seat + '"] .hand li[data-card]';
+						const hand = '.seat[data-seat="' + seat + '"] .hand li[data-card]';
 						const cards =
 							"Array.from(document.querySelectorAll(" +
 							JSON.stringify(hand) +

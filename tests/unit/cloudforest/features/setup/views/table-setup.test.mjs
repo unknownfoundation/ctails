@@ -8,7 +8,7 @@ import { readSetupMarkup } from "../../../../../../src/cloudforest/build/templat
 it("gives the first seat a labeled name field before the second", () => {
 	startPageInputs();
 	const html = renderTableSetup(readSetupMarkup());
-	const first = html.indexOf('for="pn-1"');
+	const first = html.indexOf('for="player-name-1"');
 	assert.ok(first >= 0);
-	assert.ok(html.indexOf('for="pn-2"') > first);
+	assert.ok(html.indexOf('for="player-name-2"') > first);
 });

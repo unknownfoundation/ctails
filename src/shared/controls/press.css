@@ -9,7 +9,7 @@
 	text-decoration: none;
 }
 .press-row > .press-face {
-	font-weight: var(--text-w);
+	font-weight: var(--text-weight);
 }
 .press-control:not(.press-row) > .press-face {
 	justify-content: center;
@@ -17,6 +17,6 @@
 }
 .press-row {
 	--button-display: flex;
-	--press-padding: var(--s-3) var(--panel-padding);
+	--press-padding: var(--space-3) var(--panel-padding);
 	inline-size: 100%;
 }

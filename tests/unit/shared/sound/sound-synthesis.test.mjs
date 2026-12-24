@@ -5,8 +5,8 @@ import { buildSoundSynthesis } from "../../../../src/shared/sound/sound-synthesi
 it("a sliding tone uses the gain envelope and a flat tone leaves the frequency fixed", () => {
 	const notes = [];
 	const durations = new Map([
-		["--snd-attack", 0.125],
-		["--snd-tap", 0.25],
+		["--sound-attack", 0.125],
+		["--sound-tap", 0.25],
 	]);
 	const master = {};
 	const makeParameter = () => ({
@@ -157,18 +157,18 @@ const openSynthesisContext = () => {
 };
 
 const CUE_DURATIONS = {
-	"--snd-attack": 0.125,
-	"--snd-bar": 1,
-	"--snd-click": 0.125,
-	"--snd-horn": 0.25,
-	"--snd-knock": 0.125,
-	"--snd-note": 0.25,
-	"--snd-rain": 0.625,
-	"--snd-soft": 0.125,
-	"--snd-strike": 0.125,
-	"--snd-swish": 0.125,
-	"--snd-tap": 0.125,
-	"--snd-tick": 0.125,
+	"--sound-attack": 0.125,
+	"--sound-bar": 1,
+	"--sound-click": 0.125,
+	"--sound-horn": 0.25,
+	"--sound-knock": 0.125,
+	"--sound-note": 0.25,
+	"--sound-rain": 0.625,
+	"--sound-soft": 0.125,
+	"--sound-strike": 0.125,
+	"--sound-swish": 0.125,
+	"--sound-tap": 0.125,
+	"--sound-tick": 0.125,
 };
 const PARTIALS = [{ partialRatio: 1, levelShare: 1, lengthShare: 1 }];
 
@@ -348,6 +348,18 @@ it("lowers the pitch of a closely timed deal and restores it beyond the interval
 		["noise", 70, 400],
 		["noise", 71, 200],
 		["noise", 72, 400],
+	]);
+});
+
+it("sounds the first deal at the opening pitch even when the clock reads under one bar", () => {
+	const { synthesis, context, starts } = openSynthesis(() => 10);
+
+	synthesis.startDeal(context, 70);
+	synthesis.startDeal(context, 71);
+
+	assert.deepEqual(starts, [
+		["noise", 70, 400],
+		["noise", 71, 200],
 	]);
 });
 

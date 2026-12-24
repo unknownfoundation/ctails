@@ -36,7 +36,7 @@ export function buildComparisonView({
 			);
 		const condition = value.condition
 			? renderConditionField(value.text, value.condition, {
-					attrs: ' class="cond"',
+					attrs: ' class="condition"',
 				})
 			: "";
 		if (cellForm === "yes-no") {
@@ -45,10 +45,10 @@ export function buildComparisonView({
 				`<span class="cell-value">${value.flag ? yes : no}${renderField(value.text, { attrs: ' class="yn-w"' })}${condition}</span>`,
 			);
 		}
-		if (cellForm === "num")
+		if (cellForm === "numeric")
 			return renderCell(
 				cellForm,
-				`<span class="cell-value">${renderField(value.text, { attrs: ' class="n"' })}${condition}</span>`,
+				`<span class="cell-value">${renderField(value.text, { attrs: ' class="cell-figure"' })}${condition}</span>`,
 			);
 		return renderCell(
 			cellForm,
@@ -70,7 +70,7 @@ export function buildComparisonView({
 
 	function renderRowName(row, currentRow) {
 		return renderField(row.name, {
-			attrs: ` class="ty-name"${row.type === currentRow ? ' aria-current="page"' : ""}`,
+			attrs: ` class="type-name"${row.type === currentRow ? ' aria-current="page"' : ""}`,
 		});
 	}
 
@@ -88,17 +88,17 @@ export function buildComparisonView({
 			items,
 			reportProblem: writeBuildProblem,
 		});
-		const head = `<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">${renderField(name)}</th>${table.columns.map((column, index) => `<th role="columnheader" scope="col" class="${figureColumnsByIndex[index] ? "num" : ""}">${renderColumnHeading(column)}</th>`).join("")}</tr></thead>`;
+		const head = `<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">${renderField(name)}</th>${table.columns.map((column, index) => `<th role="columnheader" scope="col" class="${figureColumnsByIndex[index] ? "numeric" : ""}">${renderColumnHeading(column)}</th>`).join("")}</tr></thead>`;
 		const rows = preparedRows
 			.map(({ row, type, rowId, cells: preparedCells }) => {
 				const cells = preparedCells.map(renderComparisonCell).join("");
 				const definition = type
-					? `<div class="ty-def">${renderPartLines(type.lines, { hasTargetLinks: false })}</div>`
+					? `<div class="type-definition">${renderPartLines(type.lines, { hasTargetLinks: false })}</div>`
 					: "";
-				return `<tr class="ty-row" role="row" id="${buildDomId(rowId)}"><th scope="row" role="rowheader"${type ? renderLegacyId(type) : ""}>${renderRowName(row, currentRow)}${definition}</th>${cells}</tr>`;
+				return `<tr class="type-row" role="row" id="${buildDomId(rowId)}"><th scope="row" role="rowheader"${type ? renderLegacyId(type) : ""}>${renderRowName(row, currentRow)}${definition}</th>${cells}</tr>`;
 			})
 			.join("");
-		return `<div class="tframe" role="region" aria-labelledby="${headId}" data-wide-columns="${tracks}"><table class="cmp" role="table" aria-labelledby="${headId}" data-cols="${columnCount}">${head}<tbody role="rowgroup">${rows}</tbody></table></div>`;
+		return `<div class="table-frame" role="region" aria-labelledby="${headId}" data-wide-columns="${tracks}"><table class="comparison" role="table" aria-labelledby="${headId}" data-columns="${columnCount}">${head}<tbody role="rowgroup">${rows}</tbody></table></div>`;
 	}
 
 	return { renderComparisonTable };

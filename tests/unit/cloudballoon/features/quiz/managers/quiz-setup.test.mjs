@@ -12,7 +12,7 @@ it("shows setup loading progress for the selected area's question part", async (
 	);
 });
 
-const rowFor = (page, area) => page.select(`.qz[data-area="${area}"]`);
+const rowFor = (page, area) => page.select(`.quiz-row[data-area="${area}"]`);
 const statusFor = (page) => page.select(".set-load span[role=status]");
 
 function holdDecodes(page, count) {

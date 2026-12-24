@@ -11,6 +11,7 @@ import {
 	PHASE_OWING,
 	EVENT_DECK_EMPTIED,
 	END_DECKS_SPENT,
+	ACTION_PLAY,
 } from "../../../../consts/game-vocabulary.mjs";
 import { countDecksLeft } from "../deck/card-deck.mjs";
 import { hasConservedPlaceCount } from "../deck/card-places.mjs";
@@ -82,7 +83,7 @@ function listPlayActions(table, { askable }) {
 	const seat = table.turnSeat;
 	return table.zones[formatHandZone(seat)]
 		.filter(askable)
-		.map((id) => ({ type: "play", seat, id }));
+		.map((id) => ({ type: ACTION_PLAY, seat, id }));
 }
 
 function findCollectQuestionCandidates(table, id, bands) {

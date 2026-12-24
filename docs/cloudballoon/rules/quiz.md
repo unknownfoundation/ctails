@@ -20,7 +20,7 @@ When a sitting needs more questions, the oldest answered questions in its pool c
 
 Choices can be names, values or sentences. A question whose choices are types of one service shows each choice by its name alone; the verdict then gives each type’s value, with the attribute’s name before it.
 
-A question with two right choices says “Pick 2” above its choices, and its choices are check boxes. Each choice in a verdict gives its own explanation, followed by its supporting card and AWS page where available. [Data](../data.md#from-question-to-verdict) traces one of those links.
+A question with two right choices says “Pick 2” above its choices, and its choices are check boxes. Each choice in a verdict gives its own explanation, followed by its supporting card and AWS page where available.
 
 | Action | Review address | What the player sees or hears |
 |---|---|---|
@@ -57,7 +57,7 @@ Confirm becomes available when both picks are made. After a verdict, “Next que
 
 ## Replay the Drawings
 
-The large logo’s aerostat rises on entry and rises again when pressed. Press the sun to replay its rays. Press the score aerostat to light its burner, hear the cue and lift it briefly. [States](../states.md) gives the address for the summit and its drawing.
+The large logo’s aerostat rises on entry and rises again when pressed. Press the sun to replay its rays. Press the score aerostat to light its burner, hear the cue and lift it briefly. The [page registry](../../../src/cloudballoon/page-registry.mjs) gives the address for the summit and its drawing.
 
 ## Settings
 
@@ -73,7 +73,7 @@ These values come from the product’s rules configuration.
 | `signals` | signal 10, at 10, figure 10; signal 30, at 30, figure 30; signal 60, at 60, figure 1 |
 | `time` | choices (60, 120, 180), chosen 120 |
 
-The [configuration reference](../config.md) describes the settings.
+The values come from the [quiz rules](../../../src/cloudballoon/features/quiz/config/quiz-rules.mjs).
 
 ## Review and Reload
 

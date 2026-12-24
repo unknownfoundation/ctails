@@ -27,7 +27,7 @@ const PHRASING_ELEMENTS = new Set([
 const ACTION_GROUPS = new Set([
 	"retire",
 	"retire-summary",
-	"nocard",
+	"no-card",
 	"card-link",
 	"ways",
 	"next-list",

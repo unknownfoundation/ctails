@@ -81,7 +81,7 @@ describe("Focus when the table passes the turn", () => {
 			SUITS_BUTTON: ".suits button",
 			PAGE_HEADING: "h1",
 			DRAW_CARD: "draw-card",
-			CARD_FIGURE: ".c-fig",
+			CARD_FIGURE: ".card-figure",
 			ANSWERS_ALOUD: "aloud",
 			RESUMED: "resumed",
 			isSetupReviewActive: false,
@@ -92,7 +92,7 @@ describe("Focus when the table passes the turn", () => {
 				actions: () => (canDraw ? [{ type: "draw" }] : [{ type: "play" }]),
 			},
 			findElement: () => ({ dataset: {} }),
-			readTableTurnSeat: () => ({ dataset: { p: "two" } }),
+			readTableTurnSeat: () => ({ dataset: { seat: "two" } }),
 			formatGameName: (id) => id,
 			noPaint,
 			playDealReceipts: noPaint,
@@ -174,7 +174,7 @@ describe("Focus when the table passes the turn", () => {
 startPageInputs();
 
 describe("The playing table at the page boundary", () => {
-	it("F108 names the one draw that found a fitting Last card play", () => {
+	it("names the one draw that found a fitting Last card play", () => {
 		const table = lastCardTable();
 		const cone = ["number", "cone"],
 			leaf = ["number", "leaf"];
@@ -202,7 +202,7 @@ describe("The playing table at the page boundary", () => {
 					},
 				},
 				buildBoardNames: () => ({ "seat-0": "Hazel", "seat-1": "Alder" }),
-				findActor: () => ({ dataset: { p: "seat-1" } }),
+				findActor: () => ({ dataset: { seat: "seat-1" } }),
 				playingCards: new Map(),
 				tableScene: {
 					...tableSceneFor(table.table),
@@ -244,7 +244,7 @@ describe("The playing table at the page boundary", () => {
 		const heard = [];
 		const seats = ["1", "3"].map((id) => ({
 			id,
-			dataset: { p: id },
+			dataset: { seat: id },
 			attributes: new Map(),
 			setAttribute(key, value) {
 				this.attributes.set(key, value);
@@ -305,7 +305,7 @@ describe("The playing table at the page boundary", () => {
 
 	it("Last card keeps its signals on the seat whose answer's window is open, announces the owner of Next and keeps the answering portrait", () => {
 		const seats = ["1", "3"].map((id) => ({
-			dataset: { p: id },
+			dataset: { seat: id },
 			attributes: new Map(),
 			setAttribute(key, value) {
 				this.attributes.set(key, value);
@@ -344,7 +344,7 @@ describe("The playing table at the page boundary", () => {
 				tableSeats: seats,
 				seatSignals,
 				GAME: { all: "all" },
-				findPlaySeat: (id) => seats.find((seat) => seat.dataset.p === id),
+				findPlaySeat: (id) => seats.find((seat) => seat.dataset.seat === id),
 				questionWindow: {},
 				findElement: (selector) =>
 					selector === ".question-portraits" ? portraits : turn,

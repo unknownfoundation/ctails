@@ -11,14 +11,14 @@ test("moving a supplied row exposes an originally empty subgroup", (t) => {
 	const page = registerFixture(t);
 	const section = page.select("versions-ahead");
 	const row = page.select("old-service").parentElement;
-	section.setAttribute("data-notime", "");
+	section.setAttribute("data-no-time", "");
 	paintSubgroup(
 		{ section, list: section.querySelector(".rows") },
 		[row],
 		false,
 	);
 	assert.equal(section.contains(row), true);
-	assert.equal(section.hasAttribute("data-notime"), false);
+	assert.equal(section.hasAttribute("data-no-time"), false);
 });
 
 test("hiding Ended by closes its native disclosure", (t) => {
@@ -43,7 +43,10 @@ test("the version plate shows the supplied month range in its urgency", (t) => {
 	const target = page.select("versions-ahead");
 	paintVersionsAhead(target, "March to April 2027", "mid");
 	assert.deepEqual(
-		[target.querySelector(".sub-when").textContent, target.dataset.soon],
+		[
+			target.querySelector(".entry-group-when").textContent,
+			target.dataset.soon,
+		],
 		["March to April 2027", "mid"],
 	);
 });

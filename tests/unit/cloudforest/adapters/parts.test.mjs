@@ -7,7 +7,7 @@ import { buildBrowserBundle } from "../../../../scripts/shared/browser-bundles/b
 import { listBrowserModulePaths } from "../../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
 import { ROOT } from "../../../../scripts/shared/testing/roots.mjs";
 
-it("F020 a failed deck retry keeps its error name through bundling", async () => {
+it("a failed deck retry keeps its error name through bundling", async () => {
 	listBrowserModulePaths(ROOT, "src/cloudforest/adapters/parts.mjs");
 	const { text } = buildBrowserBundle(
 		ROOT,

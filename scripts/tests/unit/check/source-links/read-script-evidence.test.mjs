@@ -62,7 +62,7 @@ it("reads template and concatenated attributes and the anchor API used by script
 });
 
 it("finds an AWS destination stored in a script constant and assigned to a runtime anchor", async () => {
-	const script = `const destination = '${aws}';\nconst next = playElement('a', '', 'Guide'); next.href = destination; next.target = '_blank';`;
+	const script = `const destination = '${aws}';\nconst next = buildTableElement('a', '', 'Guide'); next.href = destination; next.target = '_blank';`;
 	const result = await sourceLinkReport({ [PAGE]: approved, [SCRIPT]: script });
 
 	assert.equal(result.code, 1, result.stderr);
@@ -73,7 +73,7 @@ it("finds an AWS destination stored in a script constant and assigned to a runti
 	);
 });
 
-for (const makeAnchor of ["document.createElement", "playElement"]) {
+for (const makeAnchor of ["document.createElement", "buildTableElement"]) {
 	for (const tag of ["a", "A"]) {
 		it(`checks the destination of an HTML anchor made by ${makeAnchor}("${tag}")`, async () => {
 			const result = await readScript(

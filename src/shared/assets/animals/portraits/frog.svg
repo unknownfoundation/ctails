@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Frog</title>
-  <desc id="d">A wide green frog's head with two eye domes on top and a straight, unsmiling mouth; both eyes are fixed upward on a fly.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Frog</title>
+  <desc id="drawing-description">A wide green frog's head with two eye domes on top and a straight, unsmiling mouth; both eyes are fixed upward on a fly.</desc>
   <!-- Parts: wide head (flat chin cut by the disc), two eye domes, eyes looking up, mouth cut through to the ground; fine: the fly. -->
   <style>.fine{display:inline}@media (max-width:40px){.fine{display:none}}</style>
   <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>

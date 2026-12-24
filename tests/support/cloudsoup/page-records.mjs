@@ -71,7 +71,7 @@ function cardFields(html, card) {
 		[...listMarkupNodes(cardArticle(html, card))]
 			.flatMap((node) => [
 				node.attributes?.["data-field"],
-				node.attributes?.["data-href-field"],
+				node.attributes?.["data-link-address-field"],
 			])
 			.filter(Boolean),
 	);

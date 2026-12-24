@@ -1,8 +1,8 @@
 a {
-	color: var(--l-link);
+	color: var(--local-link);
 }
 :focus-visible {
-	outline: var(--line) solid var(--l-focus);
+	outline: var(--line) solid var(--local-focus);
 	outline-offset: var(--ring-gap);
 }
 h1,
@@ -13,11 +13,11 @@ h3 {
 /* the skip link waits clipped in its place (no negative offset), and shows on keyboard focus */
 .skip {
 	z-index: 60;
-	top: var(--s-4);
+	top: var(--space-4);
 	min-block-size: var(--target);
 	align-content: center;
 	background: var(--surface);
-	border-radius: var(--r-1);
+	border-radius: var(--radius-1);
 }
 .skip:not(:focus-visible) {
 	clip-path: inset(50%);

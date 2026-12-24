@@ -3,7 +3,7 @@ import { it } from "node:test";
 import { runStyleAudit } from "../../../../report/style-audit/style-audit.mjs";
 
 const scale = {
-	items: [{ tokens: [{ name: "--s-1", $value: "0.5rem" }] }],
+	items: [{ tokens: [{ name: "--space-1", $value: "0.5rem" }] }],
 };
 const spacing = "p { padding: 0.5rem; }";
 const prepareAudit = (product, output) => ({

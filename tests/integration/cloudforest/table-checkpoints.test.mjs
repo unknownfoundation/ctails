@@ -58,8 +58,7 @@ describe("Playing and restoring a table", () => {
 	for (const game of [lastCardGame, ladder, collect, flash])
 		for (const seed of game === lastCardGame ? LAST_CARD_SEEDS : SEEDS) {
 			it(
-				"N079 " +
-					game.id +
+				game.id +
 					" preserves legal moves through restore and emits one terminal event, seed " +
 					seed,
 				(t) => {

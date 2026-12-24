@@ -1,7 +1,6 @@
 // Beats use tenths of a second so CSS and the sound cue share the same family duration.
 import {
 	awardTimingsTenths,
-	FOURTH_AWARD_PLACE_INDEX,
 	sharedSecondAwardsTenths,
 	SOLO_AWARDS_WAVE_TENTHS,
 	THREE_AWARD_PLACES_COUNT,
@@ -20,12 +19,15 @@ import {
 	paintAwardLength,
 } from "../views/award-ceremony.mjs";
 
+// A fourth place identifies the trailing group after a shared second.
+const FOURTH_AWARD_PLACE = 4;
+
 export function calculateEndAwardTiming(groups) {
 	// When a place is shared, its seats take their cue together.
 	const sharedSecond =
 		groups.length === THREE_AWARD_PLACES_COUNT &&
 		groups[1].seats.length === 2 &&
-		groups[2].place === FOURTH_AWARD_PLACE_INDEX;
+		groups[2].place === FOURTH_AWARD_PLACE;
 	if (sharedSecond) return sharedSecondAwardsTenths;
 	if (groups.length > 1) return awardTimingsTenths[groups.length];
 	const finish =

@@ -3,7 +3,7 @@ export const widenCornerRanks = (rank) => {
 		".hand li:not(.gone,.drawn) .card",
 	)) {
 		const value =
-			card.querySelector(".effect-figure") ?? card.querySelector(".rk");
+			card.querySelector(".effect-figure") ?? card.querySelector(".rank");
 		if (value && getComputedStyle(value).clipPath === "none")
 			value.textContent = rank;
 	}

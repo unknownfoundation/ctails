@@ -1,5 +1,5 @@
 /* Keep controls distinguishable with the reader’s forced colours. */
-@media (--q-forced-colors) {
+@media (--condition-forced-colors) {
 	.action-button > span,
 	.choice-face,
 	.press-face,
@@ -7,7 +7,7 @@
 	.bar {
 		border: var(--hair) solid ButtonText;
 	}
-	.len-choices .len-choice input:checked + span {
+	.length-choices .length-choice input:checked + span {
 		forced-color-adjust: none;
 		background: Highlight;
 		color: HighlightText;

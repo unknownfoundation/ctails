@@ -196,7 +196,7 @@ function renderBacks(count) {
 		'<span class="rule-deck-example" style="--rule-backs:' +
 		count +
 		'">' +
-		'<span class="cb"></span>'.repeat(count) +
+		'<span class="card-back"></span>'.repeat(count) +
 		"</span>"
 	);
 }

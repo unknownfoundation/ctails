@@ -22,7 +22,7 @@ export function buildDrawerSideControls({ findElement, side }) {
 	return {
 		readDrawerLink: () =>
 			findElement('a.go[aria-current="page"]', side) ||
-			findElement(".aa.is-current > .go-aa", side),
+			findElement(".side-area.is-current > .go-side-area", side),
 		scrollDrawer: () => {
 			side.scrollTop = 0;
 		},
@@ -152,7 +152,7 @@ export function buildReadingControls(page, keyboard) {
 		},
 		readPanelId: (panel) => panel.id,
 		readFollowMinimum: () => calculateTokenPixels("--follow-min"),
-		readReadingGap: () => calculateTokenPixels("--s-1"),
+		readReadingGap: () => calculateTokenPixels("--space-1"),
 		readScrollY: () => browser.scrollY,
 		readPageHeight: () => root.scrollHeight,
 		onScroll: (callback) =>

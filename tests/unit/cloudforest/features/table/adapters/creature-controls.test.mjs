@@ -12,8 +12,8 @@ const creaturePage = () =>
 	builtDocument(`
 		<button id="outside" class="critter">Outside the table</button>
 		<section id="table">
-			<button id="hedgehog" class="critter c-hedgehog act">Hedgehog</button>
-			<button id="owl" class="critter c-owl">Owl</button>
+			<button id="hedgehog" class="critter creature-hedgehog acting">Hedgehog</button>
+			<button id="owl" class="critter creature-owl">Owl</button>
 			<button id="pause">Pause</button>
 		</section>
 	`);

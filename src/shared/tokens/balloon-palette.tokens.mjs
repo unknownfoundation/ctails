@@ -89,17 +89,17 @@ export default {
 					$type: "color",
 				},
 				{
-					name: "--obj-1",
+					name: "--object-1",
 					$value: "#ffc83d",
 					$type: "color",
 				},
 				{
-					name: "--obj-2",
+					name: "--object-2",
 					$value: "#1f3566",
 					$type: "color",
 				},
 				{
-					name: "--obj-3",
+					name: "--object-3",
 					$value: "#ffffff",
 					$type: "color",
 				},
@@ -108,22 +108,22 @@ export default {
 						"the bright button's block is the sky's high band, so its lifted navy face stands 3.6:1 off it (the block keeps\n     one colour, and a lifted face never takes the block's colour)",
 				},
 				{
-					name: "--act",
+					name: "--action",
 					$value: "#1f3566",
 					$type: "color",
 				},
 				{
-					name: "--act-ink",
+					name: "--action-ink",
 					$value: "#ffffff",
 					$type: "color",
 				},
 				{
-					name: "--act-edge",
+					name: "--action-edge",
 					$value: "#3a93dd",
 					$type: "color",
 				},
 				{
-					name: "--card-act-edge",
+					name: "--card-action-edge",
 					$value: "#3a93dd",
 					$type: "color",
 				},
@@ -149,12 +149,12 @@ export default {
 					$description: "a missed answer, on the line: plain, never red",
 				},
 				{
-					name: "--warn",
+					name: "--warning",
 					$value: "#ffdf8f",
 					$type: "color",
 				},
 				{
-					name: "--warn-ink",
+					name: "--warning-ink",
 					$value: "#15203a",
 					$type: "color",
 				},
@@ -258,7 +258,7 @@ export default {
 					$type: "fontFamily",
 				},
 				{
-					name: "--w-head",
+					name: "--weight-head",
 					$value: "600",
 					$type: "number",
 				},

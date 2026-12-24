@@ -14,7 +14,7 @@ export function bindForestAbout(page, findElement, onVisibilityChange, sound) {
 		onClose: sound,
 		focusOpener: applyFocusReturn,
 	});
-	page.documentElement.classList.replace("no-js", "js");
+	page.documentElement.classList.replace("script-not-ready", "script-ready");
 	page.addEventListener("visibilitychange", onVisibilityChange);
 	return { dialog, open: () => show(trigger) };
 }

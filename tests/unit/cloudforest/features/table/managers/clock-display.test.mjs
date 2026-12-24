@@ -29,7 +29,7 @@ it("projects one elapsed reading and duration at a minute boundary", () => {
 	]);
 });
 
-it("OW.10 elapsed game time shows each second in HH:MM:SS", () => {
+it("elapsed game time shows each second in HH:MM:SS", () => {
 	const readings = [];
 	const context = {
 		gameData: { shared: { timer: { signals: [], lastTicks: [] } } },
@@ -56,7 +56,7 @@ it("OW.10 elapsed game time shows each second in HH:MM:SS", () => {
 	assert.deepEqual(readings, ["00:12:31", "00:12:31", "00:12:32", "00:12:32"]);
 });
 
-it("FW.09 the elapsed clock probe paints the same reading in the table and Pause", () => {
+it("the elapsed clock probe paints the same reading in the table and Pause", () => {
 	const { paint, title, pause } = ownerClock();
 	paint({ activeMs: 1860000 });
 	for (const time of [title, pause])

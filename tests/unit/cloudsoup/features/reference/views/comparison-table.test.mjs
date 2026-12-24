@@ -81,7 +81,7 @@ describe("a condition in a table", () => {
 			line.attributes["data-field"],
 			"made#rows[0].cells[0].condition",
 		);
-		assert.ok(hasClass(line, "cond"));
+		assert.ok(hasClass(line, "condition"));
 		const [first, second] = nodes.filter((node) => node.name === "td");
 		assert.deepEqual(
 			[...listMarkupNodes(first)].filter((node) => node === line),
@@ -110,8 +110,8 @@ describe("a condition in a table", () => {
 		assert.equal(values.length, 2);
 		for (const value of values) {
 			const [figure, condition] = value.children;
-			assert.ok(hasClass(figure, "n"));
-			assert.ok(condition && hasClass(condition, "cond"));
+			assert.ok(hasClass(figure, "cell-figure"));
+			assert.ok(condition && hasClass(condition, "condition"));
 			assert.equal(readTextContent(condition), LONG);
 		}
 	});

@@ -44,7 +44,7 @@ describe("browser runner runs test files one at a time", () => {
 		);
 	});
 
-	it("N24.04 hands Node explicit test files after the flags", () => {
+	it("hands Node explicit test files after the flags", () => {
 		const args = testRunOf(planOf("table"));
 		const files = args.slice(args.indexOf("--test-concurrency=1") + 1);
 		assert.ok(
@@ -59,7 +59,7 @@ describe("browser runner runs test files one at a time", () => {
 		assert.equal(planOf("look").length, 1);
 	});
 
-	it("N006 forwards the literal test-name filter once and keeps dry-run out of Node arguments", () => {
+	it("forwards the literal test-name filter once and keeps dry-run out of Node arguments", () => {
 		const filter = "--test-name-pattern=Forest (reading|play) .*";
 		const args = testRunOf(planOf("all", filter));
 		assert.deepEqual(args.slice(0, 4), [
@@ -78,7 +78,7 @@ describe("browser runner runs test files one at a time", () => {
 		assert.equal(args.filter((arg) => arg === filter).length, 1);
 	});
 
-	it("N008 refuses an unknown suite and prints only the valid Look plan", () => {
+	it("refuses an unknown suite and prints only the valid Look plan", () => {
 		const unknown = dryRun("absent");
 		assert.equal(unknown.status, 2, unknown.stderr + unknown.stdout);
 		assert.match(unknown.stderr, /^browser suite: choose look, table or all$/m);
@@ -102,7 +102,7 @@ describe("browser runner runs test files one at a time", () => {
 			);
 	});
 
-	it("N24.04 starts every browser child with the default Node WebSocket client", () => {
+	it("starts every browser child with the default Node WebSocket client", () => {
 		const [tests, addresses] = planOf("all");
 		assert.equal(tests[0], "--test");
 		assert.deepEqual(addresses, ["tests/e2e/addresses/run.mjs", "all"]);

@@ -120,7 +120,7 @@ const questionOrder = () => {
 			.querySelector("#question-window " + selector)
 			?.getBoundingClientRect()
 			.toJSON();
-	const clock = box(".t-bar"),
+	const clock = box(".timer-bar"),
 		ask = box(".ask"),
 		clue = box(".question-statement") ?? box(".clue"),
 		choices = box(".choices"),
@@ -162,7 +162,7 @@ const recordedAnswer = () => {
 			getComputedStyle(said).textOverflow === "ellipsis",
 		recorded: parseFloat(getComputedStyle(said.querySelector("b")).fontSize),
 		correct: parseFloat(
-			getComputedStyle(document.querySelector("#question-window .ans b"))
+			getComputedStyle(document.querySelector("#question-window .answer b"))
 				.fontSize,
 		),
 	};
@@ -187,7 +187,7 @@ test.describe("Cloud Forest review mends", () => {
 		async (width) => {
 			await open("?state=signal10", width);
 			const final = await page.js(
-				"document.querySelector('.t-word').textContent",
+				"document.querySelector('.timer-word').textContent",
 			);
 			assert.equal(final, "10 s left");
 			assert.equal(
@@ -197,12 +197,12 @@ test.describe("Cloud Forest review mends", () => {
 				"10",
 			);
 			assert.match(
-				await page.js("document.querySelector('.t-fig').textContent"),
+				await page.js("document.querySelector('.timer-figure').textContent"),
 				/0:(10|0[1-9])/,
 			);
 			await open("?state=signal30", width);
 			assert.match(
-				await page.js("document.querySelector('.t-word').textContent"),
+				await page.js("document.querySelector('.timer-word').textContent"),
 				/30 s left/i,
 			);
 		},
@@ -473,7 +473,7 @@ test.describe("Cloud Forest review mends", () => {
 			]) {
 				await openRules("collect", width, fragment);
 				const lists =
-					await page.js(`[...document.querySelectorAll('.rules-page .r-sections section')].filter(section=>
+					await page.js(`[...document.querySelectorAll('.rules-page .rules-sections section')].filter(section=>
         section.checkVisibility() && /heading\\.(game|end)$/.test(section.querySelector('h3').dataset.label)).map(section=>
         [...section.querySelectorAll(':scope > ul > li')].map(li=>({words:li.textContent.trim(),box:li.getBoundingClientRect().toJSON()})))`);
 				assert.ok(
@@ -491,7 +491,7 @@ test.describe("Cloud Forest review mends", () => {
 				);
 				assert.match(
 					await page.js(
-						"document.querySelector('.r-body:not([hidden]) .r-lead') && [...document.querySelectorAll('.r-lead')].find(lead=>lead.checkVisibility()).textContent",
+						"document.querySelector('.rules-body:not([hidden]) .rules-lead') && [...document.querySelectorAll('.rules-lead')].find(lead=>lead.checkVisibility()).textContent",
 					),
 					new RegExp("Fill the " + count + " places"),
 				);
@@ -513,7 +513,7 @@ test.describe("Cloud Forest review mends", () => {
 			const setup = await page.js(`(() => {
         const body=document.querySelector('.set-pages'),foot=document.querySelector('.set-foot');
         const overflow=body.scrollHeight-body.clientHeight,top=foot.getBoundingClientRect().top;
-        const groups=[...body.querySelectorAll('.grp')].filter(group=>group.checkVisibility());
+        const groups=[...body.querySelectorAll('.group')].filter(group=>group.checkVisibility());
         const options=groups.map(group=>{
           const heading=group.querySelector(':scope > :is(legend,h4)');
           const choices=[...group.querySelectorAll(':scope > :is(.set-choices,.area-chips,.len-one,.players)')].find(row=>row.checkVisibility());
@@ -691,7 +691,7 @@ test.describe("Cloud Forest review mends", () => {
 					const state = () =>
 						page.js(`(() => {
           const table=document.querySelector('#table');
-          return [table.dataset.gstate,table.dataset.questionFace,Boolean(table.querySelector('li.picked'))];
+          return [table.dataset.gameState,table.dataset.questionFace,Boolean(table.querySelector('li.picked'))];
         })()`);
 					const tapFace = async () => {
 						const point = await page.js(`(() => {

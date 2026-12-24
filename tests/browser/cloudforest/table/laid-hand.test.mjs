@@ -82,7 +82,7 @@ test.describe("The cards of the hand in turn", () => {
 	test("keep every card's corner in sight, however two neighbours lean, in the largest hand of Collect", async () => {
 		await openTable(page, COLLECT_TABLE, DESKTOP_WIDTH);
 		await page.settle();
-		const corners = await page.js(cornersInSight(".corner .rk"));
+		const corners = await page.js(cornersInSight(".corner .rank"));
 		assert.ok(corners.length >= 2, "cards to compare");
 		assert.deepEqual(
 			corners.filter((isInSight) => !isInSight),

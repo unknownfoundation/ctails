@@ -81,7 +81,10 @@ export function startPage(settings, browser = window, services = family) {
 		layers.hideDrawer(false);
 		layers.hideSearch(false);
 	});
-	layers.bindKeys({ clearSearch: search.clear, isAboutOpen: about.isOpen });
+	layers.bindKeys({
+		clearSearch: search.clearSearchQuery,
+		isAboutOpen: about.isOpen,
+	});
 	const reference = bindReference(
 		page,
 		(isFromResults) => {
@@ -90,12 +93,20 @@ export function startPage(settings, browser = window, services = family) {
 			if (isFromResults()) search.clearSearchQuery();
 		},
 		services.keyboard,
+		() => {
+			about.hide();
+			layers.hideDrawer(false);
+			layers.hideSearch(false);
+		},
 	);
 	reference.showFromAddress({
 		isLayerOpen: () => layers.isLayerOpen() || about.isOpen(),
 		onInitialLayout: layers.applyResponsiveLayout,
 		onResponsiveChange: () => {
 			layers.applyResponsiveLayout();
+			// The phone shows a query only inside its open Search, and closing Search always clears the field.
+			if (page.layout.isNarrow() && !layers.isSearchOpen())
+				search.hideSearchResults();
 			search.applySearchProjection();
 		},
 		onAddress: () => {

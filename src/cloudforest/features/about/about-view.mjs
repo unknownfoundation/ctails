@@ -27,7 +27,7 @@ export function renderAbout({
 	const renderWordSpan = (key) =>
 		`<span data-label="${key}">${renderWord(key)}</span>`;
 	const renderOutsideLink = (address, name) =>
-		`<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${name}${use("mk-out", "out")} <span class="visually-hidden" data-label="common.newTab">${renderWord("common.newTab")}</span></a>`;
+		`<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${name}${use("mark-out", "out")} <span class="visually-hidden" data-label="common.newTab">${renderWord("common.newTab")}</span></a>`;
 	const renderAwsLink = (address, label, key) =>
 		key &&
 		/(?:^|\.)amazon\.com$|(?:^|\.)amazonaws\.com$/.test(

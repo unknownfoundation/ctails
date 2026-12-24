@@ -21,7 +21,7 @@ it("reads a retirement name from the detached result intended for insertion", ()
 	const document = {};
 	const page = {
 		findElement: (selector, scope) => {
-			if (selector === ".nocard > span:first-child" && scope === fragment)
+			if (selector === ".no-card > span:first-child" && scope === fragment)
 				return { textContent: "Example Retirement" };
 			return {};
 		},

@@ -119,6 +119,32 @@ const acquireReviewLock = (lock) => {
 	}
 };
 
+// A pair that would push the index past its byte limit is left out and counted as omitted.
+const takeReviewPair = (index, pair, bytes) => {
+	index.pairs.push(pair);
+	index.bytes += bytes;
+	if (requiredBytes(index) <= index.limit) return true;
+	index.pairs.pop();
+	index.bytes -= bytes;
+	index.omitted++;
+	return false;
+};
+
+const writeReviewImages = (pair, images, { dir, written }) => {
+	for (const [name, data] of [
+		[pair.a, images.a],
+		[pair.b, images.b],
+		[pair.highlight, images.mask],
+	]) {
+		if (!data) continue;
+		const target = file(dir, name);
+		if (existsSync(target))
+			throw new Error("review image already exists: " + target);
+		writeOutput(target, data, LOOK_PREVIEW);
+		written.push(target);
+	}
+};
+
 export const reviewIndex = (output, runner, byteLimit) => {
 	if (!output) return null;
 	const dir = resolveFrameOutputPath(resolve(output), LOOK_PREVIEW);
@@ -183,12 +209,7 @@ export const reviewIndex = (output, runner, byteLimit) => {
 				b: b ? stem + "-B.png" : null,
 				highlight: mask ? stem + "-diff.png" : null,
 			};
-			index.pairs.push(pair);
-			index.bytes += bytes;
-			if (requiredBytes(index) > index.limit) {
-				index.pairs.pop();
-				index.bytes -= bytes;
-				index.omitted++;
+			if (!takeReviewPair(index, pair, bytes)) {
 				if (!warned)
 					writeProblemLine(
 						`review: ${index.limit}-byte limit exceeded at ${meta.state}, ${meta.step}; omitted pairs counted in index.json`,
@@ -196,18 +217,7 @@ export const reviewIndex = (output, runner, byteLimit) => {
 				warned = true;
 				return true;
 			}
-			for (const [name, data] of [
-				[pair.a, a],
-				[pair.b, b],
-				[pair.highlight, mask],
-			]) {
-				if (!data) continue;
-				const target = file(dir, name);
-				if (existsSync(target))
-					throw new Error("review image already exists: " + target);
-				writeOutput(target, data, LOOK_PREVIEW);
-				written.push(target);
-			}
+			writeReviewImages(pair, { a, b, mask }, { dir, written });
 			return true;
 		});
 	};

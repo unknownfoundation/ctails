@@ -313,10 +313,14 @@ function showSetupPage(pageNumber, move) {
 		" " +
 		formatWord("set.of", { count: list.length });
 	const direction =
-		move && pageNumber !== was ? (at > from ? "m-fwd" : "m-back") : "";
+		move && pageNumber !== was
+			? at > from
+				? "page-turn-forward"
+				: "page-turn-back"
+			: "";
 	paintSetupPageMove(setupDialogElement, findElement, label, direction);
 	if (move) {
-		focusQuiet(readSetupDialogHeading(pageDocument, "pg" + pageNumber));
+		focusQuiet(readSetupDialogHeading(pageDocument, "page-" + pageNumber));
 		play("choose");
 	}
 }

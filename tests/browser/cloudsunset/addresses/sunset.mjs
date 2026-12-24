@@ -15,7 +15,7 @@ import { checkSunsetReview } from "./sunset-review.mjs";
 
 // the heron's peck is two animations a trigger: the neck's tilt and the head's reach
 const PECK_PARTS = ["peck-reach", "peck-tilt"];
-// the peck lasts this many of the step --d-4, and a second one would have begun within as many again
+// the peck lasts this many of the step --duration-4, and a second one would have begun within as many again
 const PECK_STEPS = 2;
 const PECK_WAITS = 2;
 const PECKS_BEFORE_FLIGHT = 3;
@@ -178,7 +178,9 @@ const sourceDestinations = (entry) => {
 };
 
 const readDeadlineTiles = (laterId) => {
-	const group = document.getElementById(laterId)?.closest("section.sub");
+	const group = document
+		.getElementById(laterId)
+		?.closest("section.entry-group");
 	const tile =
 		group &&
 		document.querySelector(
@@ -265,7 +267,7 @@ const checkCrossedDeadline = async ({ page, tab, deadlines, checkedOn }) => {
 
 const readVersionYear = (id) => {
 	const row = document.getElementById(id);
-	const group = row?.closest("section.sub");
+	const group = row?.closest("section.entry-group");
 	const date = row?.querySelector(".row-when time");
 	const heading = group?.querySelector("summary time");
 	const count = group?.querySelector("[data-count=rows]");
@@ -408,7 +410,7 @@ const readRegisterAddress = (
 	const check = (condition, message) => {
 		if (!condition) failures.push(message);
 	};
-	const search = document.querySelector("#q");
+	const search = document.querySelector("#find-input");
 	const dialog = document.querySelector("#about");
 	const tiles = document.querySelector(".ends-bar");
 	const wordmark = document.querySelector('[aria-current="page"] .fam-name');
@@ -616,13 +618,13 @@ const readRegisterAddress = (
 		// air by the scale: the controls end and the list begins no further apart than a group's step, and a tile's words
 		// take two lines at most
 		const step = document.createElement("div");
-		step.style.blockSize = "var(--s-6)";
+		step.style.blockSize = "var(--space-6)";
 		document.body.append(step);
 		const GROUP_STEP = step.getBoundingClientRect().height;
 		step.remove();
 		const finderBox = document.querySelector("#finder").getBoundingClientRect();
 		const headBox = document
-			.querySelector("#end-date-set .sec-head")
+			.querySelector("#end-date-set .section-head")
 			.getBoundingClientRect();
 		check(
 			headBox.top - finderBox.bottom <= GROUP_STEP + 1,
@@ -719,7 +721,7 @@ const readRegisterAddress = (
 				);
 			}
 		}
-		const sections = document.querySelector("#end-date-set .sec-body");
+		const sections = document.querySelector("#end-date-set .section-body");
 		const visible = [...sections.children].filter((section) =>
 			section.checkVisibility(),
 		);
@@ -805,7 +807,7 @@ const readRegisterAddress = (
 		check(
 			!/\d+\.\d+\.\d+/.test(body.textContent) &&
 				/^v\d+\.\d+\.\d+$/.test(
-					document.querySelector(".ft .ft-version")?.textContent,
+					document.querySelector(".foot .foot-version")?.textContent,
 				),
 			"the version stands in the foot, not in About",
 		);
@@ -964,7 +966,7 @@ const checkSunsetRemovals = async (page) => {
 	const replays = await page.read(() => {
 		const drawings = [
 			...document.querySelectorAll(
-				".sun-disc, .masthead-large .masthead-logo, .sec-drawing",
+				".sun-disc, .masthead-large .masthead-logo, .section-drawing",
 			),
 		];
 		const motions = (drawing) => drawing.getAnimations({ subtree: true });
@@ -989,7 +991,7 @@ const checkSunsetRemovals = async (page) => {
 		});
 	});
 	assert.ok(
-		replays.some(({ drawing }) => drawing === "sec-drawing"),
+		replays.some(({ drawing }) => drawing === "section-drawing"),
 		"R093 the register has landmark drawings",
 	);
 	assert.deepEqual(
@@ -1012,7 +1014,7 @@ const checkSunsetRemovals = async (page) => {
 	);
 
 	const search = await page.read(() => {
-		const q = document.querySelector("#q");
+		const q = document.querySelector("#find-input");
 		const original = location.search;
 		q.value = "zzzz";
 		q.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1078,7 +1080,9 @@ const checkSunsetHeronPecks = async ({ page, tab, view }) => {
 	const letThePeckEnd = async () => {
 		const step = await page.read(() =>
 			parseFloat(
-				getComputedStyle(document.documentElement).getPropertyValue("--d-4"),
+				getComputedStyle(document.documentElement).getPropertyValue(
+					"--duration-4",
+				),
 			),
 		);
 		await sleep(step * PECK_STEPS * PECK_WAITS);
@@ -1282,7 +1286,7 @@ export const checkSunsetAddress = async ({ page, tab, address, view }) => {
 		);
 		await page.until(
 			() =>
-				document.activeElement === document.querySelector("#q") &&
+				document.activeElement === document.querySelector("#find-input") &&
 				!document.querySelector("#find-empty").checkVisibility(),
 			"Clear the search did not return visible focus to the finder",
 		);

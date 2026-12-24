@@ -147,7 +147,7 @@ export function openQuizPage({
 	const document = builtDocument(html);
 	const modals = bindFixtureDialogs(document);
 	if (quizRows) {
-		for (const row of document.querySelectorAll(".qz")) {
+		for (const row of document.querySelectorAll(".quiz-row")) {
 			if (!quizRows.includes(row.dataset.area)) row.remove();
 		}
 	}
@@ -226,13 +226,16 @@ export function openQuizPage({
 			return intervals.length;
 		},
 		clearInterval() {},
+		// The parts loader bounds each script wait; a page of this fixture answers at once, so the bound never fires.
+		setTimeout: () => 0,
+		clearTimeout() {},
 	};
 	const early = document.querySelector("script:not([src]):not([type])");
 	assert.ok(early, "the page declares its early script");
 	runInNewContext(early.textContent, sandbox);
 	const ready = runQuizScript(bundle, sandbox);
 	const select = (selector) => document.querySelector(selector);
-	const set = select("#d-set");
+	const set = select("#dialog-set");
 	return {
 		document,
 		select,
@@ -266,7 +269,7 @@ export function openQuizPage({
 
 export async function openArea(page, id) {
 	const row = page.document
-		.querySelectorAll(".qz")
+		.querySelectorAll(".quiz-row")
 		.find((button) => button.dataset.area === id);
 	assert.ok(row, "home offers " + id);
 	const loggedBefore = page.logged.length;

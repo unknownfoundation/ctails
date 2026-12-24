@@ -29,7 +29,7 @@
 		"state": "?game=flash&state=question",
 		"steps": [
 			{
-				"press": "[data-g-go=show]",
+				"press": "[data-game-go=show]",
 				"instruction": "Reveal the answer and judging controls."
 			}
 		],

@@ -139,11 +139,14 @@ const renderGrid = (products, rows, differences) => {
 };
 
 const TOKEN_GROUPS = Object.freeze([
-	["Space", /^--s-\d+$/],
-	["Type", /^--(?:t-\d+|lh-[\w-]+|face-(?:head|text|name)|label-w|text-w)$/],
-	["Radius", /^--r-[\w-]+$/],
+	["Space", /^--space-\d+$/],
+	[
+		"Type",
+		/^--(?:type-\d+|line-height-[\w-]+|face-(?:head|text|name)|label-weight|text-weight)$/,
+	],
+	["Radius", /^--radius-[\w-]+$/],
 	["Shadow", /^--[\w-]*shadow[\w-]*$/],
-	["Motion", /^--(?:d-[\w-]+|e-[\w-]+)$/],
+	["Motion", /^--(?:duration-[\w-]+|easing-[\w-]+)$/],
 ]);
 const renderTokenScales = (products) => {
 	const names = new Set(products.flatMap(({ tokens }) => [...tokens.keys()]));

@@ -3,7 +3,7 @@
 	z-index: 2;
 	display: grid;
 	align-content: start;
-	gap: var(--s-1);
+	gap: var(--space-1);
 	min-inline-size: 0;
 }
 .seat[data-at="left"] {
@@ -28,12 +28,12 @@
 	align-items: start;
 	justify-self: start;
 	max-inline-size: 100%;
-	gap: var(--s-1) var(--s-2);
+	gap: var(--space-1) var(--space-2);
 	min-block-size: var(--target);
-	padding: var(--s-1) var(--s-2);
-	--plate-g: var(--night);
-	border-radius: var(--r-3);
-	background: var(--plate-g);
+	padding: var(--space-1) var(--space-2);
+	--plate-ground: var(--night);
+	border-radius: var(--radius-3);
+	background: var(--plate-ground);
 	box-shadow: var(--shadow-lying);
 }
 .portraits {
@@ -44,7 +44,7 @@
 	grid-row: 1 / span 2;
 	align-self: center;
 	position: relative;
-	--pd: var(--game-portrait);
+	--portrait-diameter: var(--game-portrait);
 }
 .who {
 	min-inline-size: 0;
@@ -58,18 +58,23 @@
 }
 .answer-counts {
 	white-space: nowrap;
-	font-size: var(--t-1);
-	line-height: var(--lh-tight);
+	font-size: var(--type-1);
+	line-height: var(--line-height-tight);
 }
-.plate .pts {
+.plate .points {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: 0 var(--s-2);
+	gap: 0 var(--space-2);
 	min-inline-size: 0;
 }
-.plate .portraits:has(.pl:not([hidden])) {
-	margin-inline-end: calc(var(--pl-d) * 0.618 - var(--pd) * 0.146);
+.plate .portraits:has(.place-mark:not([hidden])) {
+	margin-inline-end: calc(
+		var(--place-diameter) *
+		0.618 -
+		var(--portrait-diameter) *
+		0.146
+	);
 }
 .portrait {
 	position: relative;
@@ -109,7 +114,7 @@
 	.card {
 	filter: brightness(var(--waiting-brightness));
 }
-@media (--q-forced-colors) {
+@media (--condition-forced-colors) {
 	.pick:enabled > .card,
 	.seat[aria-current="true"] .plate {
 		outline-color: Highlight;
@@ -121,20 +126,20 @@
 /* Keep the full name available to assistive technology on narrow plates. */
 .who b {
 	display: block;
-	max-inline-size: var(--name-w);
+	max-inline-size: var(--name-width);
 	min-inline-size: 0;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	font: 700 var(--t-1) / var(--lh-tight) var(--display);
+	font: 700 var(--type-1) / var(--line-height-tight) var(--display);
 }
 .place {
 	display: inline-grid;
 	place-items: center;
-	min-inline-size: var(--s-7);
-	min-block-size: var(--s-5);
-	padding: 0 var(--s-2);
-	border-radius: var(--r-round);
+	min-inline-size: var(--space-7);
+	min-block-size: var(--space-5);
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-round);
 	background: var(--paper);
 	color: var(--paper-ink);
 	font-weight: 700;
@@ -161,47 +166,57 @@
 	align-items: baseline;
 	color: var(--ink);
 	font-weight: 700;
-	line-height: var(--lh-tight);
+	line-height: var(--line-height-tight);
 }
-.score .sc {
+.score .score-pair {
 	white-space: nowrap;
 }
-.score .fig {
-	font: 700 var(--t-3) / 1 var(--display);
+.score .figure {
+	font: 700 var(--type-3) / 1 var(--display);
 	color: var(--ink);
 }
-.pl {
+.place-mark {
 	position: absolute;
 	z-index: 1;
-	inset-inline-end: calc(var(--pd) * 0.146 - var(--pl-d) * 0.618);
-	inset-block-end: calc(var(--pd) * 0.146 - var(--pl-d) * 0.618);
+	inset-inline-end: calc(
+		var(--portrait-diameter) *
+		0.146 -
+		var(--place-diameter) *
+		0.618
+	);
+	inset-block-end: calc(
+		var(--portrait-diameter) *
+		0.146 -
+		var(--place-diameter) *
+		0.618
+	);
 	display: grid;
 	place-items: center;
-	inline-size: var(--pl-d);
-	block-size: var(--pl-d);
-	border-radius: var(--r-round);
+	inline-size: var(--place-diameter);
+	block-size: var(--place-diameter);
+	border-radius: var(--radius-round);
 	background: var(--paper);
 	color: var(--paper-ink);
-	box-shadow: 0 0 0 var(--line) var(--plate-g);
-	font: 800 var(--t-1) / 1 var(--display);
+	box-shadow: 0 0 0 var(--line) var(--plate-ground);
+	font: 800 var(--type-1) / 1 var(--display);
 }
-.pl.first {
+.place-mark.first {
 	background: var(--gold);
 	color: var(--gold-ink);
 }
 
 /* The padding below holds each card's shadow inside the scroll box. */
 .hand {
-	--cw: var(--table-hand-width);
+	--card-width: var(--table-hand-width);
 	display: flex;
 	gap: var(--hand-gap);
 	min-inline-size: 0;
 	margin: 0;
-	padding: 0 var(--s-1) var(--s-2);
+	padding: 0 var(--space-1) var(--space-2);
 	list-style: none;
 	overflow: auto hidden;
 	overscroll-behavior-x: contain;
-	scroll-padding-inline: var(--s-1);
+	scroll-padding-inline: var(--space-1);
 	scroll-snap-type: inline proximity;
 	scrollbar-width: thin;
 	scrollbar-color: var(--green) var(--night-deep);
@@ -231,16 +246,16 @@
 	padding: 0;
 	border: 0;
 	background: none;
-	border-radius: var(--r-2);
+	border-radius: var(--radius-2);
 }
 .pick:focus-visible {
-	outline-offset: calc(var(--focus-w) * -1);
+	outline-offset: calc(var(--focus-width) * -1);
 }
 .hand-toggle,
 .hand-count {
 	display: none;
 }
-@media (--q-precise-hover) {
+@media (--condition-precise-hover) {
 	.seat.is-turn
 		.hand
 		> li:hover:not(:has([data-quiet-focus]))
@@ -267,17 +282,17 @@
 	}
 	/* Make room inside the scroll rail without moving the resting row. */
 	.seat .hand:has(> .picked) {
-		padding-block-start: var(--s-2);
-		margin-block-start: calc(-1 * var(--s-2));
+		padding-block-start: var(--space-2);
+		margin-block-start: calc(-1 * var(--space-2));
 	}
 	.seat .hand > .picked {
-		translate: 0 calc(-1 * var(--s-2));
+		translate: 0 calc(-1 * var(--space-2));
 	}
 	.seat .hand:not([data-hand-scroll]) {
 		scrollbar-width: none;
 	}
 	.seat {
-		--game-portrait: var(--s-6);
+		--game-portrait: var(--space-6);
 	}
 	.seat {
 		grid-template-columns: minmax(0, 1fr);
@@ -291,7 +306,7 @@
 		grid-column: 1 / -1;
 		grid-row: 3;
 		translate: 0 calc(var(--rung-bar-offset) - var(--plate-bar-offset));
-		margin-inline: calc(-1 * var(--s-2));
+		margin-inline: calc(-1 * var(--space-2));
 	}
 	.who b {
 		max-inline-size: none;
@@ -299,8 +314,8 @@
 	.table:not([data-hand-table]) .who b {
 		font-size: var(--game-label-min);
 	}
-	.plate .score .fig {
-		font-size: var(--t-1);
+	.plate .score .figure {
+		font-size: var(--type-1);
 	}
 	.table[data-hand-table]:where(:not([data-engine="collect"]))
 		.seat:not(.is-turn)
@@ -313,13 +328,13 @@
 		min-block-size: var(--target);
 		padding: 0;
 		border: 0;
-		border-radius: var(--r-2);
+		border-radius: var(--radius-2);
 		background: none;
 		color: var(--ink);
 	}
 	.hand-toggle svg {
-		inline-size: var(--icon-lg);
-		block-size: var(--icon-lg);
+		inline-size: var(--icon-large);
+		block-size: var(--icon-large);
 		fill: currentColor;
 		rotate: var(--quarter-turn);
 	}
@@ -330,7 +345,7 @@
 		.seat:not(.is-turn)
 		.hand-count {
 		display: inline;
-		font-size: var(--t-1);
+		font-size: var(--type-1);
 	}
 	.table[data-hand-table]:where(:not([data-engine="collect"]))
 		.seat:not(.is-turn):not([data-hand-open])
@@ -349,18 +364,18 @@
 	overflow: visible;
 }
 /* An effect seal keeps the same mark and readable size even on the smallest card. */
-.sp {
+.seal {
 	display: inline-grid;
 	place-items: center;
 	inline-size: var(--seal);
 	block-size: var(--seal);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	background: var(--gold);
 	color: var(--gold-ink);
 	box-shadow: inset 0 0 0 var(--line) var(--paper-ink);
-	font: 800 var(--t-1) / 1 var(--display);
+	font: 800 var(--type-1) / 1 var(--display);
 }
-.sp svg {
+.seal svg {
 	inline-size: var(--game-icon);
 	block-size: var(--game-icon);
 	fill: currentColor;
@@ -369,10 +384,10 @@
 .double-badge {
 	display: inline-grid;
 	place-items: center;
-	min-inline-size: var(--s-7);
-	min-block-size: var(--chip-h);
-	border-radius: var(--r-round);
+	min-inline-size: var(--space-7);
+	min-block-size: var(--chip-height);
+	border-radius: var(--radius-round);
 	background: var(--gold);
 	color: var(--gold-ink);
-	font: 800 var(--t-2) / 1 var(--display);
+	font: 800 var(--type-2) / 1 var(--display);
 }

@@ -33,7 +33,9 @@ import {
 } from "./feature-markup.mjs";
 
 // the one line that runs before the page is drawn: the styles for a page with its script
-const EARLY = `document.documentElement.className = 'js';`;
+const EARLY = `document.documentElement.className = 'script-ready';`;
+// a page whose script never arrives falls back to the styles of a page without one, so no question or answer stays hidden
+const SCRIPT_FAILED = `document.documentElement.className = 'script-not-ready'`;
 // the words the script writes, in the order its features first write them
 const scriptWordKeys = [
 	"question.allAnswered",
@@ -72,7 +74,7 @@ const scriptWordKeys = [
 
 function renderQuizPage(buildStamp, pageAssets) {
 	return `<!DOCTYPE html>
-<html lang="en" class="no-js" data-product="cloudballoon" data-part-list="">
+<html lang="en" class="script-not-ready" data-product="cloudballoon" data-part-list="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,9 +89,9 @@ function renderQuizPage(buildStamp, pageAssets) {
 <script type="application/json" id="rules">${JSON.stringify(quizRules)}</script>
 <script type="application/json" id="catalogue">${formatQuizCatalogue()}</script>
 <script src="sound.js" defer></script>
-<script src="${scriptFile}" defer></script>
+<script src="${scriptFile}" defer onerror="${SCRIPT_FAILED}"></script>
 </head>
-<body class="ft-page">
+<body class="foot-page">
 ${renderLabelledWord("site.skip", {}, "a", ' class="skip" href="#round"')}
 ${renderBar(PRODUCT_ID, { banner: true, used, templatePath: pageAssets.bar })}
 
@@ -101,7 +103,7 @@ ${renderFlightSky()}
 ${renderEntranceClouds()}
 
   <main id="round" tabindex="-1">
-    ${renderLabelledWord("site.name", {}, "h1", ' class="visually-hidden" id="page-h"')}
+    ${renderLabelledWord("site.name", {}, "h1", ' class="visually-hidden" id="page-heading"')}
 <div class="visually-hidden signal-log" role="log" aria-live="polite"></div>
     <p class="visually-hidden restart-say" role="status"></p>
 ${renderQuizHomePage(pageAssets.logos)}

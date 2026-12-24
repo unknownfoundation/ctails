@@ -23,7 +23,7 @@ export const forestControl = (selector, action) => {
 			!phase ||
 			phase.dataset.in
 				.split(" ")
-				.includes(document.querySelector("#table").dataset.gstate)
+				.includes(document.querySelector("#table").dataset.gameState)
 		);
 	});
 	if (!element) return null;

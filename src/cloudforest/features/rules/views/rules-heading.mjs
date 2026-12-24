@@ -7,6 +7,6 @@ export const renderRulesHeading = (
     <div class="title">
       <h1 data-label="game.${game}">${renderWord("game." + game)}</h1>
     </div>
-    <a class="action-button tool wood rules-back" href="index.html"><span>${use("i-back")}<span class="tool-word" data-label="common.back">${renderWord("common.back")}</span></span></a>
+    <a class="action-button tool wood rules-back" href="index.html"><span>${use("icon-back")}<span class="tool-word" data-label="common.back">${renderWord("common.back")}</span></span></a>
   </header>
 `;

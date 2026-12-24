@@ -31,7 +31,7 @@ it("keeps the same checkpoint identity across presentation changes", () => {
 });
 
 describe("Browser stores at a Forest table", () => {
-	it("F06 an absent checkpoint differs from a saved position in either order", () => {
+	it("an absent checkpoint differs from a saved position in either order", () => {
 		const table = { game: "flash", tableId: "x", revision: 0 };
 		assert.equal(isSamePosition(null, null), true);
 		for (const [first, second] of [

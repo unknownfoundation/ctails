@@ -143,7 +143,7 @@ const checkReadyQuestion = async (page) => {
 		const firstPeriod = document.querySelector(".cell[data-group] .cell-press");
 		firstPeriod.click();
 		const changed = link.href;
-		const field = document.querySelector("#q");
+		const field = document.querySelector("#find-input");
 		field.value = "Infrastructure Composer";
 		field.dispatchEvent(new Event("input", { bubbles: true }));
 		const row = document.querySelector("#infrastructure-composer");

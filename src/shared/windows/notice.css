@@ -14,7 +14,7 @@
 	background: var(--sheet);
 	color: var(--card-ink);
 	box-shadow:
-		inset 0 0 0 var(--notice-edge-info) var(--card-edge),
+		inset 0 0 0 var(--notice-edge-information) var(--card-edge),
 		var(--notice-offset) var(--notice-offset) 0 var(--shadow);
 	font: var(--type-body);
 	text-align: start;
@@ -40,7 +40,7 @@
 		inset 0 0 0 var(--notice-edge-error) var(--verdict-wrong),
 		var(--notice-offset) var(--notice-offset) 0 var(--shadow);
 }
-@media (--q-small-screen) {
+@media (--condition-small-screen) {
 	.page-notice[popover] {
 		inset: auto var(--notice-inset) var(--notice-inset) auto;
 		inline-size: var(--notice-width);
@@ -64,11 +64,11 @@
 	grid-area: action;
 	justify-self: end;
 	font: var(--type-label);
-	--l-well: var(--sheet-well);
-	--l-ink: var(--card-ink);
-	--l-soft: var(--card-soft);
-	--l-edge: var(--card-edge);
-	--l-focus: var(--card-focus);
+	--local-well: var(--sheet-well);
+	--local-ink: var(--card-ink);
+	--local-soft: var(--card-soft);
+	--local-edge: var(--card-edge);
+	--local-focus: var(--card-focus);
 	--button-shadow-x: 0px;
 }
 .notice-close-slot {
@@ -83,7 +83,7 @@
 	block-size: var(--notice-close);
 	padding: 0;
 	border: 0;
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	color: var(--card-ink);
 	background: transparent;
 	cursor: pointer;
@@ -105,15 +105,15 @@
 .page-notice [hidden] {
 	display: none;
 }
-@media (--q-hover) {
+@media (--condition-hover) {
 	.notice-close:hover {
 		background: var(--sheet-well);
 	}
 }
-@media (--q-forced-colors) {
+@media (--condition-forced-colors) {
 	.page-notice {
-		outline: var(--notice-edge-info) solid CanvasText;
-		outline-offset: calc(-1 * var(--notice-edge-info));
+		outline: var(--notice-edge-information) solid CanvasText;
+		outline-offset: calc(-1 * var(--notice-edge-information));
 	}
 	.page-notice[data-kind="error"] {
 		outline-width: var(--notice-edge-error);

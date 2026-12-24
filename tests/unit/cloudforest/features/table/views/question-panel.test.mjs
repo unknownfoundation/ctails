@@ -43,7 +43,7 @@ it("clears a stale suit and supplies the timer markup for a timed question", () 
 {
 	const read = readOwnedSource;
 
-	it("OW.11 the revealed answer keeps the highlight and the footer gap", () => {
+	it("the revealed answer keeps the highlight and the footer gap", () => {
 		const css = read("features/table/views/question.css");
 		assert.doesNotMatch(
 			css,

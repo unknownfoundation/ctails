@@ -91,7 +91,7 @@ export function bindTableLeaving({
 	openReplaySetup = reopenSetup;
 }
 
-const NOTE_DURATION_TOKEN = "--snd-note";
+const NOTE_DURATION_TOKEN = "--sound-note";
 export function focusTableAfterPlay(tablePosition, { action, handover }) {
 	if (
 		action === ACTION_RESUME &&

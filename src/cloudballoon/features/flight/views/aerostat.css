@@ -6,36 +6,36 @@
 }
 .flyer {
 	position: absolute;
-	left: calc(var(--fly-start) - var(--aero-w) / 2);
+	left: calc(var(--fly-start) - var(--aerostat-width) / 2);
 	bottom: var(--fly-low);
-	width: var(--aero-w);
+	width: var(--aerostat-width);
 	transform: translate(
 		calc(
-			var(--h) /
+			var(--balloon-height) /
 			var(--steps) *
 			(100cqi - var(--fly-start) - var(--fly-end))
 		),
-		calc(var(--h) / var(--steps) * var(--fly-rise) * -1)
+		calc(var(--balloon-height) / var(--steps) * var(--fly-rise) * -1)
 	);
 }
 .lift {
 	position: relative;
 	transform-origin: 50% 100%;
 }
-.aero {
+.aerostat {
 	display: block;
 	width: 100%;
 	height: auto;
 	overflow: visible;
 }
 /* The burner supplies lift height and the share of the fall duration because both depend on the aerostat's measured position. */
-.lift.is-up > .aero {
+.lift.is-up > .aerostat {
 	translate: 0 calc(var(--up, 0px) * -1);
-	transition: translate var(--puff-rise) var(--e-out);
+	transition: translate var(--puff-rise) var(--easing-out);
 }
-.lift.is-up.is-falling > .aero {
+.lift.is-up.is-falling > .aerostat {
 	transition-duration: calc(var(--puff-fall) * var(--up-fall-share));
-	transition-timing-function: var(--e-in-out);
+	transition-timing-function: var(--easing-in-out);
 }
 .aerostat-flame {
 	opacity: 0;
@@ -43,39 +43,41 @@
 	transform-box: fill-box;
 	transform-origin: 50% 100%;
 	transition:
-		opacity var(--d-2) var(--e-out),
-		transform var(--d-2) var(--e-out);
+		opacity var(--duration-2) var(--easing-out),
+		transform var(--duration-2) var(--easing-out);
 }
 .flame-outer {
-	fill: var(--c-yellow-side);
+	fill: var(--color-yellow-side);
 }
 .flame-inner {
-	fill: var(--c-cloud-front);
+	fill: var(--color-cloud-front);
 }
 .is-puff .aerostat-flame {
 	opacity: 1;
 	transform: none;
-	animation: flame var(--d-3) var(--e-in-out) infinite alternate;
+	animation: flame var(--duration-3) var(--easing-in-out) infinite alternate;
 }
 .sack-size {
 	transform-box: fill-box;
 	transform-origin: 50% 0;
 	transform: scale(var(--sack-scale));
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.gauge {
 		inset: auto;
 		right: calc(var(--page-edge) + var(--rail-gap));
 		top: var(--rail-top);
-		width: var(--aero-w);
-		height: var(--rail-len);
+		width: var(--aerostat-width);
+		height: var(--rail-length);
 		container-type: normal;
 	}
 	.flyer {
 		left: auto;
 		right: 0;
-		bottom: calc(var(--s-1) * -1);
-		transform: translateY(calc(var(--h) / var(--steps) * var(--rail-len) * -1));
+		bottom: calc(var(--space-1) * -1);
+		transform: translateY(
+			calc(var(--balloon-height) / var(--steps) * var(--rail-length) * -1)
+		);
 	}
 }
 @keyframes flame {

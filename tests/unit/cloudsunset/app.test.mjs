@@ -15,7 +15,7 @@ test("an addressed entry lands after search and two frames of laid-out fonts", a
 		false,
 	);
 	assert.equal(page.select("when").value, "4");
-	assert.equal(page.select("q").value, "old");
+	assert.equal(page.select("find-input").value, "old");
 	assert.equal(page.select("old-service").classList.contains("is-open"), false);
 	assert.deepEqual(page.landings, []);
 	await page.settleFonts();
@@ -98,7 +98,7 @@ test("an overflowing page makes room for its scrollbar", (t) => {
 test("keyboard and then pointer focus switch the finder's focus ring", (t) => {
 	const page = registerFixture(t, { globals: true });
 	startPage(page.settings);
-	const field = page.select("q");
+	const field = page.select("find-input");
 	page.emit(page.document, "keydown", { key: "Tab" });
 	page.emit(field, "focus");
 	assert.equal(field.hasAttribute("data-quiet-focus"), false);
@@ -144,7 +144,10 @@ test("pressing text inside an open card leaves it open", async (t) => {
 test("the app arms the group drawing when its observer is available", (t) => {
 	const page = registerFixture(t, { globals: true, observes: true });
 	startPage(page.settings);
-	assert.equal(page.find(".sec-drawing").classList.contains("is-armed"), true);
+	assert.equal(
+		page.find(".section-drawing").classList.contains("is-armed"),
+		true,
+	);
 });
 
 test("the app exposes the dial after setting the script class", (t) => {
@@ -153,7 +156,8 @@ test("the app exposes the dial after setting the script class", (t) => {
 	const query = page.document.querySelector.bind(page.document);
 	const states = [];
 	page.document.querySelector = (selector) => {
-		if (selector === ".sec-lists") states.push(root.classList.contains("js"));
+		if (selector === ".section-lists")
+			states.push(root.classList.contains("script-ready"));
 		return query(selector);
 	};
 	startPage(page.settings);
@@ -164,10 +168,10 @@ test("the app exposes the dial after setting the script class", (t) => {
 test("counts recount after the reader enters a search", (t) => {
 	const page = registerFixture(t, { globals: true });
 	startPage(page.settings);
-	const field = page.select("q");
+	const field = page.select("find-input");
 	field.value = "old";
 	page.emit(field, "input");
-	const count = page.find("#ends-january .sub-n");
+	const count = page.find("#ends-january .group-count");
 	assert.deepEqual(
 		[count.textContent, count.classList.contains("is-recount")],
 		["1", true],

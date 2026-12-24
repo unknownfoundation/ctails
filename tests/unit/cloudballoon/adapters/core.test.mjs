@@ -29,5 +29,5 @@ it("guards no-script before reading page state and converts either CSS time unit
 		}),
 		false,
 	);
-	assert.equal(documentElement.className, "no-js");
+	assert.equal(documentElement.className, "script-not-ready");
 });

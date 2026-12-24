@@ -9,7 +9,7 @@ function readQuestionControlIdentity(control) {
 	const label = control.getAttribute("aria-label");
 	if (label)
 		return JSON.stringify([
-			control.closest("[data-p]")?.dataset.p ?? null,
+			control.closest("[data-seat]")?.dataset.seat ?? null,
 			label,
 		]);
 	return control.dataset.move ?? null;

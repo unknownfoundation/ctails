@@ -58,7 +58,7 @@ export function startQuizPage(settings, readQuizElements) {
 	parameters = settings.reviewQuery;
 	reviewState = parameters.get(reviewParameters.state);
 	if (reviewState === NO_SCRIPT) {
-		document.documentElement.className = "no-js";
+		document.documentElement.className = "script-not-ready";
 		return false;
 	}
 	world = readQuizElement(".world");

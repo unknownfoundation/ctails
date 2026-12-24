@@ -19,11 +19,11 @@ export function buildReadingView({
 			root.classList.add("inks-ready");
 		},
 		paintTabsHeight(height) {
-			root.style.setProperty("--marks-h", height + "px");
+			root.style.setProperty("--marks-height", height + "px");
 		},
 		paintBarHeights({ top, family }) {
 			paintTopBarHeight(root, top);
-			root.style.setProperty("--fam-h", family + "px");
+			root.style.setProperty("--fam-height", family + "px");
 		},
 		paintCurrentPanel(marks, linkAddress) {
 			for (const link of selectElements("a", marks)) {

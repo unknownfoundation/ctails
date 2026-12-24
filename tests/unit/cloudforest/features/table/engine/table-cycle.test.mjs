@@ -21,7 +21,7 @@ import {
 	lastCardTable,
 } from "../../../../../support/cloudforest/sheet-table.mjs";
 
-it("OX.18 offers a deck press when there is no playable card", () => {
+it("offers a deck press when there is no playable card", () => {
 	const seat = "first";
 	const blank = {
 		phase: "choose",

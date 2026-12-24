@@ -5,17 +5,19 @@ import {
 } from "../../../consts/scene-precision.mjs";
 import { paintRestartedAnimation } from "../../../shared/animation.mjs";
 
+export const DARK_ATTRIBUTE = "data-dark";
+
 export function paintSceneDay(root, { share, rise, night }, { dark, atNight }) {
 	root.style.setProperty("--share", share.toFixed(SHARE_DIGITS));
-	root.style.setProperty("--rise-f", rise.toFixed(SHARE_DIGITS));
+	root.style.setProperty("--rise-fraction", rise.toFixed(SHARE_DIGITS));
 	root.style.setProperty("--night", night.toFixed(NIGHT_DIGITS));
-	root.toggleAttribute("data-dark", dark);
+	root.toggleAttribute(DARK_ATTRIBUTE, dark);
 	root.toggleAttribute("data-night", atNight);
 }
 
 export const paintEntered = (root) => root.classList.add("is-entered");
 export const hasEntered = (root) => root.classList.contains("is-entered");
-export const isDark = (root) => root.hasAttribute("data-dark");
+export const isDark = (root) => root.hasAttribute(DARK_ATTRIBUTE);
 export const paintPeckRest = (bird) => bird.classList.remove("is-peck");
 export const paintPeckMotion = (bird) =>
 	paintRestartedAnimation(bird, "is-peck");
@@ -36,4 +38,4 @@ export const paintDrawingPlaying = (drawing, playing) => {
 	else drawing.classList.remove("is-play");
 };
 
-export const readLogoSun = (logo) => logo?.querySelector(".mh-sun");
+export const readLogoSun = (logo) => logo?.querySelector(".masthead-sun");

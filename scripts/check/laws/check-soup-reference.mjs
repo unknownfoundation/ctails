@@ -32,7 +32,7 @@ const isAreaRow = (row) => {
 	return (
 		row.name === "li" &&
 		link?.name === "a" &&
-		hasClass(link, "go-aa") &&
+		hasClass(link, "go-side-area") &&
 		rest.length === 0 &&
 		(!services ||
 			(services.name === "ul" &&
@@ -45,7 +45,7 @@ const isAreaRow = (row) => {
 const isCardSource = (anchor) => {
 	const ancestors = [...readAncestors(anchor.parent)];
 
-	if (!ancestors.some((node) => hasClass(node, "soup-svc"))) return false;
+	if (!ancestors.some((node) => hasClass(node, "soup-service"))) return false;
 
 	const { href } = anchor.attributes;
 
@@ -111,7 +111,7 @@ export const checkSoupReference = ({ path, tree }, findings, products) => {
 				"a card source must be the AWS page mark beside its title, the icon-only mark beside Cost, or a row in its source list",
 			);
 		}
-		if (node.name === "table" && !hasClass(node, "cmp"))
+		if (node.name === "table" && !hasClass(node, "comparison"))
 			writeCheckReport("use the comparison table component");
 		if (
 			node.name === "th" &&
@@ -119,7 +119,7 @@ export const checkSoupReference = ({ path, tree }, findings, products) => {
 			readChildren(node).some(
 				(child) =>
 					child.name === "a" ||
-					(hasClass(child, "ty-name") &&
+					(hasClass(child, "type-name") &&
 						[...listMarkupNodes(child)].some((part) => part.name === "a")),
 			)
 		) {

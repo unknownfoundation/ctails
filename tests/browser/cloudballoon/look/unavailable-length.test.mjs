@@ -12,7 +12,7 @@ const AREA_WITH_SHORT_POOL = "index.html?state=setup&area=identity";
 
 const readChips = () => {
 	const face = (label) => label.querySelector(":scope > span");
-	return [...document.querySelectorAll(".len-choice")]
+	return [...document.querySelectorAll(".length-choice")]
 		.filter(
 			(label) =>
 				label.closest(".setup-length:not([hidden])") &&

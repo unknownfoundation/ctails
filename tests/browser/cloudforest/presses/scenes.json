@@ -9,7 +9,7 @@
 				"instruction": "Confirm the selected choice."
 			},
 			{
-				"press": "button[data-g-go='next']",
+				"press": "button[data-game-go='next']",
 				"instruction": "Continue to the next turn."
 			}
 		]
@@ -187,7 +187,7 @@
 				"instruction": "Mark the answer Missed."
 			},
 			{
-				"press": "[data-g-go='next']",
+				"press": "[data-game-go='next']",
 				"instruction": "Return to the board."
 			}
 		]

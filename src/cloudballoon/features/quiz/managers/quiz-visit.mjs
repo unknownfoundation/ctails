@@ -65,7 +65,7 @@ function onAnswerHistoryStorage() {
 }
 
 export function bindQuizVisit() {
-	rows = listQuizElements(".qz");
+	rows = listQuizElements(".quiz-row");
 	defaultRow =
 		findQuizRow(readQuizElement(SETUP_DIALOG).dataset.area) || rows[0];
 	selectQuizRow(

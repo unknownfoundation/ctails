@@ -132,7 +132,7 @@ test("the range exception applies only between months in period tiles and group 
 	);
 	assert.deepEqual(rows.map((row) => row.element).sort(), [
 		"span.cell-when",
-		"span.sub-when",
+		"span.entry-group-when",
 	]);
 	const range = rows[0];
 	for (const row of rows) {
@@ -163,7 +163,7 @@ test("the range exception applies only between months in period tiles and group 
 	const end = '<time datetime="2027-04">Apr 2027</time>';
 	assert.deepEqual(
 		uses(
-			`<p>${start}${range.text}${end}</p><span class="sub-when">${range.text}</span>`,
+			`<p>${start}${range.text}${end}</p><span class="entry-group-when">${range.text}</span>`,
 		),
 		[false, false],
 	);

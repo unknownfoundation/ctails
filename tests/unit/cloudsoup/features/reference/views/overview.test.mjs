@@ -71,6 +71,6 @@ it("draws a matching live service with the search card's result row", () => {
 		AT,
 		{ isSearchResult: true, definition: null },
 	);
-	assert.match(html, /class="ov-name"/);
+	assert.match(html, /class="overview-service-link"/);
 	assert.doesNotMatch(html, /nocard/);
 });

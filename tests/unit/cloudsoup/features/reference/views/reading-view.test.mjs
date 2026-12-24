@@ -23,9 +23,9 @@ it("paints the supplied sticky and bar heights as root properties", () => {
 	assert.deepEqual(
 		[...writes],
 		[
-			["--marks-h", "42px"],
-			["--top-h", "58px"],
-			["--fam-h", "37px"],
+			["--marks-height", "42px"],
+			["--top-height", "58px"],
+			["--fam-height", "37px"],
 		],
 	);
 });

@@ -237,7 +237,7 @@ test.describe("family component browser states", () => {
 								);
 
 								const marks =
-									await page.js(`[...document.querySelectorAll('.ft a .ft-out')]
+									await page.js(`[...document.querySelectorAll('.foot a .foot-out')]
             .map(icon => ({ width: icon.getBoundingClientRect().width, height: icon.getBoundingClientRect().height }))`);
 								assert.equal(marks.length, 2);
 								assert.ok(marks[0].width > 0 && marks[0].height > 0);

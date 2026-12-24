@@ -34,8 +34,7 @@ The acceptance log keeps the child output and tags each address finding with its
 16. Compare the rendered gaps between neighbours of the same relationship at both widths. The difference is at most 1 px. The collapsing-margin plant must fail (FR.24).
 17. Escape closes the top window or layer. Escape resumes play from Forest’s ordinary pause and leaves a required suit choice in place. Space outside a field or control presses the current main action, including Forest's setup Next and Balloon's report actions, or scrolls a reading page (FR.26).
 18. The keyboard check rejects any product binding on a family key. Soup owns its reading arrows. Forest owns Enter in a name field and on the pause owl (FR.27).
-19. The generated keyboard guides give the scope and action of each family or product key and pass the document check (FR.28).
-20. The family bar names CTales and keeps the products and sound switch in view. Check the phone layout through 40 rem of bar width and the horizontal layout above it.
+19. The family bar names CTales and keeps the products and sound switch in view. Check the phone layout through 40 rem of bar width and the horizontal layout above it.
 
 ## Cloud Soup
 - Check source placement against the [family contract](contract.md#evidence). The numbered source list shows domain, ellipsis and filename. At 360 the domain and ellipsis stay together on the first line. Keep the filename whole where it fits and prefer path boundaries, periods, underscores and changes of case when it is wider than the line. The number column fits two digits and a closing parenthesis with one list gap before the address.

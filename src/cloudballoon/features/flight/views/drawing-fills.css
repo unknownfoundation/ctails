@@ -1,41 +1,41 @@
 .fill-yellow {
-	fill: var(--c-yellow);
+	fill: var(--color-yellow);
 }
 .fill-yellow-side {
-	fill: var(--c-yellow-side);
+	fill: var(--color-yellow-side);
 }
 .fill-navy {
-	fill: var(--c-navy);
+	fill: var(--color-navy);
 }
 .fill-wicker {
-	fill: var(--c-wicker);
+	fill: var(--color-wicker);
 }
 .fill-wicker-dark {
-	fill: var(--c-wicker-dark);
+	fill: var(--color-wicker-dark);
 }
 .fill-sack {
-	fill: var(--c-sack);
+	fill: var(--color-sack);
 }
 .fill-sack-dark {
-	fill: var(--c-sack-dark);
+	fill: var(--color-sack-dark);
 }
 .fill-cloud-front {
-	fill: var(--c-cloud-front);
+	fill: var(--color-cloud-front);
 }
 .fill-cloud-middle {
-	fill: var(--c-cloud-middle);
+	fill: var(--color-cloud-middle);
 }
 .fill-cloud-back {
-	fill: var(--c-cloud-back);
+	fill: var(--color-cloud-back);
 }
 .fill-shade-front {
-	fill: var(--c-shade-front);
+	fill: var(--color-shade-front);
 }
 .fill-shade-middle {
-	fill: var(--c-shade-middle);
+	fill: var(--color-shade-middle);
 }
 .fill-shade-back {
-	fill: var(--c-shade-back);
+	fill: var(--color-shade-back);
 }
 .mask-on {
 	fill: var(--mask-on);

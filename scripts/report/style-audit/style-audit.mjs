@@ -129,7 +129,7 @@ const buildStylesheetAudit = ({
 	lines.push(
 		"### Durations",
 		"",
-		"Two tempos: the interface answers fast (`--d-1` to `--d-3`); the world is watched (`--d-4` to `--d-7`). A world's motion under `--d-4` is **too short**.",
+		"Two tempos: the interface answers fast (`--duration-1` to `--duration-3`); the world is watched (`--duration-4` to `--duration-7`). A world's motion under `--duration-4` is **too short**.",
 		"",
 		renderTableRow([
 			"value",

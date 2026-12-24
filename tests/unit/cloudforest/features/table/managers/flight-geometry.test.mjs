@@ -26,7 +26,7 @@ it("moves between unequal faces by their centres", () => {
 
 	const sampleDuration = 800;
 
-	it("OX.19 automatic and pressed draws use the deal’s card duration", () => {
+	it("automatic and pressed draws use the deal’s card duration", () => {
 		const timing = runForestModules(
 			["features/table/managers/table-motion.mjs"],
 			"\nreadFlightTiming",
@@ -36,7 +36,7 @@ it("moves between unequal faces by their centres", () => {
 			assert.equal(timing(kind).duration, "--dur-card-move");
 	});
 
-	it("OX.20 flight timing maps each flight kind to its own shared duration and easing", () => {
+	it("flight timing maps each flight kind to its own shared duration and easing", () => {
 		const readTiming = runForestModules(
 			["features/table/managers/table-motion.mjs"],
 			"\nreadFlightTiming",
@@ -48,9 +48,9 @@ it("moves between unequal faces by their centres", () => {
 		);
 		assert.deepEqual(
 			{ ...readTiming(drawsFromDeck) },
-			{ duration: sampleDuration, easing: "--e-out" },
+			{ duration: sampleDuration, easing: "--easing-out" },
 		);
-		assert.equal(readTiming(playsFromHand).easing, "--e-out");
+		assert.equal(readTiming(playsFromHand).easing, "--easing-out");
 		assert.throws(() => readTiming("unknown"), /Unknown card flight/);
 	});
 }

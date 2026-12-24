@@ -30,11 +30,11 @@ it("writes the specified symbol without making it focusable", () => {
 		const width = Number(symbol[1]);
 		const [, cx, rx] = symbol[3]
 			.match(
-				/<ellipse class="ln-shade" cx="([\d.]+)" cy="[\d.]+" rx="([\d.]+)"/,
+				/<ellipse class="lantern-shade" cx="([\d.]+)" cy="[\d.]+" rx="([\d.]+)"/,
 			)
 			.map(Number);
 		const base = symbol[3]
-			.match(/<rect class="ln-metal" x="([\d.]+)" y="73" width="([\d.]+)"/)
+			.match(/<rect class="lantern-metal" x="([\d.]+)" y="73" width="([\d.]+)"/)
 			.slice(1)
 			.map(Number);
 		assert.equal(cx, base[0] + base[1] / 2);
@@ -46,7 +46,7 @@ it("writes the specified symbol without making it focusable", () => {
 		for (const joker of ["moth", "firefly", "ladybird", "crow"]) {
 			const symbol =
 				new RegExp(
-					'<symbol id="gi-' + joker + '"[^>]*>([\\s\\S]*?)</symbol>',
+					'<symbol id="game-icon-' + joker + '"[^>]*>([\\s\\S]*?)</symbol>',
 				).exec(sprite)?.[1] ?? "";
 			assert.ok(symbol, joker + " is drawn");
 			for (const suit of ["what", "when", "which", "how"])

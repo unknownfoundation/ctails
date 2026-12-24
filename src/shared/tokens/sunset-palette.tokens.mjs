@@ -93,37 +93,37 @@ export default {
 					$description: "rose is 3.72:1 on the well: lifted",
 				},
 				{
-					name: "--obj-1",
+					name: "--object-1",
 					$value: "#7d64c9",
 					$type: "color",
 				},
 				{
-					name: "--obj-2",
+					name: "--object-2",
 					$value: "#f27a5d",
 					$type: "color",
 				},
 				{
-					name: "--obj-3",
+					name: "--object-3",
 					$value: "#f4a6b1",
 					$type: "color",
 				},
 				{
-					name: "--act",
+					name: "--action",
 					$value: "#f27a5d",
 					$type: "color",
 				},
 				{
-					name: "--act-ink",
+					name: "--action-ink",
 					$value: "#1e1830",
 					$type: "color",
 				},
 				{
-					name: "--act-edge",
+					name: "--action-edge",
 					$value: "#c4583f",
 					$type: "color",
 				},
 				{
-					name: "--card-act-edge",
+					name: "--card-action-edge",
 					$value: "#c4583f",
 					$type: "color",
 				},
@@ -148,12 +148,12 @@ export default {
 					$type: "color",
 				},
 				{
-					name: "--warn",
+					name: "--warning",
 					$value: "#ff9f86",
 					$type: "color",
 				},
 				{
-					name: "--warn-ink",
+					name: "--warning-ink",
 					$value: "#1e1830",
 					$type: "color",
 				},
@@ -255,7 +255,7 @@ export default {
 					$type: "fontFamily",
 				},
 				{
-					name: "--w-head",
+					name: "--weight-head",
 					$value: "700",
 					$type: "number",
 				},

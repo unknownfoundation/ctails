@@ -30,59 +30,51 @@ const renderEfs = (card) =>
 	nodes(reference.renderServiceCard(card, storage, efsPage));
 
 describe("Cloud Soup service details", () => {
-	for (const [caseId, serviceId, section, place, start] of [
+	for (const [serviceId, section, place, start] of [
 		[
-			"A1",
 			"amazon-rds",
 			"how-it-works",
 			"rules",
 			'Amazon Relational Database Service, "How it works" (Amazon EC2):',
 		],
 		[
-			"A2",
 			"amazon-aurora",
 			"db-cluster",
 			"parts",
 			'Amazon Aurora, "database cluster" (Aurora Replica, Cluster endpoint, Primary instance):',
 		],
 		[
-			"A2",
 			"amazon-aurora",
 			"instance-class-types",
 			"choosing",
 			'Amazon Aurora, "DB instance class types" (Aurora serverless, Burstable performance, Memory optimized, Optimized Reads):',
 		],
 		[
-			"A3",
 			"amazon-aurora",
 			"what-makes-the-bill-grow",
 			"cost",
 			'Amazon Aurora, "What makes the bill grow":',
 		],
 		[
-			"A4",
 			"amazon-aurora",
 			"how-it-works",
 			"rules",
 			'Amazon Aurora, "How it works":',
 		],
 	]) {
-		it(
-			caseId + " builds the " + place + " link at the end of " + section,
-			() => {
-				const markup = built(cardPage("databases", serviceId));
-				const panel = nodes(markup).find(
-					(node) => node.attributes?.id === serviceId + "--" + section,
-				);
-				const link = panel.children.filter((node) => node.name).at(-1);
-				assert.equal(link.name, "a");
-				assert.ok(hasClass(link, "web-search-mark"));
-				assert.equal(link.attributes["data-web-search"], "section");
-				const question = new URL(link.attributes.href).searchParams.get("q");
-				assert.ok(question.startsWith(start), question);
-				assert.ok(question.endsWith("?"));
-			},
-		);
+		it("builds the " + place + " link at the end of " + section, () => {
+			const markup = built(cardPage("databases", serviceId));
+			const panel = nodes(markup).find(
+				(node) => node.attributes?.id === serviceId + "--" + section,
+			);
+			const link = panel.children.filter((node) => node.name).at(-1);
+			assert.equal(link.name, "a");
+			assert.ok(hasClass(link, "web-search-mark"));
+			assert.equal(link.attributes["data-web-search"], "section");
+			const question = new URL(link.attributes.href).searchParams.get("q");
+			assert.ok(question.startsWith(start), question);
+			assert.ok(question.endsWith("?"));
+		});
 	}
 
 	it("moves the visible default to the selected type when the supplied ID changes", () => {
@@ -147,17 +139,17 @@ describe("Cloud Soup service details", () => {
 	it("keeps part definitions and purposes without repeating a field name", () => {
 		const elements = nodes(built(efsPage));
 		for (const [className, word] of [
-			["def", "Definition"],
+			["definition", "Definition"],
 			["purpose", "Purpose"],
 		]) {
 			const lines = elements.filter(
 				(node) =>
 					hasClass(node, className) &&
-					node.parent?.attributes?.class === "ty-def",
+					node.parent?.attributes?.class === "type-definition",
 			);
 			assert.ok(lines.length, word);
 			assert.ok(
-				lines.every((line) => !byClass([...listMarkupNodes(line)], "lab")),
+				lines.every((line) => !byClass([...listMarkupNodes(line)], "label")),
 				word,
 			);
 		}
@@ -190,19 +182,19 @@ describe("Cloud Soup service details", () => {
 		}
 	});
 
-	it("T2 draws facts as a regular section with body-size values and item headings", () => {
+	it("draws facts as a regular section with body-size values and item headings", () => {
 		const readStyleToken = readFileSync(
 			DIST + "cloudsoup/cloudsoup.css",
 			"utf8",
 		);
 		const elements = nodes(built(cardPage(storage.id, "amazon-fsx")));
 		const facts = byClass(elements, "facts");
-		assert.ok(hasClass(facts, "sec"));
-		assert.ok(byClass([...listMarkupNodes(facts)], "sec-head"));
-		assert.ok(byClass(elements, "fig-tile"));
+		assert.ok(hasClass(facts, "section"));
+		assert.ok(byClass([...listMarkupNodes(facts)], "section-head"));
+		assert.ok(byClass(elements, "figure-tile"));
 		for (const [selectors, weight, size] of [
-			[["pair-nm", "set-name"], "--w-heavy", "--t-2"],
-			[["fig-val", "fig-of"], "--w-text", "--t-1"],
+			[["pair-name", "set-name"], "--weight-heavy", "--type-2"],
+			[["figure-value", "figure-of"], "--weight-text", "--type-1"],
 		]) {
 			for (const selector of selectors) {
 				assert.match(
@@ -218,7 +210,7 @@ describe("Cloud Soup service details", () => {
 
 	it("keeps the picture before the closed-part rows and draws their individual links", () => {
 		const elements = nodes(built(s3Page));
-		const picture = byClass(elements, "pic");
+		const picture = byClass(elements, "pictures");
 		const parts = byClass(elements, "retire-parts");
 		assert.ok(picture && parts);
 		assert.ok(elements.indexOf(picture) < elements.indexOf(parts));
@@ -252,18 +244,18 @@ describe("Cloud Soup service details", () => {
 	});
 
 	it("holds the lead in the head after the definitions, and holds none where the card has no lead", () => {
-		const head = byClass(nodes(built(efsPage)), "svc-head");
+		const head = byClass(nodes(built(efsPage)), "service-head");
 		const inHead = [...listMarkupNodes(head)];
-		assert.ok(byClass(inHead, "pic"), "the lead is not in the head");
+		assert.ok(byClass(inHead, "pictures"), "the lead is not in the head");
 		assert.ok(
-			inHead.indexOf(byClass(inHead, "defs")) <
-				inHead.indexOf(byClass(inHead, "pic")),
+			inHead.indexOf(byClass(inHead, "definitions")) <
+				inHead.indexOf(byClass(inHead, "pictures")),
 			"the lead is not after the definitions",
 		);
 		const withoutLead = nodes(built(cardPage("databases", "amazon-keyspaces")));
-		assert.ok(byClass(withoutLead, "svc-head"));
+		assert.ok(byClass(withoutLead, "service-head"));
 		assert.equal(
-			withoutLead.some((node) => hasClass(node, "pic")),
+			withoutLead.some((node) => hasClass(node, "pictures")),
 			false,
 		);
 	});
@@ -274,13 +266,13 @@ describe("Cloud Soup service details", () => {
 				.partNotes,
 		);
 		const card = { ...structuredClone(efs), notes: [note] };
-		const head = byClass(renderEfs(card), "svc-head");
+		const head = byClass(renderEfs(card), "service-head");
 		const order = head.children
 			.filter((child) => child.attributes)
 			.map((child) => child.attributes.class.split(" ")[0]);
 		assert.deepEqual(order.slice(0, 2), ["masthead", "retire"]);
 		assert.ok(
-			order.indexOf("pic") > order.indexOf("retire"),
+			order.indexOf("pictures") > order.indexOf("retire"),
 			"the lead does not follow the note",
 		);
 	});
@@ -313,12 +305,12 @@ describe("Cloud Soup service details", () => {
 	});
 
 	it("keeps area squares after removing their masthead counts", () => {
-		for (const [page, content] of [[areaPage("storage"), "ov-grp"]]) {
+		for (const [page, content] of [[areaPage("storage"), "overview-group"]]) {
 			const elements = nodes(built(page));
 			assert.ok(byClass(elements, content), page);
 			assert.ok(
 				!byClass(
-					[...listMarkupNodes(byClass(elements, "ov-head"))],
+					[...listMarkupNodes(byClass(elements, "overview-head"))],
 					"soup-tab",
 				),
 				page,

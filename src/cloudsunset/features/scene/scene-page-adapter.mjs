@@ -24,6 +24,17 @@ export const bindDrawingPress = (drawing, onPress) =>
 export const bindDrawingEnd = (drawing, onEnd, options) =>
 	drawing.addEventListener("animationend", onEnd, options);
 
+export const bindSceneAttributeChange = (
+	root,
+	attribute,
+	onChange,
+	browser = globalThis,
+) =>
+	new browser.MutationObserver(onChange).observe(root, {
+		attributes: true,
+		attributeFilter: [attribute],
+	});
+
 export function bindSceneVisibility(
 	targets,
 	onEntries,

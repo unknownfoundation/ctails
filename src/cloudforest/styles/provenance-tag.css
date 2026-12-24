@@ -7,11 +7,11 @@
 	background: none;
 	color: inherit;
 	font-family: var(--face-text);
-	font-size: var(--t-1);
+	font-size: var(--type-1);
 	font-style: normal;
-	font-weight: var(--text-w);
+	font-weight: var(--text-weight);
 	font-variant-caps: all-small-caps;
 	letter-spacing: var(--tag-track);
-	line-height: var(--lh-text);
+	line-height: var(--line-height-text);
 	white-space: nowrap;
 }

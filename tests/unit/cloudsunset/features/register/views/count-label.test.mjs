@@ -5,7 +5,7 @@ import { registerFixture } from "../../../../../support/cloudsunset/register-fix
 
 test("unchanged counts leave an existing recount animation alone", (t) => {
 	const page = registerFixture(t);
-	const count = page.find(".sub-n");
+	const count = page.find(".group-count");
 	count.classList.add("is-recount");
 	paintCount(count, "2", false);
 	assert.equal(count.classList.contains("is-recount"), true);

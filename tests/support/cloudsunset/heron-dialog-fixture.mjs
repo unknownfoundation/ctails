@@ -31,7 +31,13 @@ export const heronFixture = (withObserver) => {
 	return {
 		bird,
 		starts,
-		visibility: withObserver ? { IntersectionObserver: Observer } : {},
+		// Every browser has a mutation observer; only some lack one of what is in view.
+		visibility: {
+			MutationObserver: class {
+				observe() {}
+			},
+			...(withObserver ? { IntersectionObserver: Observer } : {}),
+		},
 		comesIntoView: () => reportBirdVisibility?.(true),
 		leavesView: () => reportBirdVisibility?.(false),
 		endPeck: () =>

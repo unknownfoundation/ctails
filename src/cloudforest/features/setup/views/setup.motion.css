@@ -1,13 +1,13 @@
 @keyframes page-step-forward {
 	from {
 		opacity: 0;
-		transform: translateX(var(--s-6));
+		transform: translateX(var(--space-6));
 	}
 }
 @keyframes page-step-back {
 	from {
 		opacity: 0;
-		transform: translateX(calc(var(--s-6) * -1));
+		transform: translateX(calc(var(--space-6) * -1));
 	}
 }
 @keyframes fir-grow {

@@ -24,8 +24,8 @@ const STYLESHEET = /\.css$/;
 const SCRIPT = /\.m?js$/;
 const CSS_COMMENTS = /\/\*[\s\S]*?\*\//g;
 const PRODUCT_PATH = /^(?:src|data)\/([^/]+)\//;
-const DURATION_TOKEN = /^--d-/;
-const EASING_TOKEN = /^--e-/;
+const DURATION_TOKEN = /^--duration-/;
+const EASING_TOKEN = /^--easing-/;
 
 const readInlineDeclarations = (path, program, { declarations, findings }) => {
 	for (const { node } of readScriptNodes(program)) {

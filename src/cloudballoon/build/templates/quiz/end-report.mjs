@@ -9,12 +9,12 @@ const renderEndReport = ({
 	renderMasthead,
 	renderLabelledWord,
 	renderCountedWord,
-}) => `    <section class="screen end" id="end" aria-labelledby="end-h">
+}) => `    <section class="screen end" id="end" aria-labelledby="end-heading">
       <div class="card card-surface end-card">
         ${renderMasthead()}
         <div class="end-ordinary">
-          <h2 class="verdict-h" id="end-h" tabindex="-1">${renderCountedWord("end.right", right, "e-up")} ${renderCountedWord("end.review", missedCount, "e-miss")}</h2>
-          ${renderLabelledWord("end.missed", {}, "h3", ' class="sub-h"')}
+          <h2 class="verdict-heading" id="end-heading" tabindex="-1">${renderCountedWord("end.right", right, "e-up")} ${renderCountedWord("end.review", missedCount, "e-miss")}</h2>
+          ${renderLabelledWord("end.missed", {}, "h3", ' class="subheading"')}
           <ol class="missed">
             ${missed}
           </ol>
@@ -26,7 +26,7 @@ const renderEndReport = ({
           </div>
         </div>
         <div class="end-summit">
-          <h2 class="verdict-h" id="summit-h" tabindex="-1">${renderCountedWord("end.right", total, "e-up")} ${renderLabelledWord("end.none")}</h2>
+          <h2 class="verdict-heading" id="summit-heading" tabindex="-1">${renderCountedWord("end.right", total, "e-up")} ${renderLabelledWord("end.none")}</h2>
           <div class="question-actions dialog-sheet-actions">
             <a class="action-button quiet-button other-quizzes" href="${HOME_ADDRESS}"><span>${renderLabelledWord("end.other")}</span></a>
             <button type="button" class="action-button again" data-page-main disabled>${renderLabelledWord("end.again")}</button>

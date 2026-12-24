@@ -19,7 +19,7 @@ it("writes the supplied Rules URL to the real cover link", () => {
 {
 	const read = readOwnedSource;
 
-	it("OX.21 keeps End game, Rules and Play on, in that order, in the one window below the family bar", () => {
+	it("keeps End game, Rules and Play on, in that order, in the one window below the family bar", () => {
 		const template = read("features/table/views/pause.mjs");
 		assert.match(
 			template,

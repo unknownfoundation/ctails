@@ -44,6 +44,7 @@ const splitSubjects = {
 		SITE + "features/table/managers/table-seat-painting.mjs",
 		SITE + "features/table/managers/collect-face-markup.mjs",
 		SITE + "features/table/managers/table-open-position.mjs",
+		SITE + "features/table/managers/table-transition-receipts.mjs",
 	],
 	[SITE + "features/table/managers/table-motion.mjs"]: [
 		SITE + "features/table/managers/start-pile-shuffle-motion.mjs",

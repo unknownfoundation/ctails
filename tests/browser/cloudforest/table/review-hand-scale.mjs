@@ -24,7 +24,7 @@ export const registerReviewHandScale = () => {
 			atWidths(async (width, { page, open, read }) => {
 				await open("?state=choose&turn=2", width);
 				const sizes = await page.js(
-					`['.seat.is-turn .hand .card','.seat:not(.is-turn) .hand .card','.pile-stack','.heap .stack .cb'].map(selector=>document.querySelector(selector)?.offsetWidth)`,
+					`['.seat.is-turn .hand .card','.seat:not(.is-turn) .hand .card','.pile-stack','.heap .stack .card-back'].map(selector=>document.querySelector(selector)?.offsetWidth)`,
 				);
 				assert.ok(
 					sizes[2] > 0 &&

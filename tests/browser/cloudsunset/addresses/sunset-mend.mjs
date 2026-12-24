@@ -37,7 +37,7 @@ const readSearchColumn = () => {
 	const field = controls.find((control) =>
 		control.matches("input[type=search]"),
 	);
-	const list = document.querySelector(".sec-ends > .sec-body");
+	const list = document.querySelector(".section-ends > .section-body");
 	const box = (element) => {
 		const { left, right, top, bottom, width } = element.getBoundingClientRect();
 		return { left, right, top, bottom, width };
@@ -95,7 +95,7 @@ const readEntryLinks = (hash) => {
 	};
 };
 const readScheduleLinks = () => {
-	return [...document.querySelectorAll(".sec-lists .source-link")].map(
+	return [...document.querySelectorAll(".section-lists .source-link")].map(
 		(link) => {
 			const { left, top, width, height } = link.getBoundingClientRect();
 			const tileWidth = link.parentElement.getBoundingClientRect().width;
@@ -126,7 +126,7 @@ const readScheduleLinks = () => {
 const readTitleBlock = () => {
 	const boxes = [
 		".masthead-block",
-		".page-meta",
+		".page-metadata",
 		".checked",
 		".lede",
 		".next",

@@ -5,7 +5,7 @@ import { renderEndingScreen } from "../../../../../../src/cloudforest/features/e
 
 it("draws a hidden ending with focusable heading and accessible starting actions", () => {
 	const html = renderEndingScreen({
-		drawing: '<defs>\n    <g id="w-fox-head"/>\n</defs>',
+		drawing: '<defs>\n    <g id="podium-fox-head"/>\n</defs>',
 		animals: ["fox"],
 		masthead: "<figure>Forest</figure>",
 		renderWord: (key) =>
@@ -15,8 +15,8 @@ it("draws a hidden ending with focusable heading and accessible starting actions
 				"end.missed": "Missed",
 			})[key],
 	});
-	assert.match(html, /aria-labelledby="end-h" hidden/);
-	assert.match(html, /<h1 id="end-h" tabindex="-1">/);
+	assert.match(html, /aria-labelledby="end-heading" hidden/);
+	assert.match(html, /<h1 id="end-heading" tabindex="-1">/);
 	assert.match(html, /id="end-other" href="index.html".*Other game/);
 	assert.match(html, /id="end-again" type="button".*Play again/);
 });

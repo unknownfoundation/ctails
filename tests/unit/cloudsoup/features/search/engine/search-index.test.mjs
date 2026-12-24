@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildPreparedSearchIndex } from "../../../../../../src/cloudsoup/features/search/engine/search-index.mjs";
 
-it("keeps area order while sorting services by name and retaining the first definition", () => {
+it("keeps area order and the order the data gives its services while retaining the first definition", () => {
 	const definition = { text: "First meaning", ref: "sample.definition" };
 	const card = (name, claims = []) => ({
 		name: { text: name },
@@ -24,7 +24,6 @@ it("keeps area order while sorting services by name and retaining the first defi
 		[],
 		{
 			resolveAreaCycle: (id) => (id === "storage" ? 1 : 2),
-			compareNames: new Intl.Collator("en").compare,
 		},
 	);
 	assert.deepEqual(
@@ -33,9 +32,9 @@ it("keeps area order while sorting services by name and retaining the first defi
 	);
 	assert.deepEqual(
 		index.areas[0].cards.map(({ names }) => names),
-		["a a", "z z"],
+		["z z", "a a"],
 	);
-	assert.equal(index.areas[0].cards[0].definition, definition);
+	assert.equal(index.areas[0].cards[1].definition, definition);
 });
 
 it("records the first whole-service retirement status beside its searchable names", () => {
@@ -57,7 +56,6 @@ it("records the first whole-service retirement status beside its searchable name
 		[],
 		{
 			resolveAreaCycle: () => 1,
-			compareNames: () => 0,
 		},
 	);
 	assert.equal(index.areas[0].cards[0].status, "ending");

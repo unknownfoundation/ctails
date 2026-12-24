@@ -1,4 +1,4 @@
-// The part keeps areas in index order and cards in name order. Move only the area being read to the front.
+// The part keeps areas in index order and cards in the order the data gives. Move only the area being read to the front.
 export function selectSearchResults(index, currentAreaId, query) {
 	const groups = [];
 	let total = 0;

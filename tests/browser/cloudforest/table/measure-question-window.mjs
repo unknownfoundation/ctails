@@ -148,7 +148,7 @@ export const measureQuestionWindow = ([
 		action !== "write" &&
 		!actions.some(
 			(button) =>
-				button.dataset.gGo === action ||
+				button.dataset.gameGo === action ||
 				(action === "confirm" && button.matches(".confirm")) ||
 				(action === "reveal" && button.dataset.label === "act.showAnswer"),
 		)

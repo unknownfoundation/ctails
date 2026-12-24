@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Heron</title>
-  <desc id="d">A slate-blue heron in profile, facing left, stern under a dark brow stripe, with a back-swept crest; its beak is so long it sticks out of the medallion.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Heron</title>
+  <desc id="drawing-description">A slate-blue heron in profile, facing left, stern under a dark brow stripe, with a back-swept crest; its beak is so long it sticks out of the medallion.</desc>
   <!-- Parts: neck (straight back, cut by the disc), head, brow stripe, crest (two triangles), eye, cream throat stripe, beak (breaks the ring). -->
   <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>
   <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>

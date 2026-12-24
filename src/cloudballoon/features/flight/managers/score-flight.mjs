@@ -1,5 +1,5 @@
 // Score changes drive the same scene in questions, verdicts and reports.
-import { writeLiveScore } from "../../../shared/live-score.mjs";
+import { writeLiveScore } from "../../../shared/write-live-score.mjs";
 import { readQuizElement, writeWord, world } from "../../../adapters/core.mjs";
 let sunMotion = null;
 
@@ -27,13 +27,13 @@ function stopSunMotion(motion) {
 	world.classList.remove(motion);
 }
 export function showFlightScore({ height, steps, right }) {
-	world.style.setProperty("--h", height);
+	world.style.setProperty("--balloon-height", height);
 	world.style.setProperty("--steps", steps);
-	writeLiveScore(readQuizElement(".flag-n"), right, writeWord);
+	writeLiveScore(readQuizElement(".flag-number"), right, writeWord);
 }
 export function showInitialScore() {
 	sunMotion = null;
-	world.style.setProperty("--h", 0);
+	world.style.setProperty("--balloon-height", 0);
 	world.classList.remove("ending", "landing", "sun-right", "sun-wrong");
 }
 export function startEnding() {

@@ -6,7 +6,7 @@ import { card } from "../../../../../../support/cloudforest/fixtures.mjs";
 import { buildPositionRandom } from "../../../../../../../src/cloudforest/features/table/engine/deck/random-draws.mjs";
 import { selectSampledChoices } from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-sampling.mjs";
 describe("draws", () => {
-	it("33 restores the next draw exactly at every intermediate count", () => {
+	it("restores the next draw exactly at every intermediate count", () => {
 		const uninterrupted = buildSeededRandom(23);
 		for (let draws = 0; draws < 30; draws++)
 			assert.equal(

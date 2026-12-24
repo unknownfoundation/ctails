@@ -1,32 +1,32 @@
 /* the line's scale: quarters, years, and the two ends named */
 .ruler {
 	grid-column: 1 / -1;
-	height: var(--ruler-h);
+	height: var(--ruler-height);
 }
 .ticks {
 	position: absolute;
 	top: 0;
-	left: var(--axis-l);
-	right: var(--axis-r);
-	height: var(--tick-y);
+	left: var(--axis-left);
+	right: var(--axis-right);
+	height: var(--tick-year);
 }
 .tick {
 	position: absolute;
 	top: 0;
-	left: calc(var(--t) * 100%);
+	left: calc(var(--tick-position) * 100%);
 	width: var(--stroke);
-	height: var(--tick-q);
+	height: var(--tick-quarter);
 	margin-left: calc(var(--stroke) / -2);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	background: var(--band);
 }
 .tick.is-year {
-	height: var(--tick-y);
+	height: var(--tick-year);
 	background: var(--ink-soft);
 }
 .tick-label {
 	position: absolute;
-	top: calc(var(--tick-y) + var(--s-1));
+	top: calc(var(--tick-year) + var(--space-1));
 	left: 50%;
 	transform: translateX(-50%);
 	color: var(--ink-soft);
@@ -34,7 +34,7 @@
 }
 .ruler-end {
 	position: absolute;
-	top: calc(var(--s-6) + var(--s-2));
+	top: calc(var(--space-6) + var(--space-2));
 	color: var(--ink-soft);
 	white-space: nowrap;
 	font: var(--type-secondary);
@@ -45,21 +45,21 @@
 .ruler-end.is-end {
 	right: var(--gutter);
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.ruler {
 		grid-area: ruler;
-		height: var(--s-7);
+		height: var(--space-7);
 	}
 	/* the two ends of the line stand on the years' line */
 	.ruler-end {
-		top: calc(var(--tick-y) + var(--s-1));
+		top: calc(var(--tick-year) + var(--space-1));
 	}
 	.ruler-end.is-start {
 		left: auto;
-		right: calc(100% - var(--axis-l) + var(--s-3));
+		right: calc(100% - var(--axis-left) + var(--space-3));
 	}
 	.ruler-end.is-end {
 		right: auto;
-		left: calc(100% - var(--axis-r) + var(--s-3));
+		left: calc(100% - var(--axis-right) + var(--space-3));
 	}
 }

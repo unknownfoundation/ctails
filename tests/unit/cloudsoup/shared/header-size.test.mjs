@@ -8,5 +8,5 @@ it("writes the measured top bar height once in CSS pixels", () => {
 		{ style: { setProperty: (...args) => writes.push(args) } },
 		85,
 	);
-	assert.deepEqual(writes, [["--top-h", "85px"]]);
+	assert.deepEqual(writes, [["--top-height", "85px"]]);
 });

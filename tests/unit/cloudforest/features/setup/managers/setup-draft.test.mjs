@@ -73,7 +73,7 @@ function setupPositionFor(
 describe("Setup draft", () => {
 	for (const count of [1, 2, 3, 4]) {
 		it(
-			"LX.01 at seat count " +
+			"at seat count " +
 				count +
 				", each occupied seat keeps its row’s animal and name",
 			() => {
@@ -115,9 +115,7 @@ describe("Setup draft", () => {
 		[15, false],
 	]) {
 		it(
-			"LR-10c sends the selected " +
-				height +
-				" rungs and caption setting to Start",
+			"sends the selected " + height + " rungs and caption setting to Start",
 			() => {
 				const draft = setupPositionFor(ROWS, buildSeatsForTable, {
 					height,
@@ -131,7 +129,7 @@ describe("Setup draft", () => {
 		);
 	}
 
-	it("LX.01 passes the player count and occupied portraits to the shared seat assignment", () => {
+	it("passes the player count and occupied portraits to the shared seat assignment", () => {
 		const assignments = [];
 		const setup = setupPositionFor(ROWS, (count, portraits) => {
 			assignments.push([count, [...portraits]]);

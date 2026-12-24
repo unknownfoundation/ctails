@@ -59,7 +59,7 @@ const conditions = new Map(
 const forced = (css) =>
 	[
 		...css
-			.replace(/@media\s*\((--q-[a-z-]+)\)/g, (query, name) =>
+			.replace(/@media\s*\((--condition-[a-z-]+)\)/g, (query, name) =>
 				conditions.has(name) ? "@media " + conditions.get(name) : query,
 			)
 			.matchAll(
@@ -71,7 +71,7 @@ const forced = (css) =>
 const sheet = (path) => read(path);
 const quiet = () => {};
 describe("Forest accessibility review", () => {
-	it("T.27 keeps the setup actions in the footer and the question shadow over the unobscured table", () => {
+	it("keeps the setup actions in the footer and the question shadow over the unobscured table", () => {
 		for (const id of ["set"]) {
 			const dialog = index.match(
 				new RegExp('<dialog[^>]+id="' + id + '"[\\s\\S]*?</dialog>'),
@@ -96,7 +96,7 @@ describe("Forest accessibility review", () => {
 			/::after\s*\{[^}]*background: var\(--question-veil\)/,
 		);
 	});
-	it("2 the answer clock warns only under the chosen time, announces a warning once, and offers no control to add time", () => {
+	it("the answer clock warns only under the chosen time, announces a warning once, and offers no control to add time", () => {
 		const SIGNALS = [60, 30, 10],
 			MS = 1000;
 		const heard = [],
@@ -122,7 +122,7 @@ describe("Forest accessibility review", () => {
 			GAME: { all: "all" },
 			MILLISECONDS_PER_SECOND: MS,
 			questionWindow: scope,
-			selectElements: (s) => (s === ".t-word" ? [region] : []),
+			selectElements: (s) => (s === ".timer-word" ? [region] : []),
 			writeSpokenWord: (s) => heard.push(s),
 			lantern: null,
 			lanternLooks: {},
@@ -131,7 +131,7 @@ describe("Forest accessibility review", () => {
 			answerSecondsOf: (ms) => ms / MS,
 			formatClockFigure: (s) =>
 				Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"),
-			CLOCK_FIGURE: ".t-fig .s0",
+			CLOCK_FIGURE: ".timer-figure .timer-chosen",
 		};
 		const paint = runForestModules(
 			[
@@ -189,7 +189,7 @@ describe("Forest accessibility review", () => {
 			/(?:[.#]|\[data-)(?:t-extend|extend[-\w]*|add-minute|one-more-minute)\b/i,
 		);
 	});
-	it("3 selected controls keep a distinct system-colour mark and buttons retain an edge", () => {
+	it("selected controls keep a distinct system-colour mark and buttons retain an edge", () => {
 		for (const [file, selector] of [
 			["features/table/views/question.css", ".choice-item"],
 			["features/setup/views/table-setup.css", ":checked"],
@@ -207,7 +207,7 @@ describe("Forest accessibility review", () => {
 			/CanvasText/,
 		);
 	});
-	it("4 a phone hand card scrolls along both axes and the end scrolls to the top", async () => {
+	it("a phone hand card scrolls along both axes and the end scrolls to the top", async () => {
 		const calls = [];
 		const card = {
 			hasAttribute: () => true,
@@ -238,14 +238,14 @@ describe("Forest accessibility review", () => {
 				end: { dataset: {}, classList: { remove: quiet } },
 				main: { dataset: {} },
 				pageDocument: {
-					getElementById: (id) => (id === "end-h" ? heading : button),
+					getElementById: (id) => (id === "end-heading" ? heading : button),
 				},
 				window: { scrollTo: (options) => calls.push({ ...options }) },
 				readPlayName: () => "Rowan",
 				readEnding: () => ({ groups: [], winners: [] }),
 				END_AGAIN: "end-again",
 				END_OTHER: "end-other",
-				END_HEADING: "end-h",
+				END_HEADING: "end-heading",
 				focusPlay: (element) => calls.push(element),
 			},
 		);
@@ -255,7 +255,7 @@ describe("Forest accessibility review", () => {
 			heading,
 		]);
 	});
-	it("6 About starts as document content and every page loads its fallback stylesheet", () => {
+	it("About starts as document content and every page loads its fallback stylesheet", () => {
 		assert.doesNotMatch(
 			index.match(/<dialog[^>]*id="about"[^>]*>/)[0],
 			/aria-modal/,
@@ -269,10 +269,13 @@ describe("Forest accessibility review", () => {
 				rules,
 				/\.dialog-sheet-reading\[open\]:not\(:modal\)\s*\{[^}]*position:\s*static/,
 			);
-			assert.match(rules, /\.no-js [^{]*button[^{]*\{[^}]*display:\s*none/);
+			assert.match(
+				rules,
+				/\.script-not-ready [^{]*button[^{]*\{[^}]*display:\s*none/,
+			);
 		}
 	});
-	it("9 Another name and the skip link have a full target", () => {
+	it("Another name and the skip link have a full target", () => {
 		for (const [file, selector, axis] of [
 			["features/setup/views/table-setup.css", ".draw-name", "inline"],
 			["styles/page.css", ".skip", "block"],
@@ -287,16 +290,16 @@ describe("Forest accessibility review", () => {
 			);
 		}
 	});
-	it("10 phone product names use the family size", () => {
+	it("phone product names use the family size", () => {
 		const styles = built("cloudforest.css") + built("components.css");
 		assert.match(styles, /--fam-name-(?:size|phone):\s*var\(--[^)]+\)/);
 	});
-	it("11 pause and sleep covers name Play on", () => {
+	it("pause and sleep covers name Play on", () => {
 		const cover = readSourceRecord(read("locales/cover.mjs"));
 		assert.doesNotMatch(cover.slept, /Play on/);
 		assert.match(built("parts/table.js"), /data-label=\\"act.resume/);
 	});
-	it("13 the question owns the clock reading and setup has no card counts", () => {
+	it("the question owns the clock reading and setup has no card counts", () => {
 		const pile = read("features/table/views/pile.mjs");
 		assert.doesNotMatch(pile, /class="time"|class="t-set"/);
 		assert.match(read("features/table/views/question.mjs"), /role="timer"/);

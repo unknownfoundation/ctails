@@ -6,7 +6,7 @@ import { PORT, VIEWS, builtAddress } from "./built-address.mjs";
 import { openPreviewFixture } from "../preview-fixture.mjs";
 
 const PRODUCTS = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
-// The scale's s-1, s-3 and s-4 steps in pixels.
+// The scale's space-1, space-3 and space-4 steps in pixels.
 const STEP_S1 = 4,
 	STEP_S3 = 12,
 	STEP_S4 = 16;
@@ -14,7 +14,7 @@ const STEP_S1 = 4,
 const LEAST_LINES = 4;
 
 const readStrip = () => {
-	const strip = document.querySelector(".ft-in");
+	const strip = document.querySelector(".foot-in");
 	// the site's version stands out of the row's flow on a wider foot; the rows are the items in the flow
 	const flowing = [...strip.children].filter(
 		(item) => getComputedStyle(item).position !== "absolute",
@@ -34,7 +34,7 @@ const readStrip = () => {
 	}
 	const box = strip.getBoundingClientRect(),
 		style = getComputedStyle(strip);
-	const footer = strip.closest(".ft");
+	const footer = strip.closest(".foot");
 	const last = flowing.at(-1).getBoundingClientRect();
 	return {
 		height: box.height,
@@ -43,7 +43,7 @@ const readStrip = () => {
 		linesHeight: rows.reduce((sum, row) => sum + row.bottom - row.top, 0),
 		above: rows[0].top - box.top,
 		below: box.bottom - last.bottom,
-		version: footer.querySelector(".ft-version")?.textContent.trim() ?? null,
+		version: footer.querySelector(".foot-version")?.textContent.trim() ?? null,
 		paddingTop: parseFloat(style.paddingTop),
 		paddingBottom: parseFloat(style.paddingBottom),
 	};

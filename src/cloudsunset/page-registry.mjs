@@ -154,7 +154,7 @@ export default {
 			state: "?peck",
 			shows: "the list at the day the register was checked, as with no address",
 			plays:
-				"the heron plays one peck (two d-4) as soon as it is in view, and rests",
+				"the heron plays one peck (two duration-4) as soon as it is in view, and rests",
 		},
 	],
 };

@@ -3,4 +3,4 @@ export const END_AGAIN = "end-again";
 
 export const END_OTHER = "end-other";
 
-export const END_HEADING = "end-h";
+export const END_HEADING = "end-heading";

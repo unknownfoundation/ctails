@@ -44,7 +44,7 @@ export function paintTableHold(
 	{ questionOpen, held, suitOpen },
 ) {
 	table.toggleAttribute("data-question-open", questionOpen);
-	for (const part of selectElements(".ft,.skip")) part.inert = held;
+	for (const part of selectElements(".foot,.skip")) part.inert = held;
 	for (const part of table.children) {
 		const followCue = questionOpen && part.matches(TABLE_OWL_GROUP);
 		part.inert = held && !part.matches(LIVE_TABLE_PARTS) && !followCue;

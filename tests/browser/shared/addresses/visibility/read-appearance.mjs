@@ -2,7 +2,7 @@
 export const createAppearanceReader = (layout, controls, shadowToken) => {
 	const SOURCE =
 		"a.source-link[href]:not([data-web-search]), a.section-source[href], a[data-address-path][href]";
-	const SCHEDULE_RAIL = ".sec-lists > ul";
+	const SCHEDULE_RAIL = ".section-lists > ul";
 	const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
 	const ROW_HEADING = 'th[scope="row"], [role="rowheader"]';
 	const BLOCK =

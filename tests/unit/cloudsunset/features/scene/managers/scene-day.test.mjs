@@ -11,7 +11,7 @@ test("the public scene entry draws the supplied day at the same precision", (t) 
 		[...page.properties],
 		[
 			["--share", "0.2500"],
-			["--rise-f", "0.5000"],
+			["--rise-fraction", "0.5000"],
 			["--night", "0.500"],
 		],
 	);

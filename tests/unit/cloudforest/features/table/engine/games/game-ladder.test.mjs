@@ -80,17 +80,14 @@ function action(position, table, type) {
 
 describe("Ladder", () => {
 	for (const seats of [1, 2, 3, 4]) {
-		it(
-			"3.01 offers five, ten and fifteen rungs for " + seats + " seats",
-			() => {
-				const offer = offerFor(ladder, makeDeck(80), seats);
-				assert.deepEqual(offer.counts, HEIGHTS);
-				assert.equal(defaultLengthOf("ladder", offer)?.unit, "rungs");
-			},
-		);
+		it("offers five, ten and fifteen rungs for " + seats + " seats", () => {
+			const offer = offerFor(ladder, makeDeck(80), seats);
+			assert.deepEqual(offer.counts, HEIGHTS);
+			assert.equal(defaultLengthOf("ladder", offer)?.unit, "rungs");
+		});
 	}
 
-	it("3.02 opens all four seats at the base and deals in seeded clockwise order", () => {
+	it("opens all four seats at the base and deals in seeded clockwise order", () => {
 		const { table, events } = start({ seats: 4 });
 		assert.deepEqual(table.ladder.rungs, {
 			"seat-0": BASE,
@@ -113,7 +110,7 @@ describe("Ladder", () => {
 		["seat-3", "seat-0", "seat-1", "seat-2"],
 	]) {
 		it(
-			"LR-01 passes clockwise for " +
+			"passes clockwise for " +
 				order.length +
 				" seats regardless of starter advance",
 			() => {
@@ -195,27 +192,24 @@ describe("Ladder", () => {
 			false,
 		],
 	]) {
-		it(
-			"LR-02 restores by invariants alone after a change to " + field,
-			async () => {
-				const position = start({ seed: 36102, random: buildSeededRandom });
-				assert.deepEqual((await position.loadPlayCheckpoint()).table?.covers, [
-					"pause",
-				]);
-				const changed = structuredClone(position.table);
-				change(changed);
-				const restored = await position.loadPlayCheckpoint(changed);
-				assert.equal(Boolean(restored.table), valid);
-				if (valid) {
-					assert.deepEqual(restored.table.zones, changed.zones);
-					assert.equal(restored.table.takenThisTurn, changed.takenThisTurn);
-				}
-				assert.deepEqual(restored.events, []);
-			},
-		);
+		it("restores by invariants alone after a change to " + field, async () => {
+			const position = start({ seed: 36102, random: buildSeededRandom });
+			assert.deepEqual((await position.loadPlayCheckpoint()).table?.covers, [
+				"pause",
+			]);
+			const changed = structuredClone(position.table);
+			change(changed);
+			const restored = await position.loadPlayCheckpoint(changed);
+			assert.equal(Boolean(restored.table), valid);
+			if (valid) {
+				assert.deepEqual(restored.table.zones, changed.zones);
+				assert.equal(restored.table.takenThisTurn, changed.takenThisTurn);
+			}
+			assert.deepEqual(restored.events, []);
+		});
 	}
 
-	it("LR-02 restores the ordered hand and next draw after a refill", async () => {
+	it("restores the ordered hand and next draw after a refill", async () => {
 		const position = mixed();
 		for (let played = 0; played < OPENING_HAND_SIZE; played++) {
 			position.answer("wrong");
@@ -237,7 +231,7 @@ describe("Ladder", () => {
 		assert.deepEqual(rejected.events, []);
 	});
 
-	it("FN.16 the final report lists Ladder misses in play order", () => {
+	it("the final report lists Ladder misses in play order", () => {
 		const position = start({ count: TOP, seats: 2 });
 		const first = position.table.turnSeat;
 		position.answer("wrong");
@@ -256,7 +250,7 @@ describe("Ladder", () => {
 		);
 	});
 
-	it("3.03 each height gives the same six-card opening hands for the same seed", () => {
+	it("each height gives the same six-card opening hands for the same seed", () => {
 		const tables = HEIGHTS.map((count) => start({ count, seats: 4 }).table);
 		for (const table of tables)
 			assert.equal(hand(table).length, OPENING_HAND_SIZE);
@@ -267,9 +261,7 @@ describe("Ladder", () => {
 	});
 
 	for (const [kind, value] of Object.entries(WEIGHTS)) {
-		const caseId =
-			kind === "number" ? "3.04" : kind === "ace" ? "3.06" : "3.05";
-		it(caseId + " a right " + kind + " moves up " + value, () => {
+		it("a right " + kind + " moves up " + value, () => {
 			const position = mixed();
 			play(position, kind, "right", false);
 			assert.equal(position.table.ladder.rungs[SEAT], value);
@@ -278,7 +270,7 @@ describe("Ladder", () => {
 				missedAnswers: 0,
 			});
 		});
-		it("3.07 a missed " + kind + " moves down " + value, () => {
+		it("a missed " + kind + " moves down " + value, () => {
 			const position = mixed();
 			play(position, "ace");
 			play(position, kind, "wrong", false);
@@ -288,7 +280,7 @@ describe("Ladder", () => {
 	}
 
 	for (const outcome of ["wrong", "late"]) {
-		it("3.08 a " + outcome + " ace stops at the base", () => {
+		it("a " + outcome + " ace stops at the base", () => {
 			const position = start();
 			play(position, "number");
 			play(position, "ace", outcome, false);
@@ -301,15 +293,12 @@ describe("Ladder", () => {
 		});
 	}
 
-	for (const [caseId, prior, weight] of [
-		["3.09", "jack", 2],
-		["3.10", "ace", 3],
+	for (const [prior, weight] of [
+		["jack", 2],
+		["ace", 3],
 	]) {
 		it(
-			caseId +
-				" an ace from rung " +
-				weight +
-				" reaches the top and wins on Continue",
+			"an ace from rung " + weight + " reaches the top and wins on Continue",
 			() => {
 				const position = mixed({ count: TOP });
 				play(position, prior);
@@ -325,7 +314,7 @@ describe("Ladder", () => {
 		);
 	}
 
-	it("3.11 a surplus of hard questions gives aces, no joker or court action", () => {
+	it("a surplus of hard questions gives aces, no joker or court action", () => {
 		const position = start();
 		const physical = Object.values(position.table.cardPlaces ?? {});
 		assert.ok(physical.filter(({ kind }) => kind === "ace").length > 1);
@@ -336,7 +325,7 @@ describe("Ladder", () => {
 	});
 
 	for (const kind of ["jack", "queen", "king", "ace"]) {
-		it("3.11 a right " + kind + " gives Ladder no special action", () => {
+		it("a right " + kind + " gives Ladder no special action", () => {
 			const position = mixed();
 			play(position, kind, "right", false);
 			assert.deepEqual(
@@ -352,7 +341,7 @@ describe("Ladder", () => {
 	}
 
 	for (const outcome of ["right", "wrong", "late"]) {
-		it("3.12 a " + outcome + " verdict spends the last card in hand", () => {
+		it("a " + outcome + " verdict spends the last card in hand", () => {
 			const position = start();
 			for (let played = 1; played < OPENING_HAND_SIZE; played++) {
 				position.answer("wrong");
@@ -370,7 +359,7 @@ describe("Ladder", () => {
 		});
 	}
 
-	it("3.13 OX.18 an empty hand takes the top card on a deck press", () => {
+	it("an empty hand takes the top card on a deck press", () => {
 		const position = start();
 		for (let played = 1; played < OPENING_HAND_SIZE; played++) {
 			position.answer("wrong");
@@ -396,7 +385,7 @@ describe("Ladder", () => {
 		);
 	});
 
-	it("LR-03 OX.18 a deck press refills one card even when the last fresh question was right", () => {
+	it("a deck press refills one card even when the last fresh question was right", () => {
 		const position = mixed({
 			count: 15,
 			cards: makeDeck(6),
@@ -416,7 +405,7 @@ describe("Ladder", () => {
 		assert.equal(position.engine.isCheckpointValid(position.table), true);
 	});
 
-	it("3.14 equal rungs are placed by right answers, and seats equal on both share a place", () => {
+	it("equal rungs are placed by right answers, and seats equal on both share a place", () => {
 		const { table } = start({ seats: 3 });
 		const [a, b, c] = table.seats.map((row) => row.id);
 		table.answerCounts[a].rightAnswers = 1;
@@ -427,7 +416,7 @@ describe("Ladder", () => {
 		]);
 	});
 
-	it("3.15 a solo seat keeps the next turn without replacing a card it can still play from its hand", () => {
+	it("a solo seat keeps the next turn without replacing a card it can still play from its hand", () => {
 		const position = start();
 		const opening = hand(position.table);
 		assert.equal(opening.length, OPENING_HAND_SIZE);
@@ -443,7 +432,7 @@ describe("Ladder", () => {
 		assert.equal(position.table.takenThisTurn, 0);
 	});
 
-	it("3.16 keeping or hiding captions preserves the deal, choices, verdict and following turn", () => {
+	it("keeping or hiding captions preserves the deal, choices, verdict and following turn", () => {
 		const enabled = start({ captionShown: true });
 		const hidden = start({ captionShown: false });
 		for (const position of [enabled, hidden]) {
@@ -455,7 +444,7 @@ describe("Ladder", () => {
 		assert.deepEqual(hidden.actions("play"), enabled.actions("play"));
 	});
 
-	it("3.17 the settled miss records the actual step and resulting rung for the owl", () => {
+	it("the settled miss records the actual step and resulting rung for the owl", () => {
 		const position = start();
 		play(position, "number");
 		play(position, "ace", "wrong", false);
@@ -464,7 +453,7 @@ describe("Ladder", () => {
 		assert.equal(position.table.results.at(-1).kind, "ace");
 	});
 
-	it("RM.01 / 3.18 a drawn card plays in the same turn and restores with its question", async () => {
+	it("/ 3.18 a drawn card plays in the same turn and restores with its question", async () => {
 		const position = start({ cards: makeDeck(6) });
 		for (let i = 0; i < OPENING_HAND_SIZE; i++) {
 			position.answer("wrong");
@@ -486,7 +475,7 @@ describe("Ladder", () => {
 		assert.equal(position.table.question.id, table.cardQuestions[top]);
 	});
 
-	it("RM.01 every completed turn has a settled verdict, including turns opened by a draw", () => {
+	it("every completed turn has a settled verdict, including turns opened by a draw", () => {
 		const position = start({ cards: makeDeck(12), seats: 2 });
 		let turns = 0,
 			draws = 0;
@@ -513,7 +502,7 @@ describe("Ladder", () => {
 		);
 	});
 
-	it("RM.05 a rebuild count survives reload and a fresh table starts with the full deck allowance", async () => {
+	it("a rebuild count survives reload and a fresh table starts with the full deck allowance", async () => {
 		const position = mixed({ seats: 2, ruleChanges: { deckRebuildLimit: 2 } });
 		while (!position.table.rebuilds) {
 			if (position.actions("draw").length) position.act("draw");
@@ -528,7 +517,7 @@ describe("Ladder", () => {
 		assert.equal(fresh.table.deckNote, undefined);
 	});
 
-	it("3.18 a solo seat draws after using every held card and never ends by supply", () => {
+	it("a solo seat draws after using every held card and never ends by supply", () => {
 		const position = start({ cards: makeDeck(6) });
 		for (let turn = 0; turn < 7; turn++) {
 			// The game waits for a deck press when there is no play.
@@ -542,7 +531,7 @@ describe("Ladder", () => {
 		assert.equal(position.table.completedTurns, 7);
 	});
 
-	it("3.19 a suited ace binds a lower question when the selected areas have no ace question", () => {
+	it("a suited ace binds a lower question when the selected areas have no ace question", () => {
 		const cards = makeDeck(32)
 			.filter((c) => c.band !== "ace")
 			.map((c, i) => ({ ...c, area: i % 2 ? "two" : "one" }));
@@ -565,7 +554,7 @@ describe("Ladder", () => {
 		);
 	});
 
-	it("LR-10b keeps all four suited aces with independent questions when two areas share evidence", () => {
+	it("keeps all four suited aces with independent questions when two areas share evidence", () => {
 		const cards = [
 			card("a-low", { area: "one", band: "low", rests_on: ["contested"] }),
 			card("a-middle", { area: "one", band: "middle" }),
@@ -595,7 +584,7 @@ describe("Ladder", () => {
 		assert.equal(position.engine.isCheckpointValid(position.table), true);
 	});
 
-	it("LR-10b starts a two-area opening when local hard questions share evidence", () => {
+	it("starts a two-area opening when local hard questions share evidence", () => {
 		const cards = [
 			...makeDeck(8).filter((record) => record.band !== "ace"),
 			card("a-hard-1", { area: "one", band: "ace", rests_on: ["contested"] }),
@@ -615,7 +604,7 @@ describe("Ladder", () => {
 		assert.ok(position.actions("play").length);
 	});
 
-	it("D.A1 a new Ladder setup defaults to the middle height", () => {
+	it("a new Ladder setup defaults to the middle height", () => {
 		const offer = offerFor(ladder, makeDeck(80), 1);
 		assert.deepEqual(defaultLengthOf("ladder", offer), {
 			unit: "rungs",
@@ -623,7 +612,7 @@ describe("Ladder", () => {
 		});
 	});
 
-	it("B.01 the same Ladder engine admits physical places and maps a selected place to a bound question", () => {
+	it("the same Ladder engine admits physical places and maps a selected place to a bound question", () => {
 		const position = start();
 		const id = choice(position, "number");
 		assert.ok(id);
@@ -870,7 +859,7 @@ describe("Ladder", () => {
 			},
 		],
 	]) {
-		it("LR-10e refuses a current position with " + name, () => {
+		it("refuses a current position with " + name, () => {
 			const position = mixed({ seats: 2 });
 			assert.equal(position.engine.isCheckpointValid(position.table), true);
 			const changed = structuredClone(position.table);
@@ -885,7 +874,7 @@ describe("Ladder", () => {
 
 	for (const phase of ["choose", "question", "shown", "judged"]) {
 		it(
-			"LR-10a accepts a live " +
+			"accepts a live " +
 				phase +
 				" checkpoint and refuses a place in the wrong zone",
 			async () => {
@@ -909,7 +898,7 @@ describe("Ladder", () => {
 		);
 	}
 
-	it("LR-10e a Choose question cannot restore in the Say-only shown phase", () => {
+	it("a Choose question cannot restore in the Say-only shown phase", () => {
 		const position = mixed({ way: "pick" });
 		position.act("play");
 		assert.equal(position.engine.isCheckpointValid(position.table), true);
@@ -920,7 +909,7 @@ describe("Ladder", () => {
 		assert.equal(position.engine.isCheckpointValid(shown), false);
 	});
 
-	it("LR-10e a judged Choose checkpoint keeps the picks from its accepted verdict", () => {
+	it("a judged Choose checkpoint keeps the picks from its accepted verdict", () => {
 		const position = mixed({ way: "pick" });
 		position.answer("right");
 		assert.equal(position.engine.isCheckpointValid(position.table), true);
@@ -931,7 +920,7 @@ describe("Ladder", () => {
 		assert.equal(position.engine.isCheckpointValid(changed), false);
 	});
 
-	it("LR-10e rejects a pending play borrowed from the draw pile", () => {
+	it("rejects a pending play borrowed from the draw pile", () => {
 		const position = mixed({ way: "aloud" });
 		position.act("play");
 		const changed = structuredClone(position.table);
@@ -953,7 +942,7 @@ describe("Ladder", () => {
 		assert.equal(accepted, false);
 	});
 
-	it("LR-10e a right choice checkpoint cannot keep a different submitted answer", () => {
+	it("a right choice checkpoint cannot keep a different submitted answer", () => {
 		const position = mixed({ way: "pick" });
 		position.answer("right");
 		const changed = structuredClone(position.table);
@@ -962,7 +951,7 @@ describe("Ladder", () => {
 		assert.equal(position.engine.isCheckpointValid(changed), false);
 	});
 
-	it("LR-10e an unsubmitted choice survives restore before its verdict", async () => {
+	it("an unsubmitted choice survives restore before its verdict", async () => {
 		const position = mixed({ way: "pick" });
 		position.act("play");
 		position.act("pick", { choice: "answer" });
@@ -972,7 +961,7 @@ describe("Ladder", () => {
 		assert.deepEqual(restored.table.results, []);
 	});
 
-	it("LR-02 reconstructs admission when a previously answered candidate lost an evidence conflict", async () => {
+	it("reconstructs admission when a previously answered candidate lost an evidence conflict", async () => {
 		const cards = [
 			...makeDeck(8),
 			card("seen", { band: "low", rests_on: ["contested"] }),
@@ -1010,9 +999,7 @@ describe("Ladder", () => {
 
 	for (const outcome of ["right", "wrong", "late"]) {
 		it(
-			"LR-10e restores a Choose " +
-				outcome +
-				" verdict with its original selection",
+			"restores a Choose " + outcome + " verdict with its original selection",
 			async () => {
 				const position = mixed({ way: "pick" });
 				if (outcome === "late") {

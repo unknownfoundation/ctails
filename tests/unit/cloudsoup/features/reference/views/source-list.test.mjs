@@ -59,7 +59,7 @@ describe("sourceList", () => {
 		);
 	});
 
-	it("L4 numbers each full address and opens its full page in a new tab", () => {
+	it("numbers each full address and opens its full page in a new tab", () => {
 		const markup = sourceList([GUIDE, LIMITS + "#quotas"], OWNER);
 		const entries = entriesOf(markup);
 		assert.deepEqual(
@@ -82,7 +82,7 @@ describe("sourceList", () => {
 		assert.ok(!markup.includes('href="#'));
 	});
 
-	it("F3 uses the family source address with path breaks and a terminal sibling glyph", () => {
+	it("uses the family source address with path breaks and a terminal sibling glyph", () => {
 		const [entry] = entriesOf(sourceList([GUIDE], OWNER));
 		const [address, glyph] = linkOf(entry).children;
 		assert.equal(readTextContent(address), GUIDE);
@@ -90,7 +90,7 @@ describe("sourceList", () => {
 		assert.equal(glyph.name, "svg");
 	});
 
-	it("L4a distinguishes sources with identical filenames by their full addresses", () => {
+	it("distinguishes sources with identical filenames by their full addresses", () => {
 		const fromFirstGuide =
 			"https://docs.aws.amazon.com/example/latest/guide/welcome.html";
 		const fromSecondGuide =

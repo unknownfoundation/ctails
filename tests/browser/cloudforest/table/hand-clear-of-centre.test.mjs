@@ -50,12 +50,12 @@ const measureHands = (pixelTolerance) => {
 			element.checkVisibility({ visibilityProperty: true }),
 		);
 	const centre = shown(
-		".heap .deck, .heap .pile, .heap .timer, .heap .rule, .heap .lbl, .heap .time",
+		".heap .deck, .heap .pile, .heap .timer, .heap .rule, .heap .deck-label, .heap .time",
 	).map((element) => ({
 		name: element.className.split(" ")[0],
 		...box(element),
 	}));
-	const bark = box(document.querySelector(".st-bark"));
+	const bark = box(document.querySelector(".stump-bark"));
 	const table = box(document.querySelector("#table"));
 	const seats = shown(".seat").map((seat) => {
 		const hand = seat.querySelector(".hand");
@@ -137,7 +137,7 @@ const measureHands = (pixelTolerance) => {
 		const plate = box(seat.querySelector(".plate"));
 		const rail = box(hand);
 		return {
-			id: seat.dataset.p,
+			id: seat.dataset.seat,
 			place: seat.dataset.place,
 			turn: seat.classList.contains("is-turn"),
 			scrolls: Boolean(clip),

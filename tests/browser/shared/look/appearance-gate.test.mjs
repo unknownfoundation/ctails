@@ -263,7 +263,7 @@ test.describe("appearance in planted browser pages", () => {
 
 	test("G16 keeps schedule faces equal to the space their longest label needs", async () => {
 		const rail =
-			'<div class="sec-lists"><ul><li><a id="wide" class="source-link" href="#facts"><span>Long<br>label</span></a></li>' +
+			'<div class="section-lists"><ul><li><a id="wide" class="source-link" href="#facts"><span>Long<br>label</span></a></li>' +
 			'<li><a id="short" class="source-link" href="#detail">Short</a></li></ul></div>';
 		const faces =
 			".source-link { min-height:32px; height:auto; font-size: 15px; line-height:1.9; } ";

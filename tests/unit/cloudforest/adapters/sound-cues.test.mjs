@@ -244,7 +244,7 @@ it("reports audio unavailable when the family player is absent", () => {
 	assert.deepEqual(Array.from(status), [false, false]);
 });
 
-it("P233 plays each dealt card and the winner cue and honours mute", () => {
+it("plays each dealt card and the winner cue and honours mute", () => {
 	const position = playToAnEmptyHand();
 	const enabled = score({ ...position, muted: false });
 	const oneCard = score({ muted: false, dealt: ["only-card"] })
@@ -275,11 +275,11 @@ it("P233 plays each dealt card and the winner cue and honours mute", () => {
 {
 	const read = readOwnedSource;
 
-	it("OW.09 card throw uses a short, soft sound without an upward sweep", () => {
+	it("card throw uses a short, soft sound without an upward sweep", () => {
 		const [turn] = readSourceRecord(read("config/sounds.mjs")).sounds.turn;
 		assert.equal(turn.kind, "soft");
 		assert.ok(turn.levelRatio < 1.2 && turn.bandHz < 900);
-		assert.equal(turn.length, "--snd-tick");
+		assert.equal(turn.length, "--sound-tick");
 		assert.equal(turn.sweepToHz, undefined);
 	});
 }

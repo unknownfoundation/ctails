@@ -23,7 +23,7 @@ const trial = (reason, completedTurns, winners, step = 12) => {
 };
 
 describe("Forest run report", () => {
-	it("7.10 and R.A2 separate goal, finite fixture supply, board and unfinished trials", () => {
+	it("separate goal, finite fixture supply, board and unfinished trials", () => {
 		const row = summarizeForestRuns(seats, [
 			trial(FINISHES[0], 3, [first]),
 			trial(FINISHES[1], 5, [second]),
@@ -49,7 +49,7 @@ describe("Forest run report", () => {
 		]);
 	});
 
-	it("7.09 gives one win to an outright first and divides one equally among tied firsts", () => {
+	it("gives one win to an outright first and divides one equally among tied firsts", () => {
 		const row = summarizeForestRuns(seats, [
 			trial("top", 3, [first]),
 			trial("top", 4, [first, second]),

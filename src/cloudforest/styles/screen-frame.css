@@ -1,5 +1,5 @@
 .screen {
-	padding: 0 var(--gutter) var(--s-7);
+	padding: 0 var(--gutter) var(--space-7);
 }
 main > .screen {
 	display: none;
@@ -13,7 +13,7 @@ main > .screen {
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	padding-block: var(--s-4);
+	padding-block: var(--space-4);
 }
 .screen-head .title {
 	position: static;

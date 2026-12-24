@@ -4,6 +4,7 @@ import {
 	paintSearchMatches,
 	paintSearchStatus,
 	paintSearchYear,
+	paintSearchYearKept,
 } from "../../../../../../src/cloudsunset/features/register/views/search-results.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
@@ -42,4 +43,11 @@ test("a year opened by the finder loses both its open and temporary states", () 
 	assert.deepEqual([year.open, year.dataset.findOpened], [true, ""]);
 	paintSearchYear(year, false);
 	assert.deepEqual([year.open, year.dataset.findOpened], [false, undefined]);
+});
+
+test("a year kept open past the search loses only its temporary state", () => {
+	const year = builtDocument("<details></details>").querySelector("details");
+	paintSearchYear(year, true);
+	paintSearchYearKept(year);
+	assert.deepEqual([year.open, year.dataset.findOpened], [true, undefined]);
 });

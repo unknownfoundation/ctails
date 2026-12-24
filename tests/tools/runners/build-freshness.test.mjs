@@ -158,7 +158,7 @@ describe("acceptance build freshness", () => {
 		assert.equal(after.stdout, "");
 	});
 
-	it("N016 refuses a missing declared part in an otherwise current build", () => {
+	it("refuses a missing declared part in an otherwise current build", () => {
 		const root = acceptanceFixture();
 		unlinkSync(join(root, "dist/cloudsunset/parts/retirements.js"));
 		const result = accept(root);
@@ -167,7 +167,7 @@ describe("acceptance build freshness", () => {
 		assert.equal(result.stdout, "");
 	});
 
-	it("R07 names the missing consumed font before any child and accepts the intact build", () => {
+	it("names the missing consumed font before any child and accepts the intact build", () => {
 		const root = acceptanceFixture();
 		const intact = accept(root);
 		assert.equal(intact.status, 0, intact.stdout + intact.stderr);

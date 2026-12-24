@@ -10,13 +10,13 @@ Search filters by name, including both names of a rename. Open an entry for its 
 
 ## Review the Date Dial
 
-[States](states.md) gives the month and day parameter forms and the entry addresses. Open an earlier day to see which deadlines are still ahead of it. Select a day further along the dial to see which entries move to “Ended by”. The page registry holds the exact dates for those checks.
+The [address parameters](../../src/cloudsunset/parameters.mjs) give the month and day parameter forms, and the [page registry](../../src/cloudsunset/page-registry.mjs) gives the entry addresses. Open an earlier day to see which deadlines are still ahead of it. Select a day further along the dial to see which entries move to “Ended by”. The page registry holds the exact dates for those checks.
 
-[Keyboard](keyboard.md) lists dial and register actions. The Design System shows the dial, search and entry states. Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../development/tests.md#browser-runs).
+The [keyboard map](../../src/cloudsunset/config/keyboard.mjs) lists dial and register actions. The Design System shows the dial, search and entry states. A comparison needs a [reference build or design](../development/tests.md#browser-runs).
 
 ## Maintain the Register
 
-[Data](data.md) traces an entry from its record to its note, icon and source link. [Configuration](config.md) covers the dial window, the steps of urgency and entry artwork. [Assets](assets.md) lists the app’s drawings and artwork credits.
+The records under [`data/cloudsunset/`](../../data/cloudsunset/) hold the entries with their notes, icons and source links. The [settings](../../src/cloudsunset/config/) cover the dial window, the steps of urgency and entry artwork. [Assets](assets.md) lists the app’s drawings and artwork credits.
 
 Edit Sunset’s interface labels in its locale namespaces. The [interface words reference](../family/locales.md) explains the shared and product namespaces.
 

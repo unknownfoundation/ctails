@@ -21,7 +21,7 @@ test("only the live field’s entered text is reported to the finder", (t) => {
 		() => {},
 	);
 	writeSearchText("OLD");
-	page.emit(page.select("q"), "input");
+	page.emit(page.select("find-input"), "input");
 	assert.deepEqual(typed, ["OLD"]);
 	assert.equal(readSearchText(), "OLD");
 	assert.deepEqual(readSearchNames(), ["old service", "new service"]);

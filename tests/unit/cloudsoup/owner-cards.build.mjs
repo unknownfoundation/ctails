@@ -22,12 +22,12 @@ const card = (area, record) => [
 const has = (node, name) => node.attributes?.class?.split(" ").includes(name);
 const s3Nodes = () => card("storage", s3);
 
-it("OW.01 every card has a coloured, non-link group pill under its name", () => {
+it("every card has a coloured, non-link group pill under its name", () => {
 	const readStyleToken = readFileSync(
 		new URL("../../../dist/cloudsoup/cloudsoup.css", import.meta.url),
 		"utf8",
 	);
-	assert.match(readStyleToken, /\.soup-tabs[^{}]*\{[^}]*--r-pill/);
+	assert.match(readStyleToken, /\.soup-tabs[^{}]*\{[^}]*--radius-pill/);
 	for (const { id, services } of AREAS)
 		for (const service of services) {
 			const heading = card(id, service).find((node) => has(node, "soup-tabs"));
@@ -39,7 +39,7 @@ it("OW.01 every card has a coloured, non-link group pill under its name", () => 
 		}
 });
 
-it("OW.02 card prose keeps the words of in-card jumps in plain text", () => {
+it("card prose keeps the words of in-card jumps in plain text", () => {
 	const subjects = s3Nodes().filter(
 		(node) => has(node, "ours") || has(node, "see"),
 	);
@@ -67,7 +67,7 @@ for (const [areaId, id] of [
 	});
 }
 
-it("OW.03 each retired S3 feature names the feature once and links to Sunset", () => {
+it("each retired S3 feature names the feature once and links to Sunset", () => {
 	const notices = s3Nodes().filter(
 		(node) => has(node, "is-part") && has(node, "retire"),
 	);
@@ -113,13 +113,13 @@ it("OW.03 each retired S3 feature names the feature once and links to Sunset", (
 			(node) => node.name,
 		);
 		assert.ok(has(name, "part-name"));
-		assert.ok(has(status, "st"));
-		assert.ok(has(successor, "repl"));
+		assert.ok(has(status, "status-mark"));
+		assert.ok(has(successor, "replacement"));
 		assert.equal(link.name, "a");
 	}
 });
 
-it("OW.04 every Soup Search the web button has its outward mark", () => {
+it("every Soup Search the web button has its outward mark", () => {
 	const links = [
 		...listMarkupNodes(parseHtml(built(cardPage("storage", s3.id)))),
 	].filter((node) => node.attributes?.["data-web-search"]);

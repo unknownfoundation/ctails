@@ -1,5 +1,5 @@
 /* The bowl is a picture, not a control. Its transient letters take no pointer and the scene removes them after motion. */
-.mh-home {
+.masthead-home {
 	position: relative;
 }
 .mast {
@@ -7,13 +7,13 @@
 }
 .masthead-large .masthead-name {
 	position: relative;
-	padding: var(--s-2) var(--s-3) var(--s-3);
-	border-radius: var(--r-3);
+	padding: var(--space-2) var(--space-3) var(--space-3);
+	border-radius: var(--radius-3);
 	background: var(--yellow);
 }
 /* Keep the side column's head height between the overview and the card so the search and list never jump. */
 .masthead-card,
-.on-card .mh-home {
+.on-card .masthead-home {
 	display: none;
 }
 .on-card .masthead-card {
@@ -38,12 +38,12 @@
 	inset-block-start: 40%;
 	inset-inline-start: 44%;
 	opacity: 0;
-	font: var(--w-head) var(--t-2) / 1 var(--face-head);
+	font: var(--weight-head) var(--type-2) / 1 var(--face-head);
 	color: var(--blue);
 	white-space: nowrap;
 }
 .soup-bits b {
-	animation: soup-bit var(--d-6) var(--e-in-out) both;
+	animation: soup-bit var(--duration-6) var(--easing-in-out) both;
 }
 /* the three start along the bowl's rim (37 to 79 % of the logo's width) */
 .soup-bits b:nth-child(2) {
@@ -53,10 +53,10 @@
 	inset-inline-start: 74%;
 }
 .soup-bits b:nth-child(2) {
-	animation-delay: var(--d-3);
+	animation-delay: var(--duration-3);
 }
 .soup-bits b:nth-child(3) {
-	animation-delay: calc(var(--d-3) * 2);
+	animation-delay: calc(var(--duration-3) * 2);
 }
 
 @keyframes soup-bit {
@@ -77,5 +77,30 @@
 	100% {
 		opacity: 0;
 		transform: translate(-50%, 0) scale(0.6);
+	}
+}
+
+.phone-head-masthead {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.phone-head-masthead .masthead-content {
+	justify-content: center;
+}
+
+/* a phone's head holds the masthead and two round buttons: the large logo is a step smaller there (64, not 88), so
+   the plate and its tab stand clear of the menu's button at 360 */
+.phone-head-masthead .masthead-block {
+	--masthead-logo-extra-large: var(--space-8);
+	--masthead-gap: var(--space-2);
+}
+
+@media (--condition-desktop) {
+	.side-column-top .masthead-block {
+		--masthead-logo-extra-large: var(--space-8);
+		--masthead-gap: var(--space-2);
+	}
+	.side-column-top .masthead-large .masthead-name {
+		font-size: var(--type-4);
 	}
 }

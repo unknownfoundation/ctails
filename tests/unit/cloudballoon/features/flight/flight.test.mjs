@@ -19,7 +19,7 @@ it("connects the sky pointer and masthead press", (test) => {
 		nodes: {
 			".world": world,
 			".masthead-large .masthead-aerostat": logo,
-			".flyer .aero": element("aerostat"),
+			".flyer .aerostat": element("aerostat"),
 			".sun": element("sun"),
 		},
 		globals: { requestAnimationFrame() {} },

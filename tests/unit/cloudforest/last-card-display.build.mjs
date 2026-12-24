@@ -60,7 +60,7 @@ describe("Last card instructions", () => {
 	]) {
 		for (const remaining of [0, 1]) {
 			it(
-				"AF.02 a right " +
+				"a right " +
 					kind +
 					" with " +
 					remaining +

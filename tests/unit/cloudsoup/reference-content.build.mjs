@@ -37,7 +37,7 @@ const groupsOn = (nodes, area, path) => {
 	const main = nodes.find((node) => node.name === "main");
 	assert.ok(main, path);
 	const groups = [...listMarkupNodes(main)].filter((node) =>
-		hasClass(node, "ov-grp"),
+		hasClass(node, "overview-group"),
 	);
 	assert.deepEqual(
 		groups.map((group) => group.attributes["data-group"]),
@@ -50,7 +50,7 @@ const groupsOn = (nodes, area, path) => {
 		);
 		assert.deepEqual(
 			[...listMarkupNodes(group)]
-				.filter((node) => hasClass(node, "ov-nm"))
+				.filter((node) => hasClass(node, "overview-service-name"))
 				.map(readTextContent),
 			shortNames,
 			path,
@@ -120,7 +120,7 @@ describe("Cloud Soup reference pages", () => {
 		assert.ok(defaults.length > 0);
 		assert.ok(
 			defaults.every(
-				(node) => hasClass(node, "lab") && hasClass(node.parent, "dflt"),
+				(node) => hasClass(node, "label") && hasClass(node.parent, "default"),
 			),
 		);
 		assert.ok(
@@ -129,7 +129,7 @@ describe("Cloud Soup reference pages", () => {
 					(node) =>
 						node.type === "element" && /^Default$/.test(readTextContent(node)),
 				)
-				.every((node) => hasClass(node, "lab")),
+				.every((node) => hasClass(node, "label")),
 		);
 	});
 
@@ -247,10 +247,10 @@ describe("Cloud Soup reference pages", () => {
 		assert.ok(comparisons > 0);
 	});
 
-	it("M1 lists the open area’s services directly, with the current service marked", () => {
+	it("lists the open area’s services directly, with the current service marked", () => {
 		const nodes = elements(efsPage);
 		const currentArea = nodes.find(
-			(node) => hasClass(node, "aa") && hasClass(node, "is-current"),
+			(node) => hasClass(node, "side-area") && hasClass(node, "is-current"),
 		);
 		const list = currentArea.children.find((node) =>
 			hasClass(node, "side-rows"),
@@ -288,14 +288,14 @@ describe("Cloud Soup reference pages", () => {
 			DIST + "cloudsoup/cloudsoup.css",
 			"utf8",
 		);
-		assert.match(readStyleToken, /\.cmp\s*\{[^}]*color:\s*var\(--ink\)/);
+		assert.match(readStyleToken, /\.comparison\s*\{[^}]*color:\s*var\(--ink\)/);
 		assert.match(
 			readStyleToken,
-			/\.cmp thead th\s*\{[^}]*font-weight:\s*var\(--w-strong\)/,
+			/\.comparison thead th\s*\{[^}]*font-weight:\s*var\(--weight-strong\)/,
 		);
 		assert.doesNotMatch(
 			readStyleToken,
-			/(?:\.cmp[^{}]*|\.retire-dates)\s*\{[^}]*color:\s*var\(--ink-soft\)/,
+			/(?:\.comparison[^{}]*|\.retire-dates)\s*\{[^}]*color:\s*var\(--ink-soft\)/,
 		);
 		assert.match(
 			readStyleToken,

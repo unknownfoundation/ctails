@@ -1,6 +1,7 @@
 // Opening a link in another tab keeps this sitting available in its own tab.
 import { sittingState } from "./sitting-state.mjs";
 import { hideOpenDialog, showDialog } from "./dialogs.mjs";
+import { isInSiteBar } from "../../../../shared/navigation/bind-site-bar.mjs";
 import { readQuizElement } from "../../../adapters/core.mjs";
 import {
 	LINK_WITH_ADDRESS,
@@ -24,7 +25,7 @@ export function bindQuizLeave(isMastheadLink) {
 			const link = event.target.closest(LINK_WITH_ADDRESS);
 			if (!link || !isPlaying() || link.getAttribute("aria-current")) return;
 			if (
-				!isMastheadLink(link) ||
+				!(isMastheadLink(link) || isInSiteBar(link)) ||
 				link.target === "_blank" ||
 				event.ctrlKey ||
 				event.metaKey ||

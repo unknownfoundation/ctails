@@ -1,13 +1,13 @@
-.is-board-stepping .g:not(.g-flash) > * {
-	animation: arrive var(--dur-arrive) var(--e-out) both;
+.is-board-stepping .game-panel:not(.game-panel-flash) > * {
+	animation: arrive var(--dur-arrive) var(--easing-out) both;
 }
-.g {
+.game-panel {
 	position: relative;
 	z-index: 3;
 	display: grid;
 	justify-items: center;
 	min-inline-size: 0;
 }
-.g:empty {
+.game-panel:empty {
 	display: none;
 }

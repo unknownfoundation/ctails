@@ -42,7 +42,11 @@ import {
 	paintQuestionAttribution,
 	showQuestionWindow,
 } from "./question-window.mjs";
-import { ANSWERS_ALOUD, GAME } from "../../../consts/game-vocabulary.mjs";
+import {
+	ANSWERS_ALOUD,
+	GAME,
+	ACTION_PLAY,
+} from "../../../consts/game-vocabulary.mjs";
 import { showTableCentre, readTableTurnSeat } from "./seats.mjs";
 import { formatGameName } from "../../../adapters/script-words.mjs";
 import { paintBoardPanel } from "./deferred-board-views.mjs";
@@ -155,7 +159,7 @@ function paintOpenQuestion(
 	let questionMotion;
 	if (question && readTableScene().questionWindow !== "closed") {
 		const landed =
-			lastCardStep === "play"
+			lastCardStep === ACTION_PLAY
 				? readFlightBounds(readTopPileCard(table, findElement))
 				: null;
 		paintQuestionContents(tablePosition.game, question);

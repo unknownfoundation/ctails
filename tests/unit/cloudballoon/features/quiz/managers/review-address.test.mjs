@@ -142,7 +142,7 @@ it("the thirty-second review opens with thirty seconds on the timer", async () =
 	await page.ready;
 
 	assert.equal(
-		page.select(".question.is-current .timer-fig").textContent,
+		page.select(".question.is-current .timer-figure").textContent,
 		"0:30",
 	);
 	assert.equal(

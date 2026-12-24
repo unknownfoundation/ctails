@@ -14,8 +14,8 @@ const byClass = (root, name) =>
 
 it("the safe action is first in each native window with two actions", () => {
 	for (const [id, order] of [
-		["d-leave", ["stay", "leave"]],
-		["d-set", ["back", "start"]],
+		["dialog-leave", ["stay", "leave"]],
+		["dialog-set", ["back", "start"]],
 	]) {
 		const dialog = byId(id);
 		assert.equal(dialog.name, "dialog");
@@ -34,7 +34,7 @@ it("the assembled reading questions retain source links", () => {
 });
 
 it("the assembled masthead wraps the aerostat from the source logo in its animated group", () => {
-	const home = byId("home-h");
+	const home = byId("home-heading");
 	const [aerostat] = byClass(home, "masthead-aerostat");
 	assert.equal(aerostat.name, "g");
 	assert.ok(

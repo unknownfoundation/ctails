@@ -22,24 +22,24 @@
 
 /* The overprinted inks settle without hiding content or making the reader wait. */
 .inked .masthead .plate::before {
-	animation: register-a var(--dur-register) var(--e-settle) both;
+	animation: register-first var(--dur-register) var(--easing-settle) both;
 }
-.js:not(.inks-ready) .main .masthead .plate::before {
+.script-ready:not(.inks-ready) .main .masthead .plate::before {
 	opacity: 1;
-	transform: var(--reg-a-from);
+	transform: var(--register-first-from);
 }
 .inked .masthead .plate > h2[data-ink]::before {
-	animation: register-c var(--dur-register) var(--e-settle) both;
+	animation: register-third var(--dur-register) var(--easing-settle) both;
 }
-.js:not(.inks-ready) .main .masthead .plate > h2[data-ink]::before {
+.script-ready:not(.inks-ready) .main .masthead .plate > h2[data-ink]::before {
 	opacity: 1;
-	transform: var(--reg-c-from);
+	transform: var(--register-third-from);
 }
 
-@keyframes register-a {
+@keyframes register-first {
 	from {
 		opacity: 1;
-		transform: var(--reg-a-from);
+		transform: var(--register-first-from);
 	}
 	85% {
 		opacity: 1;
@@ -49,10 +49,10 @@
 		transform: none;
 	}
 }
-@keyframes register-b {
+@keyframes register-second {
 	from {
 		opacity: 1;
-		transform: var(--reg-b-from);
+		transform: var(--register-second-from);
 	}
 	85% {
 		opacity: 1;
@@ -62,10 +62,10 @@
 		transform: none;
 	}
 }
-@keyframes register-c {
+@keyframes register-third {
 	from {
 		opacity: 1;
-		transform: var(--reg-c-from);
+		transform: var(--register-third-from);
 	}
 	85% {
 		opacity: 1;

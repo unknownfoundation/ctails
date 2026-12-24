@@ -1,6 +1,6 @@
 // The physical card stays the same before and after its question is bound.
 import { CARD_CORNER_CLASS } from "../consts/page-markup.mjs";
-import rankArt from "../config/last-card-art.mjs";
+import rankArt from "../consts/last-card-art.mjs";
 import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../consts/last-card-effect-fields.mjs";
 import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
 import { formatJokerArtKey } from "./format-joker-art-key.mjs";
@@ -31,7 +31,7 @@ export function renderLastCardFace(
 		className +
 		'" data-suit="' +
 		formatHtmlText(name) +
-		'" aria-hidden="true"><use href="#s-' +
+		'" aria-hidden="true"><use href="#suit-' +
 		formatHtmlText(name) +
 		'"></use></svg>';
 	// A joker has no suit of its own: its corner holds its star, and under it, once named, the suit to follow, as a card's
@@ -112,7 +112,7 @@ export function renderLastCardFace(
 		description +
 		'><span class="' +
 		CARD_CORNER_CLASS +
-		'"><b class="rk"' +
+		'"><b class="rank"' +
 		(joker ? mark("card.jokerMark") : markRank(rank)) +
 		">" +
 		formatHtmlText(label) +
@@ -184,7 +184,7 @@ function buildFaceArt(
 	const art = picture
 		? '<svg class="art" data-art="' +
 			formatHtmlText(picture) +
-			'" aria-hidden="true"><use href="#gi-' +
+			'" aria-hidden="true"><use href="#game-icon-' +
 			formatHtmlText(picture) +
 			'"></use></svg>'
 		: renderSign(suit, "art");

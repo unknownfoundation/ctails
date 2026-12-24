@@ -25,11 +25,11 @@ it("draws a supplied figure condition as field text carrying its own source", ()
 		"per request",
 		{
 			tag: "p",
-			attrs: ' class="cond fig-cond"',
+			attrs: ' class="condition fig-cond"',
 		},
 	);
 	assert.match(
 		condition,
-		/<p data-field="made#facts\[0\]\.condition" class="cond fig-cond">per request<\/p>/,
+		/<p data-field="made#facts\[0\]\.condition" class="condition fig-cond">per request<\/p>/,
 	);
 });

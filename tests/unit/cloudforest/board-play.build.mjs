@@ -399,7 +399,7 @@ function mountBoard(
 					? { checked: true }
 					: key === "img"
 						? { dataset: { animal: row.animal } }
-						: key === ".sp"
+						: key === ".seal"
 							? null
 							: key === ".caption"
 								? row.firstElementChild.caption
@@ -422,7 +422,7 @@ function mountBoard(
 		buildSeatsForTable,
 		calculateLaidTiltShare,
 		applyTableLayout: noop,
-		findSeatInTurn: (position) => ({ dataset: { p: position.turnSeat } }),
+		findSeatInTurn: (position) => ({ dataset: { seat: position.turnSeat } }),
 		savedGame: buildCheckpointStore,
 		paintPhysicalCard: (row, physical) => {
 			row.innerHTML = physical.id;
@@ -484,7 +484,7 @@ function mountBoard(
 			createElement,
 		},
 		main: { dataset: { screen: "play" } },
-		CARD_SEAL: ".sp",
+		CARD_SEAL: ".seal",
 		CARD: ".card",
 		CARD_CAPTION: ".caption",
 		SERVICE_NAME: ".service-name",
@@ -653,7 +653,7 @@ function renderEnding(
 			pageDocument: { getElementById: () => button },
 			END_AGAIN: "end-again",
 			END_OTHER: "end-other",
-			END_HEADING: "end-h",
+			END_HEADING: "end-heading",
 			drawings: part("end").drawings,
 			playingCards,
 			play() {},
@@ -829,12 +829,7 @@ it("the Last card motion review starts the table with the addressed seed", async
 	assert.equal(scene.name, "Last card deals one card per seat in order");
 	const address = new URLSearchParams(scene.state);
 	const store = storeFixture();
-	const history = buildAnswerHistory({
-		areas: Object.fromEntries(
-			forest.parts.map((part) => [part.id, part.cards.map((card) => card.id)]),
-		),
-		store,
-	});
+	const history = buildFullAnswerHistory(store);
 	const session = mountBoard(
 		lastCardGame,
 		"pick",
@@ -849,7 +844,7 @@ it("the Last card motion review starts the table with the addressed seed", async
 	assert.equal(session.table.seed, 42);
 });
 
-it("LR-10c the built Ladder script restocks a miss and restores its ordered hand", () => {
+it("the built Ladder script restocks a miss and restores its ordered hand", () => {
 	const window = { CTales: { forestBoards: views } };
 	const readGames = runForestModules(
 		["features/table/managers/deferred-board-views.mjs"],
@@ -885,6 +880,15 @@ it("LR-10c the built Ladder script restocks a miss and restores its ordered hand
 	assert.equal(position.engine.isCheckpointValid(position.table), true);
 });
 
+// The answer history over every card of every part of the generated deck.
+const buildFullAnswerHistory = (store) =>
+	buildAnswerHistory({
+		areas: Object.fromEntries(
+			forest.parts.map((part) => [part.id, part.cards.map((card) => card.id)]),
+		),
+		store,
+	});
+
 for (const game of [lastCardGame, collect, ladder, flash])
 	for (const seatCount of [2, 4]) {
 		it(
@@ -894,15 +898,7 @@ for (const game of [lastCardGame, collect, ladder, flash])
 				" seats",
 			async () => {
 				const store = storeFixture();
-				const history = buildAnswerHistory({
-					areas: Object.fromEntries(
-						forest.parts.map((part) => [
-							part.id,
-							part.cards.map((card) => card.id),
-						]),
-					),
-					store,
-				});
+				const history = buildFullAnswerHistory(store);
 				let now = 0;
 				const session = mountBoard(
 					game,
@@ -1000,7 +996,7 @@ for (const game of [lastCardGame, collect, ladder, flash])
 					const { seat, animal, place, score, right } = item.dataset;
 					assert.match(
 						item.innerHTML,
-						new RegExp('href="#w-' + animal + '-head"'),
+						new RegExp('href="#podium-' + animal + '-head"'),
 					);
 					for (const [, id] of item.innerHTML.matchAll(/href="#(w-[^"]+)"/g))
 						assert.ok(animalParts.has(id), id);
@@ -1126,12 +1122,7 @@ describe("Forest table controls on the generated deck", () => {
 
 	it("records a confirmed answer when another tab saves after the opening storage probe", async () => {
 		const store = storeFixture();
-		const history = buildAnswerHistory({
-			areas: Object.fromEntries(
-				forest.parts.map(({ id, cards }) => [id, cards.map((card) => card.id)]),
-			),
-			store,
-		});
+		const history = buildFullAnswerHistory(store);
 		const now = () => 0;
 		let supplyHistory;
 		const ready = new Promise((resolve) => {
@@ -1205,15 +1196,7 @@ describe("Forest table controls on the generated deck", () => {
 	});
 	it("the delegated Ladder hand control opens the chosen question immediately", async () => {
 		const store = storeFixture();
-		const history = buildAnswerHistory({
-			areas: Object.fromEntries(
-				forest.parts.map((part) => [
-					part.id,
-					part.cards.map((card) => card.id),
-				]),
-			),
-			store,
-		});
+		const history = buildFullAnswerHistory(store);
 		const session = mountBoard(ladder, "pick", store, history, () => 0);
 		await session.start();
 		const { table } = session;
@@ -1292,7 +1275,7 @@ describe("Forest table controls on the generated deck", () => {
 		);
 	});
 
-	it("A9 offers a question only after a picked or spoken verdict", () => {
+	it("offers a question only after a picked or spoken verdict", () => {
 		const { fields, positions } = part("review-last-card");
 		const engine = tableFor(lastCardGame, cards);
 		for (const [state, place] of [
@@ -1337,8 +1320,8 @@ describe("Forest table controls on the generated deck", () => {
 			),
 		);
 		const view = draw(table, tableFor(flash, cards), cards);
-		assert.doesNotMatch(view.question.body, /data-vote|data-g-go="settle"/);
-		assert.match(view.question.body, /class="ans answer-line"/);
+		assert.doesNotMatch(view.question.body, /data-vote|data-game-go="settle"/);
+		assert.match(view.question.body, /class="answer answer-line"/);
 		assert.deepEqual(
 			controls(view.question.actions).map((move) => [move.type, move.outcome]),
 			[
@@ -1396,7 +1379,7 @@ describe("Forest table controls on the generated deck", () => {
 			assert.equal(place.attributes["data-record-id"], record.id);
 			assert.equal(face?.attributes["data-id"], undefined);
 			const corner = [...listMarkupNodes(face)].find(
-				(node) => node.attributes?.class === "rk worth",
+				(node) => node.attributes?.class === "rank worth",
 			);
 			assert.equal(textIn(corner), String(FLASH_WORTH[record.band]), record.id);
 			assert.equal(
@@ -1439,7 +1422,7 @@ describe("Forest table controls on the generated deck", () => {
 		assert.ok(!readCardOf(spent[0]), "an asked card shows no face");
 		assert.ok(
 			[...listMarkupNodes(spent[0])].some(
-				(node) => node.attributes?.class === "cb",
+				(node) => node.attributes?.class === "card-back",
 			),
 			"an asked card lies turned",
 		);
@@ -1546,7 +1529,7 @@ describe("Forest table controls on the generated deck", () => {
 		const shown = draw(table, engine, [record, ...deck]).question.body;
 		assert.match(
 			shown,
-			/class="ans answer-line".*First correct choice.*Second correct choice/,
+			/class="answer answer-line".*First correct choice.*Second correct choice/,
 		);
 	});
 
@@ -1578,12 +1561,7 @@ describe("Forest table controls on the generated deck", () => {
 					" through a covered question, reload and the last score",
 				async () => {
 					const store = storeFixture();
-					const history = buildAnswerHistory({
-						areas: Object.fromEntries(
-							forest.parts.map((p) => [p.id, p.cards.map((c) => c.id)]),
-						),
-						store,
-					});
+					const history = buildFullAnswerHistory(store);
 					let clock = 0,
 						restored = false,
 						partial = false;
@@ -1840,7 +1818,7 @@ describe("Forest table controls on the generated deck", () => {
 	}
 });
 
-it("AF.08 all four rules can offer a table without an offline measurement", () => {
+it("all four rules can offer a table without an offline measurement", () => {
 	for (const game of [lastCardGame, ladder, collect, flash]) {
 		const rule = ruleBook.games[game.id],
 			seats = rule.seats[0];

@@ -18,7 +18,7 @@ const TARGET_AT_LEAST = 24;
 const TABS_ROUND_THE_TABLE = 200;
 // run in the page: how a creature's control is drawn and whether it is left to the pointer
 const READ_CREATURE = (name) => `(() => {
-  const control = document.querySelector('button.critter.c-${name}');
+  const control = document.querySelector('button.critter.creature-${name}');
   const style = getComputedStyle(control);
   const box = control.getBoundingClientRect();
   const radius = parseFloat(style.borderTopLeftRadius);
@@ -27,8 +27,8 @@ const READ_CREATURE = (name) => `(() => {
 })()`;
 const FOCUSED_CRITTER = (
 	name,
-) => `(() => ({isCreature:document.activeElement.matches('button.critter.c-${name}'),
-  isOwl:document.activeElement.matches('button.critter.c-owl')}))()`;
+) => `(() => ({isCreature:document.activeElement.matches('button.critter.creature-${name}'),
+  isOwl:document.activeElement.matches('button.critter.creature-owl')}))()`;
 
 let page;
 test.describe("The hedgehog and the mushroom on a live table", () => {

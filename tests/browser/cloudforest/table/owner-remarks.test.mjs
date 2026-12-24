@@ -40,7 +40,7 @@ const remark = (id, title, query, check) => {
 };
 
 const owlAndSpeech = () => {
-	const owl = document.querySelector(".c-owl");
+	const owl = document.querySelector(".creature-owl");
 	const speech = document.querySelector(".table-speech");
 	const a = owl.getBoundingClientRect(),
 		b = speech.getBoundingClientRect();
@@ -77,7 +77,7 @@ const portraitLights = () => {
 };
 
 const clockAnimations = () => {
-	return [...document.querySelectorAll("time,.t-fig")]
+	return [...document.querySelectorAll("time,.timer-figure")]
 		.flatMap((clock) => clock.getAnimations({ subtree: true }))
 		.filter((animation) => /colon/.test(animation.animationName ?? "")).length;
 };
@@ -154,7 +154,7 @@ test.describe("Forest owners’ remarks", () => {
 			].entries()) {
 				if (index) await openTable(page, "?state=suit", width);
 				const namingSeat = await read(
-					() => document.querySelector(".seat.is-turn").dataset.p,
+					() => document.querySelector(".seat.is-turn").dataset.seat,
 				);
 				await read(
 					(suit) =>
@@ -194,7 +194,7 @@ test.describe("Forest owners’ remarks", () => {
 				const hand = await read(() => {
 					const seat = document.querySelector(".seat.is-turn");
 					return {
-						seat: seat.dataset.p,
+						seat: seat.dataset.seat,
 						cards: [...seat.querySelectorAll(".hand li[data-card]")].map(
 							(row) => {
 								const face = row.querySelector(".card");
@@ -365,14 +365,13 @@ test.describe("Forest owners’ remarks", () => {
 				const dropsShadow = (cloud) =>
 					getComputedStyle(cloud).filter.startsWith("drop-shadow(");
 				return {
-					separate: [...document.querySelectorAll(".hog-cloud,.grove")].map(
-						(cloud) => ({
-							name: cloud.getAttribute("class"),
-							proportional:
-								cloud.getAttribute("preserveAspectRatio") !== "none",
-							shadow: dropsShadow(cloud),
-						}),
-					),
+					separate: [
+						...document.querySelectorAll(".hedgehog-cloud,.grove"),
+					].map((cloud) => ({
+						name: cloud.getAttribute("class"),
+						proportional: cloud.getAttribute("preserveAspectRatio") !== "none",
+						shadow: dropsShadow(cloud),
+					})),
 					moss: [...document.querySelectorAll(".moss use")].map((cloud) => {
 						const drawing = cloud.getBBox(),
 							rendered = cloud.getBoundingClientRect();
@@ -549,7 +548,7 @@ test.describe("Forest owners’ remarks", () => {
 				labels: ["End game", "Rules", "Play on"],
 				rows: 1,
 				inside: true,
-				focused: "cover-h",
+				focused: "cover-heading",
 			});
 		},
 	);
@@ -561,7 +560,9 @@ test.describe("Forest owners’ remarks", () => {
 			const timing = () =>
 				read(() => {
 					const speech = document.querySelector(".table-speech");
-					const owl = document.querySelector(".c-owl").getBoundingClientRect();
+					const owl = document
+						.querySelector(".creature-owl")
+						.getBoundingClientRect();
 					const bubble = speech.getBoundingClientRect();
 					const animation = speech
 						.getAnimations()
@@ -599,7 +600,7 @@ test.describe("Forest owners’ remarks", () => {
 				"0",
 			);
 			const target = await read(() => {
-				const owl = document.querySelector(".c-owl"),
+				const owl = document.querySelector(".creature-owl"),
 					box = owl.getBoundingClientRect();
 				return owl.contains(
 					document.elementFromPoint(
@@ -609,7 +610,7 @@ test.describe("Forest owners’ remarks", () => {
 				);
 			});
 			assert.equal(target, true);
-			await page.press("document.querySelector('.c-owl')");
+			await page.press("document.querySelector('.creature-owl')");
 			assert.deepEqual(await timing(), expected);
 		},
 	);
@@ -641,7 +642,7 @@ test.describe("Forest owners’ remarks", () => {
 				read(() => {
 					const panel = document.querySelector(".question-content");
 					const ask = panel.querySelector(".ask"),
-						answer = panel.querySelector(".ans b"),
+						answer = panel.querySelector(".answer b"),
 						why = panel.querySelector(".why");
 					const style = getComputedStyle(ask),
 						said = panel.querySelector(".said");

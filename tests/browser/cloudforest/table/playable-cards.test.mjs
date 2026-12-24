@@ -13,7 +13,7 @@ const games = {
 	flash: "?game=flash&state=pick",
 };
 const current =
-	"document.querySelector('#question-window').hidden && document.querySelector('.seat[aria-current=true]')?.dataset.p";
+	"document.querySelector('#question-window').hidden && document.querySelector('.seat[aria-current=true]')?.dataset.seat";
 
 const playableEdges = () => {
 	const edge = (node) => {
@@ -285,9 +285,9 @@ test.describe("Playable cards at the table", () => {
 					page.send("Emulation.setTouchEmulationEnabled", { enabled: false }),
 				);
 				const previous = await page.js(
-					"document.querySelector('.seat.is-turn').dataset.p",
+					"document.querySelector('.seat.is-turn').dataset.seat",
 				);
-				await tap(page, "#question-window [data-g-go=next]");
+				await tap(page, "#question-window [data-game-go=next]");
 				const focused =
 					state === "king"
 						? "document.activeElement.matches('#draw-card:enabled')"

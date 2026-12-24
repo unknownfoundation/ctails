@@ -27,7 +27,7 @@ describe("laws judge: the family target", () => {
 	const checkInput = (text) =>
 		readFindings(
 			'<p class="aws"><q>A passage</q> <a class="src" href="#q">source</a></p>' +
-				'<p class="nocard"><span>A result</span><a class="src" href="#q">Source page</a></p><button class="row-btn">Open</button>',
+				'<p class="no-card"><span>A result</span><a class="src" href="#q">Source page</a></p><button class="row-button">Open</button>',
 			"",
 			[{ path: "app.css", kind: "css", text }],
 		);
@@ -68,7 +68,7 @@ describe("laws judge: the family target", () => {
 	it("allows text-sized citations and a full target on the same link class used as a standalone action", () => {
 		assert.deepEqual(
 			checkInput(
-				".src { font-size: 1rem } .nocard .src { display: inline-flex; min-height: 2.75rem }",
+				".src { font-size: 1rem } .no-card .src { display: inline-flex; min-height: 2.75rem }",
 			),
 			[],
 		);
@@ -100,13 +100,13 @@ describe("laws judge: the family target", () => {
 		);
 	});
 	it("checks both dimensions of a row button, including the exact boundary and a later override", () => {
-		const full = ".row-btn { min-width: 44px; min-height: 44px }";
+		const full = ".row-button { min-width: 44px; min-height: 44px }";
 
 		assert.deepEqual(checkInput(full), []);
 		for (const property of ["min-width", "min-height"]) {
 			assert.match(
-				checkInput(full + " .row-btn { " + property + ": 43px }")[0],
-				/\.row-btn .*target/,
+				checkInput(full + " .row-button { " + property + ": 43px }")[0],
+				/\.row-button .*target/,
 			);
 		}
 	});
@@ -115,7 +115,7 @@ describe("laws judge: the family target", () => {
 	});
 	it("allows a responsive control to shrink into an allocated grid column", () => {
 		assert.deepEqual(
-			checkInput(".row-btn { width: 100%; min-width: 0; min-height: 44px }"),
+			checkInput(".row-button { width: 100%; min-width: 0; min-height: 44px }"),
 			[],
 		);
 	});

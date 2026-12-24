@@ -20,7 +20,7 @@ import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-d
 describe("The playing table at the page boundary", () => {
 	it("seats every Last card player at the playable bottom slot on their phone turn", () => {
 		const ring = ["bottom", "left", "top", "right"];
-		const els = ring.map((at, i) => ({ dataset: { p: String(i + 1), at } }));
+		const els = ring.map((at, i) => ({ dataset: { seat: String(i + 1), at } }));
 		const position = runForestModules(
 			["features/table/managers/seats.mjs"],
 			"\n(t,phone)=>applyHandPositions(t,phone)",
@@ -44,7 +44,7 @@ describe("The playing table at the page boundary", () => {
 				};
 				position(table, true);
 				assert.equal(
-					els.find((el) => el.dataset.p === turnSeat).dataset.at,
+					els.find((el) => el.dataset.seat === turnSeat).dataset.at,
 					"bottom",
 				);
 				assert.equal(new Set(els.map((el) => el.dataset.at)).size, 4);

@@ -38,23 +38,32 @@ test("the addressed finder opens a matching folded group and closes it on Clear"
 	ended.hidden = false;
 	ended.querySelector(".rows").append(page.select("old-service").parentElement);
 	applyAddressedSearch("old");
-	assert.equal(page.select("q").value, "old");
+	assert.equal(page.select("find-input").value, "old");
 	scrollToAddressedSearch("old");
 	assert.deepEqual(page.landings, [["finder", "start"]]);
 	assert.equal(ended.open, true);
-	assert.equal(page.select("ends-january").hasAttribute("data-nofind"), true);
-	assert.equal(page.find("#ends-january .sub-n").textContent, "0");
+	assert.equal(
+		page.select("ends-january").hasAttribute("data-not-found"),
+		true,
+	);
+	assert.equal(page.find("#ends-january .group-count").textContent, "0");
 	assert.equal(page.select("find-empty").hidden, true);
 	page.emit(page.find(".find-clear"), "click");
-	assert.equal(page.select("q").value, "");
+	assert.equal(page.select("find-input").value, "");
 	assert.equal(ended.open, false);
-	assert.equal(page.select("ends-january").hasAttribute("data-nofind"), false);
+	assert.equal(
+		page.select("ends-january").hasAttribute("data-not-found"),
+		false,
+	);
 });
 
 test("a matching subgroup stays visible while filtering", (t) => {
 	const page = setupRegister(t);
 	applyAddressedSearch("new");
-	assert.equal(page.select("ends-january").hasAttribute("data-nofind"), false);
+	assert.equal(
+		page.select("ends-january").hasAttribute("data-not-found"),
+		false,
+	);
 });
 
 test("clearing a query leaves a manually opened year open", (t) => {
@@ -80,5 +89,34 @@ test("the native Clear button returns focus to the finder", (t) => {
 	const page = setupRegister(t);
 	applyAddressedSearch("missing");
 	page.emit(page.find(".find-clear"), "click");
-	assert.equal(page.document.activeElement, page.select("q"));
+	assert.equal(page.document.activeElement, page.select("find-input"));
+});
+
+function setupAddressedYear(t) {
+	const page = setupRegister(t, { address: "#old-service" });
+	const year = page.find(".gone-by");
+	year.hidden = false;
+	year.querySelector(".rows").append(page.select("old-service").parentElement);
+	return { page, year };
+}
+
+test("a year kept open for the addressed entry is no longer the search's to fold once the address names another entry", (t) => {
+	const { page, year } = setupAddressedYear(t);
+	applyAddressedSearch("old");
+	page.emit(page.find(".find-clear"), "click");
+	assert.equal(year.open, true);
+	assert.equal(year.dataset.findOpened, undefined);
+	page.location.hash = "#new-service";
+	applyAddressedSearch("old");
+	page.emit(page.find(".find-clear"), "click");
+	assert.equal(year.open, true);
+});
+
+test("clearing a query keeps open the year that holds the entry the address names", (t) => {
+	const { page, year } = setupAddressedYear(t);
+	applyAddressedSearch("old");
+	assert.equal(year.open, true);
+	page.emit(page.find(".find-clear"), "click");
+	assert.equal(page.select("find-input").value, "");
+	assert.equal(year.open, true);
 });

@@ -90,37 +90,37 @@ export default {
 					$description: 'the teal of "what it is", one tone darker',
 				},
 				{
-					name: "--obj-1",
+					name: "--object-1",
 					$value: "#3d9b69",
 					$type: "color",
 				},
 				{
-					name: "--obj-2",
+					name: "--object-2",
 					$value: "#efbf55",
 					$type: "color",
 				},
 				{
-					name: "--obj-3",
+					name: "--object-3",
 					$value: "#8a5a33",
 					$type: "color",
 				},
 				{
-					name: "--act",
+					name: "--action",
 					$value: "#efbf55",
 					$type: "color",
 				},
 				{
-					name: "--act-ink",
+					name: "--action-ink",
 					$value: "#1b1408",
 					$type: "color",
 				},
 				{
-					name: "--act-edge",
+					name: "--action-edge",
 					$value: "#c99a35",
 					$type: "color",
 				},
 				{
-					name: "--card-act-edge",
+					name: "--card-action-edge",
 					$value: "#8a5a33",
 					$type: "color",
 					$description: "gold's block is 2.2:1 on paper: wood on a card",
@@ -146,12 +146,12 @@ export default {
 					$type: "color",
 				},
 				{
-					name: "--warn",
+					name: "--warning",
 					$value: "#efbf55",
 					$type: "color",
 				},
 				{
-					name: "--warn-ink",
+					name: "--warning-ink",
 					$value: "#1b1408",
 					$type: "color",
 				},
@@ -172,7 +172,7 @@ export default {
 				},
 				{
 					name: "--notice-corner",
-					$value: "var(--r-2) var(--r-2) 0 var(--r-2)",
+					$value: "var(--radius-2) var(--radius-2) 0 var(--radius-2)",
 				},
 				{
 					name: "--shadow",
@@ -257,7 +257,7 @@ export default {
 					$type: "fontFamily",
 				},
 				{
-					name: "--w-head",
+					name: "--weight-head",
 					$value: "700",
 					$type: "number",
 				},

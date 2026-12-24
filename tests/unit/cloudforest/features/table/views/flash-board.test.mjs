@@ -10,7 +10,7 @@ it("keeps an answered board place and covers the face", () => {
 		slots: [
 			{
 				id: "slot",
-				record: { id: "q", face: '<b class="rk">R</b>' },
+				record: { id: "q", face: '<b class="rank">R</b>' },
 				area: "Storage",
 				worth: 10,
 				spent: true,
@@ -24,9 +24,9 @@ it("keeps an answered board place and covers the face", () => {
 	});
 	assert.match(
 		board.html,
-		/data-card="slot" data-record-id="q" data-answered><span class="cb"/,
+		/data-card="slot" data-record-id="q" data-answered><span class="card-back"/,
 	);
-	assert.doesNotMatch(board.html, /class="rk worth"/);
+	assert.doesNotMatch(board.html, /class="rank worth"/);
 });
 
 {
@@ -43,9 +43,9 @@ it("keeps an answered board place and covers the face", () => {
 			assert.match(
 				sprite,
 				new RegExp(
-					'<symbol id="s-' +
+					'<symbol id="suit-' +
 						kind +
-						'" viewBox="0 0 24 24"><use href="#s-' +
+						'" viewBox="0 0 24 24"><use href="#suit-' +
 						suit +
 						'"/></symbol>',
 				),
@@ -62,7 +62,11 @@ it("keeps an answered board place and covers the face", () => {
 			assert.match(
 				css,
 				new RegExp(
-					'\\[data-suit="' + suit + '"\\] \\{ --c: var\\(--' + kind + "\\);",
+					'\\[data-suit="' +
+						suit +
+						'"\\] \\{ --suit-frame: var\\(--' +
+						kind +
+						"\\);",
 				),
 				suit,
 			);

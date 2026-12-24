@@ -10,28 +10,28 @@
 	background: var(--night-deep);
 	pointer-events: none;
 }
-.m-light .dark {
+.motion-light .dark {
 	display: block;
 }
-.m-light .hand > li,
-.m-light .top-card {
+.motion-light .hand > li,
+.motion-light .top-card {
 	opacity: 0;
 }
-.m-light:not(.m-lit) .heap .lantern {
-	--f1: var(--ff-off);
-	--f2: var(--ff-off);
-	--f3: var(--ff-off);
-	--f4: var(--ff-off);
-	--f5: var(--ff-off);
-	--f6: var(--ff-off);
+.motion-light:not(.motion-lit) .heap .lantern {
+	--firefly-one: var(--firefly-off);
+	--firefly-two: var(--firefly-off);
+	--firefly-three: var(--firefly-off);
+	--firefly-four: var(--firefly-off);
+	--firefly-five: var(--firefly-off);
+	--firefly-six: var(--firefly-off);
 	--glass: var(--glass-out);
 }
-.m-lit .dark {
-	animation: dark-lift var(--dur-lit) var(--e-in-out) both;
+.motion-lit .dark {
+	animation: dark-lift var(--dur-lit) var(--easing-in-out) both;
 }
-.m-lit .rays {
-	animation: rays-widen var(--dur-lit) var(--e-out) both;
+.motion-lit .rays {
+	animation: rays-widen var(--dur-lit) var(--easing-out) both;
 }
-.m-light:not(.m-lit) .rays {
+.motion-light:not(.motion-lit) .rays {
 	opacity: 0;
 }

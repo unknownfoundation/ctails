@@ -39,7 +39,7 @@ it("starts the plain area's bowl entrance after showing the page controls", (con
 		window,
 		services,
 	);
-	assert.equal(document.getElementById("topbar").hidden, false);
+	assert.equal(document.getElementById("top-bar").hidden, false);
 	assert.equal(document.querySelector(".soup-bits"), null);
 	assert.equal(callbacks.length, 1);
 	callbacks[0]();
@@ -183,8 +183,8 @@ it("keeps the addressed fragment from scrolling on load beneath an open drawer",
 	assert.deepEqual(scroll, []);
 });
 
-it("reprojects a query into the desktop column at a width change", (context) => {
-	const fixture = mountReference(context, { isNarrow: true });
+function typeQueryThenCrossWidth(context, { isNarrow }) {
+	const fixture = mountReference(context, { isNarrow });
 	let change;
 	fixture.page.narrowScreenCondition.addEventListener = (_event, callback) => {
 		change = callback;
@@ -194,9 +194,22 @@ it("reprojects a query into the desktop column at a width change", (context) => 
 	const field = document.getElementById("find");
 	field.value = "archive";
 	field.emit("input");
+	return {
+		document,
+		field,
+		crossWidth() {
+			page.narrowScreenCondition.matches = isNarrow === false;
+			change();
+		},
+	};
+}
+
+it("reprojects a query into the desktop column at a width change", (context) => {
+	const { document, crossWidth } = typeQueryThenCrossWidth(context, {
+		isNarrow: true,
+	});
 	assert.equal(document.documentElement.classList.contains("finding"), false);
-	page.narrowScreenCondition.matches = false;
-	change();
+	crossWidth();
 	assert.equal(
 		document.getElementById("mast").parentElement,
 		document.querySelector(".side-column-top"),
@@ -211,4 +224,61 @@ it("opens the phone search from its review address without a query", (context) =
 		fixture.document.getElementById("search").hasAttribute("data-window-open"),
 		true,
 	);
+});
+
+for (const [layer, query, readIsOpen] of [
+	[
+		"About",
+		"dialog=about",
+		({ document }) => document.getElementById("about").open,
+	],
+	[
+		"the drawer",
+		"drawer=open",
+		({ document }) =>
+			document.getElementById("drawer").hasAttribute("data-window-open"),
+	],
+	[
+		"phone Search",
+		"search=open",
+		({ document }) =>
+			document.getElementById("search").hasAttribute("data-window-open"),
+	],
+]) {
+	it(`closes ${layer} when the address fragment changes`, (context) => {
+		const fixture = mountReference(context, { isNarrow: true });
+		start(fixture, query);
+		assert.equal(readIsOpen(fixture), true);
+		fixture.window.location.hash = "#section";
+		for (const change of fixture.events.get("hashchange")) change();
+		assert.equal(readIsOpen(fixture), false);
+	});
+}
+
+it("clears the query a desktop visit holds when the layout turns narrow", (context) => {
+	const { document, field, crossWidth } = typeQueryThenCrossWidth(context, {
+		isNarrow: false,
+	});
+	assert.equal(document.documentElement.classList.contains("finding"), true);
+	crossWidth();
+	assert.equal(field.value, "");
+	assert.equal(document.documentElement.classList.contains("finding"), false);
+});
+
+it("empties the focused desktop field and its results on Escape", (context) => {
+	const fixture = mountReference(context);
+	start(fixture);
+	const { document } = fixture;
+	const field = document.getElementById("find");
+	field.value = "archive";
+	field.emit("input");
+	field.focus();
+	assert.equal(document.documentElement.classList.contains("finding"), true);
+	document.emit("keydown", {
+		key: "Escape",
+		target: field,
+		preventDefault() {},
+	});
+	assert.equal(field.value, "");
+	assert.equal(document.documentElement.classList.contains("finding"), false);
 });

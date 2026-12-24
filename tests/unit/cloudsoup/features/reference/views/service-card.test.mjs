@@ -239,7 +239,7 @@ import {
 					summary.children
 						.filter((node) => node.type === "element")
 						.map((node) => node.attributes.class),
-					["st", "repl"],
+					["status-mark", "replacement"],
 				);
 				assert.equal(dates.attributes.class, "retire-dates");
 				const chips = links.children.filter((node) => node.name === "a");

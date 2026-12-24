@@ -10,13 +10,27 @@ export function buildAboutSheetControls() {
 	const readElement = (selector) => document.querySelector(selector);
 	const trigger = readFootAboutTrigger(readElement);
 	const pageStart = readFirstSiteLink(readElement);
+	let isClosingForAddress = false;
 	const openAbout = bindReadingSheet({
 		dialog,
 		trigger,
 		focusOpener(opener) {
+			// The address being followed owns the scroll and focus; the opener must not take them back.
+			if (isClosingForAddress) {
+				isClosingForAddress = false;
+
+				return;
+			}
 			if (opener === pageStart) pageStart.scrollIntoView({ block: "nearest" });
 			applyFocusReturn(opener);
 		},
 	});
-	return () => openAbout(pageStart);
+	return {
+		openFromBar: () => openAbout(pageStart),
+		hide() {
+			if (!dialog.open) return;
+			isClosingForAddress = true;
+			dialog.close();
+		},
+	};
 }

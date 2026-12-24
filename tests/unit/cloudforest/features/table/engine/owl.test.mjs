@@ -29,7 +29,7 @@ it("draws the configured midpoint from the supplied random stream", () => {
 startPageInputs();
 
 describe("Shared live table", () => {
-	it("F06 gives an unopened Flash board its own owl message", () => {
+	it("gives an unopened Flash board its own owl message", () => {
 		const actions = [{ type: "choose", id: "first", seat: "seat-0" }];
 		assert.equal(
 			tableOwlKey({ game: "flash", question: null }, actions),
@@ -41,7 +41,7 @@ describe("Shared live table", () => {
 		);
 	});
 
-	it("F06 distinguishes the available source, remove and continue actions", () => {
+	it("distinguishes the available source, remove and continue actions", () => {
 		for (const [game, move, message] of [
 			["collect", "play", "source"],
 			["last-card", "remove", "remove"],
@@ -56,7 +56,7 @@ describe("Shared live table", () => {
 			);
 	});
 
-	it("F06 names a Flash question, a revealed answer and each accepted verdict", () => {
+	it("names a Flash question, a revealed answer and each accepted verdict", () => {
 		const question = { mode: "aloud", revealed: false, judged: false };
 		assert.equal(
 			tableOwlKey({ game: "flash", question }, []),

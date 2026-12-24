@@ -163,14 +163,14 @@ describe("The playing table at the page boundary", () => {
 			shape,
 			/<svg class="sign" role="img"><title data-label="suit.when">Acorn<\/title>/,
 		);
-		assert.match(shape, /<use href="#s-when">/);
+		assert.match(shape, /<use href="#suit-when">/);
 	});
 
 	it("A card keeps its physical suit and omits the question kind while the window uses the shared form", () => {
 		const id = "amazon-api-gateway/constraint-2#component-to-job";
 		const raw = forest.cards.find((card) => card.id === id);
 		const [projected] = buildAreaCardRecords([{ ...raw, suit: "when" }]);
-		assert.match(projected.face, /href="#s-when"/);
+		assert.match(projected.face, /href="#suit-when"/);
 		assert.match(projected.face, /data-label="suit.when">Acorn/);
 		assert.doesNotMatch(projected.face, /data-label="kind\.|How it works/);
 		assert.doesNotMatch(projected.face, /When to take it/);
@@ -215,7 +215,7 @@ describe("The playing table at the page boundary", () => {
 
 	const read = readOwnedSource;
 
-	it("OW.15 Ladder’s caption has the same width before and during the lift", () => {
+	it("Ladder’s caption has the same width before and during the lift", () => {
 		const css = read("features/table/views/seat-arrangement.css");
 		assert.match(
 			css,
@@ -223,25 +223,25 @@ describe("The playing table at the page boundary", () => {
 		);
 	});
 
-	it("FR.09 T.05 Collect's cream frame insets the service artwork inside the profile-sized box", () => {
+	it("Collect's cream frame insets the service artwork inside the profile-sized box", () => {
 		const cards = read("features/table/views/card.css");
 		const collectFrame =
-			/\[data-engine="collect"\] \.card \.caption \.ib \{([^}]+)\}/.exec(
+			/\[data-engine="collect"\] \.card \.caption \.icon-backing \{([^}]+)\}/.exec(
 				cards,
 			)[1];
-		const faceFrame = /(?:^|}) \.ib \{([^}]+)\}/.exec(cards)[1];
+		const faceFrame = /(?:^|}) \.icon-backing \{([^}]+)\}/.exec(cards)[1];
 		const inset =
 			/padding: ([^;]+);/.exec(collectFrame) ??
 			/padding: ([^;]+);/.exec(faceFrame);
-		assert.equal(inset[1], "calc(var(--s-1) / 2)");
+		assert.equal(inset[1], "calc(var(--space-1) / 2)");
 		assert.match(collectFrame, /inline-size: var\(--collect-icon-size\);/);
 		assert.match(
 			read("features/table/views/seat-arrangement.css"),
-			/--collect-icon-size: calc\(var\(--seat-service-icon\) \+ var\(--s-1\)\);/,
+			/--collect-icon-size: calc\(var\(--seat-service-icon\) \+ var\(--space-1\)\);/,
 		);
 		assert.match(
 			cards,
-			/\.caption \.ib :is\(img, svg\) \{ inline-size: 100%; block-size: 100%; \}/,
+			/\.caption \.icon-backing :is\(img, svg\) \{ inline-size: 100%; block-size: 100%; \}/,
 		);
 	});
 
@@ -249,7 +249,7 @@ describe("The playing table at the page boundary", () => {
 		const sprite = read("assets/drawings/sprite.svg");
 		for (const suit of ["leaf", "cone", "acorn", "mushroom"]) {
 			const symbol = sprite.match(
-				new RegExp('<symbol id="s-' + suit + '".*?</symbol>', "s"),
+				new RegExp('<symbol id="suit-' + suit + '".*?</symbol>', "s"),
 			)[0];
 			assert.ok(
 				symbol.includes('class="suit-shape" data-suit="' + suit + '"'),
@@ -259,7 +259,7 @@ describe("The playing table at the page boundary", () => {
 		const css = read("features/table/views/card.css");
 		assert.match(
 			css,
-			/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/,
+			/\.suit-shape \{ fill: var\(--suit-frame\); stroke: var\(--paper\); \}/,
 		);
 		assert.match(css, /\.last-card-face \.corner \{[^}]*padding-block-end:/);
 	});
@@ -267,11 +267,11 @@ describe("The playing table at the page boundary", () => {
 	it("every suit sign, the deck\u2019s badge and the owl\u2019s cloud included, is filled in its suit\u2019s colour with white lines", () => {
 		assert.match(
 			read("features/table/views/card.css"),
-			/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/,
+			/\.suit-shape \{ fill: var\(--suit-frame\); stroke: var\(--paper\); \}/,
 		);
 	});
 
-	it("S1.14 free-standing signs inherit their suit fill and white line", () => {
+	it("free-standing signs inherit their suit fill and white line", () => {
 		const css = read("features/table/views/card.css");
 		for (const [file, suits] of [
 			["sprite", ["cone", "leaf", "acorn", "mushroom"]],
@@ -279,7 +279,7 @@ describe("The playing table at the page boundary", () => {
 			const drawing = read("assets/drawings/" + file + ".svg");
 			for (const suit of suits) {
 				const symbol = drawing.match(
-					new RegExp('<symbol id="s-' + suit + '".*?</symbol>', "s"),
+					new RegExp('<symbol id="suit-' + suit + '".*?</symbol>', "s"),
 				)[0];
 				assert.ok(
 					symbol.includes('class="suit-shape" data-suit="' + suit + '"'),
@@ -289,7 +289,7 @@ describe("The playing table at the page boundary", () => {
 		}
 		assert.match(
 			css,
-			/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/,
+			/\.suit-shape \{ fill: var\(--suit-frame\); stroke: var\(--paper\); \}/,
 		);
 		assert.match(
 			read("features/table/views/pile.mjs"),

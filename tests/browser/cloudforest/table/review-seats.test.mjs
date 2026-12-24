@@ -65,7 +65,7 @@ test.describe("The end review table", () => {
         return {screen:document.querySelector('main').dataset.screen,game:end.dataset.game,winner:end.querySelector('.end-winner').textContent.replaceAll('\u00a0',' '),
           seats:[...end.querySelectorAll('.end-seat')].map(seat=>{
             const figure=seat.querySelector('.end-figure'),box=figure.getBoundingClientRect();
-            return {id:seat.dataset.seat,place:Number(seat.dataset.place),height:box.height,stumps:figure.querySelectorAll('.w-stump').length,
+            return {id:seat.dataset.seat,place:Number(seat.dataset.place),height:box.height,stumps:figure.querySelectorAll('.podium-stump').length,
               moves:figure.getAnimations({subtree:true}).length>0};
           })};
       })()`);

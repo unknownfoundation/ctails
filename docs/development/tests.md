@@ -146,7 +146,7 @@ not ok 1 - seed 0: every draw is a number of [0, 1)
 | Cloud Balloon | Draws, clocks, answer history, page rendering and distribution. |
 | Cloud Forest | Seeded legal play, bounded endings and agreement between saved and restored legal actions. Tests exercise disjoint evidence and reject a checkpoint with duplicate card ownership. |
 | Runners and review tools | Frame samples, clipping judgment, loader parts, fresh press lists, file and tree comparison, capture arguments and reference paths. |
-| Selection, generation and inventories | Change planning, generated keyboard guides, unused CSS candidates, byte attribution and mutation outcomes. |
+| Selection, generation and inventories | Change planning, unused CSS candidates, byte attribution and mutation outcomes. |
 
 Read Node's test, pass, fail, cancelled and skipped totals. The browser table suite opens built Forest screens and tests their controls at phone and desktop widths. It has its own invocation. [Browser and File Runners](#browser-and-file-runners)
 
@@ -403,7 +403,7 @@ Motion captures timed frames. Timer-driven drawing, speech from a screen reader,
 
 Frames, presses and motion compare two roots. Give a prepared site root with its distribution in `dist/` or a revision with built files to `--against`. Use `--design` for a supplied design. A registered counterpart can replace the page path, query or fragment when running against a design.
 
-Use `--root` to select the active build and `--port` for its debugging port. Geometry runs one product. Frames, presses and motion also accept `all`. Each product's Cases guide gives its registered frame states, sweeps and scenes.
+Use `--root` to select the active build and `--port` for its debugging port. Geometry runs one product. Frames, presses and motion also accept `all`.
 
 | Selection | Meaning |
 |---|---|
@@ -414,7 +414,7 @@ Use `--root` to select the active build and `--port` for its debugging port. Geo
 
 Without a width option, the frames runner uses 360, 768, 1024, 1280 and 1440 pixels. The [geometry runner](#geometry-tests) uses its own defaults.
 
-The default Soup frame sample records why each page appears. It covers forms of areas, cards and their sections, former names, retirement notices and search. It chooses the longest labels, widest tables and largest groups of parts or quotes by their respective measures. Ties follow the data order. Regenerate the sample with the Soup documentation after the records change. [Soup Cases](../cloudsoup/cases.md#frames)
+The default Soup frame sample records why each page appears. It covers forms of areas, cards and their sections, former names, retirement notices and search. It chooses the longest labels, widest tables and largest groups of parts or quotes by their respective measures. Ties follow the data order.
 
 To find the pages to compare, build both versions. Set `REFERENCE` to the reference site root, the directory containing its built apps. A changed-page list includes current pages with different bytes or a changed local resource. It follows declared runtime resources as well as stylesheets, fonts, scripts and images. Removed pages are reported separately because the current build has no state to open for them. List writers create their parent folders under `reports/addresses/`. The selector gives each product a stable list there. For concurrent reviews of the same product, use different list filenames and pass each one on with `--only`.
 

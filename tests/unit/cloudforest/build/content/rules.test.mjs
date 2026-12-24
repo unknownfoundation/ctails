@@ -38,7 +38,7 @@ import {
 startPageInputs();
 const exported = readForest().rules;
 describe("effective rules", () => {
-	it("F09 takes Flash scores from the rules file and refuses invalid score order, floor and quota", (t) => {
+	it("takes Flash scores from the rules file and refuses invalid score order, floor and quota", (t) => {
 		const rulesFolder = buildTestScratch("forest-rules-");
 		t.after(() => rmSync(rulesFolder, { recursive: true, force: true }));
 		copySourceFolder("src/cloudforest/config/rules", rulesFolder);
@@ -195,7 +195,7 @@ describe("effective rules", () => {
 				{ simple: ["low"], middle: ["court"], hard: ["ace"] },
 			],
 		]) {
-			it("LR-06 rejects " + name + " in Ladder’s difficulty map", () => {
+			it("rejects " + name + " in Ladder’s difficulty map", () => {
 				assert.throws(
 					() =>
 						ruleBook({
@@ -208,7 +208,7 @@ describe("effective rules", () => {
 			});
 		}
 
-		it("LR-06 reads a different increasing Ladder height menu from settings", () => {
+		it("reads a different increasing Ladder height menu from settings", () => {
 			const book = ruleBook({
 				ladder: (rule) => {
 					rule.heights = [4, 8, 12];
@@ -226,7 +226,7 @@ describe("effective rules", () => {
 			[-1, 10, 15],
 			[5, 10, Number.MAX_SAFE_INTEGER + 1],
 		]) {
-			it("LR-06 rejects an unsafe or unordered height menu " + heights, () => {
+			it("rejects an unsafe or unordered height menu " + heights, () => {
 				assert.throws(
 					() =>
 						ruleBook({
@@ -355,9 +355,7 @@ describe("effective rules", () => {
 
 		for (const id of ["last-card", "collect", "flash", "ladder"]) {
 			it(
-				"LR-07 only restores the current " +
-					id +
-					" key and exact rule fingerprint",
+				"only restores the current " + id + " key and exact rule fingerprint",
 				() => {
 					const book = effectiveRules(exported);
 					const engine = tableFor(

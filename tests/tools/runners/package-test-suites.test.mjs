@@ -249,7 +249,7 @@ for (const [script, expectedTitles] of [
 	["unit", [unitTitle]],
 	["build", [buildTitle, integrationTitle]],
 ]) {
-	it(`N24.02 ${script} reports the requested test files exactly once in TAP`, () => {
+	it(`${script} reports the requested test files exactly once in TAP`, () => {
 		const run = runTests(
 			script === "unit"
 				? ["test", "--", "unit"]
@@ -465,7 +465,7 @@ it("a failed build restores every prior distribution and publication file", () =
 	assert.equal(restored.last, published.last);
 });
 
-it("RR.01 reuses a prepared review build and refuses prepared publication output", () => {
+it("reuses a prepared review build and refuses prepared publication output", () => {
 	const press = "dist/shared/sound/press.js";
 	for (const [query, expected] of [
 		["", 1],
@@ -557,7 +557,7 @@ it("a failed build leaves only the all suite’s unit tests to run", () => {
 	assert.doesNotMatch(build.stdout, /^# Subtest:/m);
 });
 
-it("N011, N24.02 and N24.05 report the exact nested site test files in TAP", () => {
+it("report the exact nested site test files in TAP", () => {
 	const nestedUnit = "tests/tools/runners/nested/units.test.mjs";
 	const files = {
 		[unitProbe]: recordFile(testSource(unitTitle)),
@@ -588,7 +588,7 @@ it("N011, N24.02 and N24.05 report the exact nested site test files in TAP", () 
 	}
 });
 
-it("N011 refuses a removed file when it leaves a required suite empty", () => {
+it("refuses a removed file when it leaves a required suite empty", () => {
 	const result = runTests(["tests/runners/suites.mjs", "all"], {
 		remove: buildProbe,
 	});
@@ -599,7 +599,7 @@ it("N011 refuses a removed file when it leaves a required suite empty", () => {
 	);
 });
 
-it("SC.02 a missing indexed unit test fails the ordinary suite and names the file", () => {
+it("a missing indexed unit test fails the ordinary suite and names the file", () => {
 	const path =
 		"tests/unit/cloudsunset/features/register/engine/calendar-parameter.test.mjs";
 	const args = ["test", "--", "unit"];
@@ -671,7 +671,7 @@ it("a staged move to the tool suite is allowed while a staged site test deletion
 	});
 });
 
-it("SC.02 the build suite names an indexed integration test that is missing", () => {
+it("the build suite names an indexed integration test that is missing", () => {
 	const path = "tests/integration/probes/missing.test.mjs";
 	const result = runTests(["tests/runners/suites.mjs", "build"], {
 		files: { [path]: preparedTest("integration case") },
@@ -686,7 +686,7 @@ it("SC.02 the build suite names an indexed integration test that is missing", ()
 	assert.doesNotMatch(result.stdout, /integration suite probe/);
 });
 
-it("N011 names missing, repeated and wrong-product files in the real acceptance plan", () => {
+it("names missing, repeated and wrong-product files in the real acceptance plan", () => {
 	const source = readFileSync(
 		new URL("tests/runners/accept.mjs", site),
 		"utf8",
@@ -747,7 +747,7 @@ it("N011 names missing, repeated and wrong-product files in the real acceptance 
 	);
 });
 
-it("N007 and N24.04 run Look, Forest table and all built addresses with the built-in WebSocket and report a failed suite", () => {
+it("and N24.04 run Look, Forest table and all built addresses with the built-in WebSocket and report a failed suite", () => {
 	const clean = runTests(["tests/runners/browser.mjs", "all"]);
 	assert.equal(clean.status, 0, clean.stderr || clean.stdout);
 	assert.match(clean.stdout, /ok \d+ - look suite probe/);
@@ -777,7 +777,7 @@ describe("site command groups", () => {
 	const run = (executable, ...args) =>
 		spawnSync(executable, args, { cwd: site, encoding: "utf8" });
 
-	it("RP.05 gives current destinations for the check, test and acceptance transcripts", () => {
+	it("gives current destinations for the check, test and acceptance transcripts", () => {
 		const testing = readFileSync(testsGuide, "utf8");
 		assert.match(
 			testing,
@@ -789,7 +789,7 @@ describe("site command groups", () => {
 		);
 	});
 
-	it("RP.05 sends saved address lists and their browser readers to the same reports", () => {
+	it("sends saved address lists and their browser readers to the same reports", () => {
 		const lines = readFileSync(testsGuide, "utf8").split("\n");
 		for (const [writer, name] of [
 			["tests/e2e/pages/same-tree.mjs", "soup-tree-changes"],
@@ -821,7 +821,7 @@ describe("site command groups", () => {
 		);
 	});
 
-	it("CB.08 the grouped selectors list their accepted arguments on refusal", () => {
+	it("the grouped selectors list their accepted arguments on refusal", () => {
 		for (const [name, choices] of [
 			[
 				[process.execPath, "scripts/build/product/product.mjs"],
@@ -860,7 +860,7 @@ describe("site command runtime", () => {
 		assert.equal(result.status, 2, result.stderr);
 		assert.match(result.stderr, /^built-addresses: choose all or one of /m);
 	});
-	it("N24.01 the unit test level refuses Node 20 before doing work", () => {
+	it("the unit test level refuses Node 20 before doing work", () => {
 		const env = {
 			...process.env,
 			NODE_OPTIONS: "--import=" + olderNodePreload,

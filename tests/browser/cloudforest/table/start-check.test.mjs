@@ -238,7 +238,7 @@ test.describe("Start check", () => {
 			await waitFor(page, "window.startCheckHeldParts.length === 1");
 			assert.equal(await disabled(page), true);
 			assert.equal(
-				await read(page, "#set .len", "element.checkVisibility()"),
+				await read(page, "#set .length", "element.checkVisibility()"),
 				false,
 			);
 			await start(page);

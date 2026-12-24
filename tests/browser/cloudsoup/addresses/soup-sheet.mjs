@@ -107,13 +107,15 @@ const measureSoupSheet = (tolerance) => {
 		);
 		return (bright + CONTRAST_OFFSET) / (dark + CONTRAST_OFFSET);
 	};
-	const tiles = all(".ov-grp").map((tile) => ({
+	const tiles = all(".overview-group").map((tile) => ({
 		paint: paint(tile),
 		size: rect(tile),
 		contrast: Math.min(
 			...[
 				tile,
-				...tile.querySelectorAll("h3, .group-question, .ov-name, .st"),
+				...tile.querySelectorAll(
+					"h3, .group-question, .overview-service-link, .status-mark",
+				),
 			].map((node) =>
 				contrast([style(tile).backgroundColor, style(node).color]),
 			),
@@ -143,7 +145,7 @@ const measureSoupSheet = (tolerance) => {
 	const kinds = all(".panel").map((panel) => {
 		const head = panel.querySelector(".kind-head h2");
 		const glyph = head.querySelector(".mark");
-		const sub = [...panel.querySelectorAll(".sec-head > :is(h3,h5)")];
+		const sub = [...panel.querySelectorAll(".section-head > :is(h3,h5)")];
 		return {
 			paint: paint(head),
 			contrast: contrast(paint(head)),
@@ -159,7 +161,7 @@ const measureSoupSheet = (tolerance) => {
 			wellPaint: style(glyph).backgroundColor,
 		};
 	});
-	const title = find(".svc-head .plate");
+	const title = find(".service-head .plate");
 	const group = find(".soup-tabs");
 	const webSearches = all("[data-web-search]").map((link) => ({
 		contrast: contrast(paint(link)),
@@ -226,7 +228,7 @@ const measureSoupSheet = (tolerance) => {
 	const panelGaps = all(".panel > .kind-head").flatMap((head) =>
 		head.nextElementSibling ? [gap(head, head.nextElementSibling)] : [],
 	);
-	const betweenPanels = all(".col-main > .panel + :is(.panel, .facts)").map(
+	const betweenPanels = all(".column-main > .panel + :is(.panel, .facts)").map(
 		(panel) => {
 			const previous = panel.previousElementSibling;
 			return {
@@ -235,16 +237,16 @@ const measureSoupSheet = (tolerance) => {
 					previous.dataset.kind !== "choose" &&
 					Boolean(
 						previous.querySelector(
-							":scope > .sec:last-child > .web-search-mark",
+							":scope > .section:last-child > .web-search-mark",
 						),
 					),
 			};
 		},
 	);
-	const subGaps = all(".panel .sec-head").flatMap((head) =>
+	const subGaps = all(".panel .section-head").flatMap((head) =>
 		head.nextElementSibling ? [gap(head, head.nextElementSibling)] : [],
 	);
-	const table = all("table.cmp").map((table) => ({
+	const table = all("table.comparison").map((table) => ({
 		stacked: style(table.tHead).position === "absolute",
 		cells: [...table.querySelectorAll("th, td")].map((cell) => [
 			style(cell).textAlign,
@@ -253,8 +255,8 @@ const measureSoupSheet = (tolerance) => {
 		]),
 	}));
 	const facts = find(".facts");
-	const foot = find(".ft-in");
-	const scene = find(".ft-scene");
+	const foot = find(".foot-in");
+	const scene = find(".foot-scene");
 	const page = document.documentElement;
 	return {
 		width: innerWidth,
@@ -278,9 +280,9 @@ const measureSoupSheet = (tolerance) => {
 		table,
 		facts: facts && {
 			edge: calculateTokenPixels(facts, "borderTopWidth"),
-			tracks: style(find(".figs")).gridTemplateColumns.split(" ").length,
-			size: [".facts h3", ".facts .pair-nm", ".fig-val"].map((selector) =>
-				calculateTokenPixels(find(selector), "fontSize"),
+			tracks: style(find(".figures")).gridTemplateColumns.split(" ").length,
+			size: [".facts h3", ".facts .pair-name", ".figure-value"].map(
+				(selector) => calculateTokenPixels(find(selector), "fontSize"),
 			),
 		},
 		foot: foot && [
@@ -445,7 +447,7 @@ export const soupSheetCases = ({ visit, page }) => {
 					await visit(area + "/index.html");
 					const result = await page.read((phoneWidth) => {
 						if (innerWidth !== phoneWidth) return null;
-						const title = document.querySelector(".ov-head h2");
+						const title = document.querySelector(".overview-head h2");
 						const plate = title.closest(".plate").getBoundingClientRect();
 						const text = title.firstChild;
 						const range = document.createRange();
@@ -483,7 +485,7 @@ export const soupSheetCases = ({ visit, page }) => {
 					await visit(address);
 					const result = await page.read((phoneWidth) => {
 						const source = document
-							.querySelector(".svc-head .plate")
+							.querySelector(".service-head .plate")
 							.getBoundingClientRect();
 						const groupLink = document.querySelector(".soup-tabs");
 						const group = groupLink.getBoundingClientRect();
@@ -531,7 +533,7 @@ export const soupSheetCases = ({ visit, page }) => {
 					const sound = document.querySelector(".fam-sound");
 					const icon = sound.querySelector("svg:not([style])");
 					const switchFace = getComputedStyle(sound, "::before");
-					const about = document.querySelector(".ft-about .press-face");
+					const about = document.querySelector(".foot-about .press-face");
 					return {
 						hit: sound.getBoundingClientRect().height,
 						icon: parseFloat(getComputedStyle(icon).inlineSize),
@@ -569,7 +571,7 @@ export const soupSheetCases = ({ visit, page }) => {
 					const mark = style(".web-search-mark");
 					const field = style(".find .field");
 					return {
-						service: press(".ft-about"),
+						service: press(".foot-about"),
 						mark: [mark?.borderTopWidth, mark?.boxShadow],
 						field: [
 							style(".find .field", "::before").borderTopWidth,

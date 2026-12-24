@@ -306,16 +306,6 @@
       1
     ],
     [
-      "scripts/report/review-page/review-index.mjs",
-      "lint/complexity/noExcessiveCognitiveComplexity",
-      1
-    ],
-    [
-      "scripts/report/review-page/review-page.css",
-      "lint/complexity/noImportantStyles",
-      1
-    ],
-    [
       "tests/e2e/lib/shards.mjs",
       "lint/complexity/noExcessiveCognitiveComplexity",
       2
@@ -681,11 +671,6 @@
       1
     ],
     [
-      "tests/unit/cloudforest/features/table/engine/cycle-checkpoint.test.mjs",
-      "lint/complexity/noExcessiveLinesPerFunction",
-      1
-    ],
-    [
       "tests/integration/cloudforest/seeded-table-cycles.test.mjs",
       "lint/complexity/noExcessiveCognitiveComplexity",
       2
@@ -876,11 +861,6 @@
       1
     ],
     [
-      "tests/support/cloudsoup/markup-window.mjs",
-      "lint/complexity/noStaticOnlyClass",
-      1
-    ],
-    [
       "tests/unit/cloudsoup/page.build.mjs",
       "lint/complexity/noExcessiveCognitiveComplexity",
       3
@@ -972,7 +952,7 @@
     ]
   ],
   "duplicates": {
-    "clones": 38,
+    "clones": 37,
     "heldClones": [
       [
         [
@@ -1120,15 +1100,6 @@
       ],
       [
         [
-          "tests/unit/cloudforest/board-play.build.mjs",
-          "59c397d718c3fb7fd9d263910bdfe6840e2ef898af2b57ae3b03220cec12c9b1",
-          "tests/unit/cloudforest/board-play.build.mjs",
-          "b119f7df4ced15eb93323f665e51ce1d2eeb8188f2d759720326aa0f5507677c"
-        ],
-        "pre-existing duplication that formatting made visible"
-      ],
-      [
-        [
           "tests/integration/cloudforest/browser-stores.test.mjs",
           "14a23d4da445e7a02230d87833ea8f0b9509a02573a50bc4112bbdc29ae6f90e",
           "tests/integration/cloudforest/browser-stores.test.mjs",
@@ -1211,9 +1182,9 @@
       [
         [
           "tests/unit/cloudforest/features/table/engine/games/game-last-card.test.mjs",
-          "3aa180920a527abe6bfc09ce89859195c0dbbe16cfa7ad629375a012acdea804",
+          "8b2bbb1450d63e9173a6b2bced77c03315df22c5db32cc84049e5f29e778a85d",
           "tests/unit/cloudforest/features/table/engine/games/game-last-card.test.mjs",
-          "a04aeeaec44daa957d2f72151d2c839c90eb354021cfced6e8e94ba295af92ae"
+          "dbfaa710aa5bf2b18d27ff72c6d9ecd605ba9d5262c846e0ab4bd42f05cedb27"
         ],
         "pre-existing duplication that formatting made visible"
       ],
@@ -1256,27 +1227,27 @@
       [
         [
           "tests/unit/cloudforest/features/table/managers/table-painting.test.mjs",
-          "f8a39ac578e9ac020161d3c5fe6409c83c676fe566e74b80e7c27417fd431942",
+          "ca54fc84c2b56fe7be860813a70de506e08c8c7606ecd409df2539f557af6120",
           "tests/unit/cloudforest/features/table/managers/table-painting.test.mjs",
-          "f8a39ac578e9ac020161d3c5fe6409c83c676fe566e74b80e7c27417fd431942"
+          "ca54fc84c2b56fe7be860813a70de506e08c8c7606ecd409df2539f557af6120"
         ],
         "pre-existing duplication that formatting made visible"
       ],
       [
         [
           "tests/unit/cloudforest/web-search.build.mjs",
-          "be5c406dce97724ca48f5b6050bc60ed2972e5ae609449225131173c3ae67c4a",
+          "8b42005ccbe87ca411729a56f2d8ddf72ff602d8d64261bfc5aaf21b8b08ffdb",
           "tests/unit/cloudforest/web-search.build.mjs",
-          "d156c10da0e44abbf5c210bd1655ebb057eb453306a578e0afce77018223d7d9"
+          "fc4a66d3020cb624718fcb070faa6af863bad2c69da7f07ad233a90b2fdc3b5e"
         ],
         "pre-existing duplication that formatting made visible"
       ],
       [
         [
           "tests/integration/cloudsunset/page.build.mjs",
-          "887b66ce422a6d99b64a78c1a69c29f1a29946172554ad3e9641e8d4ec68056b",
+          "8b839de084240e88f0d00484cfeba06af960918273d2e4acf589137f746ecf12",
           "tests/integration/cloudsunset/page.build.mjs",
-          "c78c9cdf36de821f4152debb0325f03a2d3bce4fcad488eb7065b8d8376ca2b2"
+          "af2d5a97858516dc25b08408763d021eab7507a9784541748529e0c2ec62f4e7"
         ],
         "pre-existing duplication that formatting made visible"
       ],
@@ -1320,1500 +1291,6 @@
   },
   "sourceReader": [
     [
-      "class-names",
-      "src/cloudballoon/adapters/core.mjs",
-      "no-js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/assets/drawings/sprite.svg",
-      "defs",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/flight/views/sky.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/flight/sky.mjs",
-      "flag-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/answer.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/dialogs.css",
-      "qz-icons",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/quiz/dialogs.mjs",
-      "qz-icons",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/end-report.css",
-      "sub-h",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/end-report.css",
-      "verdict-h",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/quiz/end-report.mjs",
-      "verdict-h",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/home.css",
-      "qz",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/home.css",
-      "qz-count",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/home.css",
-      "qz-icons",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/home.css",
-      "qz-name",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/home.css",
-      "qz-none",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/home.css",
-      "qz-text",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/quiz/home.mjs",
-      "qz",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/quiz/home.mjs",
-      "qz-icons",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/quiz/home.mjs",
-      "qz-name",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/quiz/home.mjs",
-      "qz-none",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/quiz/home.mjs",
-      "qz-text",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/question.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/screens.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/screens.css",
-      "no-js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/build/templates/page.mjs",
-      "no-js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/styles/page-drawings.css",
-      "defs",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudballoon/features/quiz/views/selectable-text.css",
-      "qz",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/forest-side-left.svg",
-      "fside-l",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/forest-side-right.svg",
-      "fside-r",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/hedgehog.svg",
-      "c-body",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/hedgehog.svg",
-      "h-ball",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/masthead-logo.svg",
-      "mh-twinkle",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/masthead-star.svg",
-      "mh-star",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/mushrooms.svg",
-      "c-body",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/mushrooms.svg",
-      "c-ground",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/owl.svg",
-      "c-body",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/owl.svg",
-      "c-ground",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-animal.svg",
-      "w-all",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-animal.svg",
-      "w-who",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-fireflies.svg",
-      "podium-ffs",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-fireflies.svg",
-      "w-ff",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-star.svg",
-      "w-star",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-stump.svg",
-      "w-stump",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-stump.svg",
-      "ws-bark",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-stump.svg",
-      "ws-ring",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-stump.svg",
-      "ws-sh",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/place-stump.svg",
-      "ws-top",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/sprite.svg",
-      "ff1",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/sprite.svg",
-      "ff2",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/sprite.svg",
-      "ff3",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/sprite.svg",
-      "ff4",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/sprite.svg",
-      "ff5",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/sprite.svg",
-      "ff6",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/sprite.svg",
-      "gm-g",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/stump.svg",
-      "m-back",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/stump.svg",
-      "m-front",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/assets/drawings/stump.svg",
-      "st-b",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/about/about-adapter.mjs",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/about/about-adapter.mjs",
-      "no-js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending-figures.css",
-      "c-s",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending-figures.css",
-      "w-ff",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending-figures.css",
-      "ws-bark",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending-figures.css",
-      "ws-ring",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending-figures.css",
-      "ws-sh",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending-figures.css",
-      "ws-top",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending.motion.css",
-      "w-all",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending.motion.css",
-      "w-ff",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/ending/views/ending.motion.css",
-      "w-who",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/rules/views/rules-page.css",
-      "r-body",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/rules/views/rules.css",
-      "r-body",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/rules/views/rules.css",
-      "r-lead",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/rules/views/rules.css",
-      "r-sections",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/rules/views/rules.css",
-      "rk",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/rules/views/rules.mjs",
-      "r-body",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/rules/views/rules.mjs",
-      "r-lead",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/rules/views/rules.mjs",
-      "r-sections",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/managers/entrance-motion.mjs",
-      "m-grow",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/opening-light.mjs",
-      "m-light",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/opening-light.mjs",
-      "m-lit",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/adapters/entrance-controls.mjs",
-      "m-twinkle",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/setup-dialog.mjs",
-      "m-back",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/setup-dialog.mjs",
-      "m-fwd",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "ff1",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "ff2",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "ff3",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "ff4",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "ff5",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "ff6",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "fside-l",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "fside-r",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/entrance.css",
-      "m-grow",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/opening-light.css",
-      "m-light",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/opening-light.css",
-      "m-lit",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "g-acts",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "g-mark",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "g-open",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "g-reason",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "g-rules",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "g-seats",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "g-words",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "gm-g",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "gm-l",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "grp",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "m-twinkle",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "mh-star",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.css",
-      "mh-twinkle",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.mjs",
-      "g-acts",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.mjs",
-      "g-how",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.mjs",
-      "g-reason",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.mjs",
-      "g-rules",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.mjs",
-      "g-seats",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.mjs",
-      "g-words",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/game-choice.mjs",
-      "s-form",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/table-setup.css",
-      "grp",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/table-setup.css",
-      "m-back",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/table-setup.css",
-      "m-fwd",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/setup/views/table-setup.mjs",
-      "grp",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table-seats.mjs",
-      "w",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table-parts.mjs",
-      "g",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/board-view.mjs",
-      "verdict-",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/card.css",
-      "rk",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/shared/card.mjs",
-      "rk",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/shared/collect-face.mjs",
-      "rk",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/collect.css",
-      "g-collect",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/collect.css",
-      "lbl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/creatures.css",
-      "c-body",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/creatures.css",
-      "c-ground",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/creatures.css",
-      "c-hedgehog",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/creatures.css",
-      "c-mushroom",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/creatures.css",
-      "c-owl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/creatures.css",
-      "h-ball",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/flash.css",
-      "g-flash",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/game-board.css",
-      "g",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/game-board.css",
-      "g-flash",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/shared/last-card-face.mjs",
-      "rk",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/pile.css",
-      "lbl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/pile.css",
-      "m-light",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/pile.css",
-      "m-lit",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/pile.mjs",
-      "lbl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.css",
-      "g-note",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.css",
-      "s0",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.css",
-      "t-bar",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.css",
-      "t-fig",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.css",
-      "t-word",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.mjs",
-      "s0",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.mjs",
-      "t-bar",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.mjs",
-      "t-fig",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/question.mjs",
-      "t-word",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.css",
-      "c-fig",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.css",
-      "c-owl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.css",
-      "g",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.css",
-      "g-collect",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.css",
-      "m-back",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.css",
-      "m-front",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.css",
-      "st-b",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.css",
-      "w-play",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.mjs",
-      "c-fig",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/features/table/views/table.mjs",
-      "w-play",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/build/templates/document-head.mjs",
-      "no-js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/shared/flash-face.mjs",
-      "rk",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/styles/page.css",
-      "no-js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/styles/page-controls.css",
-      "g",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/styles/page-controls.css",
-      "g-sheet",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudforest/styles/page.css",
-      "r-body",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/assets/drawings/bowl.svg",
-      "bowl-l",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/assets/drawings/bowl.svg",
-      "register-b",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/masthead/masthead-view.mjs",
-      "mh-home",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/masthead/masthead.css",
-      "mh-home",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/reading-head.css",
-      "svc-head",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/drawer-and-search-layer/phone-head.css",
-      "icon-btn",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/drawer-and-search-layer/phone-head.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/brief-and-empty-areas.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/brief-and-empty-areas.css",
-      "ov-svc",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/brief-and-empty-areas.css",
-      "row-btn",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs",
-      "ov-head",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs",
-      "row-btn",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/comparison-table.css",
-      "cmp",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/comparison-table.css",
-      "cond",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/comparison-table.css",
-      "n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/comparison-table.css",
-      "num",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/comparison-table.mjs",
-      "cmp",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.css",
-      "ov-groups",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.css",
-      "ov-grp",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.css",
-      "ov-head",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.css",
-      "ov-name",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.css",
-      "ov-nm",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.css",
-      "ov-svc",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.mjs",
-      "ov-groups",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.mjs",
-      "ov-grp",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.mjs",
-      "ov-head",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.mjs",
-      "ov-name",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/overview.mjs",
-      "ov-svc",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/panel.css",
-      "defs",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/panel.css",
-      "soup-svc",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.css",
-      "bowl-l",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.css",
-      "defs",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.css",
-      "dl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.css",
-      "dw",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.css",
-      "repl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.css",
-      "soup-svc",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.css",
-      "svc-head",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.mjs",
-      "bowl-l",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.mjs",
-      "defs",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.mjs",
-      "dw",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.mjs",
-      "repl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.mjs",
-      "svc-head",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/side-column.css",
-      "aa-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/side-column.css",
-      "cyc-mark",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/side-column.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/side-column.mjs",
-      "cyc-mark",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search-result-group.mjs",
-      "cnt",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search-result-group.mjs",
-      "cyc-mark",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search-result-group.mjs",
-      "ra-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search.css",
-      "cnt",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search.css",
-      "find-l",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search.css",
-      "ov-def",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search.css",
-      "ov-former",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search.css",
-      "ov-name",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search.css",
-      "ov-svc",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search.css",
-      "ra-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search-markup.mjs",
-      "find-l",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/search/views/search-markup.mjs",
-      "repl",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/drawer-and-search-layer/phone-head-view.mjs",
-      "icon-btn",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/styles/layout.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/reading-head.motion.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsoup/features/reference/views/service-card.motion.css",
-      "register-b",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/shared/page-state.mjs",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/assets/drawings/heron-asleep.svg",
-      "h-fold",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/assets/drawings/heron.svg",
-      "h-fold",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/assets/drawings/heron.svg",
-      "h-neck",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/scene/views/masthead-view.mjs",
-      "mh-sun",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/register/views/entry-groups.css",
-      "plate-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/register/views/entry-groups.css",
-      "sub-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/register/views/entry-groups.mjs",
-      "plate-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/register/views/entry-groups.mjs",
-      "sub-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/register/views/entry-row.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/register/views/period-tiles.css",
-      "cell-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/register/views/period-tiles.mjs",
-      "cell-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/register/views/register-motion.css",
-      "cell-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/features/scene/views/motion.css",
-      "mh-sun",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/build/templates/page.mjs",
-      "sec-nnc",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/styles/page.css",
-      "cell-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/styles/page.css",
-      "js",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "class-names",
-      "src/cloudsunset/styles/page.css",
-      "sub-n",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "file-length",
-      "src/cloudballoon/styles/tokens.mjs",
-      "716 lines",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "file-length",
-      "src/cloudforest/styles/cloudforest.tokens.mjs",
-      "1545 lines",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
-      "file-length",
-      "src/cloudsunset/styles/tokens.mjs",
-      "695 lines",
-      "Existing source or test finding held for refactoring."
-    ],
-    [
       "file-length",
       "tests/browser/cloudballoon/addresses/balloon-review.mjs",
       "988 lines",
@@ -2822,55 +1299,55 @@
     [
       "file-length",
       "tests/browser/cloudballoon/addresses/balloon.mjs",
-      "1816 lines",
+      "1819 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudforest/addresses/forest-board.mjs",
-      "665 lines",
+      "671 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudforest/addresses/forest.mjs",
-      "4536 lines",
+      "4561 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/shared/addresses/registered.mjs",
-      "747 lines",
+      "757 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudsoup/addresses/soup-layout.mjs",
-      "690 lines",
+      "694 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudsoup/addresses/soup-sheet.mjs",
-      "670 lines",
+      "672 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudsoup/addresses/soup.mjs",
-      "1344 lines",
+      "1353 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudsunset/addresses/sunset.mjs",
-      "1459 lines",
+      "1463 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudforest/addresses/windows.mjs",
-      "1657 lines",
+      "1670 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -2900,7 +1377,7 @@
     [
       "file-length",
       "tests/browser/shared/look/final-owner-cases.test.mjs",
-      "860 lines",
+      "866 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -2918,19 +1395,19 @@
     [
       "file-length",
       "tests/browser/cloudforest/table/cloudforest.test.mjs",
-      "1344 lines",
+      "1347 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudforest/table/flash-board.test.mjs",
-      "530 lines",
+      "531 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/browser/cloudforest/table/forest-mend-results.test.mjs",
-      "817 lines",
+      "824 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -2948,7 +1425,7 @@
     [
       "file-length",
       "tests/browser/cloudforest/table/owner-remarks.test.mjs",
-      "1025 lines",
+      "1026 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -2966,7 +1443,7 @@
     [
       "file-length",
       "tests/browser/cloudforest/table/table-motion.test.mjs",
-      "903 lines",
+      "905 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -2984,7 +1461,7 @@
     [
       "file-length",
       "tests/tools/browser/shared/addresses/visibility-registered.test.mjs",
-      "1434 lines",
+      "1441 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3002,31 +1479,31 @@
     [
       "file-length",
       "tests/unit/cloudballoon/build/render-pages.build.mjs",
-      "978 lines",
+      "980 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/unit/cloudballoon/app.test.mjs",
-      "527 lines",
+      "531 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/unit/cloudforest/board-play.build.mjs",
-      "1858 lines",
+      "1836 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/integration/cloudforest/browser-stores.test.mjs",
-      "1767 lines",
+      "1755 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/integration/cloudforest/card-supply.test.mjs",
-      "581 lines",
+      "580 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3044,13 +1521,13 @@
     [
       "file-length",
       "tests/unit/cloudforest/features/table/engine/games/game-flash.test.mjs",
-      "1095 lines",
+      "1091 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/unit/cloudforest/features/table/engine/games/game-ladder.test.mjs",
-      "1103 lines",
+      "1090 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3062,7 +1539,7 @@
     [
       "file-length",
       "tests/unit/cloudforest/build/templates/compose-pages.build.mjs",
-      "771 lines",
+      "770 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3080,19 +1557,19 @@
     [
       "file-length",
       "tests/unit/cloudsoup/page.build.mjs",
-      "638 lines",
+      "663 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
       "file-length",
       "tests/integration/cloudsunset/adoption.build.mjs",
-      "645 lines",
+      "648 lines",
       "Existing site build cases include the assembled script address and copy spacing."
     ],
     [
       "file-length",
       "tests/integration/cloudsunset/page.build.mjs",
-      "1325 lines",
+      "1332 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3188,7 +1665,6 @@
     "fband",
     "fside",
     "gamedescription",
-    "goldd",
     "gplate",
     "gstate",
     "longstem",
@@ -3200,8 +1676,6 @@
     "sentencepair",
     "tframe",
     "topbar",
-    "vmark",
-    "whatd",
-    "woodd"
+    "vmark"
   ]
 }

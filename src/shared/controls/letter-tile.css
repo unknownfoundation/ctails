@@ -4,7 +4,7 @@
 .service-icon.letter-tile text {
 	fill: var(--letter-tile-ink);
 	font-family: var(--letter-tile-face);
-	font-weight: var(--label-w);
-	font-size: var(--s-4);
+	font-weight: var(--label-weight);
+	font-size: var(--space-4);
 	text-anchor: middle;
 }

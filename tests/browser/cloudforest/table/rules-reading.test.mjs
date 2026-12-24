@@ -86,13 +86,13 @@ const pressVisible = async (page, selector) => {
 };
 
 const observeRulesPage = () => {
-	const sheet = [...document.querySelectorAll(".rules-page .r-body")].find(
+	const sheet = [...document.querySelectorAll(".rules-page .rules-body")].find(
 		(body) => body.checkVisibility(),
 	);
 	const head = document.querySelector(".sheet-head");
 	const rect = (element) => element.getBoundingClientRect();
-	const sections = [...sheet.querySelectorAll(".r-sections > section")];
-	const rows = [...sheet.querySelectorAll(".r-sections li")];
+	const sections = [...sheet.querySelectorAll(".rules-sections > section")];
+	const rows = [...sheet.querySelectorAll(".rules-sections li")];
 	const cards = document.querySelector(".game-cards");
 	const cardRows = [
 		...cards.querySelectorAll(":scope > .card-rows > .card-row"),
@@ -110,7 +110,7 @@ const observeRulesPage = () => {
 					getComputedStyle(row).display.includes("list-item");
 	};
 	const paint = document.createElement("span");
-	paint.style.color = "var(--green-d)";
+	paint.style.color = "var(--green-dark)";
 	sheet.append(paint);
 	const leafGreen = getComputedStyle(paint).color;
 	paint.remove();
@@ -143,7 +143,7 @@ const observeRulesPage = () => {
 		headings: sections.map((section) =>
 			section.querySelector("h3").textContent.trim(),
 		),
-		lead: sheet.querySelector(".r-lead")?.textContent,
+		lead: sheet.querySelector(".rules-lead")?.textContent,
 		columns: new Set(sections.map((section) => rect(section).left)).size,
 		lists: sections.every(
 			(section) =>
@@ -357,7 +357,7 @@ test.describe("Cloud Forest rules pages", () => {
 				await openTable(page, "", width, height(width));
 				const links =
 					await page.js(`[...document.querySelectorAll('.game')].map(game => {
-          const rules = game.querySelector('.g-rules');
+          const rules = game.querySelector('.game-rules');
           return [game.dataset.game, rules?.textContent.trim(), rules?.getAttribute('href')];
         })`);
 				assert.deepEqual(
@@ -374,7 +374,7 @@ test.describe("Cloud Forest rules pages", () => {
 					await openTable(page, "", width, height(width));
 					await pressRulesLink(
 						page,
-						`.game[data-game="${game}"] .g-rules`,
+						`.game[data-game="${game}"] .game-rules`,
 						game,
 					);
 					assert.equal(
@@ -391,7 +391,7 @@ test.describe("Cloud Forest rules pages", () => {
 					await openTable(page, "?screen=setup", width, height(width));
 					assert.ok(
 						await page.press(
-							`document.querySelector('.g-open[data-game="${game}"]')`,
+							`document.querySelector('.game-open[data-game="${game}"]')`,
 						),
 					);
 					const ready =
@@ -454,7 +454,7 @@ test.describe("Cloud Forest rules pages", () => {
 			]) {
 				test(`returns from the ${services}-service rules to the same saved Collect table`, async () => {
 					await openTable(page, "", width, height(width));
-					await pressVisible(page, '.g-open[data-game="collect"]');
+					await pressVisible(page, '.game-open[data-game="collect"]');
 					await pressVisible(
 						page,
 						'#set label:has(input[name="seats"][value="2"])',
@@ -524,7 +524,7 @@ test.describe("Cloud Forest rules pages", () => {
 					await pressVisible(page, '#cover [data-paused-tool="end"]');
 					await waitForRulesReturn(
 						page,
-						"Boolean(document.querySelector('.g-open[data-game=collect]')?.checkVisibility())",
+						"Boolean(document.querySelector('.game-open[data-game=collect]')?.checkVisibility())",
 						"the abandoned table returned to the catalogue",
 					);
 				});
@@ -541,7 +541,7 @@ test.describe("Cloud Forest rules pages", () => {
 					async () => {
 						await openTable(page, "", width, height(width));
 						assert.equal(await page.js("location.search"), "");
-						await pressVisible(page, '.g-open[data-game="ladder"]');
+						await pressVisible(page, '.game-open[data-game="ladder"]');
 						await pressVisible(
 							page,
 							'#set label:has(input[name="seats"][value="2"])',
@@ -615,7 +615,7 @@ test.describe("Cloud Forest rules pages", () => {
 						if (held.answerLeftMs !== null) {
 							assert.ok(
 								await page.js(
-									`Number(document.querySelector('#question-window .t-fig .s0').textContent.split(':').reduce((n,v)=>n*60+Number(v),0)) < ${Math.ceil(held.answerLeftMs / 1000)}`,
+									`Number(document.querySelector('#question-window .timer-figure .timer-chosen').textContent.split(':').reduce((n,v)=>n*60+Number(v),0)) < ${Math.ceil(held.answerLeftMs / 1000)}`,
 								),
 								"answer countdown resumes",
 							);
@@ -664,7 +664,7 @@ test.describe("Cloud Forest rules pages", () => {
 						await pressVisible(page, '#cover [data-paused-tool="end"]');
 						await waitForRulesReturn(
 							page,
-							"!document.documentElement.hasAttribute('data-opening-table') && Boolean(document.querySelector('.g-open[data-game=ladder]')?.checkVisibility())",
+							"!document.documentElement.hasAttribute('data-opening-table') && Boolean(document.querySelector('.game-open[data-game=ladder]')?.checkVisibility())",
 							"End game returned to the catalogue",
 						);
 						assert.deepEqual(page.errors(), []);

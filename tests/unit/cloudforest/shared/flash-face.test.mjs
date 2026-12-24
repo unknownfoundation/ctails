@@ -6,11 +6,11 @@ import { renderFlashFace } from "../../../../src/cloudforest/shared/flash-face.m
 it("replaces the physical rank with point worth and drops the stale ID", () => {
 	assert.equal(
 		renderFlashFace(
-			'<span data-id="old"><b class="rk">7</b></span>',
+			'<span data-id="old"><b class="rank">7</b></span>',
 			12,
 			' data-points="12"',
 			"slot",
 		),
-		'<span><b class="rk worth" data-points="12">12</b></span>',
+		'<span><b class="rank worth" data-points="12">12</b></span>',
 	);
 });

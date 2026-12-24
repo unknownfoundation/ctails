@@ -9,7 +9,10 @@ import {
 	SEARCH_FAILED,
 } from "./consts/search-hooks.mjs";
 import { buildSearchAnnouncement } from "./engine/search-announcement.mjs";
-import { formatLowerSearchText } from "./engine/search-index.mjs";
+import {
+	formatLowerSearchText,
+	isSearchIndex,
+} from "./engine/search-index.mjs";
 import { selectSearchResults } from "./engine/search-results.mjs";
 
 export function bindSearchManager(
@@ -62,6 +65,11 @@ export function bindSearchManager(
 			if (!part.hasParts()) await part.loadParts();
 			const result = await part.loadAgain();
 			if (result.state !== "ready") throw new Error(result.reason);
+			if (!isSearchIndex(result.content)) {
+				// The loader keeps a ready part, so a Retry reads the refused one again unless it is told to clear it.
+				part.clearPart();
+				throw new Error("The search index has an unexpected shape");
+			}
 			searchIndex = result.content;
 			view.paintLoadState(SEARCH_READY);
 			applySearchProjection();
@@ -79,12 +87,18 @@ export function bindSearchManager(
 		return pending;
 	}
 
+	// A failure waits for its notice's Retry while the notice shows; once the notice is gone, the next request may go.
+	function isSearchLoadAllowed() {
+		const state = page.readLoadState();
+
+		if (state === SEARCH_FAILED)
+			return !page.notices().hasNoticeFrom(loadSearch);
+
+		return state === SEARCH_IDLE || state === SEARCH_IDLE_AFTER_LOAD;
+	}
+
 	function startSearchLoad() {
-		if (
-			pending ||
-			![SEARCH_IDLE, SEARCH_IDLE_AFTER_LOAD].includes(page.readLoadState())
-		)
-			return;
+		if (pending || !isSearchLoadAllowed()) return;
 		loadSearch().catch((error) => {
 			page.reportFailure(error);
 			if (page.isNarrow() && !isSearchOpen()) {
@@ -100,20 +114,32 @@ export function bindSearchManager(
 		});
 	}
 
+	// An emptied field ends a failed search: its notice goes and the search returns to idle.
+	function clearSearchFailure() {
+		if (page.readLoadState() !== SEARCH_FAILED) return;
+		page.notices().withdraw(loadSearch);
+		view.paintLoadState(SEARCH_IDLE);
+	}
+
 	function clearSearchQuery() {
 		view.paintQuery("");
 		applySearchProjection();
+		clearSearchFailure();
 	}
 
 	view.showSearch();
 	page.onFocus(startSearchLoad);
 	page.onInput(() => {
 		startSearchLoad();
+		if (!page.readQuery().trim()) clearSearchFailure();
 		applySearchProjection();
 	});
 	page.onClear(() => {
-		clearSearchQuery();
+		view.paintQuery("");
+		applySearchProjection();
+		// The focus given to the field asks for the part; the failure notice still stands then, so that request is refused.
 		page.focusQuery();
+		clearSearchFailure();
 	});
 	page.onSubmit(() => {
 		if (!page.followCard()) page.followRetirement();

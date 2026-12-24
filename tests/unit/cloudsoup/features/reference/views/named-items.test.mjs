@@ -18,6 +18,6 @@ it("draws the supplied named part and preserves its current and legacy addresses
 				after: () => "<p>after</p>",
 			},
 		),
-		'<li class="pair" id="part"><h4 class="pair-nm" id="old">Part</h4><div class="item-lines"><p>definition</p><p>after</p></div></li>',
+		'<li class="pair" id="part"><h4 class="pair-name" id="old">Part</h4><div class="item-lines"><p>definition</p><p>after</p></div></li>',
 	);
 });

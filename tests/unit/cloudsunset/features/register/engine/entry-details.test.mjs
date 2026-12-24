@@ -261,3 +261,29 @@ test("a rename date points to its announcement and has no countdown", () => {
 		},
 	);
 });
+
+test("an announcement that repeats the address of the page keeps its basis and read date on the one link", () => {
+	const result = buildCitations(
+		{
+			kind: "entry",
+			ref: "record",
+			record: {
+				name: "Old",
+				page: "https://news.example/",
+				page_role: "documentation",
+				stands_on: "announcement",
+				announcement: "https://news.example",
+				announcement_read_on: "2027-01-06",
+			},
+		},
+		(url) => url.replace(/\/$/, ""),
+	);
+	assert.deepEqual(result.citations, [
+		{
+			address: "https://news.example/",
+			label: "source.awsPage",
+			standsOn: "announcement",
+			readOn: "2027-01-06",
+		},
+	]);
+});

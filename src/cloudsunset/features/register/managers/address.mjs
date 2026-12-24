@@ -1,13 +1,12 @@
 // The address chooses a day and can open a register entry.
 
-import { readFragmentId } from "../../../../shared/addresses/read-fragment-id.mjs";
 import {
 	isFilteredEntry,
 	isRegisterEntry,
 	bindHashChange,
+	bindNextToGoPress,
 	readAddressDay,
-	readEntryId,
-	readHash,
+	readAddressedEntry,
 	scrollToEntry,
 } from "../adapters/addressed-entry.mjs";
 import { readRegister, writeDialDay } from "../adapters/register-page.mjs";
@@ -24,9 +23,7 @@ export const resolveAddressDay = (value) =>
 	parseDayParameter(value, readRegister());
 
 export function showAddressedEntry() {
-	const { registerPayload } = readRegister();
-	const asked = readFragmentId(readHash());
-	const entry = asked && readEntryId(registerPayload.anchors[asked] ?? asked);
+	const entry = readAddressedEntry();
 	if (!isRegisterEntry(entry)) {
 		hideEntryContext();
 		return;
@@ -38,8 +35,13 @@ export function showAddressedEntry() {
 	scrollToEntry(entry);
 }
 
-export function bindRegisterAddress() {
+export function bindRegisterAddress(onAddressChange = () => {}) {
 	const { checkedDayIndex } = readRegister();
 	writeDialDay(resolveAddressDay(readAddressDay()) ?? checkedDayIndex);
-	bindHashChange(showAddressedEntry);
+	bindHashChange(() => {
+		// A window left open would cover the entry the address names.
+		onAddressChange();
+		showAddressedEntry();
+	});
+	bindNextToGoPress(showAddressedEntry);
 }

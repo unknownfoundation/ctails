@@ -65,10 +65,10 @@ it("resolves a named container query without altering its width predicate", asyn
 	const readInputs = buildStylesheetValues({
 		[entry]: '@import "./tokens.mjs";\n@import "./card.css";',
 		"src/cloudsoup/styles/tokens.mjs": `export default { items: [
-			{ selector: ":root", tokens: [{ name: "--q-card", $value: "(max-width: 55.999em)" }] },
+			{ selector: ":root", tokens: [{ name: "--condition-card", $value: "(max-width: 55.999em)" }] },
 		] };`,
 		"src/cloudsoup/styles/card.css":
-			"@container card (--q-card) { .plate { width: auto; } }",
+			"@container card (--condition-card) { .plate { width: auto; } }",
 	});
 	const result = await buildStylesheetBundle(readInputs.root, entry, {
 		layer: "cloudsoup",

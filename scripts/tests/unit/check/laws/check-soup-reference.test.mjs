@@ -24,10 +24,10 @@ const readFindings = (body, product = "cloudsoup") => {
 describe("Cloud Soup page rules", () => {
 	it("refuses a second menu level and accepts a direct service row", () => {
 		const buildSideColumnMarkup = (markup) =>
-			`<div id="side"><nav><ul class="areas"><li class="aa">${markup}</li></ul></nav></div>`;
+			`<div id="side"><nav><ul class="areas"><li class="side-area">${markup}</li></ul></nav></div>`;
 		const rows =
 			'<ul class="side-rows"><li><a class="go" href="s3.html"><span class="well"></span><span data-field="service.name">S3</span></a></li></ul>';
-		const direct = '<a class="go-aa" href="../">Storage</a>' + rows;
+		const direct = '<a class="go-side-area" href="../">Storage</a>' + rows;
 
 		assert.deepEqual(readFindings(buildSideColumnMarkup(direct)), []);
 		assert.deepEqual(
@@ -45,9 +45,9 @@ describe("Cloud Soup page rules", () => {
 		const named = `<a class="section-source" data-label-aria="source.awsPage" href="${href}"></a>`;
 		const square = `<a class="section-source" href="${href}"></a>`;
 		const buildServiceHeadingMarkup = (link) =>
-			`<article class="soup-svc"><div class="title-row"><span class="title-source">${link}</span></div></article>`;
+			`<article class="soup-service"><div class="title-row"><span class="title-source">${link}</span></div></article>`;
 		const buildCostHeadingMarkup = (link) =>
-			`<article class="soup-svc"><section data-kind="cost"><div class="kind-head">${link}</div></section></article>`;
+			`<article class="soup-service"><section data-kind="cost"><div class="kind-head">${link}</div></section></article>`;
 
 		assert.deepEqual(readFindings(buildServiceHeadingMarkup(named)), []);
 		assert.deepEqual(readFindings(buildCostHeadingMarkup(square)), []);
@@ -69,7 +69,7 @@ describe("Cloud Soup page rules", () => {
 		);
 		assert.deepEqual(
 			readFindings(
-				`<article class="soup-svc"><section class="sec">${square}</section></article>`,
+				`<article class="soup-service"><section class="section">${square}</section></article>`,
 			),
 			findingsAtPage(CARD_SOURCE),
 		);
@@ -77,17 +77,17 @@ describe("Cloud Soup page rules", () => {
 
 	it("allows an AWS source in the card source list and a link outside AWS", () => {
 		const markup =
-			'<article class="soup-svc"><ol><li><a class="source-list-link" href="https://docs.aws.amazon.com/guide.html">Guide</a></li></ol><a href="https://example.test/guide.html">Guide</a></article>';
+			'<article class="soup-service"><ol><li><a class="source-list-link" href="https://docs.aws.amazon.com/guide.html">Guide</a></li></ol><a href="https://example.test/guide.html">Guide</a></article>';
 		assert.deepEqual(readFindings(markup), []);
 	});
 
 	it("refuses a link in a comparison row heading and an unnamed table style", () => {
-		const buildComparisonTable = (name, kind = "cmp") =>
+		const buildComparisonTable = (name, kind = "comparison") =>
 			`<table class="${kind}"><tr><th scope="row">${name}</th></tr></table>`;
 
 		assert.deepEqual(readFindings(buildComparisonTable("Amazon EFS")), []);
 		const link = '<a href="efs.html">Amazon EFS</a>';
-		for (const markup of [link, '<span class="ty-name">' + link + "</span>"])
+		for (const markup of [link, '<span class="type-name">' + link + "</span>"])
 			assert.deepEqual(
 				readFindings(buildComparisonTable(markup)),
 				findingsAtPage("a comparison row heading must be text"),

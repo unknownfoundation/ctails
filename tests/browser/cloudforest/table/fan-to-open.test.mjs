@@ -18,7 +18,7 @@ const MARKS =
 	"[...document.querySelectorAll('.seat .hand > li')].map(li=>li.dataset.mark ?? null)";
 
 const handPose = (seat) => {
-	const hand = document.querySelector('.seat[data-p="' + seat + '"] .hand');
+	const hand = document.querySelector('.seat[data-seat="' + seat + '"] .hand');
 	const slots = [...hand.querySelectorAll("li:not(.drawn,.gone)")];
 	return slots.map((slot) => {
 		const mark = slot.querySelector(".corner");
@@ -45,7 +45,7 @@ test.describe("The hands when the turn passes", () => {
 		await openTable(page, TWO_SEAT_LAST_CARD, WIDTH);
 		await page.settle();
 		const waiting = await page.js(
-			"document.querySelector('.seat:not([hidden],.is-turn)').dataset.p",
+			"document.querySelector('.seat:not([hidden],.is-turn)').dataset.seat",
 		);
 		const poses = () => page.js(`(${handPose})(${JSON.stringify(waiting)})`);
 		const before = await poses();

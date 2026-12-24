@@ -28,7 +28,10 @@ export function paintSetupGame(
 	if (setup) setup.dataset.game = game;
 	if (ways) dialog.dataset.ways = ways;
 	else delete dialog.dataset.ways;
-	findElement(".set-mark use", dialog).setAttribute("href", "#gm-" + game);
+	findElement(".set-mark use", dialog).setAttribute(
+		"href",
+		"#game-mark-" + game,
+	);
 	const name = findElement(".set-game", dialog);
 	name.textContent = title;
 	name.dataset.label = "game." + game;
@@ -66,7 +69,7 @@ export function paintSetupPage(dialog, page, findElement, section, last) {
 
 export function paintSetupPageMove(dialog, findElement, label, direction) {
 	findElement(".set-of", dialog).textContent = label;
-	dialog.classList.remove("m-fwd", "m-back");
+	dialog.classList.remove("page-turn-forward", "page-turn-back");
 	void dialog.offsetWidth;
 	if (direction) dialog.classList.add(direction);
 	findElement(".set-pages", dialog).scrollTop = 0;
@@ -76,7 +79,7 @@ export function paintSeatNameLabels(findElement, field, name, animalLabel) {
 	const row = field.closest("li");
 	const animal = findElement(".draw-animal .visually-hidden", row);
 	if (animal) animal.textContent = animalLabel();
-	const badge = findElement(".draw-name .nm-say", row);
+	const badge = findElement(".draw-name .name-say", row);
 	if (badge) badge.textContent = name;
 }
 

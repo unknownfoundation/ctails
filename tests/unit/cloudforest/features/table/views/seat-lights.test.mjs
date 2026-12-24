@@ -33,27 +33,27 @@ describe("The turn light", () => {
 		light.place(NEW_TARGET);
 		assert.deepEqual(light.timers, []);
 		assert.equal(light.attributes.has("data-out"), false);
-		assert.equal(light.properties.get("--lx"), "100px");
-		assert.equal(light.properties.get("--ly"), "100px");
+		assert.equal(light.properties.get("--turn-light-x"), "100px");
+		assert.equal(light.properties.get("--turn-light-y"), "100px");
 	});
 
-	it("F02 the same seat keeps its light as the layout moves, on its latest bounds", () => {
+	it("the same seat keeps its light as the layout moves, on its latest bounds", () => {
 		const light = lightFixture();
 		light.place(OLD_TARGET);
 		light.place(RESIZED_TARGET);
 		assert.deepEqual(light.timers, []);
-		assert.equal(light.properties.get("--ly"), "112px");
-		assert.equal(light.properties.get("--turn-light-w"), "50px");
-		assert.equal(light.properties.get("--turn-light-h"), "25px");
+		assert.equal(light.properties.get("--turn-light-y"), "112px");
+		assert.equal(light.properties.get("--turn-light-width"), "50px");
+		assert.equal(light.properties.get("--turn-light-height"), "25px");
 	});
 
-	it("S1.15 a light placed back at the first seat lies on that seat's latest bounds", () => {
+	it("a light placed back at the first seat lies on that seat's latest bounds", () => {
 		const light = lightFixture();
 		light.place(OLD_TARGET);
 		light.place(NEW_TARGET);
 		light.place(RESIZED_TARGET);
-		assert.equal(light.properties.get("--ly"), "112px");
-		assert.equal(light.properties.get("--turn-light-w"), "50px");
+		assert.equal(light.properties.get("--turn-light-y"), "112px");
+		assert.equal(light.properties.get("--turn-light-width"), "50px");
 		assert.equal(light.attributes.has("data-out"), false);
 	});
 });

@@ -48,12 +48,12 @@ export function startRegisterPage(
 	stopLiveCounts();
 }
 
-export function bindRegisterControls(layout) {
+export function bindRegisterControls(layout, onAddressChange) {
 	buildRegisterCountIndex();
 	startRegisterOrder();
 	buildRetirementQuestionIndex();
 	bindEntryContext();
-	bindRegisterAddress();
+	bindRegisterAddress(onAddressChange);
 	bindDateDial();
 	bindHeroOrder(layout);
 	bindPeriodJumps();

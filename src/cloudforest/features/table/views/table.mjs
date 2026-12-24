@@ -49,7 +49,7 @@ const renderTableHeading = ({
 }) => `  <header class="title">
     ${masthead}
     <h1 id="${PAGE_HEADING}" tabindex="-1" data-label="game.${game}">${renderWord("game." + game)}</h1>
-    <p class="clock"><span class="game-clock"><span class="visually-hidden" data-label="clock.elapsed">${renderWord("clock.elapsed")}</span><time class="game-elapsed"></time></span><span class="decks-left" hidden><span class="decks-portrait" aria-hidden="true"><span class="cb"></span><span class="decks-count"></span></span><span class="visually-hidden decks-words"></span></span><span class="c-fig" hidden></span></p>
+    <p class="clock"><span class="game-clock"><span class="visually-hidden" data-label="clock.elapsed">${renderWord("clock.elapsed")}</span><time class="game-elapsed"></time></span><span class="decks-left" hidden><span class="decks-portrait" aria-hidden="true"><span class="card-back"></span><span class="decks-count"></span></span><span class="visually-hidden decks-words"></span></span><span class="card-figure" hidden></span></p>
   </header>
   <div class="table-owl">
     <div class="table-speech">
@@ -59,8 +59,8 @@ const renderTableHeading = ({
     ${renderTableOwl({ renderWord, drawing })}
   </div>
   <div class="tools">
-    <button class="action-button tool wood" type="button" id="${PAUSE_CONTROL_ID}"><span>${use("i-pause", "ic-pause")}${use("i-play", "ic-play")}<span class="tool-word tool-word-pause" data-label="tool.pause">${renderWord("tool.pause")}</span><span class="tool-word w-play" data-label="act.resume">${renderWord("act.resume")}</span></span></button>
-    <a class="action-button tool wood" id="${RULES_OPEN}" href="${rulesAddress}"><span>${use("i-rules")}<span class="tool-word" data-label="tool.rules">${renderWord("tool.rules")}</span></span></a>
+    <button class="action-button tool wood" type="button" id="${PAUSE_CONTROL_ID}"><span>${use("icon-pause", "icon-pause")}${use("icon-play", "icon-play")}<span class="tool-word tool-word-pause" data-label="tool.pause">${renderWord("tool.pause")}</span><span class="tool-word tool-word-resume" data-label="act.resume">${renderWord("act.resume")}</span></span></button>
+    <a class="action-button tool wood" id="${RULES_OPEN}" href="${rulesAddress}"><span>${use("icon-rules")}<span class="tool-word" data-label="tool.rules">${renderWord("tool.rules")}</span></span></a>
     <button class="action-button tool wood" type="button" id="${END_GAME}" aria-haspopup="dialog"><span>${renderEndGameIcon(use)}<span class="tool-word" data-label="tool.end">${renderWord("tool.end")}</span></span></button>
   </div>
 

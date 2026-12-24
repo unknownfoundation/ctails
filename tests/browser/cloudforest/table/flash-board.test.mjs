@@ -56,12 +56,13 @@ const readBoard = () => {
 				width: place.offsetWidth,
 				height: place.offsetHeight,
 				card: Boolean(card),
-				seal: Boolean(card?.querySelector(".sp")),
-				corner: card?.querySelector(".corner .rk")?.textContent.trim() ?? null,
+				seal: Boolean(card?.querySelector(".seal")),
+				corner:
+					card?.querySelector(".corner .rank")?.textContent.trim() ?? null,
 				sign: Boolean(card?.querySelector(".corner .sign")),
 				area: card?.querySelector(".caption")?.textContent.trim() ?? null,
 				captionWidth: card?.querySelector(".caption")?.offsetWidth ?? 0,
-				turned: Boolean(place.querySelector(".cb")),
+				turned: Boolean(place.querySelector(".card-back")),
 				button: Boolean(place.querySelector("button")),
 				name: place.querySelector("button")?.getAttribute("aria-label") ?? null,
 				tilt: place.style.getPropertyValue("--laid-share"),
@@ -273,7 +274,7 @@ test.describe("Flash's board of cards", () => {
         const actor=document.querySelector('.seat.is-turn .who b');
         const effect=document.querySelector('.question-window .effect');
         return {line:owl.textContent,actor:actor?.textContent.trim(),
-          delta:parseInt(effect.textContent,10),action:document.querySelector('[data-g-go=next]').textContent.trim()};
+          delta:parseInt(effect.textContent,10),action:document.querySelector('[data-game-go=next]').textContent.trim()};
       })()`);
 				const pick = async (worth, outcome) => {
 					await page.js(

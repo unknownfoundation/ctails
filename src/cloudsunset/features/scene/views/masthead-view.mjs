@@ -10,7 +10,8 @@ const CUT_LEFT = 34,
 const CUT_REACH = 14;
 // a length of the drawing is written to this many significant digits
 const LENGTH_DIGITS = 6;
-const sunPattern = /<circle([^>]*?)\sclip-path="(url\(#mh-[\w-]+\))"\s*\/>/;
+const sunPattern =
+	/<circle([^>]*?)\sclip-path="(url\(#masthead-[\w-]+\))"\s*\/>/;
 
 const formatLength = (length) =>
 	String(Number(length.toPrecision(LENGTH_DIGITS)));
@@ -40,7 +41,9 @@ function renderMastheadLogo({ readLogo, drawing, writeBuildProblem }) {
 		);
 	body = body
 		.split(sun[0])
-		.join(`<g clip-path="${sun[2]}"><circle class="mh-sun"${sun[1]}/></g>`);
+		.join(
+			`<g clip-path="${sun[2]}"><circle class="masthead-sun"${sun[1]}/></g>`,
+		);
 	return drawing("masthead-logo", { logo: body });
 }
 

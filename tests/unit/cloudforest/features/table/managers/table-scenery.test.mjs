@@ -42,7 +42,7 @@ describe("The slots on the playing table", () => {
 
 	const games = ["last-card", "collect", "ladder", "flash"];
 
-	it("OW.14 the wide table uses the same hedgehog and mushroom places across every game and seat count", () => {
+	it("the wide table uses the same hedgehog and mushroom places across every game and seat count", () => {
 		const box = { width: 1440, height: 850 };
 		const scenes = games.flatMap((game) =>
 			[2, 3, 4].map((seatCount) => {
@@ -81,7 +81,7 @@ describe("The slots on the playing table", () => {
 			clouds
 				.filter((_cloud, index) => x[index] > 600)
 				.map((cloud) => cloud.attributes.class),
-			["m-front"],
+			["moss-front"],
 		);
 	});
 }

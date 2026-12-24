@@ -1,27 +1,27 @@
 /* a game's rules on its own page: the rules window's reading, on the night, as wide as a reading line */
 .rules-page {
-	margin-block: var(--s-3) var(--s-6);
+	margin-block: var(--space-3) var(--space-6);
 }
-.rules-page .r-body {
+.rules-page .rules-body {
 	max-inline-size: var(--lead-max);
 	overflow: visible;
 }
 
 /* the cards a game deals: a row a height, from the lowest to the highest; its name and what it does, then the four suits */
 .game-cards h2 {
-	font-size: var(--t-4);
+	font-size: var(--type-4);
 }
 .card-rows {
 	display: grid;
-	gap: var(--s-5);
-	margin: var(--s-4) 0 0;
+	gap: var(--space-5);
+	margin: var(--space-4) 0 0;
 	padding: 0;
 	list-style: none;
 }
 .card-row {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--s-2);
+	gap: var(--space-2);
 }
 .row-label {
 	font-weight: 700;
@@ -29,13 +29,13 @@
 .row-faces {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: var(--s-2);
+	gap: var(--space-2);
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 .row-faces .card {
-	--cw: 100%;
+	--card-width: 100%;
 	inline-size: 100%;
 }
 @scope (
@@ -46,20 +46,20 @@
 	)
 ) {
 	.card-row {
-		grid-template-columns: calc(var(--s-8) * 2) calc(var(--s-8) * 8) minmax(
+		grid-template-columns: calc(var(--space-8) * 2) calc(var(--space-8) * 8) minmax(
 				0,
 				1fr
 			);
 		grid-template-areas: "label faces line";
 		align-items: center;
-		gap: var(--s-4);
+		gap: var(--space-4);
 	}
 	.row-label {
 		grid-area: label;
 	}
 	.row-faces {
 		grid-area: faces;
-		gap: var(--s-3);
+		gap: var(--space-3);
 	}
 	.row-line {
 		grid-area: line;

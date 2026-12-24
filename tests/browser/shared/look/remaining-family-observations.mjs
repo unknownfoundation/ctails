@@ -1,14 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "../register-case.mjs";
-import { openPreviewFixture } from "../preview-fixture.mjs";
-import { addressPage } from "../addresses/page.mjs";
-import { reachedState } from "../addresses/registered.mjs";
-import { browser } from "../browser-session.mjs";
 import {
 	startGame,
 	waitForReadyTable,
 } from "../../cloudforest/table/live-table.mjs";
-import { PORT, VIEWS, builtAddress } from "./built-address.mjs";
+import { registerFamilyObservations } from "./family-observation-session.mjs";
+import { registerFamilyKeys } from "./family-shortcut-observations.mjs";
 
 const PHONE_WIDTH = 360;
 const SERVICE_FRAME_RADIUS = 6;
@@ -32,7 +29,11 @@ const registerCardShadows = (view, current, open) => {
 	test(`FR.08 a lying card and a seat plate have one shadow at ${view.width}`, async () => {
 		const { tab, page } = current();
 		await open(FOREST, "index.html?state=choose", view);
-		for (const selector of [".seat .hand .card", ".seat .plate", ".deck .cb"]) {
+		for (const selector of [
+			".seat .hand .card",
+			".seat .plate",
+			".deck .card-back",
+		]) {
 			const shadow = await page.read(
 				(selector) =>
 					getComputedStyle(document.querySelector(selector)).boxShadow,
@@ -84,7 +85,7 @@ const registerCardSurfaces = (view, current, open) => {
 		await open(FOREST, "index.html?state=choose", view);
 		const measured = await page.read(() => {
 			const face = document.querySelector(".seat.is-turn .hand .card");
-			const back = document.querySelector(".deck .cb");
+			const back = document.querySelector(".deck .card-back");
 			const field = face.querySelector(".field");
 			return {
 				face: getComputedStyle(face).borderRadius,
@@ -156,7 +157,7 @@ const registerCardSurfaces = (view, current, open) => {
 					".seat.is-turn .hand li:not(.gone,.drawn) .card",
 				),
 			].map((face) => {
-				const icon = face.querySelector(".caption .ib");
+				const icon = face.querySelector(".caption .icon-backing");
 				const caption = getComputedStyle(icon.parentElement);
 				const style = getComputedStyle(icon);
 				return {
@@ -277,19 +278,19 @@ const registerCollectArtwork = (view, current) => {
 			await press(".seat.is-turn .hand .pick:enabled");
 			await press("#question-window[open] .show-ans:enabled");
 			await press('#question-window[open] [data-verdict-pick="right"]');
-			await press('#question-window[open] [data-g-go="next"]:enabled');
+			await press('#question-window[open] [data-game-go="next"]:enabled');
 			await page.until(
 				() =>
 					Boolean(
 						document.querySelector(
-							"#table:not([data-moving])[data-gstate=owing] #draw-card:not([hidden]):enabled",
+							"#table:not([data-moving])[data-game-state=owing] #draw-card:not([hidden]):enabled",
 						),
 					),
 				"The trade never left a card owing from the deck",
 			);
 			const before = await page.read(() => ({
 				count: Number(document.querySelector(".deck-left").textContent),
-				seat: document.querySelector(".seat.is-turn").dataset.p,
+				seat: document.querySelector(".seat.is-turn").dataset.seat,
 				cards: [
 					...document.querySelectorAll(
 						".seat.is-turn .hand li:not(.gone,.drawn)",
@@ -303,7 +304,7 @@ const registerCollectArtwork = (view, current) => {
 					count: Number(document.querySelector(".deck-left").textContent),
 					cards: [
 						...document.querySelectorAll(
-							'.seat[data-p="' + seat + '"] .hand li:not(.gone,.drawn)',
+							'.seat[data-seat="' + seat + '"] .hand li:not(.gone,.drawn)',
 						),
 					].map((card) => card.dataset.card),
 				}),
@@ -360,122 +361,6 @@ const registerCollectArtwork = (view, current) => {
 	});
 };
 
-const registerFamilyKeys = (view, current, open) => {
-	test(`FR.26 Space presses an open reading window's action on all four sites at ${view.width}`, async () => {
-		const { tab, page } = current();
-		for (const [product, address, selector] of [
-			["cloudsoup", "storage/index.html?dialog=about", "#about"],
-			["cloudballoon", "index.html?state=home&dialog=about", "#d-about"],
-			[FOREST, "index.html?dialog=about", "#about"],
-			["cloudsunset", "index.html?dialog=about", "#about"],
-		]) {
-			await open(product, address, view);
-			await tab.key(" ");
-			await page.until(
-				(selector) => !document.querySelector(selector).open,
-				product + " did not close its window",
-				selector,
-			);
-			await open(product, address, view);
-			await tab.key("Escape");
-			await page.until(
-				(selector) => !document.querySelector(selector).open,
-				product + " did not close its window",
-				selector,
-			);
-		}
-	});
-	test(`FR.26 Escape closes Balloon's return window at ${view.width}`, async () => {
-		const { tab, page } = current();
-		await open("cloudballoon", "index.html?state=question&dialog=away", view);
-		await tab.key("Escape");
-		await page.until(
-			() => !document.querySelector("#d-away").open,
-			"Balloon stayed paused behind the return window",
-		);
-	});
-	test(`FR.29 Space advances Balloon after a right, wrong or timed-out answer at ${view.width}`, async () => {
-		const { tab, page } = current();
-		for (const state of ["right", "wrong", "late"]) {
-			await open("cloudballoon", "index.html?state=" + state, view);
-			await tab.key(" ");
-			await page.until(
-				() => document.querySelector(".world").dataset.state === "question",
-				"The next question did not open after " + state,
-			);
-		}
-	});
-	test(`FR.27 Enter wakes the owl and Space resumes the paused table at ${view.width}`, async () => {
-		const { tab, page } = current();
-		await open(FOREST, "index.html?state=paused", view);
-		await tab.key("Enter");
-		await page.until(() => {
-			const art = document.querySelector('.pause-art[data-owl-mood="wake"]');
-			return art?.querySelector(".pause-bubble").textContent.trim().length > 0;
-		}, "The owl stayed asleep");
-		assert.ok(
-			await page.read(() => {
-				const bubble = document.querySelector(
-					'.pause-art[data-owl-mood="wake"] .pause-bubble',
-				);
-				const box = bubble.getBoundingClientRect();
-				return (
-					bubble.checkVisibility({
-						visibilityProperty: true,
-						opacityProperty: true,
-					}) &&
-					box.width > 0 &&
-					box.height > 0
-				);
-			}),
-			"The owl’s populated wake bubble is visible",
-		);
-		assert.equal(
-			await tab.js("document.querySelector('#table').dataset.cover"),
-			"paused",
-		);
-		await tab.key(" ");
-		await page.until(
-			() => !document.querySelector("#table").dataset.cover,
-			"The table stayed paused",
-		);
-	});
-};
-
-const registerFamilyObservations = (register) => {
-	let tab, page;
-
-	const open = async (product, address, view) => {
-		const preview = process.env.RULES_PREVIEW;
-		const url = preview
-			? new URL(product + "/" + address, preview).href
-			: builtAddress(product, address);
-		await page.setViewport({ ...view, mobile: view.width === VIEWS[0].width });
-		await page.open(url);
-		await tab.settle();
-		await page.until(
-			reachedState,
-			url + " did not open",
-			product,
-			product + "/" + address,
-			view.width === VIEWS[0].width,
-		);
-		await tab.js("document.fonts.ready.then(() => true)");
-	};
-
-	test.describe("Remaining family rules", () => {
-		openPreviewFixture(
-			() => browser(PORT, { steady: true }),
-			(preview) => {
-				tab = preview;
-				page = addressPage(tab);
-			},
-		);
-		const current = () => ({ tab, page });
-		for (const view of VIEWS) register(view, current, open);
-	});
-};
-
 export const registerRemainingFamilyObservations = () =>
 	registerFamilyObservations((view, current, open) => {
 		if (!process.env.CTALES_PLAYWRIGHT) {
@@ -495,6 +380,3 @@ export const registerForestCardSurfaces = () =>
 		registerCardSurfaces(view, current, open);
 		registerCardCaption(view, current, open);
 	});
-
-export const registerFamilyShortcutObservations = () =>
-	registerFamilyObservations(registerFamilyKeys);

@@ -24,6 +24,6 @@ test("a tile beyond the window stops at the last selectable day", (t) => {
 
 test("the revealed button takes the real period count inside its hit target", (t) => {
 	const page = setupRegister(t);
-	const count = page.find(".cell-n");
-	assert.equal(page.find(".cell-press .cell-n"), count);
+	const count = page.find(".cell-count");
+	assert.equal(page.find(".cell-press .cell-count"), count);
 });

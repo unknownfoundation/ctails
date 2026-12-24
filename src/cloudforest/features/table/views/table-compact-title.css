@@ -9,5 +9,5 @@
 	clip-path: inset(50%);
 }
 :where([data-screen-class="small-desktop"]) .table > .title h1 {
-	font-size: var(--t-3);
+	font-size: var(--type-3);
 }

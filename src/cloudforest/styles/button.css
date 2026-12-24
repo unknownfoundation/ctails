@@ -1,31 +1,31 @@
 .action-button {
-	--act: var(--gold);
-	--act-ink: var(--gold-ink);
-	--l-act-edge: var(--gold-d);
+	--action: var(--gold);
+	--action-ink: var(--gold-ink);
+	--local-action-edge: var(--gold-dark);
 }
 a.action-button {
 	text-decoration: none;
 }
 .action-button.wood {
-	--act: var(--tool);
-	--act-ink: var(--ink);
-	--l-act-edge: var(--tool-edge);
+	--action: var(--tool);
+	--action-ink: var(--ink);
+	--local-action-edge: var(--tool-edge);
 }
 .quiet-button {
-	--l-well: var(--paper-d);
-	--l-ink: var(--paper-ink);
-	--l-edge: var(--paper-edge);
+	--local-well: var(--paper-dark);
+	--local-ink: var(--paper-ink);
+	--local-edge: var(--paper-edge);
 }
 .action-mark {
-	--button-mark-width: var(--icon-lg);
+	--button-mark-width: var(--icon-large);
 }
 .action-button svg {
-	inline-size: var(--icon-lg);
-	block-size: var(--icon-lg);
+	inline-size: var(--icon-large);
+	block-size: var(--icon-large);
 	fill: currentColor;
 	flex: none;
 }
-@media (--q-forced-colors) {
+@media (--condition-forced-colors) {
 	:root :is(button, a.action-button) {
 		border: var(--surface-hair) solid ButtonText;
 	}

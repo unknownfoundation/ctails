@@ -164,7 +164,7 @@ const enter = async (selector, index = 0, successor) => {
 };
 
 const enterPodiumMove = async (selector) => {
-	const turn = "document.querySelector('.seat.is-turn')?.dataset.p";
+	const turn = "document.querySelector('.seat.is-turn')?.dataset.seat";
 	const before = await page.js(turn);
 	await enter(selector);
 	if (
@@ -226,7 +226,7 @@ const interruptPlay = async () => {
 		);
 	await enter("#pause");
 	assert.equal(await cover(), "paused");
-	await focusIs("#cover-h", "Pause");
+	await focusIs("#cover-heading", "Pause");
 	await enter(PLAY_ON);
 	assert.equal(await cover(), "");
 	await focusIs("#pause", "Play on");
@@ -325,11 +325,14 @@ test.describe("The built Forest table in a browser", () => {
 				for (
 					let attempt = 0;
 					attempt < 100 &&
-					(await page.js("document.activeElement.id")) !== "setup-h";
+					(await page.js("document.activeElement.id")) !== "setup-heading";
 					attempt++
 				)
 					await sleep(30);
-				assert.equal(await page.js("document.activeElement.id"), "setup-h");
+				assert.equal(
+					await page.js("document.activeElement.id"),
+					"setup-heading",
+				);
 				assert.equal(
 					await page.js("document.querySelector('main').dataset.screen"),
 					"setup",
@@ -394,7 +397,7 @@ test.describe("The built Forest table in a browser", () => {
 					await waitFor(successor);
 				};
 				await setupPress(
-					".g-open[data-game=ladder]",
+					".game-open[data-game=ladder]",
 					"document.querySelector('#set[open]')?.dataset.page==='1'",
 				);
 				await page.settle();
@@ -485,7 +488,7 @@ test.describe("The built Forest table in a browser", () => {
 					const window = await page.js(`(() => {
             const dialog=document.querySelector('#leave');
             const controls=[...dialog.querySelectorAll('.dialog-sheet-actions > *')];
-            return {heading:dialog.querySelector('#leave-h').textContent.trim(),owl:dialog.querySelector('#leave-owl').textContent,
+            return {heading:dialog.querySelector('#leave-heading').textContent.trim(),owl:dialog.querySelector('#leave-owl').textContent,
               shadow:getComputedStyle(dialog).boxShadow,actions:controls.map(control=>{
                 const r=control.getBoundingClientRect();
                 return {text:control.textContent.trim(),reachable:r.left>=0 && r.top>=0 && r.right<=innerWidth &&
@@ -572,7 +575,7 @@ test.describe("The built Forest table in a browser", () => {
 				await open("", width);
 				const startLadder = async () => {
 					for (const selector of [
-						".g-open[data-game=ladder]",
+						".game-open[data-game=ladder]",
 						'#set label:has(input[name=seats][value="2"])',
 						'#set[data-page="1"] .set-next',
 						"#start",
@@ -606,7 +609,7 @@ test.describe("The built Forest table in a browser", () => {
 				await enter("#over", 0, "document.querySelector('#leave')?.open");
 				assert.equal(
 					await page.js(
-						"document.querySelector('#leave-h').textContent.trim()",
+						"document.querySelector('#leave-heading').textContent.trim()",
 					),
 					"End the game?",
 				);
@@ -726,7 +729,7 @@ test.describe("The built Forest table in a browser", () => {
 				width,
 			async () => {
 				await open("?game=collect&state=right", width);
-				await enter("#question-window [data-g-go=next]");
+				await enter("#question-window [data-game-go=next]");
 				assert.ok(
 					await page.js("document.activeElement.matches('#draw-card:enabled')"),
 				);
@@ -737,7 +740,7 @@ test.describe("The built Forest table in a browser", () => {
 				width,
 			async () => {
 				await open("?game=collect&state=wrong", width);
-				await enter("#question-window [data-g-go=next]");
+				await enter("#question-window [data-game-go=next]");
 				assert.ok(
 					await page.js(
 						"document.activeElement.matches('.seat[aria-current=true] .hand .pick')",
@@ -762,7 +765,7 @@ test.describe("The built Forest table in a browser", () => {
 					width,
 				async () => {
 					const selector =
-						"#table :is(.g,.name-suit,.hand,.deck .stack) button,#question-window .question-panel button";
+						"#table :is(.game-panel,.name-suit,.hand,.deck .stack) button,#question-window .question-panel button";
 					const queries = states
 						.map((row) => row.state)
 						.filter((query) => {
@@ -849,7 +852,7 @@ test.describe("The built Forest table in a browser", () => {
 					await page.js("document.querySelector('#main').dataset.screen"),
 					"end",
 				);
-				assert.equal(await page.js("document.activeElement.id"), "end-h");
+				assert.equal(await page.js("document.activeElement.id"), "end-heading");
 			},
 		);
 
@@ -868,7 +871,7 @@ test.describe("The built Forest table in a browser", () => {
 					) {
 						assert.ok(presses > 0);
 						assert.ok(
-							await page.js("document.activeElement.matches('#end-h')"),
+							await page.js("document.activeElement.matches('#end-heading')"),
 						);
 						return;
 					}
@@ -879,13 +882,13 @@ test.describe("The built Forest table in a browser", () => {
         const move=b=>JSON.parse(b.dataset.intent||b.dataset.move||'{}');
         const ordered=['next','confirm','show','ask','choose','pay','remove'];
         let control=ordered.map(type=>available.find(b=>move(b).type===type)).find(Boolean);
-        control??=available.find(b=>b.matches('#draw-card,[data-g-go=next],.suits button,.hand .pick:has([data-playable]),[data-verdict-pick=right]'));
+        control??=available.find(b=>b.matches('#draw-card,[data-game-go=next],.suits button,.hand .pick:has([data-playable]),[data-verdict-pick=right]'));
         control??=available.find(b=>move(b).type==='pick' && move(b).choice==='answer' && b.getAttribute('aria-checked')!=='true');
         control??=available.find(b=>move(b).type==='pick' && b.getAttribute('aria-checked')!=='true');
         control??=available.find(b=>move(b).type==='mark' && move(b).outcome==='right');
         document.querySelector('[data-test-press]')?.removeAttribute('data-test-press');
         if(control) control.setAttribute('data-test-press','');
-        return {found:!!control,state:table.dataset.state,phase:table.dataset.gstate,
+        return {found:!!control,state:table.dataset.state,phase:table.dataset.gameState,
           cover:table.dataset.cover,focus:document.activeElement.outerHTML.slice(0,180)};
       })()`);
 					assert.ok(
@@ -901,7 +904,7 @@ test.describe("The built Forest table in a browser", () => {
 		await open("?state=wrong&face=explanation", 360, 460);
 		const scroll = await page.js(`(() => {
       const body=document.querySelector('#question-window .question-body');
-      const button=document.querySelector('#question-window [data-g-go=next]');
+      const button=document.querySelector('#question-window [data-game-go=next]');
       const before=button.getBoundingClientRect();
       const top=scrollY;
       const explanation=document.querySelector('#question-window .why');
@@ -918,10 +921,10 @@ test.describe("The built Forest table in a browser", () => {
       scroll:document.querySelector('#question-window .question-body').scrollTop,
       explanation:document.querySelector('#question-window .why').textContent,
       verdict:document.querySelector('#question-window .verdict-wrong').textContent,
-      focus:document.activeElement.dataset.gGo
+      focus:document.activeElement.dataset.gameGo
     })`);
 		await page.js(
-			"document.querySelector('#question-window [data-g-go=next]').focus({preventScroll:true})",
+			"document.querySelector('#question-window [data-game-go=next]').focus({preventScroll:true})",
 		);
 		const verdict = await readVerdict();
 		assert.ok(verdict.scroll > 0 && verdict.focus === "next");
@@ -944,7 +947,7 @@ test.describe("The built Forest table in a browser", () => {
 			);
 			const readings = () =>
 				page.js(
-					`['#cover .game-elapsed','#question-window .t-fig .s0'].map(selector=>document.querySelector(selector).textContent)`,
+					`['#cover .game-elapsed','#question-window .timer-figure .timer-chosen'].map(selector=>document.querySelector(selector).textContent)`,
 				);
 			const held = await readings();
 			assert.ok(held.every(Boolean));
@@ -1019,7 +1022,7 @@ test.describe("The built Forest table in a browser", () => {
 
 	test("shows no control that changes the time of an answer at its first warning, before and after a pause", async () => {
 		const timeControls =
-			"[...document.querySelectorAll('#question-window .t-bar button, #question-window [data-extend]')].length";
+			"[...document.querySelectorAll('#question-window .timer-bar button, #question-window [data-extend]')].length";
 		await open("?state=signal30", 360);
 		assert.equal(
 			await page.js(
@@ -1044,7 +1047,7 @@ test.describe("The built Forest table in a browser", () => {
 	for (const width of [360, 1280])
 		test("leaves 12 px between stacked choices at " + width, async () => {
 			await open("?state=played", width);
-			const token = "--s-3";
+			const token = "--space-3";
 			const gap = await page.js(`(() => {
       const choices=document.querySelector('#question-window .choices');
       const sample=document.createElement('div');
@@ -1110,7 +1113,7 @@ test.describe("The built Forest table in a browser", () => {
         const portraits=[...row.querySelectorAll('.portrait')].filter(portrait=>portrait.checkVisibility({visibilityProperty:true}));
         if (!portraits.length) return [];
         const plate=getComputedStyle(row.querySelector('.plate'));
-        return [{id:row.dataset.p,current:row.hasAttribute('aria-current'),
+        return [{id:row.dataset.seat,current:row.hasAttribute('aria-current'),
           outlined:plate.outlineStyle==='solid' && plate.outlineColor===gold && parseFloat(plate.outlineWidth)>0,
           opacity:Number(getComputedStyle(row.querySelector('.portraits')).opacity),
           portraits:portraits.map(portrait=>getComputedStyle(portrait).outlineStyle)}];
@@ -1158,8 +1161,8 @@ test.describe("The built Forest table in a browser", () => {
 							: ["turn", "neighbour"].includes(seat)
 								? await page.js(`(() => {
           const table=document.querySelector('#table');
-          const seats=[...table.querySelectorAll('.seat')].filter(row=>row.checkVisibility()).map(row=>row.dataset.p);
-          const slot=seats.indexOf(table.querySelector('.seat.is-turn').dataset.p);
+          const seats=[...table.querySelectorAll('.seat')].filter(row=>row.checkVisibility()).map(row=>row.dataset.seat);
+          const slot=seats.indexOf(table.querySelector('.seat.is-turn').dataset.seat);
           return seats[(slot+${Number(seat === "neighbour")})%seats.length];
         })()`)
 								: seat;
@@ -1172,8 +1175,8 @@ test.describe("The built Forest table in a browser", () => {
 		await open("?state=played", 1440);
 		// the seat that answers (the seat clockwise from the one that threw) is in turn while its question is open, and throws next
 		const { playingSeat, answerer } = await page.js(`(() => {
-      const seats=[...document.querySelectorAll('#table .seat')].filter(row=>row.checkVisibility()).map(row=>row.dataset.p);
-      const answerer=document.querySelector('#table .seat.is-turn').dataset.p;
+      const seats=[...document.querySelectorAll('#table .seat')].filter(row=>row.checkVisibility()).map(row=>row.dataset.seat);
+      const answerer=document.querySelector('#table .seat.is-turn').dataset.seat;
       return {answerer,playingSeat:seats[(seats.indexOf(answerer)+seats.length-1)%seats.length]};
     })()`);
 		assert.notEqual(playingSeat, answerer);
@@ -1186,20 +1189,20 @@ test.describe("The built Forest table in a browser", () => {
 		await enter(
 			"#question-window .confirm",
 			0,
-			"document.querySelector('#question-window [data-g-go=next]')",
+			"document.querySelector('#question-window [data-game-go=next]')",
 		);
 		await assertActingSeat(answerer, "judged");
 		const nextSeat = await page.js(
-			"JSON.parse(document.querySelector('#question-window [data-g-go=next]').dataset.move).seat",
+			"JSON.parse(document.querySelector('#question-window [data-game-go=next]').dataset.move).seat",
 		);
 		assert.equal(nextSeat, answerer);
 		assert.ok(
 			await page.js(
-				`document.querySelector('.question-turn').textContent.includes(document.querySelector('.seat[data-p="${answerer}"] .who b').textContent)`,
+				`document.querySelector('.question-turn').textContent.includes(document.querySelector('.seat[data-seat="${answerer}"] .who b').textContent)`,
 			),
 		);
 		await enter(
-			"#question-window [data-g-go=next]",
+			"#question-window [data-game-go=next]",
 			0,
 			"document.querySelector('#question-window').hidden",
 		);

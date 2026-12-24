@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Bear</title>
-  <desc id="d">A brown bear's head, round on top and square-jawed, with tiny eyes set far apart and a deadpan look; a bite is missing from one ear.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Bear</title>
+  <desc id="drawing-description">A brown bear's head, round on top and square-jawed, with tiny eyes set far apart and a deadpan look; a bite is missing from one ear.</desc>
   <!-- Parts: two round ears (the left one notched, cut to the ground), head (round crown, square jaw), muzzle, nose, eyes. -->
   <defs>
     <clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath>

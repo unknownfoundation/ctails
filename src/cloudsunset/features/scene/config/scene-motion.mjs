@@ -1,4 +1,5 @@
-// The natural peck starts ten seconds after the page opens.
+// The natural peck becomes due ten seconds after the page opens.
+// It starts only while the heron is in view and awake, and otherwise waits for both.
 export const PECK_DELAY_MS = 10_000;
 // The first two presses peck; the third starts flight.
 export const MANUAL_PECK_COUNT = 2;

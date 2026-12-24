@@ -14,7 +14,7 @@ function renderTimeRuler({ startMonth, endMonth, ticks }, renderMonthYear) {
 				? `<time class="tick-label" datetime="${year}">${year}</time>`
 				: "";
 		marks.push(
-			`<li class="tick${year !== null ? " is-year" : ""}" style="--t:${position}">${label}</li>`,
+			`<li class="tick${year !== null ? " is-year" : ""}" style="--tick-position:${position}">${label}</li>`,
 		);
 	}
 	return (

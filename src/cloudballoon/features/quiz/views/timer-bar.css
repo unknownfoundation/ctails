@@ -1,6 +1,6 @@
 /* The question clock keeps its counter and bar in the question card. */
 .question .timer {
-	--bar-h: var(--bar-h-late);
+	--timer-bar-height: var(--timer-bar-height-late);
 	margin-block-end: var(--heading-gap);
 }
 .question .timer-top {
@@ -9,7 +9,7 @@
 	align-items: center;
 	min-block-size: calc(var(--target) + var(--control-press-depth));
 }
-.timer-fig {
+.timer-figure {
 	font-variant-numeric: tabular-nums;
 }
 .question .bar {
@@ -20,8 +20,8 @@
 	inline-size: calc(var(--left) * 100%);
 	border-radius: var(--meter-corner);
 	transform: none;
-	transition: inline-size calc(var(--run, 0) * var(--d-millisecond))
-		var(--e-linear);
+	transition: inline-size calc(var(--run, 0) * var(--duration-millisecond))
+		var(--easing-linear);
 }
 .question .timer[data-signal="up"] .bar-fill {
 	transform: none;

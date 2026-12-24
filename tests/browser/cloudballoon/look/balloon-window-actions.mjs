@@ -79,9 +79,9 @@ export const balloonWindowActions = (close) => [
 			await open("?state=setup");
 
 			const insets = await page.read(() => {
-				const row = document.querySelector("#d-set .dialog-sheet-actions");
+				const row = document.querySelector("#dialog-set .dialog-sheet-actions");
 				const fields = document
-					.querySelector("#d-set .set-fields")
+					.querySelector("#dialog-set .set-fields")
 					.getBoundingClientRect();
 				const actions = [
 					...row.querySelectorAll(".action-button:not([hidden])"),

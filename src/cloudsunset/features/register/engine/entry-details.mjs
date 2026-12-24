@@ -111,18 +111,24 @@ export function buildCitations(registerEntry, normalizeAddress) {
 			label: "source.furtherReading",
 		},
 	];
-	const addresses = new Set(),
+	const citationsByAddress = new Map(),
 		labels = new Set();
 	const citations = [];
 	for (const source of sources) {
 		if (!source.address) continue;
 		const destination = normalizeAddress(source.address);
-		if (addresses.has(destination)) continue;
+		const shown = citationsByAddress.get(destination);
+		if (shown) {
+			// An address shows once under its first name; the basis and read date of an announcement it repeats stay with that link.
+			if (source.standsOn) shown.standsOn = source.standsOn;
+			if (source.readOn) shown.readOn = source.readOn;
+			continue;
+		}
 		if (labels.has(source.label))
 			throw new Error(
 				`${registerEntry.id}: two links carry the word ${source.label}`,
 			);
-		addresses.add(destination);
+		citationsByAddress.set(destination, source);
 		labels.add(source.label);
 		citations.push(source);
 	}

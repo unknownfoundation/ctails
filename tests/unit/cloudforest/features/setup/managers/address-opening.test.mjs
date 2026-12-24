@@ -118,9 +118,11 @@ async function startAddressOpening(
 				},
 			},
 			getElementById: (id) =>
-				({ notice: store, "notice-tabs": tabs, "setup-h": { id: "setup-h" } })[
-					id
-				],
+				({
+					notice: store,
+					"notice-tabs": tabs,
+					"setup-heading": { id: "setup-heading" },
+				})[id],
 		},
 		startReplacementGame: () => calls.push("lost game"),
 		showGameStorageNotice: () => {
@@ -206,7 +208,7 @@ async function startAddressOpening(
 }
 
 describe("Forest address", () => {
-	it("FR.04 drops only the invalid game parameter", async () => {
+	it("drops only the invalid game parameter", async () => {
 		const issued = await startAddressOpening(
 			"game=unknown&state=choose&sound=off",
 			{
@@ -276,7 +278,7 @@ describe("Forest address", () => {
 			"grow",
 			"twinkle",
 			"release data-opening-table",
-			"focus setup-h",
+			"focus setup-heading",
 		]);
 	});
 

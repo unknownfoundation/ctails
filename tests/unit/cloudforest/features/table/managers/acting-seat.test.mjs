@@ -6,7 +6,7 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 
 it("announces a new acting seat just once at a settled turn", () => {
 	const calls = [];
-	const seat = { dataset: { p: "b" } };
+	const seat = { dataset: { seat: "b" } };
 	const paint = runForestModules(
 		["features/table/managers/acting-seat.mjs"],
 		"paintActingSeat",

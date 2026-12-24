@@ -33,7 +33,7 @@ function renderMastheadName(renderWord) {
 	);
 }
 const renderLargeMasthead = ({ logo, renderWord }) =>
-	`<header class="masthead-block masthead-large"><h1 class="masthead-content" id="home-h" tabindex="-1">${logo}${renderMastheadName(renderWord)}</h1></header>`;
+	`<header class="masthead-block masthead-large"><h1 class="masthead-content" id="home-heading" tabindex="-1">${logo}${renderMastheadName(renderWord)}</h1></header>`;
 const renderSmallMasthead = ({ logoAddress, renderWord }) =>
 	`<div class="masthead-block masthead-small"><a class="masthead-content" href="${HOME_ADDRESS}"><img class="masthead-logo" src="${logoAddress}" alt="" width="${LOGO_SMALL}" height="${LOGO_SMALL}">${renderMastheadName(renderWord)}</a></div>`;
 

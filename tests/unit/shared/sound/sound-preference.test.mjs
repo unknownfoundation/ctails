@@ -91,3 +91,53 @@ it("a stored sound value outside the preference contract is removed when read", 
 	assert.equal(startSound({}, "sound", new URLSearchParams()).isOn(), true);
 	assert.equal(stored.has("sound"), false);
 });
+
+it("turning sound off silences the cues already scheduled", (test) => {
+	const disconnections = [];
+	const parameter = () => ({
+		setValueAtTime() {},
+		exponentialRampToValueAtTime() {},
+	});
+	class AudioContext {
+		currentTime = 0;
+		state = "running";
+		destination = {};
+		createDynamicsCompressor() {
+			return {
+				threshold: {},
+				knee: {},
+				ratio: {},
+				attack: {},
+				release: {},
+				connect() {},
+			};
+		}
+		createGain() {
+			return {
+				gain: parameter(),
+				connect() {},
+				disconnect: () => disconnections.push("gain"),
+			};
+		}
+	}
+	installBrowserGlobals(test, {
+		localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+		getComputedStyle: () => ({ getPropertyValue: () => "1ms" }),
+		document: {
+			documentElement: {},
+			readyState: "complete",
+			querySelector: () => null,
+		},
+		window: { AudioContext },
+	});
+	const sound = startSound(
+		{ limiter: { thresholdDb: -6, kneeDb: 3, compressionRatio: 4 } },
+		"sound",
+		new URLSearchParams(),
+	);
+	sound.wake();
+	sound.applySoundPreference(false);
+	assert.deepEqual(disconnections, ["gain"]);
+	sound.applySoundPreference(true);
+	assert.deepEqual(disconnections, ["gain"]);
+});

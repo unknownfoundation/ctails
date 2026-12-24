@@ -10,7 +10,7 @@ export const SERVICE_ICON_SIZE = 24;
 
 function renderSuitShape(suit, renderWord) {
 	const key = formatSuitWord(suit);
-	return `<svg class="sign" role="img"><title data-label="${formatHtmlText(key)}">${renderWord(key)}</title><use href="#s-${formatHtmlText(suit)}"></use></svg>`;
+	return `<svg class="sign" role="img"><title data-label="${formatHtmlText(key)}">${renderWord(key)}</title><use href="#suit-${formatHtmlText(suit)}"></use></svg>`;
 }
 
 export function renderCardCaption(cardRecord, { kind = AREA_CAPTION, names }) {
@@ -26,9 +26,9 @@ function renderCard(
 ) {
 	return (
 		`<span class="card" data-suit="${formatHtmlText(cardRecord.suit)}"${cardRecord.kind ? ` data-kind="${formatHtmlText(cardRecord.kind)}"` : ""} data-band="${cardRecord.print}" data-creature="${cardRecord.creature}" data-id="${formatHtmlText(cardRecord.id)}"${playable ? " data-playable" : ""}>` +
-		`<span class="${CARD_CORNER_CLASS}">${renderCardRank(cardRecord, renderWord, findRankFieldPath)}${use("s-" + cardRecord.suit, "sign")}</span>` +
+		`<span class="${CARD_CORNER_CLASS}">${renderCardRank(cardRecord, renderWord, findRankFieldPath)}${use("suit-" + cardRecord.suit, "sign")}</span>` +
 		`<span class="visually-hidden">${renderWordSpan(formatSuitWord(cardRecord.suit))}</span>` +
-		`<span class="field">${use("gi-" + cardRecord.art, "art")}</span>` +
+		`<span class="field">${use("game-icon-" + cardRecord.art, "art")}</span>` +
 		(isCaptioned
 			? renderCardCaption(cardRecord, { kind, names: areaNames })
 			: "") +
@@ -44,8 +44,8 @@ export function renderServiceIcon(
 ) {
 	const initial = formatShortServiceName(service.name).charAt(0).toUpperCase();
 	return service.icon
-		? `<span class="ib"><img src="${icons}aws/${formatHtmlText(service.icon)}" alt="" width="${size}" height="${size}"></span>`
-		: `<span class="ib letter-tile" aria-hidden="true"><svg viewBox="0 0 32 32" width="${size}" height="${size}"><text x="16" y="23" data-initial-field="cloudsoup/areas/${formatHtmlText(area)}.json#services[id=${formatHtmlText(service.id)}].name">${formatHtmlText(initial)}</text></svg></span>`;
+		? `<span class="icon-backing"><img src="${icons}aws/${formatHtmlText(service.icon)}" alt="" width="${size}" height="${size}"></span>`
+		: `<span class="icon-backing letter-tile" aria-hidden="true"><svg viewBox="0 0 32 32" width="${size}" height="${size}"><text x="16" y="23" data-initial-field="cloudsoup/areas/${formatHtmlText(area)}.json#services[id=${formatHtmlText(service.id)}].name">${formatHtmlText(initial)}</text></svg></span>`;
 }
 
 function renderCardRank(card, renderWord, findRankFieldPath) {
@@ -53,7 +53,7 @@ function renderCardRank(card, renderWord, findRankFieldPath) {
 	const hint = key
 		? ` title="${renderWord(key)}" aria-description="${renderWord(key)}"`
 		: "";
-	return `<b class="rk" data-field="${findRankFieldPath(card.rank)}"${hint}>${formatHtmlText(card.rank)}</b>`;
+	return `<b class="rank" data-field="${findRankFieldPath(card.rank)}"${hint}>${formatHtmlText(card.rank)}</b>`;
 }
 
 function renderAreaCaption(cardRecord, names) {

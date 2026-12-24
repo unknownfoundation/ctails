@@ -9,7 +9,7 @@ import { readToken } from "../../adapters/token-reads.mjs";
 export const readViewportClass = (root) => root.dataset.screenClass;
 
 export const readReducedMotion = () =>
-	hasReducedMotionPreference(readToken("--q-reduced-motion"));
+	hasReducedMotionPreference(readToken("--condition-reduced-motion"));
 
 // Keep the initial write before styles, so a saved table starts in its actual layout.
 function bindScreenClass(classes, classOf, dialogOf, readWidth, observeResize) {

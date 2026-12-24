@@ -45,8 +45,8 @@ export function renderGameCards(game, book, markup) {
 	const { renderWord } = markup;
 	const renderRows = renderRowsByGame[game];
 	if (!renderRows) throw new Error("No card rows for the game " + game);
-	return `  <section class="plank game-cards" aria-labelledby="cards-h">
-    <h2 id="cards-h" data-label="deck.cards">${renderWord("deck.cards")}</h2>
+	return `  <section class="plank game-cards" aria-labelledby="cards-heading">
+    <h2 id="cards-heading" data-label="deck.cards">${renderWord("deck.cards")}</h2>
     <ul class="card-rows">
 ${renderRows(book, markup).join("\n")}
     </ul>

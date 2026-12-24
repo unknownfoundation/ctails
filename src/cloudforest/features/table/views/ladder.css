@@ -14,21 +14,21 @@
 .rung-bar progress {
 	appearance: none;
 	inline-size: var(--rung-bar-share);
-	block-size: var(--bar-h);
+	block-size: var(--timer-bar-height);
 	border: 0;
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	background: var(--night-deep);
 	overflow: hidden;
 }
 .rung-bar progress::-webkit-progress-bar {
 	background: var(--night-deep);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 }
 .rung-bar progress::-webkit-progress-value {
 	background: var(--gold);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 }
 .rung-bar progress::-moz-progress-bar {
 	background: var(--gold);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 }

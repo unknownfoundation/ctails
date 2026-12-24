@@ -9,12 +9,12 @@ test("the finder starts with its supplied label and no result announcement", () 
 			drawing: () => "<svg></svg>",
 			renderLabelledWord: (_key, options) =>
 				options?.tag === "label"
-					? '<label for="q">Find a retirement</label>'
+					? '<label for="find-input">Find a retirement</label>'
 					: "Clear",
 		}),
 	);
 	assert.equal(
-		doc.querySelector('label[for="q"]').textContent,
+		doc.querySelector('label[for="find-input"]').textContent,
 		"Find a retirement",
 	);
 	assert.equal(doc.querySelector('[aria-live="polite"]').textContent, "");

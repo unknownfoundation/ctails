@@ -44,7 +44,7 @@ export const assertPauseActions = (actions, width) => {
 	);
 	assert.deepEqual(
 		actions.map((action) => action.icon),
-		["#i-exit", "#i-rules", "#i-play"],
+		["#icon-exit", "#icon-rules", "#icon-play"],
 	);
 	assert.ok(
 		actions.every(

@@ -9,23 +9,23 @@ import { renderServiceIcon } from "./service-icon.mjs";
 const renderLetterTile = (initial, drawing) =>
 	`<span class="service-icon letter-tile">${drawing("letter-tile", { letter: formatHtmlText(initial) })}</span>`;
 const renderQuizIcons = ({ iconAddresses, initial }, drawing) =>
-	`<span class="qz-icons" aria-hidden="true">${iconAddresses.map(renderServiceIcon).join("") || renderLetterTile(initial, drawing)}</span>`;
+	`<span class="quiz-icons" aria-hidden="true">${iconAddresses.map(renderServiceIcon).join("") || renderLetterTile(initial, drawing)}</span>`;
 const renderQuizName = ({ isAll, field, name }, renderLabelledWord) =>
 	isAll
-		? renderLabelledWord("areas.all", {}, "span", ' class="qz-name"')
-		: `<span class="qz-name" data-field="${formatHtmlText(field)}">${formatHtmlText(name)}</span>`;
+		? renderLabelledWord("areas.all", {}, "span", ' class="quiz-name"')
+		: `<span class="quiz-name" data-field="${formatHtmlText(field)}">${formatHtmlText(name)}</span>`;
 const renderQuestionCount = (questionCount, renderLabelledWord) => {
 	return renderLabelledWord(
 		"home.questionCount",
 		{ n: questionCount },
 		"span",
-		' class="qz-count" data-label-fill="' +
+		' class="quiz-count" data-label-fill="' +
 			formatHtmlText(JSON.stringify({ n: questionCount })) +
 			'"',
 	);
 };
 const renderQuizRow = (row, renderLabelledWord, drawing) =>
-	`<li><button type="button" class="press-control press-row qz" data-area="${row.id}" data-name="${formatHtmlText(row.name)}" aria-haspopup="dialog" disabled><span class="press-face">${renderQuizIcons(row, drawing)}<span class="qz-text">${renderQuizName(row, renderLabelledWord)}${renderQuestionCount(row.questionCount, renderLabelledWord)}</span></span></button></li>`;
+	`<li><button type="button" class="press-control press-row quiz-row" data-area="${row.id}" data-name="${formatHtmlText(row.name)}" aria-haspopup="dialog" disabled><span class="press-face">${renderQuizIcons(row, drawing)}<span class="quiz-text">${renderQuizName(row, renderLabelledWord)}${renderQuestionCount(row.questionCount, renderLabelledWord)}</span></span></button></li>`;
 
 function renderUnlistedAreas(unlisted, renderWord) {
 	const names = unlisted.map(
@@ -44,7 +44,7 @@ function renderUnlistedAreas(unlisted, renderWord) {
 		areas: { disjunction: unlisted.map((area) => area.field) },
 	};
 	return (
-		'<p class="qz-none"' +
+		'<p class="quiz-none"' +
 		renderLabelAttributes("home.noQuestions", fill, formatHtmlText) +
 		">" +
 		renderFilledMarkup(renderWord("home.noQuestions"), { areas }) +
@@ -60,7 +60,7 @@ const renderQuizList = ({
 	renderLabelledWord,
 	renderWord,
 }) =>
-	`    <section class="screen home" id="home" aria-labelledby="home-h">
+	`    <section class="screen home" id="home" aria-labelledby="home-heading">
       <div class="card card-surface panel">
         ${renderMasthead()}
         <ul class="quizzes">

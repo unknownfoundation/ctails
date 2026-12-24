@@ -25,6 +25,9 @@ it("draws an expired miss with the supplied correct choice and no invented playe
 	});
 	assert.match(missed, /class="is-missed is-time" data-question="late"/);
 	assert.match(missed, /No answer in time/);
-	assert.match(missed, /class="mi-correct"><li><span>Archive<\/span><\/li>/);
+	assert.match(
+		missed,
+		/class="missed-correct"><li><span>Archive<\/span><\/li>/,
+	);
 	assert.doesNotMatch(missed, /mi-pick/);
 });

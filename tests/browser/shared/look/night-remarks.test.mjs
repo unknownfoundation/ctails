@@ -30,9 +30,9 @@ const LOGO_PRODUCTS = [
 ];
 
 const readTrees = () => {
-	const trees = document.querySelector(".frow");
+	const trees = document.querySelector(".forest-row");
 	const band = trees.getBoundingClientRect();
-	const foot = document.querySelector("footer.ft").getBoundingClientRect();
+	const foot = document.querySelector("footer.foot").getBoundingClientRect();
 	return {
 		shown: trees.checkVisibility(),
 		bandBottom: band.bottom,
@@ -139,11 +139,13 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 						tree.checkVisibility(),
 					);
 				return {
-					row: firs('.fband use[href="#fir"],.frow use[href="#fir"]').length,
-					left: firs('.fside-l use[href="#fir"]').map((tree) =>
+					row: firs(
+						'.forest-band use[href="#fir"],.forest-row use[href="#fir"]',
+					).length,
+					left: firs('.forest-side-left use[href="#fir"]').map((tree) =>
 						tree.getAttribute("class"),
 					),
-					right: firs('.fside-r use[href="#fir"]').map((tree) =>
+					right: firs('.forest-side-right use[href="#fir"]').map((tree) =>
 						tree.getAttribute("class"),
 					),
 				};
@@ -151,8 +153,8 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 			assert.equal(groups.row, shown ? ROW_TREE_COUNT : PHONE_TREE_COUNT);
 			// both groves stand as published: a tall rear fir and a front one
 			if (groups.left.length || groups.right.length) {
-				assert.deepEqual(groups.left, ["fr-back", "fr-front"]);
-				assert.deepEqual(groups.right, ["fr-back", "fr-front"]);
+				assert.deepEqual(groups.left, ["forest-row-back", "forest-row-front"]);
+				assert.deepEqual(groups.right, ["forest-row-back", "forest-row-front"]);
 			}
 			if (!shown) return;
 			assert.ok(
@@ -169,7 +171,9 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 			await tab.restartAnimations();
 			await reduce("no-preference");
 			await measure(async () => {
-				const star = document.querySelector(".masthead-large .mh-twinkle");
+				const star = document.querySelector(
+					".masthead-large .masthead-twinkle",
+				);
 				for (const animation of star.getAnimations())
 					if (animation.playState === "paused") animation.play();
 				await Promise.all(
@@ -188,15 +192,15 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 				"pointer",
 			);
 			for (let replay = 0; replay < 2; replay++) {
-				await waitFor(logo + ":not(.m-twinkle)");
+				await waitFor(logo + ":not(.motion-twinkle)");
 				assert.ok(
 					await tab.press(`document.querySelector(${JSON.stringify(logo)})`),
 				);
-				await waitFor(logo + ".m-twinkle");
+				await waitFor(logo + ".motion-twinkle");
 				assert.ok(
 					await measure(() =>
 						document
-							.querySelector(".masthead-large .mh-twinkle")
+							.querySelector(".masthead-large .masthead-twinkle")
 							.getAnimations()
 							.some((animation) => animation.playState === "running"),
 					),
@@ -204,7 +208,7 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 				// as on the other three sites, a press while the star still plays starts nothing: it plays on to its end
 				// the star is set partway through its play, so a restart would show as a time back at the start
 				const before = await tab.js(`(() => {
-        const star=document.querySelector('.masthead-large .mh-twinkle').getAnimations()[0];
+        const star=document.querySelector('.masthead-large .masthead-twinkle').getAnimations()[0];
         star.currentTime=${STAR_PRESS_PAUSE};
         return star.currentTime;
       })()`);
@@ -214,7 +218,7 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 				const after = await measure(
 					() =>
 						document
-							.querySelector(".masthead-large .mh-twinkle")
+							.querySelector(".masthead-large .masthead-twinkle")
 							.getAnimations()[0]?.currentTime ?? Infinity,
 				);
 				assert.ok(after >= before, JSON.stringify({ before, after }));
@@ -229,12 +233,14 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 				);
 				assert.equal(
 					await measure(
-						() => document.querySelectorAll(".game-choice .m-grow").length,
+						() => document.querySelectorAll(".game-choice .motion-grow").length,
 					),
 					0,
 				);
 				await measure(async () => {
-					const star = document.querySelector(".masthead-large .mh-twinkle");
+					const star = document.querySelector(
+						".masthead-large .masthead-twinkle",
+					);
 					await Promise.all(
 						star.getAnimations().map((animation) => animation.finished),
 					);
@@ -342,7 +348,7 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 			);
 			assert.deepEqual(
 				controls.map((control) => control.icons),
-				[["#i-exit"], ["#i-rules"], ["#i-play"]],
+				[["#icon-exit"], ["#icon-rules"], ["#icon-play"]],
 			);
 			assert.equal(endIcon, controls[0].icons[0]);
 			assert.ok(
@@ -368,7 +374,7 @@ test.describe("Tree band, Forest masthead and pause, and Balloon setup", () => {
 			assert.ok(
 				await tab.press("document.querySelector('.pause-actions button')"),
 			);
-			await waitFor("main[data-screen=setup] #setup-h");
+			await waitFor("main[data-screen=setup] #setup-heading");
 			await open(FOREST, "?game=ladder&state=paused", view);
 			assert.ok(
 				await tab.press(
@@ -421,7 +427,7 @@ test.describe("Every site's logo starts together", () => {
 		await tab.send("Page.addScriptToEvaluateOnNewDocument", {
 			source: `window.logoStarts = [];
       addEventListener('animationstart', event => {
-        if (event.target.closest?.('.masthead-large, .mh-home, .soup-bits')) logoStarts.push(performance.now());
+        if (event.target.closest?.('.masthead-large, .masthead-home, .soup-bits')) logoStarts.push(performance.now());
       }, true);`,
 		});
 	});

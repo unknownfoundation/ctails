@@ -36,6 +36,6 @@ test("records focus only while it belongs to the shown entry", (t) => {
 	context.hidden = false;
 	row.querySelector("button").focus();
 	assert.equal(readAddressedRow(context).focusInRow, true);
-	page.select("q").focus();
+	page.select("find-input").focus();
 	assert.equal(readAddressedRow(context).focusInRow, false);
 });

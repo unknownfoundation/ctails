@@ -46,7 +46,7 @@ Use the [motion scale](../../src/shared/tokens/scale.tokens.mjs) for durations a
 | Long | An entrance, a turn of a drawn object or a change of scene. Travel at least an object's length where it moves across the scene. |
 | Direct | A dragged part follows the pointer, as the sun does on Sunset's date dial. |
 
-A replayable drawing plays when it returns after leaving the window. Some product drawings also respond to a press. The drawing keeps its decorative role. A timer can pulse near the end of an answer. On Balloon's summit the rays rotate during the end scene. [Animation Cases](../cloudballoon/cases.md#motion)
+A replayable drawing plays when it returns after leaving the window. Some product drawings also respond to a press. The drawing keeps its decorative role. A timer can pulse near the end of an answer. On Balloon's summit the rays rotate during the end scene.
 
 ## Product Variations
 

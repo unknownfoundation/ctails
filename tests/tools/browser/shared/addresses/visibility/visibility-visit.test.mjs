@@ -154,7 +154,7 @@ describe("Registered view visit", () => {
 		assert.deepEqual(result.findings, []);
 	});
 
-	it("N001 reports each completed view and omits a view whose measurement fails", async () => {
+	it("reports each completed view and omits a view whose measurement fails", async () => {
 		const result = await visit({
 			states: [STATE, NEXT],
 			read(view, url) {
@@ -188,7 +188,7 @@ describe("Registered view visit", () => {
 		]);
 	});
 
-	it("N002 measures the four Balloon narrow visits at their registered addresses and widths", async () => {
+	it("measures the four Balloon narrow visits at their registered addresses and widths", async () => {
 		const product = "cloudballoon";
 		const states = [
 			"?state=right",
@@ -446,7 +446,7 @@ describe("Address play diagnostics", () => {
 		assert.deepEqual(commands, ["Runtime.evaluate", "Page.reload"]);
 	});
 
-	it("FR.31 keeps the last observed viewport when case cleanup switches back to the phone", async () => {
+	it("keeps the last observed viewport when case cleanup switches back to the phone", async () => {
 		const page = addressPage({
 			send: async () => ({ result: { value: true } }),
 			errors: () => [],
@@ -458,7 +458,7 @@ describe("Address play diagnostics", () => {
 		assert.deepEqual(page.observedViewport, DESKTOP);
 	});
 
-	it("FR.31 preserves the browser error when a case cannot set its viewport", async () => {
+	it("preserves the browser error when a case cannot set its viewport", async () => {
 		const page = addressPage({
 			send: async () => ({ message: "Viewport rejected" }),
 		});

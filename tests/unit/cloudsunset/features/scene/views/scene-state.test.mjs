@@ -18,7 +18,7 @@ test("the scene’s numeric properties and night marks take only their supplied 
 		[...page.properties],
 		[
 			["--share", "0.1250"],
-			["--rise-f", "0.5000"],
+			["--rise-fraction", "0.5000"],
 			["--night", "1.000"],
 		],
 	);
@@ -29,7 +29,7 @@ test("the scene’s numeric properties and night marks take only their supplied 
 });
 
 test("the drawing’s replay class follows the supplied playing state", (t) => {
-	const drawing = registerFixture(t).find(".sec-drawing");
+	const drawing = registerFixture(t).find(".section-drawing");
 	paintDrawingPlaying(drawing, true);
 	assert.equal(drawing.classList.contains("is-play"), true);
 	paintDrawingPlaying(drawing, false);

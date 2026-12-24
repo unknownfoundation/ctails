@@ -18,8 +18,8 @@ export function buildStatementLines({
 		value.word ? renderWord(value.word) : formatHtmlText(value.text);
 	const renderStatementLabel = (value) =>
 		value.word
-			? renderLabelledWord(value.word, { attrs: ' class="lab"' })
-			: renderField(value, { attrs: ' class="lab"' });
+			? renderLabelledWord(value.word, { attrs: ' class="label"' })
+			: renderField(value, { attrs: ' class="label"' });
 
 	function buildTargetAddress(target, pagePath) {
 		if (target.service === undefined) return `#${buildDomId(target.part)}`;
@@ -54,7 +54,7 @@ export function buildStatementLines({
 			.map((label) => renderStatementLabel(label) + " ")
 			.join("");
 		const situation = lineRecord.situation
-			? `${renderField(lineRecord.situation, { attrs: ' class="sit"' })} `
+			? `${renderField(lineRecord.situation, { attrs: ' class="situation"' })} `
 			: "";
 		const reason = lineRecord.reason
 			? ` ${renderReason(lineRecord.reason)}`
@@ -65,7 +65,7 @@ export function buildStatementLines({
 				? renderTargetLink(lineRecord.target, pagePath)
 				: ` ${renderField(lineRecord.target.name)}`;
 		}
-		return `<${tag} class="ln${className ? " " + className : ""}"${id ? ` id="${id}"` : ""} data-level="${lineRecord.level}">${neighbour}<p class="ours">${labelMarkup}${situation}${renderField(lineRecord.claim, { attrs: ' class="claim"' })}${reason}${target}</p></${tag}>`;
+		return `<${tag} class="statement-line${className ? " " + className : ""}"${id ? ` id="${id}"` : ""} data-level="${lineRecord.level}">${neighbour}<p class="ours">${labelMarkup}${situation}${renderField(lineRecord.claim, { attrs: ' class="claim"' })}${reason}${target}</p></${tag}>`;
 	}
 
 	const renderLegacyId = (item) =>

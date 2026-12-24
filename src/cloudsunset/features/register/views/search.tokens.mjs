@@ -5,7 +5,7 @@ export default {
 			tokens: [
 				{
 					name: "--finder-status-line",
-					$value: "calc(var(--lh-text) * 1em)",
+					$value: "calc(var(--line-height-text) * 1em)",
 					$description: "Space for one line of finder status text.",
 				},
 			],

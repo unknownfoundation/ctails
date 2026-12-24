@@ -18,9 +18,9 @@ it("draws the ordinary miss list and the separate summit count from supplied val
 		renderLabelledWord: (key) => key,
 		renderCountedWord: (key, count) => key + "=" + count,
 	});
-	assert.match(html, /id="end-h"[^>]*>end.right=2 end.review=1/);
+	assert.match(html, /id="end-heading"[^>]*>end.right=2 end.review=1/);
 	assert.match(html, /<ol class="missed">\s*<li id="miss">One<\/li>/);
-	assert.match(html, /id="summit-h"[^>]*>end.right=3 end.none/);
+	assert.match(html, /id="summit-heading"[^>]*>end.right=3 end.none/);
 	assert.match(html, /href="index.html"/);
 });
 
@@ -42,9 +42,9 @@ it("the report names the right answer and the summit links back to the list", ()
 	const missed = byClass(end, "missed")[0];
 	assert.deepEqual(byClass(missed, "mi-answer"), []);
 	assert.ok(
-		byClass(missed, "mi-correct").every((node) =>
+		byClass(missed, "missed-correct").every((node) =>
 			Boolean(readTextContent(node).trim()),
 		),
 	);
-	assert.ok(byClass(missed, "mi-correct").length > 0);
+	assert.ok(byClass(missed, "missed-correct").length > 0);
 });

@@ -38,7 +38,7 @@ const readPlates = (gold) => {
 			const box = plate.getBoundingClientRect();
 			const style = getComputedStyle(plate);
 			return {
-				seat: seat.dataset.p,
+				seat: seat.dataset.seat,
 				acting: seat.getAttribute("aria-current") === "true",
 				outlined:
 					style.outlineColor === gold &&

@@ -105,7 +105,7 @@ export function buildSearchPage(page, renderResultFragment) {
 		}),
 		readRetirement(html) {
 			const fragment = renderResultFragment(html, pageDocument, drop);
-			const line = findElement(".nocard > span:first-child", fragment);
+			const line = findElement(".no-card > span:first-child", fragment);
 			return { fragment, name: line?.textContent };
 		},
 		onFocus: (callback) => find.addEventListener("focus", callback),

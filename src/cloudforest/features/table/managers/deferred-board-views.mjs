@@ -141,7 +141,7 @@ function buildBoardRender(tablePosition, actions) {
 
 function buildBoardState(tablePosition, view) {
 	return {
-		gstate: view.state,
+		gameState: view.state,
 		state:
 			tablePosition.game === GAME.lastCard ||
 			tablePosition.game === GAME.collect

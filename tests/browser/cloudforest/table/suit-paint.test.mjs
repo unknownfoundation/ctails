@@ -26,7 +26,7 @@ const suitPaint = (svg) => {
 	shape.remove();
 	// Read the expected colour on the host. A path carrying the wrong suit would otherwise supply its own answer.
 	const reference = document.createElementNS(svg.namespaceURI, "rect");
-	reference.style.cssText = "fill:var(--c);stroke:var(--paper)";
+	reference.style.cssText = "fill:var(--suit-frame);stroke:var(--paper)";
 	svg.append(reference);
 	const expected = {
 		fill: getComputedStyle(reference).fill,

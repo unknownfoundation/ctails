@@ -63,7 +63,10 @@ const query = "(width < 30rem)";
 const queryFile = "src/shared/scale.tokens.json";
 const queryTokens = {
 	items: [
-		{ selector: ":root", tokens: [{ name: "--q-compact", $value: query }] },
+		{
+			selector: ":root",
+			tokens: [{ name: "--condition-compact", $value: query }],
+		},
 	],
 };
 
@@ -80,13 +83,13 @@ it("resolves the same media token in token blocks and stylesheets", async () => 
 				items: [
 					{
 						selector: ".panel",
-						media: "(--q-compact)",
+						media: "(--condition-compact)",
 						tokens: [{ name: "--panel-size", $value: "2rem" }],
 					},
 				],
 			},
 			"src/shared/panel.css":
-				"@media (--q-compact) {.panel { width: var(--panel-size); }}",
+				"@media (--condition-compact) {.panel { width: var(--panel-size); }}",
 		}),
 	);
 	assert.match(
@@ -94,7 +97,7 @@ it("resolves the same media token in token blocks and stylesheets", async () => 
 		/@media \(width < 30rem\) \{\n\.panel \{\n--panel-size: 2rem/,
 	);
 	assert.match(css, /width: var\(--panel-size\)/);
-	assert.doesNotMatch(css, /@media \(--q-compact\)/);
+	assert.doesNotMatch(css, /@media \(--condition-compact\)/);
 });
 
 it("shares application media queries with a screen bundle without emitting the tokens again", async () => {
@@ -103,7 +106,8 @@ it("shares application media queries with a screen bundle without emitting the t
 		[application]: '@import "../../shared/scale.tokens.json";',
 		[screen]: '@import "../../shared/panel.css";',
 		[queryFile]: queryTokens,
-		"src/shared/panel.css": "@media (--q-compact) {.panel { width: 2rem; }}",
+		"src/shared/panel.css":
+			"@media (--condition-compact) {.panel { width: 2rem; }}",
 	});
 	const [[name, css]] = await renderScreenStyles(
 		{
@@ -116,7 +120,7 @@ it("shares application media queries with a screen bundle without emitting the t
 	);
 	assert.equal(name, "screen.css");
 	assert.match(css, /@media \(width < 30rem\) \{\.panel \{ width: 2rem/);
-	assert.doesNotMatch(css, /--q-compact/);
+	assert.doesNotMatch(css, /--condition-compact/);
 });
 
 it("passes the stylesheet target and compiler policy and wraps the returned CSS in its layer", async () => {
@@ -188,8 +192,8 @@ for (const [label, rule, diagnostic] of [
 	],
 	[
 		"a query without an earlier definition",
-		"@media (--q-compact) { a {} }",
-		/query --q-compact, which no tokens file before it holds/,
+		"@media (--condition-compact) { a {} }",
+		/query --condition-compact, which no tokens file before it holds/,
 	],
 ]) {
 	it("refuses " + label + " before bundling", async () => {
@@ -242,9 +246,9 @@ it("loads named conditions from a token record and skips both comment forms", as
 				],
 			},
 			"src/demo/styles/conditions.json": [
-				{ name: "q-compact", predicate: query },
+				{ name: "condition-compact", predicate: query },
 			],
-			"src/demo/styles/rule.css": "@media (--q-compact) { a {} }",
+			"src/demo/styles/rule.css": "@media (--condition-compact) { a {} }",
 		}),
 	);
 	assert.match(result.css, /@media \(width < 30rem\) \{ a \{\} \}/);

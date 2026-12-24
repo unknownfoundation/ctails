@@ -2,10 +2,10 @@
 :root {
 	color-scheme: dark;
 }
-:root body :is([hidden], [data-notime], [data-nofind]) {
+:root body :is([hidden], [data-no-time], [data-not-found]) {
 	display: none;
 }
-html:not(.js) :is(.find, .about-open, [data-retirement-state]),
+html:not(.script-ready) :is(.find, .about-open, [data-retirement-state]),
 html:not(.has-sound) .fam-sound {
 	display: none;
 }
@@ -24,11 +24,17 @@ body {
    the dark ink; on a light thing (a tile, a tone's plate, a chip, the search field) the dark ink with the cream,
    since the rose, the coral and the light violet are all grounds of such things. */
 ::selection {
-	background: var(--selection-bg);
+	background: var(--selection-background);
 	color: var(--selection-ink);
 }
-:is(.cell, .sub[data-soon] > .gplate, .find input, .action-button)::selection,
-:is(.cell, .sub[data-soon] > .gplate, .find, .action-button) ::selection {
+:is(
+	.cell,
+	.entry-group[data-soon] > .group-plate,
+	.find input,
+	.action-button
+)::selection,
+:is(.cell, .entry-group[data-soon] > .group-plate, .find, .action-button)
+	::selection {
 	background: var(--ink-dark);
 	color: var(--ink);
 }
@@ -49,8 +55,8 @@ h1,
 h2,
 h3 {
 	margin: 0;
-	line-height: var(--lh-wrap);
-	font-weight: var(--w-semi);
+	line-height: var(--line-height-wrap);
+	font-weight: var(--weight-semi);
 }
 p,
 ol,
@@ -69,8 +75,8 @@ ul {
 .checked time,
 #about time,
 .days-left,
-.cell-n,
-.sub-n {
+.cell-count,
+.group-count {
 	font-variant-numeric: tabular-nums;
 }
 /* white-space: pre keeps the spaces a hidden span holds at its ends, so copied words do not run together */
@@ -85,11 +91,11 @@ ul {
 }
 .skip-link {
 	min-height: var(--target);
-	top: var(--s-2);
+	top: var(--space-2);
 	z-index: 60;
 	background: var(--ink);
 	color: var(--ink-dark);
-	border-radius: var(--r-1);
+	border-radius: var(--radius-1);
 	transform: translateY(-300%);
 }
 .skip-link:focus-visible {

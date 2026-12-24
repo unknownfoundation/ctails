@@ -13,7 +13,7 @@ test("the owl addresses the acting seat with a portrait and capitalised words at
 	const page = await loadPreviewPage(process.env.FOREST_BROWSER_PORT);
 	try {
 		await openTable(page, "?game=collect&state=ready", PHONE);
-		assert.ok(await page.press("document.querySelector('.c-owl')"));
+		assert.ok(await page.press("document.querySelector('.creature-owl')"));
 		const measured = await page.js(`(() => {
       const line=document.querySelector(${JSON.stringify(BUBBLE)});
       const portrait=line.firstElementChild;

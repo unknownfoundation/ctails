@@ -44,7 +44,7 @@ export const soupControlCases = ({ tab, page, visit, viewport }) => {
 				for (const address of [LONG_TITLE, "storage/amazon-s3/index.html"]) {
 					await visit(address);
 					const measured = await page.read(() => {
-						const plate = document.querySelector(".svc-head .plate");
+						const plate = document.querySelector(".service-head .plate");
 						const bounds = plate.getBoundingClientRect();
 						const range = document.createRange();
 						const heading = plate.querySelector("h1");
@@ -172,7 +172,7 @@ export const soupControlCases = ({ tab, page, visit, viewport }) => {
 				for (const address of [STORAGE, AURORA]) {
 					await visit(address);
 					const paint = await page.read(() => {
-						const button = document.querySelector(".ft-about");
+						const button = document.querySelector(".foot-about");
 						const face = getComputedStyle(button.querySelector(".press-face"));
 						return {
 							block: getComputedStyle(button, "::before").backgroundColor,

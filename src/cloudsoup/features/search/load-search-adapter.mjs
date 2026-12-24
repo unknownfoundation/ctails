@@ -23,5 +23,6 @@ export function bindSearchPart(pageDocument, readParts, drop) {
 			loader ??= readParts().start({ index: drop.dataset.partList });
 			return loader.retry(drop.dataset.part);
 		},
+		clearPart: () => loader.clear(drop.dataset.part),
 	};
 }

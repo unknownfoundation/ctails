@@ -57,7 +57,7 @@ export const buildSetupFixture =
 					"features/setup/managers/lost-game.mjs",
 					"features/setup/adapters/packed-json.mjs",
 				],
-				"\n({preferences,checkpoints});",
+				"\n({tableSettingsStore,checkpointStore});",
 				state,
 				{ skipInitializers: ["features/setup/managers/address-opening.mjs"] },
 			),

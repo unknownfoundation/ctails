@@ -71,7 +71,7 @@ function renderAnswerLine(correctChoices, renderLabelledWord, renderWord) {
 
 // The first card supplies the timer slots for the live shell.
 function renderQuestionTimer(renderLabelledWord) {
-	return `<div class="timer" data-signal="none"><div class="timer-top" id="question-time">${renderLabelledWord("timer.label", {}, "span", ' class="timer-label"')}<span class="timer-fig"></span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span></div></div>`;
+	return `<div class="timer" data-signal="none"><div class="timer-top" id="question-time">${renderLabelledWord("timer.label", {}, "span", ' class="timer-label"')}<span class="timer-figure"></span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span></div></div>`;
 }
 
 export function renderQuestion({
@@ -82,12 +82,12 @@ export function renderQuestion({
 	renderWord,
 }) {
 	const { position, correctChoices, isFirst } = model;
-	return `<li class="question" id="q${position}">
-    <article class="card card-surface" aria-labelledby="q${position}-stem">
+	return `<li class="question" id="question-${position}">
+    <article class="card card-surface" aria-labelledby="question-${position}-stem">
       <div class="question-reading">
       ${renderMasthead()}
-      <p class="question-head" id="q${position}-progress">${renderProgress(model, renderWord)}</p>${isFirst ? "\n      " + renderQuestionTimer(renderLabelledWord) : ""}
-      <h2 class="stem" id="q${position}-stem" aria-describedby="q${position}-progress${isFirst ? " question-time" : ""}" tabindex="-1">${view.stem}</h2><p class="pick-count"${view.pickCount ? "" : " hidden"}>${view.pickCount}</p>
+      <p class="question-head" id="question-${position}-progress">${renderProgress(model, renderWord)}</p>${isFirst ? "\n      " + renderQuestionTimer(renderLabelledWord) : ""}
+      <h2 class="stem" id="question-${position}-stem" aria-describedby="question-${position}-progress${isFirst ? " question-time" : ""}" tabindex="-1">${view.stem}</h2><p class="pick-count"${view.pickCount ? "" : " hidden"}>${view.pickCount}</p>
       <div class="question-result" hidden>
         ${renderVerdictHeading("right", renderLabelledWord("verdict.right", {}, "b"))}
         ${renderVerdictHeading("wrong", renderLabelledWord("verdict.notThis", {}, "b"))}

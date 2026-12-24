@@ -4,7 +4,7 @@ import { readStumpSurface } from "../../../../../src/cloudforest/build/content/r
 
 it("normalizes the marked ellipse against the drawing's offset viewBox", () => {
 	const drawing =
-		'<svg viewBox="1,2,12,8"><ellipse class="shadow" cx="4" cy="4" rx="1" ry="1"/><ellipse class="pale st-bark" cx="7" cy="6" rx="4" ry="3"/></svg>';
+		'<svg viewBox="1,2,12,8"><ellipse class="shadow" cx="4" cy="4" rx="1" ry="1"/><ellipse class="pale stump-bark" cx="7" cy="6" rx="4" ry="3"/></svg>';
 	assert.deepEqual(
 		readStumpSurface(() => drawing),
 		{
@@ -19,12 +19,12 @@ it("normalizes the marked ellipse against the drawing's offset viewBox", () => {
 it("refuses a commented ellipse and an ellipse with no radius", () => {
 	for (const [ellipse, reason] of [
 		[
-			'<!--<ellipse class="st-bark" cx="7" cy="6" rx="4" ry="3"/>-->',
-			/stump\.svg: missing st-bark ellipse/,
+			'<!--<ellipse class="stump-bark" cx="7" cy="6" rx="4" ry="3"/>-->',
+			/stump\.svg: missing stump-bark ellipse/,
 		],
 		[
-			'<ellipse class="st-bark" cx="7" cy="6" rx="4"/>',
-			/stump\.svg: invalid viewBox or st-bark ellipse/,
+			'<ellipse class="stump-bark" cx="7" cy="6" rx="4"/>',
+			/stump\.svg: invalid viewBox or stump-bark ellipse/,
 		],
 	]) {
 		const drawing = '<svg viewBox="1 2 12 8">' + ellipse + "</svg>";

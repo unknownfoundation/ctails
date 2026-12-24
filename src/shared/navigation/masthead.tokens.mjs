@@ -4,11 +4,11 @@ export default {
 			selector: ":root",
 			tokens: [
 				{
-					name: "--q-masthead-one-line",
+					name: "--condition-masthead-one-line",
 					$value: "(min-width: 28rem)",
 				},
 				{
-					name: "--q-masthead-largest",
+					name: "--condition-masthead-largest",
 					$value: "(min-width: 44rem)",
 				},
 			],

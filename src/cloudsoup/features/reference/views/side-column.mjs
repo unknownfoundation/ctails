@@ -18,7 +18,7 @@ export function buildSideColumn({
 	function renderServiceRows(services, pagePath) {
 		const rows = services.map(
 			({ card, destination }) =>
-				`<li class="side-row"><a class="go" ${renderLinkAttributes(pagePath, destination)}>${renderServiceIcon(card, ICON_SIDE_PIXELS, pagePath)}${renderField(card.shortName, { attrs: ' class="nm"' })}</a></li>`,
+				`<li class="side-row"><a class="go" ${renderLinkAttributes(pagePath, destination)}>${renderServiceIcon(card, ICON_SIDE_PIXELS, pagePath)}${renderField(card.shortName, { attrs: ' class="name"' })}</a></li>`,
 		);
 		return rows.length ? `<ul class="side-rows">${rows.join("")}</ul>` : "";
 	}
@@ -26,13 +26,13 @@ export function buildSideColumn({
 	function renderSideColumn(pagePath, navigation, masthead) {
 		const areaRows = navigation
 			.map(({ area, isCurrentArea, destination, services, cycle }) => {
-				return `<li class="aa${isCurrentArea ? " is-current" : ""}" data-area="${formatHtmlText(area.id)}" data-cycle="${cycle}"><a class="go-aa" ${renderLinkAttributes(pagePath, destination)}><span class="cyc-mark" aria-hidden="true"></span>${renderField(area.name, { attrs: ' class="aa-n"' })}</a>${renderServiceRows(services, pagePath)}</li>`;
+				return `<li class="side-area${isCurrentArea ? " is-current" : ""}" data-area="${formatHtmlText(area.id)}" data-cycle="${cycle}"><a class="go-side-area" ${renderLinkAttributes(pagePath, destination)}><span class="cycle-mark" aria-hidden="true"></span>${renderField(area.name, { attrs: ' class="side-area-name"' })}</a>${renderServiceRows(services, pagePath)}</li>`;
 			})
 			.join("");
 		return `<div class="side" id="${SIDE_ID}">
 <div class="side-column-inner">
 <div class="side-column-top">${masthead}<div class="search-slot"></div></div>
-<nav class="list" aria-labelledby="all-h">${renderLabelledWord("areas.all", { tag: "h2", attrs: ' class="visually-hidden" id="all-h"' })}<ul class="areas">${areaRows}</ul></nav>
+<nav class="list" aria-labelledby="all-heading">${renderLabelledWord("areas.all", { tag: "h2", attrs: ' class="visually-hidden" id="all-heading"' })}<ul class="areas">${areaRows}</ul></nav>
 </div></div>`;
 	}
 

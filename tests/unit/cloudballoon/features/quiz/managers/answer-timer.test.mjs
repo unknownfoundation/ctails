@@ -211,7 +211,7 @@ it("announces all three countdown signals with their own label and figure", (tes
 
 it("holds signals behind an open dialog and flushes each once in order when it closes", (test) => {
 	const { lines } = clockVisit(test);
-	applyDialog({ id: "d-set" }, null);
+	applyDialog({ id: "dialog-set" }, null);
 	for (const signal of signalEvents) showClockSignal(signal);
 	assert.deepEqual(lines, []);
 
@@ -253,5 +253,5 @@ it("opens the away dialog with the current question as its return target when th
 	document.hidden = false;
 	applyClockVisibility();
 
-	assert.deepEqual(opened, [["d-away", stem]]);
+	assert.deepEqual(opened, [["dialog-away", stem]]);
 });

@@ -72,7 +72,7 @@ test.describe("The family bar and About", () => {
 		async () => {
 			const reading = await read(() => {
 				const body = document.querySelector("dialog[open] .about-sheet-body");
-				const line = document.querySelector(".ft .ft-version");
+				const line = document.querySelector(".foot .foot-version");
 				return {
 					about: /\d+\.\d+\.\d+/.test(body.textContent),
 					text: line.textContent.trim(),

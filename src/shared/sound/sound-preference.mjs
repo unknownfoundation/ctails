@@ -40,6 +40,7 @@ export const startSound = (settings, apiName, soundQuery) => {
 		}
 		onSoundSwitchReady();
 		if (isSoundOn) player.wake();
+		else player.stop();
 	};
 
 	onSoundSwitchReady();

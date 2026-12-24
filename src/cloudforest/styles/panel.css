@@ -1,7 +1,7 @@
 .panel-surface {
 	padding: var(--panel-padding);
-	border-radius: var(--r-3) var(--r-3) 0 var(--r-3);
-	box-shadow: var(--s-2) var(--s-2) 0 var(--shadow);
+	border-radius: var(--radius-3) var(--radius-3) 0 var(--radius-3);
+	box-shadow: var(--space-2) var(--space-2) 0 var(--shadow);
 }
 .panel-surface > * {
 	margin: 0;

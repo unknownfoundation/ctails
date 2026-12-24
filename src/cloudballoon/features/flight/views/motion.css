@@ -1,15 +1,15 @@
 /* motion, on only after the first frame (.settled), so a state opened by address does not play its way there */
 .settled .motion-climb {
-	transition: transform var(--dur-step) var(--e-in-out);
+	transition: transform var(--dur-step) var(--easing-in-out);
 }
 .settled .motion-sun {
-	transition: transform var(--dur-end) var(--e-out);
+	transition: transform var(--dur-end) var(--easing-out);
 }
 .settled .rays {
-	transition: transform var(--dur-end) var(--e-out) var(--d-3);
+	transition: transform var(--dur-end) var(--easing-out) var(--duration-3);
 }
 .settled .lift {
-	transition: transform var(--dur-end) var(--e-in-out);
+	transition: transform var(--dur-end) var(--easing-in-out);
 }
 /* The end and summit share the longer lift transition so the flight can be seen. */
 .settled[data-state="end"] .lift,
@@ -17,7 +17,7 @@
 	transition-duration: var(--dur-fly);
 }
 .settled .layer {
-	transition: transform var(--dur-step) var(--e-in-out);
+	transition: transform var(--dur-step) var(--easing-in-out);
 }
 .settled[data-state="summit"] .layer {
 	transition-duration: var(--dur-end);

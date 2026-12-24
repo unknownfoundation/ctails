@@ -17,7 +17,7 @@ const DESKTOP_WOOD_SHADOW = [13, 7, 4];
 const ABOUT_WINDOWS = [
 	[["cloudsoup", "storage/index.html?dialog=about", "#about"], SOUP_SHADOW],
 	[
-		["cloudballoon", "index.html?state=home&dialog=about", "#d-about"],
+		["cloudballoon", "index.html?state=home&dialog=about", "#dialog-about"],
 		BALLOON_SHADOW,
 	],
 	[["cloudforest", "index.html?dialog=about", "#about"], FOREST_SHADOW],
@@ -29,19 +29,19 @@ const WINDOWS = [
 	[
 		"cloudballoon",
 		"index.html?state=question&dialog=leave",
-		"#d-leave",
+		"#dialog-leave",
 		["Keep answering", "Leave quiz"],
 	],
 	[
 		"cloudballoon",
 		"index.html?state=question&dialog=away",
-		"#d-away",
+		"#dialog-away",
 		["Resume quiz"],
 	],
 ];
 const SETUPS = [
-	["cloudballoon", "index.html?state=setup", "#d-set"],
-	["cloudballoon", "index.html?state=setup&load=failed", "#d-set"],
+	["cloudballoon", "index.html?state=setup", "#dialog-set"],
+	["cloudballoon", "index.html?state=setup&load=failed", "#dialog-set"],
 	["cloudforest", "index.html?step=2", ".set"],
 	["cloudforest", "index.html?step=3", ".set"],
 ];
@@ -249,7 +249,7 @@ const registerFittedActions = (view, current, open) => {
 		const { page } = current();
 		await open("cloudballoon", "index.html?state=setup", view);
 		const choices = await page.read(() =>
-			[...document.querySelectorAll("#d-set .len-choices")]
+			[...document.querySelectorAll("#dialog-set .length-choices")]
 				.filter((row) => row.checkVisibility())
 				.map((row) => {
 					const field = row.closest("fieldset").getBoundingClientRect();
@@ -279,7 +279,9 @@ const registerFittedActions = (view, current, open) => {
 		const { tab, page } = current();
 		await open("cloudforest", "index.html", view);
 		assert.ok(
-			await tab.press("document.querySelector('.g-open[data-game=last-card]')"),
+			await tab.press(
+				"document.querySelector('.game-open[data-game=last-card]')",
+			),
 		);
 		await page.until(
 			() => document.querySelector("#set:modal")?.dataset.page === "1",
@@ -339,7 +341,7 @@ const registerWindowFooters = (view, current, open) => {
 				assert.ok(boxes, site + " " + address);
 				assert.ok(boxes.isFooter, site + " " + address);
 				assert.equal(boxes.header, 0, site);
-				if (selector === "#about" || selector === "#d-about") {
+				if (selector === "#about" || selector === "#dialog-about") {
 					assert.deepEqual(boxes.slots, ["h2", "div", "footer"], site);
 				}
 				measurements.push({

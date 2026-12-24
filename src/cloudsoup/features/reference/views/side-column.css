@@ -1,44 +1,12 @@
 .list {
-	padding: 0 var(--s-5) var(--s-6);
-}
-
-.cyc-mark {
-	display: inline-block;
-	flex: none;
-	inline-size: var(--s-3);
-	block-size: var(--s-3);
-	border-radius: var(--r-round);
-	background: var(--cyc);
+	padding: 0 var(--space-5) var(--space-6);
 }
 
 .side-column-inner {
 	display: grid;
 	align-content: start;
 }
-@media (--q-under-desktop) {
-	.js .side {
-		position: fixed;
-		top: calc(var(--bar-end) + var(--top-h));
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 30;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		transform: translateX(-100%);
-	}
-	.drawer-open .side {
-		position: absolute;
-		top: var(--top-h);
-	}
-	.js .side.open {
-		transform: none;
-	}
-	.js .side .site {
-		display: none;
-	}
-}
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	/* the sidebar sticks in the first column; the page's script sets the masthead and the field in its head, the field in the
        slot under the masthead */
 	.side {
@@ -47,7 +15,7 @@
 		align-self: start;
 		position: sticky;
 		top: 0;
-		height: calc(100vh - var(--fam-h));
+		height: calc(100vh - var(--fam-height));
 		overflow: hidden;
 	}
 	.side-column-inner {
@@ -65,12 +33,6 @@
 		flex: none;
 	}
 }
-/* On phones, the masthead and search field have their own places outside the drawer. */
-@media (--q-under-desktop) {
-	.js .side-column-top {
-		display: none;
-	}
-}
 .side {
 	background: var(--paper);
 }
@@ -82,59 +44,50 @@
 .side .areas,
 .side-rows {
 	display: grid;
-	gap: var(--s-1);
+	gap: var(--space-1);
 }
 /* the services stand a step in from their area's row, so the menu reads as nested */
 .side-rows {
-	margin-block-start: var(--s-1);
-	margin-block-end: var(--s-2);
-	margin-inline-start: var(--s-3);
+	margin-block-start: var(--space-1);
+	margin-block-end: var(--space-2);
+	margin-inline-start: var(--space-3);
 }
-.go-aa,
+.go-side-area,
 .go {
 	display: flex;
 	align-items: center;
-	gap: var(--s-2);
-	min-block-size: var(--row-h);
-	padding-inline: var(--s-2);
-	border-radius: var(--r-2);
+	gap: var(--space-2);
+	min-block-size: var(--row-height);
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-2);
 	color: var(--ink);
 	text-decoration: none;
 }
-.go-aa {
-	font: var(--w-head) var(--t-2) / var(--lh-wrap) var(--face-display);
+.go-side-area {
+	font:
+		var(--weight-head) var(--type-2) / var(--line-height-wrap)
+		var(--face-display);
 }
 .go {
-	line-height: var(--lh-wrap);
+	line-height: var(--line-height-wrap);
 }
-.aa-n,
-.go .nm {
+.side-area-name,
+.go .name {
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
-.side .cyc-mark {
-	flex: none;
-	inline-size: var(--menu-mark);
-	block-size: var(--menu-mark);
-	border: var(--line-3) solid var(--ink);
-	border-radius: var(--r-round);
-	background: var(--cyc);
-}
-.aa.is-current > .go-aa {
-	background: var(--cyc);
+.side-area.is-current > .go-side-area {
+	background: var(--cycle);
 	color: var(--cycle-text);
 }
-.aa.is-current > .go-aa,
+.side-area.is-current > .go-side-area,
 .go[aria-current] {
-	font-weight: var(--w-strong);
+	font-weight: var(--weight-strong);
 }
-:is(.go-aa, .go):focus-visible {
-	outline: var(--focus-w) solid var(--button-ring);
-	outline-offset: calc(-1 * (var(--focus-w) + var(--focus-off)));
+:is(.go-side-area, .go):focus-visible {
+	outline: var(--focus-width) solid var(--button-ring);
+	outline-offset: calc(-1 * (var(--focus-width) + var(--focus-off)));
 	box-shadow: inset 0 0 0 var(--focus-off) var(--paper);
-}
-.aa.is-current > .go-aa .cyc-mark {
-	background: var(--paper);
 }
 .go .well {
 	display: grid;
@@ -149,46 +102,30 @@
 	inline-size: var(--menu-icon);
 	block-size: var(--menu-icon);
 }
-@media (--q-precise-hover) {
-	.go:hover .nm,
-	.go-aa:hover .aa-n {
+@media (--condition-precise-hover) {
+	.go:hover .name,
+	.go-side-area:hover .side-area-name {
 		text-decoration: underline;
-		text-decoration-thickness: var(--ul);
-		text-underline-offset: var(--ul-off);
+		text-decoration-thickness: var(--underline-thickness);
+		text-underline-offset: var(--underline-offset);
 	}
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.side .list {
-		padding-inline: var(--s-4);
+		padding-inline: var(--space-4);
 	}
 	.side .side-column-top {
-		padding-inline: var(--s-4);
-	}
-	.side-column-top .masthead-block {
-		--mh-logo-xl: var(--s-8);
-		--mh-gap: var(--s-2);
-	}
-	.side-column-top .masthead-large .masthead-name {
-		font-size: var(--t-4);
+		padding-inline: var(--space-4);
 	}
 }
-@media (--q-forced-colors) {
-	.aa.is-current > .go-aa {
+@media (--condition-forced-colors) {
+	.side-area.is-current > .go-side-area {
 		border: var(--line-3) double Highlight;
 	}
 }
-.side .list,
-.js .side {
+.side .list {
 	scrollbar-color: var(--scroll-thumb) transparent;
 }
 :where([data-product="cloudsoup"]) .side .list {
 	scrollbar-width: var(--thin-scrollbar-width);
-}
-
-.js .side {
-	scrollbar-width: var(--thin-scrollbar-width);
-	transition: transform var(--dur-open) var(--e-out);
-}
-.still .side {
-	transition: none;
 }

@@ -533,8 +533,11 @@ describe("Cloud Sunset family adoption", () => {
 		assert.equal(classes("ends-bar").length, 1);
 		assert.equal(classes("next-list").length, 1);
 		assert.deepEqual(links(byId("finder")), []);
-		assert.equal(byId("q").name, "input");
-		assert.match(css, /\.find input\s*\{[^}]*border-radius:\s*var\(--r-1\)/);
+		assert.equal(byId("find-input").name, "input");
+		assert.match(
+			css,
+			/\.find input\s*\{[^}]*border-radius:\s*var\(--radius-1\)/,
+		);
 		assert.match(css, /\.ends-bar\s*\{[^}]*gap:\s*var\(--list-gap\)/);
 		assert.match(css, /\.next-list\s*\{[^}]*gap:\s*var\(--list-gap\)/);
 		assert.doesNotMatch(css, /\.next-list\s*\{[^}]*grid-template-rows/);

@@ -31,7 +31,7 @@ it("keeps the minimum card step when the hand outgrows its lane", () => {
 
 startPageInputs();
 
-it("OW.16 the three hand games use the same laid tilt under overlap", () => {
+it("the three hand games use the same laid tilt under overlap", () => {
 	const hands = [["outer", "interior", "last"], ["waiting"]];
 	const box = { width: 1440, height: 847 };
 	const poses = ["ladder", "collect", "last-card"].map(

@@ -18,10 +18,10 @@
 	z-index: 0;
 	background: linear-gradient(
 		to top,
-		var(--rose) 0 var(--band-h),
-		var(--violet) var(--band-h) calc(var(--band-h) * 2),
-		var(--band) calc(var(--band-h) * 2) calc(var(--band-h) * 3),
-		var(--dusk) calc(var(--band-h) * 3)
+		var(--rose) 0 var(--band-height),
+		var(--violet) var(--band-height) calc(var(--band-height) * 2),
+		var(--band) calc(var(--band-height) * 2) calc(var(--band-height) * 3),
+		var(--dusk) calc(var(--band-height) * 3)
 	);
 }
 .sky-background::after {
@@ -32,54 +32,54 @@
 	opacity: var(--night);
 	background: linear-gradient(
 		to top,
-		var(--night-4) 0 var(--band-h),
-		var(--night-3) var(--band-h) calc(var(--band-h) * 2),
-		var(--night-2) calc(var(--band-h) * 2) calc(var(--band-h) * 3),
-		var(--night-1) calc(var(--band-h) * 3)
+		var(--night-4) 0 var(--band-height),
+		var(--night-3) var(--band-height) calc(var(--band-height) * 2),
+		var(--night-2) calc(var(--band-height) * 2) calc(var(--band-height) * 3),
+		var(--night-1) calc(var(--band-height) * 3)
 	);
 }
 .hero-title {
 	grid-row: 1;
-	padding-block: var(--s-5);
+	padding-block: var(--space-5);
 }
 .hero-title .masthead-wordmark {
 	color: var(--coral);
 }
-/* under the name, one block of small lines --s-1 apart: the disclaimer and the maker on one line, then "List
+/* under the name, one block of small lines --space-1 apart: the disclaimer and the maker on one line, then "List
    checked"; the block a step under the name and the lede the same step under it, so the head reads as three things:
    the name, its facts, its sentence */
 .head-lines {
 	display: grid;
-	gap: var(--s-1);
+	gap: var(--space-1);
 	margin-top: var(--section-gap);
 	color: var(--ink-soft);
 	font: var(--type-secondary);
 }
 .checked time {
 	color: var(--ink);
-	font-weight: var(--label-w);
+	font-weight: var(--label-weight);
 }
 .lede {
 	margin-top: var(--section-gap);
 	max-width: var(--measure);
-	font-size: var(--t-lede);
+	font-size: var(--type-lede-size);
 }
-@media (--q-phone) {
+@media (--condition-phone) {
 	.hero-title {
-		padding-block: var(--s-4);
+		padding-block: var(--space-4);
 	}
 	.head-lines,
 	.lede {
 		margin-top: var(--control-gap);
 	}
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.hero {
-		grid-template-columns: var(--gutter) minmax(0, 1fr) var(--s-7) minmax(
+		grid-template-columns: var(--gutter) minmax(0, 1fr) var(--space-7) minmax(
 				0,
 				var(--upcoming-column-width)
 			) var(--gutter);
-		grid-template-rows: auto var(--stage-h) auto auto auto auto;
+		grid-template-rows: auto var(--stage-height) auto auto auto auto;
 		grid-template-areas:
 			". title . next ."
 			"stage stage stage stage stage"
@@ -102,7 +102,7 @@
 		margin-top: var(--control-gap);
 	}
 	.hero-title .masthead-block .masthead-logo {
-		inline-size: var(--mh-logo-xl);
-		block-size: var(--mh-logo-xl);
+		inline-size: var(--masthead-logo-extra-large);
+		block-size: var(--masthead-logo-extra-large);
 	}
 }

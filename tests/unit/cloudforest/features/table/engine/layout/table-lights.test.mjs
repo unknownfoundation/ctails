@@ -263,7 +263,7 @@ describe("The shape of the light", () => {
 	const { TALL, LOW, turnLayout, handCases } = desktopLayout;
 
 	describe("The pool of light under the open hand", () => {
-		it("OX.17 lays the acting hand's pool in the table's one pool shape, centred on the hand and covering it", () => {
+		it("lays the acting hand's pool in the table's one pool shape, centred on the hand and covering it", () => {
 			let pools = 0;
 			for (const { game, seatCount, box, turn, count, label } of handCases(
 				[TALL, LOW],

@@ -91,11 +91,13 @@ const assertEmbeddedMarks = (stylesheet) => {
 	);
 	for (const [, name, rule] of marks) {
 		const widths = [
-			...rule.matchAll(/--wm-(?:cloud|word)-w: (\d+(?:\.\d{1,3})?);/g),
+			...rule.matchAll(
+				/--wordmark-(?:cloud|word)-width: (\d+(?:\.\d{1,3})?);/g,
+			),
 		].map((match) => Number(match[1]));
 		const drawings = [
 			...rule.matchAll(
-				/--wm-(?:cloud|word): url\("data:image\/svg\+xml,(.*?)"\);/g,
+				/--wordmark-(?:cloud|word): url\("data:image\/svg\+xml,(.*?)"\);/g,
 			),
 		];
 		assert.equal(widths.length, 2, name);

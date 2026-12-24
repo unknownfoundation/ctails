@@ -11,8 +11,8 @@
 	}
 }
 .page-notice[data-enter] {
-	animation: notice-enter var(--notice-enter) var(--e-out) both;
+	animation: notice-enter var(--notice-enter) var(--easing-out) both;
 }
 .page-notice[data-leave] {
-	animation: notice-leave var(--notice-leave) var(--e-out) both;
+	animation: notice-leave var(--notice-leave) var(--easing-out) both;
 }

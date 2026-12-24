@@ -25,10 +25,10 @@ it("binds scroll, resize and fragment changes from the feature entry", (context)
 
 it("binds disclosure clicks from the feature entry", (context) => {
 	const { document, page } = mountReference(context, {
-		html: '<html><body><main id="main"><div class="overview"><div id="entry" class="row"><div class="row-head"><button class="row-btn" aria-expanded="false"></button></div></div></div></main><footer id="foot"></footer></body></html>',
+		html: '<html><body><main id="main"><div class="overview"><div id="entry" class="row"><div class="row-head"><button class="row-button" aria-expanded="false"></button></div></div></div></main><footer id="foot"></footer></body></html>',
 	});
 	bindReference(page, () => {});
-	const button = document.querySelector(".row-btn");
+	const button = document.querySelector(".row-button");
 	document.click(button);
 	assert.equal(button.getAttribute("aria-expanded"), "true");
 });

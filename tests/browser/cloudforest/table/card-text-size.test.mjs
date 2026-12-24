@@ -12,7 +12,7 @@ const LEAST_WORD = 12;
 const ROUNDING = 0.6;
 // the share of the card's width the words take and the corner's times the words, as the tokens hold them
 const tokens = readFixtureSourceRecord(
-	"src/cloudforest/styles/cloudforest.tokens.mjs",
+	"src/cloudforest/features/table/views/table.tokens.mjs",
 );
 const tokenValue = (name) => {
 	const found = JSON.stringify(tokens).match(

@@ -7,6 +7,8 @@ const PART_STATE = Object.freeze({
 	failed: "failed",
 });
 const PART_LIST_SCRIPT = "parts.js";
+// A script that neither loads nor fails would keep its part loading for ever and leave no retry.
+const PART_LOAD_LIMIT_MS = 30_000;
 const HEXADECIMAL_RADIX = 16;
 const HEXADECIMAL_BYTE_WIDTH = 2;
 
@@ -117,17 +119,18 @@ const buildPartLoader = ({ base, index, document }) => {
 			tag.src = address;
 			tag.async = true;
 
-			const onScriptLoad = () => {
+			const onScriptEnd = (reason) => {
+				clearTimeout(limitTimer);
 				tag.remove();
-				resolve(null);
+				resolve(reason);
 			};
-			const onScriptError = () => {
-				tag.remove();
-				resolve(`${address} did not load`);
-			};
+			const limitTimer = setTimeout(
+				() => onScriptEnd(`${address} did not load in time`),
+				PART_LOAD_LIMIT_MS,
+			);
 
-			tag.onload = onScriptLoad;
-			tag.onerror = onScriptError;
+			tag.onload = () => onScriptEnd(null);
+			tag.onerror = () => onScriptEnd(`${address} did not load`);
 			document.head.appendChild(tag);
 		});
 
@@ -206,11 +209,18 @@ const buildPartLoader = ({ base, index, document }) => {
 			? entries.get(name).promise
 			: startPartLoad(name);
 
+	// a consumer that refused a ready part's content clears it, so that its next retry fetches the part again
+	const clearPart = (name) => {
+		entries.delete(name);
+		writePartAnnouncement(name);
+	};
+
 	return {
 		base,
 		index,
 		load,
 		retry: loadRetriedPart,
+		clear: clearPart,
 		stateOf: readPartState,
 		subscribe: bindPartStateListener,
 	};

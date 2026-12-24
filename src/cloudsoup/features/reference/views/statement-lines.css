@@ -1,48 +1,48 @@
 .ours {
 	max-width: var(--measure);
 }
-.ln {
+.statement-line {
 	display: grid;
 	min-width: 0;
-	gap: var(--s-2);
+	gap: var(--space-2);
 	color: var(--ink);
 }
-.sit,
+.situation,
 .use .claim {
 	display: block;
 }
 .picture .ours {
-	font-size: var(--t-1);
+	font-size: var(--type-1);
 }
-.lab {
+.label {
 	font-family: var(--face-text);
-	font-weight: var(--label-w);
+	font-weight: var(--label-weight);
 }
 .to {
-	font-weight: var(--w-strong);
+	font-weight: var(--weight-strong);
 }
-.pic {
+.pictures {
 	display: grid;
-	padding: var(--s-3) 0 0;
+	padding: var(--space-3) 0 0;
 }
-.pic-text {
+.pictures-text {
 	display: grid;
 	min-width: 0;
 }
-.use .sit {
-	font-weight: var(--w-strong);
-	font-size: var(--t-1);
-	line-height: var(--lh-text);
+.use .situation {
+	font-weight: var(--weight-strong);
+	font-size: var(--type-1);
+	line-height: var(--line-height-text);
 }
 .use .claim {
-	margin-top: var(--s-1);
+	margin-top: var(--space-1);
 }
 .purpose .ours,
-.more-ln .ours {
-	font-weight: var(--w-text);
+.more-line .ours {
+	font-weight: var(--weight-text);
 }
-.head .def .ours {
-	font-weight: var(--w-strong);
-	font-size: var(--t-1);
-	line-height: var(--lh-wrap);
+.head .definition .ours {
+	font-weight: var(--weight-strong);
+	font-size: var(--type-1);
+	line-height: var(--line-height-wrap);
 }

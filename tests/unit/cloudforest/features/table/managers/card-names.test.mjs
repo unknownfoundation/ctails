@@ -12,7 +12,7 @@ it("passes the printed rank, kind and caption to the spoken name", () => {
 		{
 			findElement: (selector) =>
 				new Map([
-					[".rk", { textContent: " 7 " }],
+					[".rank", { textContent: " 7 " }],
 					[".caption", { textContent: " Storage " }],
 				]).get(selector),
 			formatWord: (key, fields) =>

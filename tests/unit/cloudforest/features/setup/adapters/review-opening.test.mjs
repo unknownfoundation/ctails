@@ -14,13 +14,13 @@ import { builtDocument } from "../../../../../support/built-document.mjs";
 it("reads the review dialog's game, sample name field and focus holder", () => {
 	const page = builtDocument(`
 		<section id="setup" data-game="flash">
-			<h2 id="setup-h">Choose a game</h2>
+			<h2 id="setup-heading">Choose a game</h2>
 			<textarea class="name-in"></textarea>
 		</section>
 		<dialog id="set" data-game="collect">
-			<h2 id="set-h">Set the table</h2>
-			<span class="name-field" id="sample"><textarea class="name-in" id="pn-1"></textarea></span>
-			<span class="name-field"><textarea class="name-in" id="pn-2"></textarea></span>
+			<h2 id="set-heading">Set the table</h2>
+			<span class="name-field" id="sample"><textarea class="name-in" id="player-name-1"></textarea></span>
+			<span class="name-field"><textarea class="name-in" id="player-name-2"></textarea></span>
 		</dialog>
 	`);
 	const dialog = page.getElementById("set");
@@ -30,7 +30,7 @@ it("reads the review dialog's game, sample name field and focus holder", () => {
 
 	assert.equal(readReviewSetupGame(dialog), "collect");
 	assert.equal(readSetupHeading(page).textContent, "Choose a game");
-	assert.equal(field.id, "pn-1");
+	assert.equal(field.id, "player-name-1");
 	assert.equal(readReviewNameHolder(field).id, "sample");
 });
 

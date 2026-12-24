@@ -27,11 +27,11 @@ function renderGroupHead(
 	const title = renderLabelledWord(titleKey, { attrs: ' class="plate-words"' });
 	const meaning = renderLabelledWord(meaningKey, {
 		tag: "p",
-		attrs: ' class="sec-meaning"',
+		attrs: ' class="section-meaning"',
 	});
 	return (
-		`<header class="sec-head">${art}` +
-		`<h2 class="gplate is-quiet" id="${groupId}-title">${title}</h2>${meaning}${extra}</header>`
+		`<header class="section-head">${art}` +
+		`<h2 class="group-plate is-quiet" id="${groupId}-title">${title}</h2>${meaning}${extra}</header>`
 	);
 }
 
@@ -44,7 +44,7 @@ function renderSchedules(schedules, { renderNamedSource, renderLabelledWord }) {
 			return `<li>${renderNamedSource({ address, name, ref: fieldReference })}</li>`;
 		})
 		.join("");
-	return `<div class="sec-lists">${renderLabelledWord("schedules.intro", { tag: "p" })}<ul>${items}</ul></div>`;
+	return `<div class="section-lists">${renderLabelledWord("schedules.intro", { tag: "p" })}<ul>${items}</ul></div>`;
 }
 
 // Include every period from buildAheadGroups so the dial can reveal an initially empty group.
@@ -53,9 +53,9 @@ function renderQuarters(groups, rows, renderLabelledWord) {
 	for (const { id, last, urgency, label, entries, count, empty } of groups) {
 		const strong = renderLabelledWord("group.ends", { attrs: STRONG });
 		parts.push(
-			`<section class="sub" id="${id}" data-last="${last}" data-soon="${urgency}"${empty ? EMPTY : ""}>` +
-				`<h3 class="gplate" id="${id}-t"><span class="sub-n plate-n" data-count="rows">${count}</span> ` +
-				`<span class="plate-words">${strong} <span class="sub-when">${label}</span></span></h3>` +
+			`<section class="entry-group" id="${id}" data-last="${last}" data-soon="${urgency}"${empty ? EMPTY : ""}>` +
+				`<h3 class="group-plate" id="${id}-title"><span class="group-count plate-count" data-count="rows">${count}</span> ` +
+				`<span class="plate-words">${strong} <span class="entry-group-when">${label}</span></span></h3>` +
 				`${rows(entries)}</section>`,
 		);
 	}
@@ -73,9 +73,9 @@ function renderEndedYear(
 		? ` data-year="${year}"${empty ? EMPTY : ""}`
 		: "";
 	return (
-		`<section class="sub${versions ? " is-past" : ""}" id="${id}"${attributes}>` +
-		`<h3 class="visually-hidden" aria-labelledby="${id}-t"></h3><details class="year">` +
-		`<summary class="gplate is-night"><span class="year-label" id="${id}-t"><span class="sub-n plate-n" data-count="rows">${count}</span> ` +
+		`<section class="entry-group${versions ? " is-past" : ""}" id="${id}"${attributes}>` +
+		`<h3 class="visually-hidden" aria-labelledby="${id}-title"></h3><details class="year">` +
+		`<summary class="group-plate is-night"><span class="year-label" id="${id}-title"><span class="group-count plate-count" data-count="rows">${count}</span> ` +
 		`<span class="plate-words">${renderLabelledWord("group.ended", { attrs: STRONG })} ${renderYearTime(year)}</span></span>` +
 		'<span class="group-knob" aria-hidden="true"></span></summary>' +
 		`${rows(entries)}</details></section>`
@@ -95,8 +95,8 @@ function renderSince(groups, rows, { renderLabelledWord, renderYearTime }) {
 			? `${renderLabelledWord("group.since", { attrs: STRONG })} ${renderYearTime(year)}`
 			: renderLabelledWord("group.sinceUnknown", { attrs: STRONG });
 		parts.push(
-			`<section class="sub" id="${subgroupId}">` +
-				`<h3 class="gplate is-quiet" id="${subgroupId}-t"><span class="sub-n plate-n" data-count="rows">${count}</span> ` +
+			`<section class="entry-group" id="${subgroupId}">` +
+				`<h3 class="group-plate is-quiet" id="${subgroupId}-title"><span class="group-count plate-count" data-count="rows">${count}</span> ` +
 				`<span class="plate-words">${words}</span></h3>${rows(entries)}</section>`,
 		);
 	}
@@ -112,19 +112,19 @@ function renderVersions({ ahead, ended, undated }, rows, words) {
 	const { entries, count, empty, range, urgency: tone } = ahead;
 	const strong = renderLabelledWord("group.ends", { attrs: STRONG });
 	let out =
-		`<section class="sub" id="${GROUP_VERSIONS_AHEAD}" data-soon="${tone}"${empty ? EMPTY : ""}>` +
-		`<h3 class="gplate" id="${GROUP_VERSIONS_AHEAD}-t"><span class="sub-n plate-n" data-count="rows">${count}</span> ` +
-		`<span class="plate-words">${strong} <span class="sub-when">${range}</span></span></h3>${rows(entries)}</section>`;
+		`<section class="entry-group" id="${GROUP_VERSIONS_AHEAD}" data-soon="${tone}"${empty ? EMPTY : ""}>` +
+		`<h3 class="group-plate" id="${GROUP_VERSIONS_AHEAD}-title"><span class="group-count plate-count" data-count="rows">${count}</span> ` +
+		`<span class="plate-words">${strong} <span class="entry-group-when">${range}</span></span></h3>${rows(entries)}</section>`;
 	out +=
-		`<section class="sub" id="${GROUP_VERSIONS_NONE}"${empty ? "" : EMPTY}>` +
-		`<p class="gplate is-quiet" id="${GROUP_VERSIONS_NONE}-t">${renderLabelledWord("next.none", { attrs: ' class="plate-words"' })}</p></section>`;
+		`<section class="entry-group" id="${GROUP_VERSIONS_NONE}"${empty ? "" : EMPTY}>` +
+		`<p class="group-plate is-quiet" id="${GROUP_VERSIONS_NONE}-title">${renderLabelledWord("next.none", { attrs: ' class="plate-words"' })}</p></section>`;
 	for (const group of ended) {
 		out += renderEndedYear(group, rows, words, true);
 	}
 	if (!undated.empty) {
 		out +=
-			`<section class="sub" id="${GROUP_VERSIONS_UNDATED}">` +
-			`<h3 class="gplate is-quiet" id="${GROUP_VERSIONS_UNDATED}-t"><span class="sub-n plate-n" data-count="rows">${undated.count}</span> ` +
+			`<section class="entry-group" id="${GROUP_VERSIONS_UNDATED}">` +
+			`<h3 class="group-plate is-quiet" id="${GROUP_VERSIONS_UNDATED}-title"><span class="group-count plate-count" data-count="rows">${undated.count}</span> ` +
 			`${renderLabelledWord("group.noEndDate", { attrs: ' class="plate-words"' })}</h3>${rows(undated.entries)}</section>`;
 	}
 	return out;

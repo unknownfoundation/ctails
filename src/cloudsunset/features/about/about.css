@@ -13,19 +13,19 @@
 	outline: 0;
 	box-shadow: none;
 }
-@media (--q-under-desktop) {
+@media (--condition-under-desktop) {
 	.has-dial #about:modal {
-		--sheet-limit: calc(100dvh - 2 * var(--foot-h));
+		--sheet-limit: calc(100dvh - 2 * var(--foot-height));
 	}
 }
 
 .dialog-sheet-reading {
-	--source-link-leading: var(--lh-inline-link);
+	--source-link-leading: var(--line-height-inline-link);
 }
 
 #about:modal {
-	animation: rise-in var(--d-3) var(--e-out) both;
+	animation: rise-in var(--duration-3) var(--easing-out) both;
 }
 #about:modal::backdrop {
-	animation: fade-in var(--d-3) var(--e-out) both;
+	animation: fade-in var(--duration-3) var(--easing-out) both;
 }

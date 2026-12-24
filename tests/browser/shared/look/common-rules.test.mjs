@@ -74,7 +74,7 @@ test.describe("Family rules on built pages", () => {
 			const { tab } = current();
 			await open("cloudsoup", "databases/amazon-aurora/index.html", view);
 			const look = await tab.js(`(() => {
-        return { marks: document.querySelectorAll('.soup-svc .section-source').length, webSearch: [...document.querySelectorAll('[data-web-search]')].map(link => {
+        return { marks: document.querySelectorAll('.soup-service .section-source').length, webSearch: [...document.querySelectorAll('[data-web-search]')].map(link => {
           const { color, backgroundColor } = getComputedStyle(link);
           return [color, backgroundColor];
         }) };
@@ -144,8 +144,8 @@ test.describe("Family rules on built pages", () => {
 				view,
 			);
 			const colors =
-				await tab.js(`Array.from(document.querySelectorAll('.aa:not(.is-current)[data-cycle]')).map(row => row.dataset.cycle).filter((cycle, index, all) => all.indexOf(cycle) === index).sort().map(cycle => getComputedStyle(document.querySelector(
-        '.aa:not(.is-current)[data-cycle="' + cycle + '"] .cyc-mark')).backgroundColor)`);
+				await tab.js(`Array.from(document.querySelectorAll('.side-area:not(.is-current)[data-cycle]')).map(row => row.dataset.cycle).filter((cycle, index, all) => all.indexOf(cycle) === index).sort().map(cycle => getComputedStyle(document.querySelector(
+        '.side-area:not(.is-current)[data-cycle="' + cycle + '"] .cycle-mark')).backgroundColor)`);
 			assert.deepEqual(colors, [
 				"rgb(255, 212, 0)",
 				"rgb(42, 110, 0)",
@@ -172,7 +172,7 @@ test.describe("Family rules on built pages", () => {
 				[
 					"cloudballoon",
 					"index.html?state=setup",
-					"#d-set .action-button",
+					"#dialog-set .action-button",
 					":scope > span",
 				],
 				[
@@ -205,18 +205,18 @@ test.describe("Family rules on built pages", () => {
 				[
 					"cloudsoup",
 					"databases/amazon-aurora/index.html",
-					".svc-head .well img",
+					".service-head .well img",
 				],
 				[
 					"cloudballoon",
 					"index.html?state=home",
-					".qz-icons .service-icon img",
+					".quiz-icons .service-icon img",
 				],
 				[
 					"cloudforest",
 					"index.html?game=collect&state=" +
 						(view.width === VIEWS[0].width ? "ready" : "question"),
-					'.ib img[src*="/aws/"]',
+					'.icon-backing img[src*="/aws/"]',
 				],
 				["cloudsunset", "index.html", '.row img[src*="/aws/"]'],
 			]) {
@@ -287,16 +287,16 @@ test.describe("Family rules on built pages", () => {
 			const { tab } = current();
 			await open("cloudsoup", "storage/index.html", view);
 			const actions =
-				await tab.js(`[...document.querySelectorAll('.ft :is(a[href],button)')]
+				await tab.js(`[...document.querySelectorAll('.foot :is(a[href],button)')]
         .map(action=>[...action.querySelectorAll(':scope > span:not(.visually-hidden)')].map(word=>word.textContent.trim()).join(''))`);
 			assert.deepEqual(actions, [
 				"Made by the Unknown Foundation",
 				"About this page",
 			]);
-			await tab.js("document.querySelector('.ft .ft-maker').focus()");
+			await tab.js("document.querySelector('.foot .foot-maker').focus()");
 			await tab.key("Tab");
-			assert.ok(await tab.js("document.activeElement.matches('.ft button')"));
-			assert.ok(await tab.press("document.querySelector('.ft button')"));
+			assert.ok(await tab.js("document.activeElement.matches('.foot button')"));
+			assert.ok(await tab.press("document.querySelector('.foot button')"));
 			assert.ok(
 				await tab.js(
 					"Boolean(document.querySelector('#about[open] .about-sheet-body'))",
@@ -308,7 +308,7 @@ test.describe("Family rules on built pages", () => {
 			const { tab } = current();
 			await open("cloudsunset", "index.html", view);
 			const schedules =
-				await tab.js(`[...document.querySelectorAll('.sec-lists a.source-link')].map(link=>{
+				await tab.js(`[...document.querySelectorAll('.section-lists a.source-link')].map(link=>{
         const words=document.createRange();
         words.selectNodeContents(link.querySelector(':scope > span'));
         const label=words.getBoundingClientRect();

@@ -9,7 +9,7 @@ A page sends an action with its time to the quiz or table. The quiz advances its
 | Responsibility | Cloud Balloon | Cloud Forest |
 |---|---|---|
 | Start | The sitting receives its drawn questions, choice order, rules and start time. | The table receives effective rules, a stock of cards and a seeded random source. |
-| Draw | The quiz follows its draw and refill rules for the selected pools. [Quiz Rules](../cloudballoon/rules/quiz.md) | The table prepares stock for the selected game. [Forest Configuration](../cloudforest/config.md) |
+| Draw | The quiz follows its draw and refill rules for the selected pools. [Quiz Rules](../cloudballoon/rules/quiz.md) | The table prepares stock for the selected game. [Forest settings](../../src/cloudforest/config/) |
 | Time | Each question receives the duration chosen in setup. The quiz settles elapsed time and expiry. | The table settles active play and holds time under a cover, such as Pause or a hidden tab. |
 | Keep | [Answer history](keeping.md#answer-history) | [Browser storage](keeping.md) |
 
@@ -29,7 +29,7 @@ See [Forest Setup](../cloudforest/overview.md#set-the-table) for how a player ge
 
 ## Forest Table Clock
 
-See the [answer clock settings](../cloudforest/config.md#answer-clock) for timing and warnings. The page updates the question heading as play advances. Resume requires a visible table with only its pause cover.
+See the [answer clock settings](../../src/cloudforest/config/site.mjs) for timing and warnings. The page updates the question heading as play advances. Resume requires a visible table with only its pause cover.
 
 The acting seat’s plate shows the current action. A completed game opens the [standings and answer review](../cloudforest/overview.md#play-and-resume).
 

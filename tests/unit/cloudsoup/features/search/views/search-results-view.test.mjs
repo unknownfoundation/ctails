@@ -54,7 +54,7 @@ it("draws the supplied empty view model", (context) => {
 it("announces a retirement-only result and resets every search mark when cleared", (context) => {
 	const { document, get, view } = mountSearchResults(context);
 	const entry = document.createElement("li");
-	entry.className = "nocard";
+	entry.className = "no-card";
 	entry.textContent = "Retiring service";
 	view.paintResults({
 		hasQuery: true,
@@ -63,7 +63,7 @@ it("announces a retirement-only result and resets every search mark when cleared
 		retirements: [{ fragment: entry }],
 		resultWords: { found: "", announcement: "Retiring service", empty: null },
 	});
-	const result = get("no-cards").querySelector(".nocard");
+	const result = get("no-cards").querySelector(".no-card");
 	assert.ok(result);
 	assert.equal(result.textContent, "Retiring service");
 	assert.equal(get("no-cards").hidden, false);
@@ -81,7 +81,7 @@ it("announces a retirement-only result and resets every search mark when cleared
 	});
 	assert.equal(get("search-status").textContent, "");
 	assert.equal(get("no-cards").hidden, true);
-	assert.equal(get("no-cards").querySelector(".nocard"), null);
+	assert.equal(get("no-cards").querySelector(".no-card"), null);
 	assert.equal(get("find-clear").hidden, true);
 });
 
@@ -118,6 +118,6 @@ it("removes old groups, count and empty state before drawing a fresh pending que
 		resultWords: null,
 	});
 	assert.equal(get("found").textContent, "");
-	assert.equal(get("results").querySelector(".res-area"), null);
+	assert.equal(get("results").querySelector(".result-area"), null);
 	assert.equal(get("empty").hidden, true);
 });

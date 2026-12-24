@@ -22,7 +22,7 @@ it("draws a shortened AWS address with a readable break and a fragment-free dest
 		link.attributes.href,
 		"https://docs.aws.amazon.com/service/StartHere.html",
 	);
-	assert.equal(link.attributes["data-href-field"], "service#source");
+	assert.equal(link.attributes["data-link-address-field"], "service#source");
 	assert.equal(link.attributes.target, "_blank");
 	assert.equal(
 		link.attributes["aria-label"],

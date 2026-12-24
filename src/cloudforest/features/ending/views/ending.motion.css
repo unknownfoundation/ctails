@@ -6,45 +6,45 @@
 		[data-screen-class="desktop"]
 	)
 ) {
-	.end-animated [data-cheers] .w-who {
+	.end-animated [data-cheers] .podium-animal {
 		animation: award-cheer calc(var(--award-unit) * var(--award-length))
-			var(--e-out) calc(var(--award-unit) * var(--award-at)) both;
+			var(--easing-out) calc(var(--award-unit) * var(--award-at)) both;
 	}
 	.end-animated .end-arms-down {
-		animation: end-arms-down var(--d-1) var(--e-out)
+		animation: end-arms-down var(--duration-1) var(--easing-out)
 			calc(var(--award-unit) * var(--award-at)) both;
 	}
 	.end-animated .end-arms-up {
-		animation: end-arms-up var(--d-1) var(--e-out)
+		animation: end-arms-up var(--duration-1) var(--easing-out)
 			calc(var(--award-unit) * var(--award-at)) both;
 	}
 	.end-animated .podium-star {
 		animation: end-star calc(var(--award-unit) * var(--award-length))
-			var(--e-out) calc(var(--award-unit) * var(--award-at)) both;
+			var(--easing-out) calc(var(--award-unit) * var(--award-at)) both;
 	}
-	.end-animated .w-ff {
-		animation: end-firefly var(--d-3) var(--e-out)
+	.end-animated .podium-firefly {
+		animation: end-firefly var(--duration-3) var(--easing-out)
 			calc(
 				var(--award-unit) *
 				var(--award-at) +
-				var(--d-stagger) *
+				var(--duration-stagger) *
 				var(--firefly-step)
 			)
 			both;
 	}
-	.end-animated [data-cheers] .w-all {
+	.end-animated [data-cheers] .podium-animal-parts {
 		animation: award-all calc(var(--award-unit) * var(--award-all-length))
-			var(--e-out) calc(var(--award-unit) * var(--award-all-at)) both;
+			var(--easing-out) calc(var(--award-unit) * var(--award-all-at)) both;
 	}
 }
 @keyframes award-cheer {
 	40% {
-		transform: translateY(calc(var(--s-3) * -1));
+		transform: translateY(calc(var(--space-3) * -1));
 	}
 }
 @keyframes award-all {
 	35% {
-		transform: translateY(calc(var(--s-1) * -1));
+		transform: translateY(calc(var(--space-1) * -1));
 	}
 }
 @keyframes end-arms-down {
@@ -63,13 +63,13 @@
 @keyframes end-firefly {
 	from {
 		opacity: 0;
-		transform: translateY(var(--s-6));
+		transform: translateY(var(--space-6));
 	}
 }
 @keyframes end-star {
 	from {
 		opacity: 0;
-		transform: translateY(calc(var(--s-6) * -1));
+		transform: translateY(calc(var(--space-6) * -1));
 	}
 	36% {
 		opacity: 1;
@@ -78,7 +78,7 @@
 }
 
 @scope (:root[data-screen-class="phone"]) {
-	.end-animated [data-cheers] .w-who {
+	.end-animated [data-cheers] .podium-animal {
 		transform-origin: center;
 		transform-box: fill-box;
 		animation: winner-hop var(--winner-moment) var(--winner-curve) both;

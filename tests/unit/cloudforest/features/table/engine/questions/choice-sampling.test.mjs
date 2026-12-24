@@ -61,7 +61,7 @@ it("checks both directions of a picked verdict against the card's right set", ()
 	}
 });
 describe("draws", () => {
-	it("6 samples every distractor without replacement and judges exact future right sets", () => {
+	it("samples every distractor without replacement and judges exact future right sets", () => {
 		const seen = new Set();
 		for (let seed = 0; seed < 64; seed++) {
 			const choices = selectSampledChoices(
@@ -85,7 +85,7 @@ describe("draws", () => {
 		])
 			assert.equal(hasExactPicks(picks, ["a", "b"]), right);
 	});
-	it("6 requires a version and explicit distinct right IDs to open a multi-answer question", () => {
+	it("requires a version and explicit distinct right IDs to open a multi-answer question", () => {
 		const row = card("two", { right: ["right:a", "right:b"] });
 		assert.throws(
 			() => selectSampledChoices(row, buildSeededRandom(3), 2),
@@ -117,7 +117,7 @@ describe("draws", () => {
 			/choice IDs/,
 		);
 	});
-	it("6 accepts exactly two wrong choices and rejects incomplete or ambiguous choice IDs", () => {
+	it("accepts exactly two wrong choices and rejects incomplete or ambiguous choice IDs", () => {
 		const question = card("minimum", { wrong: ["first", "second"] });
 		assert.deepEqual(
 			selectSampledChoices(question, buildSeededRandom(3), 2).sort(),

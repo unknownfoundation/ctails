@@ -96,9 +96,9 @@ const checkLink = (link, place, { search, label, newTab, maximumLength }) => {
 const readExpectedRows = (policy, nodes) => {
 	if (policy.section) {
 		return nodes.flatMap((node) => {
-			if (!(hasClass(node, "sec-head") && hasClass(node.parent, "sec")))
+			if (!(hasClass(node, "section-head") && hasClass(node.parent, "section")))
 				return [];
-			if (!findAncestor(node, (parent) => hasClass(parent, "soup-svc")))
+			if (!findAncestor(node, (parent) => hasClass(parent, "soup-service")))
 				return [];
 
 			const panel = findAncestor(node, (parent) => hasClass(parent, "panel"));

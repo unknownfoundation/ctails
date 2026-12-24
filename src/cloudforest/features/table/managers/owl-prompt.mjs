@@ -22,7 +22,11 @@ import {
 } from "./deferred-board-views.mjs";
 import { tableScene } from "./table-painting.mjs";
 import { resolveQuestionCardEffect } from "../engine/games/last-card-effect.mjs";
-import { GAME, PHASE_READY } from "../../../consts/game-vocabulary.mjs";
+import {
+	GAME,
+	PHASE_READY,
+	ACTION_PLAY,
+} from "../../../consts/game-vocabulary.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { soundOn, play } from "../../../adapters/sound-cues.mjs";
 
@@ -171,7 +175,7 @@ function buildLastCardOwlDetail(tablePosition, actions, suit) {
 	const drawnForFit = tablePosition.takenThisTurn;
 	const joker = actions.find(
 		(action) =>
-			action.type === "play" &&
+			action.type === ACTION_PLAY &&
 			tablePosition.cardPlaces[action.id].kind === JOKER_KIND_ID,
 	)?.id;
 	const verdict =
@@ -229,7 +233,7 @@ function buildLadderOwlDetail(tablePosition, actions, standings) {
 	} else if (tableScene.owl.key === "choose") {
 		const cardId = tableScene.owl.fields.focusedCard;
 		const choice = actions.find(
-			(action) => action.type === "play" && action.id === cardId,
+			(action) => action.type === ACTION_PLAY && action.id === cardId,
 		);
 		const count = tablePosition.takenThisTurn;
 		let movement = "";

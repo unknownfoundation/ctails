@@ -1,4 +1,3 @@
-// The first two hits peck; the third starts the heron's flight.
 import { MANUAL_PECK_COUNT } from "../config/scene-motion.mjs";
 import {
 	bindDrawingEnd,

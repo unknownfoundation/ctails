@@ -139,7 +139,7 @@ export function paintSeatHand(
 	const cards = ids.map((id, index) => {
 		const { row, arriving } = renderCard(id, standing.get(id));
 		row.toggleAttribute("data-arriving", arriving);
-		row.style.setProperty("--i", index);
+		row.style.setProperty("--index", index);
 		return row;
 	});
 	// A card that stays in place keeps its running transition.
@@ -148,7 +148,7 @@ export function paintSeatHand(
 		if (hand.children[index] !== row)
 			hand.insertBefore(row, hand.children[index] ?? null);
 	});
-	hand.style.setProperty("--n", cards.length);
+	hand.style.setProperty("--hand-count", cards.length);
 	hand.scrollLeft = scroll;
 	hand.hidden = hidden;
 	return hand;

@@ -20,7 +20,10 @@ it("Setup hides length choices when the area's pool falls below the shortest off
 	const short = madePage("?state=setup&area=compute&steps=19&load=loading");
 	await short.ready;
 	assert.equal(short.select(".setup-length").hidden, true);
-	assert.equal(short.select(".len-choices:not(.time-choices)").innerHTML, "");
+	assert.equal(
+		short.select(".length-choices:not(.time-choices)").innerHTML,
+		"",
+	);
 	assert.equal(short.select(".set-pool-length"), null);
 });
 
@@ -61,7 +64,7 @@ it("Setup carries the selected duration and length into a fresh sitting", async 
 	await radios[1].click();
 	await page.set.querySelector('input[name="len"][value="40"]').click();
 	await page.start.click();
-	assert.equal(page.select(".timer-fig").textContent, "2:00");
+	assert.equal(page.select(".timer-figure").textContent, "2:00");
 	assert.equal(
 		Number(page.select(".world").style.getPropertyValue("--steps")),
 		MEDIUM_LENGTH,

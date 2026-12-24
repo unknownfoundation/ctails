@@ -49,14 +49,14 @@ test.describe("The playing table composition", () => {
 					);
 					assert.equal(
 						await page.js(
-							"document.querySelector('footer.ft').checkVisibility()",
+							"document.querySelector('footer.foot').checkVisibility()",
 						),
 						true,
 					);
 					const { footTop, tableBottom } = await read(() => ({
 						footTop:
-							document.querySelector("footer.ft").getBoundingClientRect().top +
-							scrollY,
+							document.querySelector("footer.foot").getBoundingClientRect()
+								.top + scrollY,
 						tableBottom:
 							document.querySelector(".table").getBoundingClientRect().bottom +
 							scrollY,
@@ -135,7 +135,7 @@ test.describe("The playing table composition", () => {
 						);
 						const neighbours = [
 							...document.querySelectorAll(
-								".table > .title,.table > .tools,.table .c-owl,.table-speech,.seat .plate",
+								".table > .title,.table > .tools,.table .creature-owl,.table-speech,.seat .plate",
 							),
 						]
 							.filter((el) => el.checkVisibility())
@@ -191,7 +191,7 @@ test.describe("The playing table composition", () => {
 					for (const name of [
 						"title",
 						"tools",
-						"c-owl",
+						"creature-owl",
 						"table-speech",
 						"plate",
 					]) {
@@ -235,7 +235,7 @@ test.describe("The playing table composition", () => {
 					stump.y - table.y,
 					stump.width,
 					stump.height,
-					root.getPropertyValue("--stump-w").trim(),
+					root.getPropertyValue("--stump-width").trim(),
 					root.getPropertyValue("--gutter").trim(),
 				];
 			});
@@ -579,8 +579,8 @@ test.describe("The playing table composition", () => {
 		);
 		// Both seats receive the same rank, mark width and card ID from the same face.
 		await page.js(`(() => {
-      const source=document.querySelector('.seat[data-p="1"] .hand > li:has(.corner .rk)');
-      document.querySelector('.seat[data-p="3"] .hand').prepend(source.cloneNode(true));
+      const source=document.querySelector('.seat[data-seat="1"] .hand > li:has(.corner .rank)');
+      document.querySelector('.seat[data-seat="3"] .hand').prepend(source.cloneNode(true));
     })()`);
 		const unscrolledAt = {};
 		for (const seat of [1, 3]) {
@@ -591,8 +591,8 @@ test.describe("The playing table composition", () => {
 				await page.settle();
 				const result = await read(() => {
 					const hand = document.querySelector(".seat.is-turn .hand");
-					const ranks = [...hand.querySelectorAll(".corner .rk")].filter((e) =>
-						e.checkVisibility(),
+					const ranks = [...hand.querySelectorAll(".corner .rank")].filter(
+						(e) => e.checkVisibility(),
 					);
 					return {
 						scroll: hand.hasAttribute("data-hand-scroll"),
@@ -649,7 +649,7 @@ test.describe("The playing table composition", () => {
 						.querySelector("#table")
 						.getBoundingClientRect();
 					const owl = document
-						.querySelector("#table .c-owl")
+						.querySelector("#table .creature-owl")
 						.getBoundingClientRect();
 					return [table.right - owl.right, owl.top - table.top];
 				});

@@ -144,6 +144,33 @@ it("shares a verified part with later retry callers", async (test) => {
 	assert.deepEqual(requests, [INDEX, SAMPLE_ADDRESS]);
 });
 
+it("fetches a ready part again once its consumer has cleared it", async (test) => {
+	const { deliverIndex, deliverPart, loader, requests } =
+		await openLoader(test);
+	const messages = [];
+	loader.subscribe(({ name, state }) => messages.push([name, state]));
+	const pending = loader.load("sample");
+	await deliverIndex([SAMPLE]);
+	deliverPart("sample", SAMPLE_ADDRESS, 1);
+	await pending;
+
+	loader.clear("sample");
+	assert.deepEqual(loader.stateOf("sample"), { state: "idle", reason: null });
+	assert.deepEqual(messages.at(-1), ["sample", "idle"]);
+
+	const fetchedAgain = loader.retry("sample");
+	await setImmediate();
+	deliverPart("sample", SAMPLE_ADDRESS, 1);
+
+	assert.notEqual(fetchedAgain, pending);
+	assert.deepEqual(requests, [INDEX, SAMPLE_ADDRESS, SAMPLE_ADDRESS]);
+	assert.deepEqual(await fetchedAgain, {
+		state: "ready",
+		name: "sample",
+		content: 1,
+	});
+});
+
 it("publishes state changes only while the listener is subscribed", async (test) => {
 	const { deliverIndex, loader, requests, tags } = await openLoader(test);
 	const messages = [];
@@ -289,4 +316,56 @@ it("characterizes publication in script arrival order when the second request lo
 		["second", "ready"],
 		["sample", "ready"],
 	]);
+});
+
+it("settles a part whose script never answers as failed and offers its retry", {
+	timeout: 2_000,
+}, async (test) => {
+	test.mock.timers.enable({ apis: ["setTimeout"] });
+	const { deliverIndex, deliverPart, loader, requests } =
+		await openLoader(test);
+	const pending = loader.load("sample");
+	await deliverIndex([SAMPLE]);
+	test.mock.timers.tick(30_000);
+	assert.deepEqual(await pending, {
+		state: "failed",
+		name: "sample",
+		reason: "sample: /example/sample.js did not load in time",
+	});
+	const retried = loader.retry("sample");
+	await setImmediate();
+	deliverPart("sample", SAMPLE_ADDRESS, 1);
+	assert.deepEqual(await retried, {
+		state: "ready",
+		name: "sample",
+		content: 1,
+	});
+	assert.deepEqual(requests, [INDEX, SAMPLE_ADDRESS, SAMPLE_ADDRESS]);
+});
+
+it("settles a list whose script never answers as failed and asks for it again on the next load", {
+	timeout: 2_000,
+}, async (test) => {
+	test.mock.timers.enable({ apis: ["setTimeout"] });
+	const { loader, requests } = await openLoader(test);
+	const pending = loader.load("sample");
+	test.mock.timers.tick(30_000);
+	assert.deepEqual(await pending, {
+		state: "failed",
+		name: "sample",
+		reason: "sample: /example/parts.js did not load in time",
+	});
+	loader.retry("sample");
+	assert.deepEqual(requests, [INDEX, INDEX]);
+});
+
+it("does not wait for the limit once a script has answered", async (test) => {
+	test.mock.timers.enable({ apis: ["setTimeout"] });
+	const { deliverIndex, deliverPart, loader } = await openLoader(test);
+	const pending = loader.load("sample");
+	await deliverIndex([SAMPLE]);
+	deliverPart("sample", SAMPLE_ADDRESS, 1);
+	assert.equal((await pending).state, "ready");
+	test.mock.timers.tick(30_000);
+	assert.equal(loader.stateOf("sample").state, "ready");
 });

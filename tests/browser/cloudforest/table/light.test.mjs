@@ -180,7 +180,7 @@ const readTurn = () => {
 					2
 				: null;
 			return {
-				seat: seat.dataset.p,
+				seat: seat.dataset.seat,
 				outlined: seat.getAttribute("aria-current") === "true",
 				open: seat.classList.contains("is-turn"),
 				animal: seat
@@ -520,7 +520,7 @@ test.describe("The table's light", () => {
 		await page.key("Enter");
 		const reading = () =>
 			page.js(
-				"document.querySelector('#question-window[open] .t-fig .s0')?.textContent",
+				"document.querySelector('#question-window[open] .timer-figure .timer-chosen')?.textContent",
 			);
 		for (let attempt = 0; attempt < 20 && !(await reading()); attempt++)
 			await sleep(50);

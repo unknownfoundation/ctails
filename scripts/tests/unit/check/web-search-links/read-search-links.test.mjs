@@ -67,8 +67,8 @@ it("requires a Mark as the final child of the Soup section", () => {
 		'class="web-search-mark" data-web-search="section"',
 	);
 	const buildCardMarkup = (body) =>
-		'<article class="soup-svc"><section class="panel" data-kind="parts">' +
-		'<section class="sec"><div class="sec-head"><h3>Parts</h3></div>' +
+		'<article class="soup-service"><section class="panel" data-kind="parts">' +
+		'<section class="section"><div class="section-head"><h3>Parts</h3></div>' +
 		body +
 		"</section></section></article>";
 

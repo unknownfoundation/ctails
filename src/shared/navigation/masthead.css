@@ -2,82 +2,82 @@
    The small masthead links back to the product home. Both keep the product's display face. */
 
 .masthead-block {
-	--mh-logo-xl: calc(var(--s-8) + var(--s-5));
-	--mh-logo-l: calc(var(--s-8) + var(--s-2));
-	--mh-logo-s: calc(var(--s-6) + var(--s-2));
-	--mh-gap: var(--s-3);
-	--mh-lh: 1.05; /* two stacked lines of a display face, tails clear */
+	--masthead-logo-extra-large: calc(var(--space-8) + var(--space-5));
+	--masthead-logo-large: calc(var(--space-8) + var(--space-2));
+	--masthead-logo-small: calc(var(--space-6) + var(--space-2));
+	--masthead-gap: var(--space-3);
+	--masthead-line-height: 1.05; /* two stacked lines of a display face, tails clear */
 	container: masthead-block / inline-size;
-	color: var(--mh-ink, var(--l-ink, var(--ink)));
+	color: var(--masthead-ink, var(--local-ink, var(--ink)));
 }
 .masthead-content {
 	display: flex;
 	align-items: center;
-	gap: var(--mh-gap);
+	gap: var(--masthead-gap);
 	margin: 0;
 	color: inherit;
 	text-decoration: none;
 	font-family: var(--face-name);
-	font-weight: var(--mh-heavy, 800);
-	line-height: var(--mh-lh);
+	font-weight: var(--masthead-heavy, 800);
+	line-height: var(--masthead-line-height);
 }
 .masthead-logo {
 	flex: none;
 	display: block;
-	inline-size: var(--mh-logo-xl);
-	block-size: var(--mh-logo-xl);
+	inline-size: var(--masthead-logo-extra-large);
+	block-size: var(--masthead-logo-extra-large);
 }
 .masthead-name {
-	font-size: var(--t-5);
+	font-size: var(--type-5);
 	letter-spacing: var(--name-track);
 }
 .masthead-cloud {
 	display: block;
-	font-weight: var(--mh-light, 400);
+	font-weight: var(--masthead-light, 400);
 }
 .masthead-wordmark {
 	display: block;
-	font-weight: var(--mh-heavy, 800);
+	font-weight: var(--masthead-heavy, 800);
 }
 
 /* a wide box: one line */
-@container masthead-block (--q-masthead-one-line) {
+@container masthead-block (--condition-masthead-one-line) {
 	.masthead-large .masthead-cloud,
 	.masthead-large .masthead-wordmark {
 		display: inline;
 	}
 	.masthead-large .masthead-name {
-		font-size: var(--t-6);
+		font-size: var(--type-6);
 	}
 	.masthead-large .masthead-logo {
-		inline-size: var(--mh-logo-l);
-		block-size: var(--mh-logo-l);
+		inline-size: var(--masthead-logo-large);
+		block-size: var(--masthead-logo-large);
 	}
 }
-@container masthead-block (--q-masthead-largest) {
+@container masthead-block (--condition-masthead-largest) {
 	.masthead-large .masthead-name {
-		font-size: var(--t-7);
+		font-size: var(--type-7);
 	}
 	.masthead-large .masthead-logo {
-		inline-size: var(--mh-logo-xl);
-		block-size: var(--mh-logo-xl);
+		inline-size: var(--masthead-logo-extra-large);
+		block-size: var(--masthead-logo-extra-large);
 	}
 	.masthead-large .masthead-content {
-		gap: var(--s-4);
+		gap: var(--space-4);
 	}
 }
 
 /* the small one: always one line */
 .masthead-small .masthead-content {
-	gap: var(--s-2);
-	line-height: var(--lh-tight);
+	gap: var(--space-2);
+	line-height: var(--line-height-tight);
 }
 .masthead-small .masthead-logo {
-	inline-size: var(--mh-logo-s);
-	block-size: var(--mh-logo-s);
+	inline-size: var(--masthead-logo-small);
+	block-size: var(--masthead-logo-small);
 }
 .masthead-small .masthead-name {
-	font-size: var(--t-3);
+	font-size: var(--type-3);
 	letter-spacing: 0;
 }
 .masthead-small .masthead-cloud,
@@ -86,36 +86,36 @@
 }
 a.masthead-content {
 	min-block-size: var(--target);
-	border-radius: var(--r-2);
+	border-radius: var(--radius-2);
 }
 a.masthead-content:hover .masthead-wordmark {
 	text-decoration: underline;
 	text-decoration-thickness: var(--line);
-	text-underline-offset: var(--s-1);
+	text-underline-offset: var(--space-1);
 }
 a.masthead-content:focus-visible {
-	outline: var(--line) solid var(--l-focus, var(--focus));
-	outline-offset: var(--s-1);
+	outline: var(--line) solid var(--local-focus, var(--focus));
+	outline-offset: var(--space-1);
 }
 
 /* the two weights of each display face */
 [data-product="cloudsoup"] .masthead-block,
 .masthead-block[data-dress="cloudsoup"] {
-	--mh-light: 400;
-	--mh-heavy: 900;
+	--masthead-light: 400;
+	--masthead-heavy: 900;
 } /* Besley */
 [data-product="cloudballoon"] .masthead-block,
 .masthead-block[data-dress="cloudballoon"] {
-	--mh-light: 300;
-	--mh-heavy: 700;
+	--masthead-light: 300;
+	--masthead-heavy: 700;
 } /* Fredoka */
 [data-product="cloudforest"] .masthead-block,
 .masthead-block[data-dress="cloudforest"] {
-	--mh-light: 300;
-	--mh-heavy: 900;
+	--masthead-light: 300;
+	--masthead-heavy: 900;
 } /* Fraunces */
 [data-product="cloudsunset"] .masthead-block,
 .masthead-block[data-dress="cloudsunset"] {
-	--mh-light: 300;
-	--mh-heavy: 700;
+	--masthead-light: 300;
+	--masthead-heavy: 700;
 } /* Outfit */

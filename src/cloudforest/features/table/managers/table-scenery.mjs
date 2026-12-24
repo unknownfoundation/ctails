@@ -105,7 +105,7 @@ export function bindHandRail(hand) {
 		const distance = event.clientX - pressX;
 		if (!isHandDragCaptured(hand, pointer)) {
 			const threshold =
-				readHandDragFontSize(root) * parseFloat(readToken("--s-2"));
+				readHandDragFontSize(root) * parseFloat(readToken("--space-2"));
 			if (Math.abs(distance) < threshold) return;
 			writeHandDragCapture(hand, pointer);
 		}

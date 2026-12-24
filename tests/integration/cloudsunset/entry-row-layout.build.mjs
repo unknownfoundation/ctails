@@ -19,8 +19,8 @@ it("gives the three lines of a narrow entry head one spacing step", () => {
 		["row-name", "row-when", "row-move"],
 	);
 	const css = readSunsetFile("../../dist/cloudsunset/cloudsunset.css");
-	assert.match(css, /\.row-main\s*\{[^}]*gap:\s*var\(--s-1\);/);
-	assert.match(css, /\.row-meta\s*\{[^}]*row-gap:\s*var\(--s-1\);/);
+	assert.match(css, /\.row-main\s*\{[^}]*gap:\s*var\(--space-1\);/);
+	assert.match(css, /\.row-metadata\s*\{[^}]*row-gap:\s*var\(--space-1\);/);
 	assert.doesNotMatch(
 		css,
 		/\.row-(?:name|when|move)[^{}]*\{[^{}]*\bmargin(?:-[\w-]+)?\s*:/,

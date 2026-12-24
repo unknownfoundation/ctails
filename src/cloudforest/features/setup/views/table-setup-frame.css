@@ -1,7 +1,7 @@
 /* a chosen area, like a chosen setting, wears the one chosen ground on both steps; the accent is the main action's alone */
 .set {
-	--dialog-sheet-width: var(--set-w);
-	--window-row-gap: var(--s-3);
+	--dialog-sheet-width: var(--set-width);
+	--window-row-gap: var(--space-3);
 	--here: var(--chosen);
 	--here-ink: var(--chosen-ink);
 }
@@ -10,7 +10,7 @@ dialog.set:modal {
 	flex-direction: column;
 	overflow: hidden;
 	--sheet-limit: calc(
-		min(var(--set-h), var(--dialog-room)) -
+		min(var(--set-height), var(--dialog-room)) -
 		var(--notice-room)
 	);
 }
@@ -21,7 +21,7 @@ dialog.set:modal {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
-	gap: var(--s-3);
+	gap: var(--space-3);
 }
 .set-mark {
 	inline-size: var(--setup-game-mark);
@@ -30,20 +30,20 @@ dialog.set:modal {
 }
 .table-setup-head h2 {
 	display: grid;
-	font-size: var(--t-4);
+	font-size: var(--type-4);
 }
 .setup-owl {
-	font-size: var(--t-1);
-	line-height: var(--lh-tight);
+	font-size: var(--type-1);
+	line-height: var(--line-height-tight);
 }
 .table-setup-dots {
 	display: flex;
-	gap: var(--s-2);
+	gap: var(--space-2);
 }
 .table-setup-dots .dot {
-	inline-size: var(--s-3);
-	block-size: var(--s-3);
-	border-radius: var(--r-round);
+	inline-size: var(--space-3);
+	block-size: var(--space-3);
+	border-radius: var(--radius-round);
 	box-shadow: inset 0 0 0 var(--line) var(--paper-ink);
 }
 .set[data-page="1"] .dot[data-of="1"],
@@ -55,8 +55,8 @@ dialog.set:modal {
 	flex: 1 1 auto;
 	min-block-size: 0;
 	overflow-y: auto;
-	margin-inline: calc(var(--s-2) * -1);
-	padding-inline: var(--s-2);
+	margin-inline: calc(var(--space-2) * -1);
+	padding-inline: var(--space-2);
 }
 .table-setup-page {
 	display: flex;
@@ -68,7 +68,7 @@ dialog.set:modal {
 	display: none;
 }
 .table-setup-page h3 {
-	font-size: var(--t-3);
+	font-size: var(--type-3);
 }
 /* Every game's settings fill two columns in their own order, as Ladder's do, so no row stands half empty and the
    areas below come into view with them. */
@@ -90,10 +90,10 @@ dialog.set:modal {
 }
 .table-setup-grid {
 	display: grid;
-	gap: var(--s-5);
+	gap: var(--space-5);
 }
 .table-setup-column {
 	display: grid;
-	gap: var(--s-3);
+	gap: var(--space-3);
 	align-content: start;
 }

@@ -34,7 +34,7 @@ export function startLastCardVerdictMotion() {
 		readQuestionBody(questionWindow, findElement),
 		[{ opacity: 0 }, { opacity: 1 }],
 		"--last-card-verdict-time",
-		"--e-out",
+		"--easing-out",
 	);
 }
 
@@ -46,7 +46,7 @@ export function startLastCardQuestionFold() {
 			{ transform: "scale(.9)", opacity: 0 },
 		],
 		"--last-card-fold-time",
-		"--e-out",
+		"--easing-out",
 	);
 }
 
@@ -57,7 +57,7 @@ function startPileFlight(element, from, duration = "--dur-open") {
 	from ??= readPileOrigin(pile);
 	if (!from?.width) {
 		const tableBounds = readFlightBounds(table),
-			pileWidth = readPixels("--cw-pile");
+			pileWidth = readPixels("--card-width-pile");
 		from = {
 			left: tableBounds.left + tableBounds.width / 2 - pileWidth / 2,
 			top:
@@ -88,6 +88,6 @@ function startPileFlight(element, from, duration = "--dur-open") {
 			{ transform: "none", opacity: 1 },
 		],
 		duration,
-		"--e-out",
+		"--easing-out",
 	);
 }

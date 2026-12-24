@@ -11,7 +11,7 @@ const buildPage = () =>
 		fonts: "",
 		conditions: [
 			{
-				name: "--q-phone",
+				name: "--condition-phone",
 				predicate: "(max-width: 40rem)",
 				file: "family/tokens.mjs",
 			},

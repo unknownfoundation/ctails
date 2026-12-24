@@ -5,12 +5,12 @@ export const LAMP_CONTROL_ID = "lamp";
 export const ANNOUNCER_ID = "say";
 export const COVER_ID = "cover";
 export const LEAVE_DIALOG_ID = "leave";
-export const COVER_HEADING_ID = "cover-h";
+export const COVER_HEADING_ID = "cover-heading";
 export const LEAVE_OWL_ID = "leave-owl";
-export const SUIT_HEADING_ID = "ns-h";
+export const SUIT_HEADING_ID = "name-suit-heading";
 export const DECK_BADGE_CLASS = "deck-left";
-export const GAME_PANEL_PREFIX = "g-";
-export const CREATURE_CLASS_PREFIX = "c-";
+export const GAME_PANEL_PREFIX = "game-panel-";
+export const CREATURE_CLASS_PREFIX = "creature-";
 export const GLOW_CLASS = "glow";
 export const HAND_SCROLL_ATTRIBUTE = "data-hand-scroll";
 export const PAUSED_TOOL_ATTRIBUTE = "data-paused-tool";
@@ -18,7 +18,7 @@ export const PAUSED_RULES_VALUE = "rules";
 export const PAUSED_END_VALUE = "end";
 export const SHOW_ANSWER_CLASS = "show-ans";
 export const CONFIRM_ANSWER_CLASS = "confirm";
-export const BOARD_ACTION_ATTRIBUTE = "data-g-go";
+export const BOARD_ACTION_ATTRIBUTE = "data-game-go";
 
 export const QUESTION_WINDOW_SELECTOR = "#" + QUESTION_WINDOW_ID;
 export const PAUSE_CONTROL = "#" + PAUSE_CONTROL_ID;
@@ -35,11 +35,11 @@ export const HEAP = ".heap";
 
 export const TURN_LIGHT = ".turn-light";
 
-export const PLACE_MARK = ".pl";
+export const PLACE_MARK = ".place-mark";
 
 export const PLACE_WORD = ".place";
 
-export const CARD_RANK = ".rk";
+export const CARD_RANK = ".rank";
 
 export const DECK_STACK = ".deck";
 
@@ -73,7 +73,7 @@ export const TOP_CARD = ".top-card";
 
 export const SEAT_NAME = ".who b";
 
-export const CARD_FIGURE = ".c-fig";
+export const CARD_FIGURE = ".card-figure";
 
 export const SEAT_ANIMAL_NAME = ".who .visually-hidden";
 
@@ -90,7 +90,7 @@ export const PAUSE_END =
 
 export const CARD = ".card";
 
-export const CARD_SEAL = ".sp";
+export const CARD_SEAL = ".seal";
 
 export const CARD_CAPTION = ".caption";
 
@@ -111,7 +111,7 @@ export const QUESTION_CONTROLS = "button,a[href]";
 
 export const CHOICE_ITEM = ".choice-item";
 
-export const CLOCK_FIGURE = ".t-fig .s0";
+export const CLOCK_FIGURE = ".timer-figure .timer-chosen";
 
 export const HAND = ".hand";
 
@@ -133,7 +133,7 @@ export const SEAT_IS_TURN = ".seat.is-turn";
 // Cards stay dim and waiting-sized until the lights come up.
 export const OPENING_DEAL = "data-opening-deal";
 
-export const REAR_CLOUD = ".m-back";
+export const REAR_CLOUD = ".moss-back";
 
 export const TABLE_TITLE = ".title";
 

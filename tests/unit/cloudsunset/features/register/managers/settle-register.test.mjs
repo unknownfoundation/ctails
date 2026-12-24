@@ -15,7 +15,10 @@ test("settling a deadline moves that existing row while leaving a later row in p
 	const row = page.select("old-service");
 	showRegisterGroups(3);
 	assert.equal(row.closest(".gone-by"), page.find(".gone-by"));
-	assert.equal(page.select("new-service").closest(".sub").id, "ends-january");
+	assert.equal(
+		page.select("new-service").closest(".entry-group").id,
+		"ends-january",
+	);
 });
 
 test("rewinding an ended date restores the original rows in their original order", (t) => {
@@ -34,20 +37,26 @@ test("the version section switches between the pending and empty plates on the v
 	const list = versions.querySelector(".rows");
 	const row = page.select("new-service");
 	list.append(row.parentElement);
-	versions.closest(".sec").append(page.document.createElement("section"));
-	const year = versions.closest(".sec").children.at(-1);
+	versions.closest(".section").append(page.document.createElement("section"));
+	const year = versions.closest(".section").children.at(-1);
 	year.id = "versions-gone-2027";
-	year.className = "sub";
+	year.className = "entry-group";
 	year.dataset.year = "2027";
 	year.innerHTML = '<ol class="rows"></ol>';
 	page.bindRegister();
 	showRegisterGroups(4);
-	assert.equal(page.select("versions-none").hasAttribute("data-notime"), true);
-	assert.equal(versions.querySelector(".sub-when").textContent, "Jan 2027");
+	assert.equal(page.select("versions-none").hasAttribute("data-no-time"), true);
+	assert.equal(
+		versions.querySelector(".entry-group-when").textContent,
+		"Jan 2027",
+	);
 	showRegisterGroups(5);
-	assert.equal(page.select("versions-none").hasAttribute("data-notime"), false);
-	assert.equal(versions.hasAttribute("data-notime"), true);
-	assert.equal(row.closest(".sub").id, "versions-gone-2027");
+	assert.equal(
+		page.select("versions-none").hasAttribute("data-no-time"),
+		false,
+	);
+	assert.equal(versions.hasAttribute("data-no-time"), true);
+	assert.equal(row.closest(".entry-group").id, "versions-gone-2027");
 });
 
 test("an addressed entry carries the new group title after moving under Ended by", (t) => {

@@ -391,7 +391,7 @@ it("skips ignored entry stylesheets even when they are tracked", () => {
 		[`${productSourceFolder}/local.css`]: rawStyle,
 		[`${productSourceFolder}/tracked.css`]: rawStyle,
 		[`${productSourceFolder}/untracked.css`]: rawStyle,
-		[`${productSourceFolder}/core.css`]: "a { padding: var(--s-2); }\n",
+		[`${productSourceFolder}/core.css`]: "a { padding: var(--space-2); }\n",
 		[`${productSourceFolder}/build.mjs`]: "const width = 17;\n",
 	};
 	const result = inspectNumbers(root, { args: ["cloudsoup"] });

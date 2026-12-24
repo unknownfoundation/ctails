@@ -110,7 +110,7 @@ function readActions({
 }
 
 describe("The appearance reader assigns the Setup actions to the row edges", () => {
-	it("BM.03 D18 measures Back on the left when the right-hand Quiet Retry owns Space", () => {
+	it("measures Back on the left when the right-hand Quiet Retry owns Space", () => {
 		const appearance = readActions({ recovery: true });
 		const [sheet] = appearance.sheets;
 		assert.deepEqual(
@@ -128,26 +128,26 @@ describe("The appearance reader assigns the Setup actions to the row edges", () 
 		assert.equal(sheet.mainAtEnd, true);
 	});
 
-	it("BM.03 D14 also measures the ordinary Quiet Back and Main Start at opposite ends", () => {
+	it("also measures the ordinary Quiet Back and Main Start at opposite ends", () => {
 		const [sheet] = readActions({ recovery: false }).sheets;
 		assert.equal(sheet.quietAtStart, true);
 		assert.equal(sheet.mainAtEnd, true);
 	});
 
-	it("BN.01 measures the gap to the modal rule above the button row", () => {
+	it("measures the gap to the modal rule above the button row", () => {
 		const [sheet] = readActions({ recovery: false, ruled: true }).sheets;
 		assert.equal(sheet.spaceBeforeActions, 16);
 		assert.equal(sheet.quietAtStart, true);
 		assert.equal(sheet.mainAtEnd, true);
 	});
 
-	it("BM.03 D18 assigns a lone Quiet recovery action only to the main edge", () => {
+	it("assigns a lone Quiet recovery action only to the main edge", () => {
 		const [sheet] = readActions({ recovery: true, onlyMain: true }).sheets;
 		assert.equal(sheet.quietAtStart, true);
 		assert.equal(sheet.mainAtEnd, true);
 	});
 
-	it("BM.03 D18 reports a misplaced action pair when Retry sits to the left of Back", () => {
+	it("reports a misplaced action pair when Retry sits to the left of Back", () => {
 		const appearance = readActions({ recovery: true, reversed: true });
 		assert.deepEqual(
 			Array.from(

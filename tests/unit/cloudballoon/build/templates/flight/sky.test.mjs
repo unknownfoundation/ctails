@@ -17,5 +17,5 @@ it("supplies the three cloud layers in depth order with an aerostat and a flag",
 		["cloud", undefined],
 	]);
 	assert.match(markup, /class="flyer motion-climb" aria-hidden="true"/);
-	assert.match(markup, /class="flag-cloth"><span class="flag-n"/);
+	assert.match(markup, /class="flag-cloth"><span class="flag-number"/);
 });

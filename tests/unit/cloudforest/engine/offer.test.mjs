@@ -314,7 +314,7 @@ describe("offer", () => {
 		);
 	});
 
-	it("CS.06 only a disabled game, unsupported seats or empty selection refuse setup", () => {
+	it("only a disabled game, unsupported seats or empty selection refuse setup", () => {
 		assert.deepEqual(offer(1, allCards(1)).reasons, []);
 		assert.deepEqual(offer(1, allCards(1), { areas: [] }).reasons, [
 			{ code: "empty-selection" },
@@ -356,7 +356,7 @@ describe("offer", () => {
 
 startPageInputs();
 
-it("CS.06 a one-question area keeps every configured Ladder height", () => {
+it("a one-question area keeps every configured Ladder height", () => {
 	const rule = ruleBook.games.ladder;
 	const heights = [5, 10, 15];
 	const cards = [card("one")];
@@ -376,7 +376,7 @@ it("CS.06 a one-question area keeps every configured Ladder height", () => {
 
 startPageInputs();
 
-it("CS.06 Ladder offers every height at four seats with a single question", () => {
+it("Ladder offers every height at four seats with a single question", () => {
 	const rule = ruleBook.games.ladder;
 	const selection = { rule, cards: [card("single")], seats: 4 };
 	const offer = resolveSelectedOffer({ ...selection, areas: ["one"] });

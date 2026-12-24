@@ -9,7 +9,7 @@ import {
 // may vary. Compare authored values, including aliases, so a change of unit
 // remains visible even when two values agree at the default font size.
 const SHARED_TOKEN =
-	/^--(?:s-\d+|t-\d+|d-[\w-]+|e-[\w-]+|lh-[\w-]+|target(?:-large)?|line|ring-gap|surface-hair|control-(?:press-depth|hover-lift|gap)|window-row-gap|panel-padding|list-gap|heading-gap|choice-h|icon-s|service-icon-base|verdict-mark-base|notice-(?:width|inset(?:-phone)?|padding|gap|close|close-mark|rise|enter|leave)|bar-h(?:-late)?|sign|pulse(?:-to)?)$/;
+	/^--(?:space-\d+|type-\d+|duration-[\w-]+|easing-[\w-]+|line-height-[\w-]+|target(?:-large)?|line|ring-gap|surface-hair|control-(?:press-depth|hover-lift|gap)|window-row-gap|panel-padding|list-gap|heading-gap|choice-height|icon-small|service-icon-base|verdict-mark-base|notice-(?:width|inset(?:-phone)?|padding|gap|close|close-mark|rise|enter|leave)|timer-bar-height(?:-late)?|sign|pulse(?:-to)?)$/;
 const SHARED_PROPERTY =
 	/^(?:min-|max-)?(?:inline-size|block-size|width|height)$|^(?:gap|row-gap|column-gap|line-height|font-size|outline-offset|outline-width|transform|transition(?:-duration|-timing-function)?|animation-duration|padding-block-start|border-block-start-width)$/;
 const GEOMETRY_HOOKS = Object.freeze({
@@ -29,7 +29,7 @@ const NON_ELEMENT_CLASSES = new Set([
 	"visually-hidden",
 	"soft",
 	"fam-says",
-	"ft-says",
+	"foot-says",
 ]);
 
 const resolveValue = (value, tokens, seen = new Set()) =>

@@ -16,7 +16,7 @@ export const renderTableOwl = ({ renderWord, drawing }) =>
 
 export const renderCreatures = ({
 	drawing,
-}) => `  <button class="critter ${CREATURE_CLASS_PREFIX}${CREATURE_HEDGEHOG}" data-animated-press type="button" tabindex="-1" aria-hidden="true"><svg class="hog-cloud" viewBox="${CLOUD_VIEW_BOX}" aria-hidden="true"><use href="#fc"/></svg>${drawing(CREATURE_HEDGEHOG)}</button>
+}) => `  <button class="critter ${CREATURE_CLASS_PREFIX}${CREATURE_HEDGEHOG}" data-animated-press type="button" tabindex="-1" aria-hidden="true"><svg class="hedgehog-cloud" viewBox="${CLOUD_VIEW_BOX}" aria-hidden="true"><use href="#family-cloud"/></svg>${drawing(CREATURE_HEDGEHOG)}</button>
   <button class="critter ${CREATURE_CLASS_PREFIX}${CREATURE_MUSHROOM}" data-animated-press type="button" tabindex="-1" aria-hidden="true">${drawing(CREATURE_MUSHROOMS)}</button>
 
 `;

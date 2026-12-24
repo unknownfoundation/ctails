@@ -25,7 +25,7 @@ export function buildComparisonControls(
 			readComputedStyle(table.tHead).position === "absolute",
 		hasOverflow: (frame) => frame.scrollWidth > frame.clientWidth,
 		readColumns(table) {
-			const rows = selectElements("tbody tr.ty-row", table);
+			const rows = selectElements("tbody tr.type-row", table);
 			return Array.from(table.tHead.rows[0].cells, (head, index) => ({
 				head,
 				cells: rows.map((row) => row.cells[index]),
@@ -52,15 +52,15 @@ export function buildComparisonControls(
 		},
 		readCell(cell) {
 			const text = findElement(
-				".ty-name, .n, .yn-w, .cell-value > :first-child:not(svg)",
+				".type-name, .cell-figure, .yn-w, .cell-value > :first-child:not(svg)",
 				cell,
 			);
 			if (!text) return null;
 			const flag = findElement(".flag-mark", cell);
 			return {
 				text,
-				isNumber: text.matches(".n"),
-				condition: findElement(".cond", cell),
+				isNumber: text.matches(".cell-figure"),
+				condition: findElement(".condition", cell),
 				flag,
 			};
 		},

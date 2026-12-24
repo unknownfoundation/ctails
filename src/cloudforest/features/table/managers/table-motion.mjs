@@ -115,7 +115,7 @@ export function startTableMotion(paint, onError, settled) {
 export function startHandoverDelay() {
 	if (!shouldSkipCardFlight())
 		return startTrackedMotion(table, [], {
-			duration: readMilliseconds("--d-2"),
+			duration: readMilliseconds("--duration-2"),
 		}).finished;
 }
 export function paintDeckArrow(shown) {
@@ -344,7 +344,7 @@ function readFlightTiming(kind) {
 		duration: readMilliseconds(
 			kind === "board-deal" ? "--dur-board-card" : "--dur-card-move",
 		),
-		easing: readToken("--e-out"),
+		easing: readToken("--easing-out"),
 	};
 }
 

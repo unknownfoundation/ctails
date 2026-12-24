@@ -1,51 +1,24 @@
 :where([data-product="cloudsoup"]) .soup-search.open {
 	scrollbar-width: var(--thin-scrollbar-width);
 }
-.empty-head {
-	font-family: var(--face-display);
-	font-weight: var(--w-head);
-	font-size: var(--t-3);
-	line-height: var(--lh-head);
-}
-.art-shelf {
-	fill: var(--blue);
-}
-.art-body {
-	fill: var(--yellow);
-}
-.art-shell {
-	fill: var(--blue);
-	mix-blend-mode: multiply;
-}
-.art-cut {
-	stroke: var(--tint);
-	fill: none;
-}
-.art-dot {
-	fill: var(--tint);
-}
-.art-eye {
-	fill: var(--ink);
-}
-
-.cnt {
+.result-count {
 	display: inline-grid;
 	place-items: center;
-	min-width: var(--s-6);
-	height: var(--s-6);
-	padding: 0 var(--s-2);
-	border-radius: var(--r-pill);
+	min-width: var(--space-6);
+	height: var(--space-6);
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-pill);
 	background: var(--tint);
-	font-weight: var(--w-strong);
+	font-weight: var(--weight-strong);
 	font-variant-numeric: tabular-nums;
 }
 
 /* Search groups its rows by area. */
-.res-area {
+.result-area {
 	display: grid;
 	gap: var(--heading-gap);
 }
-.res-head {
+.result-head {
 	display: flex;
 	align-items: center;
 	gap: var(--control-gap);
@@ -53,7 +26,7 @@
 	padding: 0 var(--control-gap);
 	font: var(--type-subheading);
 }
-.res-head .ra-n {
+.result-head .result-area-name {
 	margin: 0;
 	font: inherit;
 	flex: 1 1 auto;
@@ -65,18 +38,18 @@
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: start;
 }
-.find-l {
+.find-label {
 	grid-column: 1 / -1;
 }
 .result-areas {
 	display: grid;
-	gap: var(--s-4);
+	gap: var(--space-4);
 }
-@media (--q-under-desktop) {
-	.js .soup-search {
+@media (--condition-under-desktop) {
+	.script-ready .soup-search {
 		display: none;
 	}
-	.js .soup-search.open {
+	.script-ready .soup-search.open {
 		display: grid;
 		align-content: start;
 		position: fixed;
@@ -91,16 +64,16 @@
 }
 /* Keep the label available to screen readers while the search field uses the softer ink. */
 .find {
-	gap: var(--s-1) var(--s-2);
+	gap: var(--space-1) var(--space-2);
 }
 /* Draw the rim inside the field so the field and its neighbouring Close share one outer height. */
 .find .field {
 	position: relative;
 	min-inline-size: 0;
-	padding-inline-start: var(--s-4);
-	border-radius: var(--r-pill);
-	--l-well: var(--paper);
-	--l-edge: transparent;
+	padding-inline-start: var(--space-4);
+	border-radius: var(--radius-pill);
+	--local-well: var(--paper);
+	--local-edge: transparent;
 	box-shadow: 0 var(--press-depth) var(--ink);
 }
 .find .field::before {
@@ -112,14 +85,14 @@
 	pointer-events: none;
 }
 .find .field:focus-within {
-	outline: var(--focus-w) solid var(--ink);
+	outline: var(--focus-width) solid var(--ink);
 	outline-offset: var(--focus-off);
 }
 .find .field input {
 	min-block-size: var(--target);
-	padding-inline: var(--s-2);
-	border-radius: var(--r-pill);
-	font-size: var(--t-1);
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-pill);
+	font-size: var(--type-1);
 }
 .find .clear {
 	flex: none;
@@ -129,21 +102,16 @@
 	min-block-size: var(--target);
 	padding: 0;
 	border: 0;
-	border-radius: var(--r-pill);
+	border-radius: var(--radius-pill);
 	background: transparent;
 }
 .search-magnifier svg {
-	width: var(--icon-s);
-	height: var(--icon-s);
+	width: var(--icon-small);
+	height: var(--icon-small);
 	fill: none;
 	stroke: var(--ink);
 	stroke-width: var(--line-2);
 	stroke-linecap: round;
-}
-.empty svg {
-	width: 100%;
-	max-width: var(--empty-art);
-	height: auto;
 }
 .find .clear svg {
 	inline-size: var(--sign);
@@ -163,7 +131,7 @@
 }
 .drop {
 	display: grid;
-	gap: var(--s-2);
+	gap: var(--space-2);
 	background: var(--paper);
 }
 .drop:not(.has-query):is([data-part-state="idle"], [data-part-state="ready"]) {
@@ -171,8 +139,8 @@
 }
 .found {
 	color: var(--ink-soft);
-	font-weight: var(--w-strong);
-	padding: 0 var(--s-3);
+	font-weight: var(--weight-strong);
+	padding: 0 var(--space-3);
 }
 .results {
 	display: grid;
@@ -180,84 +148,74 @@
 }
 /* A square icon's tile would stand out past a pill's round end. */
 .results > .press-control {
-	--button-radius: var(--r-row);
+	--button-radius: var(--radius-row);
 	--button-face-display: grid;
 	--press-padding: var(--list-gap) var(--control-gap);
 }
-.results .ov-svc {
+.results .overview-service-row {
 	column-gap: var(--control-gap);
 }
-.results .ov-svc > .well {
+.results .overview-service-row > .well {
 	grid-row: span 4;
 }
-.results .ov-name {
+.results .overview-service-link {
 	font-family: var(--face-display);
-	font-weight: var(--w-head);
+	font-weight: var(--weight-head);
 }
-.results .ov-def {
+.results .overview-definition {
 	color: var(--ink);
 }
-.results .ov-former {
+.results .overview-former {
 	color: var(--ink-soft);
 }
 /* a name AWS lists that has no card: one quiet line, not the empty state; the name at the text's size */
-.nocard {
+.no-card {
 	display: grid;
-	gap: var(--s-1);
-	padding: var(--s-3);
-	border-radius: var(--r-row);
+	gap: var(--space-1);
+	padding: var(--space-3);
+	border-radius: var(--radius-row);
 	background: var(--tint);
 }
-.nocard .nc-name {
-	font-weight: var(--w-strong);
-}
-/* nothing found: the kit's empty shelf and its hurrying snail, inked in the sheet's two plates */
-.empty {
-	display: grid;
-	justify-items: center;
-	gap: var(--s-2);
-	padding: var(--s-4);
-	border-radius: var(--r-row);
-	background: var(--tint);
-	text-align: center;
+.no-card .no-card-name {
+	font-weight: var(--weight-strong);
 }
 .soup-search.open {
 	background: var(--paper);
-	padding: var(--s-3) var(--gutter);
-	padding-block-end: calc(var(--s-3) + var(--notice-room));
-	gap: var(--s-3);
+	padding: var(--space-3) var(--gutter);
+	padding-block-end: calc(var(--space-3) + var(--notice-room));
+	gap: var(--space-3);
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.find {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	/* the results in the main column, in the cards' place, under "{n} found for “{q}”" */
 	.drop {
-		gap: var(--s-4);
-		padding: var(--s-6) var(--gutter-wide) var(--s-7);
-		max-width: var(--page-w);
+		gap: var(--space-4);
+		padding: var(--space-6) var(--gutter-wide) var(--space-7);
+		max-width: var(--page-width);
 	}
 	.drop .found {
 		padding: 0;
 		color: var(--ink);
 		font-family: var(--face-display);
-		font-weight: var(--w-head);
-		font-size: var(--t-4);
-		line-height: var(--lh-head);
+		font-weight: var(--weight-head);
+		font-size: var(--type-4);
+		line-height: var(--line-height-head);
 	}
 	.drop .results > .press-control {
 		--press-padding: var(--control-gap) var(--panel-padding);
 	}
-	.drop .nocard {
+	.drop .no-card {
 		max-width: var(--measure);
 	}
 }
-#results .cnt {
+#results .result-count {
 	flex: none;
 	font-family: var(--face-text);
-	font-size: var(--t-1);
+	font-size: var(--type-1);
 }
 
 .soup-search.open {
@@ -265,7 +223,7 @@
 }
 
 .close.press-control {
-	--button-radius: var(--r-pill);
+	--button-radius: var(--radius-pill);
 	--press-padding: 0 var(--panel-padding);
 }
 
@@ -273,7 +231,7 @@
 	flex: none;
 	min-height: var(--target);
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.close {
 		display: none;
 	}

@@ -5,20 +5,20 @@ import { renderMasthead } from "../../../../../../src/cloudsunset/features/scene
 test("keeps the fixed clip window around the independently moving sun", () => {
 	const markup = renderMasthead({
 		readLogo: () =>
-			'<rect x="34" y="30" width="22" height="14.2"/><circle cx="23" clip-path="url(#mh-sun)"/>',
+			'<rect x="34" y="30" width="22" height="14.2"/><circle cx="23" clip-path="url(#masthead-sun)"/>',
 		drawing: (_name, { logo }) => logo,
 		renderWord: (key) => (key === "masthead.cloud" ? "Cloud" : "Sunset"),
 		writeBuildProblem: (message) => assert.fail(message),
 	});
 	assert.match(
 		markup,
-		/<h1 class="masthead-content"><rect x="34" y="16" width="22" height="28\.2"\/><g clip-path="url\(#mh-sun\)"><circle class="mh-sun" cx="23"\/><\/g><span class="masthead-name">/,
+		/<h1 class="masthead-content"><rect x="34" y="16" width="22" height="28\.2"\/><g clip-path="url\(#masthead-sun\)"><circle class="masthead-sun" cx="23"\/><\/g><span class="masthead-name">/,
 	);
 });
 
 for (const [missing, source] of [
 	["sun", ""],
-	["matching cut", '<circle cx="23" clip-path="url(#mh-sun)"/>'],
+	["matching cut", '<circle cx="23" clip-path="url(#masthead-sun)"/>'],
 ]) {
 	test(`reports the missing ${missing} without inventing a logo`, () => {
 		const problems = [];
@@ -29,6 +29,6 @@ for (const [missing, source] of [
 			writeBuildProblem: (problem) => problems.push(problem),
 		});
 		assert.equal(problems.length, 1);
-		assert.doesNotMatch(markup, /mh-sun/);
+		assert.doesNotMatch(markup, /masthead-sun|masthead-sun/);
 	});
 }

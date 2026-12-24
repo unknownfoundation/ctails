@@ -11,35 +11,35 @@
 	background: var(--paper);
 }
 [data-product="cloudsoup"] .row .row-line {
-	color: var(--l-ink);
-	line-height: var(--lh-wrap);
+	color: var(--local-ink);
+	line-height: var(--line-height-wrap);
 }
 .brief-row.is-open .row-line,
-html:not(.js) .brief-row .row-line,
-.js .row:not(.is-open) .row-card {
+html:not(.script-ready) .brief-row .row-line,
+.script-ready .row:not(.is-open) .row-card {
 	display: none;
 }
 .area-view .rows {
-	margin-top: var(--s-5);
-	max-width: var(--page-w);
+	margin-top: var(--space-5);
+	max-width: var(--page-width);
 }
 .row-head {
-	gap: var(--s-1) var(--s-3);
-	min-block-size: var(--choice-h);
-	padding: var(--s-2) var(--s-3);
+	gap: var(--space-1) var(--space-3);
+	min-block-size: var(--choice-height);
+	padding: var(--space-2) var(--space-3);
 	cursor: pointer;
-	border-radius: var(--r-2);
+	border-radius: var(--radius-2);
 }
-.row-btn {
+.row-button {
 	min-inline-size: var(--target);
 	max-inline-size: 100%;
 }
-[data-product="cloudsoup"] .row-btn:has(.plus) {
+[data-product="cloudsoup"] .row-button:has(.plus) {
 	--press-padding: 0;
 }
 .area-view .row-name {
 	font-family: var(--face-display);
-	font-weight: var(--w-head);
+	font-weight: var(--weight-head);
 }
 .area-view .rows > .press-control {
 	--button-face-display: block;
@@ -51,18 +51,18 @@ html:not(.js) .brief-row .row-line,
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0 var(--control-gap);
-	line-height: var(--lh-head);
+	line-height: var(--line-height-head);
 }
 /* an area of brief cards: each row carries the service's AWS icon, on the plate's light backing at the overview's
    size, as the overview's cards and the search's results carry it, so the icon never melts into the row's tint */
 .area-view .row-head > .well,
-.results .ov-svc > .well {
+.results .overview-service-row > .well {
 	background: var(--backing-on-plate);
 }
 .area-view .row-head > .well img,
 .area-view .row-head > .well .letter-tile-face {
-	width: var(--icon-m);
-	height: var(--icon-m);
+	width: var(--icon-medium);
+	height: var(--icon-medium);
 }
 
 .row-link {
@@ -71,28 +71,23 @@ html:not(.js) .brief-row .row-line,
 }
 .row-link:hover {
 	text-decoration: underline;
-	text-decoration-thickness: var(--ul);
-	text-underline-offset: var(--ul-off);
+	text-decoration-thickness: var(--underline-thickness);
+	text-underline-offset: var(--underline-offset);
 }
-.row-btn > .press-face > .plus {
+.row-button > .press-face > .plus {
 	display: block;
 	margin-inline: auto;
 }
-/* an area the data names with no card: its plate, and under it the search's own empty shelf and snail with one
-   sentence; nothing else */
-.empty-area .empty {
-	margin-top: var(--s-6);
-	max-width: var(--measure);
-}
-
-[data-product="cloudsoup"] :is(.row-btn)[aria-expanded="true"] > .press-face {
+[data-product="cloudsoup"]
+	:is(.row-button)[aria-expanded="true"]
+	> .press-face {
 	background: var(--yellow);
 }
-@media (--q-forced-colors) {
-	:is(.row-btn) > .press-face {
+@media (--condition-forced-colors) {
+	:is(.row-button) > .press-face {
 		border: var(--line) solid ButtonText;
 	}
-	:is(.row-btn)[aria-expanded="true"] > .press-face {
+	:is(.row-button)[aria-expanded="true"] > .press-face {
 		border: var(--line-3) double Highlight;
 	}
 }

@@ -8,6 +8,7 @@ import {
 	FIND_INPUT_ID,
 	FIND_EMPTY_ID,
 } from "../consts/register-selectors.mjs";
+import { isRegisterEntry, readAddressedEntry } from "./addressed-entry.mjs";
 import { readRegister, readRegisterBrowser } from "./register-page.mjs";
 
 let searchField;
@@ -49,12 +50,16 @@ export const readSearchRows = () =>
 export const hasSearchRows = (target) =>
 	Boolean(target.querySelector(ROWS_SHOWN));
 export const readSearchHolders = () => holders;
-export const readSearchYears = () =>
-	years.map((target) => ({
+export function readSearchYears() {
+	const entry = readAddressedEntry();
+
+	return years.map((target) => ({
 		target,
 		open: target.open,
 		openedForSearch: "findOpened" in target.dataset,
+		holdsAddressedEntry: isRegisterEntry(entry) && target.contains(entry),
 	}));
+}
 
 export function bindSearchInput(filter, clear) {
 	form.addEventListener("submit", (event) => event.preventDefault());

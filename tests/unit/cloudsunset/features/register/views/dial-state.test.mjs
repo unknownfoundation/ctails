@@ -20,11 +20,11 @@ test("the held class is removed on release", (t) => {
 test("the move button receives the original count node before becoming visible", (t) => {
 	const page = registerFixture(t);
 	const button = page.find(".cell-press");
-	const count = page.find(".cell-n");
+	const count = page.find(".cell-count");
 	const previousFacts = button.previousElementSibling;
 	paintPeriodFacts(button);
 	paintPeriodJump(button);
-	assert.equal(button.querySelector(".cell-n"), count);
+	assert.equal(button.querySelector(".cell-count"), count);
 	assert.equal(previousFacts.parentElement, null);
 	assert.equal(button.hidden, false);
 });

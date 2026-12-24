@@ -21,7 +21,7 @@ const readMarker = () => {
 	const countBox = count.getBoundingClientRect();
 	const _pile = document.querySelector(".pile-stack").getBoundingClientRect();
 	const front = count.parentElement
-		.querySelector(".cb:nth-child(3)")
+		.querySelector(".card-back:nth-child(3)")
 		.getBoundingClientRect();
 	const stockSize =
 		Math.abs(countBox.width - Math.min(24, front.width * 0.34)) <= 1;

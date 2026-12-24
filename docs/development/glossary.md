@@ -36,13 +36,13 @@ The Design System shows where each of these parts appears.
 | Term | Meaning |
 |---|---|
 | `clock-figure` | A time as a timer shows it, minutes and two figures of seconds (`2:05`). |
-| `fam` | The bar's classes and custom properties (`.fam-item`, `--fam-bg`). |
+| `fam` | The bar's classes and custom properties (`.fam-item`, `--fam-background`). |
 | `focus-ring` | The ring for the keyboard alone, and the focus a script hands back without it. |
 | `letter-tile` | Tile with the first letter of a service that has no assigned AWS icon. |
 | `motion` | The family's shared keyframes. |
 | `notice` | The notice that progress cannot be kept, and the setup's list. |
 | `status-marks` | Shared styles for verdict and service status marks. |
-| `surfaces` | The roles a part takes from the surface it lies on (`--l-*`). |
+| `surfaces` | The roles a part takes from the surface it lies on (`--local-*`). |
 
 ## Records and Pages
 
@@ -145,7 +145,7 @@ A table is the current game and its seats. Forest groups components by setup, ta
 | correctly answered | The cards a player has answered right, which Forest keeps per area. The family's answered counts every verdict. | `cloudforest.answered.<area>` in browser storage |
 | creature | One of the animals and the mushroom round the stump. | `critter` in the address, sound and CSS contracts |
 | rank creature | The creature marking a deck rank band. | `creature` in the deck record |
-| seat number | A seat's number, 1 to 4, fixed for a game and counted clockwise round the stump from the bottom seat. | `data-p` in the markup, the seat ID in stored games |
+| seat number | A seat's number, 1 to 4, fixed for a game and counted clockwise round the stump from the bottom seat. | `data-seat` in the markup, the seat ID in stored games |
 | bottom seat | Seat 1, the seat at the bottom of the unrotated table. |  |
 | seat order | The seats in seat-number order, clockwise from the bottom seat. |  |
 | seat place | Where a seat is drawn (bottom, left, top, right). The places depend on seat number and seat count and can rotate on a phone, where seat 3 can be drawn at the bottom. | `data-at` |

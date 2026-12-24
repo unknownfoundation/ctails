@@ -28,7 +28,7 @@ const LICENCE = {
 	href: "../../licence/index.html",
 	word: "Licence",
 };
-const LINK_ITEM = /\s*<li class="ft-link-li">[\s\S]*?<\/li>/g;
+const LINK_ITEM = /\s*<li class="foot-link-list-item">[\s\S]*?<\/li>/g;
 
 const template = readFileSync(
 	new URL("../../../../src/shared/navigation/foot.html", import.meta.url),
@@ -60,10 +60,10 @@ describe("foot", () => {
 		assert.deepEqual(items, [
 			"about.foot.lines.0",
 			"about.foot.lines.1",
-			"ft-maker-li",
-			"ft-link-li",
-			"ft-link-li",
-			"ft-about-li",
+			"foot-maker-list-item",
+			"foot-link-list-item",
+			"foot-link-list-item",
+			"foot-about-list-item",
 		]);
 
 		const links = [
@@ -71,7 +71,7 @@ describe("foot", () => {
 				parseHtml(renderFootWithOptions({ links: [TERMS, LICENCE] })),
 			),
 		].filter(
-			(node) => node.name === "a" && node.attributes.class === "ft-link",
+			(node) => node.name === "a" && node.attributes.class === "foot-link",
 		);
 
 		assert.deepEqual(
@@ -85,12 +85,12 @@ describe("foot", () => {
 
 		assert.ok(
 			markup.includes(
-				`<a class="ft-link" href="${TERMS.href}">Terms &amp; &lt;conditions&gt;</a>`,
+				`<a class="foot-link" href="${TERMS.href}">Terms &amp; &lt;conditions&gt;</a>`,
 			),
 		);
 
 		const [link] = [...listMarkupNodes(parseHtml(markup))].filter(
-			(node) => node.name === "a" && node.attributes.class === "ft-link",
+			(node) => node.name === "a" && node.attributes.class === "foot-link",
 		);
 
 		assert.equal(link.attributes.target, undefined);
@@ -110,7 +110,9 @@ describe("foot", () => {
 		);
 	const findBrandMark = (link) => ({
 		svg: link.children.find((child) => child.name === "svg"),
-		says: link.children.find((child) => child.attributes?.class === "ft-says"),
+		says: link.children.find(
+			(child) => child.attributes?.class === "foot-says",
+		),
 	});
 
 	it("opens a link that leaves the product in a new tab, with the family’s leaving mark and words", () => {
@@ -122,7 +124,7 @@ describe("foot", () => {
 
 		const { svg, says } = findBrandMark(link);
 
-		assert.equal(svg.attributes.class, "ft-out");
+		assert.equal(svg.attributes.class, "foot-out");
 		assert.equal(says.attributes["data-label"], "common.newTab");
 		assert.ok(
 			says.children.some((child) => child.text?.includes("(opens a new tab)")),
@@ -165,7 +167,7 @@ describe("foot", () => {
 
 			assert.equal(link.attributes.target, "_blank");
 			assert.equal(link.attributes.rel, "noopener");
-			assert.equal(findBrandMark(link).svg.attributes.class, "ft-out");
+			assert.equal(findBrandMark(link).svg.attributes.class, "foot-out");
 		});
 	}
 
@@ -184,11 +186,11 @@ describe("foot", () => {
 
 	it("uses the product’s own leaving mark and its own words for a link that leaves, as for the maker’s", () => {
 		const own =
-			'&#8288;<svg class="ft-out own-mark" viewBox="0 0 1 1"></svg><span class="ft-says" data-label="common.newTab"> (own words)</span>';
+			'&#8288;<svg class="foot-out own-mark" viewBox="0 0 1 1"></svg><span class="foot-says" data-label="common.newTab"> (own words)</span>';
 		const markup = renderFootWithOptions({ mark: own, links: [externalLink] });
 		const { svg, says } = findBrandMark(findLink(markup, externalLink.href));
 
-		assert.equal(svg.attributes.class, "ft-out own-mark");
+		assert.equal(svg.attributes.class, "foot-out own-mark");
 		assert.ok(
 			says.children.some((child) => child.text?.includes("(own words)")),
 		);
@@ -210,9 +212,9 @@ describe("foot", () => {
 			renderFootWithOptions({ links: [TERMS, LICENCE] }).replace(LINK_ITEM, ""),
 			none,
 		);
-		assert.equal(none.includes("ft-link"), false);
-		assert.ok(none.includes("ft-maker-li"));
-		assert.ok(none.includes("ft-about-li"));
+		assert.equal(none.includes("foot-link"), false);
+		assert.ok(none.includes("foot-maker-list-item"));
+		assert.ok(none.includes("foot-about-list-item"));
 	});
 
 	it("refuses a link with no address or no word, naming it", () => {
@@ -246,15 +248,15 @@ describe("foot", () => {
 		Object.assign(process.env, publish);
 		const markup = renderFootWithOptions();
 
-		assert.ok(markup.includes("ft-maker"));
-		assert.doesNotMatch(markup, /ft-build|publish-date|revision/);
+		assert.ok(markup.includes("foot-maker"));
+		assert.doesNotMatch(markup, /foot-build|publish-date|revision/);
 	});
 
 	it("refuses a footer template whose build slot is missing", () => {
 		assert.throws(
 			() =>
 				renderFootWithOptions({
-					template: template.replace("ft-in ft-build", "ft-in"),
+					template: template.replace("foot-in foot-build", "foot-in"),
 					buildDate: "published",
 				}),
 			/build slot/,
@@ -276,9 +278,9 @@ describe("foot", () => {
 
 		assert.match(
 			renderFootWithOptions({ ...stamp, buildVersion: "1.0.0" }),
-			/<li class="ft-version" data-label="about\.foot\.version"[^>]*>v1\.0\.0<\/li>\s*<\/ul>/,
+			/<li class="foot-version" data-label="about\.foot\.version"[^>]*>v1\.0\.0<\/li>\s*<\/ul>/,
 		);
-		assert.doesNotMatch(renderFootWithOptions(stamp), /ft-version/);
+		assert.doesNotMatch(renderFootWithOptions(stamp), /foot-version/);
 	});
 
 	it("prints the publish date and short revision together in the footer", () => {
@@ -290,7 +292,7 @@ describe("foot", () => {
 		assert.match(markup, /<li[^>]*>2026-12-03 · a11ce55<\/li>/);
 		assert.doesNotMatch(
 			renderFootWithOptions({ buildDate: "", buildCommit: "" }),
-			/ft-build/,
+			/foot-build/,
 		);
 	});
 });
@@ -298,11 +300,11 @@ describe("foot", () => {
 it("reports a footer whose required template piece is absent", (test) => {
 	const diagnostics = test.mock.method(console, "error", () => {});
 	for (const text of [
-		' class="ft"',
-		' class="ft-scene"',
-		' class="ft-out"',
-		' class="press-control ft-about"',
-		' class="ft-link-li"',
+		' class="foot"',
+		' class="foot-scene"',
+		' class="foot-out"',
+		' class="press-control foot-about"',
+		' class="foot-link-list-item"',
 	]) {
 		assert.ok(template.includes(text));
 		assert.equal(
@@ -311,7 +313,7 @@ it("reports a footer whose required template piece is absent", (test) => {
 		);
 	}
 	assert.equal(diagnostics.mock.calls.length, 5);
-	assert.match(renderFootWithOptions(), /<footer class="ft">/);
+	assert.match(renderFootWithOptions(), /<footer class="foot">/);
 });
 
 it("prints the available build date or commit when the other is absent", () => {

@@ -30,7 +30,7 @@ function element(dataset = {}) {
 function question(playing, { history, notices, warnings } = {}) {
 	const pageDocument = element();
 	const pageWindow = { ...element(), history };
-	const table = element({ game: "ladder", gstate: "question" });
+	const table = element({ game: "ladder", gameState: "question" });
 	const rules = element();
 	const nodes = { dim: element(), rules, clear: element() };
 	pageDocument.documentElement = { classList: { replace() {} } };
@@ -225,7 +225,7 @@ describe("Forest pause controls", () => {
 		assert.deepEqual(sent, ["pause", "resume"]);
 	});
 
-	it("AF.04 hands hiding and returning to the tab to the live game", () => {
+	it("hands hiding and returning to the tab to the live game", () => {
 		const { pageDocument, table, sent } = liveTable();
 		pageDocument.hidden = true;
 		pageDocument.dispatch("visibilitychange");

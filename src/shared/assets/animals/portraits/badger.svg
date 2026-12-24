@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Badger</title>
-  <desc id="d">A badger's cream head, flat on top and tapering to the nose, with two dark stripes over the eyes; the eyes are narrowed and slanted: grumpy.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Badger</title>
+  <desc id="drawing-description">A badger's cream head, flat on top and tapering to the nose, with two dark stripes over the eyes; the eyes are narrowed and slanted: grumpy.</desc>
   <!-- Parts: ears, head (square top, tapered snout), two stripes, slanted eye slits cut through the stripes, nose. -->
   <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
   <circle cx="36" cy="40" r="26.5" fill="#2e72c2"/>

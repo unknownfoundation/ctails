@@ -3,21 +3,21 @@ svg.out {
 	flex: none;
 	inline-size: var(--game-icon);
 	block-size: var(--game-icon);
-	margin-inline-start: var(--s-1);
+	margin-inline-start: var(--space-1);
 	fill: none;
 }
-@media (--q-hover) {
+@media (--condition-hover) {
 	/* a choice, a suit of the ace's window and
        an option of "Set the table" keep their face's colour (the paper's well) under the pointer: the hover only lifts
        the face a press on its block, as every raised thing does; a face that turned to the paper they lie on would merge with the ground */
-	.tog:hover:not([aria-pressed="true"]):not(:active),
+	.toggle:hover:not([aria-pressed="true"]):not(:active),
 	.suits button:hover:not(:active),
 	.choices
 		.choice-item:hover:not(:has(> button[aria-checked="true"])):not(:active),
 	.set-choice:hover input:not(:checked) + span {
 		translate: 0 calc(var(--control-press-depth) * -1);
 		box-shadow: 0 calc(var(--control-press-depth) * 2) 0 0
-			var(--blk, var(--paper-edge));
+			var(--control-block, var(--paper-edge));
 	}
 	.game:hover:not(:active) {
 		translate: 0 var(--control-hover-lift);
@@ -33,7 +33,7 @@ svg.out {
 	}
 }
 .table[data-signal="10"] .heap .lantern {
-	animation: pulse var(--dur-pulse) var(--e-in-out) 6 alternate;
+	animation: pulse var(--dur-pulse) var(--easing-in-out) 6 alternate;
 }
 @scope (
 	:root:is(
@@ -48,30 +48,11 @@ svg.out {
 		flex-direction: column;
 	}
 }
-.table .g:not(:empty) {
+.table .game-panel:not(:empty) {
 	display: grid;
 }
-.g-sheet {
-	inline-size: min(100%, var(--open-w));
-	padding: var(--s-4);
-	border-radius: var(--sheet-corner);
-	background: var(--paper);
-	color: var(--paper-ink);
-	box-shadow: var(--panel-shadow);
-}
-.g-sheet :focus-visible {
-	outline-color: var(--paper-ink);
-}
-.g-sheet a {
-	color: var(--paper-ink);
-}
-/* a game's sheet: its headings are the table's second level, under the game's name */
-.g-sheet :is(h2, h3) {
-	margin-block-start: var(--s-3);
-	font-size: var(--t-3);
-}
 /* forced colours: every edge and focus stays */
-@media (--q-forced-colors) {
+@media (--condition-forced-colors) {
 	.card,
 	.face,
 	.choices .choice-item,

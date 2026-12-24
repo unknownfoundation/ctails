@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Snail</title>
-  <desc id="d">A snail facing left on two eye stalks, its rust shell cut flat underneath and marked with a spiral; three speed stripes trail behind it out of the ring.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Snail</title>
+  <desc id="drawing-description">A snail facing left on two eye stalks, its rust shell cut flat underneath and marked with a spiral; three speed stripes trail behind it out of the ring.</desc>
   <!-- Parts: foot and head, two eye stalks, shell (round on top, cut flat where it sits), spiral cut, three speed stripes (break the ring). -->
   <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>
   <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>

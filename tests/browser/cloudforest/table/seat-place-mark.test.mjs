@@ -12,7 +12,7 @@ const DIFFERENT_PLACES = "?state=right";
 const SETUP_OF_FOUR = "?step=3&game=last-card&seats=4";
 const START_SETTLE = 600;
 const MARKS =
-	"[...document.querySelectorAll('.seat .pl')].filter(mark=>mark.checkVisibility()).length";
+	"[...document.querySelectorAll('.seat .place-mark')].filter(mark=>mark.checkVisibility()).length";
 const seats =
 	"[...document.querySelectorAll('.seat')].filter(seat=>seat.checkVisibility()).length";
 

@@ -1,13 +1,13 @@
 /* Setup scrolls its fields between the title and the actions. */
-.world:has(#d-set:modal) .masthead-large {
+.world:has(#dialog-set:modal) .masthead-large {
 	visibility: hidden;
 }
-#d-set {
+#dialog-set {
 	--dialog-sheet-width: var(--compact-sheet-width);
 	grid-template-rows: auto minmax(0, 1fr) auto;
 }
-@media (--q-phone) {
-	#d-set {
+@media (--condition-phone) {
+	#dialog-set {
 		grid-template-rows: auto minmax(0, max-content) auto;
 		align-content: start;
 	}
@@ -23,7 +23,7 @@
 	align-content: start;
 	gap: var(--window-row-gap);
 	overflow: auto;
-	scrollbar-color: var(--l-edge) var(--l-well);
+	scrollbar-color: var(--local-edge) var(--local-well);
 }
 .set-what {
 	display: flex;
@@ -32,7 +32,7 @@
 	gap: var(--control-gap);
 	font: var(--type-subheading);
 }
-.set-what .qz-icons:empty {
+.set-what .quiz-icons:empty {
 	display: none;
 }
 .setup-length {
@@ -46,32 +46,32 @@
 	padding: 0;
 	font: var(--type-subheading);
 }
-.len-choices {
+.length-choices {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(var(--target), 1fr));
 	grid-auto-rows: 1fr;
 	gap: var(--control-gap);
 }
-.len-choice {
+.length-choice {
 	--button-padding: var(--button-compact-padding);
 	font-variant-numeric: tabular-nums;
 }
-.len-choice input {
+.length-choice input {
 	position: absolute;
 	inset: 0;
 	margin: 0;
 	opacity: 0;
 	cursor: inherit;
 }
-.len-choice > span {
+.length-choice > span {
 	justify-content: center;
 }
-.len-choice:has(:checked) {
-	--l-well: var(--here);
-	--l-ink: var(--here-ink);
+.length-choice:has(:checked) {
+	--local-well: var(--here);
+	--local-ink: var(--here-ink);
 }
-.len-choice:has(:focus-visible) {
-	outline: var(--line) solid var(--l-focus);
+.length-choice:has(:focus-visible) {
+	outline: var(--line) solid var(--local-focus);
 	outline-offset: calc(-1 * var(--line));
 }
 .set-load {
@@ -84,18 +84,18 @@
 .setup-load-space {
 	visibility: hidden;
 }
-#d-set .dialog-sheet-foot .action-button {
+#dialog-set .dialog-sheet-foot .action-button {
 	min-block-size: calc(var(--target-large) + var(--control-press-depth));
 }
-#d-set .dialog-sheet-actions > .action-button[hidden] {
+#dialog-set .dialog-sheet-actions > .action-button[hidden] {
 	display: none;
 }
 /* a length the area has too few questions for is flat, muted and outlined, as every option that cannot be chosen is; a
    line through its number would read as an error, and the reason stands in its name for a reader of the screen */
-#d-set .len-choice:has(> input:disabled) > span {
+#dialog-set .length-choice:has(> input:disabled) > span {
 	text-decoration: none;
 }
-#d-set
+#dialog-set
 	.action-button:not(.notice-action):is(:disabled, [aria-disabled="true"])
 	> span {
 	transform: none;

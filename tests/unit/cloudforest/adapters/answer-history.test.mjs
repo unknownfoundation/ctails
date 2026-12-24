@@ -22,7 +22,7 @@ describe("Answer history", () => {
 		assert.deepEqual(history.buildAnsweredIds("one"), ["a", "b"]);
 	});
 
-	it("N081 a retired card is filtered only from the area that lost it", () => {
+	it("a retired card is filtered only from the area that lost it", () => {
 		const store = storeFixture();
 		const original = buildAnswerHistory({
 			store,
@@ -62,7 +62,7 @@ const manager = (raw) =>
 		store: raw,
 	});
 describe("answers", () => {
-	it("14 rereads concurrent additions and prunes retired IDs when the next card is answered right", () => {
+	it("rereads concurrent additions and prunes retired IDs when the next card is answered right", () => {
 		const raw = storeFixture(),
 			a = manager(raw);
 		raw.setItem(

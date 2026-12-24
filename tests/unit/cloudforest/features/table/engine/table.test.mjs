@@ -157,7 +157,7 @@ describe("Shared table transitions", () => {
 });
 
 describe("The table’s pick actions", () => {
-	it("AF.01 a full pick-two question refuses a third choice without changing the table", () => {
+	it("a full pick-two question refuses a third choice without changing the table", () => {
 		const cards = makeDeck(80).map((record) => ({
 			...record,
 			right: ["first", "second"],
@@ -211,7 +211,7 @@ describe("The table’s pick actions", () => {
 		);
 	});
 
-	it("AF.01 a single answer can be replaced before confirming", () => {
+	it("a single answer can be replaced before confirming", () => {
 		const position = startBoardGame(ladder, { count: 5, way: "pick" });
 		position.act("play");
 		const [first, second] = position.table.question.choices;

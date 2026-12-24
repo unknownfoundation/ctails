@@ -4,7 +4,7 @@ import "../../../../../../src/cloudforest/features/table/managers/focus.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-it("RM.03 Escape pause and resume return focus to the same card after the hand repaints", () => {
+it("Escape pause and resume return focus to the same card after the hand repaints", () => {
 	const secondId = "second-card";
 	const restored = [];
 	const card = (id) => ({

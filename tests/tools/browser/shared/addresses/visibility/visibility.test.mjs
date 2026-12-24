@@ -47,7 +47,7 @@ function expectFindings(observations, expected, options) {
 }
 
 describe("Registered state visibility", () => {
-	it("G1 rejects a centre or corner intercepted by Confirm and a sampled point outside the viewport", () => {
+	it("rejects a centre or corner intercepted by Confirm and a sampled point outside the viewport", () => {
 		for (const point of [center, corner, { ...corner, x: -1 }]) {
 			const presses = [
 				{
@@ -63,7 +63,7 @@ describe("Registered state visibility", () => {
 		}
 	});
 
-	it("G1 accepts five points that reach the control or a descendant", () => {
+	it("accepts five points that reach the control or a descendant", () => {
 		const otherCorners = [
 			{ ...corner, x: 109 },
 			{ ...corner, y: 49 },
@@ -80,7 +80,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, []);
 	});
 
-	it("G2 rejects a cut-off heading, a trapped Start action and a pinned action found only after scroll", () => {
+	it("rejects a cut-off heading, a trapped Start action and a pinned action found only after scroll", () => {
 		const windowBox = box(0, 100, WIDTH, 680);
 		const clipped = { box: box(10, 660, 110, 710), bounds: windowBox };
 		const fits = { box: controlBox, bounds: box(0, 0, WIDTH, HEIGHT) };
@@ -116,7 +116,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G2 accepts a heading the window scroller reveals and a pinned action already in view", () => {
+	it("accepts a heading the window scroller reveals and a pinned action already in view", () => {
 		const fits = { box: controlBox, bounds: box(0, 0, WIDTH, HEIGHT) };
 		const above = { box: box(10, -10, 110, 30), bounds: fits.bounds };
 		const windows = [
@@ -141,13 +141,13 @@ describe("Registered state visibility", () => {
 		expectFindings({ windows }, []);
 	});
 
-	it("G2 diagnoses an open window with no painted heading", () => {
+	it("diagnoses an open window with no painted heading", () => {
 		expectFindings({ windows: [{ selector: "#setup", targets: [] }] }, [
 			["G2", "#setup"],
 		]);
 	});
 
-	it("G3 rejects both edge spills and sideways document scroll", () => {
+	it("rejects both edge spills and sideways document scroll", () => {
 		const elements = [
 			{ selector: "#left", box: box(-2, 0, 55, 40) },
 			{ selector: "#filters", box: box(10, 10, 362, 50) },
@@ -159,7 +159,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G3 accepts a pixel of rounding and decorative overflow marked by the page", () => {
+	it("accepts a pixel of rounding and decorative overflow marked by the page", () => {
 		const elements = [
 			{ selector: "#filter", box: box(-1, 10, 361, 50) },
 			{ selector: "#cloud", box: box(-20, 10, 400, 50), decorative: true },
@@ -170,7 +170,7 @@ describe("Registered state visibility", () => {
 		);
 	});
 
-	it("G4 rejects focus covered by a fixed or sticky bar, even at a corner", () => {
+	it("rejects focus covered by a fixed or sticky bar, even at a corner", () => {
 		for (const position of ["fixed", "sticky"]) {
 			const focus = [
 				{
@@ -190,7 +190,7 @@ describe("Registered state visibility", () => {
 		}
 	});
 
-	it("G4 accepts focus without a fixed or sticky cover", () => {
+	it("accepts focus without a fixed or sticky cover", () => {
 		const focus = [
 			{
 				selector: "#search",
@@ -201,7 +201,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ focus }, []);
 	});
 
-	it("G5 rejects text clipped by its own box or an ancestor on either axis", () => {
+	it("rejects text clipped by its own box or an ancestor on either axis", () => {
 		for (const [clipper, bounds] of [
 			["#label", box(10, 10, 70, 50)],
 			["#panel", box(10, 10, 110, 35)],
@@ -213,7 +213,7 @@ describe("Registered state visibility", () => {
 		}
 	});
 
-	it("G5 requires a full accessible name on an intentional single-line ellipsis", () => {
+	it("requires a full accessible name on an intentional single-line ellipsis", () => {
 		const clip = {
 			selector: "#label",
 			clipper: "#label",
@@ -260,7 +260,7 @@ describe("Registered state visibility", () => {
 		);
 	});
 
-	it("G9 rejects a control and a line of text that a scroll box inside the page cuts, partly, wholly or at its top", () => {
+	it("rejects a control and a line of text that a scroll box inside the page cuts, partly, wholly or at its top", () => {
 		const scrollBox = box(0, 100, WIDTH, 650);
 		const cut = (selector, kind, at) => ({
 			selector,
@@ -284,7 +284,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G9 accepts content whole in its scroll box, a pixel of rounding, a cut along the sideways axis, a window and a panel pinned to the view", () => {
+	it("accepts content whole in its scroll box, a pixel of rounding, a cut along the sideways axis, a window and a panel pinned to the view", () => {
 		const scrollBox = box(0, 100, WIDTH, 650);
 		const cut = (selector, at, more = {}) => ({
 			selector,
@@ -306,7 +306,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ scrollCuts }, []);
 	});
 
-	it("G9 judges what a scroll callback reveals as it judges the first view", () => {
+	it("judges what a scroll callback reveals as it judges the first view", () => {
 		const scrollObservations = [
 			{
 				viewport,
@@ -330,7 +330,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ scrollObservations }, [["G9", "#revealed"]]);
 	});
 
-	it("G6 rejects quotation markup and styling, raw addresses, unsafe outbound links and leaked field names", () => {
+	it("rejects quotation markup and styling, raw addresses, unsafe outbound links and leaked field names", () => {
 		const external = {
 			href: "https://example.test/guide",
 			target: "_blank",
@@ -384,7 +384,7 @@ describe("Registered state visibility", () => {
 		);
 	});
 
-	it("G6 accepts named safe links, internal same-tab links and exact field keys only in data regions", () => {
+	it("accepts named safe links, internal same-tab links and exact field keys only in data regions", () => {
 		const elements = [
 			{
 				selector: "#guide",
@@ -422,7 +422,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ elements }, []);
 	});
 
-	it("R1 allows the exact shortened label of a numbered source and refuses a raw or unrelated URL", () => {
+	it("allows the exact shortened label of a numbered source and refuses a raw or unrelated URL", () => {
 		const href = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
 		const link = {
 			href,
@@ -449,7 +449,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("SP.05 accepts the exact full address only when marked on the numbered source list", () => {
+	it("accepts the exact full address only when marked on the numbered source list", () => {
 		const href = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
 		const link = {
 			href,
@@ -481,7 +481,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G7 distinguishes two text runs from a parent wrapping the very same run", () => {
+	it("distinguishes two text runs from a parent wrapping the very same run", () => {
 		const elements = [
 			{ selector: "#parent", ownText: words, text: words + " " + words },
 			{ selector: "#child", parent: "#parent", text: words },
@@ -491,7 +491,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ elements }, [["G7", "#child"]]);
 	});
 
-	it("G7 catches matching siblings unless the source list really contains enough equal values", () => {
+	it("catches matching siblings unless the source list really contains enough equal values", () => {
 		const ref = "cloudsoup/records.json#answers";
 		const first = {
 			parent: list,
@@ -515,7 +515,7 @@ describe("Registered state visibility", () => {
 		);
 	});
 
-	it("G7 accepts equal labels from distinct declared records and still catches a copied or unknown record", () => {
+	it("accepts equal labels from distinct declared records and still catches a copied or unknown record", () => {
 		const ref = "cloudforest/deck/cards.json";
 		const first = {
 			parent: list,
@@ -543,7 +543,7 @@ describe("Registered state visibility", () => {
 		);
 	});
 
-	it("G7 accepts repeated punctuation separators between distinct labels", () => {
+	it("accepts repeated punctuation separators between distinct labels", () => {
 		const elements = [
 			{ selector: "#one", parent: "#nav", text: "·" },
 			{ selector: "#two", parent: "#nav", text: "·" },
@@ -551,7 +551,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ elements }, []);
 	});
 
-	it("G7 accepts equal seat counts only for distinct lanes with named portraits", () => {
+	it("accepts equal seat counts only for distinct lanes with named portraits", () => {
 		const first = {
 			parent: list,
 			selector: "#first",
@@ -570,7 +570,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G7 accepts a shared source-chip label only for separately named destinations", () => {
+	it("accepts a shared source-chip label only for separately named destinations", () => {
 		const first = {
 			parent: list,
 			selector: "#first",
@@ -635,7 +635,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G8 rejects uneven gaps in a list or control row and unequal heights on that row", () => {
+	it("rejects uneven gaps in a list or control row and unequal heights on that row", () => {
 		const lists = [
 			{
 				selector: list,
@@ -663,7 +663,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G8 accepts height and gap differences of one pixel, including a separate wrapped row", () => {
+	it("accepts height and gap differences of one pixel, including a separate wrapped row", () => {
 		const rows = [
 			{
 				selector: row,
@@ -678,7 +678,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ rows }, []);
 	});
 
-	it("G3 ignores a closed inert panel lying wholly beside the viewport but not an inert one that shows or a live one", () => {
+	it("ignores a closed inert panel lying wholly beside the viewport but not an inert one that shows or a live one", () => {
 		const closed = {
 			selector: "#side",
 			box: box(-336, 0, -24, 44),
@@ -695,7 +695,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G3 measures an element only where its non-scrolling clipping ancestor lets it show", () => {
+	it("measures an element only where its non-scrolling clipping ancestor lets it show", () => {
 		const wide = box(191, 468, 451, 612);
 		const elements = [
 			{ selector: "#cropped-art", box: wide, clipX: { left: 0, right: WIDTH } },
@@ -717,7 +717,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G5 ignores text with no visible part, such as a label kept for a screen reader, and still finds a cut word", () => {
+	it("ignores text with no visible part, such as a label kept for a screen reader, and still finds a cut word", () => {
 		const hidden = {
 			selector: "#label-word",
 			clipper: "#label-word",
@@ -735,7 +735,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ textClips: [hidden, cut] }, [["G5", "#cut-word"]]);
 	});
 
-	it("G1 does not press a control kept off screen, wholly clipped away, or larger than the view; it finds the rest", () => {
+	it("does not press a control kept off screen, wholly clipped away, or larger than the view; it finds the rest", () => {
 		const missed = { x: 80, y: -34, hit: null, reaches: false };
 		const press = (selector, over) => ({
 			selector,
@@ -773,7 +773,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G1 treats a hit on the control a label stands for as reaching, and still finds a label covered by another element", () => {
+	it("treats a hit on the control a label stands for as reaching, and still finds a label covered by another element", () => {
 		const label = (selector, point) => ({
 			selector,
 			phase: "initial",
@@ -797,7 +797,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, [["G1", "#label-covered"]]);
 	});
 
-	it("G1 forgives a corner beside a rotated card and a card of one hand covered by its neighbour, not a foreign cover", () => {
+	it("forgives a corner beside a rotated card and a card of one hand covered by its neighbour, not a foreign cover", () => {
 		const card = (selector, point) => ({
 			selector,
 			phase: "initial",
@@ -830,7 +830,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, [["G1", "#confirm-over-card"]]);
 	});
 
-	it("G1 passes a control a pinned bar covers at the landing position when the scroll below the bar leaves it uncovered, whole or in part", () => {
+	it("passes a control a pinned bar covers at the landing position when the scroll below the bar leaves it uncovered, whole or in part", () => {
 		const tabs = {
 			selector: "#tabs",
 			position: "sticky",
@@ -878,7 +878,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, []);
 	});
 
-	it("G1 refuses a control a pinned bar covers at every scroll position, or covers where nothing shows a scroll uncovers it", () => {
+	it("refuses a control a pinned bar covers at every scroll position, or covers where nothing shows a scroll uncovers it", () => {
 		const tabs = {
 			selector: "#tabs",
 			position: "fixed",
@@ -934,7 +934,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G1 refuses a control a plain element covers beside the bar, though the scroll below the bar leaves it uncovered", () => {
+	it("refuses a control a plain element covers beside the bar, though the scroll below the bar leaves it uncovered", () => {
 		const tabs = {
 			selector: "#tabs",
 			position: "fixed",
@@ -960,7 +960,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, [["G1", "#under-both"]]);
 	});
 
-	it("G1 refuses a control the bar covers when only another control was uncovered by a scroll", () => {
+	it("refuses a control the bar covers when only another control was uncovered by a scroll", () => {
 		const tabs = {
 			selector: "#tabs",
 			position: "fixed",
@@ -985,7 +985,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, [["G1", "#covered-alone"]]);
 	});
 
-	it("G1 refuses a control the strip below the bar is too short to hold, and names the load position as the finding", () => {
+	it("refuses a control the strip below the bar is too short to hold, and names the load position as the finding", () => {
 		const tabs = {
 			selector: "#tabs",
 			position: "fixed",
@@ -1017,7 +1017,7 @@ describe("Registered state visibility", () => {
 		);
 	});
 
-	it("G1 passes a control the centre of the view leaves under a tall bar when the strip the bar leaves free uncovers it", () => {
+	it("passes a control the centre of the view leaves under a tall bar when the strip the bar leaves free uncovers it", () => {
 		const tallBar = {
 			selector: "#tabs",
 			position: "fixed",
@@ -1042,7 +1042,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, []);
 	});
 
-	it("G1 refuses a control the centre of the view leaves under a bar that leaves no strip free", () => {
+	it("refuses a control the centre of the view leaves under a bar that leaves no strip free", () => {
 		const wholeView = {
 			selector: "#tabs",
 			position: "fixed",
@@ -1067,7 +1067,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, [["G1", "#no-strip"]]);
 	});
 
-	it("G1 still finds at load a control a bar covers in part, one a bar of another box covers, and one a plain element covers", () => {
+	it("still finds at load a control a bar covers in part, one a bar of another box covers, and one a plain element covers", () => {
 		const bar = {
 			selector: "#tabs",
 			position: "sticky",
@@ -1099,7 +1099,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G1 sees an empty clip rectangle as clipped away and a clip leaving a visible area as shown", () => {
+	it("sees an empty clip rectangle as clipped away and a clip leaving a visible area as shown", () => {
 		const covered = { ...center, reaches: false, hit: "#bar" };
 		const press = (selector, clipping) => ({
 			selector,
@@ -1120,7 +1120,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ presses }, [["G1", "#inset-some"]]);
 	});
 
-	it("G2 leaves a window that flows with the page to the page scroll and still checks a pinned window", () => {
+	it("leaves a window that flows with the page to the page scroll and still checks a pinned window", () => {
 		const off = {
 			box: box(10, 12000, 110, 12040),
 			bounds: box(0, 12000, WIDTH, HEIGHT),
@@ -1141,7 +1141,7 @@ describe("Registered state visibility", () => {
 		);
 	});
 
-	it("G6 passes interface words and a plain word inside a phrase, and finds a key shown as a label", () => {
+	it("passes interface words and a plain word inside a phrase, and finds a key shown as a label", () => {
 		const names = new Set(["page_address", "right", "guide", "quoted_text"]);
 		const elements = [
 			{
@@ -1188,7 +1188,7 @@ describe("Registered state visibility", () => {
 		);
 	});
 
-	it("G7 accepts equal values in the cells of one row, each read under its own heading, and still finds equal lines", () => {
+	it("accepts equal values in the cells of one row, each read under its own heading, and still finds equal lines", () => {
 		const cell = (selector) => ({
 			selector,
 			parent: "#row",
@@ -1207,7 +1207,7 @@ describe("Registered state visibility", () => {
 		]);
 	});
 
-	it("G8 leaves running links, a caption, rotated cards and an item out of the flow, and still finds a row of unequal controls", () => {
+	it("leaves running links, a caption, rotated cards and an item out of the flow, and still finds a row of unequal controls", () => {
 		const rows = [
 			{
 				selector: "#foot-row",
@@ -1264,7 +1264,7 @@ describe("Registered state visibility", () => {
 		expectFindings({ rows }, [["G8", "#uneven"]]);
 	});
 
-	it("G8 accepts a trailing group pushed to the end of its container and still finds unequal gaps before it", () => {
+	it("accepts a trailing group pushed to the end of its container and still finds unequal gaps before it", () => {
 		const item = (selector, left, right) => ({
 			selector,
 			box: box(left, 0, right, 52),

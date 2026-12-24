@@ -61,17 +61,20 @@ test("initial control binding places the slider after the plate on a narrow page
 test("the newly connected register starts with quiet search counts", (t) => {
 	const previous = setupRegister(t);
 	startLiveCounts();
-	previous.select("q").value = "old";
-	previous.emit(previous.select("q"), "input");
-	assert.equal(previous.find(".sub-n").classList.contains("is-recount"), true);
+	previous.select("find-input").value = "old";
+	previous.emit(previous.select("find-input"), "input");
+	assert.equal(
+		previous.find(".group-count").classList.contains("is-recount"),
+		true,
+	);
 
 	const next = setupRegister(t);
-	next.select("q").value = "old";
-	next.emit(next.select("q"), "input");
+	next.select("find-input").value = "old";
+	next.emit(next.select("find-input"), "input");
 	assert.deepEqual(
 		[
-			next.find(".sub-n").textContent,
-			next.find(".sub-n").classList.contains("is-recount"),
+			next.find(".group-count").textContent,
+			next.find(".group-count").classList.contains("is-recount"),
 		],
 		["1", false],
 	);

@@ -13,7 +13,7 @@ Run these commands from the repository root. Start with `npm run build` to build
 - [check/build-settings](check/build-settings/) — Reads build settings and reports missing or broken inputs. Imported by other tools.
 - [check/built-evidence](check/built-evidence/) — Reads built pages and loader parts for checks and their planted cases. Imported by other tools.
 - [check/check-policies](check/check-policies/) — Reads the policies and product scopes that checks use. Imported by other tools.
-- [check/class-names](check/class-names/) — Checks that CSS class names use spelled-out, hyphenated words. `npm run check -- class-names`
+- [check/class-names](check/class-names/) — Checks that class names, custom properties, ids, data attributes and name prefixes use spelled-out, hyphenated words. `npm run check -- class-names`
 - [check/closed-words](check/closed-words/) — Checks that each displayed value of a closed set has a registered locale word. `npm run check -- closed-words`
 - [check/const-functions](check/const-functions/) — Checks function declaration and expression forms in tool and shared source. `npm run check -- const-functions`
 - [check/domains](check/domains/) — Checks that a site draws resources from its own or the shared output. `npm run check -- domains`

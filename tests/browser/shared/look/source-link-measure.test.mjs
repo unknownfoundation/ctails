@@ -61,7 +61,7 @@ const measureSourceLinks = () => {
 			height: box.height,
 			placement: link.closest(".card")
 				? "entry"
-				: link.closest(".sec-lists")
+				: link.closest(".section-lists")
 					? "rail"
 					: null,
 			packed: !!link.closest(".card .source-links:has(> :nth-child(4))"),
@@ -99,8 +99,8 @@ const measureSourceLinks = () => {
 
 const measureHeadingMarks = () => {
 	const headings = [];
-	for (const heading of document.querySelectorAll(".sec-head > h3")) {
-		const section = heading.closest(".sec");
+	for (const heading of document.querySelectorAll(".section-head > h3")) {
+		const section = heading.closest(".section");
 		const row = section.lastElementChild;
 		const mark = row.matches("[data-web-search]") ? row : null;
 		if (!mark) continue;

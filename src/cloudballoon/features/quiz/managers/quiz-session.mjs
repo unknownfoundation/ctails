@@ -122,7 +122,7 @@ function onReturnToQuizHome(event) {
 	flight.showInitialScore();
 	document.title = formatWord("site.name");
 	window.scrollTo({ top: 0 });
-	readQuizElement("#home-h").focus({ preventScroll: true });
+	readQuizElement("#home-heading").focus({ preventScroll: true });
 }
 
 let begin;

@@ -1,11 +1,11 @@
 // The site uses these values in its writers and readers.
 export const LINK = "a[href]";
-export const OVERVIEW_SERVICE_LINK = "a.ov-name";
+export const OVERVIEW_SERVICE_LINK = "a.overview-service-link";
 export const SIDE_ID = "side";
 export const SIDE = `#${SIDE_ID}`;
 export const DRAWER_ID = "drawer";
 export const DRAWER = `#${DRAWER_ID}`;
-export const TOPBAR_ID = "topbar";
+export const TOPBAR_ID = "top-bar";
 export const TOPBAR = `#${TOPBAR_ID}`;
 export const SERVICES_ID = "services";
 export const SERVICES = `#${SERVICES_ID}`;

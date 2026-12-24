@@ -1,5 +1,5 @@
 // All Flash faces print the supplied worth where the rest of the deck prints rank.
-const cornerRank = /<b class="rk"[^>]*>[^<]*<\/b>/;
+const cornerRank = /<b class="rank"[^>]*>[^<]*<\/b>/;
 
 export function renderFlashFace(
 	face,
@@ -13,6 +13,6 @@ export function renderFlashFace(
 		.replace(/ data-id="[^"]*"/, "")
 		.replace(
 			cornerRank,
-			'<b class="rk worth"' + attributes + ">" + worth + "</b>",
+			'<b class="rank worth"' + attributes + ">" + worth + "</b>",
 		);
 }

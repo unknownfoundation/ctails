@@ -13,13 +13,13 @@ import { builtDocument } from "../../../../../support/built-document.mjs";
 const entrancePage = () =>
 	builtDocument(`
 		<section id="setup">
-			<div id="band" class="fband"></div>
-			<div id="row" class="frow"></div>
+			<div id="band" class="forest-band"></div>
+			<div id="row" class="forest-row"></div>
 			<div id="side" class="forest-side"></div>
 			<a href="index.html"><span id="linked" class="masthead-logo"></span></a>
 			<div class="masthead-large"><span id="catalogue" class="masthead-logo star"></span></div>
 		</section>
-		<div id="outside" class="frow"></div>
+		<div id="outside" class="forest-row"></div>
 	`);
 
 it("finds the three growing groups and the large logo within the setup screen", () => {
@@ -57,7 +57,7 @@ it("toggles the twinkle class while retaining the other logo classes", () => {
 
 	assert.equal(isTwinkling(logo), false);
 	writeLogoTwinkle(logo, true);
-	assert.equal(logo.classList.contains("m-twinkle"), true);
+	assert.equal(logo.classList.contains("motion-twinkle"), true);
 	assert.equal(isTwinkling(logo), true);
 	writeLogoTwinkle(logo, false);
 	assert.equal(isTwinkling(logo), false);

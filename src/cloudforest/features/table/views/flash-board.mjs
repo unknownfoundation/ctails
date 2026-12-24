@@ -15,7 +15,9 @@ export function renderFlashBoard({
 }) {
 	const cards = slots.map(({ id, record, area, spent, worth, intent }) => {
 		const shown = renderFlashFace(record.face, formatHtmlText(worth), "", id);
-		const face = spent ? '<span class="cb" aria-hidden="true"></span>' : shown;
+		const face = spent
+			? '<span class="card-back" aria-hidden="true"></span>'
+			: shown;
 		const points = formatWord("score.points", { count: worth }, worth);
 		const name = captions
 			? formatWord("announce.cardCaption", { card: points, caption: area })

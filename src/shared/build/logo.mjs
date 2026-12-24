@@ -2,7 +2,7 @@
 import { buildSourceFileReader } from "./source-files.mjs";
 import { join } from "node:path";
 
-const PREFIX = "mh-";
+const PREFIX = "masthead-";
 
 const readLogoBody = (name, logosFolder) => {
 	const text = buildSourceFileReader()

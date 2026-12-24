@@ -17,7 +17,7 @@ import { buildPages } from "../../../../../src/cloudforest/build/templates/compo
 
 startPageInputs();
 
-it("S1.19 only the review build lists the visible cases with their words, verdict and registered state", () => {
+it("only the review build lists the visible cases with their words, verdict and registered state", () => {
 	const page = buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
 		"review-cases.html"
 	];

@@ -34,7 +34,7 @@ export const paintPlateUrgency = (plate, urgency) => {
 };
 
 export const paintLinePosition = (root, position) =>
-	root.style.setProperty("--now-t", position);
+	root.style.setProperty("--now-position", position);
 
 export function paintSelectedDay(
 	{ root, input, backButton, times },

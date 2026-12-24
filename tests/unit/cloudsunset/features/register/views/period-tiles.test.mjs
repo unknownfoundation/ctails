@@ -28,7 +28,7 @@ test("the tiles show exact counts and keep the press hidden until the page binds
 		),
 	);
 	assert.deepEqual(
-		doc.querySelectorAll(".cell-n").map(({ textContent }) => textContent),
+		doc.querySelectorAll(".cell-count").map(({ textContent }) => textContent),
 		["3", "2"],
 	);
 	assert.equal(doc.querySelector(".cell-press").hidden, true);

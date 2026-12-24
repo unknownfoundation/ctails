@@ -11,7 +11,7 @@ const endingPage = () =>
 	builtDocument(`
 		<main><h1 id="table-h">Table</h1>
 			<section id="end">
-				<h1 id="end-h">Result</h1>
+				<h1 id="end-heading">Result</h1>
 				<a id="end-other" href="index.html">Choose a game</a>
 				<button id="end-again">Play again</button>
 			</section>

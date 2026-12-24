@@ -336,7 +336,7 @@ export const balloonReviewCases = [
 				);
 				const round = await page.read(() => ({
 					title: document.title,
-					time: document.querySelector(".is-current .timer-fig").textContent,
+					time: document.querySelector(".is-current .timer-figure").textContent,
 				}));
 				assert.match(round.title, /Storage/);
 				assert.match(round.time, /^(?:1:59|2:00)$/);
@@ -353,7 +353,7 @@ export const balloonReviewCases = [
 					const state = await page.read(async (phoneWidth) => {
 						await document.fonts.ready;
 
-						const dialog = document.querySelector("#d-set");
+						const dialog = document.querySelector("#dialog-set");
 						const start = dialog.querySelector("[data-do=start]");
 						const plate = document.querySelector(
 							".page-notice[data-kind=error]:popover-open",
@@ -362,7 +362,7 @@ export const balloonReviewCases = [
 						const boxes = [
 							dialog,
 							...[
-								"#d-set-heading",
+								"#dialog-set-heading",
 								".set-what",
 								".set-time",
 								".dialog-sheet-foot",
@@ -707,13 +707,13 @@ export const balloonReviewCases = [
 				await page
 					.read(() => {
 						const detail = document.querySelector(".missed details[open]");
-						const pick = detail.querySelector(".mi-pick");
+						const pick = detail.querySelector(".missed-pick");
 
 						return [
 							pick.innerText,
 							getComputedStyle(pick.querySelector("[data-field]")).fontWeight,
 							Boolean(detail.querySelector(".mi-answer")),
-							Boolean(detail.querySelector(".mi-correct .source-link")),
+							Boolean(detail.querySelector(".missed-correct .source-link")),
 						];
 					})
 					.then(([pick, ...rest]) => [pick.startsWith("S3 Standard"), ...rest]),
@@ -764,9 +764,9 @@ export const balloonReviewCases = [
 		"BM.04 D11 the same 24-in-30 frame surrounds each service and letter tile",
 		async ({ open, page }) => {
 			for (const [state, selector, artwork] of [
-				["home", '#home .qz[data-area="storage"]', ["img", "img", "img"]],
-				["setup&area=cost", "#d-set", ["img"]],
-				["setup&area=business-applications", "#d-set", ["img", "img"]],
+				["home", '#home .quiz-row[data-area="storage"]', ["img", "img", "img"]],
+				["setup&area=cost", "#dialog-set", ["img"]],
+				["setup&area=business-applications", "#dialog-set", ["img", "img"]],
 			]) {
 				await open("?state=" + state);
 				const frames = await page.read(
@@ -826,16 +826,16 @@ export const balloonReviewCases = [
 					assert.equal(
 						await page.read(
 							() =>
-								[...document.querySelectorAll(".qz")].filter((row) => {
+								[...document.querySelectorAll(".quiz-row")].filter((row) => {
 									const iconEdge = Math.max(
 										...[
-											...row.querySelectorAll(".qz-icons > .service-icon"),
+											...row.querySelectorAll(".quiz-icons > .service-icon"),
 										].map((frame) => frame.getBoundingClientRect().right),
 									);
 									const words = row
-										.querySelector(".qz-text")
+										.querySelector(".quiz-text")
 										.getBoundingClientRect();
-									const name = row.querySelector(".qz-name");
+									const name = row.querySelector(".quiz-name");
 									const range = document.createRange();
 
 									range.selectNodeContents(name);
@@ -903,7 +903,7 @@ export const balloonReviewCases = [
 			const name = "Atkinson Hyperlegible font";
 			const { selected, lines } = await selectLinkText(
 				page,
-				"#d-about a:not(.source-link)",
+				"#dialog-about a:not(.source-link)",
 				name,
 			);
 
@@ -921,7 +921,7 @@ export const balloonReviewCases = [
 			await open("?state=setup&area=cost&load=failed");
 
 			const faces = await page.read(() =>
-				["#d-set [data-do=back] > span", "[data-notice-retry] > span"].map(
+				["#dialog-set [data-do=back] > span", "[data-notice-retry] > span"].map(
 					(selector) =>
 						getComputedStyle(document.querySelector(selector)).backgroundColor,
 				),
@@ -933,7 +933,7 @@ export const balloonReviewCases = [
 			);
 			await page.key(" ");
 			await page.until(() => {
-				const setup = document.querySelector("#d-set");
+				const setup = document.querySelector("#dialog-set");
 				const start = setup.querySelector("[data-do=start]");
 
 				return (
@@ -945,7 +945,7 @@ export const balloonReviewCases = [
 			}, "Retry did not return Cost Setup to ready");
 			assert.deepEqual(
 				await page.read(() => {
-					const status = document.querySelector("#d-set [role=status]");
+					const status = document.querySelector("#dialog-set [role=status]");
 
 					return [
 						status.textContent,
@@ -973,7 +973,7 @@ export const balloonReviewCases = [
 
 			const expected = "3px solid " + QUIET_GROUND;
 
-			assert.equal(await divider("#d-set .dialog-sheet-foot"), expected);
+			assert.equal(await divider("#dialog-set .dialog-sheet-foot"), expected);
 			await open("?state=end");
 			assert.equal(await divider(".end-ordinary .question-actions"), expected);
 			await page.read(() =>

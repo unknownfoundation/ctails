@@ -42,8 +42,7 @@ describe("The pending Last Card effect", () => {
 		["queen", "late", 0, 0, { kind: "penalty", count: 1 }],
 	]) {
 		it(
-			"AF.02 " +
-				kind +
+			kind +
 				" with " +
 				outcome +
 				", " +

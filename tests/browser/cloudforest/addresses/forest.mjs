@@ -138,7 +138,7 @@ const REMAINING =
 	/\b\d[\d,]*\s+(?:questions?|cards?|games?)\s+(?:left|remaining)\b/i;
 const REMOVED_INSTRUCTIONS =
 	/Pick one, then confirm\.|Back again|See the ladders|One card for all\.|Each writes a letter|This round/;
-const move = (type) => QUESTION + " [data-g-go=" + type + "]";
+const move = (type) => QUESTION + " [data-game-go=" + type + "]";
 
 const visibleWords = (selector, { step, phase } = {}) => {
 	const read = (element) => {
@@ -191,7 +191,7 @@ const measureTableSlots = (
 	// over a card is (the cards of one hand overlap by design and are not read against one another). A narrow table's hand is a row that scrolls, whose
 	// cards out of sight lie outside the table by design, so its cards are read on the wide table only.
 	const stencil =
-		"#table :is(.title,.tools,.heap .deck,.heap .pile,.heap .timer,.heap .rule,.centre > .g,.plate,.hand,.earned-cards,.critter)";
+		"#table :is(.title,.tools,.heap .deck,.heap .pile,.heap .timer,.heap .rule,.centre > .game-panel,.plate,.hand,.earned-cards,.critter)";
 	const isWideTable =
 		getComputedStyle(document.querySelector("#table .centre")).position ===
 		"absolute";
@@ -213,7 +213,7 @@ const measureTableSlots = (
 		.filter(visible)
 		.filter(isInSight);
 	const name = (element) =>
-		element.className + (element.closest(".seat")?.dataset.p ?? "");
+		element.className + (element.closest(".seat")?.dataset.seat ?? "");
 	const tableBox = box(table);
 	const isInFirstScreen = (element) =>
 		isWholeTableInScreen ||
@@ -248,7 +248,7 @@ const measureTableSlots = (
 		const control = plate.querySelector(".hand-toggle");
 		const controlBox = control && visible(control) ? box(control) : null;
 		const slot = box(plate);
-		return [...plate.querySelectorAll(".who b,.stand .sc,.hand-count")]
+		return [...plate.querySelectorAll(".who b,.stand .score-pair,.hand-count")]
 			.filter(visible)
 			.some((text) => {
 				const range = document.createRange();
@@ -333,7 +333,7 @@ const measureTableSlots = (
 		const caption = card.querySelector(".caption");
 		if (!caption || !visible(caption)) return false;
 		const captionBox = box(caption);
-		const icon = caption.querySelector(".ib");
+		const icon = caption.querySelector(".icon-backing");
 		return (
 			(Math.min(field.right, captionBox.right) >
 				Math.max(field.left, captionBox.left) &&
@@ -495,7 +495,7 @@ const measureTableSlots = (
 		faces: hand?.children.length ?? 0,
 		plates: slots.filter((node) => node.matches(".plate")).length,
 		centre: slots.some((node) =>
-			node.matches(".heap .deck,.heap .timer,.centre > .g"),
+			node.matches(".heap .deck,.heap .timer,.centre > .game-panel"),
 		),
 		current: table.querySelectorAll(".seat[aria-current=true]").length,
 		flights: table.querySelectorAll(".dealing-card").length,
@@ -569,7 +569,7 @@ const forestPage = (page, built) => {
 		await focus(selector);
 		await click(selector);
 		await page.untilNavigation(
-			"document.activeElement?.id==='setup-h'",
+			"document.activeElement?.id==='setup-heading'",
 			"End game did not focus Choose a game",
 		);
 	};
@@ -607,11 +607,11 @@ const startPublicGame = async (
 	seats,
 	{ firstSeatName, hideCaptions = false, expectSaved = true } = {},
 ) => {
-	await page.click(".g-open[data-game=" + game + "]");
+	await page.click(".game-open[data-game=" + game + "]");
 	await page.click('#set input[name=seats][value="' + seats + '"]');
 	if (firstSeatName)
 		await page.read((name) => {
-			const field = document.querySelector("#pn-1");
+			const field = document.querySelector("#player-name-1");
 			field.value = name;
 			field.dispatchEvent(new Event("input", { bubbles: true }));
 		}, firstSeatName);
@@ -811,7 +811,7 @@ const readNames = async (page, table) => {
 			Object.fromEntries(
 				ids.map((id) => [
 					id,
-					document.querySelector('.seat[data-p="' + id + '"] .who b')
+					document.querySelector('.seat[data-seat="' + id + '"] .who b')
 						.textContent,
 				]),
 			),
@@ -878,7 +878,10 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 					?.textContent;
 			await page.open("?state=paused");
 			const heading = await page.read(() =>
-				document.querySelector("#cover-h").getBoundingClientRect().toJSON(),
+				document
+					.querySelector("#cover-heading")
+					.getBoundingClientRect()
+					.toJSON(),
 			);
 			await page.pointer(".pause-owl");
 			const first = await page.until(line, "the owl did not wake when pressed");
@@ -888,7 +891,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				return {
 					left: box(".pause-bubble").left,
 					owlRight: box(".pause-owl").right,
-					heading: box("#cover-h").toJSON(),
+					heading: box("#cover-heading").toJSON(),
 				};
 			});
 			assert.ok(
@@ -950,13 +953,13 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			assert.equal((await settings()).table, null);
 			assert.equal((await settings()).names[0], name);
 			await page.reload();
-			await page.press(".g-open[data-game=ladder]", () =>
+			await page.press(".game-open[data-game=ladder]", () =>
 				Boolean(
 					document.querySelector('#set[open][data-game=ladder][data-page="1"]'),
 				),
 			);
 			assert.equal(
-				await page.read(() => document.querySelector("#pn-1").value),
+				await page.read(() => document.querySelector("#player-name-1").value),
 				name,
 			);
 			assert.equal(
@@ -987,7 +990,13 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						document.activeElement.id,
 						Boolean(document.querySelector("#leave[open],dialog:modal")),
 					]),
-					["?" + prefix + "state=paused", game, "paused", "cover-h", false],
+					[
+						"?" + prefix + "state=paused",
+						game,
+						"paused",
+						"cover-heading",
+						false,
+					],
 				);
 				assert.deepEqual(await readSaved(page), saved);
 			}
@@ -1095,7 +1104,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						document.querySelector(".glow"),
 					).backgroundColor;
 					const readLight = () => ({
-						actor: table.querySelector(".seat.is-turn")?.dataset.p,
+						actor: table.querySelector(".seat.is-turn")?.dataset.seat,
 						hand: getComputedStyle(light).backgroundColor === lightColour,
 						deck: [...pools.querySelectorAll('[data-key="deck"]')].some(
 							(pool) => getComputedStyle(pool).backgroundColor === lightColour,
@@ -1549,7 +1558,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				const stage = document.querySelector(
 					'.end-seat[data-place="1"] .end-figure',
 				);
-				const who = stage.querySelector(".w-who");
+				const who = stage.querySelector(".podium-animal");
 				const hop = who
 					.getAnimations()
 					.find((animation) => animation.animationName === "winner-hop");
@@ -1557,7 +1566,8 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				return {
 					duration: hop.effect.getTiming().duration,
 					iterations: hop.effect.getTiming().iterations,
-					stump: stage.querySelector(".w-stump").getBoundingClientRect().width,
+					stump: stage.querySelector(".podium-stump").getBoundingClientRect()
+						.width,
 					ring: !!stage.querySelector(".end-winner-ring"),
 					samples: times.map((time) => {
 						hop.currentTime = time;
@@ -1595,17 +1605,17 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			assert.deepEqual(
 				await page.read(() =>
 					[...document.querySelectorAll(".game")].map((tile) =>
-						[...tile.querySelectorAll(".g-open, .g-rules")].map(
+						[...tile.querySelectorAll(".game-open, .game-rules")].map(
 							(control) => control.localName + "." + control.className,
 						),
 					),
 				),
-				Array(GAME_TILE_COUNT).fill(["button.g-open", "a.g-rules"]),
+				Array(GAME_TILE_COUNT).fill(["button.game-open", "a.game-rules"]),
 			);
 			assert.equal(
 				await page.read(() =>
 					document
-						.querySelector(".game[data-game=last-card] .g-rules")
+						.querySelector(".game[data-game=last-card] .game-rules")
 						.getAttribute("href"),
 				),
 				"rules-last-card.html",
@@ -1616,7 +1626,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				),
 				0,
 			);
-			await page.click(".g-open[data-game=last-card]");
+			await page.click(".game-open[data-game=last-card]");
 			await page.until(
 				() => document.querySelector('#set[data-page="1"]')?.open === true,
 				"The setup did not open on its first setting",
@@ -1671,7 +1681,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		TABLE_VIEWPORTS,
 		async () => {
 			await page.open();
-			await page.click(".g-open[data-game=last-card]");
+			await page.click(".game-open[data-game=last-card]");
 			await page.click('#set input[name=seats][value="4"]');
 			await page.click("#set .set-next");
 			await page.click("#set .set-back");
@@ -1786,7 +1796,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 					{ reason: "king", count: 2 },
 				]);
 				const handSelector =
-					'.seat[data-p="' + owing.turnSeat + '"] .hand li[data-card]';
+					'.seat[data-seat="' + owing.turnSeat + '"] .hand li[data-card]';
 				assert.equal(owing.zones["hand:" + owing.turnSeat].length, handSize);
 				const stock = owing.zones.deck.slice(0, 2);
 				for (const count of [1, 2]) {
@@ -1923,7 +1933,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				() =>
 					Boolean(
 						document.querySelector(
-							".frow.m-grow,.fband.m-grow,.forest-side.m-grow",
+							".forest-row.motion-grow,.forest-band.motion-grow,.forest-side.motion-grow",
 						),
 					),
 				"The entrance trees did not begin their growth",
@@ -1931,19 +1941,23 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			await page.until(
 				() =>
 					Boolean(
-						document.querySelector(".masthead-large .masthead-logo.m-twinkle"),
+						document.querySelector(
+							".masthead-large .masthead-logo.motion-twinkle",
+						),
 					),
 				"The entrance star did not start",
 			);
 			await page.until(
 				() =>
-					!document.querySelector(".masthead-large .masthead-logo.m-twinkle"),
+					!document.querySelector(
+						".masthead-large .masthead-logo.motion-twinkle",
+					),
 				"The entrance star did not settle",
 			);
 			await page.until(
 				() =>
 					!document.querySelector(
-						".frow.m-grow,.fband.m-grow,.forest-side.m-grow",
+						".forest-row.motion-grow,.forest-band.motion-grow,.forest-side.motion-grow",
 					),
 				"The entrance trees did not finish their growth",
 			);
@@ -1952,7 +1966,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			await page.until(
 				() =>
 					document
-						.querySelector(".masthead-large .mh-twinkle")
+						.querySelector(".masthead-large .masthead-twinkle")
 						.getAnimations()
 						.some((animation) => animation.playState === "running"),
 				"The catalogue press did not replay the star",
@@ -1960,7 +1974,9 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			assert.equal(await page.read(() => location.href), original);
 			const treesMove = await page.read(() =>
 				[
-					...document.querySelectorAll(".frow use,.fband use,.forest-side use"),
+					...document.querySelectorAll(
+						".forest-row use,.forest-band use,.forest-side use",
+					),
 				].some((tree) =>
 					tree
 						.getAnimations()
@@ -1998,7 +2014,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				await page.open("?state=choose");
 				const observed = await page.read(
 					async (name, { duration, repeatPressAt }) => {
-						const critter = document.querySelector(".c-" + name);
+						const critter = document.querySelector(".creature-" + name);
 						if (!critter?.checkVisibility())
 							throw new Error(name + " is outside this table");
 						// The mushroom is hidden on phones, so give the longer hedgehog curl the same test interval.
@@ -2122,7 +2138,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		TABLE_VIEWPORTS,
 		async () => {
 			await page.open("?state=timeout");
-			await page.active("#setup .g-open");
+			await page.active("#setup .game-open");
 		},
 	);
 
@@ -2256,7 +2272,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		TABLE_VIEWPORTS,
 		async () => {
 			await page.open("?state=back");
-			assert.match((await page.active("#cover-h")).text, /Paused/);
+			assert.match((await page.active("#cover-heading")).text, /Paused/);
 			assert.equal(
 				(await page.active(".pause-reason")).text,
 				"You switched away from this tab.",
@@ -2521,9 +2537,11 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						await page.read(() =>
 							[...document.querySelectorAll(".end-seat")].every((seat) => {
 								const outline = seat.getBoundingClientRect();
-								const [portrait, details] = [".w-who", ".end-seat-details"].map(
-									(selector) =>
-										seat.querySelector(selector).getBoundingClientRect(),
+								const [portrait, details] = [
+									".podium-animal",
+									".end-seat-details",
+								].map((selector) =>
+									seat.querySelector(selector).getBoundingClientRect(),
 								);
 								const fits = (box) =>
 									box.width > 0 &&
@@ -2537,7 +2555,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 								const winner = seat.querySelector(".end-figure");
 								const figure = winner.getBoundingClientRect();
 								const stump = winner
-									.querySelector(".w-stump")
+									.querySelector(".podium-stump")
 									.getBoundingClientRect();
 								const portraitFits =
 									seat.dataset.place === "1"
@@ -2556,7 +2574,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						),
 						"every portrait and label fits its seat row",
 					);
-					const footer = ".ft [data-opens=about]";
+					const footer = ".foot [data-opens=about]";
 					await page.read(
 						(selector) =>
 							document.querySelector(selector).scrollIntoView({ block: "end" }),
@@ -2586,10 +2604,10 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			[viewport],
 			async () => {
 				for (const [address, selectors] of [
-					["?step=3&seats=4", ["#set-h", "#start", "#set .set-back"]],
+					["?step=3&seats=4", ["#set-heading", "#start", "#set .set-back"]],
 					["?dialog=about", ["#about-heading", "#about [data-do=close]"]],
 					["?state=played", [HEADING, QUESTION + " .question-actions button"]],
-					["?state=paused", ["#cover-h", PLAY_ON]],
+					["?state=paused", ["#cover-heading", PLAY_ON]],
 				]) {
 					await page.open(address);
 					if (TABLE_STATE_ADDRESSES.includes(address)) {
@@ -2669,15 +2687,17 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			await page.open("?screen=end&ceremony=1");
 			await page.until(
 				() =>
-					document.querySelector(".end-animated .w-ff")?.getAnimations().length,
+					document
+						.querySelector(".end-animated .podium-firefly")
+						?.getAnimations().length,
 				"The firefly ceremony did not start",
 			);
 			const result = await page.read(() => {
 				const ending = document.querySelector(".end-animated");
 				const flies = [
 					...ending
-						.querySelector(".end-figure .podium-ffs")
-						.querySelectorAll(".w-ff"),
+						.querySelector(".end-figure .podium-fireflies")
+						.querySelectorAll(".podium-firefly"),
 				];
 				const flights = flies.map((fly) => fly.getAnimations()[0].effect);
 				return {
@@ -2799,8 +2819,8 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				hands: [...document.querySelectorAll(".seat .hand")].map(
 					(hand) => hand.children.length,
 				),
-				medals: document.querySelectorAll(".rung-bar .pl").length,
-				board: document.querySelector(".c-fig").textContent,
+				medals: document.querySelectorAll(".rung-bar .place-mark").length,
+				board: document.querySelector(".card-figure").textContent,
 			}));
 			assert.deepEqual(
 				opening,
@@ -2820,12 +2840,12 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			await page.open("?game=ladder&state=down");
 			await page.active("#question-window .verdict-wrong");
 			const affected = await page.read(
-				() => document.querySelector(".seat.is-turn").dataset.p,
+				() => document.querySelector(".seat.is-turn").dataset.seat,
 			);
 			assert.match(
 				await page.read(
 					(seat) =>
-						document.querySelector('.seat[data-p="' + seat + '"] .score')
+						document.querySelector('.seat[data-seat="' + seat + '"] .score')
 							.textContent,
 					affected,
 				),
@@ -2837,7 +2857,8 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			);
 			const rung = await page.read(
 				(id) =>
-					document.querySelector('.seat[data-p="' + id + '"] progress').value,
+					document.querySelector('.seat[data-seat="' + id + '"] progress')
+						.value,
 				affected,
 			);
 			assert.equal(rung, 0);
@@ -2888,7 +2909,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				await page.read((seed) => {
 					crypto.getRandomValues = (values) => values.fill(seed);
 				}, seed);
-				await page.click(".g-open[data-game=ladder]");
+				await page.click(".game-open[data-game=ladder]");
 				await page.click('#set input[name=seats][value="' + seats + '"]');
 				await page.click('#set[data-page="1"] .set-next');
 				await page.click("#set input[name=answers][value=aloud]");
@@ -2984,7 +3005,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			assert.equal(
 				await page.read(() =>
 					document
-						.querySelector(".game[data-game=ladder] .g-rules")
+						.querySelector(".game[data-game=ladder] .game-rules")
 						.getAttribute("href"),
 				),
 				"rules-ladder.html",
@@ -3079,7 +3100,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		await page.open("?state=played");
 		const ring = ".seat[aria-current=true]";
 		const responder = await page.read(
-			(selector) => document.querySelector(selector)?.dataset.p,
+			(selector) => document.querySelector(selector)?.dataset.seat,
 			ring,
 		);
 		assert.ok(responder, "The question keeps the seat in turn marked");
@@ -3097,7 +3118,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		// line still names the owner of Next
 		assert.equal(
 			await page.read(
-				(selector) => document.querySelector(selector)?.dataset.p,
+				(selector) => document.querySelector(selector)?.dataset.seat,
 				ring,
 			),
 			responder,
@@ -3108,7 +3129,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 					document
 						.querySelector(".question-turn")
 						.textContent.includes(
-							document.querySelector('.seat[data-p="' + actor + '"] .who b')
+							document.querySelector('.seat[data-seat="' + actor + '"] .who b')
 								.textContent,
 						),
 				actor,
@@ -3154,7 +3175,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						distance: body.scrollTop,
 						moved: top - reading.getBoundingClientRect().top,
 						labels: buttons.map((button) => button.textContent),
-						actor: actor.dataset.p,
+						actor: actor.dataset.seat,
 						verdictSeat: JSON.parse(buttons[0].dataset.move).seat,
 					};
 				});
@@ -3365,7 +3386,8 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			assert.ok(cards > 0, game + " opening receipts");
 			const first = await page.read(
 				() =>
-					document.querySelector("#table .seat[aria-current=true]").dataset.p,
+					document.querySelector("#table .seat[aria-current=true]").dataset
+						.seat,
 			);
 			assert.equal(first, position.starter, game);
 			await page.until(
@@ -3499,7 +3521,8 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		assert.equal(
 			await page.read(
 				() =>
-					document.querySelectorAll("#table .plate .pl:not([hidden])").length,
+					document.querySelectorAll("#table .plate .place-mark:not([hidden])")
+						.length,
 			),
 			0,
 		);
@@ -3635,9 +3658,9 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 								innerHeight,
 								bounds(document.querySelector("#table")).bottom,
 							),
-						footHeight: bounds(document.querySelector(".ft")).height,
+						footHeight: bounds(document.querySelector(".foot")).height,
 						names: seats.every((plate) =>
-							[...plate.querySelectorAll(".who .w")].every((word) => {
+							[...plate.querySelectorAll(".who .name-word")].every((word) => {
 								const range = document.createRange();
 								range.selectNodeContents(word);
 								const [box, ...rest] = range.getClientRects(),
@@ -3662,7 +3685,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						records: new Set(
 							[...board.children].map((tile) => tile.dataset.recordId),
 						).size,
-						worths: [...board.querySelectorAll(".rk.worth")].every((points) =>
+						worths: [...board.querySelectorAll(".rank.worth")].every((points) =>
 							/^\d+$/.test(points.textContent),
 						),
 						loose: document.querySelector(".flash-unit"),
@@ -3725,10 +3748,10 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				const waiting = await page.read(() =>
 					[
 						...document.querySelectorAll(".seat:not(.is-turn) .hand-toggle"),
-					].map((button) => button.closest(".seat").dataset.p),
+					].map((button) => button.closest(".seat").dataset.seat),
 				);
 				for (const seat of waiting)
-					await page.click('.seat[data-p="' + seat + '"] .hand-toggle');
+					await page.click('.seat[data-seat="' + seat + '"] .hand-toggle');
 			}
 			await page.read(() => window.scrollTo({ top: 0, behavior: "instant" }));
 			await page.read(settledHands);
@@ -3759,7 +3782,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 								height: face.offsetHeight,
 								turn: face.closest(".seat").classList.contains("is-turn"),
 								suit: !!face.querySelector(".corner .sign use"),
-								rank: !!face.querySelector(".corner .rk")?.textContent,
+								rank: !!face.querySelector(".corner .rank")?.textContent,
 								label:
 									!hand.checkVisibility() ||
 									(!!bounds &&
@@ -3842,7 +3865,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						await page.read((seed) => {
 							crypto.getRandomValues = (values) => values.fill(seed);
 						}, FLASH_RELOAD_SEED);
-					await page.click(".g-open[data-game=" + game + "]");
+					await page.click(".game-open[data-game=" + game + "]");
 					await page.click('#set input[name=seats][value="' + seats + '"]');
 					await page.click('#set[data-page="1"] .set-next');
 					await page.click("#set input[name=answers][value=aloud]");
@@ -3869,7 +3892,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 					if (isFlash) {
 						assert.equal((await readSaved(page)).zones.laid.length, boardSize);
 						const marker = await page.read(
-							() => document.querySelector(".c-fig").textContent,
+							() => document.querySelector(".card-figure").textContent,
 						);
 						// the figure counts the boards left, as the deck games count their decks
 						assert.equal(marker, boards === 2 ? "Board 2 of 2" : "");
@@ -3893,14 +3916,14 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 							if (isFlash && turn === boardSize) {
 								assert.equal(
 									await page.read(
-										() => document.querySelector(".c-fig").textContent,
+										() => document.querySelector(".card-figure").textContent,
 									),
 									"Board 1 of 2",
 								);
 								assert.ok(
 									await page.read(() =>
 										document
-											.querySelector(".c-fig")
+											.querySelector(".card-figure")
 											.hasAttribute("data-last-deck"),
 									),
 								);
@@ -4018,7 +4041,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			async () => {
 				await page.open(query);
 				const timeControls =
-					QUESTION + " [data-extend], " + QUESTION + " .t-bar button";
+					QUESTION + " [data-extend], " + QUESTION + " .timer-bar button";
 				assert.equal(await page.read(exists, timeControls), false);
 				await page.pointer("#pause");
 				await page.until(hidden, "Question did not pause", QUESTION);
@@ -4035,7 +4058,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 
 	test("Flash keeps its chosen answer time through a reload and records active time and a verdict", async () => {
 		await page.open();
-		await page.click(".g-open[data-game=flash]");
+		await page.click(".game-open[data-game=flash]");
 		await page.click('#set[data-page="1"] .set-next');
 		await page.click(
 			'#set input[name=timer][value="' + SHORTEST_FLASH_ANSWER_SECONDS + '"]',
@@ -4057,7 +4080,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			resumed.answerLeftMs > 0 && resumed.answerLeftMs <= before.answerLeftMs,
 		);
 		assert.equal(
-			await page.read(exists, QUESTION + " .question-timer .t-fig"),
+			await page.read(exists, QUESTION + " .question-timer .timer-figure"),
 			true,
 		);
 		assert.equal(await page.read(exists, QUESTION + " [data-extend]"), false);
@@ -4088,7 +4111,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			const face = document.querySelector("#table .pile .last-card-face");
 			const marker = document.querySelector("#table .pile .sp-suit");
 			return {
-				rank: face?.querySelector(".rk").textContent,
+				rank: face?.querySelector(".rank").textContent,
 				suit: face?.querySelector(".corner .sign").dataset.suit,
 				followVisible: Boolean(
 					marker?.checkVisibility({ visibilityProperty: true }),
@@ -4143,7 +4166,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 					".seat:not(.is-turn) .hand li[data-card]",
 				);
 				const extra = second.cloneNode(true);
-				extra.style.setProperty("--i", hand.children.length);
+				extra.style.setProperty("--index", hand.children.length);
 				const old = hand.children.length;
 				hand.append(extra);
 				window.dispatchEvent(new Event("resize"));
@@ -4167,7 +4190,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				const faces = [...hand.querySelectorAll(".collect-face")];
 				const cards = faces.map((face) => face.getBoundingClientRect());
 				const frames = faces.map((face) =>
-					face.querySelector(".caption .ib").getBoundingClientRect(),
+					face.querySelector(".caption .icon-backing").getBoundingClientRect(),
 				);
 				const boxes = frames.every((icon, index) => {
 					const card = cards[index];
@@ -4186,7 +4209,9 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 					boxes,
 					oneRow: cards.every((card) => Math.abs(card.top - cards[0].top) <= 1),
 					rails: hand.clientWidth,
-					icons: faces.map((face) => face.querySelectorAll(".ib").length),
+					icons: faces.map(
+						(face) => face.querySelectorAll(".icon-backing").length,
+					),
 				};
 			});
 			assert.equal(result.count, COLLECT_HAND);
@@ -4233,7 +4258,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						const chips = [
 							...region.querySelectorAll(".area-chips .chip"),
 						].filter((chip) => chip.checkVisibility());
-						const areas = region.querySelector("#ar-head");
+						const areas = region.querySelector("#areas-head");
 						const limit = region.getBoundingClientRect().bottom;
 						const first = chips[0]?.getBoundingClientRect();
 						const orphan =
@@ -4425,7 +4450,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 				},
 			}.setItem;
 		}, GAME_KEY);
-		await page.click(".g-open[data-game=ladder]");
+		await page.click(".game-open[data-game=ladder]");
 		await page.click("#set .set-next");
 		await page.click("#start");
 		await page.until(
@@ -4445,14 +4470,14 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		await page.open();
 		assert.deepEqual(
 			await page.read(() =>
-				[...document.querySelectorAll(".games .g-open")].map(
+				[...document.querySelectorAll(".games .game-open")].map(
 					(button) => button.dataset.game,
 				),
 			),
 			["last-card", "ladder", "collect", "flash"],
 		);
 		assert.doesNotMatch(await page.words("#setup"), REMAINING);
-		await page.click(".g-open[data-game=ladder]");
+		await page.click(".game-open[data-game=ladder]");
 		for (const step of ["1", "2"]) {
 			await page.until(
 				forestControl,
@@ -4476,11 +4501,11 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			["?game=ladder&state=question", ".confirm"],
 			["?game=collect&state=question", ".confirm"],
 			["?state=played&answers=aloud", ".show-ans"],
-			["?game=collect&state=right", "[data-g-go=next]"],
+			["?game=collect&state=right", "[data-game-go=next]"],
 		]) {
 			await page.open(query);
 			await page.active(QUESTION + " " + control);
-			const { gstate: phase } = (await page.active(TABLE)).dataset;
+			const { gameState: phase } = (await page.active(TABLE)).dataset;
 			const words = await page.words(QUESTION, { phase });
 			assert.ok(words.trim(), query);
 			assert.doesNotMatch(words, REMOVED_INSTRUCTIONS, query);

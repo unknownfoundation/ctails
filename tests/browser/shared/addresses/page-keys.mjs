@@ -4,7 +4,7 @@ import { reachedState } from "./registered.mjs";
 
 const ABOUT = new Map([
 	["cloudsoup", "#about"],
-	["cloudballoon", "#d-about"],
+	["cloudballoon", "#dialog-about"],
 	["cloudforest", "#about"],
 	["cloudsunset", "#about"],
 ]);
@@ -20,7 +20,7 @@ export const waitForForestSetupStep = (page, step, failure) =>
 export const openForestSetupByKey = async (page, game, failure) => {
 	await page.read(
 		(kind) =>
-			document.querySelector('.g-open[data-game="' + kind + '"]').focus(),
+			document.querySelector('.game-open[data-game="' + kind + '"]').focus(),
 		game,
 	);
 	await page.key("Enter");
@@ -64,7 +64,7 @@ export const pageKeyCases = ({ product, address, url }) => {
 		check("Escape closes the return window", async (page) => {
 			await page.key("Escape");
 			await page.until(
-				() => !document.querySelector("#d-away").open,
+				() => !document.querySelector("#dialog-away").open,
 				"FR.26 Escape did not close the return window",
 			);
 		});
@@ -76,7 +76,8 @@ export const pageKeyCases = ({ product, address, url }) => {
 		!query.has("dialog")
 	) {
 		check("Space selects the focused quiz time", async (page) => {
-			const selector = '#d-set input[name="time"]:not(:checked):not(:disabled)';
+			const selector =
+				'#dialog-set input[name="time"]:not(:checked):not(:disabled)';
 			const choice = await page.read((selector) => {
 				const radio = document.querySelector(selector);
 				radio?.focus();
@@ -89,9 +90,9 @@ export const pageKeyCases = ({ product, address, url }) => {
 			await page.key(" ");
 			await page.until(
 				(value) =>
-					document.querySelector("#d-set").open &&
-					document.querySelector('#d-set input[name="time"]:checked')?.value ===
-						value,
+					document.querySelector("#dialog-set").open &&
+					document.querySelector('#dialog-set input[name="time"]:checked')
+						?.value === value,
 				"N114 Space did not select the native quiz time control",
 				choice,
 			);
@@ -190,7 +191,9 @@ export const pageKeyCases = ({ product, address, url }) => {
 		check("Escape leaves the suit choice open", async (page) => {
 			await page.key("Escape");
 			assert.equal(
-				await page.read(() => document.querySelector("#table").dataset.gstate),
+				await page.read(
+					() => document.querySelector("#table").dataset.gameState,
+				),
 				"suit",
 				"FM.03 Escape dismissed the suit choice",
 			);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { setImmediate } from "node:timers/promises";
 import { bindNotices } from "../../../../src/shared/windows/bind-notices.mjs";
 
 import { openNoticePanel } from "../../../support/notice-panel.mjs";
@@ -209,6 +210,70 @@ it("announces a failed retry again and leaves its retry available", async (test)
 	drawFrame();
 	drawFrame();
 	assert.equal(alert.textContent, "Try again");
+});
+
+it("announces a failed retry although its notice was closed while the retry was pending", async (test) => {
+	const { document, retry, close, alert, drawFrame } = openNoticePanel();
+	const notices = bindNotices(document);
+	const completion = Promise.withResolvers();
+	const warn = test.mock.method(console, "error", () => {});
+	notices.show({
+		owner: "load",
+		words: "Try again",
+		retry: () => completion.promise,
+	});
+	retry.dispatchEvent(new Event("click"));
+	close.dispatchEvent(new Event("click"));
+	completion.reject(new Error("Network unavailable"));
+	await setImmediate();
+	drawFrame();
+	drawFrame();
+	assert.equal(alert.textContent, "Try again");
+	assert.equal(warn.mock.calls.length, 1);
+	assert.deepEqual(notices.controls(), []);
+});
+
+it("tells whether a notice of an owner is still queued or showing", () => {
+	const { document, close } = openNoticePanel();
+	const notices = bindNotices(document);
+	assert.equal(notices.hasNoticeFrom("load"), false);
+	notices.show({ owner: "load", words: "Try again", retry: async () => {} });
+	notices.show({ owner: "table", words: "First turn" });
+	assert.equal(notices.hasNoticeFrom("load"), true);
+	assert.equal(notices.hasNoticeFrom("table"), true);
+	assert.equal(notices.hasNoticeFrom("other"), false);
+	close.dispatchEvent(new Event("click"));
+	assert.equal(notices.hasNoticeFrom("load"), false);
+	notices.withdraw("table");
+	assert.equal(notices.hasNoticeFrom("table"), false);
+});
+
+it("returns focus to the page heading when the opener has left the page", () => {
+	const { document, acknowledge } = openNoticePanel();
+	const attributes = new Map();
+	const heading = {
+		hasAttribute: (name) => attributes.has(name),
+		setAttribute: (name, value) => attributes.set(name, value),
+		focus() {
+			document.activeElement = heading;
+		},
+	};
+	document.querySelector = (selector) => (selector === "h1" ? heading : null);
+	const notices = bindNotices(document);
+	const opener = {
+		isConnected: false,
+		focus() {
+			assert.fail("an opener that left the page cannot take focus");
+		},
+	};
+	document.dispatchEvent(
+		Object.defineProperty(new Event("focusin"), "target", { value: opener }),
+	);
+	notices.show({ owner: "table", words: "First turn" });
+	document.activeElement = acknowledge;
+	acknowledge.dispatchEvent(new Event("click"));
+	assert.equal(document.activeElement, heading);
+	assert.equal(attributes.get("tabindex"), "-1");
 });
 
 for (const replacement of [

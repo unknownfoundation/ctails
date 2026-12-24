@@ -6,7 +6,7 @@ import { setupRegister } from "../../../../../support/cloudsunset/register-fixtu
 test("a pointer focus on search keeps the caret without a keyboard ring", (t) => {
 	const page = setupRegister(t);
 	bindRegisterFocus(() => false);
-	const field = page.select("q");
+	const field = page.select("find-input");
 	page.emit(field, "focus");
 	assert.equal(field.hasAttribute("data-quiet-focus"), true);
 	page.emit(field, "blur");

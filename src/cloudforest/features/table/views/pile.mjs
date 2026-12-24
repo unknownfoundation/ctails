@@ -9,7 +9,7 @@ import {
 import { formatSuitWord } from "../../../shared/suit-words.mjs";
 import { renderSuitShape } from "../../../shared/card.mjs";
 
-const CARD_BACK_MARKUP = '<span class="cb"></span>';
+const CARD_BACK_MARKUP = '<span class="card-back"></span>';
 const renderSuitButton = (suit, renderWord) =>
 	`        <button class="action-button" type="button" data-suit="${suit}" aria-label="${renderWord(formatSuitWord(suit))}"><span>${renderSuitShape(suit, renderWord)}</span></button>`;
 
@@ -31,7 +31,7 @@ export const renderPile = ({
 	heapDimensionsStyle,
 	deckBackCount,
 }) => `  <div class="heap" style="${heapDimensionsStyle}">
-    <div class="deck"><div class="stack">${CARD_BACK_MARKUP.repeat(deckBackCount)}<span class="deck-arrow" hidden aria-hidden="true">${use("deck-arrow", "", ' viewBox="0 0 24 24"')}</span><span class="pl count-badge ${DECK_BADGE_CLASS}" aria-hidden="true" hidden></span><button id="${DRAW_CARD}" type="button" aria-label="${renderWord("heap.draw")}" hidden></button></div><p class="lbl" data-label="heap.deck">${renderWord("heap.deck")}</p></div>
+    <div class="deck"><div class="stack">${CARD_BACK_MARKUP.repeat(deckBackCount)}<span class="deck-arrow" hidden aria-hidden="true">${use("deck-arrow", "", ' viewBox="0 0 24 24"')}</span><span class="place-mark count-badge ${DECK_BADGE_CLASS}" aria-hidden="true" hidden></span><button id="${DRAW_CARD}" type="button" aria-label="${renderWord("heap.draw")}" hidden></button></div><p class="deck-label" data-label="heap.deck">${renderWord("heap.deck")}</p></div>
     <div class="pile">
       <div class="pile-stack">
         <span class="top-card"></span>

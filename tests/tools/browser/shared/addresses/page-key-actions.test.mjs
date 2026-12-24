@@ -9,7 +9,7 @@ import {
 	stopFixtureTrees,
 } from "../../../../../scripts/shared/testing/fixtures/check-tree.mjs";
 
-it("RP.01 saves optional Forest and Balloon keyboard frames at both widths in the frames kind", (t) => {
+it("saves optional Forest and Balloon keyboard frames at both widths in the frames kind", (t) => {
 	t.after(stopFixtureTrees);
 	const paths = [
 		"tests/browser/shared/addresses/page-keys.test.mjs",
@@ -47,7 +47,7 @@ it("RP.01 saves optional Forest and Balloon keyboard frames at both widths in th
           until() {}, key() {}, settle() {}, close() {},
           read(expression) {
             const script = String(expression);
-            if (script.includes('document.activeElement.id')) return 'set-h';
+            if (script.includes('document.activeElement.id')) return 'set-heading';
             if (/sessionStorage\\.getItem\\(["']result-action["']\\)/.test(script)) {
               return 'Start new';
             }

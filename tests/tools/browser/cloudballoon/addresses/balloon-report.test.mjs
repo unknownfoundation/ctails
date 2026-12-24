@@ -9,7 +9,7 @@ import {
 	stopFixtureTrees,
 } from "../../../../../scripts/shared/testing/fixtures/check-tree.mjs";
 
-it("RP.01 saves the five Balloon source captures under a run named for each viewport width", (t) => {
+it("saves the five Balloon source captures under a run named for each viewport width", (t) => {
 	t.after(stopFixtureTrees);
 	const paths = [
 		"tests/browser/cloudballoon/addresses/balloon.mjs",

@@ -39,7 +39,7 @@ it("one or more presses during the first rise start one replay when it ends", (t
 	logo.finish("masthead-aerostat-rise");
 	assert.equal(logo.replaying(), true);
 	logo.press();
-	logo.finish("mh-again");
+	logo.finish("masthead-again");
 	assert.equal(logo.replaying(), false);
 });
 
@@ -49,7 +49,7 @@ it("an already finished entrance lets a press start the replay immediately", (t)
 	assert.equal(logo.replaying(), true);
 	logo.finish("masthead-aerostat-rise");
 	assert.equal(logo.replaying(), true);
-	logo.finish("mh-again");
+	logo.finish("masthead-again");
 	assert.equal(logo.replaying(), false);
 	logo.press();
 	assert.equal(logo.replaying(), true);

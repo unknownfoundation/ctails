@@ -11,7 +11,7 @@
 :root [hidden]:not([hidden="until-found"]) {
 	display: none;
 }
-html:not(.js) .fam-sound {
+html:not(.script-ready) .fam-sound {
 	display: none;
 }
 html {
@@ -60,9 +60,9 @@ button:disabled {
 	padding: 0;
 	border: 0;
 }
-/* the page is at least the window's height (body.ft-page); the foot closes the
+/* the page is at least the window's height (body.foot-page); the foot closes the
    main column and stands at the window's foot on a short page */
-.app {
+.application {
 	display: flex;
 	flex-direction: column;
 	flex: 1 0 auto;
@@ -73,10 +73,10 @@ button:disabled {
 	display: flex;
 	flex-direction: column;
 }
-@media (--q-desktop) {
-	.app {
+@media (--condition-desktop) {
+	.application {
 		display: grid;
-		grid-template-columns: var(--side-w) minmax(0, 1fr);
+		grid-template-columns: var(--side-width) minmax(0, 1fr);
 		align-items: stretch;
 	}
 	.main {
@@ -102,16 +102,16 @@ html {
 }
 a {
 	color: var(--ink);
-	text-decoration-thickness: var(--ul);
-	text-underline-offset: var(--ul-off);
+	text-decoration-thickness: var(--underline-thickness);
+	text-underline-offset: var(--underline-offset);
 }
 a:hover {
-	text-decoration-thickness: var(--ul-strong);
+	text-decoration-thickness: var(--underline-thickness-strong);
 }
 /* the ring is the keyboard's alone: what a script focuses and a person cannot tab to (a view's name, a jump's
    target, a dialog's title), and anything a script focused ([data-quiet], the page's script), draws none */
 :focus-visible {
-	outline: var(--focus-w) solid var(--focus);
+	outline: var(--focus-width) solid var(--focus);
 	outline-offset: var(--focus-off);
 }
 :focus:not(:focus-visible),
@@ -124,7 +124,7 @@ a:hover {
 	display: inline-block;
 	inline-size: var(--sign);
 	block-size: var(--sign);
-	margin-inline-start: var(--s-1);
+	margin-inline-start: var(--space-1);
 	vertical-align: var(--icon-drop);
 	background: currentColor;
 	mask: var(--leaving-mark) center / contain no-repeat;
@@ -137,18 +137,18 @@ a:hover {
 }
 /* the first stop, under the bar, in sight only while it holds the keyboard's focus */
 .skip {
-	top: var(--s-8);
+	top: var(--space-8);
 	z-index: 70;
-	border-radius: var(--r-icon);
+	border-radius: var(--radius-icon);
 	background: var(--ink);
 	color: var(--paper);
-	font-weight: var(--w-strong);
+	font-weight: var(--weight-strong);
 	transform: translateY(-300%);
 }
 .skip:focus-visible {
 	transform: none;
 }
-@media (--q-forced-colors) {
+@media (--condition-forced-colors) {
 	.out {
 		forced-color-adjust: none;
 		background: LinkText;

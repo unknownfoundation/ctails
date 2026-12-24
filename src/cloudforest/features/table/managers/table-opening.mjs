@@ -69,7 +69,7 @@ export function bindTableOpening({
 	applyBackCover: rememberBackCoverInput,
 	clearPreviousView: resetPreviousViewInput,
 	clearTurnLightHold: releaseTurnLightInput,
-	applyPlayingPosition: paintPlayingInput,
+	applyPlayingPosition: applyPlayingPositionInput,
 	loadBoardViews: loadBoardViewsInput,
 	readBoardDetail: readBoardDetailInput,
 	paintShufflePreview: previewShuffleInput,
@@ -93,7 +93,7 @@ export function bindTableOpening({
 	applyBackCover = rememberBackCoverInput;
 	clearPreviousView = resetPreviousViewInput;
 	clearTurnLightHold = releaseTurnLightInput;
-	applyPlayingPosition = paintPlayingInput;
+	applyPlayingPosition = applyPlayingPositionInput;
 	loadBoardViews = loadBoardViewsInput;
 	readBoardDetail = readBoardDetailInput;
 	paintShufflePreview = previewShuffleInput;

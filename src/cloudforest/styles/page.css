@@ -7,7 +7,7 @@
 html[data-opening-table] main[data-screen="setup"] > .opening-table {
 	display: grid;
 	place-items: center;
-	min-block-size: calc(100svh - var(--fam-h));
+	min-block-size: calc(100svh - var(--fam-height));
 	background: var(--night);
 }
 .opening-table .masthead-small {
@@ -18,9 +18,9 @@ main[data-screen="setup"] > .table,
 main[data-screen="end"] > .table {
 	display: none;
 }
-.mk {
-	inline-size: var(--icon-lg);
-	block-size: var(--icon-lg);
+.verdict-mark {
+	inline-size: var(--icon-large);
+	block-size: var(--icon-large);
 	flex: none;
 	fill: var(--ok);
 }
@@ -29,30 +29,30 @@ main[data-screen="end"] > .table {
 	[data-screen-class="small-desktop"],
 	[data-screen-class="desktop"]
 ) {
-	--fam-h: calc(var(--s-7) + var(--s-1) + var(--surface-hair));
+	--fam-height: calc(var(--space-7) + var(--space-1) + var(--surface-hair));
 }
 :root:is(
 	[data-screen-class="tablet"],
 	[data-screen-class="small-desktop"],
 	[data-screen-class="desktop"]
 ) {
-	--gutter: var(--s-5);
-	--head-h: var(--s-8);
-	--game-portrait: var(--s-7);
-	--cw-deck: calc(var(--s-8) + var(--s-5));
-	--cw-pile: calc(var(--s-8) + var(--s-6));
-	--lamp-w: calc(var(--s-7) + var(--s-4));
+	--gutter: var(--space-5);
+	--head-height: var(--space-8);
+	--game-portrait: var(--space-7);
+	--card-width-deck: calc(var(--space-8) + var(--space-5));
+	--card-width-pile: calc(var(--space-8) + var(--space-6));
+	--lamp-width: calc(var(--space-7) + var(--space-4));
 }
 :root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"]) {
-	--face-w: calc(var(--s-8) * 2);
+	--face-width: calc(var(--space-8) * 2);
 }
 :root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"]) {
-	--default-card-width: calc(var(--s-8) * 2 + var(--s-2));
-	--game-portrait: calc(var(--s-7) + var(--s-2));
+	--default-card-width: calc(var(--space-8) * 2 + var(--space-2));
+	--game-portrait: calc(var(--space-7) + var(--space-2));
 	--stump-top: 0px;
-	--stump-w: 100%;
+	--stump-width: 100%;
 	--stump-x: 0%;
-	--grove-shift: calc(var(--s-8) * -1);
+	--grove-shift: calc(var(--space-8) * -1);
 }
 *,
 *::before,
@@ -68,7 +68,7 @@ html {
 /* under a short page the window's foot continues the foot's tone */
 body {
 	margin: 0;
-	font: var(--t-1) / var(--lh-text) var(--text);
+	font: var(--type-1) / var(--line-height-text) var(--text);
 	color: var(--ink);
 	background: var(--night);
 }
@@ -77,7 +77,7 @@ body {
 	color: var(--gold-ink);
 }
 :focus-visible {
-	outline: var(--focus-w) solid var(--ink);
+	outline: var(--focus-width) solid var(--ink);
 	outline-offset: var(--focus-off);
 }
 /* Script-focused headings and focus returned after a pointer press draw no keyboard ring. */
@@ -87,7 +87,7 @@ body {
 }
 a {
 	color: inherit;
-	text-underline-offset: var(--ul-off);
+	text-underline-offset: var(--underline-offset);
 	text-decoration-thickness: var(--surface-hair);
 }
 button {
@@ -99,7 +99,7 @@ h1,
 h2,
 h3 {
 	font-family: var(--display);
-	line-height: var(--lh-tight);
+	line-height: var(--line-height-tight);
 	margin: 0;
 }
 p,
@@ -123,13 +123,13 @@ fieldset {
 }
 .skip {
 	position: absolute;
-	inset-inline-start: var(--s-2);
-	inset-block-start: var(--s-2);
+	inset-inline-start: var(--space-2);
+	inset-block-start: var(--space-2);
 	z-index: 60;
-	padding: var(--s-2) var(--s-3);
+	padding: var(--space-2) var(--space-3);
 	background: var(--gold);
 	color: var(--gold-ink);
-	border-radius: var(--r-2);
+	border-radius: var(--radius-2);
 	transform: translateY(-200%);
 }
 .skip {
@@ -149,7 +149,7 @@ main[data-screen="end"] > .end {
 	display: block;
 }
 html[data-opening-table] main[data-screen="setup"] > .setup,
-html[data-opening-table] footer.ft {
+html[data-opening-table] footer.foot {
 	display: none;
 }
 button.action-button {
@@ -158,22 +158,22 @@ button.action-button {
 .verdict {
 	display: inline-flex;
 	align-items: center;
-	padding: var(--s-1) var(--s-3);
-	border-radius: var(--r-1);
+	padding: var(--space-1) var(--space-3);
+	border-radius: var(--radius-1);
 	rotate: var(--stamp-tilt);
 	color: var(--paper);
-	font: 800 var(--t-2) / var(--lh-tight) var(--display);
+	font: 800 var(--type-2) / var(--line-height-tight) var(--display);
 	text-transform: uppercase;
 	letter-spacing: var(--track);
 }
 
-.no-js button {
+.script-not-ready button {
 	display: none;
 }
 .sheet {
 	max-inline-size: var(--sheet-max);
 	margin-inline: auto;
-	padding: 0 var(--gutter) var(--s-7);
+	padding: 0 var(--gutter) var(--space-7);
 }
 .sheet-head .title,
 .sheet-head .tools {
@@ -185,11 +185,11 @@ button.action-button {
    its track), the track in the paper's well; on the night the thumb green (5.60:1) on the deep night */
 .dialog-sheet,
 .set-pages,
-.r-body,
+.rules-body,
 .face,
 .question-body {
 	scrollbar-width: thin;
-	scrollbar-color: var(--paper-edge) var(--paper-d);
+	scrollbar-color: var(--paper-edge) var(--paper-dark);
 }
 .critter svg,
 .sleep {
@@ -197,25 +197,25 @@ button.action-button {
 	overflow: visible;
 }
 /* a window shorter than 768 in the tablet's arrangement (1280 x 720): shrink the central pieces to leave room for the hands */
-@media (--q-page-short) {
+@media (--condition-page-short) {
 	:root:is(
 		[data-screen-class="tablet"],
 		[data-screen-class="small-desktop"],
 		[data-screen-class="desktop"]
 	) {
-		--default-card-width: calc(var(--s-8) + var(--s-6));
-		--cw-deck: calc(var(--s-7) + var(--s-3));
-		--cw-pile: calc(var(--s-8) + var(--s-2));
-		--lamp-w: var(--s-7);
+		--default-card-width: calc(var(--space-8) + var(--space-6));
+		--card-width-deck: calc(var(--space-7) + var(--space-3));
+		--card-width-pile: calc(var(--space-8) + var(--space-2));
+		--lamp-width: var(--space-7);
 	}
 }
 /* A panel is paper, so the family's source chips on it take the paper's colours, as in a sheet. */
 .panel {
-	--l-bg: var(--paper);
-	--l-ink: var(--paper-ink);
-	--l-edge: var(--paper-edge);
-	--l-focus: var(--paper-ink);
-	padding: var(--s-4);
+	--local-background: var(--paper);
+	--local-ink: var(--paper-ink);
+	--local-edge: var(--paper-edge);
+	--local-focus: var(--paper-ink);
+	padding: var(--space-4);
 	border-radius: var(--sheet-corner);
 	background: var(--paper);
 	color: var(--paper-ink);
@@ -225,7 +225,7 @@ button.action-button {
 	outline-color: var(--paper-ink);
 }
 .panel h2 {
-	font: 700 var(--t-3) / var(--lh-tight) var(--display);
+	font: 700 var(--type-3) / var(--line-height-tight) var(--display);
 }
 .panel a {
 	color: var(--paper-ink);

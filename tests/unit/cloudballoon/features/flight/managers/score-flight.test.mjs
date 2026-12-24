@@ -21,20 +21,20 @@ it("applies the supplied height and length to the scene and updates the right-co
 	};
 	const flag = { dataset: {} };
 	supplyQuizDocument(test, {
-		nodes: { ".world": world, ".flag-n": flag },
+		nodes: { ".world": world, ".flag-number": flag },
 		words: { "question.right": "{n} right" },
 	});
 	showFlightScore({ height: 2.25, steps: 20, right: 7 });
 	assert.deepEqual(
 		[...style],
 		[
-			["--h", 2.25],
+			["--balloon-height", 2.25],
 			["--steps", 20],
 		],
 	);
 	assert.equal(flag.textContent, "7 right");
 	showInitialScore();
-	assert.equal(style.get("--h"), 0);
+	assert.equal(style.get("--balloon-height"), 0);
 	assert.equal(style.get("--steps"), 20);
 	assert.deepEqual(cleared, ["ending", "landing", "sun-right", "sun-wrong"]);
 });

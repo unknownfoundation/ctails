@@ -1,6 +1,6 @@
 .skip,
 .skip-link {
 	position: absolute;
-	left: var(--s-4);
-	padding: var(--s-2) var(--s-4);
+	left: var(--space-4);
+	padding: var(--space-2) var(--space-4);
 }

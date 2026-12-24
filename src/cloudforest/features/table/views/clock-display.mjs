@@ -38,7 +38,7 @@ export function paintQuestionClockWords(
 	message,
 	isWarning,
 ) {
-	selectElements(".t-word", questionWindow).forEach((element) => {
+	selectElements(".timer-word", questionWindow).forEach((element) => {
 		element.removeAttribute("aria-live");
 		if (element.textContent !== message) element.textContent = message;
 		element.classList.toggle("signal-word", isWarning);

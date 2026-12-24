@@ -1,12 +1,13 @@
 import { PECK_DELAY_MS } from "../config/scene-motion.mjs";
-// The natural peck starts ten seconds after the page opens. An addressed peck waits for sight.
+// An addressed peck waits for sight. The natural peck, once due, waits for sight and for an awake heron.
 
 export function bindHeronPeck({ forced, awake, schedule, play, stop }) {
 	let isDue = forced;
 	let hasPlayed = false;
+	let isInView = false;
 
 	function startDuePeck() {
-		if (!isDue || hasPlayed || (!forced && !awake())) return;
+		if (!isDue || hasPlayed || !isInView || (!forced && !awake())) return;
 		hasPlayed = true;
 		play();
 	}
@@ -17,8 +18,10 @@ export function bindHeronPeck({ forced, awake, schedule, play, stop }) {
 			startDuePeck();
 		}, PECK_DELAY_MS);
 
-	return (isVisible) => {
-		if (isVisible) startDuePeck();
+	// Called with no argument, it asks again with the sight the heron last had.
+	return (isVisible = isInView) => {
+		isInView = isVisible;
+		if (isInView) startDuePeck();
 		else if (hasPlayed) stop();
 	};
 }

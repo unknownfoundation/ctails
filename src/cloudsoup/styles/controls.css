@@ -11,7 +11,7 @@
 [data-product="cloudsoup"]
 	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 	.press-control {
-	--press-padding: 0 var(--s-4);
+	--press-padding: 0 var(--space-4);
 }
 [data-product="cloudsoup"]
 	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
@@ -22,12 +22,12 @@
 	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 	:is(.action-button > span, .press-control > .press-face) {
 	box-shadow: inset 0 0 0 var(--line-3) var(--ink);
-	line-height: var(--lh-text);
+	line-height: var(--line-height-text);
 }
 [data-product="cloudsoup"]
 	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 	:is(.action-button, .press-control):focus-visible {
-	outline: var(--focus-w) solid var(--button-ring);
+	outline: var(--focus-width) solid var(--button-ring);
 	outline-offset: var(--focus-off);
 	box-shadow: 0 0 0 var(--focus-off) var(--paper);
 }
@@ -35,8 +35,8 @@
 	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 	.action-button
 	svg {
-	inline-size: var(--icon-s);
-	block-size: var(--icon-s);
+	inline-size: var(--icon-small);
+	block-size: var(--icon-small);
 	fill: none;
 	stroke: currentColor;
 	stroke-width: var(--line-2);
@@ -62,17 +62,17 @@
 	opacity: 0;
 }
 
-@media (--q-precise-hover) {
+@media (--condition-precise-hover) {
 	[data-product="cloudsoup"]
 		:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 		:is(.action-button, .press-control):hover:not(:disabled)
 		> :is(span, .press-face) {
 		text-decoration: underline;
-		text-decoration-thickness: var(--ul);
-		text-underline-offset: var(--ul-off);
+		text-decoration-thickness: var(--underline-thickness);
+		text-underline-offset: var(--underline-offset);
 	}
 }
-@media (--q-imprecise-input) {
+@media (--condition-imprecise-input) {
 	[data-product="cloudsoup"]
 		:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 		:is(.action-button, .press-control):hover:not(:active)

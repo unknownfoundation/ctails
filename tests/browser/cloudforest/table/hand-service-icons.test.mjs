@@ -33,7 +33,7 @@ const measureHand = () => {
 			},
 			rim: card.getBoundingClientRect().toJSON(),
 			corner: corner.toJSON(),
-			hasRank: Boolean(card.querySelector(".corner .rk")),
+			hasRank: Boolean(card.querySelector(".corner .rank")),
 			hasSuit: Boolean(card.querySelector(".corner .sign")),
 			clearance: bounds ? bounds.top - corner.bottom : null,
 		};

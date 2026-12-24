@@ -93,7 +93,7 @@ it("The page builder takes the engine with the existing Balloon features and adm
 			bundle,
 		});
 		await page.ready;
-		assert.equal(page.select("#d-about").open, opens);
+		assert.equal(page.select("#dialog-about").open, opens);
 	}
 });
 

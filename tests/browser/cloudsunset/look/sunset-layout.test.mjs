@@ -108,7 +108,7 @@ const readEntry = () => {
 };
 
 const readSchedules = () => {
-	return [...document.querySelectorAll(".sec-lists a")].map((link) => {
+	return [...document.querySelectorAll(".section-lists a")].map((link) => {
 		const words = document.createRange();
 		words.selectNodeContents(link.querySelector("span"));
 		const { left, top, width } = link.getBoundingClientRect();
@@ -217,13 +217,13 @@ test.describe("Cloud Sunset register layout", () => {
 		"E9",
 		"the section heads stick and every section, versions included, starts its list on one rail",
 		"",
-		".sec-versions",
+		".section-versions",
 		[VIEWS[1]],
 		async () => {
 			const groups =
-				await tab.js(`[...document.querySelectorAll('#register .sec')].map(section => {
-        const head = section.querySelector('.sec-head');
-        const list = section.querySelector('.sec-body');
+				await tab.js(`[...document.querySelectorAll('#register .section')].map(section => {
+        const head = section.querySelector('.section-head');
+        const list = section.querySelector('.section-body');
         return {position:getComputedStyle(head).position, listLeft:list.getBoundingClientRect().left};
       })`);
 			assert.ok(groups.length > 0);
@@ -251,7 +251,7 @@ test.describe("Cloud Sunset register layout", () => {
 			await tab.js(`document.documentElement.classList.add('is-entered')`);
 			assert.ok(await tab.press(logo));
 			const playing = await tab.js(`(() => {
-      const sun=${logo}.querySelector('.mh-sun');
+      const sun=${logo}.querySelector('.masthead-sun');
       window.firstSinking=sun.getAnimations()[0];
       return {again:${logo}.classList.contains('is-again'),playing:Boolean(window.firstSinking)};
     })()`);
@@ -260,7 +260,7 @@ test.describe("Cloud Sunset register layout", () => {
 			// a restart would take the class off and put it back, and the sun would carry a new animation
 			assert.equal(
 				await tab.js(
-					`${logo}.querySelector('.mh-sun').getAnimations()[0]===window.firstSinking`,
+					`${logo}.querySelector('.masthead-sun').getAnimations()[0]===window.firstSinking`,
 				),
 				true,
 			);
@@ -281,7 +281,7 @@ test.describe("Cloud Sunset register layout", () => {
       const year=${year};
       const control=year.querySelector('summary');
       const rows=[...year.querySelectorAll('.rows .row')];
-      return {open:year.open,count:Number(control.querySelector('.sub-n').textContent),
+      return {open:year.open,count:Number(control.querySelector('.group-count').textContent),
         rows:rows.length,shown:rows[0].checkVisibility({contentVisibilityAuto:true})};
     })()`);
 			await tab.js(
@@ -302,13 +302,13 @@ test.describe("Cloud Sunset register layout", () => {
 			assert.deepEqual(await read(), closed);
 			const search = await tab.js(`${year}.querySelector('.row').dataset.name`);
 			await tab.js(`(() => {
-      const input=document.querySelector('#q');
+      const input=document.querySelector('#find-input');
       input.value=${JSON.stringify(search)};
       input.dispatchEvent(new Event('input'));
     })()`);
 			assert.equal((await read()).open, true);
 			await tab.js(`(() => {
-      const input=document.querySelector('#q');
+      const input=document.querySelector('#find-input');
       input.value='';
       input.dispatchEvent(new Event('input'));
     })()`);
@@ -320,7 +320,7 @@ test.describe("Cloud Sunset register layout", () => {
 		"FN.10",
 		"schedule links have equal tile widths and keep a label on one line",
 		"#lambda-nodejs22-x",
-		".sec-lists",
+		".section-lists",
 		[...VIEWS, INTERMEDIATE],
 		async (view) => {
 			const tiles = await tab.js(`(${readSchedules})()`);

@@ -19,11 +19,11 @@ import { openFamilyRulePreview } from "./family-rule-preview.mjs";
 // A measured rule may differ from its content box by a rounded pixel of layout.
 const RENDERING_TOLERANCE = 1;
 const ACTION_WINDOWS = [
-	["cloudballoon", "?state=setup", "#d-set:modal", ["Back", "Start"]],
+	["cloudballoon", "?state=setup", "#dialog-set:modal", ["Back", "Start"]],
 	[
 		"cloudballoon",
 		"?state=setup&load=failed",
-		"#d-set:modal",
+		"#dialog-set:modal",
 		["Back", "Start"],
 	],
 	[
@@ -41,16 +41,21 @@ const ACTION_WINDOWS = [
 	[
 		"cloudballoon",
 		"?state=question&dialog=leave",
-		"#d-leave:modal",
+		"#dialog-leave:modal",
 		["Keep answering", "Leave quiz"],
 	],
 	[
 		"cloudballoon",
 		"?state=question&dialog=away",
-		"#d-away:modal",
+		"#dialog-away:modal",
 		["Resume quiz"],
 	],
-	["cloudballoon", "?state=home&dialog=about", "#d-about:modal", ["Close"]],
+	[
+		"cloudballoon",
+		"?state=home&dialog=about",
+		"#dialog-about:modal",
+		["Close"],
+	],
 	["cloudforest", "?state=picked", "#question-window[open]", ["Choose"]],
 	[
 		"cloudforest",

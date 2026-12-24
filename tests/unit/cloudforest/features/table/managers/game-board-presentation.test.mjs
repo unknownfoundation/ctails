@@ -59,14 +59,17 @@ describe("The slots on the playing table", () => {
 			card: () => ({
 				area: "business-applications",
 				kind: "what",
-				face: '<span class="card"><b class="rk" data-field="x">2</b></span>',
+				face: '<span class="card"><b class="rank" data-field="x">2</b></span>',
 			}),
 			areaNames: { "business-applications": "Business applications" },
 			flashWorth: () => 200,
 		}).html;
 		assert.match(html, /data-field="cloudforest\/deck\/cards.json"/);
 		assert.equal((html.match(/data-card=/g) ?? []).length, 2);
-		assert.equal((html.match(/<b class="rk worth">200<\/b>/g) ?? []).length, 2);
+		assert.equal(
+			(html.match(/<b class="rank worth">200<\/b>/g) ?? []).length,
+			2,
+		);
 		assert.doesNotMatch(html, /points/);
 	});
 });

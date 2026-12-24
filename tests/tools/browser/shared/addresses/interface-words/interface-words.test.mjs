@@ -59,7 +59,7 @@ test("the word runner attributes headings from CSS in its ignored pseudo build",
 	]);
 });
 
-test("WC.03 a runtime text, attribute and pseudo-element name their address, state, width and selector", () => {
+test("a runtime text, attribute and pseudo-element name their address, state, width and selector", () => {
 	const facts = indexFacts(["Service selection"]);
 	assert.deepEqual(
 		findStateWords(
@@ -82,7 +82,7 @@ test("WC.03 a runtime text, attribute and pseudo-element name their address, sta
 	);
 });
 
-test("WC.03 a fact covers only its full occurrence, and cannot cover generated CSS text", () => {
+test("a fact covers only its full occurrence, and cannot cover generated CSS text", () => {
 	const facts = indexFacts(["Service selection"]);
 	assert.deepEqual(
 		findStateWords(
@@ -102,7 +102,7 @@ test("WC.03 a fact covers only its full occurrence, and cannot cover generated C
 	);
 });
 
-test("SP.05 only the exact full source address covers its visible and accessible words", () => {
+test("only the exact full source address covers its visible and accessible words", () => {
 	const href = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
 	const address = { href, peers: [href], whole: href, full: true };
 	assert.deepEqual(

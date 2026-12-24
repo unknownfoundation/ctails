@@ -7,7 +7,7 @@ export default {
 			tokens: [
 				{
 					name: "--section-gap",
-					$value: "var(--s-5)",
+					$value: "var(--space-5)",
 				},
 				{
 					name: "--layer-sheet-veil",
@@ -28,12 +28,12 @@ export default {
 				},
 				{
 					name: "--reading-sheet-width",
-					$value: "calc(var(--s-8) * 10)",
+					$value: "calc(var(--space-8) * 10)",
 					$description: "Width cap of the About reading shell",
 				},
 				{
 					name: "--reading-sheet-inset",
-					$value: "var(--s-5)",
+					$value: "var(--space-5)",
 					$description:
 						"Padding around the reading shell, independent of the section gap",
 				},
@@ -56,15 +56,18 @@ export default {
 			tokens: [
 				{
 					name: "--type-body",
-					$value: "var(--text-w) var(--t-1)/var(--lh-text) var(--face-text)",
+					$value:
+						"var(--text-weight) var(--type-1)/var(--line-height-text) var(--face-text)",
 				},
 				{
 					name: "--type-subheading",
-					$value: "var(--w-head) var(--t-2)/var(--lh-tight) var(--face-head)",
+					$value:
+						"var(--weight-head) var(--type-2)/var(--line-height-tight) var(--face-head)",
 				},
 				{
 					name: "--type-label",
-					$value: "var(--label-w) var(--t-1)/var(--lh-wrap) var(--face-text)",
+					$value:
+						"var(--label-weight) var(--type-1)/var(--line-height-wrap) var(--face-text)",
 				},
 			],
 		},

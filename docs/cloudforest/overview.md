@@ -30,7 +30,7 @@ The answering seat remains in turn until its window closes. The next seat to act
 
 The Design System shows the turn cue, card markings and question window. Every game’s rules window links to the deck page, which names each part of a card.
 
-The selected game’s rules say what starts the clock. Rules holds both clocks until Back returns directly to play. The shared [answer clock settings](config.md#answer-clock) describe its warning thresholds and covers.
+The selected game’s rules say what starts the clock. Rules holds both clocks until Back returns directly to play. The shared [answer clock settings](../../src/cloudforest/config/site.mjs) describe its warning thresholds and covers.
 
 The table’s “Pause” and lantern pause the table. During play, the table’s “End game”, the Cloud Forest link and browser Back open the same confirmation. “Keep playing” or Escape returns to the held table. “Restart game” starts the same game again.
 
@@ -44,13 +44,13 @@ The final standings show each seat’s name, animal, place, score and right answ
 
 ## Review a Table
 
-Open the setup, table, rules and end addresses from the state list. [States](states.md) · [Keyboard](keyboard.md)
+Open the setup, table, rules and end addresses from the [page registry](../../src/cloudforest/page-registry.mjs); the [address parameters](../../src/cloudforest/parameters.mjs) say what each takes. The [keyboard map](../../src/cloudforest/config/keyboard.mjs) lists the table’s actions.
 
-Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../development/tests.md#browser-runs). [Testing](../development/tests.md) covers the table and game rule tests.
+A comparison needs a [reference build or design](../development/tests.md#browser-runs). [Testing](../development/tests.md) covers the table and game rule tests.
 
 ## Maintain the Game
 
-[Data](data.md) owns deck records and review fixtures. [Configuration](config.md) explains how the rule settings shape offers and play. [Played Games](played-games.md) explains how to measure game length and replay a seed. [Assets](assets.md) identifies the game’s drawings.
+The records under [`data/cloudforest/`](../../data/cloudforest/) own the deck records and review fixtures. The [settings](../../src/cloudforest/config/) and each game’s [rule settings](../../src/cloudforest/config/rules/) shape offers and play. [Played Games](played-games.md) explains how to measure game length and replay a seed. [Assets](assets.md) identifies the game’s drawings.
 
 Edit Forest’s labels in its locale namespaces. The [interface words reference](../family/locales.md) explains how the rule sheets fill slots in their text.
 

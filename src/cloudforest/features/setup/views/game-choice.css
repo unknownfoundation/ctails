@@ -1,12 +1,12 @@
 /* the setup's head stands where the board's does: the full width, the board's gutter; the large masthead
    is its h1, "Forest" heavy in the gold with the logo's small star */
 .setup .screen-head {
-	min-block-size: var(--head-h);
-	padding-block: var(--s-3);
+	min-block-size: var(--head-height);
+	padding-block: var(--space-3);
 }
 .setup .masthead-block {
-	--mh-ink: var(--ink);
-	flex: 1 1 var(--mh-basis);
+	--masthead-ink: var(--ink);
+	flex: 1 1 var(--masthead-basis);
 }
 /* the small masthead beside a page's name: its own width (the family's container would give it none in a grid) */
 .title .masthead-small {
@@ -16,17 +16,17 @@
 	color: var(--gold);
 }
 
-.mh-twinkle {
+.masthead-twinkle {
 	transform-box: fill-box;
 	transform-origin: center;
 }
-.masthead-logo.m-twinkle .mh-twinkle {
-	animation: twinkle var(--d-6) var(--e-in-out);
+.masthead-logo.motion-twinkle .masthead-twinkle {
+	animation: twinkle var(--duration-6) var(--easing-in-out);
 }
 
 /* An unavailable game keeps its Rules link and explains why its start control is disabled. */
 .game.is-off {
-	background: var(--paper-d);
+	background: var(--paper-dark);
 	color: var(--paper-muted);
 	box-shadow: none;
 	outline: var(--surface-hair) solid var(--paper-muted);
@@ -39,56 +39,56 @@
 .game.is-off:hover:not(:active) {
 	translate: none;
 }
-.g-reason {
-	font-size: var(--t-1);
+.game-reason {
+	font-size: var(--type-1);
 	font-weight: 700;
 }
-.mh-star {
+.masthead-star {
 	display: inline-block;
-	inline-size: var(--mh-star);
-	block-size: var(--mh-star);
-	margin-inline-start: var(--mh-star-gap);
+	inline-size: var(--masthead-star);
+	block-size: var(--masthead-star);
+	margin-inline-start: var(--masthead-star-gap);
 	vertical-align: top;
 	fill: var(--gold);
 }
 .choose-heading {
 	max-inline-size: var(--games-width);
-	margin: 0 auto var(--s-5);
-	font: 700 var(--t-4) / var(--lh-tight) var(--display);
+	margin: 0 auto var(--space-5);
+	font: 700 var(--type-4) / var(--line-height-tight) var(--display);
 }
 /* The catalogue card and its independent Rules control both remain reachable. */
 .games {
 	display: grid;
-	gap: var(--s-5);
+	gap: var(--space-5);
 	max-inline-size: var(--games-width);
 	margin: 0 auto;
 	padding: 0;
 	list-style: none;
 }
-.g-mark {
+.game-mark {
 	grid-area: mark;
 	inline-size: var(--catalogue-game-mark);
 	block-size: var(--catalogue-game-mark);
 	overflow: visible;
 }
-.g-words {
+.game-words {
 	grid-area: words;
 	display: grid;
-	gap: var(--s-1);
+	gap: var(--space-1);
 }
-.g-acts {
+.game-actions {
 	grid-area: acts;
 	position: relative;
 	z-index: 1;
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: var(--s-2);
+	gap: var(--space-2);
 }
 /* the game's rules page is linked as the sites link a source: the same quiet outlined chip, its face, corner, type and
    press, so a link looks one way across the four sites; it opens in the same tab, so it carries no outward mark. Its
    empty strip reaches the target's height, above the card's own press */
-.game .g-rules {
+.game .game-rules {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
@@ -100,39 +100,39 @@
 	box-shadow: inset 0 0 0 var(--surface-hair) var(--paper-edge);
 	color: var(--paper-ink);
 	font: var(--type-label);
-	line-height: var(--lh-wrap);
+	line-height: var(--line-height-wrap);
 	text-decoration: none;
 	cursor: pointer;
 }
-.game .g-rules::after {
+.game .game-rules::after {
 	content: "";
 	position: absolute;
 	inset-inline: 0;
 	inset-block: var(--link-chip-target-inset);
 }
-.game .g-rules:hover {
+.game .game-rules:hover {
 	box-shadow: inset 0 0 0 var(--underline) var(--paper-edge);
 }
-.game .g-rules:active {
+.game .game-rules:active {
 	box-shadow: inset 0 0 0 var(--line) var(--paper-edge);
 }
-.game .g-rules:focus-visible {
+.game .game-rules:focus-visible {
 	outline: var(--line) solid var(--paper-ink);
 	outline-offset: var(--ring-gap);
 }
-@media (--q-forced-colors) {
-	.game .g-rules {
+@media (--condition-forced-colors) {
+	.game .game-rules {
 		border: var(--ring-gap) solid CanvasText;
 	}
 }
-.g-seats {
+.game-seats {
 	color: var(--paper-muted);
 }
 /* the card's one press: a real button over the whole card (its name the game's, Enter and Space open), no face
    of its own; the card lifts on hover (below) and sinks a press onto its shadow while pressed; the ring is the
    keyboard's alone, round the card (a pointer's press, or the focus given back after a pointer closed the dialog, draws
    none: data-quiet-focus) */
-.g-open {
+.game-open {
 	position: absolute;
 	inset: 0;
 	z-index: 0;
@@ -143,61 +143,56 @@
 	background: none;
 	cursor: pointer;
 }
-.g-open:focus,
-.g-open:focus-visible {
+.game-open:focus,
+.game-open:focus-visible {
 	outline: none;
 }
-.game:has(.g-open:active) {
+.game:has(.game-open:active) {
 	translate: 0 var(--control-press-depth);
 }
-.game:has(.g-open:focus-visible:not([data-quiet-focus])) {
-	outline: var(--focus-w) solid var(--ink);
-	outline-offset: var(--s-3);
+.game:has(.game-open:focus-visible:not([data-quiet-focus])) {
+	outline: var(--focus-width) solid var(--ink);
+	outline-offset: var(--space-3);
 }
 /* the game's marks: the forest's palette, each thing's flat shadow in the paper's darker tone */
-.gm-sh {
-	fill: var(--paper-d);
+.game-mark-shadow {
+	fill: var(--paper-dark);
 }
-.gm-g {
+.game-mark-green {
 	fill: var(--green);
 }
-.gm-gd {
-	fill: var(--green-d);
+.game-mark-green-dark {
+	fill: var(--green-dark);
 }
-.gm-gold {
+.game-mark-gold {
 	fill: var(--gold);
 }
-.gm-goldd {
-	fill: var(--gold-d);
+.game-mark-gold-dark {
+	fill: var(--gold-dark);
 }
-.gm-whatd {
-	fill: var(--what-f);
+.game-mark-what-field {
+	fill: var(--what-field);
 }
-.gm-wood {
+.game-mark-wood {
 	fill: var(--wood);
 }
-.gm-woodd {
-	fill: var(--wood-d);
+.game-mark-wood-dark {
+	fill: var(--wood-dark);
 }
-.gm-what {
+.game-mark-what {
 	fill: var(--what);
 }
-.gm-when {
+.game-mark-when {
 	fill: var(--when);
 }
-.gm-cut {
+.game-mark-cut {
 	fill: var(--paper);
 }
-.gm-arc {
+.game-mark-arc {
 	fill: none;
 	stroke: var(--gold);
 	stroke-width: 4.5;
 	stroke-linecap: round;
-}
-.gm-l {
-	font: 900 var(--gm-letter) var(--display);
-	fill: var(--paper);
-	text-anchor: middle;
 }
 /* Four games form complete rows at each catalogue width. */
 .setup {
@@ -211,13 +206,13 @@
 	)
 ) {
 	.setup {
-		--games-width: calc(var(--card-max) * 2 + var(--s-5));
+		--games-width: calc(var(--card-max) * 2 + var(--space-5));
 	}
 	.games {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
-	.g-mark {
-		--catalogue-game-mark: calc(var(--s-8) + var(--s-6));
+	.game-mark {
+		--catalogue-game-mark: calc(var(--space-8) + var(--space-6));
 	}
 }
 @scope (:root[data-screen-class="desktop"]) {
@@ -228,8 +223,8 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
-.grp .sub {
-	margin-block-start: var(--s-2);
+.group .subtitle {
+	margin-block-start: var(--space-2);
 	color: var(--paper-muted);
 }
 .setup {
@@ -245,6 +240,6 @@
 ) {
 	main[data-screen="setup"] > .setup {
 		flex: 1 0 auto;
-		padding-block-end: calc(var(--frow-h) + var(--s-4));
+		padding-block-end: calc(var(--forest-row-height) + var(--space-4));
 	}
 }

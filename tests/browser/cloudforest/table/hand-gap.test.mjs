@@ -55,7 +55,7 @@ const measureHands = () => {
 			if (!hand.checkVisibility()) return [];
 			const faces = [...hand.querySelectorAll("li:not(.gone,.drawn) .card")];
 			const captionGaps = faces.slice(0, -1).flatMap((card, index) => {
-				const caption = card.querySelector(".caption .ib");
+				const caption = card.querySelector(".caption .icon-backing");
 				return caption
 					? [
 							faces[index + 1].getBoundingClientRect().left -
@@ -68,7 +68,7 @@ const measureHands = () => {
 				isTurn && !hand.hasAttribute("data-hand-scroll")
 					? faces
 							.flatMap((card) =>
-								[...card.querySelectorAll(".caption .ib, .corner")]
+								[...card.querySelectorAll(".caption .icon-backing, .corner")]
 									.filter((mark) => mark.checkVisibility())
 									.map((mark) => {
 										const { left, right, top, height } =
@@ -127,8 +127,8 @@ const measureHands = () => {
 			const captionEdge = Math.max(
 				...[...hand.querySelectorAll("li:not(:last-child) .card")].map(
 					(card) =>
-						card.querySelector(".caption .ib").getBoundingClientRect().right -
-						card.getBoundingClientRect().left,
+						card.querySelector(".caption .icon-backing").getBoundingClientRect()
+							.right - card.getBoundingClientRect().left,
 				),
 			);
 			tilted.forEach(([li, rotate, transition]) => {

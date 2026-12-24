@@ -31,7 +31,7 @@ const CSS_SELECTOR_AT_RULE = /^@(?:scope|nest)\b|^@supports\s+selector\(/i;
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
 const HTML_TAG = /<[a-z]/i;
 const CLASS_SEPARATOR = /[ \t\n\r\f]+/;
-const TEMPLATE_HOLE = "\0";
+export const TEMPLATE_HOLE = "\0";
 const MARKUP_PLACEHOLDER = /\{\{[a-z][\w-]*\}\}/gi;
 const UNPROVABLE_REASON = "class value depends on a non-literal expression";
 const UNICODE_LAST_CODE_POINT = 0x10ffff;
@@ -128,7 +128,7 @@ const readStringVariants = (node) => {
 	return [readComposedString(node) ?? TEMPLATE_HOLE];
 };
 
-const readComposedString = (node) => {
+export const readComposedString = (node) => {
 	if (node?.type === "TemplateLiteral") return readTemplateString(node);
 	if (node?.type !== "BinaryExpression" || node.operator !== "+")
 		return readString(node);

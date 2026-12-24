@@ -63,7 +63,7 @@ function buildSectionContent({
 	}
 
 	const renderDefaultValue = (value) =>
-		`<p class="dflt">${renderLabelledWord("panel.default", { attrs: ' class="lab"' })} ${renderField(value)}</p>`;
+		`<p class="default">${renderLabelledWord("panel.default", { attrs: ' class="label"' })} ${renderField(value)}</p>`;
 
 	function renderSettings(section, pagePath, partHeading) {
 		const choiceHeading = partHeading === "h4" ? "h5" : "h6";
@@ -77,12 +77,14 @@ function buildSectionContent({
 						renderStatementLine(record, {
 							at: pagePath,
 							className:
-								record.kind === LINE_KIND_DEFINITION ? "def" : "more-ln",
+								record.kind === LINE_KIND_DEFINITION
+									? "definition"
+									: "more-line",
 						}),
 					)
 					.join("");
 				const choicesMarkup = setting.options.length
-					? `<ul class="pairs opts">${renderNamedItems(setting.options, { at: pagePath, heading: choiceHeading })}</ul>`
+					? `<ul class="pairs options">${renderNamedItems(setting.options, { at: pagePath, heading: choiceHeading })}</ul>`
 					: "";
 				return `<li class="setting" id="${buildDomId(setting.id)}">${renderField(setting.name, { tag: partHeading, attrs: ` class="set-name"${renderLegacyId(setting)}` })}<div class="item-lines">${value}${lines}${choicesMarkup}</div></li>`;
 			})
@@ -220,7 +222,7 @@ export function buildPanelView({
 			),
 			title: renderHeading(record.name),
 			heading,
-			attrs: ` class="sec${isUse ? " use-section" : ""}" data-form="${record.form}"`,
+			attrs: ` class="section${isUse ? " use-section" : ""}" data-form="${record.form}"`,
 			body: renderComponentLink(record, card, pagePath) + content,
 		});
 	}
@@ -256,7 +258,7 @@ export function buildPanelView({
 				group.name,
 				group.table.rows.map((row) => row.name.text),
 			),
-			attrs: ' class="sec group-comparison"',
+			attrs: ' class="section group-comparison"',
 		});
 	}
 

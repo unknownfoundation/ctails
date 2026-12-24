@@ -521,7 +521,7 @@ export default {
 					"wrong:0": "io1",
 					"wrong:1": "gp3",
 				},
-				face: '<span class="card" data-suit="how" data-kind="when" data-band="solid" data-creature="tree" data-id="amazon-ebs/definition-8#job-to-name"><span class="corner"><b class="rk" data-field="cloudforest/rules.json#rank_bands[band=ace].ranks[0]">A</b><svg class="sign" aria-hidden="true"><use href="#s-how"/></svg></span><span class="visually-hidden"><span data-label="suit.how">Leaf</span></span><span class="field"><svg class="art" aria-hidden="true"><use href="#gi-willow-tree"/></svg></span><span class="caption" data-caption="area" data-field="cloudsoup/index.json#areas[id=storage].name"><span class="caption-text">Storage</span></span></span>',
+				face: '<span class="card" data-suit="how" data-kind="when" data-band="solid" data-creature="tree" data-id="amazon-ebs/definition-8#job-to-name"><span class="corner"><b class="rank" data-field="cloudforest/rules.json#rank_bands[band=ace].ranks[0]">A</b><svg class="sign" aria-hidden="true"><use href="#suit-how"/></svg></span><span class="visually-hidden"><span data-label="suit.how">Leaf</span></span><span class="field"><svg class="art" aria-hidden="true"><use href="#game-icon-willow-tree"/></svg></span><span class="caption" data-caption="area" data-field="cloudsoup/index.json#areas[id=storage].name"><span class="caption-text">Storage</span></span></span>',
 				print: "solid",
 				page: {
 					prompt: {
@@ -531,7 +531,7 @@ export default {
 					explanation:
 						"99.999% durable. Targets average latency under 500 microseconds for 16 KiB I/O.",
 					service: "Amazon Elastic Block Store",
-					tile: '<span class="ib"><img src="../shared/icons/aws/Arch_Amazon-Elastic-Block-Store_64.svg" alt="" width="24" height="24"></span>',
+					tile: '<span class="icon-backing"><img src="../shared/icons/aws/Arch_Amazon-Elastic-Block-Store_64.svg" alt="" width="24" height="24"></span>',
 					soup: [
 						"../cloudsoup/storage/amazon-ebs/index.html#amazon-ebs_2f_definition-8",
 					],

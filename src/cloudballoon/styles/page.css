@@ -3,17 +3,17 @@
 }
 /* the page */
 html {
-	background: var(--c-sky-ground);
+	background: var(--color-sky-ground);
 }
 body {
 	margin: 0;
-	background: var(--c-sky-ground);
+	background: var(--color-sky-ground);
 	color: var(--ink);
 	font: var(--type-body);
 }
 /* a selection is always seen: its colour is never the ground of what is selected; on the summit's yellow card the
    navy with white */
 ::selection {
-	background: var(--c-yellow);
-	color: var(--c-ink);
+	background: var(--color-yellow);
+	color: var(--color-ink);
 }

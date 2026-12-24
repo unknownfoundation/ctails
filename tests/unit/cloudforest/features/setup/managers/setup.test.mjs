@@ -27,7 +27,7 @@ it("limits a player's editable name to the current configuration", () => {
 
 	const read = readOwnedSource;
 
-	it("OW.18 the game button opens the first setting directly and keeps a separate Rules link", () => {
+	it("the game button opens the first setting directly and keeps a separate Rules link", () => {
 		assert.match(
 			read("features/setup/managers/setup.mjs"),
 			/applySelectedGame\(game\);\s*showSetup\(1, opener\)/,
@@ -35,7 +35,7 @@ it("limits a player's editable name to the current configuration", () => {
 		// the rules are a page of their own, reached by a link on the game's card
 		assert.match(
 			read("features/setup/views/game-choice.mjs"),
-			/class="g-rules"/,
+			/class="game-rules"/,
 		);
 		assert.doesNotMatch(
 			read("features/rules/views/rules.mjs"),

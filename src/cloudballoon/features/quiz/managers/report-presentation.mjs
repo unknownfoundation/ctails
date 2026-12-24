@@ -41,7 +41,7 @@ export function showEnd(result, isQuiet) {
 	stopClock();
 	paintQuestionList(list);
 	const screen = result.summit ? "summit" : "end";
-	const heading = screen + "-h";
+	const heading = screen + "-heading";
 	paintQuizScreen(world, screen);
 	paintReportHeading(end, heading);
 	showReportCards(result);
@@ -49,7 +49,7 @@ export function showEnd(result, isQuiet) {
 	if (!isQuiet) {
 		flight.startEnding();
 		if (result.summit)
-			sound.play("summit", readDurationMilliseconds("--snd-note"));
+			sound.play("summit", readDurationMilliseconds("--sound-note"));
 		window.scrollTo({ top: 0 });
 		readQuizElement("#" + heading).focus({ preventScroll: true });
 	}

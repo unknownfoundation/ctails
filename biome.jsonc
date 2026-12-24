@@ -816,6 +816,15 @@
 				}
 			}
 		},
+		// The hidden attribute must beat author display rules, so the review page resets it with !important.
+		{
+			"includes": ["scripts/report/review-page/review-page.css"],
+			"linter": {
+				"rules": {
+					"complexity": { "noImportantStyles": "off" }
+				}
+			}
+		},
 		// Colors in site stylesheets come from owned tokens.
 		{
 			"includes": ["src/**/*.css"],

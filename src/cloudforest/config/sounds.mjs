@@ -52,7 +52,7 @@ export default {
 		turn: [
 			{
 				kind: "soft",
-				length: "--snd-tick",
+				length: "--sound-tick",
 				bandHz: 650,
 				qualityRatio: 0.9,
 				levelRatio: 0.62,
@@ -64,15 +64,15 @@ export default {
 		wrong: [{ kind: "notes", pitchesHz: [293.66, 220] }],
 		// The minute warning rises across the three pitches with the gap token between notes.
 		sig60: [
-			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--snd-gap" },
+			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--sound-gap" },
 		],
 		// The half-minute warning shares the minute warning's pitches and spacing.
 		sig30: [
-			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--snd-gap" },
+			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--sound-gap" },
 		],
 		// The ten-second warning shares the other warning pitches and spacing.
 		sig10: [
-			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--snd-gap" },
+			{ kind: "notes", pitchesHz: [440, 554.37, 659.25], step: "--sound-gap" },
 		],
 		// The dealt card uses the deal's configured taper.
 		deal: [{ kind: "deal" }],
@@ -83,14 +83,14 @@ export default {
 		// The second tick follows one tick duration later at a lower pitch.
 		change: [
 			{ kind: "tick", pitchHz: 1180 },
-			{ kind: "tick", pitchHz: 880, after: "--snd-tick" },
+			{ kind: "tick", pitchHz: 880, after: "--sound-tick" },
 		],
 		// The two rising notes mark confirmation at their given gain.
 		confirm: [{ kind: "notes", pitchesHz: [659.25, 880], levelRatio: 0.8 }],
 		// The wood knock is followed by a low bar tone after the note interval.
 		pass: [
 			{ kind: "knock" },
-			{ kind: "bar", pitchHz: 392, levelRatio: 0.7, after: "--snd-note" },
+			{ kind: "bar", pitchHz: 392, levelRatio: 0.7, after: "--sound-note" },
 		],
 		// The pause cue falls from the first pitch to the second.
 		pause: [{ kind: "notes", pitchesHz: [523.25, 392], levelRatio: 0.7 }],
@@ -100,7 +100,7 @@ export default {
 		sheet: [
 			{
 				kind: "noise",
-				length: "--snd-tick",
+				length: "--sound-tick",
 				bandHz: 2000,
 				qualityRatio: 1,
 				levelRatio: 0.34,
@@ -116,7 +116,7 @@ export default {
 		riffle: [
 			{
 				kind: "noise",
-				length: "--snd-swish",
+				length: "--sound-swish",
 				bandHz: 2400,
 				sweepToHz: 4200,
 				qualityRatio: 0.8,
@@ -124,8 +124,8 @@ export default {
 			},
 			{
 				kind: "noise",
-				length: "--snd-swish",
-				after: "--snd-tap",
+				length: "--sound-swish",
+				after: "--sound-tap",
 				bandHz: 1800,
 				sweepToHz: 3600,
 				qualityRatio: 0.8,
@@ -136,13 +136,13 @@ export default {
 		flip: [
 			{
 				kind: "noise",
-				length: "--snd-swish",
+				length: "--sound-swish",
 				bandHz: 900,
 				qualityRatio: 1,
 				levelRatio: 0.6,
 				sweepToHz: 3200,
 			},
-			{ kind: "bar", pitchHz: 698.46, levelRatio: 0.6, after: "--snd-note" },
+			{ kind: "bar", pitchHz: 698.46, levelRatio: 0.6, after: "--sound-note" },
 		],
 		// The count sounds a tick at this pitch.
 		count: [{ kind: "tick", pitchHz: 880 }],
@@ -155,7 +155,7 @@ export default {
 				fromHz: 880,
 				toHz: 1320,
 				levelRatio: 0.5,
-				length: "--snd-ping",
+				length: "--sound-ping",
 			},
 		],
 		// The winning notes rise through these pitches.

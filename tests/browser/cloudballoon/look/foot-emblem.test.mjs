@@ -14,7 +14,7 @@ const SCREENS = [
 ];
 
 const readEmblem = () => {
-	const scene = document.querySelector(".ft-scene");
+	const scene = document.querySelector(".foot-scene");
 	const cloud = [...scene.querySelectorAll("path")].at(-1);
 	return {
 		band: getComputedStyle(scene).backgroundColor,

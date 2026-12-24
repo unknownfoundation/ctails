@@ -6,8 +6,8 @@ import {
 } from "./sound-synthesis.mjs";
 import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
 
-const SOUND_LIMITER_ATTACK = "--snd-lim-attack";
-const SOUND_LIMITER_RELEASE = "--snd-lim-release";
+const SOUND_LIMITER_ATTACK = "--sound-limiter-attack";
+const SOUND_LIMITER_RELEASE = "--sound-limiter-release";
 
 const buildSoundLayers = (
 	{
@@ -80,6 +80,7 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 	const { volumeShare: volume, sounds = {} } = settings;
 	const lengths = settings.lengths || {};
 	let audioContext = null,
+		limiter = null,
 		masterGain = null;
 	const readSoundToken = (name) => {
 		return (
@@ -120,21 +121,26 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 		}
 	}
 
+	const buildMasterGain = () => {
+		const gain = audioContext.createGain();
+		gain.gain.value = 1;
+		gain.connect(limiter);
+		return gain;
+	};
+
 	const resolveAudioContext = () => {
 		const AudioContext = window.AudioContext || window.webkitAudioContext;
 
 		if (!AudioContext) return null;
 		if (!audioContext) {
 			audioContext = new AudioContext();
-			const limiter = audioContext.createDynamicsCompressor();
+			limiter = audioContext.createDynamicsCompressor();
 			limiter.threshold.value = settings.limiter.thresholdDb;
 			limiter.knee.value = settings.limiter.kneeDb;
 			limiter.ratio.value = settings.limiter.compressionRatio;
 			limiter.attack.value = calculateDurationSeconds(SOUND_LIMITER_ATTACK);
 			limiter.release.value = calculateDurationSeconds(SOUND_LIMITER_RELEASE);
-			masterGain = audioContext.createGain();
-			masterGain.gain.value = 1;
-			masterGain.connect(limiter);
+			masterGain = buildMasterGain();
 			limiter.connect(audioContext.destination);
 		}
 		if (audioContext.state === "suspended") {
@@ -145,6 +151,12 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 		}
 
 		return audioContext;
+	};
+	// Cues sit on the audio clock ahead of their time; cutting their chain from the limiter silences those not yet heard.
+	const stopScheduledCues = () => {
+		if (!masterGain) return;
+		masterGain.disconnect();
+		masterGain = buildMasterGain();
 	};
 	// `after` (ms) lets a sound be laid along a motion, as the deal'layer flicks are along its cards
 	const startSoundCue = (name, after) => {
@@ -173,6 +185,7 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 	return {
 		play: startSoundCue,
 		wake: resolveAudioContext,
+		stop: stopScheduledCues,
 		isAudioReady: () => {
 			return Boolean(audioContext);
 		},

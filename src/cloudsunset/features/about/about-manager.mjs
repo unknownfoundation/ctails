@@ -2,6 +2,7 @@
 import { buildAboutSheetControls } from "./about-sheet-adapter.mjs";
 
 export function bindAboutDialog(addressed, connect = buildAboutSheetControls) {
-	const openFromBar = connect();
+	const { openFromBar, hide } = connect();
 	if (addressed) openFromBar();
+	return { hide };
 }

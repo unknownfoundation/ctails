@@ -30,14 +30,14 @@ export function buildBriefAndEmptyAreas({
 		const cardId = `${id}--card`;
 		const nameId = `${id}--name`;
 		const link = `<a class="row-link" id="${nameId}" href="${formatHtmlText(linkAddress)}">${name}</a>`;
-		const button = `<button class="press-control row-btn" type="button" hidden aria-expanded="${isOpen}" aria-controls="${cardId}" aria-labelledby="${nameId}"><span class="press-face"><span class="plus" aria-hidden="true"></span></span></button>`;
+		const button = `<button class="press-control row-button" type="button" hidden aria-expanded="${isOpen}" aria-controls="${cardId}" aria-labelledby="${nameId}"><span class="press-face"><span class="plus" aria-hidden="true"></span></span></button>`;
 		return `<li class="press-control press-row"><div class="row press-face brief-row${isOpen ? " is-open" : ""}" id="${id}"><div class="row-head">${lead}<div class="row-text"><div class="row-name">${link}</div>${line ? `<span class="row-line">${line}</span>` : ""}</div>${button}</div>
 <div class="row-card" id="${cardId}">${cardMarkup}</div></div></li>`;
 	}
 
 	// an area page's head: its plate in its colour, its name
 	function renderAreaHeading({ plate, cycle }) {
-		return `<header class="head ov-head"><div class="masthead"><div class="plate" data-cycle="${cycle}">${plate}</div></div></header>`;
+		return `<header class="head overview-head"><div class="masthead"><div class="plate" data-cycle="${cycle}">${plate}</div></div></header>`;
 	}
 
 	const renderAreaName = (area, id) =>
@@ -61,7 +61,7 @@ export function buildBriefAndEmptyAreas({
 					cardMarkup: definition
 						? renderStatementLine(definition, {
 								at: pagePath,
-								className: "def",
+								className: "definition",
 							})
 						: "",
 				});

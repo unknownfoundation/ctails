@@ -2,81 +2,81 @@
 // The head's anchor and star clearance match this animal's drawing.
 const raccoonFigure = {
 	atSvgUnits: [34, 52],
-	body: "w-raccoon-body",
-	arms: "w-arms",
-	up: "w-arms-up",
+	body: "podium-raccoon-body",
+	arms: "podium-arms",
+	up: "podium-arms-up",
 	topSvgUnits: 60,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const badgerFigure = {
 	atSvgUnits: [34, 52],
-	body: "w-badger-body",
-	arms: "w-arms",
-	up: "w-arms-up",
+	body: "podium-badger-body",
+	arms: "podium-arms",
+	up: "podium-arms-up",
 	topSvgUnits: 70,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const bearFigure = {
 	atSvgUnits: [34, 52],
-	body: "w-bear-body",
-	arms: "w-bear-arms",
-	up: "w-bear-arms-up",
+	body: "podium-bear-body",
+	arms: "podium-bear-arms",
+	up: "podium-bear-arms-up",
 	topSvgUnits: 62,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const foxFigure = {
 	atSvgUnits: [34, 52],
-	body: "w-fox-body",
-	arms: "w-arms",
-	up: "w-arms-up",
+	body: "podium-fox-body",
+	arms: "podium-arms",
+	up: "podium-arms-up",
 	topSvgUnits: 55,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const frogFigure = {
 	atSvgUnits: [34, 52],
-	body: "w-frog-body",
-	arms: "w-frog-arms",
-	up: "w-frog-arms-up",
+	body: "podium-frog-body",
+	arms: "podium-frog-arms",
+	up: "podium-frog-arms-up",
 	topSvgUnits: 72,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const hareFigure = {
 	atSvgUnits: [34, 52],
-	body: "w-hare-body",
-	arms: "w-arms",
-	up: "w-arms-up",
+	body: "podium-hare-body",
+	arms: "podium-arms",
+	up: "podium-arms-up",
 	topSvgUnits: 54,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const owlFigure = {
 	atSvgUnits: [34, 52],
-	body: "w-owl-body",
-	arms: "w-owl-arms",
-	up: "w-owl-arms-up",
+	body: "podium-owl-body",
+	arms: "podium-owl-arms",
+	up: "podium-owl-arms-up",
 	topSvgUnits: 58,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const hedgehogFigure = {
 	atSvgUnits: [32, 108],
 	body: "",
-	arms: "w-hedgehog-arms",
-	up: "w-hedgehog-arms-up",
+	arms: "podium-hedgehog-arms",
+	up: "podium-hedgehog-arms-up",
 	topSvgUnits: 113,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const heronFigure = {
 	atSvgUnits: [26, 52],
 	body: "",
-	arms: "w-heron-arms",
-	up: "w-heron-arms-up",
+	arms: "podium-heron-arms",
+	up: "podium-heron-arms-up",
 	topSvgUnits: 72,
 };
 // The head's anchor and star clearance match this animal's drawing.
 const snailFigure = {
 	atSvgUnits: [34, 122],
 	body: "",
-	arms: "w-snail-arms",
-	up: "w-snail-arms-up",
+	arms: "podium-snail-arms",
+	up: "podium-snail-arms-up",
 	topSvgUnits: 138,
 };
 // Each animal resolves to its own head, body and arm placements.

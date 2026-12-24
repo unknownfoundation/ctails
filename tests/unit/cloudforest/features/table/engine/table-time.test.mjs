@@ -65,7 +65,7 @@ describe("table time", () => {
 		assert.equal(t.activeMs, 0);
 		assert.equal(t.answerLeftMs, 180000);
 	});
-	it("12 crosses every signal, ten ticks and one horn in descending order once", () => {
+	it("crosses every signal, ten ticks and one horn in descending order once", () => {
 		const t = clock();
 		const events = applyElapsedTime(t, 181000);
 		assert.deepEqual(
@@ -79,7 +79,7 @@ describe("table time", () => {
 		assert.equal(events.at(-1).type, "timeUp");
 		assert.deepEqual(applyElapsedTime(t, 181001), []);
 	});
-	it("13 hide, an overlapping sleep, wake and reload hold both clocks until explicit resume", () => {
+	it("hide, an overlapping sleep, wake and reload hold both clocks until explicit resume", () => {
 		const t = clock();
 		applyElapsedTime(t, 18000);
 		applyCoverChange(t, "hide", 18000);
@@ -97,7 +97,7 @@ describe("table time", () => {
 		assert.equal(t.activeMs, 19000);
 		assert.equal(t.answerLeftMs, null);
 	});
-	it("12 and 38 deliver at the precise crossing and preserve delivered signals under a cover", () => {
+	it("deliver at the precise crossing and preserve delivered signals under a cover", () => {
 		assert.equal(CHECKPOINT_MS, 5000);
 		const t = clock();
 		assert.deepEqual(applyElapsedTime(t, 60999), []);
@@ -121,7 +121,7 @@ describe("table time", () => {
 		assert.throws(() => applyElapsedTime(t, 121003), /instant/);
 		assert.throws(() => applyElapsedTime(t, NaN), /instant/);
 	});
-	it("12 gives the one horn exactly at zero, after the final millisecond", () => {
+	it("gives the one horn exactly at zero, after the final millisecond", () => {
 		const t = clock();
 		assert.equal(t.checkpointMs, 0);
 		const before = applyElapsedTime(t, 180999);
@@ -142,9 +142,7 @@ describe("table time", () => {
 
 for (const game of [collect, lastCardGame, ladder, flash]) {
 	it(
-		"FN.15 " +
-			game.id +
-			" reopens behind Pause when saved with the Leave sheet open",
+		game.id + " reopens behind Pause when saved with the Leave sheet open",
 		async () => {
 			const position = startBoardGame(game, { count: 10 });
 			const { table } = await position.loadPlayCheckpoint({
@@ -212,7 +210,7 @@ it("a pause around the warning neither repeats nor loses it", () => {
 // Measure both clocks over every tool that covers the table, including the time after closing them. The rules are a
 // page of their own and cover nothing.
 
-it("OX.22 Pause stops both clocks until play resumes", () => {
+it("Pause stops both clocks until play resumes", () => {
 	for (const [open, close] of [["pause", "resume"]]) {
 		const { engine, table } = startTable();
 		const question = act(engine, table, "play").table;
@@ -288,7 +286,7 @@ describe("Answer clock during takes", () => {
 	const clockAction = moveLiveClock;
 
 	describe("Shared live table", () => {
-		it("1.11 both clocks hold during a cover and active elapsed time leaves actions alone", () => {
+		it("both clocks hold during a cover and active elapsed time leaves actions alone", () => {
 			const position = start();
 			position.act("choose");
 			const { engine, table } = position;
@@ -312,7 +310,7 @@ describe("Answer clock during takes", () => {
 			assert.deepEqual(engine.listLegalActions(resumed), prior);
 		});
 
-		it("1.12 renders the minute-to-hour boundary and accumulates separate turns", () => {
+		it("renders the minute-to-hour boundary and accumulates separate turns", () => {
 			assert.deepEqual([3599000, 3600000, 3661000].map(formatTableClock), [
 				"59:59",
 				"1:00:00",
@@ -351,7 +349,7 @@ describe("Answer clock during takes", () => {
 			const {
 				pieces: { timer },
 			} = questionPart(book);
-			assert.match(timer, /class="s0"[^>]*>3:00/);
+			assert.match(timer, /class="timer-chosen"[^>]*>3:00/);
 			assert.doesNotMatch(timer, /class="s60"/);
 			const engine = tableFor(book, "ladder");
 			for (const refused of [240, null])

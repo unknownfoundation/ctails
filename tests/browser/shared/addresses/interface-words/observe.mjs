@@ -67,7 +67,7 @@ export const observeInterfaceWords = (contentAttributes) => {
 			return { field: field.dataset.field, whole: field.textContent };
 		}
 		// Forest wraps one player name in individual spans to keep it readable on narrow tables.
-		if (element.matches("span.w") && element.parentElement)
+		if (element.matches("span.name-word") && element.parentElement)
 			return { whole: element.parentElement.textContent };
 	};
 

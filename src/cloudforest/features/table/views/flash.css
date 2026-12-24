@@ -1,12 +1,16 @@
 /* A wrap keeps partial rows centred without moving spent cards out of their places. */
 .flash-board {
-	--cw: var(--table-hand-width);
+	--card-width: var(--table-hand-width);
 	--board-gaps: calc((var(--flash-columns) - 1) * var(--flash-gap));
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: var(--flash-gap);
-	max-inline-size: calc(var(--flash-columns) * var(--cw) + var(--board-gaps));
+	max-inline-size: calc(
+		var(--flash-columns) *
+		var(--card-width) +
+		var(--board-gaps)
+	);
 	margin: 0 auto;
 	padding: 0;
 	list-style: none;
@@ -18,12 +22,12 @@
 	padding-inline: var(--surface-hair);
 }
 .flash-board > li {
-	flex: 0 0 var(--cw);
+	flex: 0 0 var(--card-width);
 	min-inline-size: 0;
 }
 @scope (:root[data-screen-class="phone"]) {
 	.table[data-game="flash"] .table-owl {
-		margin-block-start: var(--s-2);
+		margin-block-start: var(--space-2);
 	}
 	/* Passive cards keep the width reserved by the buttons they replace. */
 	.flash-board {
@@ -31,7 +35,7 @@
 	}
 	.flash-board > li {
 		flex-basis: min(
-			var(--cw),
+			var(--card-width),
 			calc((100% - var(--board-gaps)) / var(--flash-columns))
 		);
 	}
@@ -39,10 +43,10 @@
 /* a stacked table keeps the board clear of the plates under it, as the wide table keeps it clear of its end plates */
 @scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
 	.table[data-game="flash"] .centre {
-		margin-block-end: var(--s-3);
+		margin-block-end: var(--space-3);
 	}
 }
-.flash-board > li :is(.card, .cb) {
+.flash-board > li :is(.card, .card-back) {
 	rotate: calc(var(--laid-share, 0) * var(--laid-tilt));
 }
 .flash-board :is(.pick, .card) {
@@ -74,12 +78,12 @@
 @scope (
 	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
 ) {
-	.g-flash {
+	.game-panel-flash {
 		position: absolute;
 		inset: var(--board-y) auto auto var(--board-x);
-		inline-size: var(--board-w);
+		inline-size: var(--board-width);
 	}
-	.g-flash .flash-board {
+	.game-panel-flash .flash-board {
 		max-inline-size: none;
 		gap: var(--board-gap);
 	}

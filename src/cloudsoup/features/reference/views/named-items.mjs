@@ -14,7 +14,7 @@ export function buildNamedItems({
 			.map((item) => {
 				const name = renderField(item.name, {
 					tag: heading,
-					attrs: ` class="pair-nm"${renderLegacyId(item)}`,
+					attrs: ` class="pair-name"${renderLegacyId(item)}`,
 				});
 				return `<li class="pair" id="${buildDomId(item.id)}">${name}<div class="item-lines">${renderPartLines(item.lines, { at: pagePath })}${after(item)}</div></li>`;
 			})

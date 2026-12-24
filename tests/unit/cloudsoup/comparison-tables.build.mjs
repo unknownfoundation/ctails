@@ -34,7 +34,7 @@ const tableRules = () =>
 		.filter(
 			([selector, body]) =>
 				body !== undefined &&
-				/\.ty-(?:row|more|single)|\.cmp (?:tbody|tr|th|td)|\.cmp tr/.test(
+				/\.type-(?:row|more|single)|\.comparison (?:tbody|tr|th|td)|\.comparison tr/.test(
 					selector,
 				),
 		)
@@ -48,7 +48,7 @@ describe("comparison tables", () => {
 		);
 		const article = cardArticle(built(cardPage(storage.id, ebs.id)), ebs);
 		const frames = [...readNodes(article)].filter((node) =>
-			hasClass(node, "tframe"),
+			hasClass(node, "table-frame"),
 		);
 		assert.ok(frames.length > 0);
 		for (const { attributes } of frames) {
@@ -56,19 +56,22 @@ describe("comparison tables", () => {
 			assert.ok(attributes["aria-labelledby"]);
 			assert.equal(attributes["data-scroll-cue"], undefined);
 		}
-		assert.doesNotMatch(readStyleToken, /\.tframe\.scrolls|data-scroll-cue/);
+		assert.doesNotMatch(
+			readStyleToken,
+			/\.table-frame\.scrolls|data-scroll-cue/,
+		);
 		assert.doesNotMatch(source, /classList\.(?:add|remove)\(['"]scrolls/);
 	});
 
 	it("reserve a thin native scrollbar rail for an overflowing comparison", () => {
 		assert.ok(
-			/\.tframe\[data-overflows\]\s*\{[^}]*overflow-x:\s*scroll/.test(
+			/\.table-frame\[data-overflows\]\s*\{[^}]*overflow-x:\s*scroll/.test(
 				readStyleToken,
 			),
 			"overflowing frames force a scrollbar",
 		);
 		assert.ok(
-			/\.tframe::-webkit-scrollbar\s*\{[^}]*height:\s*var\(--comparison-scrollbar\)/.test(
+			/\.table-frame::-webkit-scrollbar\s*\{[^}]*height:\s*var\(--comparison-scrollbar\)/.test(
 				readStyleToken,
 			),
 			"the scrollbar box has a token height",
@@ -129,7 +132,7 @@ describe("comparison tables", () => {
 						buildDomId(row.type + ":" + column.attribute),
 				);
 				assert.ok(
-					cell && hasClass(cell, "num"),
+					cell && hasClass(cell, "numeric"),
 					row.type + " " + column.attribute,
 				);
 				const shown = [...readNodes(cell)].find(
@@ -145,12 +148,15 @@ describe("comparison tables", () => {
 		assert.ok(figures > 0);
 		assert.match(
 			readStyleToken,
-			/\.cmp td\.num\s*\{[^}]*white-space:\s*nowrap/,
+			/\.comparison td\.numeric\s*\{[^}]*white-space:\s*nowrap/,
 		);
-		assert.match(readStyleToken, /\.cmp \.n\s*\{[^}]*tabular-nums/);
+		assert.match(
+			readStyleToken,
+			/\.comparison \.cell-figure\s*\{[^}]*tabular-nums/,
+		);
 	});
 
-	it("L6 shows every comparison row name as text and marks the current row", () => {
+	it("shows every comparison row name as text and marks the current row", () => {
 		let tables = 0;
 		for (const area of AREAS)
 			for (const group of area.groups.filter((candidate) => candidate.table)) {

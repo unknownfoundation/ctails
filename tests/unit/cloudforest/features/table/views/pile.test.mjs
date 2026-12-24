@@ -19,7 +19,7 @@ it("draws the configured stack of deck backs", () => {
 		heapDimensionsStyle: "--w:4px",
 		deckBackCount: 3,
 	});
-	assert.equal(pile.match(/class="cb"/g).length, 3);
+	assert.equal(pile.match(/class="card-back"/g).length, 3);
 });
 
 {
@@ -27,11 +27,11 @@ it("draws the configured stack of deck backs", () => {
 
 	const read = readOwnedSource;
 
-	it("OW.19 the gold outline of the deck button and the front of the stack have the same transform", () => {
+	it("the gold outline of the deck button and the front of the stack have the same transform", () => {
 		const css = read("features/table/views/card.css");
 		assert.match(
 			css,
-			/\.stack :is\(\.cb:nth-child\(3\), #draw-card\)\s*\{[^}]*translate/,
+			/\.stack :is\(\.card-back:nth-child\(3\), #draw-card\)\s*\{[^}]*translate/,
 		);
 	});
 

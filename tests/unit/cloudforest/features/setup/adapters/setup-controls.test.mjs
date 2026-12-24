@@ -33,16 +33,16 @@ const setupPage = () =>
 			<section id="setup">
 				<button id="catalogue-caption">About the games</button>
 				<article class="game" data-game="ladder">
-					<button class="g-open" data-game="ladder"><span>Ladder</span></button>
+					<button class="game-open" data-game="ladder"><span>Ladder</span></button>
 				</article>
 				<article class="game" data-game="flash">
-					<button class="g-open" data-game="flash"><span>Flash</span></button>
+					<button class="game-open" data-game="flash"><span>Flash</span></button>
 				</article>
 			</section>
 			<dialog id="set" open data-game="flash" data-page="2" data-seats="2"
 				data-ways="pick aloud" data-names="Ash||Birch|Cedar|">
-				<h2 id="set-h">Set the table</h2>
-				<h3 id="pg2-h">The players</h3>
+				<h2 id="set-heading">Set the table</h2>
+				<h3 id="page-2-heading">The players</h3>
 				<input type="radio" name="seats" value="1">
 				<input type="radio" name="seats" value="2" checked>
 				<input type="radio" name="timer" value="30">
@@ -51,13 +51,13 @@ const setupPage = () =>
 				<li>
 					<button class="draw-animal"><img data-animal="fox"></button>
 					<span class="name-field">
-						<textarea class="name-in" id="pn-1"></textarea>
+						<textarea class="name-in" id="player-name-1"></textarea>
 						<button class="draw-name">Draw another name</button>
 					</span>
 				</li>
 				<li>
 					<button class="draw-animal"><img data-animal="hare"></button>
-					<textarea class="name-in" id="pn-2"></textarea>
+					<textarea class="name-in" id="player-name-2"></textarea>
 				</li>
 				<button class="set-back"><span>Back</span></button>
 				<button class="set-next"><span>Next</span></button>
@@ -95,7 +95,10 @@ it("reads the mounted setup controls, selected settings and current heading", ()
 	assert.equal(readSelectedGame(dialog), "flash");
 	assert.equal(readSetupPage(dialog), "2");
 	assert.equal(readSetupDialogHeading(page).textContent, "Set the table");
-	assert.equal(readSetupDialogHeading(page, "pg2").textContent, "The players");
+	assert.equal(
+		readSetupDialogHeading(page, "page-2").textContent,
+		"The players",
+	);
 	assert.equal(isSetupHidden(dialog), false);
 	assert.equal(isBlockingDialogOpen(dialog), true);
 	dialog.open = false;
@@ -132,7 +135,7 @@ it("routes a game card's nested click to that game's opener", async () => {
 	const page = setupPage();
 	const setup = page.getElementById("setup");
 	const choices = [];
-	const flash = setup.querySelector('[data-game="flash"] .g-open');
+	const flash = setup.querySelector('[data-game="flash"] .game-open');
 
 	bindGameChoiceListener(setup, (game, opener) => choices.push([game, opener]));
 	await page.getElementById("catalogue-caption").click();
@@ -147,8 +150,8 @@ it("routes field changes to the draft, player names and seat settings", async ()
 	const dialog = page.getElementById("set");
 	const calls = [];
 
-	page.getElementById("pn-1").value = "Avery";
-	page.getElementById("pn-2").value = "River";
+	page.getElementById("player-name-1").value = "Avery";
+	page.getElementById("player-name-2").value = "River";
 	bindSetupFieldListeners(dialog, selectAll, "seats", {
 		onChange: () => calls.push(["change"]),
 		onNames: (names) => calls.push(["names", names]),
@@ -161,7 +164,7 @@ it("routes field changes to the draft, player names and seat settings", async ()
 		["fox", "hare"],
 	);
 
-	await page.getElementById("pn-2").fire("change");
+	await page.getElementById("player-name-2").fire("change");
 	await dialog.querySelector('[name="captions"]').fire("change");
 	for (const name of ["seats", "timer", "answers"])
 		await dialog.querySelector(`[name="${name}"]`).fire("change");
@@ -240,8 +243,8 @@ it("opens the selected seat's portrait choices and refuses a held portrait", asy
 it("uses typed names or placeholders and excludes the current field from taken suggestions", () => {
 	const page = setupPage();
 	const dialog = page.getElementById("set");
-	const first = page.getElementById("pn-1");
-	const second = page.getElementById("pn-2");
+	const first = page.getElementById("player-name-1");
+	const second = page.getElementById("player-name-2");
 
 	first.placeholder = "Ash";
 	first.value = " \t";
@@ -260,7 +263,7 @@ it("uses typed names or placeholders and excludes the current field from taken s
 it("normalizes typed names, caps them on blur and clears the typed value after a draw", async () => {
 	const page = setupPage();
 	const dialog = page.getElementById("set");
-	const first = page.getElementById("pn-1");
+	const first = page.getElementById("player-name-1");
 	const calls = [];
 
 	bindPlayerNameListeners(dialog, select, selectAll, {
@@ -275,10 +278,10 @@ it("normalizes typed names, caps them on blur and clears the typed value after a
 	await dialog.querySelector(".draw-name").click();
 
 	assert.deepEqual(calls, [
-		["name", "pn-1", "Ash Tree"],
-		["name", "pn-1", "Ash "],
-		["draw", "pn-1", "Ash "],
-		["name", "pn-1", ""],
+		["name", "player-name-1", "Ash Tree"],
+		["name", "player-name-1", "Ash "],
+		["draw", "player-name-1", "Ash "],
+		["name", "player-name-1", ""],
 		["drawn"],
 	]);
 	assert.equal(first.value, "");

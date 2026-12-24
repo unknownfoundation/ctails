@@ -8,7 +8,7 @@ it("finds the remounted choice for the same seat and name", () => {
 		disabled,
 		matches: () => false,
 		getAttribute: () => "Keep",
-		closest: () => ({ dataset: { p: seat } }),
+		closest: () => ({ dataset: { seat: seat } }),
 	});
 	const wanted = make("b");
 	const controls = [make("a"), make("b", true), wanted];

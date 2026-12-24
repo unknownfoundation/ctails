@@ -1,13 +1,13 @@
-.grp legend,
-.grp h4 {
+.group legend,
+.group h4 {
 	padding: 0;
-	font: 700 var(--t-2) / var(--lh-tight) var(--display);
+	font: 700 var(--type-2) / var(--line-height-tight) var(--display);
 }
-.grp legend.visually-hidden {
+.group legend.visually-hidden {
 	padding: 0;
 }
-.grp .set-choices {
-	margin-block-start: var(--s-2);
+.group .set-choices {
+	margin-block-start: var(--space-2);
 }
 .set-foot .action-button[hidden] {
 	display: none;
@@ -28,24 +28,24 @@
 	}
 }
 .areas {
-	--l-bg: var(--raised);
-	--l-ink: var(--card-ink);
-	--l-soft: var(--card-soft);
-	--l-edge: var(--card-edge);
-	--l-focus: var(--card-focus);
-	--l-well: var(--well);
+	--local-background: var(--raised);
+	--local-ink: var(--card-ink);
+	--local-soft: var(--card-soft);
+	--local-edge: var(--card-edge);
+	--local-focus: var(--card-focus);
+	--local-well: var(--well);
 }
 .areas .area-chips {
-	margin-block-start: var(--s-2);
+	margin-block-start: var(--space-2);
 }
-.areas .sub {
-	margin-block-start: var(--s-3);
+.areas .subtitle {
+	margin-block-start: var(--space-3);
 }
-.set:not([data-ways]) .grp.way {
+.set:not([data-ways]) .group.way {
 	display: none;
 }
-.set :is(.len, .decks-choice, .caption-setting) [hidden],
-.set :is(.len, .decks-choice, .caption-setting)[hidden] {
+.set :is(.length, .decks-choice, .caption-setting) [hidden],
+.set :is(.length, .decks-choice, .caption-setting)[hidden] {
 	display: none;
 }
 
@@ -53,8 +53,14 @@
 textarea.name-in {
 	resize: none;
 	overflow: hidden;
-	block-size: calc(var(--lh-tight) * var(--t-2) * 2 + var(--s-2) * 2);
-	padding-block: var(--s-2);
+	block-size: calc(
+		var(--line-height-tight) *
+		var(--type-2) *
+		2 +
+		var(--space-2) *
+		2
+	);
+	padding-block: var(--space-2);
 }
 @scope (
 	:root:is(
@@ -65,16 +71,19 @@ textarea.name-in {
 ) {
 	textarea.name-in {
 		block-size: var(--target);
-		padding-block: calc((var(--target) - var(--lh-tight) * var(--t-2)) / 2);
+		padding-block: calc(
+			(var(--target) - var(--line-height-tight) * var(--type-2)) /
+			2
+		);
 	}
 }
 /* a game the chosen areas cannot deal: the line says why, in the warning's tone, and Start holds */
-.areas .warn.not-offered {
+.areas .warning.not-offered {
 	display: block;
 }
 /* a window too short for the sheet's head, its page and its foot at once (a phone on its side, a page zoomed to 400%):
    the whole sheet scrolls, its head with it, and the foot with Back, Next and Start stays at its bottom */
-@media (--q-setup-shallow) {
+@media (--condition-setup-shallow) {
 	dialog.set:modal {
 		overflow-y: auto;
 	}
@@ -88,12 +97,12 @@ textarea.name-in {
 		background: var(--paper);
 	}
 }
-.warn {
+.warning {
 	display: none;
-	margin-block-start: var(--s-3);
-	padding: var(--s-2) var(--s-3);
-	border-radius: var(--r-2);
-	background: var(--paper-d);
+	margin-block-start: var(--space-3);
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-2);
+	background: var(--paper-dark);
 	color: var(--paper-ink);
 	font-weight: 700;
 }
@@ -101,31 +110,31 @@ textarea.name-in {
 	.set-pages {
 		flex-grow: 0;
 	}
-	@media (--q-setup-height) {
+	@media (--condition-setup-height) {
 		/* Keep the Areas heading with its first row on Ladder's longer settings page. */
 		.set[data-game="ladder"][data-page="2"] {
-			--window-row-gap: var(--s-2);
+			--window-row-gap: var(--space-2);
 		}
 		/* The footer keeps its height on every page. */
 		.set[data-game="ladder"][data-page="2"] > .set-foot {
-			--window-row-gap: var(--s-3);
+			--window-row-gap: var(--space-3);
 		}
 		.set[data-game="ladder"] [data-page-of="2"] {
-			row-gap: var(--s-1);
+			row-gap: var(--space-1);
 		}
 	}
-	@media (--q-setup-short) {
+	@media (--condition-setup-short) {
 		/* A compact head leaves the Areas row whole without changing the gaps under headings or the foot. */
 		.set[data-game="ladder"][data-page="2"] {
 			container: ladder-settings / inline-size;
 		}
-		@container ladder-settings (--q-ladder-settings-compact) {
+		@container ladder-settings (--condition-ladder-settings-compact) {
 			.table-setup-head h2 {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: baseline;
-				gap: var(--s-2);
-				font-size: var(--t-3);
+				gap: var(--space-2);
+				font-size: var(--type-3);
 			}
 			.set-mark {
 				inline-size: var(--target);
@@ -136,21 +145,21 @@ textarea.name-in {
 	.table-setup-head .table-setup-dots {
 		position: absolute;
 		inset-inline-start: var(--panel-padding);
-		inset-block-end: var(--s-2);
+		inset-block-end: var(--space-2);
 		display: none;
 	}
 	.set .area-chips {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--s-1);
+		gap: var(--space-1);
 	}
 	.set .area-chips .chip > span {
 		inline-size: 100%;
 		justify-content: center;
-		padding: 0 var(--s-1);
+		padding: 0 var(--space-1);
 		text-align: center;
 		font-size: var(--game-label-min);
-		line-height: var(--lh-tight);
+		line-height: var(--line-height-tight);
 	}
 	.set .ring {
 		display: none;
@@ -165,7 +174,7 @@ textarea.name-in {
 ) {
 	.table-setup-grid {
 		position: relative;
-		grid-template-columns: minmax(0, 1fr) var(--ring-w);
+		grid-template-columns: minmax(0, 1fr) var(--ring-width);
 	}
 	/* The seats and names set the row height. The stump scales to the room they leave beside them. */
 	.ring {
@@ -175,7 +184,7 @@ textarea.name-in {
 		inset-inline: 0;
 		justify-self: center;
 		inline-size: auto;
-		block-size: min(100%, var(--ring-w));
+		block-size: min(100%, var(--ring-width));
 	}
 	.table-setup-grid:has(.portrait-choices:not([hidden])) {
 		grid-template-columns: minmax(0, 1fr);
@@ -200,15 +209,15 @@ textarea.name-in {
 	fill: var(--wood);
 }
 .ring .small-stump-wood-dark {
-	fill: var(--wood-d);
+	fill: var(--wood-dark);
 }
 .ring .small-stump-bark {
 	fill: var(--bark);
 }
 .ring img {
 	position: absolute;
-	inline-size: var(--s-7);
-	block-size: var(--s-7);
+	inline-size: var(--space-7);
+	block-size: var(--space-7);
 	translate: -50% -50%;
 }
 .ring .at-bottom {
@@ -239,8 +248,8 @@ textarea.name-in {
 /* the players, one row a seat: the animal with its small turn mark, the name with its own */
 .players {
 	display: grid;
-	gap: var(--s-3);
-	margin-block-start: var(--s-2);
+	gap: var(--space-3);
+	margin-block-start: var(--space-2);
 	padding: 0 0 calc(var(--game-icon) / 4);
 	list-style: none;
 }
@@ -248,7 +257,7 @@ textarea.name-in {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
 	align-items: center;
-	gap: var(--s-3);
+	gap: var(--space-3);
 }
 .set[data-seats="1"] .players li:nth-child(n + 2),
 .set[data-seats="2"] .players li:nth-child(n + 3),
@@ -258,27 +267,27 @@ textarea.name-in {
 .draw {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--s-2);
+	gap: var(--space-2);
 	min-block-size: var(--target);
 	padding: 0;
 	border: 0;
-	border-radius: var(--r-2);
+	border-radius: var(--radius-2);
 	background: none;
 	color: var(--paper-ink);
 	text-align: start;
 }
 .draw img {
-	inline-size: var(--s-7);
-	block-size: var(--s-7);
+	inline-size: var(--space-7);
+	block-size: var(--space-7);
 }
 .portrait-choices {
 	grid-column: 1 / -1;
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--s-2);
-	padding: var(--s-2);
-	background: var(--paper-d);
-	border-radius: var(--r-2);
+	gap: var(--space-2);
+	padding: var(--space-2);
+	background: var(--paper-dark);
+	border-radius: var(--radius-2);
 }
 .portrait-choices[hidden] {
 	display: none;
@@ -289,7 +298,7 @@ textarea.name-in {
 	place-items: center;
 	padding: 0;
 	border: 0;
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	inline-size: var(--setup-portrait-size);
 	block-size: var(--setup-portrait-size);
 	background: transparent;
@@ -316,9 +325,9 @@ textarea.name-in {
 	inset: 0 0 auto auto;
 	display: grid;
 	place-items: center;
-	inline-size: var(--s-5);
-	block-size: var(--s-5);
-	border-radius: var(--r-round);
+	inline-size: var(--space-5);
+	block-size: var(--space-5);
+	border-radius: var(--radius-round);
 	background: var(--paper);
 	color: var(--paper-ink);
 }
@@ -330,8 +339,8 @@ textarea.name-in {
 	align-items: center;
 	justify-self: stretch;
 	min-block-size: var(--target);
-	border-radius: var(--r-2);
-	background: var(--paper-d);
+	border-radius: var(--radius-2);
+	background: var(--paper-dark);
 	box-shadow: inset 0 0 0 calc(var(--surface-hair) * 2) var(--paper-edge);
 }
 .name-field:has(.name-in:focus-visible),
@@ -343,13 +352,13 @@ textarea.name-in {
 	align-self: stretch;
 	min-inline-size: 0;
 	margin: 0;
-	padding: var(--s-1) 0 var(--s-1) var(--s-3);
+	padding: var(--space-1) 0 var(--space-1) var(--space-3);
 	border: 0;
 	border-radius: inherit;
 	background: none;
 	color: var(--paper-ink);
 	caret-color: var(--paper-ink);
-	font: 700 var(--t-2) / var(--lh-tight) var(--display);
+	font: 700 var(--type-2) / var(--line-height-tight) var(--display);
 }
 .name-in::placeholder {
 	color: var(--paper-muted);
@@ -370,9 +379,9 @@ textarea.name-in {
 	min-inline-size: var(--target);
 	align-self: stretch;
 	margin: 0;
-	padding: 0 var(--s-2) 0 var(--s-3);
+	padding: 0 var(--space-2) 0 var(--space-3);
 	border: 0;
-	border-radius: var(--r-2);
+	border-radius: var(--radius-2);
 	background: none;
 }
 .draw-animal {
@@ -384,13 +393,13 @@ textarea.name-in {
    paper (a block would not read at this size). The press is the whole portrait's button, a full target and more.
    Placed up and to the left, equally, a little over the portrait: a quarter of the disc up and a quarter
    left of the corner's middle, so it lies over the medallion's ring by about a quarter of itself */
-.turn-mk,
-.name-mk {
+.turn-mark,
+.name-mark {
 	flex: none;
 	inline-size: var(--game-icon);
 	block-size: var(--game-icon);
 	padding: 0;
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	background: var(--paper-ink);
 	fill: var(--paper);
 	color: var(--paper);
@@ -398,7 +407,7 @@ textarea.name-in {
 		0 0 0 var(--surface-hair) var(--paper),
 		0 0 0 calc(var(--surface-hair) * 2) var(--paper);
 }
-.turn-mk {
+.turn-mark {
 	position: absolute;
 	inset-inline-end: calc(var(--game-icon) / -4);
 	inset-block-end: calc(var(--game-icon) / -4);
@@ -412,22 +421,22 @@ textarea.name-in {
 	grid-template-columns: none;
 	grid-auto-flow: column;
 	grid-auto-columns: minmax(0, 1fr);
-	gap: var(--s-2);
+	gap: var(--space-2);
 }
 @scope (:root[data-screen-class="phone"]) {
 	:is(.set-choices.row, .seats-row) .set-choice > span {
-		padding-inline: var(--s-1);
+		padding-inline: var(--space-1);
 	}
 }
-/* a page of "Set the table" slides in by s-6 and fades, within 320 ms, from the side it is paged from; the
+/* a page of "Set the table" slides in by space-6 and fades, within 320 ms, from the side it is paged from; the
      dialog and its foot stay */
-.set.m-fwd .table-setup-page {
-	animation: page-step-forward var(--dur-arrive) var(--e-out) both;
+.set.page-turn-forward .table-setup-page {
+	animation: page-step-forward var(--dur-arrive) var(--easing-out) both;
 }
-.set.m-back .table-setup-page {
-	animation: page-step-back var(--dur-arrive) var(--e-out) both;
+.set.page-turn-back .table-setup-page {
+	animation: page-step-back var(--dur-arrive) var(--easing-out) both;
 }
-@media (--q-forced-colors) {
+@media (--condition-forced-colors) {
 	.chip[aria-pressed="false"] > span {
 		border: var(--surface-hair) solid ButtonText;
 	}
@@ -440,54 +449,4 @@ textarea.name-in {
 	.set-choice input:checked + span {
 		border: var(--line) solid Highlight;
 	}
-}
-
-/* The label supplies the family press face while the radio keeps native focus and selection. */
-.set-choice {
-	--pr-face: var(--paper-d);
-	--pr-ink: var(--paper-ink);
-	--pr-edge: var(--paper-edge);
-	--press-padding: var(--s-2) var(--s-3);
-}
-.set-choice input {
-	position: absolute;
-	z-index: 1;
-	inset: 0;
-	opacity: 0;
-	margin: 0;
-	cursor: pointer;
-}
-.set-choice > span {
-	flex-wrap: wrap;
-	justify-content: space-between;
-	inline-size: 100%;
-}
-.seats-row .set-choice > span {
-	justify-content: center;
-	block-size: 100%;
-	text-align: center;
-}
-.set-choice:has(input:checked) {
-	--pr-face: var(--chosen);
-	--pr-ink: var(--chosen-ink);
-	--pr-edge: var(--chosen);
-}
-.set-choice:has(input:disabled) {
-	--pr-face: var(--paper);
-	--pr-ink: var(--ink-muted);
-	box-shadow: none;
-}
-.set-choice input:disabled {
-	cursor: default;
-}
-.set-choice input:checked + span {
-	transform: translateY(var(--control-press-depth));
-}
-.set-choice input:focus-visible + span {
-	outline: var(--focus-w) solid var(--paper-ink);
-	outline-offset: var(--focus-off);
-}
-.set-choices.row .set-choice > span {
-	justify-content: center;
-	white-space: nowrap;
 }

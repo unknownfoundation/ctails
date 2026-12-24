@@ -122,6 +122,7 @@ it("The page builder keeps the scheduled games and table layout out of the openi
 	}
 	const sharedLayoutInputs = new Set([
 		"src/cloudforest/features/table/engine/layout/laid-tilt.mjs",
+		"src/cloudforest/features/table/consts/fnv-hash.mjs",
 		"src/cloudforest/features/layout/screen-class.mjs",
 	]);
 	for (const deferred of listBrowserModulePaths(
@@ -141,7 +142,7 @@ it("The page builder keeps the scheduled games and table layout out of the openi
 	assert.match(result.stdout, /, 0 faults\s*$/);
 });
 
-it("RR.01 the Forest page entry routes a typed state only in a review build", (t) => {
+it("the Forest page entry routes a typed state only in a review build", (t) => {
 	const { root, manifest, build } = bundleFixture(t);
 	writeFileSync(
 		join(root, manifest.scripts.entry),
@@ -225,7 +226,7 @@ it("the board core keeps both single and multiple DOM queries after initializati
 	assert.deepEqual(Array.from(out.multiple), [first, second]);
 });
 
-it("RR.01 the Forest opening head treats typed fixtures as public visits unless opted in", () => {
+it("the Forest opening head treats typed fixtures as public visits unless opted in", () => {
 	const module = resolveSourceUrl(
 		"src/cloudforest/build/templates/early-opening.mjs",
 	);
@@ -283,7 +284,7 @@ it("Two engine modules keep separate private functions with the same name", (t) 
 	assert.match(result.stdout, /, 0 faults\s*$/);
 });
 
-it("AF.07 a cyclic import is refused even for a module with only functions", (t) => {
+it("a cyclic import is refused even for a module with only functions", (t) => {
 	const { root, build } = bundleFixture(t);
 	const part = "src/cloudforest/shared/source-topic.mjs";
 	appendFileSync(
@@ -298,7 +299,7 @@ it("AF.07 a cyclic import is refused even for a module with only functions", (t)
 	);
 });
 
-it("AF.07 the main script includes the source-link functions once", (t) => {
+it("the main script includes the source-link functions once", (t) => {
 	const { parts, build } = bundleFixture(t);
 	assert.equal(
 		parts.filter((part) => part.endsWith("/source-topic.mjs")).length,

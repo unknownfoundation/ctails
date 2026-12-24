@@ -30,7 +30,12 @@ it("the shuffle sounds both riffles and reveals the deck and count on the lay", 
 					selector
 				],
 			readMilliseconds: (key) =>
-				({ "--d-2": 200, "--d-3": 320, "--d-4": 600, "--d-5": 900 })[key],
+				({
+					"--duration-2": 200,
+					"--duration-3": 320,
+					"--duration-4": 600,
+					"--duration-5": 900,
+				})[key],
 			buildTableElement: () =>
 				Object.assign(motionElement(), {
 					dataset: {},

@@ -22,7 +22,7 @@ ${layers.map((id) => renderFlightLayer(id, drawing)).join("\n")}
     <div class="flag" aria-hidden="true">
       ${drawing("cloud", { class: "flag-cloud" })}
       <span class="flag-pole"></span>
-      <span class="flag-cloth"><span class="flag-n"></span></span>
+      <span class="flag-cloth"><span class="flag-number"></span></span>
     </div>
   </div>`;
 

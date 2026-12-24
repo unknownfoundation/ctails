@@ -88,7 +88,7 @@ const measureTable = () => {
 					})),
 			);
 			return {
-				id: seat.dataset.p,
+				id: seat.dataset.seat,
 				place: seat.dataset.place,
 				turn: seat.classList.contains("is-turn"),
 				plate: rect(seat.querySelector(".plate")),
@@ -111,7 +111,7 @@ const measureTable = () => {
 		},
 		creatures: Object.fromEntries(
 			shown(".critter").map((item) => [
-				item.className.match(/c-(\w+)/)[1],
+				item.className.match(/creature-(\w+)/)[1],
 				rect(item),
 			]),
 		),
@@ -249,7 +249,7 @@ test.describe("The seats round the stump", () => {
 							assert.ok(table.creatures.owl, "OW.12 the Ladder owl is drawn");
 							const placement = await page.js(`(() => {
           const speech = document.querySelector('.table-speech').getBoundingClientRect();
-          const owl = document.querySelector('.c-owl').getBoundingClientRect();
+          const owl = document.querySelector('.creature-owl').getBoundingClientRect();
           const tools = document.querySelector('.tools').getBoundingClientRect();
           return { beside:speech.width>0 && speech.right<=owl.left && speech.bottom>owl.top && speech.top<owl.bottom,
             clearOfTools:speech.right<=tools.left || speech.left>=tools.right ||
@@ -408,7 +408,7 @@ test.describe("A hand of far more cards than the game deals", () => {
 		await setSeatInTurn(page, 4);
 		await setHandCount(page, { seat: 4, count: MORE_CARDS_THAN_DEALT });
 		const first = await page.js(`(() => {
-      const hand = document.querySelector('.seat[data-p="4"] .hand');
+      const hand = document.querySelector('.seat[data-seat="4"] .hand');
       const card = hand.querySelector('li .card').getBoundingClientRect();
       const room = hand.getBoundingClientRect();
       return {cardLeft:card.left,roomLeft:room.left,roomWidth:room.width,scrollWidth:hand.scrollWidth,scrolls:hand.hasAttribute('data-hand-scroll')};

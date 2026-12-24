@@ -18,7 +18,7 @@ test("the masthead can replay only after the entrance finishes", (t) => {
 	page.document.documentElement.classList.add("is-entered");
 	page.emit(logo, "click");
 	assert.equal(logo.classList.contains("is-again"), true);
-	page.emit(page.find(".mh-sun"), "animationend");
+	page.emit(page.find(".masthead-sun"), "animationend");
 	assert.equal(logo.classList.contains("is-again"), false);
 });
 
@@ -61,8 +61,11 @@ test("an off-center sun edge counts as a hit and clears on animation end", (t) =
 test("a visible group drawing can replay from its own press", (t) => {
 	const page = registerFixture(t, { observes: true });
 	bindDrawingReplay(() => false, page.browser);
-	page.emit(page.find(".sec-drawing"), "click");
-	assert.equal(page.find(".sec-drawing").classList.contains("is-play"), true);
+	page.emit(page.find(".section-drawing"), "click");
+	assert.equal(
+		page.find(".section-drawing").classList.contains("is-play"),
+		true,
+	);
 });
 
 test("the forced peck plays when the heron comes into sight", (t) => {

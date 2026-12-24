@@ -8,6 +8,7 @@ function setup({
 	isCurrent = false,
 	hash = "",
 	href = "#section",
+	onAddressChange = () => {},
 } = {}) {
 	const target = {};
 	const link = {};
@@ -47,6 +48,7 @@ function setup({
 			stopOpeningLayout: () => actions.push("finish opening"),
 		},
 		(isFromResults) => actions.push(["local", isFromResults()]),
+		() => onAddressChange(actions),
 	);
 	return {
 		target,
@@ -144,4 +146,18 @@ it("reveals and focuses a changed fragment without treating it as a click", () =
 	const { actions, target, change } = setup({ hash: "#section" });
 	change();
 	assert.deepEqual(actions, [["reveal", target], ["focus", target], "panel"]);
+});
+
+it("closes the open windows before it moves to the address a change names", () => {
+	const { actions, target, change } = setup({
+		hash: "#section",
+		onAddressChange: (log) => log.push("close windows"),
+	});
+	change();
+	assert.deepEqual(actions, [
+		"close windows",
+		["reveal", target],
+		["focus", target],
+		"panel",
+	]);
 });

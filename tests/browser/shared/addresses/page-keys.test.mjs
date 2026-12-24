@@ -86,9 +86,10 @@ const readTableState = () => {
 	);
 	return {
 		cover: table.dataset.cover ?? null,
-		phase: table.dataset.gstate,
-		turn: table.querySelector(".seat.is-turn")?.dataset.p ?? null,
-		outline: table.querySelector(".seat[aria-current=true]")?.dataset.p ?? null,
+		phase: table.dataset.gameState,
+		turn: table.querySelector(".seat.is-turn")?.dataset.seat ?? null,
+		outline:
+			table.querySelector(".seat[aria-current=true]")?.dataset.seat ?? null,
 		suit: suit.map((button) => button.dataset.suit),
 		focus: document.activeElement.id,
 		modals: [...document.querySelectorAll("dialog:modal")].map(
@@ -107,7 +108,10 @@ test.describe("Family key actions", () => {
 					game,
 					"The first setting did not open",
 				);
-				assert.equal(await page.read(() => document.activeElement.id), "set-h");
+				assert.equal(
+					await page.read(() => document.activeElement.id),
+					"set-heading",
+				);
 				await trackClick("#set .set-next");
 				if (game === "last-card")
 					await frame("forest-setup-before-space", view);
@@ -218,14 +222,14 @@ test.describe("Family key actions", () => {
 			assert.ok(table.turn && table.outline === table.turn);
 			await page.key("Escape");
 			await page.until(
-				() => document.activeElement.id === "cover-h",
+				() => document.activeElement.id === "cover-heading",
 				"Escape did not focus the pause heading",
 			);
 			assert.deepEqual(await page.read(readTableState), {
 				...table,
 				cover: "paused",
 				outline: null,
-				focus: "cover-h",
+				focus: "cover-heading",
 			});
 			await page.key("Escape");
 			await page.until(
@@ -242,7 +246,7 @@ test.describe("Family key actions", () => {
 				await open(FOREST, "?state=" + state, view);
 				const before = await page.read(readTableState);
 				assert.equal(before.cover, state);
-				assert.equal(before.focus, "cover-h");
+				assert.equal(before.focus, "cover-heading");
 				assert.equal(before.outline, null);
 				await page.key("Escape");
 				if (ready) {
@@ -305,7 +309,7 @@ test.describe("Family key actions", () => {
 
 if (process.env.CTALES_PLAYWRIGHT) {
 	const { registerFamilyShortcutObservations } = await import(
-		"../look/remaining-family-observations.mjs"
+		"../look/family-shortcut-observations.mjs"
 	);
 	registerFamilyShortcutObservations();
 }

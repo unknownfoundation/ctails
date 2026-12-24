@@ -15,10 +15,10 @@ export function readStumpSurface(readDrawing) {
 	const bark = nodes.find(
 		(node) =>
 			node.name === "ellipse" &&
-			node.attributes?.class?.split(/\s+/).includes("st-bark"),
+			node.attributes?.class?.split(/\s+/).includes("stump-bark"),
 	);
 	if (!bark?.attributes)
-		throw new Error(STUMP_DRAWING + ": missing st-bark ellipse");
+		throw new Error(STUMP_DRAWING + ": missing stump-bark ellipse");
 	const ellipse = bark.attributes;
 
 	const bounds = svg?.attributes?.["viewBox".toLowerCase()]
@@ -34,7 +34,7 @@ export function readStumpSurface(readDrawing) {
 		![left, top, width, height, x, y, across, down].every(Number.isFinite) ||
 		Math.min(width, height, across, down) <= 0
 	)
-		throw new Error(STUMP_DRAWING + ": invalid viewBox or st-bark ellipse");
+		throw new Error(STUMP_DRAWING + ": invalid viewBox or stump-bark ellipse");
 
 	// The rounded shares keep the table's coordinates stable across the scale of the drawing.
 	/** @param {number} length @param {number} span */

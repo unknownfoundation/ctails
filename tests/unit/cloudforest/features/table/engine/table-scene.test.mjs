@@ -311,7 +311,7 @@ for (const id of ["ladder", "last-card", "collect"])
 		},
 	);
 
-it("FM.01 emits warning, count and late cues only while the answer clock runs", () => {
+it("emits warning, count and late cues only while the answer clock runs", () => {
 	const trace = [];
 	const match = lastCardTable();
 	const context = {

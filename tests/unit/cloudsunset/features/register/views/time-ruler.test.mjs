@@ -28,8 +28,8 @@ test("shows the supplied tick positions and labels only the year tick", () => {
 			.querySelectorAll(".tick")
 			.map((tick) => [tick.getAttribute("style"), tick.textContent]),
 		[
-			["--t:0.5", "2027"],
-			["--t:0.8", ""],
+			["--tick-position:0.5", "2027"],
+			["--tick-position:0.8", ""],
 		],
 	);
 });

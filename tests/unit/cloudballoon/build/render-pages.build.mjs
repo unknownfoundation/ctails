@@ -137,8 +137,8 @@ it("the home lists quiz names and starts play from its area rows", async () => {
 		panel.children.map((child) => child.className),
 		["masthead-block masthead-large", "quizzes"],
 	);
-	const rows = page.document.querySelectorAll("#home .qz");
-	const nameOf = (row) => row.querySelector(".qz-name").textContent.trim();
+	const rows = page.document.querySelectorAll("#home .quiz-row");
+	const nameOf = (row) => row.querySelector(".quiz-name").textContent.trim();
 	assert.ok(
 		rows.some(
 			(row) => row.dataset.area === "all" && nameOf(row) === "All areas",
@@ -151,12 +151,12 @@ it("the home lists quiz names and starts play from its area rows", async () => {
 		const face = row.firstElementChild;
 		assert.deepEqual(
 			face.children.map((child) => child.className),
-			["qz-icons", "qz-text"],
+			["quiz-icons", "quiz-text"],
 		);
 		assert.equal(face.firstElementChild.getAttribute("aria-hidden"), "true");
 		assert.equal(nameOf(row), row.dataset.name, row.dataset.area);
 		assert.match(
-			row.querySelector(".qz-count").textContent.trim(),
+			row.querySelector(".quiz-count").textContent.trim(),
 			/^\d+ questions?$/,
 			row.dataset.area,
 		);
@@ -182,7 +182,7 @@ it("a topic without service artwork draws its letter tile", (t) => {
 		read(join(scratch, "dist/cloudballoon", "index.html")),
 	);
 	const tile = page.querySelector(
-		"#home .qz[data-area=cost] .service-icon.letter-tile",
+		"#home .quiz-row[data-area=cost] .service-icon.letter-tile",
 	);
 	assert.ok(tile, "Cost has a frame for its fallback artwork");
 	assert.deepEqual(
@@ -212,7 +212,7 @@ it("setup selects two minutes by default and honours the other offered times", a
 		);
 		assert.deepEqual(
 			page.set
-				.querySelectorAll(".time-choices .len-choice")
+				.querySelectorAll(".time-choices .length-choice")
 				.map((label) => label.textContent.trim()),
 			["1 min", "2 min", "3 min"],
 		);
@@ -269,7 +269,7 @@ it("a quiz below the first offer shows the time choices without a question count
 	await page.ready;
 	const counts = /\b\d+\s+questions?\b/i;
 	const dialog = [...listMarkupNodes(parseHtml(built("index.html")))].find(
-		(node) => node.attributes?.id === "d-set",
+		(node) => node.attributes?.id === "dialog-set",
 	);
 	assert.ok(dialog);
 	const setupWords = [...listMarkupNodes(dialog)]
@@ -278,7 +278,9 @@ it("a quiz below the first offer shows the time choices without a question count
 		.join(" ");
 	assert.doesNotMatch(setupWords, counts);
 	assert.match(
-		page.select("#home .qz[data-area=cost] .qz-count").textContent.trim(),
+		page
+			.select("#home .quiz-row[data-area=cost] .quiz-count")
+			.textContent.trim(),
 		/^\d+ questions$/,
 	);
 	assert.equal(page.set.querySelector("fieldset.setup-length").hidden, true);
@@ -386,7 +388,7 @@ it("each question card ends in one action row holding Confirm, then Next questio
 it("the verdict heading and basket have no verdict glyph, and the choices carry the two verdict signs", () => {
 	const html = built("index.html");
 	const tree = parseHtml(html);
-	for (const name of ["vmark", "scene-mark", "mk"])
+	for (const name of ["vmark", "scene-mark", "verdict-mark"])
 		assert.deepEqual(withClass(tree, name), [], name);
 	assert.doesNotMatch(html, /mark-tick|mark-cross/);
 	const obsoleteStyles =
@@ -430,7 +432,7 @@ for (const [state, score, rowState, name] of [
 			page.select(".question.is-current .question-right").textContent.trim(),
 			score,
 		);
-		assert.equal(page.select(".flag-n").textContent.trim(), score);
+		assert.equal(page.select(".flag-number").textContent.trim(), score);
 		const pick = page.select(
 			`.question.is-current .choice[data-state="${rowState}"]`,
 		);
@@ -450,7 +452,7 @@ it("the clock shows its label and its figure and nothing else beside them: no se
 	const [top] = withClass(timer, "timer-top");
 	assert.deepEqual(
 		top.children.filter((node) => node.name).map((node) => classesOf(node)[0]),
-		["timer-label", "timer-fig"],
+		["timer-label", "timer-figure"],
 	);
 	assert.deepEqual(withClass(parseHtml(html), "pips"), []);
 	assert.doesNotMatch(
@@ -534,7 +536,7 @@ for (const { state } of states) {
 		const screen = params.get("state") ?? "home";
 		const world = page.select(".world");
 		if (screen === "noscript") {
-			assert.equal(page.document.documentElement.className, "no-js");
+			assert.equal(page.document.documentElement.className, "script-not-ready");
 			assert.equal(
 				page.document.querySelectorAll(".question .static-answer").length,
 				8,
@@ -543,7 +545,7 @@ for (const { state } of states) {
 		}
 		const dialog = params.get("dialog");
 		if (dialog) {
-			const active = page.select("#d-" + dialog);
+			const active = page.select("#dialog-" + dialog);
 			assert.equal(active.open, true);
 			if (!active.querySelector("[autofocus]"))
 				assert.equal(page.document.activeElement, active.querySelector("h2"));
@@ -606,7 +608,7 @@ for (const { state } of states) {
 			if (screen !== "home")
 				assert.equal(
 					page.select("#end").getAttribute("aria-labelledby"),
-					screen + "-h",
+					screen + "-heading",
 				);
 			return;
 		}
@@ -797,7 +799,7 @@ it("the static quiz follows the translated order and punctuation of its phrases"
 	assert.match(visible, /Balloon ~ Cloud/);
 	assert.match(
 		html,
-		/class="ft-maker"[^>]*>[\s\S]*?data-label="link.wordJoiner">[^<]+<\/span><svg class="ft-out"/,
+		/class="foot-maker"[^>]*>[\s\S]*?data-label="link.wordJoiner">[^<]+<\/span><svg class="foot-out"/,
 	);
 	const words = JSON.parse(html.match(/id="script-words">([^<]+)</)[1]);
 	for (const key of [
@@ -848,7 +850,7 @@ it("the static report and the live catalogue use the length and misses of the sa
 	const run = build();
 	assert.equal(run.status, 0, run.stderr);
 	const html = read(join(page, "index.html"));
-	assert.equal((html.match(/class="question" id="q/g) ?? []).length, 5);
+	assert.equal((html.match(/class="question" id="question-/g) ?? []).length, 5);
 	assert.equal((html.match(/class="is-missed"/g) ?? []).length, 1);
 	const catalogue = JSON.parse(html.match(/id="catalogue">([^<]+)</)[1]);
 	assert.equal(catalogue.review.length, 5);

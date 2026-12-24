@@ -1,59 +1,61 @@
-[data-product="cloudsoup"] .ft {
-	--ft-scene-room: var(--s-1);
+[data-product="cloudsoup"] .foot {
+	--foot-scene-room: var(--space-1);
 }
-[data-product="cloudsoup"] .ft-in {
-	row-gap: var(--s-1);
-	padding: var(--s-1);
+[data-product="cloudsoup"] .foot-in {
+	row-gap: var(--space-1);
+	padding: var(--space-1);
 }
-[data-product="cloudsoup"] .ft-in > :is(.ft-maker-li, .ft-link-li) {
+[data-product="cloudsoup"]
+	.foot-in
+	> :is(.foot-maker-list-item, .foot-link-list-item) {
 	padding-block: 0;
 }
-.ft-maker .out {
-	margin-inline-start: var(--s-2);
+.foot-maker .out {
+	margin-inline-start: var(--space-2);
 }
-.ft .out {
+.foot .out {
 	vertical-align: var(--icon-drop-out);
 }
 /* The foot is a plate of the content's own width and corners, standing in the content's column with the page's white
    round it, so it touches neither the side column nor the window's edge. */
-.main > .ft {
+.main > .foot {
 	box-sizing: border-box;
 	inline-size: calc(100% - var(--gutter) * 2);
-	max-inline-size: calc(var(--page-w) - var(--gutter) * 2);
-	margin: auto var(--gutter) var(--s-5);
-	border-radius: var(--r-3);
+	max-inline-size: calc(var(--page-width) - var(--gutter) * 2);
+	margin: auto var(--gutter) var(--space-5);
+	border-radius: var(--radius-3);
 }
-.on-card .main > .ft {
+.on-card .main > .foot {
 	margin-block-start: 0;
 }
-@media (--q-desktop) {
-	.main > .ft {
+@media (--condition-desktop) {
+	.main > .foot {
 		inline-size: calc(100% - var(--gutter-wide) * 2);
-		max-inline-size: calc(var(--page-w) - var(--gutter-wide) * 2);
+		max-inline-size: calc(var(--page-width) - var(--gutter-wide) * 2);
 		margin-inline: var(--gutter-wide);
-		margin-block-end: var(--s-6);
+		margin-block-end: var(--space-6);
 	}
 }
 /* the foot's piece of the world: the bowl of the logo, standing on the plate's own line */
-.ft-scene .foot-bowl,
-.ft-scene .foot-spoon-end {
+.foot-scene .foot-bowl,
+.foot-scene .foot-spoon-end {
 	fill: var(--blue);
 }
-.ft-scene .foot-spoon {
+.foot-scene .foot-spoon {
 	fill: none;
 	stroke: var(--blue);
 	stroke-width: 3.4;
 	stroke-linecap: round;
 }
-.ft-scene .foot-bowl-shade {
+.foot-scene .foot-bowl-shade {
 	fill: var(--green);
 }
-.ft-scene .foot-bowl-soup {
+.foot-scene .foot-bowl-soup {
 	fill: color-mix(in srgb, var(--green) 65%, var(--paper));
 }
 
-.ft-maker,
-.ft-link {
+.foot-maker,
+.foot-link {
 	display: inline-flex;
 	align-items: center;
 	min-block-size: var(--target);

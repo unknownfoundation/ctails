@@ -12,7 +12,10 @@ test("a held change updates display on a single frame and regroups on release", 
 	assert.equal(page.frames.length, 1);
 	page.frames.shift()();
 	assert.equal(input.getAttribute("aria-valuetext"), "5 Jan 2027");
-	assert.equal(page.select("old-service").closest(".sub").id, "ends-january");
+	assert.equal(
+		page.select("old-service").closest(".entry-group").id,
+		"ends-january",
+	);
 	page.emit(input, "change");
 	assert.equal(
 		page.select("old-service").closest(".gone-by"),

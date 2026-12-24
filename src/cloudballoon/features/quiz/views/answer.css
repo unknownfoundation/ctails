@@ -10,7 +10,7 @@
 .answer > summary::-webkit-details-marker {
 	display: none;
 }
-.js .answer > summary {
+.script-ready .answer > summary {
 	display: none;
 }
 .choice-explanation {
@@ -29,13 +29,13 @@
 	padding-inline: var(--panel-padding);
 }
 .choice-sources {
-	--selection-bg: var(--c-yellow);
-	--selection-ink: var(--c-ink);
+	--selection-background: var(--color-yellow);
+	--selection-ink: var(--color-ink);
 }
-@media (--q-compact) {
+@media (--condition-compact) {
 	/* The selected lines of a wrapped service name need their own paint. */
 	.choice-sources .source-links:has(> a > [data-field]) {
-		--source-link-leading: var(--lh-inline-link);
+		--source-link-leading: var(--line-height-inline-link);
 	}
 }
 .choice-say {
@@ -45,7 +45,7 @@
 .has-verdict .choices {
 	gap: var(--section-gap);
 }
-.js .answer:not([open]) {
+.script-ready .answer:not([open]) {
 	display: none;
 }
 .choice-fact {

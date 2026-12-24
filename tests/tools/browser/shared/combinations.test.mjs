@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-it("S1.17 yields each combination of named axes once with a readable label", async () => {
+it("yields each combination of named axes once with a readable label", async () => {
 	const { combinations } = await import(
 		"../../../browser/shared/combinations.mjs"
 	);

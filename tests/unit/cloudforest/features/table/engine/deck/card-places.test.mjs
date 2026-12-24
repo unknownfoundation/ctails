@@ -28,7 +28,7 @@ it("numbers repeated physical faces in their retained order", () => {
 		ruleBookFixture;
 
 	describe("site rule book", () => {
-		it("LR-06 the band assigned to hard binds questions to the four suited aces", () => {
+		it("the band assigned to hard binds questions to the four suited aces", () => {
 			const bands = {
 				simple: ["ace", "middle"],
 				middle: ["court"],

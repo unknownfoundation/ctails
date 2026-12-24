@@ -49,7 +49,7 @@ export function startReferencePage(
 	const navigation = browser.performance.getEntriesByType("navigation")[0];
 	const isReturning =
 		navigation?.type === BACK_FORWARD || navigation?.type === "reload";
-	const readingElement = findElement(".overview, article.soup-svc", main);
+	const readingElement = findElement(".overview, article.soup-service", main);
 	const resolveViewFragment = (hash) => {
 		const id = readFragmentId(hash);
 		const element = id ? pageDocument.getElementById(id) : null;
@@ -74,12 +74,15 @@ export function startReferencePage(
 		readingElement,
 		resolveViewFragment,
 		hasSelection: () => Boolean(browser.getSelection?.()?.toString()),
-		narrowScreenCondition: readScreenCondition("--q-under-desktop", browser),
+		narrowScreenCondition: readScreenCondition(
+			"--condition-under-desktop",
+			browser,
+		),
 		siteBar: readSiteBar(findElement),
 		side: findElement(SIDE),
 		cardNavigationBar: findElement("#bar"),
 		foot: readPageFoot(findElement),
-		app: findElement(".app"),
+		app: findElement(".application"),
 		notices,
 	});
 }

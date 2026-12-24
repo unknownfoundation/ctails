@@ -43,16 +43,17 @@ export function buildOverview({
 		} = {},
 	) {
 		const formerNames = renderFormerNames(card, {
-			attrs: ' class="ov-former"',
+			attrs: ' class="overview-former"',
 		});
 		const status = readWholeServiceStatus(card);
 		const statusMarkup = status ? renderStatusMark(status) : "";
 		const definitionMarkup = definition
-			? renderField(definition, { attrs: ' class="ov-def"' })
+			? renderField(definition, { attrs: ' class="overview-definition"' })
 			: "";
-		const content = `${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<a class="ov-name" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="ov-nm"' })}${statusMarkup ? " " + statusMarkup : ""}</a>${definitionMarkup}${formerNames}`;
-		if (!isSearchResult) return `<li class="ov-svc">${content}</li>`;
-		return `<li class="press-control press-row"><div class="ov-svc press-face">${content}</div></li>`;
+		const content = `${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<a class="overview-service-link" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="overview-service-name"' })}${statusMarkup ? " " + statusMarkup : ""}</a>${definitionMarkup}${formerNames}`;
+		if (!isSearchResult)
+			return `<li class="overview-service-row">${content}</li>`;
+		return `<li class="press-control press-row"><div class="overview-service-row press-face">${content}</div></li>`;
 	}
 
 	function renderOverview(area, pagePath) {
@@ -66,14 +67,14 @@ export function buildOverview({
 							attrs: ' class="group-question"',
 						})
 					: "";
-				return `<section class="ov-grp" data-group="${formatHtmlText(group.id)}" data-cycle="${groupCycleById.get(group.id)}" aria-labelledby="${headId}">${renderField(group.name, { tag: "h3", attrs: ` id="${headId}" tabindex="-1"` })}${description}
+				return `<section class="overview-group" data-group="${formatHtmlText(group.id)}" data-cycle="${groupCycleById.get(group.id)}" aria-labelledby="${headId}">${renderField(group.name, { tag: "h3", attrs: ` id="${headId}" tabindex="-1"` })}${description}
 <ul class="overview-services">${group.services.map((card) => renderServiceRow(card, area, pagePath)).join("")}</ul></section>`;
 			})
 			.join("\n");
 		const id = buildDomId(area.id);
 		return `<section class="overview" id="${id}" aria-labelledby="${id}--name">
-<header class="head ov-head"><div class="masthead"><div class="plate" data-cycle="${resolveAreaCycle(area.id)}"><h2 id="${id}--name" data-ink="${formatHtmlText(area.name.text)}" tabindex="-1" data-field="${formatHtmlText(area.name.ref)}">${formatHtmlText(area.name.text)}</h2></div></div></header>
-<div class="ov-groups">${groupsMarkup}</div></section>`;
+<header class="head overview-head"><div class="masthead"><div class="plate" data-cycle="${resolveAreaCycle(area.id)}"><h2 id="${id}--name" data-ink="${formatHtmlText(area.name.text)}" tabindex="-1" data-field="${formatHtmlText(area.name.ref)}">${formatHtmlText(area.name.text)}</h2></div></div></header>
+<div class="overview-groups">${groupsMarkup}</div></section>`;
 	}
 
 	return { renderOverview, renderFormerNames, renderServiceRow };

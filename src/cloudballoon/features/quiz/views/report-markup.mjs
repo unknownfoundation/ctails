@@ -59,7 +59,7 @@ export function renderReportView({
 					: "pick.withStatement";
 				const addsStatement = statement && statement !== choice.text;
 				const pick = addsStatement
-					? '<p class="mi-pick"' +
+					? '<p class="missed-pick"' +
 						renderLabelAttributes(
 							withStatement,
 							choiceField && {
@@ -79,7 +79,7 @@ export function renderReportView({
 							statement: renderFieldText(path + ".statement.text", statement),
 						}) +
 						"</p>"
-					: '<p class="mi-pick">' + choiceText + "</p>";
+					: '<p class="missed-pick">' + choiceText + "</p>";
 				const shownPick = statement
 					? renderExplanation(index, "statement", pick, statementLinks)
 					: pick;
@@ -89,7 +89,7 @@ export function renderReportView({
 					renderExplanation(
 						index,
 						"difference",
-						'<p class="mi-pick">' +
+						'<p class="missed-pick">' +
 							renderFieldText(
 								path + ".difference.text",
 								choice.difference.text,
@@ -119,7 +119,7 @@ export function renderReportView({
 				(timed ? " is-time" : "") +
 				'" data-question="' +
 				formatHtmlText(question.id) +
-				'"><details><summary class="mi-stem">' +
+				'"><details><summary class="missed-stem">' +
 				[
 					question.situation &&
 						renderFieldText("situation", question.situation),
@@ -129,11 +129,11 @@ export function renderReportView({
 					.join(" ") +
 				"</summary>" +
 				(timed
-					? '<p class="mi-time" data-label="end.noAnswer">' +
+					? '<p class="missed-time" data-label="end.noAnswer">' +
 						formatHtmlText(formatWord("end.noAnswer")) +
 						"</p>"
 					: renderedPicks) +
-				'<ul class="mi-correct">' +
+				'<ul class="missed-correct">' +
 				renderedCorrect.join("") +
 				"</ul></details></li>"
 			);

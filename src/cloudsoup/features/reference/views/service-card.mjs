@@ -40,7 +40,7 @@ function buildRetirementMarkup({
 
 	const renderReplacement = (note) =>
 		note.replacement
-			? ` <span class="repl">${drawing("arrow-to-replacement")}<span>${renderLabelledWord("row.moveTo", { attrs: ' class="visually-hidden"' })} ${renderField(note.replacement)}</span></span>`
+			? ` <span class="replacement">${drawing("arrow-to-replacement")}<span>${renderLabelledWord("row.moveTo", { attrs: ' class="visually-hidden"' })} ${renderField(note.replacement)}</span></span>`
 			: "";
 	// The note links only to its entry on Cloud Sunset, which holds the AWS page the retirement stands on; the card's own
 	// links to AWS pages are in the source list. Where the card's
@@ -110,7 +110,7 @@ function buildCardHeadingView({
 			)
 			.join("");
 		const escaped = escapedLetter
-			? `<text class="print-blue bowl-l" ${renderLetterAttributes(escapedLetter, placed.length)} transform="${escapedLetter.transform}">${formatHtmlText(escapedLetter.letter)}</text>`
+			? `<text class="print-blue bowl-letter" ${renderLetterAttributes(escapedLetter, placed.length)} transform="${escapedLetter.transform}">${formatHtmlText(escapedLetter.letter)}</text>`
 			: "";
 		return drawing("bowl", { inBowl: letterMarkup, escaped });
 	}
@@ -124,12 +124,12 @@ function buildCardHeadingView({
 			const markup = segments
 				.map((segment) => {
 					if (segment.kind === "plain") return formatHtmlText(segment.text);
-					return `<span class="${segment.kind === "letter" ? "dl" : "dr"}">${formatHtmlText(segment.text)}</span>`;
+					return `<span class="${segment.kind === "letter" ? "display-letter" : "display-remainder"}">${formatHtmlText(segment.text)}</span>`;
 				})
 				.join("");
-			return `<span class="dw">${markup}</span>`;
+			return `<span class="display-word">${markup}</span>`;
 		});
-		return `${expansion.lead ? `<span class="pre">${formatHtmlText(expansion.lead)}</span>` : ""}${words.join(" ")}${formatHtmlText(expansion.tail)}`;
+		return `${expansion.lead ? `<span class="display-lead">${formatHtmlText(expansion.lead)}</span>` : ""}${words.join(" ")}${formatHtmlText(expansion.tail)}`;
 	}
 
 	function renderCardHeading(card, { area, at: pagePath, group }) {
@@ -164,15 +164,15 @@ function buildCardHeadingView({
 			tag: "p",
 			attrs: ' class="former-name"',
 		});
-		return `<header class="head svc-head"><div class="masthead"><div class="title-row"><div class="plate">${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<h1 id="${buildDomId(card.id, NAME)}" tabindex="-1"${description}>${name}</h1>${alias}</div></div>${renderField(group.name, { tag: "h2", attrs: ' class="soup-tabs"' })}</div>${buildRetirementNotes(card).map(renderRetirementNote).join("")}<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>
-<div class="defs">${renderPanelKindMark("what")}${definitionsMarkup}${formerNames}</div>${renderPicture(card, pagePath)}</header>`;
+		return `<header class="head service-head"><div class="masthead"><div class="title-row"><div class="plate">${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<h1 id="${buildDomId(card.id, NAME)}" tabindex="-1"${description}>${name}</h1>${alias}</div></div>${renderField(group.name, { tag: "h2", attrs: ' class="soup-tabs"' })}</div>${buildRetirementNotes(card).map(renderRetirementNote).join("")}<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>
+<div class="definitions">${renderPanelKindMark("what")}${definitionsMarkup}${formerNames}</div>${renderPicture(card, pagePath)}</header>`;
 	}
 
 	// The name remains readable when a feature has no corresponding entry in the register.
 	// The picture's text reserves a place for its drawing.
 	function renderPicture(card, pagePath) {
 		if (!card.pictures.length) return "";
-		return `<div class="pic"><div class="pic-text">${card.pictures.map((line) => renderStatementLine(line, { at: pagePath, className: LINE_KIND_PICTURE })).join("")}</div></div>`;
+		return `<div class="pictures"><div class="pictures-text">${card.pictures.map((line) => renderStatementLine(line, { at: pagePath, className: LINE_KIND_PICTURE })).join("")}</div></div>`;
 	}
 	return renderCardHeading;
 }
@@ -223,7 +223,7 @@ export function buildServiceCard({
 	});
 
 	function renderNumberValue(figure) {
-		const attributes = ' class="fig-val"';
+		const attributes = ' class="figure-value"';
 		const unit = figure.unitLabel;
 		if (!unit)
 			return renderField(figure.value, { tag: "p", attrs: attributes });
@@ -243,12 +243,12 @@ export function buildServiceCard({
 		const id = buildDomId(card.id, NUMBERS);
 		const { tracks, figures } = buildCardFacts(card);
 		const renderNumberTile = ({ figure, anchors }) =>
-			`<li class="pair fig-tile" data-level="${figure.level}" data-facts="${formatHtmlText(figure.facts.join(" "))}">${anchors.map((anchor) => `<span id="${anchor}"></span>`).join("")}${renderField(figure.label, { tag: "h4", attrs: ' class="pair-nm"' })}${renderNumberValue(figure)}${figure.condition ? renderConditionField(figure.value, figure.condition, { tag: "p", attrs: ' class="cond fig-cond"' }) : ""}${figure.of.length ? `<p class="fig-of">${formatWordList(figure.of.map((name) => renderField(name)))}</p>` : ""}</li>`;
+			`<li class="pair figure-tile" data-level="${figure.level}" data-facts="${formatHtmlText(figure.facts.join(" "))}">${anchors.map((anchor) => `<span id="${anchor}"></span>`).join("")}${renderField(figure.label, { tag: "h4", attrs: ' class="pair-name"' })}${renderNumberValue(figure)}${figure.condition ? renderConditionField(figure.value, figure.condition, { tag: "p", attrs: ' class="condition fig-cond"' }) : ""}${figure.of.length ? `<p class="figure-of">${formatWordList(figure.of.map((name) => renderField(name)))}</p>` : ""}</li>`;
 		return renderDetailSection({
 			id,
 			title: renderLabelledWord("panel.facts"),
-			attrs: ' class="sec facts"',
-			body: `<ul class="pairs figs" data-wide-columns="${tracks}">${figures.map(renderNumberTile).join("")}</ul>`,
+			attrs: ' class="section facts"',
+			body: `<ul class="pairs figures" data-wide-columns="${tracks}">${figures.map(renderNumberTile).join("")}</ul>`,
 		});
 	}
 
@@ -286,8 +286,8 @@ export function buildServiceCard({
 		const panels = otherPanels.map((entry) =>
 			renderPanel(entry, card, pagePath),
 		);
-		return renderStatementTargets(`<article class="soup-svc${present.length ? "" : " brief"}" id="${buildDomId(card.id)}" data-group="${formatHtmlText(card.group)}" data-cycle="${groupCycleById.get(card.group)}" aria-labelledby="${nameId}">
-${marks}<div class="card-columns"><div class="col-main">${renderCardHeading(card, { area, at: pagePath, group: serviceGroup })}${renderPartNotes(card)}
+		return renderStatementTargets(`<article class="soup-service${present.length ? "" : " brief"}" id="${buildDomId(card.id)}" data-group="${formatHtmlText(card.group)}" data-cycle="${groupCycleById.get(card.group)}" aria-labelledby="${nameId}">
+${marks}<div class="card-columns"><div class="column-main">${renderCardHeading(card, { area, at: pagePath, group: serviceGroup })}${renderPartNotes(card)}
 ${renderUseSections(card, pagePath, choosing)}${panels.join("")}${renderNumbers(card)}${costPanel}${renderSourceList(pagesStoodOn, card.id, { pricing: card.pricingPage, costId })}</div></div></article>`);
 	}
 

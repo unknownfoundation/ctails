@@ -1,7 +1,7 @@
 .group-question {
 	max-width: var(--measure);
 }
-.ov-grp .well {
+.overview-group .well {
 	background: var(--backing-on-plate);
 }
 
@@ -12,212 +12,212 @@
 	scroll-margin-top: 0;
 }
 /* a service's row its tile, its one link (its name, its status under it); in the results its line too */
-.ov-svc {
+.overview-service-row {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
 	align-items: center;
 	min-height: var(--target);
 }
-.ov-svc > .well {
+.overview-service-row > .well {
 	grid-row: span 2;
 	align-self: start;
 }
-.ov-svc > :not(.well) {
+.overview-service-row > :not(.well) {
 	grid-column: 2;
 	justify-self: start;
 }
 /* The phone plate leaves room for an area name at the sheet’s compact heading size. */
-.ov-head .plate h2 {
+.overview-head .plate h2 {
 	overflow-wrap: normal;
 	hyphens: manual;
 }
-@media (--q-overview-compact) {
-	.overview .ov-head .plate {
-		padding-inline: var(--s-4);
+@media (--condition-overview-compact) {
+	.overview .overview-head .plate {
+		padding-inline: var(--space-4);
 	}
-	.overview .ov-head .plate h2 {
-		font-size: var(--t-5);
+	.overview .overview-head .plate h2 {
+		font-size: var(--type-5);
 	}
 }
 .target-arrow {
 	display: inline-block;
-	width: var(--s-5);
-	height: var(--s-3);
-	margin-right: var(--s-2);
+	width: var(--space-5);
+	height: var(--space-3);
+	margin-right: var(--space-2);
 	fill: none;
 	stroke: currentColor;
 	stroke-width: var(--line-2);
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
-.ov-head {
-	padding-top: var(--s-5);
+.overview-head {
+	padding-top: var(--space-5);
 }
 /* Balance the columns above a trailing square. The square itself starts at the left gutter. */
-.ov-groups {
+.overview-groups {
 	columns: 1;
-	column-gap: var(--s-5);
-	margin-top: var(--s-5);
+	column-gap: var(--space-5);
+	margin-top: var(--space-5);
 }
-@media (--q-overview-pair) {
-	.ov-groups {
+@media (--condition-overview-pair) {
+	.overview-groups {
 		columns: 2;
 	}
-	.ov-grp:last-child:nth-child(2n + 3) {
+	.overview-group:last-child:nth-child(2n + 3) {
 		column-span: all;
-		margin-block-start: var(--s-5);
-		inline-size: calc((100% - var(--s-5)) / 2);
+		margin-block-start: var(--space-5);
+		inline-size: calc((100% - var(--space-5)) / 2);
 	}
 }
-@media (--q-overview-triple) {
-	.ov-groups {
+@media (--condition-overview-triple) {
+	.overview-groups {
 		columns: 3;
 	}
-	.ov-grp:last-child:nth-child(3n + 4) {
+	.overview-group:last-child:nth-child(3n + 4) {
 		column-span: all;
-		margin-block-start: var(--s-5);
-		inline-size: calc((100% - 2 * var(--s-5)) / 3);
+		margin-block-start: var(--space-5);
+		inline-size: calc((100% - 2 * var(--space-5)) / 3);
 	}
 }
 /* Area tiles share the group colours of the sidebar and card titles. */
-.ov-grp {
+.overview-group {
 	position: relative;
 	isolation: isolate;
 	break-inside: avoid;
 	display: grid;
 	align-content: start;
-	gap: var(--s-2);
-	margin-bottom: var(--s-5);
-	padding: var(--s-5);
-	background: var(--cyc, var(--yellow));
-	border-radius: var(--r-card);
+	gap: var(--space-2);
+	margin-bottom: var(--space-5);
+	padding: var(--space-5);
+	background: var(--cycle, var(--yellow));
+	border-radius: var(--radius-card);
 	color: var(--cycle-text);
 	--focus: var(--cycle-text);
 }
-.ov-grp h3 {
+.overview-group h3 {
 	font-family: var(--face-display);
-	font-size: var(--t-4);
-	font-weight: var(--w-heavy);
-	line-height: var(--lh-head);
+	font-size: var(--type-4);
+	font-weight: var(--weight-heavy);
+	line-height: var(--line-height-head);
 }
 .group-question {
 	font-family: var(--face-question);
 	font-style: italic;
-	font-size: var(--t-1);
-	line-height: var(--lh-text);
+	font-size: var(--type-1);
+	line-height: var(--line-height-text);
 	color: inherit;
 }
-/* a service and its status read as one thing; the next service stands --s-4 away */
+/* a service and its status read as one thing; the next service stands --space-4 away */
 .overview-services {
 	display: grid;
-	gap: var(--s-4);
-	margin-top: var(--s-2);
+	gap: var(--space-4);
+	margin-top: var(--space-2);
 }
-.overview-services .ov-svc {
-	column-gap: var(--s-3);
+.overview-services .overview-service-row {
+	column-gap: var(--space-3);
 	color: inherit;
 	cursor: pointer;
 }
-.overview-services .ov-svc > .well {
+.overview-services .overview-service-row > .well {
 	grid-row: auto;
 	align-self: center;
 	display: grid;
 	place-items: center;
-	inline-size: var(--icon-l);
-	block-size: var(--icon-l);
+	inline-size: var(--icon-large);
+	block-size: var(--icon-large);
 	padding: 0;
 }
-.ov-svc .well img,
-.ov-svc .well .letter-tile-face {
-	width: var(--icon-m);
-	height: var(--icon-m);
+.overview-service-row .well img,
+.overview-service-row .well .letter-tile-face {
+	width: var(--icon-medium);
+	height: var(--icon-medium);
 }
 /* a service's name in a list is a link without an underline at rest; the underline shows under the pointer
    (anywhere on its row, which is the link's target) and with the keyboard's focus. The link holds the name and, on a
    line under it, the status, which is never underlined */
-.ov-grp :is(.ov-name, .st) {
+.overview-group :is(.overview-service-link, .status-mark) {
 	color: inherit;
 }
-.ov-name {
+.overview-service-link {
 	display: grid;
 	justify-items: start;
 	font-family: var(--face-display);
-	font-weight: var(--w-head);
-	line-height: var(--lh-head);
+	font-weight: var(--weight-head);
+	line-height: var(--line-height-head);
 	text-decoration: none;
 }
-.ov-grp .ov-name {
-	font-size: var(--t-2);
-	font-weight: var(--w-heavy);
+.overview-group .overview-service-link {
+	font-size: var(--type-2);
+	font-weight: var(--weight-heavy);
 }
-/* a touch reaches the name's link across a taller box than its line: an empty layer s-1 above and below it, drawn
+/* a touch reaches the name's link across a taller box than its line: an empty layer space-1 above and below it, drawn
    nowhere, so nothing moves */
-.overview-services .ov-name {
+.overview-services .overview-service-link {
 	position: relative;
 }
-.overview-services .ov-name::after {
+.overview-services .overview-service-link::after {
 	content: "";
 	position: absolute;
-	inset: calc(var(--s-1) * -1) 0;
+	inset: calc(var(--space-1) * -1) 0;
 }
-.ov-nm {
-	text-decoration-thickness: var(--ul);
-	text-underline-offset: var(--ul-off);
+.overview-service-name {
+	text-decoration-thickness: var(--underline-thickness);
+	text-underline-offset: var(--underline-offset);
 }
-@media (--q-precise-hover) {
-	.ov-grp .ov-svc:hover .ov-nm {
+@media (--condition-precise-hover) {
+	.overview-group .overview-service-row:hover .overview-service-name {
 		text-decoration: underline;
 	}
 }
-.ov-name:focus-visible .ov-nm {
+.overview-service-link:focus-visible .overview-service-name {
 	text-decoration: underline;
 }
 /* the keyboard's ring stands round the whole row, the icon inside it: round the link alone the icon would stand outside
    it) */
-.ov-svc .ov-name:focus-visible {
+.overview-service-row .overview-service-link:focus-visible {
 	outline: none;
 }
-.ov-svc:has(.ov-name:focus-visible) {
-	outline: var(--focus-w) solid var(--button-ring);
+.overview-service-row:has(.overview-service-link:focus-visible) {
+	outline: var(--focus-width) solid var(--button-ring);
 	outline-offset: var(--focus-off);
 	box-shadow: 0 0 0 var(--focus-off) var(--paper);
-	border-radius: var(--r-row);
+	border-radius: var(--radius-row);
 }
 .target-arrow.after {
-	margin: 0 0 0 var(--s-2);
+	margin: 0 0 0 var(--space-2);
 }
-@media (--q-desktop) {
-	.ov-head .plate h2 {
-		font-size: var(--t-7);
+@media (--condition-desktop) {
+	.overview-head .plate h2 {
+		font-size: var(--type-7);
 	}
-	.ov-head {
-		padding-top: var(--s-6);
+	.overview-head {
+		padding-top: var(--space-6);
 	}
 }
 
-.inked .ov-grp {
-	animation: register-tile var(--dur-register) var(--e-settle) both;
+.inked .overview-group {
+	animation: register-tile var(--dur-register) var(--easing-settle) both;
 }
 
 /* the groups' tiles are the same sheet of print: no tile moves, since there are many; each has the plate's blue print under it, the plate's step up and left, and all come into
    register with the head, in one move. A flat shadow is that print: it lies under the tile and is nothing at rest. */
-.js:not(.inks-ready) .main .overview .ov-grp {
-	box-shadow: var(--reg-tile-from);
+.script-ready:not(.inks-ready) .main .overview .overview-group {
+	box-shadow: var(--register-tile-from);
 }
 
 /* A group already in sight answers its sidebar selection without moving the page. */
-.ov-grp.is-found {
-	animation: found var(--dur-open) var(--e-settle);
+.overview-group.is-found {
+	animation: found var(--dur-open) var(--easing-settle);
 }
 @keyframes found {
 	40% {
-		transform: translateY(calc(var(--s-2) * -1));
+		transform: translateY(calc(var(--space-2) * -1));
 	}
 }
 
 @keyframes register-tile {
 	from {
-		box-shadow: var(--reg-tile-from);
+		box-shadow: var(--register-tile-from);
 	}
 	to {
 		box-shadow: 0 0 0 var(--blue);
@@ -227,11 +227,11 @@
 /* The page starts at the top even when its own heading is addressed. */
 .overview {
 	scroll-margin-top: 100vh;
-	padding: 0 var(--gutter) var(--s-7);
+	padding: 0 var(--gutter) var(--space-7);
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.overview {
-		padding: 0 var(--gutter-wide) var(--s-7);
+		padding: 0 var(--gutter-wide) var(--space-7);
 	}
 	.finding #main > .overview {
 		display: none;

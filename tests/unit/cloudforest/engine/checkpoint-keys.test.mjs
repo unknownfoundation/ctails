@@ -42,7 +42,7 @@ it("accepts a checkpoint only at its matching current key", () => {
 });
 
 describe("Browser stores at a Forest table", () => {
-	it("F06 accepts a current Flash snapshot with a one-character table ID", () => {
+	it("accepts a current Flash snapshot with a one-character table ID", () => {
 		const table = {
 			game: "flash",
 			v: 18,

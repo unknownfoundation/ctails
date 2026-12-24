@@ -75,7 +75,7 @@ const plateMeasurements = () => {
 						faults.push(slot.className + " covers " + other.className);
 				}
 			}
-			const broken = [...plate.querySelectorAll(".who .w")]
+			const broken = [...plate.querySelectorAll(".who .name-word")]
 				.filter((word) => {
 					const range = document.createRange();
 					range.selectNodeContents(word);
@@ -90,7 +90,7 @@ const plateMeasurements = () => {
 				broken,
 				box: [box.x, box.y, box.width, box.height].map(Math.round),
 				lines: Math.round(
-					rect(plate.querySelector(".pts")).height /
+					rect(plate.querySelector(".points")).height /
 						parseFloat(
 							getComputedStyle(plate.querySelector(".answer-counts"))
 								.lineHeight,
@@ -137,7 +137,7 @@ const corners = () => {
 			const angle =
 				((parseFloat(getComputedStyle(slot).rotate) || 0) * Math.PI) / 180;
 			const marks = [
-				slot.querySelector(".effect-figure") ?? slot.querySelector(".rk"),
+				slot.querySelector(".effect-figure") ?? slot.querySelector(".rank"),
 				slot.querySelector(".corner .sign"),
 			];
 			for (const mark of marks.filter(
@@ -390,7 +390,7 @@ test.describe("Forest review table", () => {
 				await open("?state=suit", width);
 				assert.equal(
 					await page.js(
-						"document.querySelector('#ns-h').getBoundingClientRect().height>2",
+						"document.querySelector('#name-suit-heading').getBoundingClientRect().height>2",
 					),
 					true,
 				);

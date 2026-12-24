@@ -20,7 +20,7 @@ const options = {
 };
 const FRESH_ANSWER_SECONDS = 120;
 describe("settings", () => {
-	it("RM.12 opens empty when only v6 settings exist and saves current settings under the stable key", () => {
+	it("opens empty when only v6 settings exist and saves current settings under the stable key", () => {
 		const store = storeFixture();
 		store.setItem(
 			"cloudforest.settings.v6",
@@ -150,7 +150,7 @@ describe("settings", () => {
 		assert.equal(draft.way, "pick");
 		assert.equal(draft.answerSeconds, FRESH_ANSWER_SECONDS);
 	});
-	it("D.A1 a fresh setup selects the middle height when the table can start", () => {
+	it("a fresh setup selects the middle height when the table can start", () => {
 		const s = buildTableSettings({ store: storeFixture() });
 		const draftFor = (counts) =>
 			s.buildNewTableSettings(
@@ -182,7 +182,7 @@ describe("settings", () => {
 			);
 		}
 	});
-	it("1.15 remembers typed names and chooses the configured answer defaults for a new table", () => {
+	it("remembers typed names and chooses the configured answer defaults for a new table", () => {
 		const raw = storeFixture();
 		const preferences = buildTableSettings({ store: raw });
 		preferences.save({
@@ -202,7 +202,7 @@ describe("settings", () => {
 		assert.equal(draft.way, "pick");
 	});
 
-	it("F06 remembers changed names once and keeps the active table settings", () => {
+	it("remembers changed names once and keeps the active table settings", () => {
 		const backing = storeFixture();
 		const writes = [];
 		const store = {
@@ -237,7 +237,7 @@ describe("settings", () => {
 		});
 	});
 
-	it("F06 retains the settings and table ID in memory if the browser refuses a write", () => {
+	it("retains the settings and table ID in memory if the browser refuses a write", () => {
 		const backing = storeFixture();
 		let writes = 0;
 		let notices = 0;
@@ -274,7 +274,7 @@ describe("settings", () => {
 		assert.equal(notices, 1);
 	});
 
-	it("F06 opens empty settings without raising a storage warning or keeping an orphaned table ID", () => {
+	it("opens empty settings without raising a storage warning or keeping an orphaned table ID", () => {
 		const store = storeFixture();
 		let notices = 0;
 		const preferences = buildTableSettings({
@@ -297,7 +297,7 @@ describe("settings", () => {
 		assert.equal(notices, 0);
 	});
 
-	it("LR-07 opens with empty settings when only first-format names are saved", () => {
+	it("opens with empty settings when only first-format names are saved", () => {
 		const store = storeFixture();
 		store.setItem(
 			"cloudforest.settings",
@@ -313,7 +313,7 @@ describe("settings", () => {
 		assert.equal(store.getItem("cloudforest.settings"), null);
 	});
 
-	it("N090 two trips to game choice keep current names by slot and reset the table settings", () => {
+	it("two trips to game choice keep current names by slot and reset the table settings", () => {
 		const store = storeFixture();
 		const key = "cloudforest.settings";
 		const names = ["Ada", "", "Lin"];

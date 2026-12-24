@@ -19,26 +19,26 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
 	function drawingOf(name, animatedPart) {
 		const creature = new EventTarget();
 		const drawing = new EventTarget();
-		const classes = new Set(["c-" + name]);
+		const classes = new Set(["creature-" + name]);
 		let animation;
 		creature.classList = {
 			contains: (name) => classes.has(name),
 			add(name) {
-				if (name === "act" && !classes.has(name) && motion)
+				if (name === "acting" && !classes.has(name) && motion)
 					animation = new DrawingAnimation();
 				classes.add(name);
 			},
 			remove: (name) => classes.delete(name),
 		};
 		drawing.getAnimations = () =>
-			classes.has("act") && animation ? [animation] : [];
+			classes.has("acting") && animation ? [animation] : [];
 		return { creature, drawing, animatedPart, animation: () => animation };
 	}
 
 	const drawings = {
-		hedgehog: drawingOf("hedgehog", ".h-ball"),
-		mushroom: drawingOf("mushroom", ".c-body"),
-		owl: drawingOf("owl", ".c-body"),
+		hedgehog: drawingOf("hedgehog", ".hedgehog-ball"),
+		mushroom: drawingOf("mushroom", ".creature-body"),
+		owl: drawingOf("owl", ".creature-body"),
 	};
 	const sounds = [];
 	let spoken = 0;
@@ -83,7 +83,7 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
 		spoken: () => spoken,
 		press: (name) => drawings[name].creature.dispatchEvent(new Event("click")),
 		animation: (name) => drawings[name].animation(),
-		isMoving: (name) => drawings[name].creature.classList.contains("act"),
+		isMoving: (name) => drawings[name].creature.classList.contains("acting"),
 		async finish(name) {
 			drawings[name].animation().finish();
 			drawings[name].drawing.dispatchEvent(new Event("animationend"));
@@ -128,7 +128,7 @@ describe("Forest creature presses", () => {
 		assert.deepEqual(table.sounds, []);
 	});
 
-	it("only clicking the owl repeats its speech once per showing (OX.23)", async () => {
+	it("only clicking the owl repeats its speech once per showing", async () => {
 		const table = creatureTable();
 		table.press("hedgehog");
 		table.press("mushroom");

@@ -68,14 +68,14 @@ it("a delayed decode failure opens Setup with Retry before a requested dialog", 
 	await page.ready;
 	assert.deepEqual(page.logged, ["planted decode failure"]);
 	assert.equal(page.set.open, true);
-	assert.equal(page.select("#d-about").open, false);
+	assert.equal(page.select("#dialog-about").open, false);
 	assert.equal(page.notice().words, "The questions didn’t load.");
 	assert.equal(page.start.disabled, true);
 	assert.equal(typeof page.notice()?.retry, "function");
 	assert.deepEqual(page.requests, []);
 	await retry();
 	assert.equal(page.set.open, false);
-	assert.equal(page.select("#d-about").open, true);
+	assert.equal(page.select("#dialog-about").open, true);
 });
 
 it("registers one storage listener for the visit, including when catalogue startup is retried", async () => {
@@ -123,7 +123,7 @@ it("setup keeps the name and source of the selected area together", async () => 
 			await page.select('[data-do="back"]').click();
 			await openArea(page, id);
 		}
-		const source = page.select(`.qz[data-area="${id}"] .qz-name`);
+		const source = page.select(`.quiz-row[data-area="${id}"] .quiz-name`);
 		const target = page.select(".set-name");
 		assert.equal(target.textContent, name);
 		assert.ok(source.getAttribute("data-field"));
@@ -409,7 +409,10 @@ it("Start new keeps the selected topic, time and length and leaves the preceding
 		card().querySelector(".counter").textContent.trim(),
 		"Question 1 of 2",
 	);
-	assert.equal(card().querySelector(".timer-fig").textContent.trim(), "2:00");
+	assert.equal(
+		card().querySelector(".timer-figure").textContent.trim(),
+		"2:00",
+	);
 	const dealt = [card().dataset.question];
 	await card().querySelector(".choice").click();
 	await card().querySelector(".next").click();
@@ -423,7 +426,8 @@ it("Climb again starts a new draw of the completed sitting length", async () => 
 	await page.ready;
 	await playQuiz(page, 18);
 	const world = page.select(".world");
-	const surface = world.dataset.state === "summit" ? "#summit-h" : "#end-h";
+	const surface =
+		world.dataset.state === "summit" ? "#summit-heading" : "#end-heading";
 	const again = page.select(surface).parentElement.querySelector(".again");
 	await again.click();
 	assert.equal(world.dataset.state, "question");
@@ -464,7 +468,7 @@ it("checks 40 at each end of the length-retention press scene", async () => {
 	await page.ready;
 	const checks = [];
 	for (const step of scene.steps) {
-		if (step.press?.startsWith(".qz")) {
+		if (step.press?.startsWith(".quiz-row")) {
 			await openArea(page, page.select(step.press).dataset.area);
 		} else if (step.press) {
 			const control = page.select(step.press);
@@ -474,7 +478,7 @@ it("checks 40 at each end of the length-retention press scene", async () => {
 			const picked = page.select(step.expect);
 			assert.ok(picked?.checked, step.instruction);
 			assert.equal(picked.value, "40");
-			assert.equal(picked.closest("#d-set").open, true);
+			assert.equal(picked.closest("#dialog-set").open, true);
 			checks.push(page.set.dataset.area);
 		}
 	}
@@ -484,13 +488,13 @@ it("checks 40 at each end of the length-retention press scene", async () => {
 it("offers the same radio markup for length and time and reads the pool once per Setup draw", async () => {
 	const page = madePage("?state=setup&area=storage");
 	await page.ready;
-	const rendered = page.set.querySelectorAll(".len-choice");
+	const rendered = page.set.querySelectorAll(".length-choice");
 	assert.deepEqual(
 		rendered.map((label) => label.firstElementChild.getAttribute("name")),
 		["len", "len", "len", "time", "time", "time"],
 	);
 	assert.equal(
-		bundle.match(/class="len-choice action-button quiet-button"/g)?.length,
+		bundle.match(/class="length-choice action-button quiet-button"/g)?.length,
 		1,
 	);
 	const draw = bundle.match(

@@ -345,12 +345,12 @@ describe("texts judge", () => {
 			options = 'class="bowl" aria-hidden="true"',
 		) => `<svg ${options}><g class="${group}"><text>${text}</text></g></svg>`;
 
-		assert.deepEqual(readFindings(buildBowlMarkup("bowl-l", "A")), []);
+		assert.deepEqual(readFindings(buildBowlMarkup("bowl-letter", "A")), []);
 		for (const drawing of [
 			buildBowlMarkup("other", "A"),
-			buildBowlMarkup("bowl-l", "A", 'class="bowl" aria-hidden="false"'),
-			buildBowlMarkup("bowl-l", "A", 'aria-hidden="true"'),
-			buildBowlMarkup("bowl-l", "A<tspan></tspan>"),
+			buildBowlMarkup("bowl-letter", "A", 'class="bowl" aria-hidden="false"'),
+			buildBowlMarkup("bowl-letter", "A", 'aria-hidden="true"'),
+			buildBowlMarkup("bowl-letter", "A<tspan></tspan>"),
 		])
 			assert.deepEqual(readFindings(drawing), [
 				'p.html:1: the text "A" lies in no element marked data-label, data-field, data-supplement',
@@ -732,7 +732,7 @@ describe("texts judge", () => {
 		const row = {
 			site: "sunset",
 			file: "p.html",
-			element: "span.sub-when",
+			element: "span.entry-group-when",
 			between: "time",
 			text: RANGE_DASH,
 			why: "a month range",
@@ -747,14 +747,14 @@ describe("texts judge", () => {
 				context,
 				allowed: [row],
 			});
-		const right = `<span class="sub-when">${range}</span>`;
+		const right = `<span class="entry-group-when">${range}</span>`;
 
 		assert.deepEqual(check(right).findings, []);
 		for (const wrong of [
 			`<p>${range}</p>`,
-			`<p class="sub-when">${range}</p>`,
-			`<span class="sub-when">${RANGE_DASH}</span>`,
-			`<span class="sub-when">${start}${RANGE_DASH}<time datetime="2027">2027</time></span>`,
+			`<p class="entry-group-when">${range}</p>`,
+			`<span class="entry-group-when">${RANGE_DASH}</span>`,
+			`<span class="entry-group-when">${start}${RANGE_DASH}<time datetime="2027">2027</time></span>`,
 		]) {
 			assert.match(check(right + wrong).findings[0], /lies in no element/);
 		}
@@ -1094,7 +1094,7 @@ describe("texts judge", () => {
 		],
 		[
 			"terms of the area",
-			'<section class="res-area"><p class="term"></p>{count}</section>',
+			'<section class="result-area"><p class="term"></p>{count}</section>',
 		],
 	]) {
 		it("counts the collection for " + kind, () => {

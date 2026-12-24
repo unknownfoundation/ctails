@@ -147,7 +147,7 @@ describe("Table motion", () => {
 		table.classList = {
 			remove() {},
 			add(name) {
-				if (name === "m-lit") dark.animate([], {});
+				if (name === "motion-lit") dark.animate([], {});
 			},
 		};
 		pageDocument.getElementById = (id) =>
@@ -222,7 +222,7 @@ describe("Table motion", () => {
 				GAME: { collect: "collect", flash: "flash" },
 				GAME_LAST_CARD: "last-card",
 				ANSWERS_ALOUD: "aloud",
-				CARD_FIGURE: ".c-fig",
+				CARD_FIGURE: ".card-figure",
 				PAGE_HEADING: "h1",
 				DRAW_CARD: "draw-card",
 				PICK: ".pick",
@@ -237,7 +237,7 @@ describe("Table motion", () => {
 				isSetupReviewActive: false,
 				selectElements: () => [dark],
 				findElement: () => ({ dataset: {} }),
-				readTableTurnSeat: () => ({ dataset: { p: position.turnSeat } }),
+				readTableTurnSeat: () => ({ dataset: { seat: position.turnSeat } }),
 				formatGameName: (id) => id,
 				readMilliseconds: () => 200,
 				focusQuiet: (element) => {
@@ -312,7 +312,7 @@ describe("Table motion", () => {
 	});
 });
 
-it("S1.09 every landing face stays transparent through its own delay and flight, including a clipped face", async () => {
+it("every landing face stays transparent through its own delay and flight, including a clipped face", async () => {
 	const masks = [],
 		flights = [];
 	const hands = [

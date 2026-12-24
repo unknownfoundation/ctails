@@ -6,40 +6,40 @@
 /* two bands up to the scene's top; the half sun stands clear inside them */
 .close-scene {
 	position: relative;
-	height: var(--close-h);
+	height: var(--close-height);
 	overflow: hidden;
 	background: linear-gradient(
 		to top,
-		var(--ground) 0 var(--s-6),
-		var(--violet) var(--s-6) calc(var(--s-6) + var(--band-h) / 2),
-		var(--band) calc(var(--s-6) + var(--band-h) / 2)
+		var(--ground) 0 var(--space-6),
+		var(--violet) var(--space-6) calc(var(--space-6) + var(--band-height) / 2),
+		var(--band) calc(var(--space-6) + var(--band-height) / 2)
 	);
 }
 /* the scene: the sun half set, its light on the ground, the heron asleep */
 .foot-sun {
 	position: absolute;
 	left: 50%;
-	bottom: var(--s-6);
+	bottom: var(--space-6);
 	width: var(--close-sun);
 	height: calc(var(--close-sun) / 2);
 	margin-left: calc(var(--close-sun) / -2);
-	border-radius: var(--r-round) var(--r-round) 0 0;
+	border-radius: var(--radius-round) var(--radius-round) 0 0;
 	background: var(--coral);
-	transform: scaleY(calc(var(--rise-f) * 0.7 + 0.15));
+	transform: scaleY(calc(var(--rise-fraction) * 0.7 + 0.15));
 	transform-origin: bottom center;
 	-webkit-mask: linear-gradient(
 		to top,
-		transparent 0 var(--st-1),
-		var(--mask) var(--st-1) var(--st-2),
-		transparent var(--st-2) var(--st-3),
-		var(--mask) var(--st-3)
+		transparent 0 var(--stop-1),
+		var(--mask) var(--stop-1) var(--stop-2),
+		transparent var(--stop-2) var(--stop-3),
+		var(--mask) var(--stop-3)
 	);
 	mask: linear-gradient(
 		to top,
-		transparent 0 var(--st-1),
-		var(--mask) var(--st-1) var(--st-2),
-		transparent var(--st-2) var(--st-3),
-		var(--mask) var(--st-3)
+		transparent 0 var(--stop-1),
+		var(--mask) var(--stop-1) var(--stop-2),
+		transparent var(--stop-2) var(--stop-3),
+		var(--mask) var(--stop-3)
 	);
 }
 .foot-ground {
@@ -47,16 +47,16 @@
 	left: 0;
 	right: 0;
 	bottom: 0;
-	height: var(--s-6);
+	height: var(--space-6);
 	display: grid;
 	justify-items: center;
 	align-content: center;
-	gap: var(--s-1);
+	gap: var(--space-1);
 }
 .foot-ray {
 	display: block;
-	height: var(--ray-h);
-	border-radius: var(--r-round);
+	height: var(--ray-height);
+	border-radius: var(--radius-round);
 	background: var(--coral);
 }
 .foot-ray.ray-long {
@@ -70,9 +70,9 @@
 }
 .close-heron {
 	position: absolute;
-	right: var(--heron-r);
-	bottom: var(--s-6);
-	height: var(--heron-w);
+	right: var(--heron-right);
+	bottom: var(--space-6);
+	height: var(--heron-width);
 	width: auto;
 	display: block;
 }
@@ -80,14 +80,14 @@
 	opacity: 1;
 }
 /* Keep the leaving mark beside the maker's name, and preserve a full touch target without adding list padding on a phone. */
-.ft-maker .leaving-mark {
-	margin-inline-start: var(--s-1);
+.foot-maker .leaving-mark {
+	margin-inline-start: var(--space-1);
 }
-@media (--q-under-desktop) {
-	.ft-maker-li {
+@media (--condition-under-desktop) {
+	.foot-maker-list-item {
 		padding-block: 0;
 	}
-	.ft-maker {
+	.foot-maker {
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--target);

@@ -8,13 +8,17 @@ export function paintSearchMatches(rows, matches) {
 }
 
 export const paintNoMatches = (holder, empty) =>
-	holder.toggleAttribute("data-nofind", empty);
+	holder.toggleAttribute("data-not-found", empty);
 
 export function paintSearchYear(target, open) {
 	target.open = open;
 	if (open) target.dataset.findOpened = "";
 	else delete target.dataset.findOpened;
 }
+
+export const paintSearchYearKept = (target) => {
+	delete target.dataset.findOpened;
+};
 
 export function paintSearchStatus(
 	root,

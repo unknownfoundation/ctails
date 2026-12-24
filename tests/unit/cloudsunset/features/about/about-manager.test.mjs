@@ -4,7 +4,9 @@ import { bindAboutDialog } from "../../../../../src/cloudsunset/features/about/a
 
 test("the address opens About from the family bar", () => {
 	const openings = [];
-	bindAboutDialog(true, () => () => openings.push("family bar"));
+	bindAboutDialog(true, () => ({
+		openFromBar: () => openings.push("family bar"),
+	}));
 	assert.deepEqual(openings, ["family bar"]);
 });
 
@@ -12,7 +14,17 @@ test("a plain visit leaves the bound About closed", () => {
 	const actions = [];
 	bindAboutDialog(false, () => {
 		actions.push("bound");
-		return () => actions.push("opened");
+		return { openFromBar: () => actions.push("opened") };
 	});
 	assert.deepEqual(actions, ["bound"]);
+});
+
+test("the bound About can be closed for an address", () => {
+	const actions = [];
+	const about = bindAboutDialog(false, () => ({
+		openFromBar: () => actions.push("opened"),
+		hide: () => actions.push("closed"),
+	}));
+	about.hide();
+	assert.deepEqual(actions, ["closed"]);
 });

@@ -59,7 +59,7 @@ describe("Table reviews on the generated deck", () => {
 		assert.equal(flashReport.reason, "board-empty");
 	});
 
-	it("B.01 the Ladder turn recipe and its driver live with the build", () => {
+	it("the Ladder turn recipe and its driver live with the build", () => {
 		const build = new URL(
 			"../../../../../src/cloudforest/build/review-states/",
 			import.meta.url,
@@ -122,7 +122,7 @@ describe("Table reviews on the generated deck", () => {
 		}
 	});
 
-	it("RV.03 projects a Flash question with the longest clue among matching opening faces", () => {
+	it("projects a Flash question with the longest clue among matching opening faces", () => {
 		const page = "cloudforest/index.html";
 		const {
 			"review-flash": { positions, fields },
@@ -148,7 +148,7 @@ describe("Table reviews on the generated deck", () => {
 		assert.equal(forest.pages[q.id].prompt.clue.length, Math.max(...lengths));
 	});
 
-	it("RV.03 orders a one-character clue ahead of a missing clue", () => {
+	it("orders a one-character clue ahead of a missing clue", () => {
 		const withClue = "aws-config/definition-10#name-to-job";
 		const pages = Object.fromEntries(
 			forest.cards.map(({ id }) => [id, { prompt: {} }]),
@@ -158,7 +158,7 @@ describe("Table reviews on the generated deck", () => {
 		assert.equal(table.question?.id, withClue);
 	});
 
-	it("RV.03 projects the requested Flash cover, the second board and the final report", () => {
+	it("projects the requested Flash cover, the second board and the final report", () => {
 		const open = (query) => flashReview(new URLSearchParams(query));
 		const covered = open("state=back");
 		assert.deepEqual(covered.covers, ["pause"]);
@@ -174,7 +174,7 @@ describe("Table reviews on the generated deck", () => {
 		assert.equal(end.report.completedTurns, 40);
 	});
 
-	it("RV.03 projects an expired Flash answer without picks or a remaining clock", () => {
+	it("projects an expired Flash answer without picks or a remaining clock", () => {
 		const table = flashReview(new URLSearchParams("state=late"));
 		assert.equal(table.results.at(-1)?.outcome, "late");
 		assert.deepEqual(table.question.picks, []);
@@ -205,8 +205,7 @@ describe("Seats in both review builders", () => {
 		["1", "2", "3", "4"],
 	]) {
 		it(
-			"AF.09 " +
-				ids.length +
+			ids.length +
 				" occupied seats keep their physical IDs, slots and portraits",
 			() => {
 				const params = new URLSearchParams({ seats: String(ids.length) });

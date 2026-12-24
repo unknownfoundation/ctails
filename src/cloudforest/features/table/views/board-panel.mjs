@@ -9,7 +9,7 @@ export const readBoardPanel = (table, findElement, game) =>
 	findElement(GAME_PANEL_SELECTOR_PREFIX + game, table);
 
 export const readPreviousBoardState = (table, page) => ({
-	state: table.dataset.gstate,
+	state: table.dataset.gameState,
 	move: page.activeElement?.dataset?.move,
 });
 

@@ -1,4 +1,4 @@
-export const LENGTH_CHOICES = ".len-choices:not(.time-choices)";
+export const LENGTH_CHOICES = ".length-choices:not(.time-choices)";
 export const TIME_CHOICES = ".time-choices";
 export const STEM = ".stem";
 export const ANSWER = ".answer";
@@ -10,16 +10,16 @@ export const NEXT = ".next";
 export const NEXT_WORD = ".next > span";
 export const SIGNAL_LOG = ".signal-log";
 
-export const QUIZ_ICONS = ".qz-icons";
+export const QUIZ_ICONS = ".quiz-icons";
 export const LINK_WITH_ADDRESS = "a[href]";
 
-export const SETUP_DIALOG_ID = "d-set";
+export const SETUP_DIALOG_ID = "dialog-set";
 export const SETUP_DIALOG = `#${SETUP_DIALOG_ID}`;
-export const LEAVE_DIALOG_ID = "d-leave";
+export const LEAVE_DIALOG_ID = "dialog-leave";
 export const LEAVE_DIALOG = `#${LEAVE_DIALOG_ID}`;
-export const AWAY_DIALOG_ID = "d-away";
+export const AWAY_DIALOG_ID = "dialog-away";
 export const AWAY_DIALOG = `#${AWAY_DIALOG_ID}`;
-export const ABOUT_DIALOG_ID = "d-about";
+export const ABOUT_DIALOG_ID = "dialog-about";
 export const ABOUT_DIALOG = `#${ABOUT_DIALOG_ID}`;
 export const BACK_ACTION = "back";
 export const BACK_CONTROL = `[data-do="${BACK_ACTION}"]`;

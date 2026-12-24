@@ -119,7 +119,7 @@ it("uses the retirement markup and supplied status for a service without a card"
 	);
 	assert.ok(
 		!elements.some((node) =>
-			node.attributes?.class?.split(" ").includes("ov-name"),
+			node.attributes?.class?.split(" ").includes("overview-service-link"),
 		),
 	);
 });

@@ -72,22 +72,19 @@ describe("saved game", () => {
 		);
 	}
 	for (const game of ["last-card", "ladder"]) {
-		it(
-			"RM.12 opens empty when the only " + game + " snapshot is under v15",
-			() => {
-				const store = storeFixture();
-				const oldKey = "cloudforest.game.v15." + game;
-				store.setItem(oldKey, JSON.stringify({ ...base, game, v: 15 }));
-				store.setItem("cloudforest.current-table-key", oldKey);
-				assert.deepEqual(fixture(store).loadPlayCheckpoint(), {
-					table: null,
-					events: [],
-				});
-				const key = storeSnapshot(store, { ...base, game, v: 18 });
-				assert.equal(key, "cloudforest.table-checkpoint." + game);
-				assert.equal(fixture(store).loadPlayCheckpoint().table?.game, game);
-			},
-		);
+		it("opens empty when the only " + game + " snapshot is under v15", () => {
+			const store = storeFixture();
+			const oldKey = "cloudforest.game.v15." + game;
+			store.setItem(oldKey, JSON.stringify({ ...base, game, v: 15 }));
+			store.setItem("cloudforest.current-table-key", oldKey);
+			assert.deepEqual(fixture(store).loadPlayCheckpoint(), {
+				table: null,
+				events: [],
+			});
+			const key = storeSnapshot(store, { ...base, game, v: 18 });
+			assert.equal(key, "cloudforest.table-checkpoint." + game);
+			assert.equal(fixture(store).loadPlayCheckpoint().table?.game, game);
+		});
 	}
 
 	for (const [covers, normalized] of [
@@ -188,7 +185,7 @@ describe("saved game", () => {
 		assert.equal(table?.tableId, "a");
 		assert.deepEqual(table.covers, ["pause"]);
 	});
-	it("15 and 16 restores the phase paused and serializes competing edits against the current head", async () => {
+	it("restores the phase paused and serializes competing edits against the current head", async () => {
 		const raw = storeFixture(),
 			a = fixture(raw),
 			b = fixture(raw);
@@ -218,7 +215,7 @@ describe("saved game", () => {
 		);
 		assert.equal(raw.getItem("cloudforest.current-table-key"), null);
 	});
-	it("FR.10 retires corrupt current saves silently", () => {
+	it("retires corrupt current saves silently", () => {
 		const raw = storeFixture(),
 			saved = fixture(raw);
 		for (const text of ["{", "{}"]) {
@@ -228,7 +225,7 @@ describe("saved game", () => {
 			assert.equal(raw.getItem(key), null);
 		}
 	});
-	it("FR.10 prunes only current game checkpoint keys", async () => {
+	it("prunes only current game checkpoint keys", async () => {
 		const raw = storeFixture(),
 			saved = fixture(raw);
 		const unrelated = [
@@ -347,7 +344,7 @@ it("prunes a retired checkpoint without reading the old game", () => {
 		});
 
 	describe("Shared live table", () => {
-		it("1.17 and 7.07 restores the covered question and continues at the same active time", () => {
+		it("restores the covered question and continues at the same active time", () => {
 			const position = start();
 			position.act("choose");
 			const { table, engine } = position;
@@ -399,7 +396,7 @@ it("prunes a retired checkpoint without reading the old game", () => {
 			assert.deepEqual(shown.seatTimes, directShown.seatTimes);
 		});
 
-		it("1.18 a pointer failure leaves the old snapshot durable and stale revision cannot replace it", () => {
+		it("a pointer failure leaves the old snapshot durable and stale revision cannot replace it", () => {
 			const raw = storeFixture(),
 				first = visit(raw, () => true);
 			const { table } = start(ladder);

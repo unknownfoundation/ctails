@@ -21,8 +21,10 @@ const DATA = fileURLToPath(
 const DIST = fileURLToPath(
 	new URL("../../../dist/cloudsoup/", import.meta.url),
 );
-const GROUP_IN_OVERVIEW = /<section class="ov-grp" data-group="([^"]+)"/g;
-const CARD_IN_OVERVIEW = /<a class="ov-name" href="([^"/]+)\/index.html"/g;
+const GROUP_IN_OVERVIEW =
+	/<section class="overview-group" data-group="([^"]+)"/g;
+const CARD_IN_OVERVIEW =
+	/<a class="overview-service-link" href="([^"/]+)\/index.html"/g;
 const TERMS_PATH = "/cloudsoup/terms/index.html";
 
 const record = (path) =>
@@ -94,7 +96,7 @@ describe("the order of Cloud Soup", () => {
 		}
 	});
 
-	it("TR.01 the side column omits Terms on every page and lists the areas in index order", () => {
+	it("the side column omits Terms on every page and lists the areas in index order", () => {
 		const sidebars = Object.keys(pages).map((path) => {
 			const nodes = [
 				...listMarkupNodes(parseHtml(page(path.slice("cloudsoup/".length)))),

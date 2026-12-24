@@ -15,13 +15,13 @@ Cards use two reading columns when the content area is wide enough and one colum
 
 ## Review a Page
 
-[States](states.md) gives the addresses for area pages, cards, systems and Terms, including fragments and review parameters. [Keyboard](keyboard.md) gives the actions available on those pages. The Design System gives every colour, face, size and gap with its token, and the rules a frame is judged by.
+The [page registry](../../src/cloudsoup/page-registry.mjs) gives the addresses for area pages, cards, systems and Terms, and the [address parameters](../../src/cloudsoup/parameters.mjs) give the fragments and review parameters. The [keyboard map](../../src/cloudsoup/config/keyboard.mjs) gives the actions available on those pages. The Design System gives every colour, face, size and gap with its token, and the rules a frame is judged by.
 
-Use [Cases](cases.md) to select frame and press coverage. A comparison needs a [reference build or design](../development/tests.md#browser-runs).
+A comparison needs a [reference build or design](../development/tests.md#browser-runs).
 
 ## Maintain the Reference
 
-[Data](data.md) traces a service from its area record to its card. [Configuration](config.md) owns the opening area and the card navigation settings. [Assets](assets.md) identifies the drawings and the pages that use them.
+The records under [`data/cloudsoup/`](../../data/cloudsoup/) hold the areas and cards. The [site settings](../../src/cloudsoup/config/site.mjs) own the opening area and the card navigation settings. [Assets](assets.md) identifies the drawings and the pages that use them.
 
 Edit Soup’s interface labels in its locale namespaces. The [interface words reference](../family/locales.md) explains the shared and product namespaces.
 

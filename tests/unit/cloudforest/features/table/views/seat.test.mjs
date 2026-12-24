@@ -18,7 +18,7 @@ it("connects a waiting seat's toggle and hand through its matching ID", () => {
 {
 	const read = readOwnedSource;
 
-	it("S1.07 the hand rise follows hover or visible keyboard focus", () => {
+	it("the hand rise follows hover or visible keyboard focus", () => {
 		const css =
 			read("features/table/views/seat.css") +
 			read("features/table/views/seat-arrangement.css");
@@ -40,7 +40,7 @@ it("connects a waiting seat's toggle and hand through its matching ID", () => {
 		assert.match(deckControls, /#draw-card:enabled[^{}]*\{[^}]*--edge-play/);
 	});
 
-	it("S1.08 enabled faces in a hand and the current plate use the playable edge; an action card's rim steps inside it; Flash's board carries none", () => {
+	it("enabled faces in a hand and the current plate use the playable edge; an action card's rim steps inside it; Flash's board carries none", () => {
 		const css = read("features/table/views/seat.css");
 		for (const selector of [
 			".pick:enabled > .card",

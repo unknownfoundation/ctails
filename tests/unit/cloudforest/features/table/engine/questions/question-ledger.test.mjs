@@ -51,7 +51,7 @@ function judge(previous, id, outcome, seat = "north") {
 }
 
 describe("Physical places and question admission", () => {
-	it("1.01 binds only on selection, using the chosen caption and type", () => {
+	it("binds only on selection, using the chosen caption and type", () => {
 		const physical = place();
 		const admitted = ledger(
 			question("other", "networking"),
@@ -65,7 +65,7 @@ describe("Physical places and question admission", () => {
 			"simple",
 		);
 	});
-	it("1.02 a moved place keeps its ID and binds again for its new owner", () => {
+	it("a moved place keeps its ID and binds again for its new owner", () => {
 		const hands = { north: [place()], south: [] };
 		const first = buildQuestionAttempt(
 			ledger(question("a"), question("b")),
@@ -82,7 +82,7 @@ describe("Physical places and question admission", () => {
 		assert.notEqual(second.attempt.questionId, first.attempt.questionId);
 		assert.equal(second.attempt.seat, "south");
 	});
-	it("1.03 number, courts, ace and joker resolve to simple, middle, hard and hard", () => {
+	it("number, courts, ace and joker resolve to simple, middle, hard and hard", () => {
 		assert.deepEqual(
 			["2", "J", "Q", "K", "A", "joker"].map((rank) => place(rank).type),
 			["simple", "middle", "middle", "middle", "hard", "hard"],
@@ -130,7 +130,7 @@ describe("Physical places and question admission", () => {
 		);
 	});
 
-	it("1.04 a remapped band changes the candidate pool, leaving type and effect intact", () => {
+	it("a remapped band changes the candidate pool, leaving type and effect intact", () => {
 		const physical = place("J");
 		const admitted = ledger(
 			question("court", "storage", "court"),
@@ -144,7 +144,7 @@ describe("Physical places and question admission", () => {
 		assert.deepEqual(ids({ ...bands(), middle: ["ace"] }), ["ace"]);
 		assert.deepEqual([physical.type, physical.effect], ["middle", "skip"]);
 	});
-	it("1.05 fresh questions are offered before returns for either verdict", () => {
+	it("fresh questions are offered before returns for either verdict", () => {
 		let admitted = judge(ledger(question("miss")), "miss", "wrong");
 		admitted = requireAdmissibleQuestions(
 			[...Object.values(admitted.questions), question("fresh")],
@@ -172,7 +172,7 @@ describe("Physical places and question admission", () => {
 			["fresh"],
 		);
 	});
-	it("1.06 the oldest eligible missed opening returns first", () => {
+	it("the oldest eligible missed opening returns first", () => {
 		let admitted = judge(ledger(question("z")), "z", "late");
 		admitted = requireAdmissibleQuestions(
 			[...Object.values(admitted.questions), question("a")],
@@ -181,7 +181,7 @@ describe("Physical places and question admission", () => {
 		admitted = judge(admitted, "a", "wrong");
 		judge(admitted, "z", "right");
 	});
-	it("1.07 a repeated miss remains eligible after each pass", () => {
+	it("a repeated miss remains eligible after each pass", () => {
 		const admitted = judge(
 			judge(ledger(question("a")), "a", "wrong"),
 			"a",
@@ -299,7 +299,7 @@ describe("Physical places and question admission", () => {
 		);
 	});
 
-	it("1.09 both hand starts deal the shared count and emit receipts in starter order", () => {
+	it("both hand starts deal the shared count and emit receipts in starter order", () => {
 		for (const id of ["last-card", "ladder"]) {
 			const stock = Array.from({ length: 12 }, (_, index) => id + "-" + index);
 			const result = dealOpeningHands({
@@ -333,7 +333,7 @@ const supplyBands = {
 	hard: ["ace"],
 };
 
-it("CS.03 an ace place steps down to court, middle, then low as free questions run out", () => {
+it("an ace place steps down to court, middle, then low as free questions run out", () => {
 	const questions = ["court", "middle", "low"].map((band) =>
 		card(band, { band }),
 	);
@@ -360,7 +360,7 @@ it("CS.03 an ace place steps down to court, middle, then low as free questions r
 	}
 });
 
-it("CS.03 a joker with no ace binds the next free court question", () => {
+it("a joker with no ace binds the next free court question", () => {
 	const ledger = requireAdmissibleQuestions([
 		card("middle", { band: "middle" }),
 		card("court", { band: "court" }),
@@ -374,7 +374,7 @@ it("CS.03 a joker with no ace binds the next free court question", () => {
 	);
 });
 
-it("CS.04 played questions return only after all unplayed questions, irrespective of verdict", () => {
+it("played questions return only after all unplayed questions, irrespective of verdict", () => {
 	const questions = ["low-1", "low-2", "low-3"].map((id) => card(id));
 	const ledger = requireAdmissibleQuestions(questions, [
 		{

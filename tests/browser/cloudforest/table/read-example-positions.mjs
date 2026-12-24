@@ -1,7 +1,7 @@
 export const examplePositions = () => {
 	return [
 		...document.querySelectorAll(
-			".rules-page .r-sections li:has(> .rule-picture)",
+			".rules-page .rules-sections li:has(> .rule-picture)",
 		),
 	].map((row) => {
 		const [image, text] = [...row.children].map((element) =>

@@ -28,3 +28,4 @@
 @import "../features/setup/views/table-setup.tokens.mjs";
 @import "../features/setup/views/table-setup-frame.css";
 @import "../features/setup/views/table-setup.css";
+@import "../features/setup/views/table-setup-choice-face.css";

@@ -101,8 +101,8 @@ const linesBeyondMeasure = (
 	probe.style.cssText = "display:block;width:var(--measure)";
 	const beyond = [];
 	let checked = 0;
-	for (const paragraph of document.querySelectorAll(".col-main p")) {
-		if (!paragraph.getClientRects().length || paragraph.closest(".tframe"))
+	for (const paragraph of document.querySelectorAll(".column-main p")) {
+		if (!paragraph.getClientRects().length || paragraph.closest(".table-frame"))
 			continue;
 		paragraph.append(probe);
 		const measure = probe.getBoundingClientRect().width;
@@ -123,7 +123,7 @@ const linesBeyondMeasure = (
 };
 const smallCardText = (floor, sampleLength) => {
 	const texts = document.createTreeWalker(
-		document.querySelector(".soup-svc"),
+		document.querySelector(".soup-service"),
 		NodeFilter.SHOW_TEXT,
 	);
 	const findings = [];
@@ -145,7 +145,7 @@ const smallCardText = (floor, sampleLength) => {
 // gutter. A table scrolls in its own frame, so its cells say nothing of how the sections lie; the figures already
 // fill the column and so say nothing of the sections either.
 const readingReach = () => {
-	const column = document.querySelector(".col-main");
+	const column = document.querySelector(".column-main");
 	const probe = document.createElement("span");
 	probe.style.cssText = "display:block;width:var(--gutter-wide)";
 	column.append(probe);
@@ -157,7 +157,7 @@ const readingReach = () => {
 		for (let node = texts.nextNode(); node; node = texts.nextNode()) {
 			if (
 				!node.data.trim() ||
-				node.parentElement.closest(".visually-hidden, svg, .tframe")
+				node.parentElement.closest(".visually-hidden, svg, .table-frame")
 			)
 				continue;
 			const range = document.createRange();
@@ -173,7 +173,7 @@ const readingReach = () => {
 // and whether anything of the plate reaches past the window. The function runs in the page, so its constants arrive as
 // arguments.
 const nameBreaks = (tolerance) => {
-	const name = document.querySelector(".svc-head h1");
+	const name = document.querySelector(".service-head h1");
 	const plate = name.closest(".plate");
 	const style = getComputedStyle(plate);
 	const taken = [...plate.children]
@@ -232,7 +232,7 @@ const nameBreaks = (tolerance) => {
 // The one setting that holds options: where its words and its options lie against each other.
 const settingBoxes = () => {
 	const setting = document.querySelector(
-		".settings > .setting:only-child:has(.opts)",
+		".settings > .setting:only-child:has(.options)",
 	);
 	if (!setting) return null;
 	const box = (element) => {
@@ -241,7 +241,7 @@ const settingBoxes = () => {
 	};
 	return {
 		words: box(setting.querySelector(".set-name")),
-		options: box(setting.querySelector(".opts")),
+		options: box(setting.querySelector(".options")),
 	};
 };
 
@@ -250,15 +250,15 @@ const settingBoxes = () => {
 // the card). The function runs in the page.
 const footGaps = () => {
 	const box = (element) => element?.getBoundingClientRect();
-	const panels = [...document.querySelectorAll(".col-main > .panel")];
+	const panels = [...document.querySelectorAll(".column-main > .panel")];
 	const section =
 		box(panels[1].querySelector(".kind-head")).top - box(panels[0]).bottom;
-	const sources = document.querySelector(".col-main > .source-list");
+	const sources = document.querySelector(".column-main > .source-list");
 	const bar = box(document.querySelector(".soup-bar"));
 	const last = bar && bar.height > 0 ? bar : box(sources);
 	return {
 		section,
-		toFoot: box(document.querySelector(".ft")).top - last.bottom,
+		toFoot: box(document.querySelector(".foot")).top - last.bottom,
 	};
 };
 
@@ -287,14 +287,14 @@ const comparisonMeasurements = (
 			if (right - left <= tolerance || y < 0 || y >= innerHeight) return false;
 			return !cell.contains(document.elementFromPoint((left + right) / 2, y));
 		});
-	return [...document.querySelectorAll("table.cmp")].map((table) => {
-		const frame = table.closest(".tframe");
+	return [...document.querySelectorAll("table.comparison")].map((table) => {
+		const frame = table.closest(".table-frame");
 		const originalTop = scrollY;
 		const style = getComputedStyle(frame);
 		const stacked = getComputedStyle(table.tHead).position === "absolute";
 		const headingCells = [...table.tHead.rows[0].cells].slice(1);
 		const heads = stacked ? [] : headingCells.map((cell) => fragments(cell));
-		const cellBoxes = [...table.querySelectorAll("tbody .ty-row > *")].map(
+		const cellBoxes = [...table.querySelectorAll("tbody .type-row > *")].map(
 			(cell) => [cell, fragments(cell)],
 		);
 		const overflows = frame.scrollWidth > frame.clientWidth + tolerance;
@@ -374,12 +374,12 @@ const comparisonMeasurements = (
 				document.documentElement.scrollWidth > innerWidth + tolerance,
 			missingLabels:
 				stacked &&
-				[...table.querySelectorAll(".ty-row td")].some(
+				[...table.querySelectorAll(".type-row td")].some(
 					(cell) =>
 						!cell.dataset.heading ||
 						getComputedStyle(cell, "::before").content === "none",
 				),
-			loneIcon: [...table.querySelectorAll(".ty-row th :is(svg, .out)")].some(
+			loneIcon: [...table.querySelectorAll(".type-row th :is(svg, .out)")].some(
 				(icon) =>
 					!fragments(icon.closest("th")).some(
 						(box) =>
@@ -388,8 +388,8 @@ const comparisonMeasurements = (
 					),
 			),
 			bars: table.querySelectorAll(".track, .fill").length,
-			conditions: table.querySelectorAll(".cond").length,
-			misplacedCondition: [...table.querySelectorAll(".cond")].some(
+			conditions: table.querySelectorAll(".condition").length,
+			misplacedCondition: [...table.querySelectorAll(".condition")].some(
 				(condition) => {
 					const bounds = condition.getBoundingClientRect();
 					const previous =
@@ -414,10 +414,12 @@ export const cardGridMeasurements = () => {
 		return [...range.getClientRects()].find((rect) => rect.height && rect.width)
 			?.top;
 	};
-	const sections = [...document.querySelectorAll(".col-main .sec")];
-	const panels = [...document.querySelectorAll(".col-main > .panel")];
+	const sections = [...document.querySelectorAll(".column-main .section")];
+	const panels = [...document.querySelectorAll(".column-main > .panel")];
 	const groups = [
-		...document.querySelectorAll(".col-main [data-wide-columns]:not(.tframe)"),
+		...document.querySelectorAll(
+			".column-main [data-wide-columns]:not(.table-frame)",
+		),
 	];
 	const misaligned = [];
 	for (const group of groups.filter((group) => count(group) === 2)) {
@@ -427,8 +429,8 @@ export const cardGridMeasurements = () => {
 			if (Math.abs(box(left).top - box(right).top) > 1)
 				misaligned.push(group.className + " row " + index);
 			const selectors = group.matches(".uses, .elses")
-				? [".sit, .nb-n"]
-				: [".pair-nm, .set-name, h3", ".dflt, .ours"];
+				? [".situation, .nb-n"]
+				: [".pair-name, .set-name, h3", ".default, .ours"];
 			for (const selector of selectors) {
 				const firstLines = [left, right]
 					.map((item) => item.querySelector(selector))
@@ -452,7 +454,7 @@ export const cardGridMeasurements = () => {
 		})),
 		misaligned,
 		sectionGaps: panels.flatMap((panel) => {
-			const sections = [...panel.querySelectorAll(":scope > .sec")];
+			const sections = [...panel.querySelectorAll(":scope > .section")];
 			const limit = parseFloat(getComputedStyle(panel).rowGap);
 			return sections.slice(1).flatMap((section, index) => {
 				const previous = box(sections[index]);
@@ -468,7 +470,7 @@ export const cardGridMeasurements = () => {
 					: [];
 			});
 		}),
-		underDefault: [...document.querySelectorAll(".setting .dflt")].map(
+		underDefault: [...document.querySelectorAll(".setting .default")].map(
 			(defaultLine) => {
 				const paragraph = defaultLine
 					.closest(".setting")
@@ -480,28 +482,30 @@ export const cardGridMeasurements = () => {
 				);
 			},
 		),
-		options: [...document.querySelectorAll(".setting .opts")].map((options) => {
-			const item = options.closest(".setting");
-			return (
-				getComputedStyle(item).columnCount === "auto" &&
-				box(options).top >= box(item.querySelector(".set-name")).bottom &&
-				box(options).right <= box(item).right + 1 &&
-				box(options.firstElementChild).left > box(item).left
-			);
-		}),
+		options: [...document.querySelectorAll(".setting .options")].map(
+			(options) => {
+				const item = options.closest(".setting");
+				return (
+					getComputedStyle(item).columnCount === "auto" &&
+					box(options).top >= box(item.querySelector(".set-name")).bottom &&
+					box(options).right <= box(item).right + 1 &&
+					box(options.firstElementChild).left > box(item).left
+				);
+			},
+		),
 		fullTables: sections
-			.filter((section) => section.querySelector(":scope > .tframe"))
+			.filter((section) => section.querySelector(":scope > .table-frame"))
 			.map((section) =>
 				close(box(section).width, box(section.parentElement).width),
 			),
 		bodySize: parseFloat(
-			getComputedStyle(document.querySelector(".col-main")).fontSize,
+			getComputedStyle(document.querySelector(".column-main")).fontSize,
 		),
 		tabSize: parseFloat(
 			getComputedStyle(document.querySelector(".marks a")).fontSize,
 		),
 		titleSize: parseFloat(
-			getComputedStyle(document.querySelector(".svc-head h1")).fontSize,
+			getComputedStyle(document.querySelector(".service-head h1")).fontSize,
 		),
 	};
 };
@@ -677,7 +681,7 @@ export const soupLayoutCases = ({ page, visit, viewport, built }) => {
 			name: "A card at 360 is one column: its head, uses and sections stand under each other",
 			async run() {
 				for (const selector of [
-					".svc-head",
+					".service-head",
 					".use-section > .uses",
 					'.panel[data-kind="rules"]',
 					'.panel[data-kind="parts"]',

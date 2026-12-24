@@ -62,20 +62,20 @@ const markup = `<html><body>
 	<a class="fam-item" href="../">Family</a><button class="about-open">About</button>
 	<dialog id="about"><h2>About</h2><button data-do="close">Close</button></dialog>
 	<main>
-	<div class="masthead-large"><button class="masthead-logo"><span class="mh-sun"></span></button></div>
+	<div class="masthead-large"><button class="masthead-logo"><span class="masthead-sun"></span></button></div>
 	<div class="sky-stage"><div class="sun-disc"></div><div class="hero-heron"></div></div>
 	<div class="dial" hidden><input id="when" value="1"><span id="plate"><time data-now></time></span><button id="back" disabled>Checked day</button></div>
 	<ol class="next-list"><li data-end="2027-01-04"><a class="next-name" href="#old-service">Old Service</a><span class="days-left"></span></li><li class="next-none" hidden></li></ol>
-	<div class="cell" data-group="ends-january"><div class="cell-facts"><span class="cell-n">2</span> <span class="cell-in">end in</span> <span class="cell-when">January</span></div><button hidden class="cell-press" data-to="2027-01-06"><span class="cell-facts">Move</span></button></div>
+	<div class="cell" data-group="ends-january"><div class="cell-facts"><span class="cell-count">2</span> <span class="cell-in">end in</span> <span class="cell-when">January</span></div><button hidden class="cell-press" data-to="2027-01-06"><span class="cell-facts">Move</span></button></div>
 	<span data-count="gone">0</span><span class="gone-date" data-label="tile.by"><time data-now></time></span>
-	<div id="finder"><form class="find"><input id="q"><p class="find-status"></p></form><aside id="find-empty" hidden><button class="find-clear">Clear</button></aside></div>
+	<div id="finder"><form class="find"><input id="find-input"><p class="find-status"></p></form><aside id="find-empty" hidden><button class="find-clear">Clear</button></aside></div>
 	<aside hidden id="entry-context"><b class="entry-context-title"></b><span class="entry-context-meaning"></span><button class="entry-context-back">Back</button></aside>
-	<section class="sec" id="end-date-set"><header class="sec-head"><span class="sec-drawing"></span><h2>End date set</h2><p class="sec-meaning">Dated retirements</p></header>
-	<section class="sub" id="ends-january"><span class="sub-n">2</span><span class="sub-when">January</span><ol class="rows">
+	<section class="section" id="end-date-set"><header class="section-head"><span class="section-drawing"></span><h2>End date set</h2><p class="section-meaning">Dated retirements</p></header>
+	<section class="entry-group" id="ends-january"><span class="group-count">2</span><span class="entry-group-when">January</span><ol class="rows">
 	${row("old-service", "Old Service", "2027-01-04")}${row("new-service", "New Service", "2027-01-06")}</ol></section></section>
-	<section class="sec" id="shut-down"><header class="sec-head"><h2>Ended</h2><p class="sec-meaning">Past retirements</p></header>
+	<section class="section" id="shut-down"><header class="section-head"><h2>Ended</h2><p class="section-meaning">Past retirements</p></header>
 	<details class="gone-by" hidden><summary class="gone-by-words"></summary>${empty}</details></section>
-	<section class="sec" id="version-deadlines"><div class="sec-lists"></div><section class="sub" id="versions-ahead"><span class="sub-when"></span>${empty}</section><section id="versions-none"></section></section>
+	<section class="section" id="version-deadlines"><div class="section-lists"></div><section class="entry-group" id="versions-ahead"><span class="entry-group-when"></span>${empty}</section><section id="versions-none"></section></section>
 	</main>
 	<div class="close-heron"></div><script type="application/json" id="sunset-words">${JSON.stringify(words)}</script>
 </body></html>`;
@@ -103,6 +103,7 @@ export function registerFixture(
 	media.matches = true;
 	const listeners = new Map();
 	const observers = [];
+	const mutationObservers = [];
 	let settleFonts;
 	document.readyState = loaded ? "complete" : "loading";
 	document.fonts = {
@@ -112,7 +113,7 @@ export function registerFixture(
 	};
 	document.documentElement.style.setProperty = (property, value) =>
 		properties.set(property, value);
-	for (const target of document.querySelectorAll(".row, .sec, #finder")) {
+	for (const target of document.querySelectorAll(".row, .section, #finder")) {
 		target.scrollIntoView = ({ block }) => landings.push([target.id, block]);
 	}
 	class IntersectionObserver {
@@ -154,7 +155,14 @@ export function registerFixture(
 		requestAnimationFrame: (frame) => frames.push(frame),
 		addEventListener,
 		MutationObserver: class {
-			observe() {}
+			constructor(receive) {
+				this.receive = receive;
+				mutationObservers.push(this);
+			}
+			observe(target, options) {
+				this.target = target;
+				this.options = options;
+			}
 		},
 		IntersectionObserver,
 	};
@@ -183,10 +191,11 @@ export function registerFixture(
 		emit,
 		landings,
 		observers,
+		mutationObservers,
 		listeners,
-		bindRegister(showScene) {
+		bindRegister(showScene, onAddressChange) {
 			startRegisterPage(settings, showScene, browser);
-			bindRegisterControls(buildLayout(browser));
+			bindRegisterControls(buildLayout(browser), onAddressChange);
 			bindRegisterSearch();
 		},
 		settleFonts: async () => {

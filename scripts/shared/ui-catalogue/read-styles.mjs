@@ -42,13 +42,13 @@ const readConditions = (sources, files) => {
 		const record = readSourceRecord(sources.read(file, "utf8"));
 		if (Array.isArray(record)) {
 			for (const { name, predicate } of record)
-				if (name?.startsWith("q-"))
+				if (name?.startsWith("condition-"))
 					conditions.set(file + name, { name: "--" + name, predicate, file });
 			continue;
 		}
 		for (const { tokens = [] } of record.items ?? [])
 			for (const token of tokens)
-				if (token.name?.startsWith("--q-"))
+				if (token.name?.startsWith("--condition-"))
 					conditions.set(file + token.name, {
 						name: token.name,
 						predicate: token.$value,

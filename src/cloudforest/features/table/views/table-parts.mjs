@@ -28,8 +28,8 @@ export function paintQuestionBeforeTableTools(table, findElement, question) {
 export function paintBoardPanelMount(page, table, findElement, game) {
 	const centre = findElement(TABLE_CENTRE, table);
 	const panel = page.createElement("section");
-	panel.className = "g " + GAME_PANEL_PREFIX + game;
-	panel.dataset.g = game;
+	panel.className = "game-panel " + GAME_PANEL_PREFIX + game;
+	panel.dataset.gamePanel = game;
 	centre.append(panel);
 }
 

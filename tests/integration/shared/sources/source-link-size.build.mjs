@@ -9,7 +9,7 @@ import { describe, it } from "node:test";
 const WCAG_MINIMUM_TARGET_PX = 24;
 const BUTTON_TARGET_PX = 44;
 const PIXELS_PER_REM = 16;
-const CHIP_HEIGHT_TOKEN = "--s-6";
+const CHIP_HEIGHT_TOKEN = "--space-6";
 const SIZE_PROPERTIES = [
 	"min-block-size",
 	"min-height",

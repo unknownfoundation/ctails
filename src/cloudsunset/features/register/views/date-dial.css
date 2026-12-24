@@ -1,6 +1,6 @@
 .dial-date {
 	display: inline-block;
-	min-width: var(--date-w);
+	min-width: var(--date-width);
 	font-variant-numeric: tabular-nums;
 }
 /* The date and Back keep their width when the dial returns to the register day. */
@@ -10,13 +10,13 @@
 	left: 0;
 	right: 0;
 	bottom: 0;
-	height: var(--foot-h);
+	height: var(--foot-height);
 	display: flex;
 	align-items: center;
 	gap: var(--control-gap);
 	padding: 0 var(--gutter);
-	background: var(--foot-bg);
-	border-radius: var(--r-3) var(--r-3) 0 0;
+	background: var(--foot-background);
+	border-radius: var(--radius-3) var(--radius-3) 0 0;
 }
 .dial .knob-axis,
 .plate-caption {
@@ -42,17 +42,17 @@
 	align-items: baseline;
 	gap: var(--heading-gap);
 	white-space: nowrap;
-	font-weight: var(--label-w);
+	font-weight: var(--label-weight);
 }
 /* Back is a quiet action: the family's quiet button, smaller than the target the bar's slider keeps, with an arrow that
    says it goes back */
 .dial-back {
 	grid-area: 2 / 1;
 	flex: none;
-	--button-min-block: var(--s-5);
+	--button-min-block: var(--space-5);
 }
 .dial-back > span {
-	gap: var(--s-1);
+	gap: var(--space-1);
 }
 .dial-back > span::before,
 .dial-back > span::after {
@@ -67,13 +67,13 @@
 .dial-slide {
 	grid-area: 1 / 1 / 3 / 2;
 	color: var(--ink-soft);
-	font-weight: var(--text-w);
-	line-height: var(--lh-wrap);
+	font-weight: var(--text-weight);
+	line-height: var(--line-height-wrap);
 	pointer-events: none;
 }
-@media (--q-under-desktop) {
+@media (--condition-under-desktop) {
 	.dial-label {
-		line-height: var(--lh-wrap);
+		line-height: var(--line-height-wrap);
 	}
 	.dial-back > span {
 		line-height: 1;
@@ -112,30 +112,30 @@ input[type="range"]:focus-visible {
 	box-shadow: none;
 }
 input[type="range"]::-webkit-slider-runnable-track {
-	height: var(--s-2);
+	height: var(--space-2);
 	background: var(--track);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 }
 input[type="range"]::-moz-range-track {
-	height: var(--s-2);
+	height: var(--space-2);
 	background: var(--track);
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 }
 input[type="range"]::-webkit-slider-thumb {
 	-webkit-appearance: none;
 	appearance: none;
 	width: var(--thumb);
 	height: var(--thumb);
-	margin-top: calc(var(--thumb) / -2 + var(--s-2) / 2);
+	margin-top: calc(var(--thumb) / -2 + var(--space-2) / 2);
 	border: 0;
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	background: var(--coral);
 }
 input[type="range"]::-moz-range-thumb {
 	width: var(--thumb);
 	height: var(--thumb);
 	border: 0;
-	border-radius: var(--r-round);
+	border-radius: var(--radius-round);
 	background: var(--coral);
 }
 input[type="range"]:focus-visible::-webkit-slider-thumb {
@@ -148,7 +148,7 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		0 0 0 var(--ring-gap) var(--focus-under),
 		0 0 0 calc(var(--ring-gap) + var(--line)) var(--focus);
 }
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.dial {
 		display: contents;
 	}
@@ -157,8 +157,8 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		z-index: 3;
 		align-self: stretch;
 		height: auto;
-		margin-left: calc(var(--axis-l) - var(--grab) / 2);
-		margin-right: calc(var(--axis-r) - var(--grab) / 2);
+		margin-left: calc(var(--axis-left) - var(--grab) / 2);
+		margin-right: calc(var(--axis-right) - var(--grab) / 2);
 	}
 	.dial input[type="range"]::-webkit-slider-runnable-track {
 		height: 100%;
@@ -194,8 +194,8 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		position: relative;
 		left: auto;
 		right: auto;
-		margin-left: var(--axis-l);
-		margin-right: var(--axis-r);
+		margin-left: var(--axis-left);
+		margin-right: var(--axis-right);
 		pointer-events: none;
 	}
 	.knob {
@@ -205,9 +205,9 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		width: var(--knob);
 		height: var(--knob);
 		margin: 0 0 calc(var(--knob) / -2) calc(var(--knob) / -2);
-		border-radius: var(--r-round);
+		border-radius: var(--radius-round);
 		background: var(--ink);
-		box-shadow: var(--btn-off) var(--btn-off) 0 var(--coral); /* the knob on its coral block, as the page's buttons */
+		box-shadow: var(--button-offset) var(--button-offset) 0 var(--coral); /* the knob on its coral block, as the page's buttons */
 	}
 	.knob::after {
 		content: "";
@@ -217,7 +217,7 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		width: var(--knob-core);
 		height: var(--knob-core);
 		margin: calc(var(--knob-core) / -2) 0 0 calc(var(--knob-core) / -2);
-		border-radius: var(--r-round);
+		border-radius: var(--radius-round);
 		background: var(--coral);
 	}
 	.dial:has(input:focus-visible) .knob {
@@ -230,19 +230,19 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		grid-area: plate;
 		position: relative;
 		z-index: 4;
-		margin-block-end: var(--s-3);
+		margin-block-end: var(--space-3);
 		min-block-size: calc(var(--target) + var(--button-shadow-depth));
 	}
 	.plate-carrier {
 		display: block;
 		position: absolute;
-		inset: 0 var(--axis-r) 0 var(--axis-l);
+		inset: 0 var(--axis-right) 0 var(--axis-left);
 	}
 	.plate {
 		position: absolute;
-		inset-inline-start: calc(var(--now-t) * 100%);
+		inset-inline-start: calc(var(--now-position) * 100%);
 		inline-size: max-content;
-		transform: translateX(calc(var(--now-t) * -100%));
+		transform: translateX(calc(var(--now-position) * -100%));
 		display: grid;
 		grid-template-columns: auto auto;
 		align-items: center;
@@ -252,7 +252,7 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		display: inline;
 		grid-area: 1 / 2;
 		color: var(--ink-soft);
-		font-weight: var(--text-w);
+		font-weight: var(--text-weight);
 	}
 	/* Back keeps one place whatever day is shown: the end of the date's line, where the wide page's content ends */
 	.dial-back {
@@ -271,19 +271,20 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 		overflow: visible;
 		clip-path: none;
 		color: var(--ink-soft);
-		font-weight: var(--text-w);
+		font-weight: var(--text-weight);
 	}
 	.dial-label {
-		font-size: var(--t-2);
+		font-size: var(--type-2);
 	}
 }
 
-@media (--q-under-desktop) {
+@media (--condition-under-desktop) {
 	/* Reserve the fixed dial's space while keeping the document as the native keyboard scrollport. */
 	html.has-dial {
-		scroll-padding-block: var(--s-4) calc(var(--foot-h) + var(--s-4));
+		scroll-padding-block: var(--space-4)
+			calc(var(--foot-height) + var(--space-4));
 	}
 	.has-dial body {
-		padding-block-end: var(--foot-h);
+		padding-block-end: var(--foot-height);
 	}
 }

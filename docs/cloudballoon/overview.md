@@ -8,13 +8,13 @@ Cloud Balloon is a solo quiz about AWS services and terms. Choose a quiz by area
 
 ## Review a Quiz State
 
-[States](states.md) gives review addresses for setup, timed questions, verdicts and reports. A review address opens a specific example without adding its answers to your history. [Keyboard](keyboard.md) lists the mapped actions on the quiz page.
+The [page registry](../../src/cloudballoon/page-registry.mjs) gives review addresses for setup, timed questions, verdicts and reports, and the [address parameters](../../src/cloudballoon/parameters.mjs) say what each takes. A review address opens a specific example without adding its answers to your history. The [keyboard map](../../src/cloudballoon/config/keyboard.mjs) lists the mapped actions on the quiz page.
 
-The Design System shows the quiz’s questions, verdicts and other states. Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../development/tests.md#browser-runs).
+The Design System shows the quiz’s questions, verdicts and other states. A comparison needs a [reference build or design](../development/tests.md#browser-runs).
 
 ## Maintain the Quiz
 
-[Data](data.md) follows a question from the area part to its linked card. [Configuration](config.md) owns the quiz, review and sound settings. [Assets](assets.md) gives the app’s drawings and where they appear.
+The records under [`data/cloudballoon/`](../../data/cloudballoon/) hold the questions and their linked cards. The [settings](../../src/cloudballoon/config/) own the site and sound choices, and the [quiz rules](../../src/cloudballoon/features/quiz/config/quiz-rules.mjs) own the quiz’s. [Assets](assets.md) gives the app’s drawings and where they appear.
 
 Edit Balloon’s labels in its locale namespaces. The [interface words reference](../family/locales.md) explains how the app combines its words with the family’s.
 

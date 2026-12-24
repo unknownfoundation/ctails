@@ -140,7 +140,7 @@ describe("Soup reads visitor wording from the locales", () => {
 	it("uses the list format for the parts sharing a figure", () => {
 		assert.ok(
 			pages.some((html) =>
-				[...html.matchAll(/<p class="fig-of">([\s\S]*?)<\/p>/g)].some(
+				[...html.matchAll(/<p class="figure-of">([\s\S]*?)<\/p>/g)].some(
 					([, body]) => body.includes("CommaX"),
 				),
 			),

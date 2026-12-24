@@ -1,6 +1,6 @@
 /* A still timer retains the visual emphasis of the warning without motion. */
 .timer[data-signal="10"] .pips i {
-	animation: timer-pips-pulse var(--pulse) var(--e-in-out) infinite;
+	animation: timer-pips-pulse var(--pulse) var(--easing-in-out) infinite;
 }
 @keyframes timer-pips-pulse {
 	50% {

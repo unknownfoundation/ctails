@@ -65,7 +65,7 @@ describe("texts check", () => {
 				{
 					site: "cloudforest",
 					files: ["cloudforest/index.html"],
-					element: "a.ft-maker",
+					element: "a.foot-maker",
 					text: "⁠",
 					why: "keeps the leaving mark beside its link",
 				},
@@ -73,7 +73,7 @@ describe("texts check", () => {
 			"src/cloudforest/build/config.mjs": {},
 			"src/cloudforest/locales/score.mjs": { between: " · " },
 			"dist/cloudforest/index.html":
-				'<body><span data-label="score.between"> · </span><i>·</i><a class="ft-maker">&#8288;</a></body>',
+				'<body><span data-label="score.between"> · </span><i>·</i><a class="foot-maker">&#8288;</a></body>',
 		};
 		const result = inspect(root, { args: ["cloudforest", "--dry"] });
 

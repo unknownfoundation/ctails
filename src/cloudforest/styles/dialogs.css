@@ -1,5 +1,5 @@
 .dialog-sheet {
-	--l-edge: var(--paper-edge);
+	--local-edge: var(--paper-edge);
 }
 .credits-list {
 	display: grid;
@@ -7,7 +7,7 @@
 }
 .credits-list dt,
 .credits-list a {
-	font-weight: var(--label-w);
+	font-weight: var(--label-weight);
 }
 .credits-list a .out {
 	vertical-align: var(--icon-drop);

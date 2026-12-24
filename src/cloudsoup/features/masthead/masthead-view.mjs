@@ -17,7 +17,7 @@ export function buildMastheadView({
 
 	// an area's page: the h1, the bowl raising `bowlNames` (none raises nothing)
 	const renderAreaMasthead = (pagePath, bowlNames) =>
-		`<div class="mast" id="${MAST_ID}"><header class="masthead-block masthead-large mh-home" data-bowl-names="${formatHtmlText(bowlNames.join(" "))}"><h1 class="masthead-content">${renderMastheadLogo(pagePath, true)}${renderMastheadName()}</h1></header></div>`;
+		`<div class="mast" id="${MAST_ID}"><header class="masthead-block masthead-large masthead-home" data-bowl-names="${formatHtmlText(bowlNames.join(" "))}"><h1 class="masthead-content">${renderMastheadLogo(pagePath, true)}${renderMastheadName()}</h1></header></div>`;
 
 	// a card's page: a link to its area's page
 	const renderCardMasthead = (pagePath, area) =>

@@ -10,8 +10,8 @@ it("half a rem measures eight pixels", () => {
 });
 
 it("a press longer than its family motion step is off scale", () => {
-	const onScale = ["--d-1", 100];
-	const longer = ["--d-2", 200];
+	const onScale = ["--duration-1", 100];
+	const longer = ["--duration-2", 200];
 	const scale = {
 		steps: { duration: [onScale, longer] },
 		milliseconds: Object.fromEntries([onScale, longer]),
@@ -26,7 +26,7 @@ it("a press longer than its family motion step is off scale", () => {
 			what: "a press",
 			tempo: "ui",
 			exact: longer,
-			take: "--d-1",
+			take: "--duration-1",
 			verdict: "too long for its tempo: 200 → 100 ms",
 			isOffScale: true,
 		},

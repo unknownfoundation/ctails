@@ -59,7 +59,7 @@ it("ends green where no doc and no comment says what none should, naming the fil
 
 it("reads product documentation in the default and product-specific checks", () => {
 	const date = "2026-01-02";
-	const path = "docs/soup/states.md";
+	const path = "docs/soup/overview.md";
 	const lawful = inspectMentions(buildTree({ [path]: "A published state.\n" }));
 
 	assert.equal(lawful.code, 0, lawful.stderr);

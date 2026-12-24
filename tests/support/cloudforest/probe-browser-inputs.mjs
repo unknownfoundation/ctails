@@ -54,7 +54,7 @@ export const readBrowserInputs = (sandbox) => ({
 		bindViewportResize(listener, sandbox.window),
 	readReducedMotion: () =>
 		hasReducedMotionPreference(
-			sandbox.readToken("--q-reduced-motion"),
+			sandbox.readToken("--condition-reduced-motion"),
 			sandbox.window,
 		),
 	readViewportHeight: () => readViewportHeight(sandbox.window),

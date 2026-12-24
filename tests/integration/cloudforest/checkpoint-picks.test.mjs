@@ -12,7 +12,7 @@ import {
 const PICK_DECK_SIZE = 80;
 const LADDER_HEIGHT = 5;
 
-it("AF.01 a restored full question keeps the same removable picks", async () => {
+it("a restored full question keeps the same removable picks", async () => {
 	const cards = makeDeck(PICK_DECK_SIZE).map((record) => ({
 		...record,
 		right: ["first", "second"],

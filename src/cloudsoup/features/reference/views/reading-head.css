@@ -9,7 +9,7 @@
 .title-row {
 	display: flex;
 	align-items: center;
-	gap: var(--s-3);
+	gap: var(--space-3);
 	min-width: 0;
 }
 .title-row .plate {
@@ -18,25 +18,13 @@
 }
 .title-row::after {
 	content: "";
-	flex: 0 0 var(--icon-m);
+	flex: 0 0 var(--icon-medium);
 }
 /* The title row reserves space beyond the plate for the part of the chip that overhangs its corner. */
 .soup-tabs {
 	justify-self: end;
 	margin-block-start: calc(-1 * var(--overlap));
-	margin-inline-end: calc(var(--icon-m) + var(--s-3) - var(--s-4));
-	max-inline-size: calc(100% - var(--icon-m));
+	margin-inline-end: calc(var(--icon-medium) + var(--space-3) - var(--space-4));
+	max-inline-size: calc(100% - var(--icon-medium));
 	min-inline-size: 0;
-}
-@container card (--q-card-head-wrap) {
-	.svc-head .masthead {
-		width: 100%;
-	}
-	.svc-head .title-row > .plate {
-		padding-inline: var(--s-3);
-		flex-wrap: wrap;
-	}
-	.title-row .plate h1 {
-		flex: 1 1 min-content;
-	}
 }

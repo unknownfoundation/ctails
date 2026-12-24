@@ -33,8 +33,8 @@ function paintLayoutBox(element, name, rect) {
 	paintLayoutLengths(element, {
 		[name + "-x"]: rect.x,
 		[name + "-y"]: rect.y,
-		[name + "-w"]: rect.width,
-		[name + "-h"]: rect.height,
+		[name + "-width"]: rect.width,
+		[name + "-height"]: rect.height,
 	});
 }
 

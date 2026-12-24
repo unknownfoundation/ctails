@@ -185,7 +185,9 @@ function makeBrowser({ html, clock, search, hash = "", arrange = () => ({}) }) {
 	const insides = new WeakMap();
 	const created = [];
 	const lists = {
-		"#version-deadlines .sub": () => [element({ id: "versions-ahead" })],
+		"#version-deadlines .entry-group": () => [
+			element({ id: "versions-ahead" }),
+		],
 	};
 	function element(initial = {}) {
 		const store = new Map(Object.entries(initial));
@@ -226,7 +228,7 @@ function makeBrowser({ html, clock, search, hash = "", arrange = () => ({}) }) {
 		["sunset-words", element({ textContent: words[1] })],
 		[dial[1], element({ value: dial[2] })],
 	]);
-	byId.set("q", element({ value: "" }));
+	byId.set("find-input", element({ value: "" }));
 	const fixture = arrange({ element, lists, byId });
 	const document = element({
 		getElementById: (id) => {
@@ -266,7 +268,7 @@ function makeBrowser({ html, clock, search, hash = "", arrange = () => ({}) }) {
 		getComputedStyle: () => ({
 			animationName: "none",
 			getPropertyValue: (name) =>
-				name === "--q-register-wide" ? "(min-width: 64rem)" : "",
+				name === "--condition-register-wide" ? "(min-width: 64rem)" : "",
 		}),
 		requestAnimationFrame: (frame) => {
 			frames.push(frame);
@@ -308,7 +310,7 @@ async function openBuiltRegister(state, html = built(BUILT_PAGE)) {
 		}),
 	};
 	const landings = [];
-	for (const target of document.querySelectorAll(".row, .sec, #finder")) {
+	for (const target of document.querySelectorAll(".row, .section, #finder")) {
 		target.scrollIntoView = ({ block }) =>
 			landings.push({ id: target.id, block });
 	}
@@ -337,7 +339,7 @@ async function openBuiltRegister(state, html = built(BUILT_PAGE)) {
 		getComputedStyle: () => ({
 			animationName: "none",
 			getPropertyValue: (name) =>
-				name === "--q-register-wide" ? "(min-width: 64rem)" : "",
+				name === "--condition-register-wide" ? "(min-width: 64rem)" : "",
 		}),
 		requestAnimationFrame: (frame) => {
 			frames.push(frame);
@@ -383,7 +385,7 @@ describe("the built page of Cloud Sunset", () => {
 			"group membership",
 			(page) =>
 				page
-					.querySelectorAll("main .sub, .gone-by")
+					.querySelectorAll("main .entry-group, .gone-by")
 					.map((group) => [
 						group.id,
 						group.querySelectorAll(".row").map((row) => row.id),
@@ -399,7 +401,7 @@ describe("the built page of Cloud Sunset", () => {
 		[
 			"period tile counts",
 			(page) =>
-				page.querySelectorAll(".cell-n").map((count) => count.textContent),
+				page.querySelectorAll(".cell-count").map((count) => count.textContent),
 		],
 	]) {
 		it(`initializing the dial preserves the checked day's ${description}`, async () => {
@@ -466,7 +468,9 @@ describe("the built page of Cloud Sunset", () => {
 		const dial = document.getElementById("when");
 		const ids = (scope) =>
 			document.querySelectorAll(scope + " .row").map((row) => row.id);
-		const quarter = document.getElementById(marchEnds[0]).closest(".sub");
+		const quarter = document
+			.getElementById(marchEnds[0])
+			.closest(".entry-group");
 		return {
 			dial,
 			flush,
@@ -493,7 +497,7 @@ describe("the built page of Cloud Sunset", () => {
 		await dial.fire("change");
 		assert.deepEqual(ids(".gone-by").slice(-marchEnds.length), marchEnds);
 		assert.deepEqual(ids("#" + quarter.id), []);
-		assert.ok(quarter.hasAttribute("data-notime"));
+		assert.ok(quarter.hasAttribute("data-no-time"));
 	});
 
 	it("releasing the dial at a version deadline moves it to the ended year", async () => {
@@ -555,14 +559,14 @@ describe("the built page of Cloud Sunset", () => {
 			dial.value = String(daysFrom(words.start, day));
 			await dial.fire("change");
 			const group = document.getElementById(section);
-			assert.equal(row.closest(".sec"), group);
+			assert.equal(row.closest(".section"), group);
 			assert.equal(
 				context.querySelector(".entry-context-title").textContent,
-				group.querySelector(".sec-head h2").textContent.trim(),
+				group.querySelector(".section-head h2").textContent.trim(),
 			);
 			assert.equal(
 				context.querySelector(".entry-context-meaning").textContent,
-				group.querySelector(".sec-meaning").textContent.trim(),
+				group.querySelector(".section-meaning").textContent.trim(),
 			);
 			assert.equal(document.activeElement, back);
 			assert.ok(row.contains(back));
@@ -602,7 +606,7 @@ describe("the built page of Cloud Sunset", () => {
 		assert.deepEqual(gapsOf("rows"), ["var(--list-gap)"]);
 		assert.match(
 			css,
-			/--list-gap:\s*var\(--s-2\);/,
+			/--list-gap:\s*var\(--space-2\);/,
 			"the list role resolves to the step the period tiles use",
 		);
 		assert.deepEqual(gapsOf("ends-bar"), ["var(--list-gap)"]);
@@ -668,7 +672,7 @@ describe("the built page of Cloud Sunset", () => {
 			}
 			const query = location.searchParams.get("q");
 			if (query) {
-				assert.equal(document.getElementById("q").value, query);
+				assert.equal(document.getElementById("find-input").value, query);
 				assert.deepEqual(landings, [{ id: "finder", block: "start" }]);
 				const shown = document
 					.querySelectorAll("main .row")
@@ -746,7 +750,7 @@ describe("the built page of Cloud Sunset", () => {
 									? current === id && !li.hidden
 									: element(),
 						toggleAttribute(key, value) {
-							if (key === "data-nofind") sec.hiddenBySearch = value;
+							if (key === "data-not-found") sec.hiddenBySearch = value;
 						},
 					});
 					return sec;
@@ -754,8 +758,8 @@ describe("the built page of Cloud Sunset", () => {
 				const ahead = section("versions-ahead"),
 					past = section(current, "2025");
 				lists["main .row"] = () => [row];
-				lists["#version-deadlines .sub"] = lists[
-					"main .sub, main .sec, .gone-by"
+				lists["#version-deadlines .entry-group"] = lists[
+					"main .entry-group, main .section, .gone-by"
 				] = () => [ahead, past];
 				return { ahead, past };
 			},
@@ -862,7 +866,10 @@ describe("the built page of Cloud Sunset", () => {
 			"retains its historical count on the last day",
 			0,
 			(tile, startingCount) =>
-				assert.equal(tile.querySelector(".cell-n").textContent, startingCount),
+				assert.equal(
+					tile.querySelector(".cell-count").textContent,
+					startingCount,
+				),
 		],
 	]) {
 		it(`a period tile ${description}`, async () => {
@@ -870,7 +877,7 @@ describe("the built page of Cloud Sunset", () => {
 			const tiles = document.querySelectorAll(".cell[data-group]");
 			assert.equal(tiles.length, PERIOD_TILE_COUNT);
 			const counts = tiles.map(
-				(tile) => tile.querySelector(".cell-n").textContent,
+				(tile) => tile.querySelector(".cell-count").textContent,
 			);
 			const dial = document.getElementById("when");
 			for (const [at, group] of words.groups.slice(0, tiles.length).entries()) {
@@ -1147,7 +1154,7 @@ describe("the built page of Cloud Sunset", () => {
 
 	it("clearing an empty search resets the finder and its feedback", async () => {
 		const { document } = await openBuiltRegister("?q=zzzz");
-		const field = document.getElementById("q");
+		const field = document.getElementById("find-input");
 		assert.equal(field.value, "zzzz");
 		assert.equal(document.getElementById("find-empty").hidden, false);
 		await document.querySelector(".find-clear").click();

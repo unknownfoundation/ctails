@@ -1,7 +1,7 @@
 // The logo keeps a press during its entrance and replays after the entrance finishes.
 import { readQuizElement } from "../../../adapters/core.mjs";
 const ENTRANCE = "masthead-aerostat-rise";
-const REPLAY = "mh-again";
+const REPLAY = "masthead-again";
 
 export function bindLogoReplay() {
 	const aerostat = readQuizElement(".masthead-large .masthead-aerostat");

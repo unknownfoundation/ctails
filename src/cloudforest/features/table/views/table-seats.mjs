@@ -60,7 +60,7 @@ export function paintSeatNameWords(page, element, text) {
 	text.split(" ").forEach((word, i) => {
 		if (i) element.appendChild(page.createTextNode(" "));
 		const wordElement = page.createElement("span");
-		wordElement.className = "w";
+		wordElement.className = "name-word";
 		wordElement.textContent = word;
 		element.appendChild(wordElement);
 	});
@@ -71,7 +71,7 @@ export function paintWrappedNameWords(
 	selectElements,
 	textNode = Node.TEXT_NODE,
 ) {
-	selectElements(".who b, .draw b, .nm").forEach((element) => {
+	selectElements(".who b, .draw b, .name").forEach((element) => {
 		Array.prototype.slice.call(element.childNodes).forEach((node) => {
 			if (node.nodeType !== textNode || !node.textContent.trim()) return;
 			const span = page.createElement("span");
@@ -90,10 +90,10 @@ export function paintSeatScore(
 ) {
 	const pairs = scores.map(({ label, value }) => {
 		const figure = page.createElement("b");
-		figure.className = "fig";
+		figure.className = "figure";
 		figure.textContent = value;
 		const pair = page.createElement("span");
-		pair.className = "sc";
+		pair.className = "score-pair";
 		pair.append(
 			...formatWordParts(
 				label,

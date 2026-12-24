@@ -19,12 +19,12 @@ export default {
 				},
 				{
 					name: "--yellow",
-					$value: "var(--obj-1)",
+					$value: "var(--object-1)",
 					$description: "#ffd400, plate 1: under ink, never alone as a word",
 				},
 				{
 					name: "--blue",
-					$value: "var(--obj-2)",
+					$value: "var(--object-2)",
 					$description:
 						"#2a84de, plate 2: lines, the links of a diagram, large knocked-out type",
 				},
@@ -40,7 +40,7 @@ export default {
 				},
 				{
 					name: "--green",
-					$value: "var(--obj-3)",
+					$value: "var(--object-3)",
 				},
 				{
 					name: "--knock",
@@ -87,30 +87,30 @@ export default {
 					$value: "var(--face-text)",
 				},
 				{
-					name: "--w-text",
-					$value: "var(--text-w)",
+					name: "--weight-text",
+					$value: "var(--text-weight)",
 				},
 				{
-					name: "--w-strong",
-					$value: "var(--label-w)",
+					name: "--weight-strong",
+					$value: "var(--label-weight)",
 				},
 				{
-					name: "--w-heavy",
+					name: "--weight-heavy",
 					$value: "900",
 					$type: "number",
-					$description: "--w-head (800) is the palette's",
+					$description: "--weight-head (800) is the palette's",
 				},
 				{
 					$comment:
-						"type: the scale's seven steps (--t-1 16 … --t-7 64), and the sheet's own leading",
+						"type: the scale's seven steps (--type-1 16 … --type-7 64), and the sheet's own leading",
 				},
 				{
 					$comment:
 						"headings and labels use the family wrap leading so painted lines have room",
 				},
 				{
-					name: "--lh-head",
-					$value: "var(--lh-wrap)",
+					name: "--line-height-head",
+					$value: "var(--line-height-wrap)",
 					$type: "number",
 				},
 				{
@@ -136,46 +136,46 @@ export default {
 				{ name: "--yellow-screen", $value: "#fff1a0" },
 				{ name: "--green-screen", $value: "#cde5b4" },
 				{ name: "--vermilion-screen", $value: "#fbd6cc" },
-				{ name: "--gap-title-lead", $value: "var(--s-4)" },
-				{ name: "--gap-lead-section", $value: "var(--s-6)" },
-				{ name: "--gap-panel", $value: "var(--s-7)" },
-				{ name: "--gap-kind-sub", $value: "var(--s-5)" },
-				{ name: "--gap-sub-item", $value: "var(--s-3)" },
-				{ name: "--gap-sub-sub", $value: "var(--s-6)" },
-				{ name: "--gap-item-item", $value: "var(--s-4)" },
-				{ name: "--gap-line-line", $value: "var(--s-2)" },
-				{ name: "--gap-row-sources", $value: "var(--s-1)" },
+				{ name: "--gap-title-lead", $value: "var(--space-4)" },
+				{ name: "--gap-lead-section", $value: "var(--space-6)" },
+				{ name: "--gap-panel", $value: "var(--space-7)" },
+				{ name: "--gap-kind-subheading", $value: "var(--space-5)" },
+				{ name: "--gap-subheading-item", $value: "var(--space-3)" },
+				{ name: "--gap-subheading-subheading", $value: "var(--space-6)" },
+				{ name: "--gap-item-item", $value: "var(--space-4)" },
+				{ name: "--gap-line-line", $value: "var(--space-2)" },
+				{ name: "--gap-row-sources", $value: "var(--space-1)" },
 				{ name: "--heading-leading", $value: "1.2" },
 				{ name: "--mark-glyph", $value: "0.9rem" },
 				{ name: "--kind-diamond-scale", $value: "0.8" },
 				{ name: "--mark-depth", $value: "var(--line-3)" },
-				{ name: "--press-depth", $value: "var(--s-1)" },
+				{ name: "--press-depth", $value: "var(--space-1)" },
 				{ name: "--press-travel", $value: "var(--line-2)" },
 				{ name: "--menu-icon", $value: "1.25rem" },
 				{ name: "--menu-icon-well", $value: "1.625rem" },
 				{ name: "--menu-icon-radius", $value: "0.375rem" },
 				{
 					$comment:
-						"---------- space: the scale's steps (--s-1 4 … --s-8 64) ----------",
+						"---------- space: the scale's steps (--space-1 4 … --space-8 64) ----------",
 				},
 				{
 					name: "--gutter",
-					$value: "var(--s-4)",
+					$value: "var(--space-4)",
 					$description: "the phone's side margin",
 				},
 				{
 					name: "--gutter-wide",
-					$value: "var(--s-7)",
+					$value: "var(--space-7)",
 					$description: "the desktop's",
 				},
 				{
-					name: "--well-pad",
-					$value: "var(--s-1)",
+					name: "--well-padding",
+					$value: "var(--space-1)",
 					$description: "round an AWS icon on its backing",
 				},
 				{
 					name: "--overlap",
-					$value: "calc(var(--s-5) + var(--s-1))",
+					$value: "calc(var(--space-5) + var(--space-1))",
 					$description: "how far the group plate rides up onto the title plate",
 				},
 				{
@@ -187,45 +187,45 @@ export default {
 						"---------- radii: the scale's (round is the default; one straight cut a thing) ----------",
 				},
 				{
-					name: "--r-icon",
-					$value: "var(--r-1)",
+					name: "--radius-icon",
+					$value: "var(--radius-1)",
 					$description: "8: an icon's backing, a badge",
 				},
 				{
-					name: "--r-row",
-					$value: "var(--r-2)",
+					name: "--radius-row",
+					$value: "var(--radius-2)",
 					$description: "14: AWS's tint, a row of results, a field's well",
 				},
 				{
-					name: "--r-card",
-					$value: "var(--r-3)",
+					name: "--radius-card",
+					$value: "var(--radius-3)",
 					$description: "22: a card, a zone, a group's plate, a kind's plate",
 				},
 				{
-					name: "--r-pill",
-					$value: "var(--r-round)",
+					name: "--radius-pill",
+					$value: "var(--radius-round)",
 				},
 				{
 					$comment:
 						"---------- sizes: drawing geometry, built of steps ----------",
 				},
 				{
-					$comment: "--icon-s uses the family icon size",
+					$comment: "--icon-small uses the family icon size",
 				},
 				{
-					name: "--icon-m",
-					$value: "var(--s-6)",
+					name: "--icon-medium",
+					$value: "var(--space-6)",
 					$description: "32",
 				},
 				{
-					name: "--icon-l",
-					$value: "calc(var(--icon-m) + var(--s-3))",
+					name: "--icon-large",
+					$value: "calc(var(--icon-medium) + var(--space-3))",
 					$description:
 						"44: the well around a 32 px icon on a service plate and in an area's list, a 6 px edge",
 				},
 				{
-					name: "--sign-r",
-					$value: "calc(var(--r-1) / 2)",
+					name: "--sign-radius",
+					$value: "calc(var(--radius-1) / 2)",
 					$description:
 						"the square and the diamond keep their corners: a sign is a shape",
 				},
@@ -267,23 +267,23 @@ export default {
 					$type: "dimension",
 				},
 				{
-					name: "--ul",
+					name: "--underline-thickness",
 					$value: "2px",
 					$type: "dimension",
 				},
 				{
-					name: "--ul-strong",
+					name: "--underline-thickness-strong",
 					$value: "3px",
 					$type: "dimension",
 				},
 				{
-					name: "--ul-off",
+					name: "--underline-offset",
 					$value: "0.2em",
 					$type: "dimension",
 					$description: "weights, not steps",
 				},
 				{
-					name: "--focus-w",
+					name: "--focus-width",
 					$value: "3px",
 					$type: "dimension",
 				},
@@ -299,95 +299,95 @@ export default {
 				},
 				{ $conditions: "src/cloudsoup/config/conditions.mjs" },
 				{
-					name: "--side-w",
+					name: "--side-width",
 					$value: "14rem",
 					$type: "dimension",
 				},
 				{
-					name: "--fam-h",
+					name: "--fam-height",
 					$value: "0px",
 					$type: "dimension",
 					$description:
 						"the family bar's real height, set by the page's script: the side column fills the window under it",
 				},
 				{
-					name: "--tip-w",
-					$value: "calc(var(--s-8) * 4)",
+					name: "--tip-width",
+					$value: "calc(var(--space-8) * 4)",
 					$description: "a short column head's tip, 256",
 				},
 				{
 					name: "--letter-tile-type",
-					$value: "calc(var(--s-5) - var(--s-1))",
+					$value: "calc(var(--space-5) - var(--space-1))",
 					$description: "a letter tile's letter in its tile's 32-unit grid",
 				},
 				{
-					name: "--page-w",
+					name: "--page-width",
 					$value: "70rem",
 					$type: "dimension",
 				},
 				{
 					name: "--sheet-max",
-					$value: "var(--page-w)",
+					$value: "var(--page-width)",
 				},
 				{
 					name: "--overview-max",
-					$value: "var(--page-w)",
+					$value: "var(--page-width)",
 				},
 				{
-					name: "--top-h",
+					name: "--top-height",
 					$value: "0px",
 					$type: "dimension",
 					$description:
 						"the phone's top bar's real height, set by the page's script",
 				},
 				{
-					name: "--marks-h",
+					name: "--marks-height",
 					$value:
-						"calc(var(--target) + var(--s-3) + 2 * var(--s-2) + var(--line-2))",
+						"calc(var(--target) + var(--space-3) + 2 * var(--space-2) + var(--line-2))",
 					$description:
 						"the initial height of the pinned kind row before the browser measures it",
 				},
 				{
-					name: "--row-h",
+					name: "--row-height",
 					$value: "var(--target)",
 					$description: "the side menu's pointer row",
 				},
 				{
 					name: "--menu-mark",
-					$value: "var(--icon-s)",
+					$value: "var(--icon-small)",
 				},
 				{
 					name: "--comparison-scrollbar",
-					$value: "var(--s-2)",
+					$value: "var(--space-2)",
 					$description:
 						"the horizontal scrollbar visible when a table still has more columns to show",
 				},
 				{
-					name: "--icon-btn",
+					name: "--icon-button",
 					$value: "var(--target)",
 				},
 				{
-					name: "--bowl-w",
+					name: "--bowl-drawing-width",
 					$value: "300px",
 					$type: "dimension",
 				},
 				{
-					name: "--bowl-h",
+					name: "--bowl-drawing-height",
 					$value: "243px",
 					$type: "dimension",
 				},
 				{
 					name: "--bowl-type",
-					$value: "var(--t-7)",
+					$value: "var(--type-7)",
 					$description: "the knocked-out letters, in the bowl's own grid",
 				},
 				{
 					name: "--empty-art",
-					$value: "calc(var(--s-8) * 4)",
+					$value: "calc(var(--space-8) * 4)",
 				},
 				{
 					name: "--follow-min",
-					$value: "var(--s-5)",
+					$value: "var(--space-5)",
 					$description:
 						"the reading line's least distance under the tabs (read by the page's script)",
 				},
@@ -400,50 +400,53 @@ export default {
 						"Register: nothing travels in and the head never moves. Under each of its things lies a print in the second ink,\n     out of register by a step to its own side (the plate's blue up and left, the tab's yellow down and right, the\n     letters' blue left and a little down); the three come into register over 1400 ms, as a print does, and are gone.",
 				},
 				{
-					name: "--reg-a-from",
-					$value: "translate(calc(var(--s-3) * -1), calc(var(--s-3) * -1))",
+					name: "--register-first-from",
+					$value:
+						"translate(calc(var(--space-3) * -1), calc(var(--space-3) * -1))",
 				},
 				{
-					name: "--reg-b-from",
-					$value: "translate(var(--s-3), var(--s-3))",
+					name: "--register-second-from",
+					$value: "translate(var(--space-3), var(--space-3))",
 				},
 				{
-					name: "--reg-c-from",
-					$value: "translate(calc(var(--s-2) * -1), var(--s-1))",
+					name: "--register-third-from",
+					$value: "translate(calc(var(--space-2) * -1), var(--space-1))",
 				},
 				{
-					name: "--reg-tile-from",
-					$value: "calc(var(--s-3) * -1) calc(var(--s-3) * -1) 0 var(--blue)",
+					name: "--register-tile-from",
+					$value:
+						"calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0 var(--blue)",
 					$description:
 						"a group's tile: the plate's blue print, the plate's step, as a flat shadow",
 				},
 				{
-					name: "--reg-bowl-a-from",
-					$value: "translate(calc(var(--s-2) * -1), calc(var(--s-2) * -1))",
+					name: "--register-bowl-yellow-from",
+					$value:
+						"translate(calc(var(--space-2) * -1), calc(var(--space-2) * -1))",
 				},
 				{
-					name: "--reg-bowl-b-from",
-					$value: "translate(var(--s-2), var(--s-2))",
+					name: "--register-bowl-blue-from",
+					$value: "translate(var(--space-2), var(--space-2))",
 				},
 				{
 					name: "--dur-register",
-					$value: "var(--d-6)",
+					$value: "var(--duration-6)",
 					$description: "1 Register: the entrance, 1400 ms",
 				},
 				{
 					name: "--dur-name",
-					$value: "var(--d-6)",
+					$value: "var(--duration-6)",
 					$description:
 						"2 Name: the words grow out of the initials, which stand in their places, 1400 ms",
 				},
 				{
 					name: "--delay-name",
-					$value: "var(--d-1)",
+					$value: "var(--duration-1)",
 					$description: "the initials stand together first",
 				},
 				{
 					name: "--dur-open",
-					$value: "var(--d-3)",
+					$value: "var(--duration-3)",
 					$description: "5 a drawer, a sheet, a row opening",
 				},
 				{

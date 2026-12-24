@@ -1,6 +1,6 @@
 export default {
 	$description:
-		"Cloud Sunset: the horizon kept, the list raised off its ground. One theme: dusk.\n   Bundled after the shared tokens (src/shared/tokens/scale.tokens.mjs): space (--s-*), type (--t-*, --lh-*), radius (--r-*), the target and motion\n   (--d-*, --e-*) are the family's steps; this block adds no step of its own, only names from them, the palette and\n   the drawing's own geometry. The rules below read tokens only (bare 0, percentages of a box and unitless factors\n   excepted). The manner is the family's (docs/family/manner.md): flat fills, five forms, depth by overlap, a flat shadow\n   down-right, round by default, one joke. A gradient here is only ever hard stops: flat bands.",
+		"Cloud Sunset: the horizon kept, the list raised off its ground. One theme: dusk.\n   Bundled after the shared tokens (src/shared/tokens/scale.tokens.mjs): space (--space-*), type (--type-*, --line-height-*), radius (--radius-*), the target and motion\n   (--duration-*, --easing-*) are the family's steps; this file adds no step of its own, only names from them, the palette and\n   the drawing's own geometry. The register rows' sizes stand in entry-row.tokens.mjs and the scene's geometry in\n   scene.tokens.mjs, both imported after this file. The rules below read tokens only (bare 0, percentages of a box and unitless factors\n   excepted). The manner is the family's (docs/family/manner.md): flat fills, five forms, depth by overlap, a flat shadow\n   down-right, round by default, one joke. A gradient here is only ever hard stops: flat bands.",
 	items: [
 		{
 			selector: ":root",
@@ -138,7 +138,7 @@ export default {
 					$value: "var(--ground)",
 				},
 				{
-					name: "--sub-n-w",
+					name: "--group-count-width",
 					$value: "2ch",
 					$description: "a sub-group's count, two figures wide",
 				},
@@ -154,7 +154,7 @@ export default {
 					$value: "var(--inset)",
 				},
 				{
-					name: "--foot-bg",
+					name: "--foot-background",
 					$value: "var(--night-1)",
 				},
 				{
@@ -162,7 +162,7 @@ export default {
 					$value: "var(--band)",
 				},
 				{
-					name: "--selection-bg",
+					name: "--selection-background",
 					$value: "var(--ink)",
 				},
 				{
@@ -198,11 +198,11 @@ export default {
 					$description: "4.65:1 on --row",
 				},
 				{
-					name: "--mid",
+					name: "--middle",
 					$value: "var(--rose)",
 				},
 				{
-					name: "--mid-text",
+					name: "--middle-text",
 					$value: "var(--rose)",
 					$description: "4.82:1 on --row",
 				},
@@ -237,37 +237,37 @@ export default {
 						"the figure and heading weights used in the register’s own artwork",
 				},
 				{
-					name: "--w-medium",
+					name: "--weight-medium",
 					$value: "500",
 				},
 				{
-					name: "--w-semi",
+					name: "--weight-semi",
 					$value: "600",
 				},
 				{
-					name: "--t-title",
-					$value: "var(--t-6)",
+					name: "--type-title-size",
+					$value: "var(--type-6)",
 					$description: "the page's name: 48 on a phone, 64 wide",
 				},
 				{
-					name: "--t-figure",
-					$value: "var(--t-3)",
+					name: "--type-figure-size",
+					$value: "var(--type-3)",
 					$description: "a count in the bar: 22 on a phone, 36 wide",
 				},
 				{
-					name: "--t-lede",
-					$value: "var(--t-1)",
+					name: "--type-lede-size",
+					$value: "var(--type-1)",
 				},
 				{
 					$comment: "space and the page's edges",
 				},
 				{
 					name: "--gutter",
-					$value: "var(--s-4)",
+					$value: "var(--space-4)",
 				},
 				{
-					name: "--row-pad",
-					$value: "var(--s-2)",
+					name: "--row-padding",
+					$value: "var(--space-2)",
 				},
 				{
 					name: "--stroke",
@@ -283,7 +283,7 @@ export default {
 					$value: "90rem",
 				},
 				{
-					name: "--rail-w",
+					name: "--rail-width",
 					$value: "12rem",
 				},
 				{
@@ -297,7 +297,7 @@ export default {
 					$value: "30rem",
 				},
 				{
-					name: "--empty-w",
+					name: "--empty-width",
 					$value: "9rem",
 					$description:
 						"the empty shelf's drawing: no wider than the plate's words and button need",
@@ -307,12 +307,12 @@ export default {
 				},
 				{
 					name: "--shadow-off",
-					$value: "var(--s-2)",
+					$value: "var(--space-2)",
 					$description: "a flat shadow, down and right",
 				},
 				{
-					name: "--btn-off",
-					$value: "var(--s-1)",
+					name: "--button-offset",
+					$value: "var(--space-1)",
 				},
 				{
 					name: "--icon-box",
@@ -328,15 +328,15 @@ export default {
 				},
 				{
 					name: "--register-icon-size",
-					$value: "var(--s-5)",
+					$value: "var(--space-5)",
 				},
 				{
 					name: "--row-knob",
-					$value: "var(--s-6)",
+					$value: "var(--space-6)",
 				},
 				{
 					name: "--group-knob",
-					$value: "var(--s-5)",
+					$value: "var(--space-5)",
 				},
 				{
 					name: "--group-plate-min",
@@ -351,7 +351,7 @@ export default {
 				},
 				{
 					name: "--bar-plus",
-					$value: "var(--s-3)",
+					$value: "var(--space-3)",
 				},
 				{
 					name: "--knob-turn",
@@ -360,12 +360,12 @@ export default {
 						"the plus's upright bar, turned flat to a minus when the row opens",
 				},
 				{
-					name: "--tick-q",
-					$value: "var(--s-2)",
+					name: "--tick-quarter",
+					$value: "var(--space-2)",
 				},
 				{
-					name: "--tick-y",
-					$value: "var(--s-3)",
+					name: "--tick-year",
+					$value: "var(--space-3)",
 				},
 				{
 					name: "--thumb",
@@ -374,7 +374,7 @@ export default {
 				},
 				{
 					name: "--grab",
-					$value: "var(--s-8)",
+					$value: "var(--space-8)",
 					$description:
 						"the wide range's thumb: the hand's grip around the sun's foot",
 				},
@@ -384,311 +384,31 @@ export default {
 				},
 				{
 					name: "--knob-core",
-					$value: "var(--s-4)",
+					$value: "var(--space-4)",
 				},
 				{
-					name: "--foot-h",
-					$value: "calc(var(--target) + var(--s-3))",
+					name: "--foot-height",
+					$value: "calc(var(--target) + var(--space-3))",
 					$description: "56: one line, the most a fixed bar may take",
 				},
 				{
-					name: "--ruler-h",
-					$value: "calc(var(--s-7) + var(--control-gap))",
+					name: "--ruler-height",
+					$value: "calc(var(--space-7) + var(--control-gap))",
 				},
 				{
-					name: "--cell-h",
-					$value: "var(--s-8)",
+					name: "--cell-height",
+					$value: "var(--space-8)",
 				},
 				{
-					name: "--ray-h",
-					$value: "var(--s-2)",
+					name: "--ray-height",
+					$value: "var(--space-2)",
 				},
 				{
 					name: "--head-clearance",
-					$value: "var(--s-7)",
+					$value: "var(--space-7)",
 					$description:
 						"Clearance above the Next to go plate and from its bottom to the stage",
 				},
-				{
-					$comment:
-						"Desktop rows reserve space for the longest date and countdown.",
-				},
-				{
-					name: "--when-w",
-					$value: "calc(var(--s-8) * 3.5)",
-				},
-				{
-					name: "--row-line-h",
-					$value: "calc(var(--lh-wrap) * 2em + var(--s-3) * 2)",
-					$description: "every row two lines tall, so the list reads even",
-				},
-				{
-					name: "--out-mark",
-					$value: "var(--s-4)",
-				},
-				{
-					name: "--out-drop",
-					$value: "-0.125em",
-					$description:
-						"the leaving mark on the text's baseline, as the system's",
-				},
-				{
-					name: "--date-w",
-					$value: "10.5ch",
-					$description:
-						"The column fits the longest short-month date without shifting its neighbours.",
-				},
-				{
-					$comment:
-						"the horizon's own geometry, on a phone first (the wider widths' at the file's end)",
-				},
-				{
-					name: "--stage-h",
-					$value: "7rem",
-				},
-				{
-					name: "--band-h",
-					$value: "2.25rem",
-					$description: "each of the three bands above the horizon",
-				},
-				{
-					name: "--sun-d",
-					$value: "9rem",
-				},
-				{
-					name: "--sun-rise",
-					$value: "6.5rem",
-					$description:
-						"how far the sun stands up when every dated service is still ahead",
-				},
-				{
-					name: "--rest-up",
-					$value: "calc(var(--rise-f) * min(var(--sun-rise), var(--sun-d)))",
-				},
-				{
-					$comment:
-						"the entrance: the sun starts high, near the top of the sky, and sinks to its place behind the cloud",
-				},
-				{
-					name: "--enter-drop",
-					$value: "calc(var(--stage-h) - var(--s-2) - var(--rest-up))",
-				},
-				{
-					name: "--axis-l",
-					$value: "1.5rem",
-				},
-				{
-					name: "--axis-r",
-					$value: "4.75rem",
-				},
-				{
-					name: "--heron-w",
-					$value: "3.25rem",
-					$description: "the figure's box",
-				},
-				{
-					name: "--heron-r",
-					$value: "var(--gutter)",
-				},
-				{
-					name: "--heron-in",
-					$value: "var(--s-4)",
-					$description:
-						"the scene's heron stands a little in from the line's end, so the late sun passes behind it",
-				},
-				{
-					$comment: "the heron's tilt and reach during a peck",
-				},
-				{
-					name: "--peck-tilt",
-					$value: "-35deg",
-				},
-				{
-					name: "--peck-reach",
-					$value: "-110deg",
-				},
-				{
-					name: "--peck-hip",
-					$value: "36px 62px",
-				},
-				{
-					name: "--peck-base",
-					$value: "27px 50px",
-				},
-				{
-					$comment:
-						"the heron in flight, in the drawing's own units (60 x 100): the bird's centre, how far below the standing bird it flies, its wing's root; and how far it flies, out of the window to the left",
-				},
-				{
-					name: "--fly-origin",
-					$value: "30px 50px",
-				},
-				{
-					name: "--fly-drop",
-					$value: "15px",
-				},
-				{
-					name: "--wing-root",
-					$value: "28px 48px",
-				},
-				{
-					name: "--fly-away",
-					$value: "calc(-100vw - 100%)",
-				},
-				{
-					name: "--mh-sun-rise",
-					$value: "-10px",
-					$description:
-						"the masthead logo's sun starts this far up, in the logo's own 64 units, and sinks to its place",
-				},
-				{
-					$comment: "the groups' drawings at play, in the drawing's own units",
-				},
-				{
-					name: "--play-rise",
-					$value: "-30px",
-				},
-				{
-					name: "--play-slide",
-					$value: "-48px",
-				},
-				{
-					name: "--play-under",
-					$value: "30px",
-				},
-				{
-					name: "--play-drop",
-					$value: "-26px",
-				},
-				{
-					name: "--turn-origin",
-					$value: "80px 70px",
-				},
-				{
-					name: "--cloud-w",
-					$value: "4.75rem",
-				},
-				{
-					name: "--cloud-dx",
-					$value: "-1.75rem",
-					$description: "the cloud's left edge from the sun's left edge",
-				},
-				{
-					name: "--cloud-y",
-					$value: "calc(var(--st-2) - var(--cloud-w) * 3 / 50)",
-					$description:
-						"Aligns the cloud's flat edge, 3 drawing units above its box bottom, with the stripe",
-				},
-				{
-					name: "--cloud-max",
-					$value: "0.8",
-					$description: "how far along the line it follows the sun",
-				},
-				{
-					$comment:
-						"the stripes that cut the sun near the line, measured up from it: gap, disc, gap, disc ...",
-				},
-				{
-					name: "--st-1",
-					$value: "0.4rem",
-				},
-				{
-					name: "--st-2",
-					$value: "0.85rem",
-				},
-				{
-					name: "--st-3",
-					$value: "1.2rem",
-				},
-				{
-					name: "--st-4",
-					$value: "1.95rem",
-				},
-				{
-					name: "--st-5",
-					$value: "2.2rem",
-				},
-				{
-					name: "--st-6",
-					$value: "3.2rem",
-				},
-				{
-					name: "--st-7",
-					$value: "3.35rem",
-				},
-				{
-					name: "--drawing-w",
-					$value: "6rem",
-				},
-				{
-					$comment:
-						"the foot's sky in two bands up to its top; the half sun, at its highest, clear inside it",
-				},
-				{
-					name: "--close-sky",
-					$value: "calc(var(--band-h) + var(--s-5))",
-				},
-				{
-					name: "--close-h",
-					$value: "calc(var(--s-6) + var(--close-sky))",
-				},
-				{
-					name: "--close-sun",
-					$value: "8rem",
-				},
-			],
-		},
-		{
-			$comment: "from a tablet's width on: the scene and the sun larger",
-		},
-		{
-			selector: ":root",
-			media: "(--q-small-screen)",
-			tokens: [
-				{ name: "--gutter", $value: "var(--s-6)" },
-				{ name: "--stage-h", $value: "12rem" },
-				{ name: "--band-h", $value: "3rem" },
-				{ name: "--sun-d", $value: "13rem" },
-				{ name: "--sun-rise", $value: "9rem" },
-				{ name: "--cloud-w", $value: "6.5rem" },
-				{ name: "--cloud-dx", $value: "-2.5rem" },
-				{ name: "--axis-l", $value: "var(--s-7)" },
-				{ name: "--axis-r", $value: "7rem" },
-				{ name: "--heron-w", $value: "var(--s-8)" },
-			],
-		},
-		{
-			$comment:
-				"from a desktop's width on: the words and the scene at their largest",
-		},
-		{
-			selector: ":root",
-			media: "(--q-desktop)",
-			tokens: [
-				{ name: "--gutter", $value: "var(--s-7)" },
-				{ name: "--t-title", $value: "var(--t-7)" },
-				{ name: "--t-figure", $value: "var(--t-5)" },
-				{ name: "--t-lede", $value: "var(--t-2)" },
-				{ name: "--stage-h", $value: "17rem" },
-				{ name: "--band-h", $value: "3.75rem" },
-				{ name: "--sun-d", $value: "22rem" },
-				{ name: "--sun-rise", $value: "16rem" },
-				{ name: "--axis-l", $value: "8rem" },
-				{ name: "--axis-r", $value: "10rem" },
-				{ name: "--heron-w", $value: "5.5rem" },
-				{ name: "--heron-r", $value: "3.5rem" },
-				{ name: "--heron-in", $value: "var(--s-6)" },
-				{ name: "--cloud-w", $value: "10rem" },
-				{ name: "--cloud-dx", $value: "-4.5rem" },
-				{ name: "--st-1", $value: "0.6rem" },
-				{ name: "--st-2", $value: "1.2rem" },
-				{ name: "--st-3", $value: "1.75rem" },
-				{ name: "--st-4", $value: "2.75rem" },
-				{ name: "--st-5", $value: "3.15rem" },
-				{ name: "--st-6", $value: "4.6rem" },
-				{ name: "--st-7", $value: "4.85rem" },
-				{ name: "--drawing-w", $value: "10rem" },
-				{ name: "--close-sun", $value: "12rem" },
 			],
 		},
 	],

@@ -1,1 +1,1 @@
-<g class="podium-star"><use class="w-star" href="#w-star" transform="translate({{x}} {{y}}) scale(1.5)"/></g>
+<g class="podium-star"><use class="podium-star-mark" href="#podium-star" transform="translate({{x}} {{y}}) scale(1.5)"/></g>

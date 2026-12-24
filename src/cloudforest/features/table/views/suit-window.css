@@ -7,7 +7,7 @@
 	margin: auto;
 	block-size: fit-content;
 	--dialog-sheet-width: var(--suit-window-width);
-	padding: var(--s-6) var(--s-4) var(--s-4);
+	padding: var(--space-6) var(--space-4) var(--space-4);
 	border-radius: var(--sheet-corner);
 	background: var(--paper);
 	color: var(--paper-ink);
@@ -29,7 +29,7 @@
 }
 .name-suit .suits {
 	display: grid;
-	padding-block-start: var(--s-2);
+	padding-block-start: var(--space-2);
 	border-block-start: var(--surface-hair) solid var(--paper-ink);
 	justify-content: center;
 	grid-template-columns: repeat(4, minmax(0, var(--suit-key-size)));
@@ -40,9 +40,9 @@
 	min-inline-size: 0;
 	block-size: var(--suit-key-size);
 	--button-padding: 0;
-	--button-face: var(--c);
+	--button-face: var(--suit-frame);
 	--button-ink: var(--paper);
-	--button-edge: var(--cf);
+	--button-edge: var(--suit-field);
 }
 .suits button > span {
 	block-size: 100%;
@@ -51,13 +51,13 @@
 .suits .sign {
 	fill: currentColor;
 	stroke: currentColor;
-	inline-size: var(--s-5);
-	block-size: var(--s-5);
+	inline-size: var(--space-5);
+	block-size: var(--space-5);
 }
 @scope (:root[data-phone-dialog="narrow"]) {
 	.name-suit {
-		--suit-key-gap: var(--s-2);
-		padding-inline: var(--s-2);
+		--suit-key-gap: var(--space-2);
+		padding-inline: var(--space-2);
 	}
 }
 .name-suit :focus-visible {

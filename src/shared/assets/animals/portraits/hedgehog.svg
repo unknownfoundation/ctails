@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
-  <title id="t">Hedgehog</title>
-  <desc id="d">A hedgehog in profile, facing left: five brown spines that break out of the ring, a pointed sand snout, a sleepy eye; a coral sticky note is stuck on one spine.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="drawing-title drawing-description">
+  <title id="drawing-title">Hedgehog</title>
+  <desc id="drawing-description">A hedgehog in profile, facing left: five brown spines that break out of the ring, a pointed sand snout, a sleepy eye; a coral sticky note is stuck on one spine.</desc>
   <!-- Parts: five spines (counted, they break the ring), back dome, snout, nose, lidded eye; fine: the sticky note. -->
   <style>.fine{display:inline}@media (max-width:40px){.fine{display:none}}</style>
   <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>

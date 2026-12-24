@@ -65,7 +65,7 @@ it("keeps the varied outlines and the kerned advances inside a shared line box",
 	]);
 	assert.match(
 		stylesheet,
-		/\.fam-sample \{\n\t--wm-cloud-w: 0\.98;\n\t--wm-word-w: 1;\n\t--wm-h: 1\.25;\n\t--wm-d: -0\.3;\n\t--wm-sp: 0\.25;/,
+		/\.fam-sample \{\n\t--wordmark-cloud-width: 0\.98;\n\t--wordmark-word-width: 1;\n\t--wordmark-height: 1\.25;\n\t--wordmark-descent: -0\.3;\n\t--wordmark-space: 0\.25;/,
 	);
 	assert.ok(
 		decoded.includes(
@@ -112,11 +112,11 @@ it("scales the lettering and horizontal metrics while keeping the common line bo
 	const decoded = decodeURIComponent(stylesheet);
 	assert.match(
 		decoded,
-		/\.fam-base \{\n\s*--wm-cloud-w: 1;\n\s*--wm-word-w: 1;\n\s*--wm-h: 1\.2;\n\s*--wm-d: -0\.3;\n\s*--wm-sp: 0\.2;/,
+		/\.fam-base \{\n\s*--wordmark-cloud-width: 1;\n\s*--wordmark-word-width: 1;\n\s*--wordmark-height: 1\.2;\n\s*--wordmark-descent: -0\.3;\n\s*--wordmark-space: 0\.2;/,
 	);
 	assert.match(
 		decoded,
-		/\.fam-smaller \{\n\s*--wm-cloud-w: 0\.9;\n\s*--wm-word-w: 0\.9;\n\s*--wm-h: 1\.2;\n\s*--wm-d: -0\.3;\n\s*--wm-sp: 0\.18;/,
+		/\.fam-smaller \{\n\s*--wordmark-cloud-width: 0\.9;\n\s*--wordmark-word-width: 0\.9;\n\s*--wordmark-height: 1\.2;\n\s*--wordmark-descent: -0\.3;\n\s*--wordmark-space: 0\.18;/,
 	);
 	assert.ok(
 		decoded.includes("viewBox='0 -900 1000 1200'><path d='L100 -100'/>"),

@@ -1,18 +1,18 @@
 .end-arms-down {
 	opacity: 0;
 }
-.end-figure .ws-sh {
+.end-figure .podium-stump-shadow {
 	fill: var(--night-deep);
 }
-.end-figure .ws-bark {
+.end-figure .podium-stump-bark {
 	fill: var(--bark);
 }
-.end-figure .ws-top {
+.end-figure .podium-stump-top {
 	fill: var(--wood);
 }
-.end-figure .ws-ring {
+.end-figure .podium-stump-ring {
 	fill: none;
-	stroke: var(--wood-d);
+	stroke: var(--wood-dark);
 	stroke-width: 2.5;
 }
 .fur {
@@ -40,11 +40,11 @@
 	stroke: var(--paper-ink);
 	stroke-linecap: round;
 }
-.c-s {
+.figure-paper-line {
 	fill: none;
 	stroke: var(--paper);
 	stroke-linecap: round;
 }
-.end-figure :is(.w-ff, .podium-star) {
+.end-figure :is(.podium-firefly, .podium-star) {
 	fill: var(--gold);
 }

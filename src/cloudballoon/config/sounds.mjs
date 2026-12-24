@@ -30,7 +30,7 @@ export default {
 		soft: [
 			{
 				kind: "noise",
-				length: "--snd-tick",
+				length: "--sound-tick",
 				bandHz: 2000,
 				qualityRatio: 1,
 				levelRatio: 0.34,
@@ -46,7 +46,7 @@ export default {
 		climb: [
 			{
 				kind: "noise",
-				length: "--snd-swish",
+				length: "--sound-swish",
 				bandHz: 600,
 				qualityRatio: 1,
 				levelRatio: 1.2,
@@ -61,7 +61,7 @@ export default {
 		puff: [
 			{
 				kind: "noise",
-				length: "--snd-swish",
+				length: "--sound-swish",
 				bandHz: 300,
 				qualityRatio: 1,
 				levelRatio: 1.25,

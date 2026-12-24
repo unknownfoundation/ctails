@@ -93,9 +93,10 @@ const IGNORED_IN_ADDRESS = /[\t\n\r]/g;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: URL parsing strips leading ASCII controls and spaces.
 const BEFORE_ADDRESS = /^[\u0000-\u0020]+/;
 const BACKSLASH = /\\/g;
+// The d flag locates the address itself, which may sit on a later line than its opening.
 const CSS_ADDRESSES = [
-	/url\(\s*['"]?\s*([^'")\s]+)/gi,
-	/@import\s+(?:url\(\s*)?['"]?\s*([^'")\s;]+)/gi,
+	/url\(\s*['"]?\s*([^'")\s]+)/dgi,
+	/@import\s+(?:url\(\s*)?['"]?\s*([^'")\s;]+)/dgi,
 ];
 const SCRIPT_ADDRESS = new RegExp(
 	`(?:${[
@@ -174,11 +175,43 @@ const parseCssAddresses = (text, patterns = CSS_ADDRESSES) =>
 	patterns.flatMap((pattern) =>
 		[...text.matchAll(pattern)].map((match) => ({
 			address: match[1],
-			index: match.index,
+			index: match.indices[1][0],
 		})),
 	);
-const parseSourceSet = (value) =>
-	value.split(",").map((candidate) => candidate.trim().split(WHITE_SPACE)[0]);
+// An address ends at white space, so a comma inside it belongs to it; a trailing comma or a comma after the descriptors ends the candidate.
+const SOURCE_SET_ADDRESS = /[\s,]*(\S+)/y;
+const TRAILING_COMMAS = /,+$/;
+const skipDescriptors = (value, from) => {
+	let depth = 0;
+
+	for (let at = from; at < value.length; at++) {
+		if (value[at] === "(") depth++;
+		else if (value[at] === ")") depth = Math.max(0, depth - 1);
+		else if (value[at] === "," && depth === 0) return at + 1;
+	}
+
+	return value.length;
+};
+const parseSourceSet = (value) => {
+	const addresses = [];
+
+	SOURCE_SET_ADDRESS.lastIndex = 0;
+	let match = SOURCE_SET_ADDRESS.exec(value);
+
+	while (match) {
+		const address = match[1].replace(TRAILING_COMMAS, "");
+
+		if (address) addresses.push(address);
+		if (address === match[1])
+			SOURCE_SET_ADDRESS.lastIndex = skipDescriptors(
+				value,
+				SOURCE_SET_ADDRESS.lastIndex,
+			);
+		match = SOURCE_SET_ADDRESS.exec(value);
+	}
+
+	return addresses;
+};
 
 const readSourceAttributeLoads = (attributes) => {
 	const loads = [];
@@ -468,13 +501,50 @@ const checkDeliveredScriptToken = (
 	checkScriptResourceCalls(tokens, index, { isProperty, next, readTokenRoot });
 };
 
-const checkDecodedScriptToken = (token, { at, inspect }) => {
+const MARKUP_OPENING = /<[a-z]/i;
+const ADDRESS_ATTRIBUTES = [
+	"href",
+	"data-loader",
+	"data-base",
+	...DEFERRED_SCRIPT_ATTRIBUTES,
+];
+
+// A page script may build markup from a string; its attributes load like those of the page.
+const checkAttributeAddresses = (node, { readLocation, findings }) => {
+	for (const [attribute, address] of readNodeLoads(node, () => [])) {
+		if (attribute !== "href")
+			checkAddress(readLocation(attribute), address, findings);
+	}
+	for (const attribute of ADDRESS_ATTRIBUTES)
+		if (attribute in node.attributes)
+			checkAddress(
+				readLocation(attribute),
+				node.attributes[attribute],
+				findings,
+			);
+};
+
+const checkScriptStringMarkup = (value, { where, findings }) => {
+	if (!MARKUP_OPENING.test(value.text)) return;
+	for (const node of listMarkupNodes(parseHtml(value.text)))
+		if (node.type === "element")
+			checkAttributeAddresses(node, {
+				readLocation: (attribute) =>
+					where(value.readOffset(node.attributeLocations[attribute].nameStart)),
+				findings,
+			});
+};
+
+const checkDecodedScriptToken = (token, { at, where, inspect, findings }) => {
 	if (token.kind === "text")
-		for (const piece of token.pieces)
-			checkDecoded(piece.value, parseLiteralValue, {
+		for (const piece of token.pieces) {
+			const value = checkDecoded(piece.value, parseLiteralValue, {
 				readAddress: (scriptOffset) => at(piece.start + scriptOffset),
 				inspect,
 			});
+
+			checkScriptStringMarkup(value, { where, findings });
+		}
 };
 
 const checkDeliveredScript = (text, { at, where, inspect, findings }) => {
@@ -500,7 +570,7 @@ const checkDeliveredScript = (text, { at, where, inspect, findings }) => {
 	for (const tokens of readScriptSequences(script)) {
 		for (const [index, token] of tokens.entries()) {
 			if (token.kind === "text")
-				checkDecodedScriptToken(token, { at, inspect });
+				checkDecodedScriptToken(token, { at, where, inspect, findings });
 			if (token.kind === "code")
 				checkDeliveredScriptToken(tokens, index, {
 					readTokenLocation,
@@ -672,22 +742,10 @@ const checkDeliveredAttributes = (
 	const resolveAttributeOffset = (attribute) =>
 		where(node.attributeLocations[attribute].nameStart);
 
-	for (const [attribute, address] of readNodeLoads(node, () => [])) {
-		if (attribute !== "href")
-			checkAddress(resolveAttributeOffset(attribute), address, findings);
-	}
-	for (const attribute of [
-		"href",
-		"data-loader",
-		"data-base",
-		...DEFERRED_SCRIPT_ATTRIBUTES,
-	])
-		if (attribute in node.attributes)
-			checkAddress(
-				resolveAttributeOffset(attribute),
-				node.attributes[attribute],
-				findings,
-			);
+	checkAttributeAddresses(node, {
+		readLocation: resolveAttributeOffset,
+		findings,
+	});
 	for (const attribute of Object.keys(node.attributes)) {
 		const { start, end, nameStart } = node.attributeLocations[attribute];
 		ranges.push([start, end]);

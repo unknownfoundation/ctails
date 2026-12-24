@@ -32,7 +32,7 @@ it("draws the timer only on the supplied live shell and keeps correct answers in
 	};
 	const first = renderQuestion(input);
 	assert.match(first, /id="question-time"/);
-	assert.match(first, /aria-describedby="q1-progress question-time"/);
+	assert.match(first, /aria-describedby="question-1-progress question-time"/);
 	assert.match(
 		first,
 		/<span data-field="record.1">First<\/span>, <span data-field="record.2">Second<\/span>/,
@@ -42,5 +42,5 @@ it("draws the timer only on the supplied live shell and keeps correct answers in
 		model: { ...model, isFirst: false, position: 2 },
 	});
 	assert.doesNotMatch(later, /id="question-time"/);
-	assert.match(later, /aria-describedby="q2-progress"/);
+	assert.match(later, /aria-describedby="question-2-progress"/);
 });

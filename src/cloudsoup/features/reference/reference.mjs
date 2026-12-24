@@ -48,7 +48,12 @@ const pageKeyboard = {
 	observeInput: bindKeyboardInput,
 };
 
-export function bindReference(page, onLocalTarget, keyboard = pageKeyboard) {
+export function bindReference(
+	page,
+	onLocalTarget,
+	keyboard = pageKeyboard,
+	onAddressChange = () => {},
+) {
 	const readingControls = buildReadingControls(page, keyboard);
 	const readingView = buildReadingView(page);
 	const { bindPanelTabs, applyCurrentPanel } = buildPanelTabs(
@@ -74,6 +79,7 @@ export function bindReference(page, onLocalTarget, keyboard = pageKeyboard) {
 			stopOpeningLayout: opening.stopOpeningLayout,
 		},
 		onLocalTarget,
+		onAddressChange,
 	);
 	return {
 		showFromAddress: (intents) =>

@@ -37,7 +37,7 @@
 		"state": "#qldb",
 		"steps": [
 			{
-				"type": "#q",
+				"type": "#find-input",
 				"text": "snowball",
 				"instruction": "Search for Snowball."
 			},

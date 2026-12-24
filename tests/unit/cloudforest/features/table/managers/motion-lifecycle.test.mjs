@@ -22,7 +22,7 @@ it("routes the motion to the active table's animation clock", () => {
 	);
 	const face = {},
 		frames = [{ opacity: 0 }, { opacity: 1 }];
-	return animate(face, frames, "--d-3", "--e-out").then(() => {
+	return animate(face, frames, "--duration-3", "--easing-out").then(() => {
 		assert.deepEqual(
 			calls.map(([element, received, timing]) => [
 				element,

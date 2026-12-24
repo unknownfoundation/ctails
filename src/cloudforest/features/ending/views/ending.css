@@ -3,7 +3,7 @@
 		var(--winner-slot-width),
 		calc((var(--winner-stage-width) - 4 * var(--window-row-gap)) / 5)
 	);
-	--end-figure-width: calc(var(--s-8) * 2 + var(--s-2));
+	--end-figure-width: calc(var(--space-8) * 2 + var(--space-2));
 }
 .end .screen-inner {
 	display: grid;
@@ -23,21 +23,21 @@
 }
 .end-heading h1 {
 	display: grid;
-	gap: var(--s-2);
+	gap: var(--space-2);
 	overflow-wrap: anywhere;
 }
 .end-winner {
 	text-wrap: balance;
 	overflow-wrap: normal;
 	font: var(--type-title);
-	font-size: var(--t-5);
+	font-size: var(--type-5);
 }
 .end-game-line {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
 	align-items: baseline;
-	gap: var(--s-2);
+	gap: var(--space-2);
 }
 .end-game,
 .end-turns {
@@ -49,8 +49,8 @@
 	text-wrap: balance;
 }
 .end-time {
-	padding-inline: var(--s-2);
-	border-radius: var(--r-1);
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-1);
 	background: var(--surface);
 	color: var(--ink);
 	font: var(--type-label);
@@ -64,7 +64,7 @@
 		);
 	grid-template-rows: subgrid;
 	grid-row: span 5;
-	gap: var(--s-2) var(--window-row-gap);
+	gap: var(--space-2) var(--window-row-gap);
 }
 .end-places {
 	display: grid;
@@ -73,7 +73,7 @@
 	grid-auto-flow: column;
 	grid-template-rows: auto auto auto auto auto;
 	justify-content: center;
-	gap: var(--s-2) var(--window-row-gap);
+	gap: var(--space-2) var(--window-row-gap);
 }
 @scope (
 	:root:is(
@@ -171,7 +171,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 0 var(--s-2);
+	gap: 0 var(--space-2);
 	color: var(--ink-muted);
 }
 .end-place-badge {
@@ -180,8 +180,8 @@
 	z-index: 1;
 	justify-self: center;
 	align-self: center;
-	border-radius: var(--r-1);
-	padding: var(--s-1) var(--s-2);
+	border-radius: var(--radius-1);
+	padding: var(--space-1) var(--space-2);
 	background: var(--surface);
 	color: var(--ink);
 	font: var(--type-label);

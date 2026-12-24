@@ -3,7 +3,7 @@
 	cursor: pointer;
 }
 .world {
-	--h: 0;
+	--balloon-height: 0;
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -12,9 +12,9 @@
 .sky {
 	position: relative;
 	flex: none;
-	height: var(--sky-h);
+	height: var(--sky-height);
 	overflow: hidden;
-	background: var(--c-sky-ground);
+	background: var(--color-sky-ground);
 }
 .band {
 	position: absolute;
@@ -23,12 +23,12 @@
 }
 .band-high {
 	height: var(--band-high);
-	background: var(--c-sky-high);
+	background: var(--color-sky-high);
 }
 .band-low {
 	top: var(--band-high);
 	height: var(--band-low);
-	background: var(--c-sky-middle);
+	background: var(--color-sky-middle);
 }
 .sun {
 	position: absolute;
@@ -54,21 +54,23 @@
 }
 .layer-back {
 	top: var(--layer-back);
-	background: var(--c-cloud-back);
+	background: var(--color-cloud-back);
 }
 .layer-middle {
 	top: var(--layer-middle);
-	background: var(--c-cloud-middle);
+	background: var(--color-cloud-middle);
 }
 .layer-front {
 	top: var(--layer-front);
-	background: var(--c-cloud-front);
+	background: var(--color-cloud-front);
 }
 /* The clouds move with the climb. As the aerostat rises a step for a right answer the three layers sink a little, the
    nearer the further, and rise back when it sinks; at the summit they go down out of the sky. Each move is one step's
    time and ends: nothing drifts on its own. */
 .layer {
-	transform: translateY(calc(var(--h, 0) / var(--steps, 1) * var(--sink)));
+	transform: translateY(
+		calc(var(--balloon-height, 0) / var(--steps, 1) * var(--sink))
+	);
 }
 .layer-back {
 	--sink: var(--sink-back);
@@ -83,7 +85,7 @@
 	transform: translateY(var(--sink-out));
 }
 /* a desktop: the sky is the whole screen; the panel sits in it; the aerostat stands at the scene's right */
-@media (--q-desktop) {
+@media (--condition-desktop) {
 	.sky {
 		position: fixed;
 		inset: 0;
@@ -97,31 +99,32 @@
 	}
 }
 /* The phone finish sky needs room for the full pole above its midpoint. */
-@media (--q-under-desktop) {
+@media (--condition-under-desktop) {
 	.world:is([data-state="end"], [data-state="summit"]) {
-		--sky-h: calc(
+		--sky-height: calc(
 			2 *
-			(var(--flag-pole-h) + var(--flag-foot) + var(--heading-gap))
+			(var(--flag-pole-height) + var(--flag-foot) + var(--heading-gap))
 		);
-		--fly-out: calc(-1 * var(--sky-h));
+		--fly-out: calc(-1 * var(--sky-height));
 	}
 }
-.entering .aero {
-	animation: rise var(--dur-part) var(--e-in-out) both;
+.entering .aerostat {
+	animation: rise var(--dur-part) var(--easing-in-out) both;
 }
 /* on a phone the aerostat rises from under the band's foot; it passes behind the panel, so it never crosses the
    masthead and the logo's own aerostat rising there */
-@media (--q-under-desktop) {
+@media (--condition-under-desktop) {
 	.entering .sky {
 		overflow-x: clip;
 		overflow-y: visible;
 	}
 }
-@media (--q-under-tablet) {
-	.js :is([data-state="question"], [data-state="right"], [data-state="wrong"]) {
-		--sky-h: calc(var(--s-8) + var(--s-5));
-		--aero-w: var(--s-6);
-		--fly-low: var(--s-2);
-		--fly-rise: var(--s-4);
+@media (--condition-under-tablet) {
+	.script-ready
+		:is([data-state="question"], [data-state="right"], [data-state="wrong"]) {
+		--sky-height: calc(var(--space-8) + var(--space-5));
+		--aerostat-width: var(--space-6);
+		--fly-low: var(--space-2);
+		--fly-rise: var(--space-4);
 	}
 }

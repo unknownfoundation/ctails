@@ -100,7 +100,7 @@ export function showLoadState(state, { n: loadedCount, m: totalCount } = {}) {
 export function selectSetRow(button) {
 	selectQuizRow(button);
 	const row = visitSelection.row;
-	const name = readQuizElement(".qz-name", row);
+	const name = readQuizElement(".quiz-name", row);
 	paintSetupQuiz(set, {
 		area: row.dataset.area,
 		name: name.textContent,

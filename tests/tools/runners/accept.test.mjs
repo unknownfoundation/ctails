@@ -207,7 +207,7 @@ describe("a step passes only on its own rule", () => {
 			false,
 		);
 	});
-	it("N24.02 acceptance reads TAP and identifies the spec reporter as a refusal", () => {
+	it("acceptance reads TAP and identifies the spec reporter as a refusal", () => {
 		assert.equal(judgeUnitStep(ok(UNIT)).passed, true);
 		const verdict = judgeUnitStep(ok("ℹ tests 159\nℹ pass 159\nℹ fail 0\n"));
 		assert.equal(verdict.passed, false);
@@ -385,7 +385,7 @@ describe("the command", () => {
 
 	const run = (...args) =>
 		spawnSync(process.execPath, [acceptPath, ...args], { encoding: "utf8" });
-	it("C03 declares Forest actions at their own widths, family keys", () => {
+	it("declares Forest actions at their own widths, family keys", () => {
 		const addressRunner = new URL(
 			"../../e2e/addresses/run.mjs",
 			import.meta.url,
@@ -494,7 +494,7 @@ describe("the command", () => {
 		);
 	});
 
-	it("C03 refuses an omitted key result and an omitted interface word result despite unchanged view totals", () => {
+	it("refuses an omitted key result and an omitted interface word result despite unchanged view totals", () => {
 		const required = [
 			{
 				product: "cloudsoup",
@@ -558,7 +558,7 @@ describe("the command", () => {
 			/unexpected address observation.*Escape closes About.*\(case\)/,
 		);
 	});
-	it("N24.02 acceptance requests TAP for both test runs and N24.04 starts addresses without a WebSocket flag", () => {
+	it("acceptance requests TAP for both test runs and N24.04 starts addresses without a WebSocket flag", () => {
 		const { status, stdout } = run("cloudsunset", "--dry-run", "--port=9501");
 		assert.equal(status, 0);
 		const lines = stdout
@@ -594,7 +594,7 @@ describe("the command", () => {
 		assert.equal(lines.filter((line) => / shared: /.test(line)).length, 1);
 		assert.equal(lines.length, 4 * 2 + 1);
 	});
-	it("SC.04 prints one shared step and the same address commands in two lanes with separate ports", () => {
+	it("prints one shared step and the same address commands in two lanes with separate ports", () => {
 		const serial = run("all", "--dry-run");
 		const lanes = run("all", "--dry-run", "--lanes=2", "--port=9501");
 		assert.equal(lanes.status, 0, lanes.stderr);
@@ -665,7 +665,7 @@ describe("the command", () => {
 		);
 		assert.doesNotMatch(serial.stdout, /^accept lane /m);
 	});
-	it("SC.04 refuses anything other than a two-lane all-products browser run with two valid ports", () => {
+	it("refuses anything other than a two-lane all-products browser run with two valid ports", () => {
 		for (const args of [
 			["all", "--lanes=1"],
 			["all", "--lanes=3"],
@@ -687,7 +687,7 @@ describe("the command", () => {
 		assert.equal(lastPair.status, 0, lastPair.stderr);
 		assert.match(lastPair.stdout, /--port=65535$/m);
 	});
-	it("SC.03 plans only the explicitly listed public products and refuses a repeated product", () => {
+	it("plans only the explicitly listed public products and refuses a repeated product", () => {
 		const selected = run("cloudballoon", "cloudsunset", "--dry-run");
 		assert.equal(selected.status, 0, selected.stderr);
 		assert.deepEqual(
@@ -914,7 +914,7 @@ describe("the build required by acceptance", () => {
 		);
 	});
 
-	it("RR.01 acceptance child tests rebuild fixtures in review mode when the calling shell is in publication mode", () => {
+	it("acceptance child tests rebuild fixtures in review mode when the calling shell is in publication mode", () => {
 		const modeProbe = `import { it } from 'node:test';
       import assert from 'node:assert/strict';
       it('inherits the review mode', () => assert.equal(process.env.SITE_REVIEW_ADDRESSES, '1'));`;
@@ -949,7 +949,7 @@ describe("Acceptance inputs", () => {
 	after(stopFixtureTrees);
 
 	for (const suite of ["look", "table"]) {
-		it(`LS.07 refuses Forest when a planted ${suite} test fails`, () => {
+		it(`refuses Forest when a planted ${suite} test fails`, () => {
 			const title = "planted " + suite + " failure";
 			const root = addressFixture(
 				addressChild(
@@ -980,7 +980,7 @@ describe("Acceptance inputs", () => {
 	}
 
 	for (const suite of ["look", "table"]) {
-		it(`AR.04 LS.07 refuses missing and extra ${suite} test files against the expected inventory`, () => {
+		it(`refuses missing and extra ${suite} test files against the expected inventory`, () => {
 			const expected = `tests/e2e/${suite}/fixture.test.mjs`;
 			const extra = `tests/e2e/${suite}/extra.test.mjs`;
 			const root = addressFixture("", [FOREST], { [extra]: FIXTURE_TEST });
@@ -1013,7 +1013,7 @@ describe("Acceptance inputs", () => {
 			);
 		});
 
-		it(`LS.07 refuses a clean ${suite} TAP footer with the wrong number of tests`, () => {
+		it(`refuses a clean ${suite} TAP footer with the wrong number of tests`, () => {
 			const root = addressFixture(
 				addressChild(
 					addressSummary({
@@ -1045,7 +1045,7 @@ describe("Acceptance inputs", () => {
 		});
 	}
 
-	it("SC.02 acceptance names a missing indexed test even when its product still has other tests", () => {
+	it("acceptance names a missing indexed test even when its product still has other tests", () => {
 		const path = "tests/unit/cloudsoup/card-navigation.test.mjs";
 		const root = acceptanceFixture({ [path]: FIXTURE_TEST });
 		buildFixtureGit(root);
@@ -1063,7 +1063,7 @@ describe("Acceptance inputs", () => {
 		assert.equal(missing.stdout, "");
 	});
 
-	it("N005 accepts the port endpoints and refuses invalid ports before starting a child", () => {
+	it("accepts the port endpoints and refuses invalid ports before starting a child", () => {
 		const root = acceptanceFixture();
 		for (const port of [1, 65535]) {
 			const result = runAcceptance(root, PRODUCT, {
@@ -1101,7 +1101,7 @@ describe("Acceptance inputs", () => {
 	});
 
 	for (const folder of [PRODUCT, "shared"]) {
-		it(`N004 refuses empty ${folder} discovery before any child, even with an unrelated passing test`, () => {
+		it(`refuses empty ${folder} discovery before any child, even with an unrelated passing test`, () => {
 			const root = acceptanceFixture({
 				"tests/unit/unrelated/fixture.test.mjs": FIXTURE_TEST,
 			});
@@ -1131,7 +1131,7 @@ describe("Acceptance inputs", () => {
 describe("acceptance diagnostics", () => {
 	after(stopFixtureTrees);
 
-	it("N001 refuses a Sunset child that exits zero without checking or measuring its planned views", () => {
+	it("refuses a Sunset child that exits zero without checking or measuring its planned views", () => {
 		const root = addressFixture(
 			addressChild(addressSummary({ selected: 1, checked: 0, skipped: 1 })),
 		);
@@ -1145,7 +1145,7 @@ describe("acceptance diagnostics", () => {
 		assert.match(stdout, /cloudsunset: .*REFUSED \(addresses\)/);
 	});
 
-	it("SC.04 a signaled address child refuses acceptance and reports the signal and fallback exit", () => {
+	it("a signaled address child refuses acceptance and reports the signal and fallback exit", () => {
 		const root = addressFixture(
 			"process.kill(process.pid, 'SIGTERM');",
 			[SUNSET],
@@ -1226,7 +1226,7 @@ describe("acceptance diagnostics", () => {
 		],
 		["unmeasured output", [], /missing summary line/],
 	]) {
-		it(`N002 refuses ${name} in a Balloon child that exits zero`, () => {
+		it(`refuses ${name} in a Balloon child that exits zero`, () => {
 			const result = runBalloon(...lines);
 
 			assert.equal(result.status, 1, result.stdout + result.stderr);
@@ -1238,7 +1238,7 @@ describe("acceptance diagnostics", () => {
 		});
 	}
 
-	it("N002 accepts all fourteen Balloon views including four narrow visits and all planned actions", () => {
+	it("accepts all fourteen Balloon views including four narrow visits and all planned actions", () => {
 		const result = runBalloon(balloonSummary);
 		assert.equal(result.status, 0, result.stdout + result.stderr);
 		assert.ok(
@@ -1247,7 +1247,7 @@ describe("acceptance diagnostics", () => {
 		assert.match(result.stdout, /cloudballoon: .*ACCEPTED$/m);
 	});
 
-	it("N002 requires one complete Cloud Soup action count", () => {
+	it("requires one complete Cloud Soup action count", () => {
 		const summary = addressSummary({ selected: 2, checked: 4 });
 		const complete = SOUP_CASE_SUMMARY;
 		for (const [lines, checked] of [
@@ -1290,7 +1290,7 @@ describe("acceptance diagnostics", () => {
 			"fabricated action",
 			"missing action",
 		]) {
-			it(`C01 ${laneFlags.length ? "two lanes" : "serial"} judges a Sunset child with ${plant}`, () => {
+			it(`${laneFlags.length ? "two lanes" : "serial"} judges a Sunset child with ${plant}`, () => {
 				const scope = plant === "wrong scope" ? BALLOON : SUNSET;
 				const home = "cloudsunset/index.html";
 				const records = [
@@ -1366,7 +1366,7 @@ describe("acceptance diagnostics", () => {
 		[PRODUCT, { selected: 2, checked: 4 }],
 		[SUNSET, { selected: 1, checked: 2 }],
 	]) {
-		it(`C06 refuses and forwards an explicit finding with exit zero on the ${product} lane`, () => {
+		it(`refuses and forwards an explicit finding with exit zero on the ${product} lane`, () => {
 			const finding = `FOUND ${product} ${product}/index.html 360x740 G8 #named-control`;
 			const root = addressFixture(
 				`
@@ -1391,7 +1391,7 @@ describe("acceptance diagnostics", () => {
 		});
 	}
 
-	it("SC.04 runs the same browser double visits and cases, retaining findings and overlapping only the two lanes", () => {
+	it("runs the same browser double visits and cases, retaining findings and overlapping only the two lanes", () => {
 		const summaries = {
 			[PRODUCT]: addressSummary({ selected: 2, checked: 4 }),
 			[BALLOON]: addressSummary({
@@ -1515,7 +1515,7 @@ describe("acceptance diagnostics", () => {
 		);
 	});
 
-	it("LR-08 accepts Forest release with complete addresses, Look and table results", () => {
+	it("accepts Forest release with complete addresses, Look and table results", () => {
 		const root = addressFixture(addressChild(forestSummary), [FOREST]);
 		const result = runAcceptance(root, FOREST, { flags: ["--release"] });
 		assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -1526,7 +1526,7 @@ describe("acceptance diagnostics", () => {
 		);
 	});
 
-	it("LR-08 refuses a skipped Forest scene even when the child exits successfully", () => {
+	it("refuses a skipped Forest scene even when the child exits successfully", () => {
 		const skip =
 			"SKIP confirm a choice and leave the answer window: browser not available";
 		const skipped = addressSummary({
@@ -1549,7 +1549,7 @@ describe("acceptance diagnostics", () => {
 		}
 	});
 
-	it("N003 refuses release with the browser disabled before any child starts", () => {
+	it("refuses release with the browser disabled before any child starts", () => {
 		const result = runAcceptance(acceptanceFixture(), PRODUCT, {
 			flags: ["--release", "--skip-browser"],
 		});
@@ -1558,7 +1558,7 @@ describe("acceptance diagnostics", () => {
 		assert.match(result.stderr, /--release requires the browser step/);
 	});
 
-	it("FR.31 RP.01 puts the full acceptance transcript and every finding under reports/acceptance", () => {
+	it("puts the full acceptance transcript and every finding under reports/acceptance", () => {
 		const address = "cloudforest/index.html?state=choose";
 		const findings = ["card top", "card bottom", "card edge"].map(
 			(part) => `FOUND cloudforest ${address} 360x740 G8 ${part}`,
@@ -1609,7 +1609,7 @@ describe("acceptance diagnostics", () => {
 		assert.deepEqual(readdirSync(join(root, dirname(logPath))), ["accept.log"]);
 	});
 
-	it("RP.01 stages both acceptance streams in resolved scratch while the child runs", () => {
+	it("stages both acceptance streams in resolved scratch while the child runs", () => {
 		const scratch = join(
 			buildCheckFixtureTree({ "scratch/.keep": "" }),
 			"scratch",
@@ -1645,7 +1645,7 @@ describe("acceptance diagnostics", () => {
 		assert.deepEqual(readdirSync(scratch), [".keep"]);
 	});
 
-	it("RP.04 gives simultaneous runs separate transcripts named for the product", async () => {
+	it("gives simultaneous runs separate transcripts named for the product", async () => {
 		const root = acceptanceFixture();
 		const run = () =>
 			runChild(process.execPath, [
@@ -1668,7 +1668,7 @@ describe("acceptance diagnostics", () => {
 		assert.notEqual(...paths);
 	});
 
-	it("FR.31 gives each finding its step and names the combined-only comparison until its cause is measured", () => {
+	it("gives each finding its step and names the combined-only comparison until its cause is measured", () => {
 		const crossProductFindings = [
 			"FOUND cloudsoup cloudsoup/card.html 360x740 G8 #start is clipped",
 			"FOUND cloudsunset cloudsunset/index.html 1440x900 G8 #start is clipped",

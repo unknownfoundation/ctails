@@ -10,12 +10,12 @@ export function renderGameCatalogueRow(
 	const seatFill = JSON.stringify(seatSources);
 	const description = "gamedescription." + gameId;
 	const descriptionMarkup = renderWordSpan(description);
-	const title = `<h3 id="gh-${gameId}" data-closed-set="cloudforest/rules#games[].game" data-closed-value="${dataGame}" data-label="game.${gameId}">${renderWord("game." + gameId)}</h3>`;
-	const openButton = `<button class="${GAME_OPEN_CLASS}" type="button" data-game="${gameId}" aria-labelledby="gh-${gameId}" aria-describedby="gw-${gameId}" aria-haspopup="dialog"${isUnavailable ? " disabled" : ""}></button>`;
+	const title = `<h3 id="game-heading-${gameId}" data-closed-set="cloudforest/rules#games[].game" data-closed-value="${dataGame}" data-label="game.${gameId}">${renderWord("game." + gameId)}</h3>`;
+	const openButton = `<button class="${GAME_OPEN_CLASS}" type="button" data-game="${gameId}" aria-labelledby="game-heading-${gameId}" aria-describedby="game-how-${gameId}" aria-haspopup="dialog"${isUnavailable ? " disabled" : ""}></button>`;
 	const reason = isUnavailable
-		? `<p class="g-reason" data-reason="owner-disabled">${renderWordSpan("offer.ownerDisabled")}</p>`
+		? `<p class="game-reason" data-reason="owner-disabled">${renderWordSpan("offer.ownerDisabled")}</p>`
 		: "";
-	return `<li class="game${isUnavailable ? " is-off" : ""}" data-game="${gameId}">${use("gm-" + gameId, "g-mark", "focusable")}<div class="g-words">${title}<p class="g-how" id="gw-${gameId}">${descriptionMarkup}</p><p class="g-seats" data-label="${key}" data-label-fill='${seatFill}'>${renderWord(key, { min: seats.minimum, max: seats.maximum })}</p>${reason}</div>${openButton}<p class="g-acts"><a class="g-rules" href="${rulesAddress}" id="gr-${gameId}" aria-labelledby="gr-${gameId} gh-${gameId}" data-label="tool.rules">${renderWord("tool.rules")}</a></p></li>`;
+	return `<li class="game${isUnavailable ? " is-off" : ""}" data-game="${gameId}">${use("game-mark-" + gameId, "game-mark", "focusable")}<div class="game-words">${title}<p class="game-how" id="game-how-${gameId}">${descriptionMarkup}</p><p class="game-seats" data-label="${key}" data-label-fill='${seatFill}'>${renderWord(key, { min: seats.minimum, max: seats.maximum })}</p>${reason}</div>${openButton}<p class="game-actions"><a class="game-rules" href="${rulesAddress}" id="game-rules-${gameId}" aria-labelledby="game-rules-${gameId} game-heading-${gameId}" data-label="tool.rules">${renderWord("tool.rules")}</a></p></li>`;
 }
 
 export function renderGameChoice({
@@ -27,7 +27,7 @@ export function renderGameChoice({
 }) {
 	const { renderWord } = words;
 	return `<section class="screen setup" id="${SETUP_ID}" data-game="${firstGame}" aria-labelledby="${SETUP_HEADING_ID}">
-  <div class="fband" aria-hidden="true">
+  <div class="forest-band" aria-hidden="true">
     ${drawing("forest-band")}
   </div>
   ${drawing("forest-row")}
@@ -39,7 +39,7 @@ export function renderGameChoice({
   <div class="screen-inner">
   <h2 class="choose-heading" id="${SETUP_HEADING_ID}" tabindex="-1" data-label="setup.stepGame">${renderWord("setup.stepGame")}</h2>
   <noscript><p>${renderWord("site.scripts")}</p></noscript>
-  <form class="s-form" id="s-form" action="index.html">
+  <form class="setup-form" id="setup-form" action="index.html">
     <ul class="games">
 ${games.map((game) => renderGameCatalogueRow(game, words)).join("\n")}
       </ul>

@@ -259,7 +259,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 			bindPageLayerCloser: noop,
 			bindPageMainAction: noop,
 			findElement: (selector) => ({
-				textContent: selector === ".rk" ? "Q" : "Storage",
+				textContent: selector === ".rank" ? "Q" : "Storage",
 			}),
 		});
 		runForestModules(
@@ -328,7 +328,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 			kind: "what",
 			area: "one",
 			band: "low",
-			face: '<span class="card"><b class="rk">2</b></span>',
+			face: '<span class="card"><b class="rank">2</b></span>',
 			right: ["answer"],
 			choiceLabels: { answer: "Yes" },
 			page: {
@@ -391,7 +391,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 		["two", "Willow", 2],
 	]) {
 		it(
-			"LR-04 keeps " + name + "’s draw receipt while a playable card has focus",
+			"keeps " + name + "’s draw receipt while a playable card has focus",
 			() => {
 				const prompt = element();
 				const state = runtime({
@@ -402,7 +402,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 					HAND_CARD_ITEM: "li",
 					GAME: { ladder: "ladder" },
 					buildBoardNames: () => ({ one: "Rowan", two: "Willow" }),
-					findActor: () => ({ dataset: { p: actor } }),
+					findActor: () => ({ dataset: { seat: actor } }),
 					tableScene: {
 						owl: {
 							key: "choose",

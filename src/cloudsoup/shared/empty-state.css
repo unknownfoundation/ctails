@@ -1,0 +1,92 @@
+.empty {
+	display: grid;
+	justify-items: center;
+	gap: var(--heading-gap);
+	padding: var(--panel-padding);
+	border-radius: var(--radius-2);
+	background: var(--local-well);
+	text-align: center;
+}
+.empty svg {
+	inline-size: 100%;
+	max-inline-size: calc(var(--space-8) * 4);
+	block-size: auto;
+}
+.empty p {
+	margin: 0;
+}
+.empty-head {
+	font-family: var(--face-display);
+	font-weight: var(--weight-head);
+	font-size: var(--type-3);
+	line-height: var(--line-height-head);
+}
+.empty .empty-head {
+	font-family: var(--face-head);
+	font-weight: var(--weight-head);
+	font-size: var(--type-3);
+}
+.art-shelf {
+	fill: var(--object-2);
+}
+.art-body {
+	fill: var(--object-1);
+}
+.art-shell {
+	fill: var(--object-2);
+}
+.art-cut {
+	stroke: var(--local-well);
+	fill: none;
+}
+.art-dot {
+	fill: var(--local-well);
+}
+.art-eye {
+	fill: var(--local-ink);
+}
+
+.art-shelf {
+	fill: var(--blue);
+}
+.art-body {
+	fill: var(--yellow);
+}
+.art-shell {
+	fill: var(--blue);
+	mix-blend-mode: multiply;
+}
+.art-cut {
+	stroke: var(--tint);
+	fill: none;
+}
+.art-dot {
+	fill: var(--tint);
+}
+.art-eye {
+	fill: var(--ink);
+}
+
+.empty svg {
+	width: 100%;
+	max-width: var(--empty-art);
+	height: auto;
+}
+
+/* nothing found: the kit's empty shelf and its hurrying snail, inked in the sheet's two plates */
+.empty {
+	display: grid;
+	justify-items: center;
+	gap: var(--space-2);
+	padding: var(--space-4);
+	border-radius: var(--radius-row);
+	background: var(--tint);
+	text-align: center;
+}
+
+/* an area the data names with no card: its plate, and under it the search's own empty shelf and snail with one
+   sentence; nothing else */
+.empty-area .empty {
+	margin-top: var(--space-6);
+	max-width: var(--measure);
+}

@@ -22,9 +22,7 @@ describe("Physical table seats", () => {
 		["1", "2", "3", "4"],
 	]) {
 		it(
-			"AF.09 " +
-				ids.length +
-				" seats preserve occupied slot order in fresh arrays",
+			ids.length + " seats preserve occupied slot order in fresh arrays",
 			() => {
 				const seats = buildSeatsForTable(ids.length, animals);
 				assert.deepEqual(
@@ -85,7 +83,7 @@ it("admits different available portraits and refuses repeats or unavailable port
 	const start = startLiveTable;
 
 	describe("Shared live table", () => {
-		it("1.14 Start and restore reject a repeated occupied portrait", () => {
+		it("Start and restore reject a repeated occupied portrait", () => {
 			const position = start();
 			const { table, engine } = position;
 			const seats = structuredClone(table.seats);
@@ -105,7 +103,7 @@ it("admits different available portraits and refuses repeats or unavailable port
 			assert.equal(engine.isCheckpointValid({ ...table, seats }), false);
 		});
 
-		it("1.15 suggestions stay within the configured count, word and character limits", () => {
+		it("suggestions stay within the configured count, word and character limits", () => {
 			const { names, nameLimit } = readForest();
 			assert.equal(nameLimit, 14);
 			assert.ok(names.length >= 20 && names.length <= 30);

@@ -26,7 +26,7 @@ export const registerStumpObservations = () => {
 	};
 	const BROWNS = `(() => {
 	  const fill = selector => getComputedStyle(document.querySelector(selector)).fill;
-	  return {bark:fill('.st-bark'),lighterRing:fill('.st-a'),darkerRing:fill('.st-b')};
+	  return {bark:fill('.stump-bark'),lighterRing:fill('.stump-wood'),darkerRing:fill('.stump-wood-dark')};
 	})()`;
 
 	let page;

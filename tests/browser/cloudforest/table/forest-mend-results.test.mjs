@@ -19,10 +19,10 @@ const WIDTHS = [PHONE, DESKTOP];
 const NEXT_TURN_PRESSES = 12;
 const LIVE_DEAL_SEEDS = [1, 3];
 const COURT_PICTURES = {
-	jack: "#gi-fox-head",
-	queen: "#gi-boar",
-	king: "#gi-wolf-howl",
-	ace: "#gi-oak",
+	jack: "#game-icon-fox-head",
+	queen: "#game-icon-boar",
+	king: "#game-icon-wolf-howl",
+	ace: "#game-icon-oak",
 };
 const FLASH = "?game=flash&state=pick";
 const END = "?screen=end";
@@ -95,7 +95,7 @@ const inks = () => {
 			const box = portrait.getBoundingClientRect(),
 				image = portrait.firstElementChild.getBoundingClientRect();
 			return {
-				seat: portrait.closest(".seat").dataset.p,
+				seat: portrait.closest(".seat").dataset.seat,
 				acting:
 					portrait.closest(".seat").getAttribute("aria-current") === "true",
 				portraitRing: style.outlineStyle !== "none",
@@ -116,7 +116,7 @@ const physicalFaces = () => {
 		suit: face.dataset.suit,
 		centre: face.querySelector(".art use")?.getAttribute("href"),
 		corner: face.querySelector(".corner .sign use")?.getAttribute("href"),
-		seal: !!face.querySelector(".field .sp"),
+		seal: !!face.querySelector(".field .seal"),
 		accessibleName: face.matches('[role="img"]')
 			? face.getAttribute("aria-label")
 			: null,
@@ -181,17 +181,17 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 					if (face.kind !== "joker") byKind.set(face.kind, face);
 			}
 			const { centre } = byKind.get("king");
-			assert.match(centre, /^#gi-/, width + " king centre");
+			assert.match(centre, /^#game-icon-/, width + " king centre");
 			for (const kind of ["jack", "queen", "king", "ace"]) {
 				const face = byKind.get(kind);
 				assert.equal(face.centre, COURT_PICTURES[kind]);
 				assert.match(face.pattern, /repeating-linear-gradient/);
 				assert.ok(face.accessibleName);
-				assert.equal(face.corner, "#s-" + face.suit);
+				assert.equal(face.corner, "#suit-" + face.suit);
 				assert.equal(face.seal, false);
 			}
 			const number = byKind.get("number");
-			assert.equal(number.centre, "#s-" + number.suit);
+			assert.equal(number.centre, "#suit-" + number.suit);
 			// The follow badge stands on the deck's top-right corner.
 			assert.equal(await visible(".sp-suit"), 0);
 			const playedRanks = new Set();
@@ -252,7 +252,7 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 				if (seats === 4) {
 					assert.equal(
 						await page.js(
-							"document.querySelector('.c-fig').dataset.boardCount",
+							"document.querySelector('.card-figure').dataset.boardCount",
 						),
 						"2",
 					);
@@ -301,7 +301,7 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 		const phone = await read(
 			() =>
 				document
-					.querySelector(".w-who")
+					.querySelector(".podium-animal")
 					.getAnimations()
 					.find((animation) => animation.animationName === "winner-hop")
 					?.effect.getTiming().duration,
@@ -310,7 +310,9 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 			phone === 900 ||
 				(await read(() =>
 					[
-						...document.querySelectorAll('.end-seat[data-place="1"] .w-who'),
+						...document.querySelectorAll(
+							'.end-seat[data-place="1"] .podium-animal',
+						),
 					].some((figure) =>
 						figure
 							.getAnimations()
@@ -426,7 +428,7 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 			if (width === DESKTOP)
 				await setHandCount(page, { seat: "turn", count: 12 });
 			const frames = await read(() =>
-				[...document.querySelectorAll(".collect-face .caption .ib")]
+				[...document.querySelectorAll(".collect-face .caption .icon-backing")]
 					.filter((icon) => icon.checkVisibility())
 					.map((icon) => {
 						const card = icon.closest(".card");
@@ -545,7 +547,7 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 			await open("?game=collect&state=ready", width);
 			assert.ok(
 				await read(() =>
-					[...document.querySelectorAll(".collect-aim .ib")].every(
+					[...document.querySelectorAll(".collect-aim .icon-backing")].every(
 						(icon) =>
 							getComputedStyle(icon).backgroundColor === "rgba(0, 0, 0, 0)",
 					),
@@ -671,7 +673,8 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 					);
 					next = await read(
 						() =>
-							document.querySelector('.seat[aria-current="true"]')?.dataset.p,
+							document.querySelector('.seat[aria-current="true"]')?.dataset
+								.seat,
 					);
 				}
 				assert.ok(next && next !== first, query + " passes the turn");
@@ -682,7 +685,7 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 	test("FM.33 leaves the Ladder stock uncaptioned and Last card discard empty", async () => {
 		for (const width of WIDTHS) {
 			await open("?game=ladder&state=choose", width);
-			assert.equal(await visible(".heap .lbl"), 0);
+			assert.equal(await visible(".heap .deck-label"), 0);
 			assert.equal(await visible(".deck .stack"), 1);
 			await open("?state=choose", width);
 			assert.equal(await visible(".pile-stack .card, .pile-stack .under"), 0);
@@ -729,7 +732,11 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 					art: card.querySelector(".field .art use").getAttribute("href"),
 				};
 			});
-			assert.deepEqual(joker, { stars: "★", effects: 0, art: "#gi-moth" });
+			assert.deepEqual(joker, {
+				stars: "★",
+				effects: 0,
+				art: "#game-icon-moth",
+			});
 			await open("?state=reverse&seats=2", width);
 			assert.equal(
 				await read(() =>
@@ -749,7 +756,7 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 				["legs", "feelers"].map(
 					(part) =>
 						document.querySelectorAll(
-							'#gi-ladybird [data-part="' + part + '"] path',
+							'#game-icon-ladybird [data-part="' + part + '"] path',
 						).length,
 				),
 			);
@@ -779,7 +786,7 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 				assert.equal(
 					await read(() =>
 						document
-							.querySelector("#question-window .t-word")
+							.querySelector("#question-window .timer-word")
 							?.textContent.trim(),
 					),
 					"30 s left",

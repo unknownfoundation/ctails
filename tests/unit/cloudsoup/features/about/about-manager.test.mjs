@@ -22,6 +22,7 @@ function setup() {
 				return open;
 			},
 			isOpen: () => isOpen,
+			hide: () => close(),
 			readTarget: (id) => (id === "about-heading" ? heading : null),
 			scrollToTarget: (target) => effects.push(["scroll", target]),
 			paintOpen: (isOpen) => effects.push(["paint", isOpen]),
@@ -68,4 +69,12 @@ it("opens an explicitly requested sheet without scrolling to an unrelated fragme
 	sheet.showFromAddress("#section", true);
 	assert.equal(sheet.isOpen(), true);
 	assert.deepEqual(effects, ["show opener", "opening intent", ["paint", true]]);
+});
+
+it("closes the open sheet on request", () => {
+	const { open, sheet, effects } = setup();
+	open();
+	sheet.hide();
+	assert.equal(sheet.isOpen(), false);
+	assert.deepEqual(effects.at(-1), ["paint", false]);
 });

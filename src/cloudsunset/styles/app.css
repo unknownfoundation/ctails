@@ -28,11 +28,13 @@
 @import "../../shared/windows/sheet-shapes.css";
 @import "../../shared/sources/source-links.css";
 @import "./tokens.mjs";
+@import "../features/register/views/entry-row.tokens.mjs";
+@import "../features/scene/views/scene.tokens.mjs";
 @import "./page.css";
 @import "../features/scene/views/drawing-fills.css";
 @import "./controls.css";
 @import "../features/register/views/group-controls.css";
-@import "../features/register/views/entry-sources.css";
+@import "../shared/leaving-mark.css";
 @import "../features/scene/views/hero.css";
 @import "../features/scene/views/heron.css";
 @import "../features/scene/views/sky.css";

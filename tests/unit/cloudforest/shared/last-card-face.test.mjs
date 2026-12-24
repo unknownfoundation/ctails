@@ -60,7 +60,7 @@ function faceIdentity(place, places, areaName) {
 }
 
 describe("Last card faces", () => {
-	it("G7 names the printed suit on equally ranked cards with the same caption", () => {
+	it("names the printed suit on equally ranked cards with the same caption", () => {
 		const places = [acorn, cone];
 		assert.deepEqual(
 			places.map((place) => faceIdentity(place, places, "Networking")),
@@ -84,7 +84,7 @@ describe("Last card faces", () => {
 		assert.match(card, /aria-label="Cone to follow on 4, Acorn"/);
 	});
 
-	it("G7 numbers repeated rank and suit faces even with captions off", () => {
+	it("numbers repeated rank and suit faces even with captions off", () => {
 		const places = [acorn, cone, secondAcorn];
 		assert.deepEqual(
 			[secondAcorn, acorn].map((place) => faceIdentity(place, places, null)),
@@ -99,7 +99,7 @@ describe("Last card faces", () => {
 		["ace", "A", "Reverse play"],
 	]) {
 		it(
-			"3.11 renders the " + kind + " with its suit and no Ladder action hint",
+			"renders the " + kind + " with its suit and no Ladder action hint",
 			() => {
 				const place = { ...acorn, kind, rank };
 				const label = (key) =>
@@ -116,13 +116,13 @@ describe("Last card faces", () => {
 				assert.match(render(true), new RegExp(effect));
 				const ladderFace = render(false);
 				assert.match(ladderFace, new RegExp(">" + rank + "</b>"));
-				assert.match(ladderFace, /#s-acorn/);
+				assert.match(ladderFace, /#suit-acorn/);
 				assert.doesNotMatch(ladderFace, /effect-corner/);
 			},
 		);
 	}
 
-	it("G7 names each joker picture when the captions match", () => {
+	it("names each joker picture when the captions match", () => {
 		const places = [moth, firefly, ladybird, crow];
 		assert.deepEqual(
 			places.map((place) => faceIdentity(place, places, "Networking")),

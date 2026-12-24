@@ -14,25 +14,26 @@ export const PLANTS = [
 	buildPlant(
 		"a citation at text size beside a full-size disclosure",
 		// biome-ignore lint/security/noSecrets: Check plant for the source link and open control.
-		'<p><q>A passage</q> <a class="src" href="#q">source</a></p><button class="row-btn">Open</button>',
+		'<p><q>A passage</q> <a class="src" href="#q">source</a></p><button class="row-button">Open</button>',
 		{
 			expect: [],
 			extra: {
 				assets: {
 					"app.css":
-						".src { font-size: 1rem } .row-btn { min-block-size: 44px; min-inline-size: 44px }",
+						".src { font-size: 1rem } .row-button { min-block-size: 44px; min-inline-size: 44px }",
 				},
 			},
 		},
 	),
 	buildPlant(
 		"a disclosure one pixel too short",
-		'<button class="row-btn">Open</button>',
+		'<button class="row-button">Open</button>',
 		{
-			expect: [".row-btn block target"],
+			expect: [".row-button block target"],
 			extra: {
 				assets: {
-					"app.css": ".row-btn { min-inline-size: 44px; min-block-size: 43px }",
+					"app.css":
+						".row-button { min-inline-size: 44px; min-block-size: 43px }",
 				},
 			},
 		},

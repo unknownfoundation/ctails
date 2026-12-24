@@ -16,6 +16,7 @@ const forestSharedTypes = [
 	"src/cloudforest/features/table/engine/is-valid-place-checkpoint.mjs",
 	"src/cloudforest/features/table/managers/start-pile-shuffle-motion.mjs",
 	"src/cloudforest/features/table/managers/table-open-position.mjs",
+	"src/cloudforest/features/table/managers/table-transition-receipts.mjs",
 	"src/cloudforest/features/table/managers/table-seat-painting.mjs",
 	"src/cloudforest/features/table/views/build-board-question-view.mjs",
 ];
@@ -75,7 +76,7 @@ const balloonFeatureTypes = [
 	"src/cloudballoon/features/quiz/engine/review-arrangement.mjs",
 	"src/cloudballoon/features/quiz/quiz.mjs",
 	"src/cloudballoon/shared/marked-words.mjs",
-	"src/cloudballoon/shared/live-score.mjs",
+	"src/cloudballoon/shared/write-live-score.mjs",
 	"src/cloudballoon/features/quiz/adapters/quiz-elements.mjs",
 ];
 
@@ -489,7 +490,7 @@ export default Object.freeze({
 				"src/cloudforest/features/table/managers/scene-presentation.mjs",
 				"src/cloudforest/features/table/consts/table-markup.mjs",
 				"src/cloudforest/config/table-motion.mjs",
-				"src/cloudforest/config/last-card-art.mjs",
+				"src/cloudforest/consts/last-card-art.mjs",
 				"src/cloudforest/features/table/managers/table-scenery.mjs",
 				"src/cloudforest/features/table/managers/table-session-actions.mjs",
 				"src/cloudforest/adapters/token-reads.mjs",
@@ -757,7 +758,7 @@ export default Object.freeze({
 				"src/cloudforest/features/table/managers/scene-presentation.mjs",
 				"src/cloudforest/features/table/consts/table-markup.mjs",
 				"src/cloudforest/config/table-motion.mjs",
-				"src/cloudforest/config/last-card-art.mjs",
+				"src/cloudforest/consts/last-card-art.mjs",
 				"src/cloudforest/features/table/managers/table-scenery.mjs",
 				"src/cloudforest/features/table/managers/table-session-actions.mjs",
 				"src/cloudforest/features/table/table.mjs",
@@ -1063,6 +1064,7 @@ export default Object.freeze({
 				"scripts/check/build-settings/read-settings-input.mjs",
 
 				"scripts/shared/syntax/read-class-names.mjs",
+				"scripts/shared/syntax/read-hook-names.mjs",
 				"scripts/check/class-names/class-names.mjs",
 				"scripts/check/bare-numbers/bare-numbers.mjs",
 				"scripts/check/bare-numbers/read-motion-timing.mjs",

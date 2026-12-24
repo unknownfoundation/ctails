@@ -1,8 +1,10 @@
-.verdict-h {
+.verdict-heading {
 	margin: 0 0 var(--section-gap);
-	font: var(--w-head) var(--fs-verdict) / var(--lh-tight) var(--face-head);
+	font:
+		var(--weight-head) var(--font-size-verdict) / var(--line-height-tight)
+		var(--face-head);
 }
-.sub-h {
+.subheading {
 	margin: var(--section-gap) 0 var(--heading-gap);
 	font: var(--type-section);
 }
@@ -13,8 +15,8 @@
 	list-style: none;
 }
 .missed > li {
-	padding: var(--s-3) var(--panel-padding);
-	border-block-start: var(--hair) solid var(--l-edge);
+	padding: var(--space-3) var(--panel-padding);
+	border-block-start: var(--hair) solid var(--local-edge);
 }
 .missed > li:has(details[open]) {
 	background: var(--well);
@@ -22,12 +24,12 @@
 .missed details > :not(summary) {
 	margin-block: var(--heading-gap) 0;
 }
-.mi-stem {
+.missed-stem {
 	font: var(--type-subheading);
 	cursor: pointer;
-	padding-block: var(--s-2);
+	padding-block: var(--space-2);
 }
-.mi-correct {
+.missed-correct {
 	display: grid;
 	gap: var(--list-gap);
 	padding-inline-start: 0;
@@ -55,11 +57,11 @@
 	display: none;
 }
 [data-state="summit"] .end-card {
-	--raised: var(--c-yellow);
+	--raised: var(--color-yellow);
 }
 [data-state="summit"] .end-card .masthead-logo {
 	background: var(--surface);
-	border-radius: var(--r-1);
+	border-radius: var(--radius-1);
 }
 .end-summit .question-actions {
 	inline-size: 100%;

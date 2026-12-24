@@ -99,37 +99,37 @@ export default {
 					$type: "color",
 				},
 				{
-					name: "--obj-1",
+					name: "--object-1",
 					$value: "#ffd400",
 					$type: "color",
 				},
 				{
-					name: "--obj-2",
+					name: "--object-2",
 					$value: "#2a84de",
 					$type: "color",
 				},
 				{
-					name: "--obj-3",
+					name: "--object-3",
 					$value: "#2a6e00",
 					$type: "color",
 				},
 				{
-					name: "--act",
+					name: "--action",
 					$value: "#ffd400",
 					$type: "color",
 				},
 				{
-					name: "--act-ink",
+					name: "--action-ink",
 					$value: "#10131c",
 					$type: "color",
 				},
 				{
-					name: "--act-edge",
+					name: "--action-edge",
 					$value: "#10131c",
 					$type: "color",
 				},
 				{
-					name: "--card-act-edge",
+					name: "--card-action-edge",
 					$value: "#10131c",
 					$type: "color",
 				},
@@ -154,12 +154,12 @@ export default {
 					$type: "color",
 				},
 				{
-					name: "--warn",
+					name: "--warning",
 					$value: "#ffd400",
 					$type: "color",
 				},
 				{
-					name: "--warn-ink",
+					name: "--warning-ink",
 					$value: "#10131c",
 					$type: "color",
 				},
@@ -263,7 +263,7 @@ export default {
 					$type: "fontFamily",
 				},
 				{
-					name: "--w-head",
+					name: "--weight-head",
 					$value: "800",
 					$type: "number",
 				},

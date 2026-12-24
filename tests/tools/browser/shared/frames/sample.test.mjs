@@ -71,7 +71,7 @@ function fixture() {
 	const renderedCards = new Map(
 		cards.map(({ id }) => [
 			page("main/" + id),
-			`<article class="soup-svc${["price", "tables", "deep", "options"].includes(id) ? "" : " brief"}"></article>`,
+			`<article class="soup-service${["price", "tables", "deep", "options"].includes(id) ? "" : " brief"}"></article>`,
 		]),
 	);
 	return {

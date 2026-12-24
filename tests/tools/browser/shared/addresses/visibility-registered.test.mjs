@@ -113,7 +113,7 @@ function reached(
 		"#find": { value: "s3" },
 		"#search-status": { textContent: "5 found" },
 		"#drop[data-part-state=ready]": {},
-		"#results .results > li, #no-cards:not([hidden]) .nocard, #empty:not([hidden])":
+		"#results .results > li, #no-cards:not([hidden]) .no-card, #empty:not([hidden])":
 			painted,
 		...(address === S3 || address === EFS ? { "#bar": { hidden: false } } : {}),
 		"main :is(h1, h2):not(#search-status, #results *)": heading(
@@ -134,7 +134,7 @@ function reached(
 			elements,
 			ids,
 			location: { hash, href: "file:///built/" + address },
-			list: { "#results .results > li a.ov-name": links },
+			list: { "#results .results > li a.overview-service-link": links },
 		},
 		{ product: PRODUCT, address, phone },
 	);
@@ -168,7 +168,9 @@ function balloonAt(
 				...elements,
 			},
 			documentElement: {
-				classList: { contains: (value) => value === "no-js" && reading },
+				classList: {
+					contains: (value) => value === "script-not-ready" && reading,
+				},
 			},
 			expectedError,
 		},
@@ -313,7 +315,8 @@ function forestAt(
 			list,
 			documentElement: {
 				classList: {
-					contains: (name) => (name === "js" ? scripted : name === "unrelated"),
+					contains: (name) =>
+						name === "script-ready" ? scripted : name === "unrelated",
 				},
 				hasAttribute: (name) => name === "data-opening-table" && opening,
 			},
@@ -432,7 +435,7 @@ describe("Registered addresses", () => {
 				[S3, "amazon-s3", S3_NAME, EFS_NAME],
 				[EFS, "amazon-efs", EFS_NAME, S3_NAME],
 			]) {
-				it(`N116 ${service} refuses the other Storage heading at the ${phone ? "phone" : "desktop"} width`, () => {
+				it(`${service} refuses the other Storage heading at the ${phone ? "phone" : "desktop"} width`, () => {
 					const title = name + " · Storage · Cloud Soup";
 					const shown = (text) => ({
 						phone,
@@ -501,7 +504,7 @@ describe("Registered addresses", () => {
 				"#search.open": { checkVisibility: () => true, closest: () => null },
 			};
 			const without = [
-				"#results .results > li, #no-cards:not([hidden]) .nocard, #empty:not([hidden])",
+				"#results .results > li, #no-cards:not([hidden]) .no-card, #empty:not([hidden])",
 			];
 			assert.equal(reached(SEARCH), false);
 			assert.equal(reached(SEARCH, { states }), true);
@@ -521,7 +524,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N127 accepts the desktop results heading beside the addressed overview", () => {
+		it("accepts the desktop results heading beside the addressed overview", () => {
 			const states = {
 				"main :is(h1, h2)": heading("results-storage", "Storage"),
 			};
@@ -566,7 +569,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N127 requires the heading to identify the requested card even when all visible lettering matches", () => {
+		it("requires the heading to identify the requested card even when all visible lettering matches", () => {
 			const title = S3_NAME + " · Storage · Cloud Soup";
 			const states = {
 				"main :is(h1, h2):not(#search-status, #results *)": heading(
@@ -577,7 +580,7 @@ describe("Registered addresses", () => {
 			assert.equal(reached(S3, { title, states }), false);
 		});
 
-		it("N127 refuses the area name in the card’s service lettering", () => {
+		it("refuses the area name in the card’s service lettering", () => {
 			const states = {
 				"main :is(h1, h2):not(#search-status, #results *)": heading(
 					"amazon-s3",
@@ -590,7 +593,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N127 refuses an unrelated card in the valid phone search shelf", () => {
+		it("refuses an unrelated card in the valid phone search shelf", () => {
 			const states = { "#search.open": painted };
 			assert.equal(
 				reached(SEARCH, {
@@ -601,7 +604,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N127 accepts reordered title slots in the interface-word build", () => {
+		it("accepts reordered title slots in the interface-word build", () => {
 			const title = "Storage ⟦x⟧ Cloud Soup ⟦x⟧ " + S3_NAME;
 			const states = {
 				"main :is(h1, h2):not(#search-status, #results *)": heading(
@@ -612,7 +615,7 @@ describe("Registered addresses", () => {
 			assert.equal(reached(S3, { title, states }), true);
 		});
 
-		it("N127 uses the current overview for the home and rejects empty headings", () => {
+		it("uses the current overview for the home and rejects empty headings", () => {
 			assert.equal(reached("cloudsoup/index.html"), true);
 			assert.equal(
 				reached(STORAGE, {
@@ -638,7 +641,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N127 accepts the readable and decorative forms of the same card lettering", () => {
+		it("accepts the readable and decorative forms of the same card lettering", () => {
 			const lettered = {
 				...heading("amazon-efs", EFS_NAME),
 				textContent: EFS_NAME + EFS_NAME,
@@ -658,7 +661,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N117 a term fragment must find the named row open at the requested address", () => {
+		it("a term fragment must find the named row open at the requested address", () => {
 			const address = "cloudsoup/terms/index.html#term-nfs";
 			const states = {
 				"main :is(h1, h2):not(#search-status, #results *)": heading(
@@ -696,7 +699,7 @@ describe("Registered addresses", () => {
 	});
 
 	describe("Registered state of Cloud Balloon", () => {
-		it("N129 identifies the review question and both counter values", () => {
+		it("identifies the review question and both counter values", () => {
 			assert.equal(reachedBalloon(), true);
 			assert.equal(reachedBalloon({ counter: "Question 4 of 12" }), false);
 			assert.equal(reachedBalloon({ counter: "Question 5 of 8" }), false);
@@ -712,7 +715,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N129 accepts a counter with the length before the position", () => {
+		it("accepts a counter with the length before the position", () => {
 			const counterPattern = "⟦Q⟧ {m} ⟦o⟧ {n}";
 			assert.equal(
 				reachedBalloon({ counterPattern, counter: "⟦Q⟧ 12 ⟦o⟧ 5" }),
@@ -724,7 +727,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N129 a completed question counter needs two whole-number slots", () => {
+		it("a completed question counter needs two whole-number slots", () => {
 			const expectedError = /missing position or length in question.counter/;
 			for (const counterPattern of ["Only {n}", "Only {m}", null]) {
 				assert.equal(reachedBalloon({ counterPattern, expectedError }), false);
@@ -756,7 +759,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N129 shows the third question of a default review", () => {
+		it("shows the third question of a default review", () => {
 			const address = "cloudballoon/index.html?state=question";
 			assert.equal(
 				reachedBalloon({
@@ -776,7 +779,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N129 the home and notice are both painted for a notice review", () => {
+		it("the home and notice are both painted for a notice review", () => {
 			const address = "cloudballoon/index.html?state=home&notice=1";
 			const world = { state: "home" };
 			const elements = {
@@ -801,7 +804,7 @@ describe("Registered addresses", () => {
 			assert.equal(balloonAt(address, { elements }), false);
 		});
 
-		it("N129 the no-script example shows its home and the About address opens its own dialog", () => {
+		it("the no-script example shows its home and the About address opens its own dialog", () => {
 			const home = "cloudballoon/index.html";
 			assert.equal(
 				balloonAt(home + "?state=noscript", {
@@ -816,7 +819,7 @@ describe("Registered addresses", () => {
 			);
 			const elements = {
 				"#home button[data-area]": painted,
-				"#d-about": painted,
+				"#dialog-about": painted,
 			};
 			const about = (extra) =>
 				balloonAt(home + "?state=home&dialog=about", {
@@ -824,18 +827,18 @@ describe("Registered addresses", () => {
 					elements: { ...elements, ...extra },
 				});
 			assert.equal(about({}), true);
-			assert.equal(about({ "#d-about": null }), false);
+			assert.equal(about({ "#dialog-about": null }), false);
 		});
 
-		it("N129 shows the selected setup area, quiz length and time", () => {
+		it("shows the selected setup area, quiz length and time", () => {
 			const address =
 				"cloudballoon/index.html?state=setup&area=compute&length=60&time=120";
 			const setup = (area, length, time) =>
 				balloonAt(address, {
 					elements: {
-						"#d-set": { ...painted, dataset: { area } },
-						"#d-set input[name=len]:checked": { value: length },
-						"#d-set input[name=time]:checked": { value: time },
+						"#dialog-set": { ...painted, dataset: { area } },
+						"#dialog-set input[name=len]:checked": { value: length },
+						"#dialog-set input[name=time]:checked": { value: time },
 					},
 				});
 			assert.equal(setup("compute", "60", "120"), true);
@@ -844,7 +847,7 @@ describe("Registered addresses", () => {
 			assert.equal(setup("compute", "60", "60"), false);
 		});
 
-		it("N129 shows five right and three missed in the report and eight right on the summit", () => {
+		it("shows five right and three missed in the report and eight right on the summit", () => {
 			const reached = (
 				state,
 				{ right, missed, steps = "8", paintedEnd = true },
@@ -853,10 +856,10 @@ describe("Registered addresses", () => {
 					world: { state, steps },
 					elements: {
 						"#end": paintedEnd ? painted : null,
-						"#end-h .e-up": {
+						"#end-heading .e-up": {
 							textContent: (state === "end" ? right : 5) + " right.",
 						},
-						"#summit-h .e-up": {
+						"#summit-heading .e-up": {
 							textContent: (state === "summit" ? right : 8) + " right.",
 						},
 						"#end .e-miss": { textContent: missed + " missed." },
@@ -873,7 +876,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N129 a paired review shows the exact pick count and Confirm availability", () => {
+		it("a paired review shows the exact pick count and Confirm availability", () => {
 			assert.equal(balloonPickAt("picktwo"), true);
 			assert.equal(balloonPickAt("picktwo", { chosen: 1 }), false);
 			assert.equal(balloonPickAt("picktwo", { disabled: true }), false);
@@ -889,7 +892,7 @@ describe("Registered addresses", () => {
 			assert.equal(balloonPickAt("longstem", { confirm: false }), true);
 		});
 
-		it("N129 a paired verdict explains and cites both correct choices", () => {
+		it("a paired verdict explains and cites both correct choices", () => {
 			assert.equal(balloonVerdictAt(), true);
 			assert.equal(balloonVerdictAt({ plate: false }), false);
 			assert.equal(balloonVerdictAt({ verdict: "wrong" }), false);
@@ -922,7 +925,7 @@ describe("Registered addresses", () => {
 			assert.equal(balloonVerdictAt({ state: "late", verdict: "late" }), true);
 			assert.equal(balloonVerdictAt({ state: "right" }), true);
 		});
-		it("N129 the named sources review requires its declared question and exact destinations", () => {
+		it("the named sources review requires its declared question and exact destinations", () => {
 			const reached = (options) =>
 				balloonVerdictAt({
 					state: "sources",
@@ -953,7 +956,7 @@ describe("Registered addresses", () => {
 	});
 
 	describe("Registered state of Cloud Forest", () => {
-		it("N130 identifies the end game, exact seat count, shared second place and scores", () => {
+		it("identifies the end game, exact seat count, shared second place and scores", () => {
 			assert.equal(reachedForestEnd(), true);
 			assert.equal(reachedForestEnd({ game: "collect" }), false);
 			assert.equal(reachedForestEnd({ places: ["1", "2"] }), false);
@@ -990,7 +993,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N130 the Collect deck ending shows two shared first places with exact list entries", () => {
+		it("the Collect deck ending shows two shared first places with exact list entries", () => {
 			const address =
 				"cloudforest/index.html?screen=end&game=collect&seats=4&end=decks&outcome=shared-first-2";
 			const collect = ({
@@ -1051,7 +1054,7 @@ describe("Registered addresses", () => {
 			assert.equal(collect({ identifiesSeats: false }), false);
 		});
 
-		it("N130 the specified game and seats reach setup and the ready table", () => {
+		it("the specified game and seats reach setup and the ready table", () => {
 			const setup = (game, seats) =>
 				forestAt("cloudforest/index.html?step=3&game=collect&seats=3", {
 					screen: "setup",
@@ -1062,7 +1065,9 @@ describe("Registered addresses", () => {
 				});
 			const ready = (engine, seats, gstate) =>
 				forestAt("cloudforest/index.html?game=collect&state=ready&seats=3", {
-					elements: { "#table": { dataset: { engine, seats, gstate } } },
+					elements: {
+						"#table": { dataset: { engine, seats, gameState: gstate } },
+					},
 				});
 			assert.equal(setup("collect", "3"), true);
 			assert.equal(setup("collect", "4"), false);
@@ -1073,12 +1078,14 @@ describe("Registered addresses", () => {
 			assert.equal(ready("ladder", "3", "ready"), false);
 		});
 
-		it("N130 the selected seat acts and the requested pause cover stays distinct", () => {
+		it("the selected seat acts and the requested pause cover stays distinct", () => {
 			const table = (address, { gstate, seat, cover }) =>
 				forestAt("cloudforest/index.html" + address, {
 					elements: {
-						"#table": { dataset: { engine: "last-card", gstate, cover } },
-						"#table .seat.is-turn": { dataset: { p: seat } },
+						"#table": {
+							dataset: { engine: "last-card", gameState: gstate, cover },
+						},
+						"#table .seat.is-turn": { dataset: { seat: seat } },
 					},
 				});
 			assert.equal(
@@ -1099,7 +1106,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N130 reaches a requested setup dialog only after the table script is ready", () => {
+		it("reaches a requested setup dialog only after the table script is ready", () => {
 			const address = "cloudforest/index.html?step=2&dialog=about";
 			const elements = {
 				"#about": painted,
@@ -1123,8 +1130,8 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N130 the plain and blocked-storage addresses show their own setup controls", () => {
-			const elements = { ".g-open[data-game=last-card]": painted };
+		it("the plain and blocked-storage addresses show their own setup controls", () => {
+			const elements = { ".game-open[data-game=last-card]": painted };
 			const setup = (query, controls) =>
 				forestAt("cloudforest/index.html" + query, {
 					screen: "setup",
@@ -1161,14 +1168,14 @@ describe("Registered addresses", () => {
 			assert.equal(setup("?screen=setup&state=choose", elements), true);
 		});
 
-		it("N130 the Ladder choose review shows its real turn and its playing table", () => {
+		it("the Ladder choose review shows its real turn and its playing table", () => {
 			const check = (turn, seat) =>
 				forestAt(
 					"cloudforest/index.html?game=ladder&state=choose&turn=" + turn,
 					{
 						elements: {
-							"#table": { dataset: { engine: "ladder", gstate: "choose" } },
-							"#table .seat.is-turn": { dataset: { p: seat } },
+							"#table": { dataset: { engine: "ladder", gameState: "choose" } },
+							"#table .seat.is-turn": { dataset: { seat: seat } },
 						},
 					},
 				);
@@ -1176,7 +1183,7 @@ describe("Registered addresses", () => {
 			assert.equal(check("2", "1"), false);
 		});
 
-		it("N130 a rules address needs its own game and visible rules", () => {
+		it("a rules address needs its own game and visible rules", () => {
 			const rules = (extra) =>
 				forestAt("cloudforest/rules-ladder.html", {
 					elements: {
@@ -1195,7 +1202,7 @@ describe("Registered addresses", () => {
 			assert.equal(rules({ "main .rules-page": null }), false);
 		});
 
-		it("N130 a question needs a painted prompt and controls", () => {
+		it("a question needs a painted prompt and controls", () => {
 			const prompt = "#question-window #question-heading";
 			const controls =
 				"#question-window :is(.question-actions button, .choices button, .letters li)";
@@ -1204,7 +1211,7 @@ describe("Registered addresses", () => {
 					elements: {
 						[prompt]: { ...painted, textContent: "Name the service" },
 						[controls]: painted,
-						"#table": { dataset: { engine: "collect", gstate: "question" } },
+						"#table": { dataset: { engine: "collect", gameState: "question" } },
 						...extra,
 					},
 				});
@@ -1216,11 +1223,11 @@ describe("Registered addresses", () => {
 			assert.equal(question({ [controls]: null }), false);
 		});
 
-		it("N130 a late Flash answer shows its verdict with zero points", () => {
+		it("a late Flash answer shows its verdict with zero points", () => {
 			const reached = (points, state = "late") =>
 				forestAt("cloudforest/index.html?game=flash&state=" + state, {
 					elements: {
-						"#table": { dataset: { engine: "flash", gstate: state } },
+						"#table": { dataset: { engine: "flash", gameState: state } },
 						"#question-window #question-heading": {
 							...painted,
 							textContent: "The answer",
@@ -1240,7 +1247,7 @@ describe("Registered addresses", () => {
 	});
 
 	describe("Registered state of Cloud Sunset", () => {
-		it("N128 requires the selected month in both the dial and visible date", () => {
+		it("requires the selected month in both the dial and visible date", () => {
 			assert.equal(reachedSunset("2026-12-01"), true);
 			assert.equal(reachedSunset("2026-12-02"), false);
 			assert.equal(
@@ -1273,7 +1280,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N120 requires the alias to expand its canonical row", () => {
+		it("requires the alias to expand its canonical row", () => {
 			const address = "cloudsunset/index.html#alias",
 				date = "2026-11-24",
 				slider = "23";
@@ -1316,7 +1323,7 @@ describe("Registered addresses", () => {
 			);
 		});
 
-		it("N128 verifies scripts, search, About, and the dial date at their own address", () => {
+		it("verifies scripts, search, About, and the dial date at their own address", () => {
 			assert.equal(reachedSunset("2026-12-01", { live: false }), false);
 			assert.equal(
 				reachedSunset("2026-12-01", { elements: { "main h2": null } }),
@@ -1330,7 +1337,7 @@ describe("Registered addresses", () => {
 				reachedSunset(date, {
 					address: search,
 					slider,
-					elements: { "#q": { value: "glacier" } },
+					elements: { "#find-input": { value: "glacier" } },
 				}),
 				true,
 			);
@@ -1338,7 +1345,7 @@ describe("Registered addresses", () => {
 				reachedSunset(date, {
 					address: search,
 					slider,
-					elements: { "#q": { value: "zzzz" } },
+					elements: { "#find-input": { value: "zzzz" } },
 				}),
 				false,
 			);

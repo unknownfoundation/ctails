@@ -15,7 +15,8 @@ export function buildCardHeading(card, area) {
 		shortId: buildDomId(card.id, "short-name"),
 		definitions: card.definitions.map((record) => ({
 			record,
-			kind: record.kind === LINE_KIND_DEFINITION ? "def" : LINE_KIND_PURPOSE,
+			kind:
+				record.kind === LINE_KIND_DEFINITION ? "definition" : LINE_KIND_PURPOSE,
 		})),
 	};
 }

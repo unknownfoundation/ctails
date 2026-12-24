@@ -4,7 +4,7 @@ export const ZOOM_VIEW = ["640", 640, 450];
 // The locale's search label and field are outside the data-field measure.
 export const checkSearchField = (doc) => {
 	const finder = doc.querySelector("#finder");
-	const field = doc.querySelector("#finder #q");
+	const field = doc.querySelector("#finder #find-input");
 	if (!finder || !field)
 		return { read: 0, findings: ["no search field to measure"] };
 	const gutter = finder.getBoundingClientRect();

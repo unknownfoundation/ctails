@@ -103,7 +103,7 @@ describe("Cloud Sunset register on the page", () => {
 		assert.equal(plates.length, 5);
 		for (const plate of plates) {
 			const count = [...listMarkupNodes(plate)].find(
-				(n) => n.attributes?.class === "sub-n plate-n",
+				(n) => n.attributes?.class === "group-count plate-count",
 			);
 			assert.equal(
 				count?.attributes["data-count"],
@@ -160,7 +160,7 @@ describe("Cloud Sunset register on the page", () => {
 				nodes.filter(
 					(n) =>
 						n.name === "section" &&
-						n.attributes.class === "sub" &&
+						n.attributes.class === "entry-group" &&
 						n.attributes["data-soon"],
 				),
 			],
@@ -208,7 +208,7 @@ describe("Cloud Sunset register on the page", () => {
 	});
 
 	it("says the disclaimer once in the head and leaves the maker to the bar and the foot", () => {
-		const meta = nodes.find((n) => n.attributes.class === "page-meta");
+		const meta = nodes.find((n) => n.attributes.class === "page-metadata");
 		assert.match(
 			readTextContent(meta),
 			/^Unofficial, not affiliated with Amazon Web Services$/,
@@ -318,7 +318,7 @@ describe("Cloud Sunset register on the page", () => {
 		for (const place of [
 			"row-when",
 			"cell-when",
-			"sub-when",
+			"entry-group-when",
 			"dial-label",
 			"checked-day",
 			"card-days",

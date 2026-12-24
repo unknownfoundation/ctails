@@ -19,7 +19,7 @@ it("distinguishes figures, flags and empty cells on scoped row addresses", () =>
 	assert.deepEqual(
 		result.rows[0].cells.map(({ cellForm, pointer }) => [cellForm, pointer]),
 		[
-			["num", "scoped/known:size"],
+			["numeric", "scoped/known:size"],
 			["yes-no", "scoped/known:flag"],
 			["nil", "scoped/known:missing"],
 		],

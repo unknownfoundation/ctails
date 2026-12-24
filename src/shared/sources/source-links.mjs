@@ -64,7 +64,7 @@ export const renderSourceLink = ({
 	const addressLabel =
 		className === "source-list-link" ? ` data-address-path${addressKind}` : "";
 	const addressField = addressReference
-		? ` data-href-field="${formatHtmlText(addressReference)}"`
+		? ` data-link-address-field="${formatHtmlText(addressReference)}"`
 		: "";
 
 	return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${formatHtmlText(resolveSourcePageAddress(requireSourceAddress(source.address)))}"${NEW_TAB_ATTRIBUTES} aria-label="${formatHtmlText(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;

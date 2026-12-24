@@ -30,7 +30,7 @@ it("sets the open reading as the blocking dialog and clears ownership when it cl
 		},
 	};
 	const document = supplyQuizDocument(test, {
-		nodes: { "#d-about": dialog, ".about-open": trigger },
+		nodes: { "#dialog-about": dialog, ".about-open": trigger },
 		documentElement: { classList: { add: (name) => calls.push(name) } },
 	});
 	const home = {
@@ -42,7 +42,7 @@ it("sets the open reading as the blocking dialog and clears ownership when it cl
 	};
 	bindQuizAbout();
 	openAbout(home);
-	assert.equal(document.querySelector("#d-about").open, true);
+	assert.equal(document.querySelector("#dialog-about").open, true);
 	assert.equal(dialogState.dialog, dialog);
 	assert.deepEqual(calls, ["controls-ready", "focus heading"]);
 	dialog.close();

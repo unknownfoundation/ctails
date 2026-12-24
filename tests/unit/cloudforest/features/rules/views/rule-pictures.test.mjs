@@ -20,7 +20,7 @@ it("rejects a picture that has no registered drawing", () => {
 {
 	const read = readOwnedSource;
 
-	it("OW.08 rule illustrations have no card or icon shadow", () => {
+	it("rule illustrations have no card or icon shadow", () => {
 		assert.match(
 			read("features/rules/views/rules.css"),
 			/\.rule-picture :is\([^}]+\{[^}]*box-shadow:\s*none;[^}]*filter:\s*none/,
@@ -42,7 +42,7 @@ it("the Last card rules show the suit to follow in the joker's corner, under its
 		)?.[0] ?? "";
 	assert.match(
 		joker,
-		/<span class="corner"><b class="rk"[^>]*>★<\/b><svg class="sign" data-suit="cone"/,
+		/<span class="corner"><b class="rank"[^>]*>★<\/b><svg class="sign" data-suit="cone"/,
 	);
 	assert.doesNotMatch(joker, /follow-mark/);
 });

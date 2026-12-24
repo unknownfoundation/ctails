@@ -7,4 +7,4 @@ export function paintSeatMarker(table, seats, current, isOutlined) {
 	}
 }
 
-export const readSeatId = (seat) => seat.dataset.p;
+export const readSeatId = (seat) => seat.dataset.seat;

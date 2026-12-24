@@ -21,6 +21,7 @@ import { renderBar } from "../../../src/shared/build/render-bar.mjs";
 import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
 import { readFamilyWord } from "../../../src/shared/build/words.mjs";
 import aboutWords from "../../../src/shared/locales/about.mjs";
+import { drawing } from "../../../src/cloudballoon/build/content/drawings.mjs";
 import { renderServiceIcon } from "../../../src/cloudballoon/build/templates/quiz/service-icon.mjs";
 import { QUIZ_VERDICT_GLYPHS } from "../../../src/cloudballoon/build/templates/quiz/verdict-heading.mjs";
 import { renderFoot as renderSunsetFoot } from "../../../src/cloudsunset/build/templates/foot-view.mjs";
@@ -45,7 +46,8 @@ const SITE_LOGO = /src="[^"]*logos\/([^"]+)"/g;
 const SOURCE_CLASS =
 	/class="(?=source-link\b|section-source\b|web-search-mark\b)/g;
 const BAR_CLASS = /class="(?=fam-item|family-button)/g;
-const FOOT_CLASS = /class="(?=ft-maker"|ft-link"|press-control ft-about")/g;
+const FOOT_CLASS =
+	/class="(?=foot-maker"|foot-link"|press-control foot-about")/g;
 const NOTICE_CLOSE_CLASS = /class="(?=notice-close")/;
 const ANCHOR_ADDRESS = /(<a\b[^>]*?\shref=)"[^"]*"/g;
 
@@ -112,7 +114,7 @@ const TIMER_FIGURES = new Map([
 ]);
 const renderTimer = (signal) => {
 	const figure = TIMER_FIGURES.get(signal);
-	return `<div class="timer is-still" data-signal="${signal}" style="--left:0.35"><div class="timer-top"><span class="timer-say"><span class="timer-glyph"><i></i><i></i></span>Time left</span><span class="timer-fig">${figure}</span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span><span class="pips"><i></i><i></i><i></i></span></div></div>`;
+	return `<div class="timer is-still" data-signal="${signal}" style="--left:0.35"><div class="timer-top"><span class="timer-say"><span class="timer-glyph"><i></i><i></i></span>Time left</span><span class="timer-figure">${figure}</span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span><span class="pips"><i></i><i></i><i></i></span></div></div>`;
 };
 
 const renderRow = (isOpen) =>
@@ -314,10 +316,9 @@ const buildControlRows = ({ icon, read }) => [
 		["controls/letter-tile.css"],
 		one(
 			'<span class="service-icon letter-tile">' +
-				read("src/cloudballoon/assets/drawings/letter-tile.svg").replace(
-					"{{letter}}",
-					"S",
-				) +
+				// the specimen keeps the final line break of the drawing file
+				drawing("letter-tile", { letter: "S" }) +
+				"\n" +
 				"</span>",
 		),
 	),
@@ -332,7 +333,7 @@ const buildControlRows = ({ icon, read }) => [
 		"Status mark",
 		["controls/status-marks.css"],
 		one(
-			'<span class="st">' +
+			'<span class="status-mark">' +
 				read("src/cloudsoup/assets/drawings/half-sun.svg") +
 				"Closing</span>",
 		),
@@ -357,12 +358,12 @@ const buildControlRows = ({ icon, read }) => [
 			{
 				name: "Right",
 				markup:
-					'<svg class="mk" viewBox="0 0 24 24"><path d="M2 12 9 19 22 5 19 2 9 14 5 9Z"/></svg>',
+					'<svg class="verdict-mark" viewBox="0 0 24 24"><path d="M2 12 9 19 22 5 19 2 9 14 5 9Z"/></svg>',
 			},
 			{
 				name: "Wrong",
 				markup:
-					'<svg class="mk" viewBox="0 0 24 24"><path d="m3 0 9 9 9-9 3 3-9 9 9 9-3 3-9-9-9 9-3-3 9-9-9-9Z"/></svg>',
+					'<svg class="verdict-mark" viewBox="0 0 24 24"><path d="m3 0 9 9 9-9 3 3-9 9 9 9-3 3-9-9-9 9-3-3 9-9-9-9Z"/></svg>',
 			},
 		],
 	),
@@ -606,7 +607,7 @@ const buildNavigationRows = ({ bar, about, product, logo, skipClass }) => [
 		["navigation/foot.css", "styles/surfaces.css"],
 		renderStates(
 			(state) =>
-				'<div class="ft-page">' +
+				'<div class="foot-page">' +
 				renderState(about, state, FOOT_CLASS) +
 				"</div>",
 		),
@@ -629,7 +630,7 @@ const buildNavigationRows = ({ bar, about, product, logo, skipClass }) => [
 		"Scrollbar",
 		["styles/scrollbars.css"],
 		one(
-			'<div class="set-fields side list soup-search open tframe dialog-sheet" id="about" style="overflow:auto;height:64px"><p>One</p><p>Two</p><p>Three</p><p>Four</p></div>',
+			'<div class="set-fields side list soup-search open table-frame dialog-sheet" id="about" style="overflow:auto;height:64px"><p>One</p><p>Two</p><p>Three</p><p>Four</p></div>',
 		),
 	),
 ];

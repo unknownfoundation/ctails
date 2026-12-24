@@ -9,7 +9,6 @@ import { showFocusedHandCard } from "./focus-effects.mjs";
 import { readSeatId } from "../views/acting-seat.mjs";
 import { paintSettledHandArrival } from "../views/playing-seat.mjs";
 import {
-	paintTableRebuild,
 	hasPlayingCover,
 	paintPlayingSeatCount,
 	readPlayingFocus,
@@ -33,7 +32,6 @@ import {
 	readPileMoveOrigin,
 	startPileCardFlight,
 	startSlotFlights,
-	measureHandsBeforeDraw,
 	startOpeningDealMotion,
 	startHandoverDelay,
 	startPileShuffle,
@@ -76,14 +74,19 @@ import {
 	ACTION_RESUME,
 	ACTION_CLOCK,
 	ACTION_NEXT,
+	ACTION_PLAY,
 } from "../../../consts/game-vocabulary.mjs";
 import { readTableTurnSeat } from "./seats.mjs";
 import { buildSceneOf } from "./deferred-board-views.mjs";
 import { coverActions } from "../engine/table.mjs";
 import { showGameProblem } from "../../../adapters/parts.mjs";
 import { startLastCardQuestionFold } from "./pile-motion.mjs";
+import {
+	applyQuestionReceipt,
+	applyTransitionMotionStart,
+	buildTransitionReceipts,
+} from "./table-transition-receipts.mjs";
 import { paintTableClock, paintQuestionClock } from "./clock-display.mjs";
-import { clearTablePauseFocus } from "./focus.mjs";
 import {
 	paintSeatCard,
 	paintTableSeats,
@@ -322,8 +325,8 @@ async function paintPosition(tablePosition, events, action) {
 	}
 	if (!tablePosition) return;
 	const { lastCardStep, playsEffect, moves, cues, draws, beforeDraw } =
-		applyTransitionMotionStart(tablePosition, action);
-	if (lastCardStep === "play" || playsEffect) applyTurnLightHold();
+		applyTransitionMotionStart(tablePosition, action, tableScene);
+	if (lastCardStep === ACTION_PLAY || playsEffect) applyTurnLightHold();
 	if (playsEffect) await startLastCardQuestionFold();
 	if (tablePosition.report) {
 		return paintFinishedTable(tablePosition, action, moves, draws, beforeDraw);
@@ -343,7 +346,7 @@ async function paintPosition(tablePosition, events, action) {
 		tablePosition.seats.length,
 	);
 	const { started, handover, receivingSeat, deal, receipts } =
-		buildTransitionReceipts(events, moves, draws);
+		buildTransitionReceipts(events, moves, draws, previousView);
 	if (receipts.length) paintOpeningDeal(table);
 	paintTableEntry(tablePosition, { started, previousView, hideSetup });
 	const drawButton = readDrawControl(pageDocument);
@@ -448,53 +451,6 @@ async function paintTransitionFlights(
 			await startPileShuffle({ cards: gathered.card, position: tablePosition });
 			tableScene = readScene(playing.table, []);
 			paintTableOwl(playing.table, playing.actions(), action);
-		}
-	}
-}
-
-function buildTransitionReceipts(events, moves, draws) {
-	const started = events.some((event) => event.type === "started");
-	const handover =
-		!started && events.some((event) => event.type === "turnOpened");
-	const receivingSeat =
-		handover && draws.length ? previousView?.turnSeat : null;
-	const deal = moves.filter(
-		(move) => move.kind === "deal" || move.kind === "board-deal",
-	);
-	const receipts = deal.map((move) => move.card);
-	return { started, handover, receivingSeat, deal, receipts };
-}
-function applyTransitionMotionStart(tablePosition, action) {
-	const lastCardStep = tablePosition.game === GAME.lastCard && action;
-	const playsEffect =
-		lastCardStep === "next" &&
-		!tablePosition.question &&
-		!isQuestionHidden(questionWindow);
-	const { moves, cues } = tableScene;
-	if (moves.some((move) => move.kind === "gather")) paintTableRebuild(table);
-	const draws = moves
-		.filter((move) => move.kind === "take")
-		.map((move) => move.card);
-	const beforeDraw =
-		draws.length && tablePosition.rules.game.handSize
-			? measureHandsBeforeDraw()
-			: null;
-	return { lastCardStep, playsEffect, moves, cues, draws, beforeDraw };
-}
-
-function applyQuestionReceipt(
-	tablePosition,
-	{ question, questionMotion, priorQuestionFocus },
-) {
-	if (
-		question &&
-		!playing.table.covers.length &&
-		!isQuestionHidden(questionWindow)
-	) {
-		playing.applyQuestionShown(tablePosition);
-		if (questionMotion) {
-			clearTablePauseFocus();
-			focusStoredQuestionTarget(question.phase, priorQuestionFocus);
 		}
 	}
 }

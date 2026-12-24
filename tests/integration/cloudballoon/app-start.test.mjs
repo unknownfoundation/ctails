@@ -28,7 +28,7 @@ it("Escape closes Setup and returns focus to the quiz that opened it", async () 
 	assert.equal(page.set.open, false);
 	assert.equal(
 		page.document.activeElement,
-		page.select('.qz[data-area="storage"]'),
+		page.select('.quiz-row[data-area="storage"]'),
 	);
 });
 
@@ -66,7 +66,7 @@ it("a custom window makes the family bar inert until the window closes", async (
 it("Setup returns focus to the area with its keyboard ring after a keyboard input", async () => {
 	const page = madePage("");
 	await page.ready;
-	const row = page.select('.qz[data-area="cost"]');
+	const row = page.select('.quiz-row[data-area="cost"]');
 	const exit = page.select('[data-do="back"]');
 	await openArea(page, "cost");
 	await page.document.fire("pointerdown");
@@ -105,7 +105,7 @@ it("an ordinary one-answer review shows its full initial clock and hides Confirm
 	await page.ready;
 
 	assert.equal(
-		page.select(".question.is-current .timer-fig").textContent,
+		page.select(".question.is-current .timer-figure").textContent,
 		"2:00",
 	);
 	assert.equal(page.select(".question.is-current .confirm-two").hidden, true);
@@ -149,8 +149,8 @@ it("a short live report replaces the reading example with the missed question an
 		page.select("#end .missed").children.map((row) => row.dataset.question),
 		["storage/000"],
 	);
-	assert.equal(page.select("#end-h .e-up").textContent, "0 right.");
-	assert.equal(page.select("#end-h .e-miss").textContent, "1 missed.");
+	assert.equal(page.select("#end-heading .e-up").textContent, "0 right.");
+	assert.equal(page.select("#end-heading .e-miss").textContent, "1 missed.");
 });
 
 it("a two-answer question shows Confirm before the first pick", async () => {

@@ -68,7 +68,7 @@ test.describe("The chosen options of the setup", () => {
 				const measured = await page.js(`(() => {
         const panel=document.querySelector('.set-pages');
         const foot=document.querySelector('.set-foot');
-        const heading=document.querySelector('#ar-head');
+        const heading=document.querySelector('#areas-head');
         const chips=[...document.querySelectorAll('.area-chips .chip')];
         const at=element=>element.getBoundingClientRect();
         const limit=at(panel).bottom;
@@ -169,7 +169,7 @@ test.describe("The chosen options of the setup", () => {
 				await openTable(page, "", 1440);
 				assert.ok(
 					await page.press(
-						`document.querySelector('.g-open[data-game="${game}"]')`,
+						`document.querySelector('.game-open[data-game="${game}"]')`,
 					),
 				);
 				for (
@@ -205,7 +205,7 @@ test.describe("The chosen options of the setup", () => {
 					);
 					assert.ok(await page.press('document.querySelector(".set-next")'));
 					assert.equal(
-						await page.js("document.querySelector('#set .len').hidden"),
+						await page.js("document.querySelector('#set .length').hidden"),
 						true,
 					);
 					assert.equal(
@@ -266,7 +266,7 @@ test.describe("The chosen options of the setup", () => {
 		test(`sets Collect's list count on the same row as Ladder at ${width}px`, async () => {
 			await openTable(page, "?step=3&game=collect&services=3", width);
 			const collect = await page.js(`(() => {
-      const field=document.querySelector('#set .len');
+      const field=document.querySelector('#set .length');
       return { label:field.querySelector('legend').textContent,
         options:[...field.querySelectorAll('input')].map(input=>[Number(input.value),input.disabled,input.checked]),
         before:field.previousElementSibling.querySelector('legend').textContent,
@@ -304,7 +304,7 @@ test.describe("The chosen options of the setup", () => {
 			]) {
 				await openTable(page, "?step=3&game=collect&areas=" + area, width);
 				const supply = await page.js(`(() => ({
-        options:[...document.querySelectorAll('#set .len input')].map(input=>[Number(input.value),input.disabled,input.checked]),
+        options:[...document.querySelectorAll('#set .length input')].map(input=>[Number(input.value),input.disabled,input.checked]),
         start:!document.querySelector('#start').disabled,
         reason:document.querySelector('.start-reason').textContent.trim(),
         lengthReason:document.querySelector('.length-reason')!==null

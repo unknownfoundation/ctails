@@ -21,17 +21,17 @@ export function renderSearchGroup(area, hits, hitCount, pageDocument, drop) {
 	const label = pageDocument.createElement("h2"),
 		count = pageDocument.createElement("span"),
 		list = pageDocument.createElement("ul");
-	section.className = "res-area";
+	section.className = "result-area";
 	section.dataset.cycle = area.cycle;
 	label.id = area.headingId;
-	headingRow.className = "res-head";
+	headingRow.className = "result-head";
 	section.setAttribute("aria-labelledby", label.id);
-	mark.className = "cyc-mark";
+	mark.className = "cycle-mark";
 	mark.setAttribute("aria-hidden", "true");
-	label.className = "ra-n";
+	label.className = "result-area-name";
 	label.dataset.field = area.name.ref;
 	label.textContent = area.name.text;
-	count.className = "cnt";
+	count.className = "result-count";
 	count.textContent = hitCount;
 	headingRow.append(mark, label, count);
 	list.className = "results";

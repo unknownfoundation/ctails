@@ -1099,3 +1099,74 @@ it("delivery decodes declared JSON and other types containing json", () => {
 			);
 		}
 });
+
+describe("laws judge: addresses that a plain split misreads", () => {
+	const checkDeliveredText = (kind, text) =>
+		checkDelivered(
+			{
+				site: "cloudforest",
+				pages: [],
+				assets: [{ path: "built." + kind, kind, text }],
+			},
+			PART_DELIVERY,
+		).findings;
+
+	it("reads a data address that holds commas as one candidate of a source set", () => {
+		assert.deepEqual(
+			checkDeliveredText(
+				"html",
+				'<img srcset="data:text/plain,a,/b 1x, c.png 2x" alt="">',
+			),
+			[],
+		);
+		assert.deepEqual(
+			checkDeliveredText("html", '<img srcset="data:text/plain,a, /b 1x">'),
+			["cloudforest: built.html:1: root path /b; use a relative address"],
+		);
+	});
+
+	it("reports another host in a style at the line of its address, not of its url( opening", () => {
+		assert.deepEqual(
+			readFindings(
+				"",
+				"<style>.a {\n background: url(\n  https://cdn.test/b.png) }</style>",
+			),
+			["p.html:3: a style loads https://cdn.test/b.png from another host"],
+		);
+		assert.deepEqual(
+			readFindings("", "", [
+				{
+					path: "a.css",
+					kind: "css",
+					text: ".a {\n background: url(\n  https://cdn.test/b.png) }",
+				},
+			]),
+			["a.css:3: loads https://cdn.test/b.png from another host"],
+		);
+	});
+
+	it("reads markup inside a script string as markup and finds a root path in its attribute", () => {
+		assert.deepEqual(
+			checkDeliveredText("js", "node.innerHTML = '<img src=\"/a.png\">';"),
+			["cloudforest: built.js:1: root path /a.png; use a relative address"],
+		);
+		assert.deepEqual(
+			checkDeliveredText("js", '\nconst row = `<a href="/b">b</a>`;'),
+			["cloudforest: built.js:2: root path /b; use a relative address"],
+		);
+		assert.deepEqual(
+			checkDeliveredText(
+				"html",
+				"<script>\nnode.innerHTML = '<form action=\"/c\"></form>';\n</script>",
+			),
+			["cloudforest: built.html:2: root path /c; use a relative address"],
+		);
+		assert.deepEqual(
+			checkDeliveredText(
+				"js",
+				"node.innerHTML = '<img src=\"a.png\">'; const order = 'a < b';",
+			),
+			[],
+		);
+	});
+});

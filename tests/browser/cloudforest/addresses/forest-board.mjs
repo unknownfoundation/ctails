@@ -166,8 +166,8 @@ const forestBoardMeasures = (address, board) => {
 				),
 			{ picks: picks.length, faded: faded.length },
 		);
-		const hedgehog = find(".c-hedgehog");
-		const cloud = hedgehog.querySelector(".hog-cloud");
+		const hedgehog = find(".creature-hedgehog");
+		const cloud = hedgehog.querySelector(".hedgehog-cloud");
 		const hog = hedgehog.querySelector(".hedgehog-drawing");
 		const cloudOffset =
 			cloud && hog ? centreX(box(cloud)) - centreX(box(hog)) : null;
@@ -175,7 +175,7 @@ const forestBoardMeasures = (address, board) => {
 			"T.03",
 			cloudOffset !== null &&
 				near(cloudOffset, 0) &&
-				!hedgehog.querySelector(".c-ground") &&
+				!hedgehog.querySelector(".creature-ground") &&
 				getComputedStyle(hog).filter.includes("drop-shadow"),
 			cloudOffset,
 		);
@@ -218,7 +218,7 @@ const forestBoardMeasures = (address, board) => {
 		const mark = find(".pile .follow-mark")?.getBoundingClientRect();
 		const pile = rect(".pile-stack");
 		const left = rect(".deck .deck-left");
-		const front = rect(".deck .stack .cb:nth-child(3)");
+		const front = rect(".deck .stack .card-back:nth-child(3)");
 		check(
 			"T.08",
 			!find(".deck .sp-suit") &&
@@ -235,7 +235,7 @@ const forestBoardMeasures = (address, board) => {
 		);
 	}
 	if (game === "collect" && ["ready", "exchanged"].includes(state)) {
-		const aim = find(".collect-aim > li .ib");
+		const aim = find(".collect-aim > li .icon-backing");
 		const matched = find(".collect-aim [data-matched]");
 		const open = find(".collect-aim > li:not([data-matched])");
 		const bar = matched && getComputedStyle(matched, "::after");
@@ -259,7 +259,7 @@ const forestBoardMeasures = (address, board) => {
 		).filter(visible);
 		const icons = faces.map((face) => {
 			const caption = face.querySelector(".caption");
-			const icon = caption.querySelector(".ib");
+			const icon = caption.querySelector(".icon-backing");
 			const { left, bottom } = getComputedStyle(caption);
 			const frame = getComputedStyle(icon);
 			const seat = face.closest(".seat");
@@ -278,7 +278,9 @@ const forestBoardMeasures = (address, board) => {
 				const stripRight = next
 					? box(next.querySelector(".card")).left
 					: card.right;
-				const profile = seat.querySelector(".collect-aim .ib")?.offsetWidth;
+				const profile = seat.querySelector(
+					".collect-aim .icon-backing",
+				)?.offsetWidth;
 				const art = box(icon.querySelector("img,svg"));
 				const corner = box(face.querySelector(".corner"));
 				phoneTurn = {
@@ -300,7 +302,7 @@ const forestBoardMeasures = (address, board) => {
 				padding,
 				radius: parseFloat(frame.borderRadius),
 				phoneTurn,
-				count: face.querySelectorAll(".ib").length,
+				count: face.querySelectorAll(".icon-backing").length,
 				ground: frame.backgroundColor,
 			};
 		});
@@ -418,7 +420,7 @@ const forestBoardMeasures = (address, board) => {
 		const rung = line?.querySelector(".owl-rung");
 		const joker = line?.querySelector(".owl-joker use")?.getAttribute("href");
 		const playableJokers = all(
-			'.seat.is-turn .hand [data-playable][data-kind="joker"] use[href^="#gi-"]',
+			'.seat.is-turn .hand [data-playable][data-kind="joker"] use[href^="#game-icon-"]',
 		).map((use) => use.getAttribute("href"));
 		const wantsSuit =
 			state !== "suit" &&
@@ -472,7 +474,11 @@ const forestBoardMeasures = (address, board) => {
 			? board.crowFaceSizes.map((width) => {
 					const clone = face.cloneNode(true);
 					clone.style.cssText =
-						"--cw:" + width + "px; width:" + width + "px; position:absolute;";
+						"--card-width:" +
+						width +
+						"px; width:" +
+						width +
+						"px; position:absolute;";
 					document.body.append(clone);
 					const art = clone.querySelector(".art");
 					const bounds = [box(clone).width, box(art).width, box(art).height];
@@ -631,7 +637,7 @@ const forestBoardMeasures = (address, board) => {
 		check(
 			"T.21",
 			line?.includes("Play on") &&
-				find("#pause .w-play").textContent.trim() === "Play on",
+				find("#pause .tool-word-resume").textContent.trim() === "Play on",
 			line,
 		);
 	}

@@ -29,9 +29,9 @@ test("an empty quarter stays in the page for a later day with its supplied urgen
 		),
 	);
 	const quarter = doc.getElementById("ends-next");
-	assert.equal(quarter.hasAttribute("data-notime"), true);
+	assert.equal(quarter.hasAttribute("data-no-time"), true);
 	assert.equal(quarter.dataset.soon, "mid");
-	assert.equal(quarter.querySelector(".sub-n").textContent, "0");
+	assert.equal(quarter.querySelector(".group-count").textContent, "0");
 });
 
 test("schedule destinations keep the input order and provenance", () => {
@@ -92,7 +92,7 @@ test("the ended years draw a folded list with the supplied year and count", () =
 	assert.deepEqual(
 		[
 			summary.querySelector("time").textContent,
-			summary.querySelector(".sub-n").textContent,
+			summary.querySelector(".group-count").textContent,
 		],
 		["2027", "1"],
 	);

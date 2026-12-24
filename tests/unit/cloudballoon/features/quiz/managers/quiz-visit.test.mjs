@@ -15,8 +15,8 @@ it("takes the requested row when present and registers one storage listener for 
 	];
 	supplyQuizDocument(test, {
 		query: "area=storage",
-		nodes: { "#d-set": { dataset: { area: "compute" } } },
-		lists: { ".qz": rows },
+		nodes: { "#dialog-set": { dataset: { area: "compute" } } },
+		lists: { ".quiz-row": rows },
 		window: { addEventListener: (type) => listeners.push(type) },
 	});
 	bindQuizVisit();

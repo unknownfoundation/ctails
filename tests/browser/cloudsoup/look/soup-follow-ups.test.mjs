@@ -164,7 +164,7 @@ test.describe("Cloud Soup follow-ups", () => {
 			assert.ok(hoverPaint.every((state) => state.hovered));
 			assert.ok(
 				await read(() =>
-					[...document.querySelectorAll(".side .cyc-mark")].every(
+					[...document.querySelectorAll(".side .cycle-mark")].every(
 						(dot) =>
 							getComputedStyle(dot).backgroundColor !== "rgba(0, 0, 0, 0)",
 					),
@@ -177,10 +177,10 @@ test.describe("Cloud Soup follow-ups", () => {
 		"FN.02",
 		"the area tiles keep their earlier backgrounds and plain headings",
 		CONTAINERS,
-		".ov-grp",
+		".overview-group",
 		async (_view, load) => {
 			const tiles = () =>
-				[...document.querySelectorAll(".ov-grp")].map((tile) => ({
+				[...document.querySelectorAll(".overview-group")].map((tile) => ({
 					paint: getComputedStyle(tile).backgroundColor,
 					headingLinks: tile.querySelectorAll(
 						"h3 :is(a, button, svg), :scope > :is(a, button)",
@@ -211,7 +211,7 @@ test.describe("Cloud Soup follow-ups", () => {
 	const readTitle = () => {
 		const box = (selector) =>
 			document.querySelector(selector).getBoundingClientRect();
-		const plate = box(".svc-head .plate");
+		const plate = box(".service-head .plate");
 		const group = box(".soup-tabs");
 		const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(
 			document.querySelector(".soup-tabs"),
@@ -219,8 +219,8 @@ test.describe("Cloud Soup follow-ups", () => {
 		return {
 			geometry: [
 				plate.height,
-				box(".svc-head .well").left - plate.left,
-				box(".svc-head h1").left - plate.left,
+				box(".service-head .well").left - plate.left,
+				box(".service-head h1").left - plate.left,
 			],
 			overlap:
 				group.top < plate.bottom &&
@@ -236,7 +236,7 @@ test.describe("Cloud Soup follow-ups", () => {
 		"FN.03",
 		"the title plate and icon preserve their measured geometry",
 		AURORA,
-		".svc-head .plate",
+		".service-head .plate",
 		async (view) => {
 			const { geometry } = await read(readTitle);
 			const expected =
@@ -250,7 +250,7 @@ test.describe("Cloud Soup follow-ups", () => {
 			assert.equal(
 				await read(
 					() =>
-						document.querySelectorAll(".svc-head .masthead a, .kind-head a")
+						document.querySelectorAll(".service-head .masthead a, .kind-head a")
 							.length,
 				),
 				0,
@@ -262,7 +262,7 @@ test.describe("Cloud Soup follow-ups", () => {
 		"E8",
 		"the Object chip crosses the S3 title plate and has space on both sides",
 		"storage/amazon-s3/index.html",
-		".svc-head .masthead",
+		".service-head .masthead",
 		async () => {
 			const { overlap, padding } = await read(readTitle);
 			assert.ok(overlap, "the chip crosses the title plate’s lower corner");
@@ -284,12 +284,13 @@ test.describe("Cloud Soup follow-ups", () => {
 		"SF.04",
 		"the card shows numbered sources and brings a pricing-only Cost destination into view",
 		AURORA,
-		".svc-head .plate",
+		".service-head .plate",
 		async (_view, load) => {
 			const numbering = await read(() =>
-				[...document.querySelectorAll(".soup-svc .source-list ol > li")].map(
-					(row) =>
-						getComputedStyle(row, "::before").content.includes("counter("),
+				[
+					...document.querySelectorAll(".soup-service .source-list ol > li"),
+				].map((row) =>
+					getComputedStyle(row, "::before").content.includes("counter("),
 				),
 			);
 			assert.ok(numbering.length > 0 && numbering.every(Boolean));
@@ -324,7 +325,9 @@ test.describe("Cloud Soup follow-ups", () => {
 						node.getBoundingClientRect();
 					return { left, right, top, bottom, width };
 				};
-				const column = bounds(document.querySelector(".soup-svc .col-main"));
+				const column = bounds(
+					document.querySelector(".soup-service .column-main"),
+				);
 				return {
 					column,
 					buttons: [...bar.querySelectorAll("a")].map((link) => {

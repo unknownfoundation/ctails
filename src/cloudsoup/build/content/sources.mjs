@@ -93,7 +93,7 @@ export function renderNamedSource(
 	return addressReference
 		? marked.replace(
 				"<a ",
-				`<a data-href-field="${formatHtmlText(addressReference)}" `,
+				`<a data-link-address-field="${formatHtmlText(addressReference)}" `,
 			)
 		: marked;
 }

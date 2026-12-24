@@ -11,6 +11,7 @@ import {
 	DATE_LABEL,
 	GONE_BY,
 	MAIN_SUBGROUPS,
+	NEXT_NAME,
 	ROW_ITEMS,
 	ROW_WHEN,
 	ROWS,
@@ -63,7 +64,7 @@ export function buildRegisterCountIndex() {
 		element,
 		end: calculateDayIndex(element.dataset.end),
 		isNext: Boolean(element.closest(".next-list")),
-		id: element.querySelector(".next-name")?.getAttribute("href").slice(1),
+		id: element.querySelector(NEXT_NAME)?.getAttribute("href").slice(1),
 		days: element.querySelector(".days-left"),
 		label: element.querySelector(`${ROW_WHEN} ${DATE_LABEL}`),
 	}));
@@ -103,7 +104,7 @@ export function buildRegisterCountIndex() {
 				group: groups.find(
 					(candidate) => candidate.id === element.dataset.group,
 				),
-				countElement: element.querySelector(".cell-n"),
+				countElement: element.querySelector(".cell-count"),
 				when,
 				ownWhen: when.innerHTML,
 				verb: element.querySelector(".cell-in"),

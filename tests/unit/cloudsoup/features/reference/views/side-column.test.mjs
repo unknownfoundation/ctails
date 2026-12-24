@@ -24,6 +24,6 @@ it("draws the current area with the supplied masthead and original link", () => 
 	assert.match(markup, /<h1>Soup<\/h1><div class="search-slot"/);
 	assert.match(
 		markup,
-		/class="aa is-current" data-area="storage" data-cycle="3".*href="home" aria-current="page".*Storage/,
+		/class="side-area is-current" data-area="storage" data-cycle="3".*href="home" aria-current="page".*Storage/,
 	);
 });

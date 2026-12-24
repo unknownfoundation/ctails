@@ -8,26 +8,26 @@ const emptyListEntry = /<li>\s*<\/li>/;
 const SHORT_COMMIT_LENGTH = 7;
 // A specimen without a version leaves the version item out.
 const versionItem =
-	/\s*<li class="ft-version" data-label="about\.foot\.version"><\/li>/;
-const buildSlot = /\s*<ul class="ft-in ft-build">\s*<li>\s*<\/li>\s*<\/ul>/;
+	/\s*<li class="foot-version" data-label="about\.foot\.version"><\/li>/;
+const buildSlot = /\s*<ul class="foot-in foot-build">\s*<li>\s*<\/li>\s*<\/ul>/;
 const comment = /<!--[\s\S]*?-->\s*/g;
-const footer = /<footer class="ft">[\s\S]*?<\/footer>/;
-const OPENING = '<footer class="ft">';
-const scenePattern = /<div class="ft-scene" aria-hidden="true">\s*<\/div>/;
+const footer = /<footer class="foot">[\s\S]*?<\/footer>/;
+const OPENING = '<footer class="foot">';
+const scenePattern = /<div class="foot-scene" aria-hidden="true">\s*<\/div>/;
 const line = /(<(?:li|span) data-label="about\.foot\.lines\.(\d)">)[^<]*/g;
-const maker = /(<a class="ft-maker" href=")[^"]*/;
+const maker = /(<a class="foot-maker" href=")[^"]*/;
 const leavingMarkPattern =
-	/&#8288;<svg class="ft-out"[\s\S]*?<\/svg><span class="ft-says" data-label="common\.newTab">[^<]*<\/span>/;
-const says = /(<span class="ft-says" data-label="common\.newTab">)[^<]*/;
+	/&#8288;<svg class="foot-out"[\s\S]*?<\/svg><span class="foot-says" data-label="common\.newTab">[^<]*<\/span>/;
+const says = /(<span class="foot-says" data-label="common\.newTab">)[^<]*/;
 // Remove the surrounding template whitespace with an absent link so the optional link leaves no gap.
 const linkItem =
-	/\s*<li class="ft-link-li"><a class="ft-link" href=""><\/a><\/li>/;
+	/\s*<li class="foot-link-list-item"><a class="foot-link" href=""><\/a><\/li>/;
 const LINK_ADDRESS = 'href=""';
 const DOCUMENT_ORIGIN = "https://family.invalid";
 
 const LINK_END = "></a>";
 const aboutButtonPattern =
-	/<button class="press-control ft-about" type="button"><span class="press-face" data-label="about\.foot\.button">[^<]*<\/span><\/button>/;
+	/<button class="press-control foot-about" type="button"><span class="press-face" data-label="about\.foot\.button">[^<]*<\/span><\/button>/;
 
 const isExternalToProduct = (linkAddress, page) => {
 	const document = new URL(page, DOCUMENT_ORIGIN);
@@ -40,7 +40,7 @@ const isExternalToProduct = (linkAddress, page) => {
 };
 
 const renderFootScene = (svg) =>
-	`<div class="ft-scene" aria-hidden="true">${svg}</div>`;
+	`<div class="foot-scene" aria-hidden="true">${svg}</div>`;
 
 // Sites supply raw locale text. The family escapes it when writing footer text.
 const renderFoot = ({
@@ -127,7 +127,7 @@ const renderFoot = ({
 
 	used.add("about.foot.button");
 
-	const button = `<button class="press-control ft-about${aboutClass}" type="button"${aboutAttributes}><span class="press-face" data-label="about.foot.button">${formatHtmlText(aboutWords.foot.button)}</span></button>`;
+	const button = `<button class="press-control foot-about${aboutClass}" type="button"${aboutAttributes}><span class="press-face" data-label="about.foot.button">${formatHtmlText(aboutWords.foot.button)}</span></button>`;
 
 	return found[0]
 		.replace(buildSlot, (slot) =>
@@ -138,7 +138,7 @@ const renderFoot = ({
 					)
 				: "",
 		)
-		.replace(OPENING, `<footer class="ft${classNames}"${attributes}>`)
+		.replace(OPENING, `<footer class="foot${classNames}"${attributes}>`)
 		.replace(scenePattern, () => scene)
 		.replace(line, (_match, tag, lineIndex) => {
 			used.add(`about.foot.lines.${lineIndex}`);

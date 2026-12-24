@@ -64,12 +64,12 @@ export function showVerdict(event, isQuiet) {
 		if (event.outcome !== "late")
 			sound.play(
 				isRight ? "right" : "wrong",
-				readDurationMilliseconds("--snd-note"),
+				readDurationMilliseconds("--sound-note"),
 			);
 		if (isRight)
 			sound.play(
 				"climb",
-				readDurationMilliseconds("--snd-note") * CLIMB_AFTER_NOTES_COUNT,
+				readDurationMilliseconds("--sound-note") * CLIMB_AFTER_NOTES_COUNT,
 			);
 		const heading = readQuizElement(
 			".verdict-" + event.outcome,

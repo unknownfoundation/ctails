@@ -1,10 +1,10 @@
 /* The card surface is shared across quiz screens. */
 .card-surface {
 	display: grid;
-	gap: var(--s-4);
-	padding: var(--s-5) var(--panel-padding);
-	border-radius: var(--r-3) var(--r-3) 0 var(--r-3);
-	box-shadow: var(--s-2) var(--s-2) 0 var(--shadow);
+	gap: var(--space-4);
+	padding: var(--space-5) var(--panel-padding);
+	border-radius: var(--radius-3) var(--radius-3) 0 var(--radius-3);
+	box-shadow: var(--space-2) var(--space-2) 0 var(--shadow);
 }
 .card-surface > * {
 	margin: 0;
@@ -13,8 +13,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--s-2) var(--s-4);
-	font-weight: var(--label-w);
+	gap: var(--space-2) var(--space-4);
+	font-weight: var(--label-weight);
 }
 .stem {
 	font: var(--type-section);

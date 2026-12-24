@@ -10,7 +10,7 @@ import { inspect } from "./measure-bar-overlap.mjs";
 import { openPreviewFixture } from "../preview-fixture.mjs";
 const ABOUT = [
 	["cloudsoup", "#about:modal"],
-	["cloudballoon", "#d-about:modal"],
+	["cloudballoon", "#dialog-about:modal"],
 	["cloudforest", "#about:modal"],
 	["cloudsunset", "#about:modal"],
 ];
@@ -24,20 +24,20 @@ const CASES = [
 	{
 		product: "cloudballoon",
 		name: "setup",
-		selector: "#d-set:modal",
-		press: ".qz[data-area=storage]",
+		selector: "#dialog-set:modal",
+		press: ".quiz-row[data-area=storage]",
 	},
 	{
 		product: "cloudballoon",
 		name: "leave",
 		state: "?state=question&dialog=leave",
-		selector: "#d-leave:modal",
+		selector: "#dialog-leave:modal",
 	},
 	{
 		product: "cloudballoon",
 		name: "away",
 		state: "?state=question&dialog=away",
-		selector: "#d-away:modal",
+		selector: "#dialog-away:modal",
 	},
 	{
 		product: "cloudballoon",

@@ -93,7 +93,7 @@ function expect(rule, appearance, selectors, context = CONTEXT) {
 }
 
 describe("registered appearance rules", () => {
-	it("G10 requires no dashed control borders on any side, including a separately measured focus state", () => {
+	it("requires no dashed control borders on any side, including a separately measured focus state", () => {
 		for (const side of CONTROL.borders.keys()) {
 			const borders = CONTROL.borders.map((style, index) =>
 				side === index ? "dashed" : style,
@@ -113,7 +113,7 @@ describe("registered appearance rules", () => {
 		expect("G10", { controls: [{ ...CONTROL, outline: "dashed" }] }, []);
 	});
 
-	it("G11 limits Forest pressable corner radii and allows only icon-sized squares at the boundary", () => {
+	it("limits Forest pressable corner radii and allows only icon-sized squares at the boundary", () => {
 		for (const control of [
 			{ ...CONTROL, radius: 20 },
 			{ ...CONTROL, radius: 35, width: 25 },
@@ -131,7 +131,7 @@ describe("registered appearance rules", () => {
 		});
 	});
 
-	it("G12 requires distinct source destinations within one section and never reaches up to the head of the card", () => {
+	it("requires distinct source destinations within one section and never reaches up to the head of the card", () => {
 		const first = { ...LINK, selector: "#first", name: "Details" };
 		expect("G12", { sources: [first, LINK] }, ["#source"]);
 		// the card's head is a section of its own: its link and a section's end link to one page are two sections' links
@@ -201,7 +201,7 @@ describe("registered appearance rules", () => {
 		);
 	});
 
-	it("G13 requires a non-fullscreen sheet to have a solid flat offset shadow in its palette colour", () => {
+	it("requires a non-fullscreen sheet to have a solid flat offset shadow in its palette colour", () => {
 		for (const shadow of [
 			"none",
 			INK + " 0px 0px 0px 2px",
@@ -218,7 +218,7 @@ describe("registered appearance rules", () => {
 		expect("G13", { sheets: [{ ...SHEET, box, shadow: "none" }] }, []);
 	});
 
-	it("G14 places distinct main actions and quiet actions at the ends of the last row inside the padding box", () => {
+	it("places distinct main actions and quiet actions at the ends of the last row inside the padding box", () => {
 		for (const sheet of [
 			{ ...SHEET, optionBackgrounds: [PAPER, INK] },
 			{ ...SHEET, actionRows: 2 },
@@ -243,7 +243,7 @@ describe("registered appearance rules", () => {
 		);
 	});
 
-	it("FR.25 refuses a Close or committing action in a reading sheet header", () => {
+	it("refuses a Close or committing action in a reading sheet header", () => {
 		const close = { ...QUIET, selector: "#close", isClose: true };
 		const commit = { ...MAIN, selector: "#commit", isClose: false };
 		const reading = {
@@ -269,14 +269,14 @@ describe("registered appearance rules", () => {
 		);
 	});
 
-	it("G15 limits empty space above an action row to the family footer gap", () => {
+	it("limits empty space above an action row to the family footer gap", () => {
 		expect("G15", { sheets: [{ ...SHEET, spaceBeforeActions: 17 }] }, [
 			"#sheet",
 		]);
 		expect("G15", { sheets: [SHEET, { ...SHEET, spaceBeforeActions: 0 }] }, []);
 	});
 
-	it("G16 keeps source links shorter than a button and distinct from all rendered choice backgrounds", () => {
+	it("keeps source links shorter than a button and distinct from all rendered choice backgrounds", () => {
 		expect("G16", { sources: [{ ...LINK, height: 40 }] }, ["#source"]);
 		expect("G16", { sources: [LINK], choiceBackgrounds: [INK, PAPER] }, [
 			"#source",
@@ -286,7 +286,7 @@ describe("registered appearance rules", () => {
 		expect("G16", { sources: [{ ...LINK, lines: 2, height: 60 }] }, []);
 	});
 
-	it("G16 lets a source row use the 24 px link target and wrap", () => {
+	it("lets a source row use the 24 px link target and wrap", () => {
 		const row = { ...LINK, listed: true };
 		expect("G16", { sources: [{ ...row, height: 60 }] }, []);
 		expect("G16", { sources: [{ ...row, height: 24 }] }, []);
@@ -298,7 +298,7 @@ describe("registered appearance rules", () => {
 		);
 	});
 
-	it("G17 keeps every heading source mark on the final word’s line", () => {
+	it("keeps every heading source mark on the final word’s line", () => {
 		expect(
 			"G17",
 			{

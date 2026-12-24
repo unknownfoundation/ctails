@@ -145,3 +145,51 @@ describe("The choices of the question window", () => {
 		);
 	});
 });
+
+describe("The verdict stamp", () => {
+	const drawStamp = (outcome) => {
+		const question = {
+			id: card.id,
+			mode: "pick",
+			choices: CHOICES,
+			required: 1,
+			picks: [],
+			revealed: false,
+			judged: false,
+		};
+		return drawBoard({
+			table: { game: "collect", question, results: [] },
+			actions: [],
+			cards: new Map([[card.id, card]]),
+			names: {},
+			formatWord: word,
+			escape: String,
+			render: (parts) => parts,
+		}).stamp(outcome);
+	};
+
+	it("carries the class of each outcome the table judges", () => {
+		for (const outcome of ["right", "wrong", "late"])
+			assert.equal(
+				drawStamp(outcome),
+				'<span class="verdict verdict-' +
+					outcome +
+					'" data-label="verdict.' +
+					outcome +
+					'">verdict.' +
+					outcome +
+					"</span>",
+			);
+	});
+
+	it("refuses an outcome the stylesheet has no class for", () => {
+		assert.throws(
+			() => drawStamp("missed"),
+			/No verdict stamp for the outcome missed/,
+		);
+		assert.throws(
+			() => drawStamp("constructor"),
+			/No verdict stamp for the outcome constructor/,
+		);
+	});
+});

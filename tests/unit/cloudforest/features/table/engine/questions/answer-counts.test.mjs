@@ -41,7 +41,7 @@ it("merges misses within the same seat without borrowing another seat's result",
 	const clockAction = moveLiveClock;
 
 	describe("Shared live table", () => {
-		it("1.19 each game records verdicts by answering seat before Continue and refuses false counts", () => {
+		it("each game records verdicts by answering seat before Continue and refuses false counts", () => {
 			const last = startSheetGame(
 				"last-card",
 				2,
