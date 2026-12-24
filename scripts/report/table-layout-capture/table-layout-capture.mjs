@@ -10,7 +10,7 @@ import { COMMAND_PATHS } from "./read-capture-paths.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
-import { readStumpSurface } from "../../../src/cloudforest/pages/read-stump-surface.mjs";
+import { readStumpSurface } from "../../../src/cloudforest/build/content/read-stump-surface.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,

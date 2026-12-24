@@ -4,7 +4,7 @@ import { readTableProofSource as readOwnedSource } from "../../../../../support/
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderRulePicture } from "../../../../../../src/cloudforest/features/rules/views/rule-pictures.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { shortSheet } from "../../../../../support/cloudforest/build-markup.mjs";
 
 it("rejects a picture that has no registered drawing", () => {

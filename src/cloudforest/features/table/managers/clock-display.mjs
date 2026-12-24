@@ -1,4 +1,4 @@
-// The engine supplies the remaining time and the warning thresholds.
+// Display the engine clock with the configured warning signals.
 import { gameData, lanternLooks } from "../../../game-tables.mjs";
 import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
 import {
@@ -11,9 +11,11 @@ import { questionWindow } from "./question-window.mjs";
 import {
 	buildElapsedClock,
 	formatClockFigure,
-	SECONDS_PER_MINUTE,
 } from "../../../../shared/controls/clock-figure.mjs";
-import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
+import {
+	MILLISECONDS_PER_SECOND,
+	SECONDS_PER_MINUTE,
+} from "../../../../shared/consts/time.mjs";
 import { answerSecondsOf } from "../engine/table.mjs";
 import {
 	formatWord,

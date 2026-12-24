@@ -1,6 +1,6 @@
 // Unevaluated string slots retain their identity and location without executing page code.
 import { parseExpressionAt, tokenizer, tokTypes } from "acorn";
-import { parse } from "../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../src/shared/build/html.mjs";
 import { parseLexemes } from "../../shared/syntax/read-lexemes.mjs";
 import { readString } from "../../shared/syntax/read-program.mjs";
 import { readAnchors } from "./check-source-link-rules.mjs";
@@ -205,7 +205,7 @@ export const readScriptAnchors = (source, firstLine = 1) => {
 	const anchors = [...text.matchAll(ANCHOR)].flatMap((match) => {
 		const line = firstLine + resolveLineNumber(text, match.index) - 1;
 
-		return readAnchors(parse(readScriptMarkup(match[0], constants))).map(
+		return readAnchors(parseHtml(readScriptMarkup(match[0], constants))).map(
 			(anchor) => ({ ...anchor, line, context: "script anchor" }),
 		);
 	});

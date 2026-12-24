@@ -494,7 +494,7 @@ it("offers the same radio markup for length and time and reads the pool once per
 		1,
 	);
 	const draw = bundle.match(
-		/function drawSet\([^)]*\) \{([\s\S]*?)\n {2}\}/,
+		/function showSetupOptions\([^)]*\) \{([\s\S]*?)\n {2}\}/,
 	)?.[1];
 	assert.ok(draw);
 	assert.equal(

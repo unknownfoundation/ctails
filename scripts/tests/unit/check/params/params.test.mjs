@@ -22,7 +22,7 @@ const buildParameter = (values) => ({ values, readers: [CORE], writers: [] });
 const buildTree = (changes = {}) => ({
 	"src/shared/sound/sound-preference.mjs":
 		"// sound\nconst SOUND_PARAMETER = 'sound';\n",
-	"src/soup/pages.json": {
+	"src/soup/page-registry.json": {
 		pages: {
 			"soup/index.html": {
 				name: "Home",
@@ -35,7 +35,7 @@ const buildTree = (changes = {}) => ({
 		},
 		states: [],
 	},
-	"src/soup/pages/config.mjs": { scripts: { entry: CORE } },
+	"src/soup/build/config.mjs": { scripts: { entry: CORE } },
 	[CORE]: "// core\nconst q = PARAM.find;\n",
 	...changes,
 });
@@ -46,7 +46,7 @@ describe("params check", () => {
 		const run = (parameter) =>
 			inspectParams(
 				buildTree({
-					"src/soup/pages/config.mjs": { scripts: { entry: second } },
+					"src/soup/build/config.mjs": { scripts: { entry: second } },
 					[second]: `import "./core.mjs"; export function startPage() { const query = params.get(PARAM.${parameter}); }`,
 				}),
 			);
@@ -54,7 +54,7 @@ describe("params check", () => {
 
 		assert.equal(planted.code, 1, planted.stderr);
 		assert.deepEqual(planted.lines, [
-			`params: ${second}: reads PARAM.fnd, which src/soup/pages.mjs does not register`,
+			`params: ${second}: reads PARAM.fnd, which src/soup/page-registry.mjs does not register`,
 			"params: 2 registered parameters read, 2 script parts read, 1 finding",
 		]);
 
@@ -83,12 +83,12 @@ describe("params check", () => {
 		assert.equal(result.code, 1);
 		assert.ok(
 			result.lines.includes(
-				"params: read no registered parameters: no pages.mjs registers a parameter",
+				"params: read no registered parameters: no page-registry.mjs registers a parameter",
 			),
 		);
 		assert.ok(
 			result.lines.includes(
-				"params: read no script parts: no pages/config.mjs lists a script part",
+				"params: read no script parts: no build/config.mjs lists a script part",
 			),
 		);
 	});
@@ -115,12 +115,12 @@ describe("params check", () => {
 
 		assert.ok(
 			result.lines.includes(
-				"params: src/soup/features/core.mjs: reads PARAM.other, which src/soup/pages.mjs does not register",
+				"params: src/soup/features/core.mjs: reads PARAM.other, which src/soup/page-registry.mjs does not register",
 			),
 		);
 		assert.ok(
 			result.lines.includes(
-				'params: src/soup/pages.mjs: registers "find", which no part of its script reads',
+				'params: src/soup/page-registry.mjs: registers "find", which no part of its script reads',
 			),
 		);
 	});
@@ -177,7 +177,7 @@ describe("parameter formatting", () => {
 			assert.equal(planted.code, 1);
 			assert.ok(
 				planted.lines.includes(
-					'params: src/soup/pages.mjs: registers "sound", which no part of its script reads',
+					'params: src/soup/page-registry.mjs: registers "sound", which no part of its script reads',
 				),
 			);
 		});
@@ -191,7 +191,7 @@ describe("parameter formatting", () => {
 		);
 
 		assert.deepEqual(plant.lines, [
-			`params: ${CORE}: reads PARAM.missing, which src/soup/pages.mjs does not register`,
+			`params: ${CORE}: reads PARAM.missing, which src/soup/page-registry.mjs does not register`,
 			"params: 2 registered parameters read, 1 script parts read, 1 finding",
 		]);
 	});
@@ -246,7 +246,7 @@ it("checks written names in address and p parameter calls", () => {
 it("requires the named sound parameter in each page registry", () => {
 	const result = inspectParams(
 		buildTree({
-			"src/soup/pages.json": {
+			"src/soup/page-registry.json": {
 				pages: {
 					"soup/index.html": { params: { find: buildParameter("a query") } },
 				},
@@ -254,13 +254,13 @@ it("requires the named sound parameter in each page registry", () => {
 		}),
 	);
 	assert.deepEqual(result.lines, [
-		'params: src/soup/pages.mjs: registers no "sound", which the family\'s sound reads',
+		'params: src/soup/page-registry.mjs: registers no "sound", which the family\'s sound reads',
 		"params: 1 registered parameters read, 1 script parts read, 1 finding",
 	]);
 });
 
 it("diagnoses unregistered build query writes and allows the registered key", () => {
-	const path = "src/soup/pages/review.mjs";
+	const path = "src/soup/build/review-states/review.mjs";
 	const review = (name) =>
 		inspectParams(
 			buildTree({
@@ -279,7 +279,8 @@ it("diagnoses unregistered build query writes and allows the registered key", ()
 
 it("requires the parameter contract's values, readers and writers", () => {
 	const tree = buildTree();
-	tree["src/soup/pages.json"].pages["soup/index.html"].params.find = "a query";
+	tree["src/soup/page-registry.json"].pages["soup/index.html"].params.find =
+		"a query";
 	const planted = inspectParams(tree);
 	assert.equal(planted.code, 1);
 	assert.ok(
@@ -317,7 +318,7 @@ for (const [title, declaration, binding] of [
 		assert.equal(planted.code, 1);
 		assert.ok(
 			planted.lines.includes(
-				`params: ${CORE}: reads ${binding}.other, which src/soup/pages.mjs does not register`,
+				`params: ${CORE}: reads ${binding}.other, which src/soup/page-registry.mjs does not register`,
 			),
 		);
 		assert.equal(

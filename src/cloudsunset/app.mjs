@@ -38,7 +38,7 @@ import {
 	paintPageLive,
 	paintScriptReady,
 	paintSoundAvailable,
-} from "./views/page-state.mjs";
+} from "./shared/page-state.mjs";
 
 export function startPage(settings) {
 	const { params: parameters, reviewQuery } = settings;

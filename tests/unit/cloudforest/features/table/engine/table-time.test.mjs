@@ -3,7 +3,7 @@
 import { startLiveTable } from "../../../../../support/cloudforest/live-table-fixture.mjs";
 import { moveLiveClock } from "../../../../../support/cloudforest/live-table-fixture.mjs";
 import * as ruleBookFixture from "../../../../../support/cloudforest/rule-book-fixture.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -17,9 +17,9 @@ import {
 	lastCardGame,
 	ladderGame as ladder,
 	flashGame as flash,
-} from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+} from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
-import { config } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { config } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import {
 	startTable,
 	act,

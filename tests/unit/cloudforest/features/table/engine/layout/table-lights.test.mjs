@@ -5,8 +5,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { calculateTableLights as tableLights } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-lights.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { tableSceneFor } from "../../../../../../support/cloudforest/scene-fixture.mjs";

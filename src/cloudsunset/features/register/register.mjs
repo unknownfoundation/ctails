@@ -1,4 +1,8 @@
 // The site starts and builds the register through this entry.
+import {
+	REGISTER_WORDS_ID,
+	NOW_ATTRIBUTE,
+} from "./consts/register-selectors.mjs";
 import { readGroupDrawings } from "./adapters/register-page.mjs";
 import {
 	buildCardDays,
@@ -27,7 +31,10 @@ import {
 	buildAheadVersionSummary,
 	buildVersionYearId,
 } from "./engine/register-day.mjs";
-import { resolvePeriodSoon, resolveSoonStep } from "./engine/urgency.mjs";
+import {
+	resolvePeriodUrgencyStep,
+	resolveEndUrgency,
+} from "./engine/urgency.mjs";
 import { showAddressedEntry } from "./managers/address.mjs";
 import { startLiveCounts } from "./managers/counts.mjs";
 import { showOpeningDay } from "./managers/day-display.mjs";
@@ -104,10 +111,10 @@ export {
 	renderYears,
 	resolveDateWordKey,
 	resolveKeyDay,
-	resolvePeriodSoon,
+	resolvePeriodUrgencyStep,
 	resolveRegisterOnDay,
 	resolveSearchReplacement,
-	resolveSoonStep,
+	resolveEndUrgency,
 	resolveSortName,
 	resolveStatusOnDay,
 	showDial,
@@ -115,4 +122,6 @@ export {
 	listNewestFirst,
 	buildAheadVersionSummary,
 	buildVersionYearId,
+	REGISTER_WORDS_ID,
+	NOW_ATTRIBUTE,
 };

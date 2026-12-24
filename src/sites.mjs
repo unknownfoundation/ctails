@@ -1,13 +1,13 @@
 // Match the order in the family bar. The Node registry loads a renderer only when it is called.
-import { PAGE_CONFIG as soupPages } from "./cloudsoup/pages/config.mjs";
-import { PAGE_CONFIG as balloonPages } from "./cloudballoon/pages/config.mjs";
+import { PAGE_CONFIG as soupPages } from "./cloudsoup/build/config.mjs";
+import { PAGE_CONFIG as balloonPages } from "./cloudballoon/build/config.mjs";
 import {
 	COMPONENT_STYLE_FILE,
 	PAGE_CONFIG as forestPages,
 	SCREEN_STYLE_FILE,
-} from "./cloudforest/pages/config.mjs";
+} from "./cloudforest/build/config.mjs";
 import { TABLE_STYLE_FILE } from "./cloudforest/consts/resource-addresses.mjs";
-import { PAGE_CONFIG as sunsetPages } from "./cloudsunset/pages/config.mjs";
+import { PAGE_CONFIG as sunsetPages } from "./cloudsunset/build/config.mjs";
 
 export const DATA_FOLDER = "data";
 export const FAMILY_FOLDER = "src/shared";
@@ -23,7 +23,7 @@ export const LOCALE_NAMESPACE_ALIASES = Object.freeze({
 export const SITES = Object.freeze({
 	cloudsoup: Object.freeze({
 		config: soupPages,
-		pageRegistry: "src/cloudsoup/pages.mjs",
+		pageRegistry: "src/cloudsoup/page-registry.mjs",
 		styles: Object.freeze({
 			entry: "src/cloudsoup/styles/app.css",
 		}),
@@ -31,7 +31,7 @@ export const SITES = Object.freeze({
 			entry: "src/cloudsoup/app.mjs",
 		}),
 		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
-			(await import("./cloudsoup/pages/render-pages.mjs")).renderPages(
+			(await import("./cloudsoup/build/render-pages.mjs")).renderPages(
 				settings,
 				argumentsList,
 				readStamp,
@@ -40,7 +40,7 @@ export const SITES = Object.freeze({
 	}),
 	cloudballoon: Object.freeze({
 		config: balloonPages,
-		pageRegistry: "src/cloudballoon/pages.mjs",
+		pageRegistry: "src/cloudballoon/page-registry.mjs",
 		styles: Object.freeze({
 			entry: "src/cloudballoon/styles/app.css",
 		}),
@@ -48,7 +48,7 @@ export const SITES = Object.freeze({
 			entry: "src/cloudballoon/app.mjs",
 		}),
 		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
-			(await import("./cloudballoon/pages/render-pages.mjs")).renderPages(
+			(await import("./cloudballoon/build/render-pages.mjs")).renderPages(
 				settings,
 				argumentsList,
 				readStamp,
@@ -57,7 +57,7 @@ export const SITES = Object.freeze({
 	}),
 	cloudforest: Object.freeze({
 		config: forestPages,
-		pageRegistry: "src/cloudforest/pages.mjs",
+		pageRegistry: "src/cloudforest/page-registry.mjs",
 		styles: Object.freeze({
 			entry: "src/cloudforest/styles/app.css",
 		}),
@@ -73,7 +73,7 @@ export const SITES = Object.freeze({
 			[SCREEN_STYLE_FILE]: "src/cloudforest/styles/screens.css",
 		}),
 		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
-			(await import("./cloudforest/pages/render-pages.mjs")).renderPages(
+			(await import("./cloudforest/build/render-pages.mjs")).renderPages(
 				settings,
 				argumentsList,
 				readStamp,
@@ -82,7 +82,7 @@ export const SITES = Object.freeze({
 	}),
 	cloudsunset: Object.freeze({
 		config: sunsetPages,
-		pageRegistry: "src/cloudsunset/pages.mjs",
+		pageRegistry: "src/cloudsunset/page-registry.mjs",
 		styles: Object.freeze({
 			entry: "src/cloudsunset/styles/app.css",
 		}),
@@ -90,7 +90,7 @@ export const SITES = Object.freeze({
 			entry: "src/cloudsunset/app.mjs",
 		}),
 		renderPages: async (settings, argumentsList, readStamp, pageAssets) =>
-			(await import("./cloudsunset/pages/render-pages.mjs")).renderPages(
+			(await import("./cloudsunset/build/render-pages.mjs")).renderPages(
 				settings,
 				argumentsList,
 				readStamp,

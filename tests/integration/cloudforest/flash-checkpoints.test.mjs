@@ -1,13 +1,13 @@
 // A fixed Flash board restores at the same position or retires an incompatible checkpoint.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
 	CURRENT_GAME_KEY,
-	isSnapshot,
-	findSnapshotKey,
+	isCheckpointForKey,
+	findCheckpointKey,
 } from "../../../src/cloudforest/engine/checkpoint-keys.mjs";
 import { isSamePosition } from "../../../src/cloudforest/engine/checkpoint-version.mjs";
 import {
@@ -86,7 +86,7 @@ describe("Flash checkpoint", () => {
 		const question = await keeper.saveCheckpointTransition(table, () =>
 			step(engine, table, "choose"),
 		);
-		const key = findSnapshotKey("flash");
+		const key = findCheckpointKey("flash");
 		assert.equal(entries.get(CURRENT_GAME_KEY), key);
 		assert.equal(question.table.answerLeftMs, ANSWER_MS);
 		assert.ok(
@@ -125,9 +125,9 @@ describe("Flash checkpoint", () => {
 			answerMs: ANSWER_INTERVAL_MS,
 		};
 		const key = "cloudforest.table-checkpoint.flash";
-		assert.equal(isSnapshot(snapshot, key), true);
+		assert.equal(isCheckpointForKey(snapshot, key), true);
 		assert.equal(
-			isSnapshot(snapshot, "cloudforest.table-checkpoint.ladder"),
+			isCheckpointForKey(snapshot, "cloudforest.table-checkpoint.ladder"),
 			false,
 		);
 		for (const [field, value] of [
@@ -142,7 +142,7 @@ describe("Flash checkpoint", () => {
 			["answerMs", "60000"],
 		])
 			assert.equal(
-				isSnapshot({ ...snapshot, [field]: value }, key),
+				isCheckpointForKey({ ...snapshot, [field]: value }, key),
 				false,
 				field,
 			);

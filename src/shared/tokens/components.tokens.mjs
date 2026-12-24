@@ -244,8 +244,7 @@ export default {
 					$value: "var(--s-4)",
 				},
 				{
-					$comment:
-						"Names still read by product styles while those consumers adopt the family roles",
+					$comment: "Aliases used by product styles for family roles",
 				},
 				{
 					name: "--hair",

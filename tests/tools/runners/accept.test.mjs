@@ -392,7 +392,7 @@ describe("the command", () => {
 		).pathname;
 		const root = buildCheckFixtureTree({
 			[HOME]: "<title>Home</title>",
-			"src/cloudsoup/pages.json": {
+			"src/cloudsoup/page-registry.json": {
 				pages: { "cloudsoup/index.html": {} },
 				states: [{ page: "cloudsoup/index.html", state: "" }],
 			},
@@ -722,11 +722,11 @@ describe("the command", () => {
 
 function acceptanceFixture(extraFiles = {}) {
 	const root = buildCheckFixtureTree({
-		"src/cloudsoup/pages.json": {
+		"src/cloudsoup/page-registry.json": {
 			pages: { "cloudsoup/index.html": {}, "cloudsoup/card.html": {} },
 			states: [{ page: "cloudsoup/index.html", state: "" }],
 		},
-		"src/cloudsoup/pages/config.mjs": {},
+		"src/cloudsoup/build/config.mjs": {},
 		[SOURCE]: "// Card template",
 		[CROSS_PRODUCT_SOURCE]: "// Shared card template",
 		[HOME]: "<title>Home</title>",
@@ -777,8 +777,8 @@ function acceptanceFixture(extraFiles = {}) {
 		if (entry.isFile())
 			utimesSync(join(entry.parentPath, entry.name), EARLIER, EARLIER);
 	for (const path of [
-		"src/cloudsoup/pages.json",
-		"src/cloudsoup/pages/config.mjs",
+		"src/cloudsoup/page-registry.json",
+		"src/cloudsoup/build/config.mjs",
 		SOURCE,
 		CROSS_PRODUCT_SOURCE,
 	]) {
@@ -834,17 +834,17 @@ function addressFixture(
 	const files = { "tests/e2e/addresses/run.mjs": evidence + child };
 	for (const product of products.filter((product) => product !== PRODUCT)) {
 		const page = product + "/index.html";
-		files[`src/${product}/pages.json`] = {
+		files[`src/${product}/page-registry.json`] = {
 			pages: { [page]: {} },
 			states: [{ page, state: "" }],
 		};
-		files[`src/${product}/pages/config.mjs`] = {};
+		files[`src/${product}/build/config.mjs`] = {};
 		files[`dist/${page}`] = "<title>Home</title>";
 		files[`tests/unit/${product}/fixture.test.mjs`] = FIXTURE_TEST;
 	}
 	const root = acceptanceFixture({ ...files, ...extraFiles });
 	for (const product of products.filter((product) => product !== PRODUCT)) {
-		for (const name of ["pages.json", "pages/config.mjs"])
+		for (const name of ["page-registry.json", "build/config.mjs"])
 			utimesSync(join(root, "src", product, name), EARLIER, EARLIER);
 		utimesSync(join(root, "dist", product, "index.html"), LATER, LATER);
 	}
@@ -1176,7 +1176,7 @@ describe("acceptance diagnostics", () => {
 
 	function runBalloon(...lines) {
 		const root = addressFixture(addressChild(...lines), [BALLOON], {
-			[`src/${BALLOON}/pages.json`]: {
+			[`src/${BALLOON}/page-registry.json`]: {
 				pages: balloonPages,
 				states: balloonStates,
 			},

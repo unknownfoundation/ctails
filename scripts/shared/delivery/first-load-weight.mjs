@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes as nodes,
 } from "../../../src/shared/build/html.mjs";
 
@@ -30,7 +30,7 @@ const listFileResources = (
 
 	const urls = [];
 
-	for (const node of nodes(parse(readText(file)))) {
+	for (const node of nodes(parseHtml(readText(file)))) {
 		const attributes = node.attributes;
 		if (!attributes) continue;
 		const deferred =

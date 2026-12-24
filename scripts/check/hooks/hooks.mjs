@@ -86,7 +86,7 @@ export const runHooks = (
 				);
 	}
 	return buildCheckReport("hooks", findings, [
-		[partsRead, "script parts", "no pages/config.mjs lists a script part"],
+		[partsRead, "script parts", "no build/config.mjs lists a script part"],
 		[hooksRead, "hooks"],
 	]);
 };

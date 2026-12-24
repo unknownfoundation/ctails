@@ -3,7 +3,7 @@ import { it } from "node:test";
 import { buildOverview } from "../../../../../../src/cloudsoup/features/reference/views/overview.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 } from "../../../../../../src/shared/build/html.mjs";
 import {
 	markupInputs,
@@ -39,7 +39,7 @@ it("draws no section for a group that was set aside", () => {
 	];
 	const sections = [
 		...listMarkupNodes(
-			parse(
+			parseHtml(
 				overview(
 					{
 						systems: [],

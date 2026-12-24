@@ -11,8 +11,7 @@
 .settled .lift {
 	transition: transform var(--dur-end) var(--e-in-out);
 }
-/* the flight out is watched: from the summit the aerostat stands a step under the window's top, and over --dur-fly it
-   leaves slowly enough to be seen. The longer time is the end's alone: the way back ("Climb again") keeps --dur-end */
+/* The end and summit share the longer lift transition so the flight can be seen. */
 .settled[data-state="end"] .lift,
 .settled[data-state="summit"] .lift {
 	transition-duration: var(--dur-fly);

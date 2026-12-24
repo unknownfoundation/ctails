@@ -1,9 +1,9 @@
 import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
-import { selectFirstDefinition } from "../../../engine/area-services.mjs";
+import { readFirstDefinition } from "../../../engine/area-services.mjs";
 
 export const formatLowerSearchText = (text) => text.toLowerCase();
 
-export function buildSearchIndex(
+export function buildPreparedSearchIndex(
 	searchAreas,
 	uncovered,
 	{ resolveAreaCycle, compareNames },
@@ -24,7 +24,7 @@ export function buildSearchIndex(
 						...card.formerNames.map((name) => name.text),
 					].join(" "),
 				),
-				definition: selectFirstDefinition(card)?.claim,
+				definition: readFirstDefinition(card)?.claim,
 				card,
 			})),
 	}));

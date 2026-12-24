@@ -7,7 +7,7 @@ import { buildCheckContext } from "../../shared/repository/build-check-context.m
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { join } from "node:path";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes as elements,
 } from "../../../src/shared/build/html.mjs";
 
@@ -89,7 +89,7 @@ export const runMetadata = (context) => {
 	const checkPages = (pages) => {
 		pagesRead += pages.length;
 		for (const file of pages) {
-			for (const node of elements(parse(readFileText(file)))) {
+			for (const node of elements(parseHtml(readFileText(file)))) {
 				if (node.name !== "meta") continue;
 				tagsRead++;
 				for (const [name, value] of Object.entries(node.attributes)) {

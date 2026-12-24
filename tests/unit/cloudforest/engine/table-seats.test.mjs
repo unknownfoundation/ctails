@@ -9,8 +9,8 @@ import {
 	hasValidSeatPortraits,
 	buildSeatsForTable,
 } from "../../../../src/cloudforest/engine/table-seats.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
-import { readForest } from "../../../../src/cloudforest/pages/content.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { readForest } from "../../../../src/cloudforest/build/content/content.mjs";
 
 const animals = Object.freeze(["owl", "badger", "hare", "fox"]);
 

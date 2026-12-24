@@ -11,7 +11,7 @@ import {
 	selectSampledChoices,
 	hasExactPicks,
 } from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-sampling.mjs";
-import { config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 
 it("only accepts empty picks for a spoken or timed-out verdict", () => {
 	const readCard = () => ({ right: ["a"] });

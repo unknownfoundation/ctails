@@ -44,7 +44,7 @@ export const buildSourceDeliveryCase = (
 		]),
 	);
 	files[EXCEPTIONS] = [];
-	files[source + "pages/config.mjs"] = {
+	files[source + "build/config.mjs"] = {
 		scripts,
 		...(includeDeferred
 			? {

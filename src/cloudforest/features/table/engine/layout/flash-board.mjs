@@ -248,28 +248,10 @@ export function calculateFittedFlashBoard(
 	const choices = isLargeBoard ? boardRule.large.wideColumnChoices : [null];
 	let board = null;
 	for (const columns of choices) {
-		let fitted = buildBoard(config, frame, input, first, band, columns);
-		if (findBoardProblems(fitted).length) {
-			let low = 0,
-				high = Math.ceil(first);
-			fitted = null;
-			while (high - low > 1) {
-				const width = Math.floor((high + low) / 2);
-				const candidate = buildBoard(
-					config,
-					frame,
-					input,
-					width,
-					band,
-					columns,
-				);
-				if (findBoardProblems(candidate).length) high = width;
-				else {
-					low = width;
-					fitted = candidate;
-				}
-			}
-		}
+		const fitted = calculateBoardWidth(
+			{ config, frame, input, first, band, columns },
+			findBoardProblems,
+		);
 		if (fitted && (!board || fitted.cardWidth > board.cardWidth))
 			board = fitted;
 	}
@@ -306,4 +288,26 @@ export function calculateFittedFlashBoard(
 		}
 	}
 	return { ...scene, ...findTableLayoutProblems(config, scene) };
+}
+
+function calculateBoardWidth(
+	{ config, frame, input, first, band, columns },
+	findBoardProblems,
+) {
+	let fitted = buildBoard(config, frame, input, first, band, columns);
+	if (findBoardProblems(fitted).length) {
+		let low = 0,
+			high = Math.ceil(first);
+		fitted = null;
+		while (high - low > 1) {
+			const width = Math.floor((high + low) / 2);
+			const candidate = buildBoard(config, frame, input, width, band, columns);
+			if (findBoardProblems(candidate).length) high = width;
+			else {
+				low = width;
+				fitted = candidate;
+			}
+		}
+	}
+	return fitted;
 }

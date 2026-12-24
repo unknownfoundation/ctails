@@ -189,7 +189,7 @@ it("uses the page registry path declared by the product", () => {
 		unlinkSync,
 		assemble,
 	} = buildSiteFixture();
-	const original = join(root, "src/cloudforest/pages.json");
+	const original = join(root, "src/cloudforest/page-registry.json");
 	const declared = "src/cloudforest/delivered-pages.json";
 
 	copyFileSync(original, join(root, declared));

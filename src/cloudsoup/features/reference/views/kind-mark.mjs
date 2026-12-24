@@ -1,2 +1,2 @@
-export const renderKindMark = (kind) =>
-	`<span class="mark" data-kind="${kind}" aria-hidden="true"></span>`;
+export const renderPanelKindMark = (panelKind) =>
+	`<span class="mark" data-kind="${panelKind}" aria-hidden="true"></span>`;

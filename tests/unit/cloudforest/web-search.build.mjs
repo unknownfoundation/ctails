@@ -2,7 +2,7 @@
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
 import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -134,7 +134,7 @@ function assertPauseOwlWake() {
 		Number(tokens.match(new RegExp(token + ":\\s*([\\d.]+)s"))?.[1]) * 1000;
 	const wake = runInNewContext(
 		builtFunctions([
-			"stopPageTask",
+			"clearPageTask",
 			"schedulePageTask",
 			"readPauseArt",
 			"paintClearedPauseOwl",
@@ -232,12 +232,12 @@ describe("The Forest web search in built files", () => {
 				},
 			},
 		});
-		const marker = [...listMarkupNodes(parse(markup))].find((node) =>
+		const marker = [...listMarkupNodes(parseHtml(markup))].find((node) =>
 			node.attributes?.class?.split(" ").includes("sp-suit"),
 		);
 		assert.equal(marker, undefined);
 		assert.ok(
-			[...listMarkupNodes(parse(read("index.html")))].some(
+			[...listMarkupNodes(parseHtml(read("index.html")))].some(
 				(node) => node.attributes?.id === "s-mushroom",
 			),
 		);

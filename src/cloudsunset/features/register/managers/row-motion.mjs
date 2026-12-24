@@ -1,4 +1,5 @@
 // Measure only the following rows, then replay their displacement after the disclosure changes the layout.
+import { FLIP_ROW_COUNT } from "../config/register-layout.mjs";
 import { scheduleFrame } from "../../../adapters/animation-frame.mjs";
 import { measureRowLayout } from "../adapters/register-controls.mjs";
 import { readRegisterBrowser } from "../adapters/register-page.mjs";
@@ -9,11 +10,9 @@ import {
 	readRowTop,
 } from "../views/following-rows.mjs";
 
-const FLIP_ROW_LIMIT = 16;
-
 export function measureFollowingRows(row, isAnimated) {
 	const followingRows = isAnimated
-		? readFollowingRows(row, FLIP_ROW_LIMIT)
+		? readFollowingRows(row, FLIP_ROW_COUNT)
 		: [];
 	return { followingRows, before: followingRows.map(readRowTop) };
 }

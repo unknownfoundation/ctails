@@ -1,6 +1,6 @@
 import {
 	formatLowerSearchText,
-	buildSearchIndex,
+	buildPreparedSearchIndex,
 } from "./engine/search-index.mjs";
 import { bindSearchManager } from "./search-manager.mjs";
 import {
@@ -29,7 +29,7 @@ export function bindSearch(page, layers) {
 	);
 }
 
-export function renderSearchIndex({
+export function buildRenderedSearchIndex({
 	areas,
 	uncovered,
 	home,
@@ -38,7 +38,7 @@ export function renderSearchIndex({
 	renderServiceRow,
 	renderUncoveredService,
 }) {
-	const prepared = buildSearchIndex(areas, uncovered, {
+	const prepared = buildPreparedSearchIndex(areas, uncovered, {
 		resolveAreaCycle,
 		compareNames,
 	});

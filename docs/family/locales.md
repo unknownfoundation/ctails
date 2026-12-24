@@ -27,7 +27,7 @@ For example, to give Soup its own skip label, add the product key and value to t
 "exampleLabel": "Skip to the reference"
 ```
 
-1. Open the [Soup page template](../../src/cloudsoup/pages/page.mjs) and replace the skip link’s word key in both its text and its source mark.
+1. Open the [Soup page template](../../src/cloudsoup/build/templates/page.mjs) and replace the skip link’s word key in both its text and its source mark.
 
    ```html
    <a class="skip" href="#main" data-label="panel.exampleLabel">${renderWord("panel.exampleLabel")}</a>

@@ -68,7 +68,7 @@ const buildValidInputs = () => {
 				layer: "cloud",
 				out: "cloudforest/style.css",
 			},
-			pageRegistry: "src/cloudforest/pages.json",
+			pageRegistry: "src/cloudforest/page-registry.json",
 			renderPages: () => 0,
 			screenStyles: { "screen.css": "src/screen.css" },
 		},
@@ -290,8 +290,8 @@ function* listMalformedValues(type, form, joinsPath = form === output) {
 export {
 	browserModule,
 	buildValidInputs,
-	fields,
 	FILE_SOURCE,
+	fields,
 	listMalformedValues,
 	output,
 	repositorySource,

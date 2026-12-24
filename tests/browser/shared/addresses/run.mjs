@@ -12,7 +12,7 @@ import {
 	readWindowShadowTokens,
 	PALETTE_FILES,
 } from "./visibility/read-shadow-tokens.mjs";
-import { listPublicProducts } from "../../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../../src/shared/build/places.mjs";
 import { browser } from "../browser-session.mjs";
 import { ROOT, RUN_FAILED } from "../../../../scripts/shared/testing/roots.mjs";
 import {
@@ -222,10 +222,10 @@ export const runAddressCases = async (args, identities) => {
 		plansOnly = values.plan;
 		if (
 			extra ||
-			(product !== "all" && !listPublicProducts().includes(product))
+			(product !== "all" && !listProductsInBarOrder().includes(product))
 		) {
 			throw new Error(
-				"choose all or one of " + listPublicProducts().join(", "),
+				"choose all or one of " + listProductsInBarOrder().join(", "),
 			);
 		}
 		scope = product;

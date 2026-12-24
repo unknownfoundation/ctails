@@ -1,6 +1,7 @@
+import { SERVICES_ID } from "../../consts/page-selectors.mjs";
 import { paintTopBarHeight } from "../../shared/header-size.mjs";
 
-export function bindPhoneLayersView({
+export function buildDrawerAndSearchLayerView({
 	behind,
 	drawer,
 	drawerSide,
@@ -38,7 +39,7 @@ export function bindPhoneLayersView({
 			drawer.setAttribute("role", "dialog");
 			drawer.setAttribute("aria-modal", "true");
 			drawer.setAttribute("data-window-open", "");
-			drawer.setAttribute("aria-labelledby", "services");
+			drawer.setAttribute("aria-labelledby", SERVICES_ID);
 			paintLayerInert(inert);
 			servicesButton.setAttribute("aria-expanded", "true");
 		},

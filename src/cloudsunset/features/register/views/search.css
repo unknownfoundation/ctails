@@ -31,9 +31,7 @@
 	outline: var(--line) solid var(--focus);
 	outline-offset: var(--ring-gap);
 }
-/* A pointer press places the caret without drawing a keyboard ring. */
 .find input[data-quiet-focus]:focus-visible {
-	outline: none;
 	box-shadow: none;
 }
 /* the status line keeps its height in every state, so nothing beside or under the field moves when it speaks */

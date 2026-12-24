@@ -33,7 +33,7 @@ import {
 import WEIGHT_BUDGETS from "../../shared/config/weight-budgets.mjs";
 import { WEIGHT_BUDGETS_FILE } from "../../shared/config/repository-layout.mjs";
 import {
-	CROSS_PRODUCT_OUTPUT,
+	FAMILY_OUTPUT_FOLDER,
 	readSiteBuild,
 } from "../../../src/shared/build/places.mjs";
 import { listDiscoveredProducts } from "../../shared/repository/product-discovery.mjs";
@@ -43,7 +43,7 @@ import { DELIVERY_SUPPORT } from "../../shared/config/delivery-support.mjs";
 import { DELIVERY } from "../site/settings.mjs";
 import { FAMILY_ASSET_PATHS } from "../../shared/config/asset-paths.mjs";
 
-import { listMarkupNodes, parse } from "../../../src/shared/build/html.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 import { calculateFirstLoadWeight } from "../../shared/delivery/first-load-weight.mjs";
 import {
 	buildScriptAddress,
@@ -59,7 +59,7 @@ const SCRIPT = /\.js$/;
 const QUERY_OR_FRAGMENT = /[?#]/;
 const REMOTE_ADDRESS = /^(?:[a-z]+:|\/\/)/i;
 const SHARED_SCRIPT_ADDRESS = new RegExp(
-	String.raw`(?<![\w/.-])(?:\.\./|/)?(${RegExp.escape(CROSS_PRODUCT_OUTPUT)}/[\w.%/-]+)`,
+	String.raw`(?<![\w/.-])(?:\.\./|/)?(${RegExp.escape(FAMILY_OUTPUT_FOLDER)}/[\w.%/-]+)`,
 	"gi",
 );
 const LOCAL_ASSET_ATTRIBUTES = [
@@ -72,7 +72,7 @@ const LOCAL_ASSET_ATTRIBUTES = [
 const renderPageAddresses = (html, attributes, resolveAddress) => {
 	const replacements = [];
 
-	for (const { attributeLocations } of listMarkupNodes(parse(html))) {
+	for (const { attributeLocations } of listMarkupNodes(parseHtml(html))) {
 		for (const attribute of attributes) {
 			const location = attributeLocations?.[attribute];
 			if (!location) continue;
@@ -116,7 +116,7 @@ const openDistributionInputs = (root, product) => {
 		source: resolveDistSource(root, product, {
 			assets: FAMILY_ASSET_PATHS,
 			delivery: DELIVERY,
-			familyOutput: CROSS_PRODUCT_OUTPUT,
+			familyOutput: FAMILY_OUTPUT_FOLDER,
 			availableProducts,
 		}),
 		made: {
@@ -395,7 +395,7 @@ class ProductDistribution {
 	}
 
 	retainOtherSharedAssets(pathsToKeep) {
-		const shared = CROSS_PRODUCT_OUTPUT + "/";
+		const shared = FAMILY_OUTPUT_FOLDER + "/";
 		const dependencies = new Map();
 		const retainResources = (path) => {
 			const { sizes } = this.readWeight(path, {
@@ -489,7 +489,7 @@ class ProductDistribution {
 	}
 
 	pruneSharedAssets(faultCount, retainedPaths) {
-		const sharedFolder = join(this.dist, CROSS_PRODUCT_OUTPUT);
+		const sharedFolder = join(this.dist, FAMILY_OUTPUT_FOLDER);
 
 		// An incomplete build cannot establish which shared files are unused.
 		if (faultCount || !this.files.existsSync(sharedFolder)) return;

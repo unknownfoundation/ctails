@@ -1,4 +1,4 @@
-/* The timer's motion: in its last ten seconds the pips pulse; a still timer holds them at the pulse's size. */
+/* A still timer retains the visual emphasis of the warning without motion. */
 .timer[data-signal="10"] .pips i {
 	animation: timer-pips-pulse var(--pulse) var(--e-in-out) infinite;
 }

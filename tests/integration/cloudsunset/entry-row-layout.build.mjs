@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { listMarkupNodes, parse } from "../../../src/shared/build/html.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 import { readSunsetFile } from "../../support/cloudsunset/read-sunset-file.mjs";
 
 it("gives the three lines of a narrow entry head one spacing step", () => {
 	const nodes = [
 		...listMarkupNodes(
-			parse(readSunsetFile("../../dist/cloudsunset/index.html")),
+			parseHtml(readSunsetFile("../../dist/cloudsunset/index.html")),
 		),
 	];
 	const entry = nodes.find((node) => node.attributes?.id === "qldb");

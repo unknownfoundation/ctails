@@ -1,5 +1,5 @@
 // A covered table accepts presses only on the active window or cover and the table controls.
-import { PAGE_SCREEN } from "../../../consts/game-vocabulary.mjs";
+import { PAGE_SCREEN, ACTION_PAUSE } from "../../../consts/game-vocabulary.mjs";
 import { playing, reviewing } from "./table-opening.mjs";
 import { main, table, findElement } from "../../../board-page.mjs";
 import { showEndConfirmation, showRulesFromTable } from "./pause.mjs";
@@ -11,7 +11,7 @@ import {
 import { ABANDON } from "../engine/table.mjs";
 import { startConfirmedRestart } from "./table-leaving.mjs";
 import { applyStoredTableFocus, focusQuiet } from "./focus.mjs";
-import { motionBusy } from "./table-motion.mjs";
+import { isMotionBusy } from "./table-motion.mjs";
 import { tableScene } from "./table-painting.mjs";
 import { applyWaitingHandToggle } from "./seats.mjs";
 import { onTableCardPress } from "./question-window.mjs";
@@ -71,12 +71,16 @@ export function onTablePress(event) {
 	if (command === "pause") {
 		if (readTableCover(table)) return startPlayingAgain();
 		applyStoredTableFocus(control, event);
-		return applyPlayIntent("pause");
+		return applyPlayIntent(ACTION_PAUSE);
 	}
 	if (command === "end") return showEndConfirmation();
 	if (command === "abandon") return applyPlayIntent(ABANDON);
-	if (readTableCover(table) || (motionBusy && !isQuestionControl(control)))
+	if (readTableCover(table) || (isMotionBusy && !isQuestionControl(control)))
 		return;
+	return onPlayControlPress(control, event);
+}
+
+function onPlayControlPress(control, event) {
 	const kind = readPlayControlKind(control);
 	if (kind === "draw") {
 		const draw = tableScene.controls.find(

@@ -3,11 +3,11 @@ import { MILLISECONDS_PER_SECOND } from "../../shared/consts/time.mjs";
 const NO_SCRIPT = "noscript";
 export let reviewParameters;
 export let parameters;
-export let frozen;
+export let reviewState;
 
-export const findElement = (selector, root = document) =>
+export const readQuizElement = (selector, root = document) =>
 	root.querySelector(selector);
-export const selectElements = (selector, root = document) => [
+export const listQuizElements = (selector, root = document) => [
 	...root.querySelectorAll(selector),
 ];
 export let world;
@@ -56,20 +56,20 @@ export function readGzipJson(text) {
 export function startQuizPage(settings, readQuizElements) {
 	reviewParameters = settings.params;
 	parameters = settings.reviewQuery;
-	frozen = parameters.get(reviewParameters.state);
-	if (frozen === NO_SCRIPT) {
+	reviewState = parameters.get(reviewParameters.state);
+	if (reviewState === NO_SCRIPT) {
 		document.documentElement.className = "no-js";
 		return false;
 	}
-	world = findElement(".world");
+	world = readQuizElement(".world");
 	({ questionCards, end } = readQuizElements());
 	sound = window.CTales?.balloonSound || {
 		play() {},
 		applySoundPreference() {},
 		isOn: () => false,
 	};
-	words = JSON.parse(findElement("#script-words").textContent);
-	rules = JSON.parse(findElement("#rules").textContent);
+	words = JSON.parse(readQuizElement("#script-words").textContent);
+	rules = JSON.parse(readQuizElement("#rules").textContent);
 	css = getComputedStyle(document.documentElement);
 	return true;
 }

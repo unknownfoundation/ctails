@@ -12,7 +12,7 @@ import { formatLowerSearchText } from "../engine/search-matches.mjs";
 import { buildDayAnnouncement } from "../views/day-announcement.mjs";
 import { paintDialAvailable, paintDialVisible } from "../views/dial-state.mjs";
 import { paintSearchName } from "../views/search-results.mjs";
-import { bindRegisterAddress, parseAddressDay } from "./address.mjs";
+import { bindRegisterAddress, resolveAddressDay } from "./address.mjs";
 import { bindEntryContext } from "./addressed-entry-context.mjs";
 import { stopLiveCounts } from "./counts.mjs";
 import { bindDayScene, showRegisterDay } from "./day-display.mjs";
@@ -28,14 +28,20 @@ export function startRegisterPage(
 	browser = globalThis,
 ) {
 	const { document } = browser;
-	const words = readRegisterPayload(document);
-	const calendar = buildRegisterDays(words);
+	const registerPayload = readRegisterPayload(document);
+	const calendar = buildRegisterDays(registerPayload);
 	const elements = readRegisterElements(document);
 	for (const { row, name } of readUnindexedRowNames(elements.rows))
 		paintSearchName(row, formatLowerSearchText(name));
-	const said = buildDayAnnouncement(document);
+	const announcementElement = buildDayAnnouncement(document);
 	bindRegisterPage(
-		{ ...calendar, words, params: settings.params, ...elements, said },
+		{
+			...calendar,
+			registerPayload,
+			params: settings.params,
+			...elements,
+			announcementElement,
+		},
 		browser,
 	);
 	bindDayScene(showSceneDay);
@@ -54,7 +60,7 @@ export function bindRegisterControls(layout) {
 }
 
 export function buildAddressedWalk(value) {
-	const day = parseAddressDay(value);
+	const day = resolveAddressDay(value);
 	return () => {
 		if (day !== null) showRegisterDay(day);
 	};

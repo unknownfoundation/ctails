@@ -1,5 +1,5 @@
 // Static evidence holds literal reader text. Dynamic results need a browser observation.
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 import {
 	isCode,
 	readNonJsonInlineScriptBody,
@@ -274,7 +274,7 @@ const checkMarkup = (text, base, { attributes, checkers }) => {
 	// An interpolated template can complete an opening tag from another string fragment.
 	if (ATTRIBUTE_FRAGMENT.test(text))
 		text = "<interface-slot " + text + (text.includes(">") ? "" : ">");
-	for (const node of listMarkupNodes(parse(text)))
+	for (const node of listMarkupNodes(parseHtml(text)))
 		checkMarkupNode(node, base + node.line - 1, {
 			attributes,
 			markupChecks: checkers,

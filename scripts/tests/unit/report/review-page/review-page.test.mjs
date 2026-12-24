@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { Script } from "node:vm";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
 import { reviewIndex } from "../../../../report/review-page/review-index.mjs";
@@ -111,7 +111,7 @@ describe("review page", () => {
 		assert.equal(run.status, 0);
 		const html = readFileSync(join(dir, "review.html"), "utf8");
 		assert.match(html, /0 pairs, 0 groups, 0 omitted/);
-		const script = [...listMarkupNodes(parse(html))].find(
+		const script = [...listMarkupNodes(parseHtml(html))].find(
 			(node) => node.name === "script",
 		);
 		const count = { textContent: "" };
@@ -179,7 +179,9 @@ describe("review page", () => {
 		assert.equal(run.status, 0, run.stderr);
 		assert.match(run.stdout, /5 pairs, 4 groups/);
 		const nodes = [
-			...listMarkupNodes(parse(readFileSync(join(dir, "review.html"), "utf8"))),
+			...listMarkupNodes(
+				parseHtml(readFileSync(join(dir, "review.html"), "utf8")),
+			),
 		];
 		const tags = (name) => nodes.filter((n) => n.name === name);
 		assert.equal(tags("article").length, 4);

@@ -1,4 +1,5 @@
 // A group's drawing can play again after leaving the window whole.
+import { IN_VIEW_SHARE } from "../config/scene-motion.mjs";
 import {
 	hasVisibilityObserver,
 	bindSceneVisibility,
@@ -7,8 +8,6 @@ import {
 	paintDrawingArmed,
 	paintDrawingPlaying,
 } from "../views/scene-state.mjs";
-
-const IN_VIEW_SHARE = 0.6;
 
 export function bindGroupDrawings(readGroupDrawings, browser) {
 	if (!hasVisibilityObserver(browser)) return;

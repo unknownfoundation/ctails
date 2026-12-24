@@ -3,7 +3,7 @@ import {
 	showAnswerStorageNotice,
 	startLostGameRecovery,
 } from "./lost-game.mjs";
-import { history, startAnswerIndex } from "./answer-index.mjs";
+import { answerHistory, startAnswerIndex } from "./answer-index.mjs";
 import { SETUP_PAGE_COUNT } from "../../../config/setup.mjs";
 import { ALL_AREAS } from "../consts/setup-choices.mjs";
 import {
@@ -16,14 +16,14 @@ import {
 } from "../../../board-page.mjs";
 import {
 	setupDialogElement,
-	suggestName,
-	named,
+	applySeatNameSuggestion,
+	applySeatNameLabels,
 	portraitOptions,
-	paintPortraitChoice,
 	readChosenSetupValue,
 	readSetupSeconds,
 	paintSetupPrompt,
 } from "./setup.mjs";
+import { paintPortraitChoice } from "../views/setup-dialog.mjs";
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
 import { loadDecks, showPartError, decks } from "../../../adapters/parts.mjs";
 import { gameData } from "../../../game-tables.mjs";
@@ -36,7 +36,7 @@ import {
 import { buildTableSettings } from "../../../adapters/table-settings.mjs";
 import { readPreferenceOrigin } from "../adapters/preference-origin.mjs";
 import {
-	writeAreaSettingListeners,
+	bindAreaSettingListeners,
 	isAreaPressed,
 	readAreaChips,
 	readAreaId,
@@ -80,10 +80,10 @@ export function bindAreas({
 export let areasParameter;
 let areaBox;
 export let areaChips;
-export let reviewSetup;
+export let isSetupReviewActive;
 
-export let checkpoints;
-export let preferences;
+export let checkpointStore;
+export let tableSettingsStore;
 export let populatedAreas;
 export function readSetupAreas() {
 	const asked = address.get(areasParameter);
@@ -117,7 +117,7 @@ export function applyRestoredSettings(gameId, allow, replay) {
 	const initialAreas = readSetupAreas();
 	const draft =
 		replay ??
-		preferences.buildNewTableSettings(
+		tableSettingsStore.buildNewTableSettings(
 			buildOpeningSettings({
 				game: gameId,
 				rule,
@@ -144,8 +144,8 @@ export function applyRestoredSettings(gameId, allow, replay) {
 		requested = rule.defaultListEntries;
 	lengthChoice = requested ? { unit: rule.unit, value: requested } : null;
 	paintDraftNames(setupDialogElement, selectElements, draft.names, (field) => {
-		if (!reviewSetup && !replay) suggestName(field);
-		named(field);
+		if (!isSetupReviewActive && !replay) applySeatNameSuggestion(field);
+		applySeatNameLabels(field);
 	});
 	const used = new Set(replay?.seats.flatMap((row) => row.animals) ?? []);
 	const available = portraitOptions
@@ -175,7 +175,7 @@ const formatOfferReason = (code) =>
 		"offer." +
 			code.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase()),
 	);
-export function paintAreasLine() {
+export function showAreasLine() {
 	if (!areaBox) return;
 	const { game: gameId } = readOfferDialog(setupDialogElement),
 		ids = readSelectedAreas(),
@@ -199,7 +199,7 @@ export function paintAreasLine() {
 		const loadSelection = async () => {
 			if (!isOfferStillSelected()) return;
 			await loadDecks(ids);
-			if (isOfferStillSelected()) paintAreasLine();
+			if (isOfferStillSelected()) showAreasLine();
 		};
 		loadSelection().catch((error) => {
 			if (isOfferStillSelected())
@@ -217,7 +217,7 @@ export function paintAreasLine() {
 		seats,
 		answerSeconds: readSetupSeconds(),
 		services: rule.listKits ? lengthChoice?.value : undefined,
-		histories: history.histories(ids),
+		histories: answerHistory.histories(ids),
 	});
 	applyLengthChoices(rule, currentOffer);
 	let disabled = !isOfferReady(rule, currentOffer);
@@ -260,7 +260,7 @@ export function applyAskedAreas(list) {
 			paintAreaPress(findAreaChip(id), true);
 		});
 	}
-	paintAreasLine();
+	showAreasLine();
 }
 
 export function startAreas() {
@@ -270,7 +270,7 @@ export function startAreas() {
 		findElement,
 		selectElements,
 	));
-	reviewSetup =
+	isSetupReviewActive =
 		["setup", "end"].includes(address.get(parameterNames.screen)) ||
 		[
 			parameterNames.state,
@@ -281,16 +281,16 @@ export function startAreas() {
 			parameterNames.services,
 			parameterNames.notice,
 		].some((key) => address.has(key));
-	const storageSource = readPreferenceOrigin(reviewSetup);
+	const storageSource = readPreferenceOrigin(isSetupReviewActive);
 
-	checkpoints = startLostGameRecovery({
+	checkpointStore = startLostGameRecovery({
 		source: storageSource,
 		readAreas: readSetupAreas,
 		startTable: () => startGame(),
-		readReviewSetup: () => reviewSetup,
+		isSetupReview: () => isSetupReviewActive,
 	});
 	startAnswerIndex(storageSource, showAnswerStorageNotice);
-	preferences = buildTableSettings({
+	tableSettingsStore = buildTableSettings({
 		...storageSource,
 		maximumCharacters: gameData.shared.seatNames?.maximumCharacters,
 		maximumSeats: Math.max(
@@ -302,7 +302,7 @@ export function startAreas() {
 		.filter((area) => area !== ALL_AREAS);
 	lengthChoice = null;
 	if (areaBox) {
-		writeAreaSettingListeners(
+		bindAreaSettingListeners(
 			setupDialogElement,
 			selectElements,
 			areaChips,
@@ -310,9 +310,9 @@ export function startAreas() {
 			{
 				onLength: (value) => {
 					lengthChoice.value = value;
-					paintAreasLine();
+					showAreasLine();
 				},
-				onOffer: paintAreasLine,
+				onOffer: showAreasLine,
 				onArea: (area) => {
 					onAreaPress(area);
 					play("choose");
@@ -322,7 +322,7 @@ export function startAreas() {
 						!gameData.offers[readOfferDialog(setupDialogElement).game].listKits
 					)
 						lengthChoice = null;
-					paintAreasLine();
+					showAreasLine();
 				},
 			},
 		);
@@ -406,5 +406,5 @@ function onAreaPress(id) {
 		paintAreaPress(chip, !isAreaPressed(chip));
 		paintAreaPress(all, false);
 	}
-	paintAreasLine();
+	showAreasLine();
 }

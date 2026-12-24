@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildRegisterDayProjection } from "../../../../../../src/cloudsunset/features/register/engine/build-register-day-projection.mjs";
 
-const words = {
+const registerPayload = {
 	next: 1,
 	ends: "ends",
 	ended: "ended",
@@ -30,7 +30,7 @@ const dated = entryRecords.map(({ id, end }) => ({ id, end, isNext: true }));
 const cells = [{ group: groups[0] }];
 const project = (day) =>
 	buildRegisterDayProjection(day, {
-		checkedIndex: 1,
+		checkedDayIndex: 1,
 		ends: [3, 6],
 		groups,
 		formatDaysLeft: (left) => daysText.get(left),
@@ -41,7 +41,7 @@ const project = (day) =>
 				[3, "near"],
 				[6, "set"],
 			]).get(index),
-		words,
+		registerPayload,
 		entryRecords,
 		versionRecords: [],
 		dated,

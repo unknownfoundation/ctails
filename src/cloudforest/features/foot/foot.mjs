@@ -1,7 +1,7 @@
 // The foot: the family's one design (src/shared/build/foot.mjs) in Forest's dress (three firs at the clearing's edge, then
 // one row, centred, stacked on a phone): the two lines, the maker (a new tab), and "About this page" (a button where
 // the script is; on the deck's sheet a link to the page that holds the dialog). Its words are the family's one text.
-import { renderFoot as siteFoot } from "../../../shared/build/foot.mjs";
+import { renderFoot as renderFamilyFoot } from "../../../shared/build/foot.mjs";
 
 const ABOUT_PAGE = "index.html#about";
 
@@ -21,7 +21,7 @@ function renderFoot({
 		? `<a class="press-control ft-about" href="${ABOUT_PAGE}">${aboutLabel}</a>`
 		: `<button class="press-control ft-about" type="button" data-opens="about" aria-haspopup="dialog">${aboutLabel}</button>`;
 	return (
-		siteFoot({
+		renderFamilyFoot({
 			templatePath,
 			...buildStamp,
 			page: "cloudforest/index.html",

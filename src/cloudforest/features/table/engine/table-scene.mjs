@@ -4,6 +4,16 @@ import {
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
 	GAME,
+	VERDICT_LATE,
+	PHASE_OWING,
+	PHASE_SUIT,
+	COVER_REASON_AWAY,
+	COVER_REASON_PAUSE,
+	COVER_REASON_SLEEP,
+	ACTION_CLOCK,
+	ACTION_CHOOSE,
+	ACTION_REMOVE,
+	ACTION_PLAY,
 } from "../../../consts/game-vocabulary.mjs";
 
 const PROMPT_HASH_MULTIPLIER = 31;
@@ -25,18 +35,7 @@ export function findSeatSignals(table, actions) {
 
 export function findShortOwlKey(table, key) {
 	if (table.covers.length) return "pause";
-	if (table.game === GAME.lastCard) {
-		const kind =
-			table.question && table.cardPlaces?.[table.question.placeId]?.kind;
-		if (key === "take.king" && table.owed[table.turnSeat][0].count === 2)
-			return "takeTwo";
-		if (kind === "king" && key === "verdict.wrong") return "missedKing";
-		if (kind === "king" && key.startsWith("question.")) return "king";
-		if (table.question) return table.lastCard.followSuit ? "choose" : null;
-		if (key === "choose")
-			return table.lastCard.followSuit ? "choose" : "opening";
-		if (["draw", "suit"].includes(key)) return key;
-	}
+	if (table.game === GAME.lastCard) return findLastCardOwlKey(table, key);
 	if (
 		(table.game === GAME.ladder && key === "choose") ||
 		(table.game === GAME.flash && key === "flashChoose")
@@ -47,12 +46,12 @@ export function findShortOwlKey(table, key) {
 
 export function buildBoardScene({
 	pileLayers,
-	decksLeft: countDecksLeft,
-	collectStandings: buildCollectStandings,
-	rankedReportRows: buildRankedReportRows,
-	places: buildPlaces,
+	countDecksLeft,
+	buildCollectStandings,
+	buildRankedReportRows,
+	buildPlaces,
 	STATE_QUESTION: stateQuestion,
-	tableOwlKey: findOwlPromptKey,
+	findOwlPromptKey,
 }) {
 	function buildSceneStandings(table, rule, signals) {
 		const standings = rule.rank
@@ -91,19 +90,12 @@ export function buildBoardScene({
 		},
 	) {
 		const controls = actions
-			.filter((action) => action.type !== "clock")
+			.filter((action) => action.type !== ACTION_CLOCK)
 			.map((action) => ({ target: resolveControlTarget(action), action }));
-		const turn = table.turnSeat;
-		const debt = table.owed?.[turn]?.[0];
-		const count = table.zones.deck?.length ?? 0;
-		const isDeckArrowShown =
-			count > 0 && controls.some(({ action }) => action.type === "draw");
-		const top = table.zones.pile?.at(-1);
-		const followSuit = table.lastCard?.followSuit;
-		const followMark =
-			top && followSuit && table.cardPlaces[top].suit !== followSuit
-				? followSuit
-				: null;
+		const { debt, count, isDeckArrowShown, followMark } = buildSceneDeck(
+			table,
+			controls,
+		);
 		const stumps =
 			table.report?.places.map(({ seat, place }) => ({
 				seat,
@@ -111,55 +103,30 @@ export function buildBoardScene({
 				animated: place === table.rules.shared.firstPlace,
 			})) ?? [];
 		const moves = buildSceneMoves(table, events);
-		const cover = ["sleep", "away", "pause"].find((reason) =>
-			table.covers.includes(reason),
-		);
-		const key = events.some((event) => event.type === "rebuilt")
-			? "rebuilt"
-			: table.phase === "owing" && debt
-				? "take." + debt.reason
-				: table.finishingRound && !table.question
-					? "round.finishing"
-					: findOwlPromptKey(table, actions);
+		const cover = [
+			COVER_REASON_SLEEP,
+			COVER_REASON_AWAY,
+			COVER_REASON_PAUSE,
+		].find((reason) => table.covers.includes(reason));
+		const key = findScenePromptKey(table, events, {
+			debt,
+			actions,
+			findOwlPromptKey,
+		});
 		const signals = findSeatSignals(table, actions);
-		const actor = signals.actor ?? signals.inTurn;
-		const focused = actions.find(
-			(action) => action.type === "play" && action.id === focusedCard,
-		);
-		const fields = {
-			seat: actor,
-			shortKey: findShortOwlKey(table, key),
-			questionId: table.question?.id ?? null,
-			focusedCard: focused?.id ?? null,
-			portrait: table.seats.find((row) => row.id === actor)?.animals[0],
-			taken: table.takenThisTurn ?? 0,
-		};
-		const short = "table." + fields.shortKey;
-		if (boardLines[short])
-			fields.shortVariant = buildPrompt(table, short, boardLines).variant;
+		const fields = buildOwlPromptFields(table, actions, {
+			signals,
+			key,
+			focusedCard,
+			boardLines,
+		});
 		const { standings, plates } = buildSceneStandings(table, rule, signals);
 		const captions = buildSceneCaptions(table, areCaptionsShown);
 		const decks = table.zones.deck ? countDecksLeft(table) : null;
-		const lit = controls
-			.filter(
-				({ action, target }) =>
-					target === "deck" ||
-					["choose", "play", "remove"].includes(action.type),
-			)
-			.map((control) => control.target);
-		const focus = lit.find((target) => target !== "deck") ?? lit[0] ?? null;
-		// The light names where a press is wanted: a bright light on every hand whose cards can be pressed and on the deck when it
-		// can be pressed, a dim one on the seat in turn when its own hand waits; the plate's edge stays the turn's mark.
-		const findCardSeat = (id) =>
-			table.seats.find(({ id: seat }) =>
-				table.zones[formatHandZone(seat)]?.includes(id),
-			)?.id;
-		const lights = {
-			actor: signals.inTurn ?? null,
-			seats: cover ? [] : [...new Set(lit.map(findCardSeat).filter(Boolean))],
-			deck: !cover && lit.includes("deck"),
-		};
-		if (signals.gold) lit.push("plate:" + signals.gold);
+		const { lit, lights, focus } = buildSceneLights(table, controls, {
+			cover,
+			signals,
+		});
 		return {
 			controls,
 			lit,
@@ -179,7 +146,9 @@ export function buildBoardScene({
 					: table.question.revealed
 						? "verdict"
 						: stateQuestion,
-			handsInert: Boolean(cover || table.question || table.phase === "suit"),
+			handsInert: Boolean(
+				cover || table.question || table.phase === PHASE_SUIT,
+			),
 			dealOwl: moves.some(
 				(move) => move.kind === "deal" || move.kind === "board-deal",
 			)
@@ -237,9 +206,8 @@ function buildSceneMoves(_table, events) {
 }
 
 function buildSceneCues(table, events, previous) {
-	const buildCue = (name, after) => ({ name, after });
 	const isLate =
-		table.question?.judged && table.results.at(-1)?.outcome === "late";
+		table.question?.judged && table.results.at(-1)?.outcome === VERDICT_LATE;
 	return events.flatMap((event) => {
 		switch (event.type) {
 			case "signal":
@@ -247,27 +215,9 @@ function buildSceneCues(table, events, previous) {
 			case "picksChanged":
 				return buildCue(previous?.question?.picks.length ? "change" : "choose");
 			case "answerShown":
-				return isLate
-					? []
-					: [
-							buildCue(table.flash ? "flip" : "confirm"),
-							...(table.lastCard ? [buildCue("turn", "cardTurn")] : []),
-						];
+				return buildAnswerShownCues(table, isLate);
 			case "verdict":
-				return event.seatOutcomes
-					.filter((row) => row.outcome !== "late")
-					.map((row) =>
-						buildCue(
-							row.outcome === VERDICT_RIGHT
-								? table.ladder
-									? "climb"
-									: VERDICT_RIGHT
-								: VERDICT_WRONG,
-							table.lastCard && !previous?.question?.revealed
-								? "verdict"
-								: undefined,
-						),
-					);
+				return buildVerdictCues(table, event, previous);
 			case "turnOpened":
 				return previous && table.rules.game.handSize ? [buildCue("pass")] : [];
 			default: {
@@ -289,13 +239,46 @@ function buildSceneCues(table, events, previous) {
 	});
 }
 
+function buildOwlPromptFields(
+	table,
+	actions,
+	{ signals, key, focusedCard, boardLines },
+) {
+	const actor = signals.actor ?? signals.inTurn;
+	const focused = actions.find(
+		(action) => action.type === ACTION_PLAY && action.id === focusedCard,
+	);
+	const fields = {
+		seat: actor,
+		shortKey: findShortOwlKey(table, key),
+		questionId: table.question?.id ?? null,
+		focusedCard: focused?.id ?? null,
+		portrait: table.seats.find((row) => row.id === actor)?.animals[0],
+		taken: table.takenThisTurn ?? 0,
+	};
+	const short = "table." + fields.shortKey;
+	if (boardLines[short])
+		fields.shortVariant = buildPrompt(table, short, boardLines).variant;
+	return fields;
+}
+
+function buildAnswerShownCues(table, isLate) {
+	return isLate
+		? []
+		: [
+				buildCue(table.flash ? "flip" : "confirm"),
+				...(table.lastCard ? [buildCue("turn", "cardTurn")] : []),
+			];
+}
+
 function resolveControlTarget(action) {
 	if (
 		action.type === "draw" ||
 		(action.type === "take" && action.source === "deck")
 	)
 		return "deck";
-	if (["choose", "play", "remove"].includes(action.type)) return action.id;
+	if ([ACTION_CHOOSE, ACTION_PLAY, ACTION_REMOVE].includes(action.type))
+		return action.id;
 	return action.suit ?? action.choice ?? action.type;
 }
 
@@ -309,3 +292,85 @@ function buildSceneCaptions(table, areCaptionsShown) {
 	}
 	return captions;
 }
+
+function findLastCardOwlKey(table, key) {
+	const kind =
+		table.question && table.cardPlaces?.[table.question.placeId]?.kind;
+	if (key === "take.king" && table.owed[table.turnSeat][0].count === 2)
+		return "takeTwo";
+	if (kind === "king" && key === "verdict.wrong") return "missedKing";
+	if (kind === "king" && key.startsWith("question.")) return "king";
+	if (table.question) return table.lastCard.followSuit ? "choose" : null;
+	if (key === "choose") return table.lastCard.followSuit ? "choose" : "opening";
+	if (["draw", "suit"].includes(key)) return key;
+	return table.collect && key === "source" ? key : null;
+}
+
+function buildSceneDeck(table, controls) {
+	const turn = table.turnSeat;
+	const debt = table.owed?.[turn]?.[0];
+	const count = table.zones.deck?.length ?? 0;
+	const isDeckArrowShown =
+		count > 0 && controls.some(({ action }) => action.type === "draw");
+	const top = table.zones.pile?.at(-1);
+	const followSuit = table.lastCard?.followSuit;
+	const followMark =
+		top && followSuit && table.cardPlaces[top].suit !== followSuit
+			? followSuit
+			: null;
+	return { debt, count, isDeckArrowShown, followMark };
+}
+
+function findScenePromptKey(
+	table,
+	events,
+	{ debt, actions, findOwlPromptKey },
+) {
+	return events.some((event) => event.type === "rebuilt")
+		? "rebuilt"
+		: table.phase === PHASE_OWING && debt
+			? "take." + debt.reason
+			: table.finishingRound && !table.question
+				? "round.finishing"
+				: findOwlPromptKey(table, actions);
+}
+
+function buildSceneLights(table, controls, { cover, signals }) {
+	const lit = controls
+		.filter(
+			({ action, target }) =>
+				target === "deck" ||
+				[ACTION_CHOOSE, ACTION_PLAY, ACTION_REMOVE].includes(action.type),
+		)
+		.map((control) => control.target);
+	const focus = lit.find((target) => target !== "deck") ?? lit[0] ?? null;
+	// The plate's edge marks the turn independently of which cards can be pressed.
+	const findCardSeat = (id) =>
+		table.seats.find(({ id: seat }) =>
+			table.zones[formatHandZone(seat)]?.includes(id),
+		)?.id;
+	const lights = {
+		actor: signals.inTurn ?? null,
+		seats: cover ? [] : [...new Set(lit.map(findCardSeat).filter(Boolean))],
+		deck: !cover && lit.includes("deck"),
+	};
+	if (signals.gold) lit.push("plate:" + signals.gold);
+	return { lit, lights, focus };
+}
+
+function buildVerdictCues(table, event, previous) {
+	return event.seatOutcomes
+		.filter((row) => row.outcome !== VERDICT_LATE)
+		.map((row) =>
+			buildCue(
+				row.outcome === VERDICT_RIGHT
+					? table.ladder
+						? "climb"
+						: VERDICT_RIGHT
+					: VERDICT_WRONG,
+				table.lastCard && !previous?.question?.revealed ? "verdict" : undefined,
+			),
+		);
+}
+
+const buildCue = (name, after) => ({ name, after });

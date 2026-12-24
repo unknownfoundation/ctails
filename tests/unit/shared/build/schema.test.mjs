@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	checkSchema,
-	requireValidRecord,
+	requireValidSchema,
+	checkRecord,
 	SchemaError,
 } from "../../../../src/shared/build/schema.mjs";
 
 it("refuses an unknown schema keyword at the property that declares it", () => {
 	assert.throws(
 		() =>
-			checkSchema({
+			requireValidSchema({
 				properties: { seats: { type: "integer", unknownLimit: 4 } },
 			}),
 		(error) =>
@@ -20,13 +20,13 @@ it("refuses an unknown schema keyword at the property that declares it", () => {
 
 it("accepts the same schema with an explicitly ignored generator annotation", () => {
 	assert.deepEqual(
-		requireValidRecord({ type: "integer", generatorNote: "Seat count" }, 3, {
+		checkRecord({ type: "integer", generatorNote: "Seat count" }, 3, {
 			ignore: ["generatorNote"],
 		}),
 		[],
 	);
 	assert.throws(
-		() => checkSchema({ type: "integer" }, { ignore: ["type"] }),
+		() => requireValidSchema({ type: "integer" }, { ignore: ["type"] }),
 		/validator knows and holds/,
 	);
 });
@@ -39,12 +39,8 @@ it("accepts a complete record and reports the path of a field with the wrong typ
 		additionalProperties: false,
 	};
 
-	assert.deepEqual(requireValidRecord(schema, { seats: 2 }), []);
-	const findings = requireValidRecord(
-		schema,
-		{ seats: "2" },
-		{ root: "table" },
-	);
+	assert.deepEqual(checkRecord(schema, { seats: 2 }), []);
+	const findings = checkRecord(schema, { seats: "2" }, { root: "table" });
 	assert.equal(findings.length, 1);
 	assert.match(findings[0], /table\.seats.*integer/);
 });
@@ -84,7 +80,7 @@ it("reports malformed schema forms at their declared location", () => {
 		],
 	]) {
 		assert.throws(
-			() => checkSchema(schema),
+			() => requireValidSchema(schema),
 			(error) => {
 				assert.equal(error.name, "SchemaError");
 				assert.equal(error.findings.length, 1);
@@ -103,19 +99,19 @@ it("accepts the known dialect, a list of types, and an item count of zero", () =
 		minItems: 0,
 		items: { type: "string" },
 	};
-	assert.deepEqual(requireValidRecord(schema, []), []);
-	assert.deepEqual(requireValidRecord(schema, null), []);
+	assert.deepEqual(checkRecord(schema, []), []);
+	assert.deepEqual(checkRecord(schema, null), []);
 });
 
 it("requires exactly one alternative and reports the reasons in declaration order", () => {
 	const schema = {
 		oneOf: [{ type: "integer" }, { type: "number", exclusiveMinimum: 0 }],
 	};
-	assert.deepEqual(requireValidRecord(schema, 0), []);
-	assert.deepEqual(requireValidRecord(schema, 1), [
+	assert.deepEqual(checkRecord(schema, 0), []);
+	assert.deepEqual(checkRecord(schema, 1), [
 		"$: matches 2 of the 2 alternatives of oneOf, which allows exactly one",
 	]);
-	assert.deepEqual(requireValidRecord(schema, "one"), [
+	assert.deepEqual(checkRecord(schema, "one"), [
 		"$: matches none of the 2 alternatives of oneOf (1: $: is string, the schema says integer; 2: $: is string, the schema says number)",
 	]);
 });
@@ -127,8 +123,8 @@ it("reports missing fields and unnamed fields without rejecting named properties
 		required: ["name"],
 		additionalProperties: false,
 	};
-	assert.deepEqual(requireValidRecord(schema, { name: "Table" }), []);
-	assert.deepEqual(requireValidRecord(schema, { seats: 4 }), [
+	assert.deepEqual(checkRecord(schema, { name: "Table" }), []);
+	assert.deepEqual(checkRecord(schema, { seats: 4 }), [
 		'$: lacks "name"',
 		'$: holds "seats", which the schema does not name',
 	]);
@@ -136,17 +132,14 @@ it("reports missing fields and unnamed fields without rejecting named properties
 
 it("names an extra field when the schema forbids additional properties and declares none", () => {
 	assert.deepEqual(
-		requireValidRecord(
-			{ type: "object", additionalProperties: false },
-			{ extra: 1 },
-		),
+		checkRecord({ type: "object", additionalProperties: false }, { extra: 1 }),
 		['$: holds "extra", which the schema does not name'],
 	);
 });
 
 it("accepts an empty object when the schema forbids additional properties and declares none", () => {
 	assert.deepEqual(
-		requireValidRecord({ type: "object", additionalProperties: false }, {}),
+		checkRecord({ type: "object", additionalProperties: false }, {}),
 		[],
 	);
 });
@@ -159,11 +152,11 @@ it("checks array size, the prefix member and subsequent members at their own pat
 		prefixItems: [{ type: "string" }],
 		items: { type: "integer" },
 	};
-	assert.deepEqual(requireValidRecord(schema, ["Name", 1]), []);
-	assert.deepEqual(requireValidRecord(schema, []), [
+	assert.deepEqual(checkRecord(schema, ["Name", 1]), []);
+	assert.deepEqual(checkRecord(schema, []), [
 		"$: holds 0 items, the schema asks for at least 1",
 	]);
-	assert.deepEqual(requireValidRecord(schema, [false, "one", 2]), [
+	assert.deepEqual(checkRecord(schema, [false, "one", 2]), [
 		"$: holds 3 items, the schema allows at most 2",
 		"$[0]: is boolean, the schema says string",
 		"$[1]: is string, the schema says integer",
@@ -171,12 +164,10 @@ it("checks array size, the prefix member and subsequent members at their own pat
 });
 
 it("refuses values outside an enumeration and treats an empty enumeration as admitting nothing", () => {
-	assert.deepEqual(requireValidRecord({ enum: ["one"] }, "one"), []);
-	assert.deepEqual(requireValidRecord({ enum: ["one", 2] }, "other"), [
+	assert.deepEqual(checkRecord({ enum: ["one"] }, "one"), []);
+	assert.deepEqual(checkRecord({ enum: ["one", 2] }, "other"), [
 		'$: "other" is not one of one, 2',
 	]);
-	assert.deepEqual(requireValidRecord({ enum: [] }, 1), [
-		"$: 1 is not one of ",
-	]);
-	assert.throws(() => requireValidRecord({ unrecognized: 1 }, 1), SchemaError);
+	assert.deepEqual(checkRecord({ enum: [] }, 1), ["$: 1 is not one of "]);
+	assert.throws(() => checkRecord({ unrecognized: 1 }, 1), SchemaError);
 });

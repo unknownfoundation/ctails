@@ -1,7 +1,7 @@
 // The family crawler template serves standalone pages and the assembled host.
 import { buildSourceFileReader, ROOT } from "./source-files.mjs";
 import { readSourceRecord } from "./source-record.mjs";
-import { parse, listMarkupNodes } from "./html.mjs";
+import { parseHtml, listMarkupNodes } from "./html.mjs";
 import { readSiteRegistry } from "./places.mjs";
 
 const GENERAL_AGENT = "robots";
@@ -60,12 +60,12 @@ export const findRobotsMetadata = (tree, agents) => {
 	});
 };
 
-export const writeRobotsMetadata = (html, agents) => {
+export const renderPageWithRobotsMetadata = (html, agents) => {
 	if (!html.includes(HEAD_START))
 		throw new Error(
 			"the crawler template needs a page head with its character encoding",
 		);
-	if (findRobotsMetadata(parse(html), agents).length)
+	if (findRobotsMetadata(parseHtml(html), agents).length)
 		throw new Error(
 			"crawler metadata is already present outside the family template",
 		);

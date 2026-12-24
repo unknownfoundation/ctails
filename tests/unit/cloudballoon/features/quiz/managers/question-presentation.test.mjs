@@ -1,9 +1,9 @@
 import {
 	questionPool as pool,
 	servicesByCardKey as SERVICES,
-} from "../../../../../../src/cloudballoon/pages/read-catalogue.mjs";
+} from "../../../../../../src/cloudballoon/build/content/read-catalogue.mjs";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
@@ -21,12 +21,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
 	answerLinks,
-	renderFactLines,
 	buildQuestionView,
 	buildRenderedVerdictLinks,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
+import { renderFactLines } from "../../../../../../src/cloudballoon/features/quiz/views/question-markup.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
-import { formatWord } from "../../../../../../src/cloudballoon/pages/locales.mjs";
+import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
 import { question } from "../../../../../support/cloudballoon/fixtures.mjs";
 
 const AREAS = new URL(
@@ -175,7 +175,7 @@ const byClass = (root, name) =>
 it("a wrong choice that rests on a page other than the right answer's keeps that one AWS page link, marked as its own, and repeats none of the right answer's", () => {
 	const linksOf = (question, index) =>
 		byClass(
-			parse(
+			parseHtml(
 				answerLinks({
 					question,
 					index,
@@ -254,7 +254,7 @@ function assertExplanationLinks(question, index, choice, explanation) {
 		render: renderSourceLinks,
 		escape: formatHtmlText,
 	});
-	const links = byClass(parse(html), "source-link");
+	const links = byClass(parseHtml(html), "source-link");
 	if (choice.is_right)
 		assert.deepEqual(
 			links.map(readTextContent),
@@ -333,7 +333,7 @@ it("two facts about the same service keep distinguishable AWS link names when th
 				render: renderSourceLinks,
 				escape: formatHtmlText,
 			});
-			return byClass(parse(html), "source-link")[1].attributes;
+			return byClass(parseHtml(html), "source-link")[1].attributes;
 		});
 	const [queue, compute] = aws(record);
 	assert.match(queue["aria-label"], /Job queue/);
@@ -377,7 +377,7 @@ it("a missing evidence pointer fails and a recorded pointer without pages keeps 
 	);
 	const pointer = question.choices[right].statement.pointer;
 	question.thread[position].pages = [];
-	const [card, page] = byClass(parse(source()), "source-link");
+	const [card, page] = byClass(parseHtml(source()), "source-link");
 	assert.ok(card);
 	assert.equal(page, undefined);
 	question.thread.splice(position, 1);
@@ -407,7 +407,7 @@ it("a choice and an identical explanation share one line and retain their availa
 		staticReading: true,
 		render: renderSourceLinks,
 	}).choices;
-	const view = parse(markup);
+	const view = parseHtml(markup);
 	assert.equal(byClass(view, "choice-say").length, 0);
 	assert.equal(byClass(view, "choice-explanation").length, 1);
 	assert.equal(choice.is_right, false);
@@ -434,7 +434,7 @@ it("a verdict keeps the named paired-service sources in the ordinary row with Se
 
 	const last = links.get(question.choices.indexOf(correct.at(-1)));
 	assert.match(last, /class="source-links"/);
-	const sourceLinks = byClass(parse(last), "source-link");
+	const sourceLinks = byClass(parseHtml(last), "source-link");
 	assert.ok(sourceLinks.length > 1);
 	assert.equal(readTextContent(sourceLinks.at(-1)), "Search the web");
 });

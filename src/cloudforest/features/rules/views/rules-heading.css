@@ -1,0 +1,13 @@
+/* the rules page's head is the game's name and the green Back at the far end: no masthead beside it */
+.sheet > .sheet-head:has(.rules-back) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--s-3);
+}
+.sheet-head .title {
+	grid-template-columns: auto;
+}
+.sheet-head .title h1 {
+	grid-column: 1;
+}

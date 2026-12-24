@@ -4,7 +4,7 @@ import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { schedulePageTask } from "../../../adapters/page-lifecycle.mjs";
 import { bindGroupEntrance } from "../adapters/entrance-observer.mjs";
 import {
-	writeLogoPressListeners,
+	bindLogoPressListeners,
 	isTwinkling,
 	readGrowingGroups,
 	readSetupLogo,
@@ -32,5 +32,5 @@ export function startLogoPressTwinkle(
 }
 export function startEntrance() {
 	// a logo outside a link replays its star on a press (one inside a link leaves the page)
-	if (setup) writeLogoPressListeners(selectElements, startLogoPressTwinkle);
+	if (setup) bindLogoPressListeners(selectElements, startLogoPressTwinkle);
 }

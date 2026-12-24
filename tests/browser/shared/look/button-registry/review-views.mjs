@@ -1,5 +1,5 @@
 // Visit the public page registries at the review sizes with fresh storage for each load.
-import { listPublicProducts } from "../../../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../../../src/shared/build/places.mjs";
 import {
 	registeredAddresses,
 	reachedState,
@@ -20,7 +20,7 @@ const STATE_WAIT = 50;
 const PAGE_PORT = 9781;
 
 export const reviewViews = (root = ROOT) => {
-	return listPublicProducts().flatMap((site) =>
+	return listProductsInBarOrder().flatMap((site) =>
 		registeredAddresses(site, root).flatMap((state) =>
 			VIEWS.map(([, width, height]) => ({ site, width, height, ...state })),
 		),

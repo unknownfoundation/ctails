@@ -11,9 +11,9 @@ export const writeCurrentVisitAddress = (state, address, view = window) =>
 export const writeNewVisit = (state, view = window) =>
 	view.history.pushState(state, "");
 
-export const applyPreviousVisit = (view = window) => view.history.back();
+export const writePreviousVisit = (view = window) => view.history.back();
 
-export const applyVisitOffset = (offset, view = window) =>
+export const writeVisitOffset = (offset, view = window) =>
 	view.history.go(offset);
 
 export const bindHistoryReturn = (onReturn, view = window) =>

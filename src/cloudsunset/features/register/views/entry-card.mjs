@@ -12,7 +12,7 @@ import {
 // lifecycle list, a support policy or schedule), its guide, the announcement it is sourced from, and further reading
 // last; each under the name of what its page is, an address shown once under its first name, and no name twice
 function renderLinks(
-	item,
+	registerEntry,
 	state,
 	{
 		citations: { name, ref: fieldReference, isBasedOnAnnouncement, citations },
@@ -42,11 +42,16 @@ function renderLinks(
 			? renderLabelledWord("card.announcementReadOn", {
 					tag: "div",
 					fill: {
-						date: renderDay(day, `${item.ref}.${FIELD_ANNOUNCEMENT_READ_ON}`),
+						date: renderDay(
+							day,
+							`${registerEntry.ref}.${FIELD_ANNOUNCEMENT_READ_ON}`,
+						),
 					},
 					sources: {
 						date: {
-							day: { field: `${item.ref}.${FIELD_ANNOUNCEMENT_READ_ON}` },
+							day: {
+								field: `${registerEntry.ref}.${FIELD_ANNOUNCEMENT_READ_ON}`,
+							},
 						},
 					},
 				})
@@ -61,7 +66,7 @@ function renderLinks(
 	const webSearch = renderWebSearch({
 		subject: {
 			type: "entry",
-			kind: item.kind,
+			kind: registerEntry.kind,
 			moment: state,
 			replacement: replacementStatus,
 			service: name,
@@ -80,10 +85,10 @@ function renderLinks(
 
 // the days the record holds that its row does not show: the row names one day, so the card never says it again, and a day
 // the record lacks is not listed (the group the row stands in says what the register does not know)
-function renderDays(item, days, { renderLabelledWord, renderDay }) {
+function renderDays(registerEntry, days, { renderLabelledWord, renderDay }) {
 	const cells = days.map(
 		({ field, key, day }) =>
-			`<div>${renderLabelledWord(key, { tag: "dt" })}<dd>${renderDay(day, `${item.ref}.${field}`)}</dd></div>`,
+			`<div>${renderLabelledWord(key, { tag: "dt" })}<dd>${renderDay(day, `${registerEntry.ref}.${field}`)}</dd></div>`,
 	);
 	return cells.length
 		? '<dl class="card-days">' + cells.join("") + "</dl>"
@@ -100,17 +105,17 @@ function renderFacts(facts, renderLabelledWord) {
 }
 
 // the card whole: the open card repeats neither the head's line Move to nor the state its group already names
-export function renderEntryCardView(item, state, details, words) {
+export function renderEntryCardView(registerEntry, state, details, words) {
 	const { renderLabelledWord } = words;
-	const { record } = item;
+	const { record } = registerEntry;
 	let body = renderFacts(details.facts, renderLabelledWord);
 	if (record.summary !== null)
-		body += `<p class="card-what" data-field="${formatHtmlText(item.ref)}.summary">${formatHtmlText(record.summary)}</p>`;
-	body += renderDays(item, details.days, words);
-	if (item.note)
-		body += `<p class="card-note" data-field="${formatHtmlText(item.note.source.field)}">${formatHtmlText(item.note.text)}</p>`;
-	if (item.oldNameNowNames) {
-		const { name, field } = item.oldNameNowNames;
+		body += `<p class="card-what" data-field="${formatHtmlText(registerEntry.ref)}.summary">${formatHtmlText(record.summary)}</p>`;
+	body += renderDays(registerEntry, details.days, words);
+	if (registerEntry.note)
+		body += `<p class="card-note" data-field="${formatHtmlText(registerEntry.note.source.field)}">${formatHtmlText(registerEntry.note.text)}</p>`;
+	if (registerEntry.oldNameNowNames) {
+		const { name, field } = registerEntry.oldNameNowNames;
 		body += renderLabelledWord("card.oldNameNowNames", {
 			tag: "p",
 			attrs: ' class="card-note"',
@@ -118,5 +123,5 @@ export function renderEntryCardView(item, state, details, words) {
 			sources: { name: { field } },
 		});
 	}
-	return body + renderLinks(item, state, details, words);
+	return body + renderLinks(registerEntry, state, details, words);
 }

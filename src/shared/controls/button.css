@@ -66,13 +66,6 @@
 .action-button > span {
 	padding: var(--button-padding, var(--button-default-padding));
 }
-[data-product="cloudsoup"]
-	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
-	.action-button
-	svg {
-	inline-size: var(--icon-s);
-	block-size: var(--icon-s);
-}
 .press-control > .press-face {
 	padding: var(
 		--press-padding,
@@ -91,8 +84,6 @@
 	background: var(--pr-face-down, var(--pr-face-hover, var(--button-face)));
 	color: var(--pr-ink-down, var(--pr-ink-hover, var(--button-ink)));
 }
-/* the lift and the travel are motion: the face's colour alone answers a hover or a press */
-
 :is(.action-button, .press-control):is(:focus-visible, .is-focus) {
 	outline: var(--line) solid var(--button-focus, var(--l-focus));
 	outline-offset: var(--ring-gap);

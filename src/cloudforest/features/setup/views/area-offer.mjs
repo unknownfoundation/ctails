@@ -5,6 +5,11 @@ import {
 	DRAW_ANIMAL_IMAGE,
 	LENGTH_FIELD,
 	NAME_INPUT,
+	SET_CHOICE_CLASS,
+	ANSWERS_INPUT,
+	TIMER_INPUT,
+	LENGTH_INPUT,
+	DECKS_INPUT,
 } from "../consts/setup-markup.mjs";
 
 export function paintPressedAreas(chips, pressed) {
@@ -47,12 +52,16 @@ export function paintDraftPortraits(dialog, selectElements, assignAnimal) {
 }
 
 export function paintDraftRules(dialog, selectElements, way, answerSeconds) {
-	selectElements('input[name="answers"]', dialog).forEach((input) => {
-		input.checked = input.value === way;
-	});
-	selectElements('input[name="timer"]', dialog).forEach((input) => {
-		input.checked = Number(input.value) === answerSeconds;
-	});
+	selectElements('input[name="' + ANSWERS_INPUT + '"]', dialog).forEach(
+		(input) => {
+			input.checked = input.value === way;
+		},
+	);
+	selectElements('input[name="' + TIMER_INPUT + '"]', dialog).forEach(
+		(input) => {
+			input.checked = Number(input.value) === answerSeconds;
+		},
+	);
 }
 
 export function paintUnavailableStart(start, dialog, findElement) {
@@ -88,7 +97,7 @@ export function paintDeckChoices(
 	field.hidden = !deckChoices;
 	if (field.hidden) return;
 	const choices = findElement(".deck-choices", field);
-	paintNumberChoices(choices, page, "decks", deckChoices);
+	paintNumberChoices(choices, page, DECKS_INPUT, deckChoices);
 	selectElements("input", choices).forEach((input) => {
 		input.checked = Number(input.value) === wanted;
 	});
@@ -112,7 +121,7 @@ export function paintLengthChoices(
 	legend.textContent = label;
 	legend.dataset.label = "setup." + unit;
 	const choices = findElement(".length-choices", field);
-	paintNumberChoices(choices, page, "length", menu, unit);
+	paintNumberChoices(choices, page, LENGTH_INPUT, menu, unit);
 	selectElements("input", choices).forEach((input) => {
 		input.checked = Number(input.value) === chosen;
 		input.disabled = !selectable.includes(Number(input.value));
@@ -128,7 +137,7 @@ function paintNumberChoices(choices, page, name, values, unit = "") {
 			const label = page.createElement("label"),
 				input = page.createElement("input"),
 				number = page.createElement("span");
-			label.className = "set-choice press-control";
+			label.className = SET_CHOICE_CLASS + " press-control";
 			number.className = "press-face";
 			input.type = "radio";
 			input.name = name;

@@ -1,5 +1,5 @@
 import { registerStumpObservations } from "./stump-observations.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { test, usingBrowser } from "../../shared/register-case.mjs";
 import assert from "node:assert/strict";
 import { openTablePreview } from "./table-preview.mjs";
@@ -9,7 +9,7 @@ import {
 	setSeatInTurn,
 	tableWithSeats,
 } from "./table-page.mjs";
-import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import { calculateDeckArrowBox as deckArrowBox } from "../../../../src/cloudforest/features/table/engine/layout/table-heap.mjs";
 import { startGame, pressNext } from "./live-table.mjs";
 import { registerReviewHandScale } from "./review-hand-scale.mjs";

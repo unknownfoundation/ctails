@@ -1,3 +1,6 @@
+:where([data-product="cloudsoup"]) .soup-search.open {
+	scrollbar-width: var(--thin-scrollbar-width);
+}
 .empty-head {
 	font-family: var(--face-display);
 	font-weight: var(--w-head);
@@ -69,9 +72,6 @@
 	display: grid;
 	gap: var(--s-4);
 }
-.drop:not(.has-query):is([data-part-state="idle"], [data-part-state="ready"]) {
-	display: none;
-}
 @media (--q-under-desktop) {
 	.js .soup-search {
 		display: none;
@@ -89,8 +89,7 @@
 .search-slot:empty {
 	display: none;
 }
-/* the field (system.css: label + .field > input + .clear), a pill of ink: a magnifier and the word inside it,
-   the label kept for a screen reader; the word is the soft ink (7.9:1 on the paper) and leaves as one types */
+/* Keep the label available to screen readers while the search field uses the softer ink. */
 .find {
 	gap: var(--s-1) var(--s-2);
 }
@@ -166,6 +165,9 @@
 	display: grid;
 	gap: var(--s-2);
 	background: var(--paper);
+}
+.drop:not(.has-query):is([data-part-state="idle"], [data-part-state="ready"]) {
+	display: none;
 }
 .found {
 	color: var(--ink-soft);

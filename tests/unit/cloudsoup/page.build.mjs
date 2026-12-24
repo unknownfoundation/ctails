@@ -1,5 +1,4 @@
 // These cases follow the public card fragments and named area links.
-
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
@@ -8,21 +7,21 @@ import { findScriptAddress } from "../../../scripts/shared/delivery/script-addre
 import { readPart } from "../../../scripts/shared/delivery/write-parts.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import { selectSearchResults as searchResults } from "../../../src/cloudsoup/features/search/engine/search-results.mjs";
-import { reference } from "../../../src/cloudsoup/pages/presentation.mjs";
+import { reference } from "../../../src/cloudsoup/build/templates/presentation.mjs";
 import {
 	areas as AREAS,
 	bundledAssets as ASSETS,
 	cardById as byId,
 	siteIdentity as SITE,
-} from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { nameCollator } from "../../../src/cloudsoup/pages/search-index.mjs";
+} from "../../../src/cloudsoup/build/content/read-reference.mjs";
+import { nameCollator } from "../../../src/cloudsoup/build/content/search-index.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
 import {
 	built,
@@ -33,10 +32,9 @@ import {
 	texts,
 } from "../../support/cloudsoup/page-records.mjs";
 import { NOT_SHOWN } from "../../support/cloudsoup/unshown.mjs";
-
 const FIELD = (ref) => `data-field="${formatHtmlText(ref)}"`;
-const registry = readSourceRecord(
-	readFileSync(resolveSourceUrl("src/cloudsoup/pages.mjs"), "utf8"),
+const registry = readPageRegistry(
+	resolveSourceUrl("src/cloudsoup/page-registry.mjs"),
 );
 const areaPath = (area) => `cloudsoup/${area}/index.html`;
 const cardPath = (area, card) => `cloudsoup/${area}/${card}/index.html`;
@@ -79,7 +77,7 @@ describe("the built pages against their adapter", () => {
 		);
 		assert.equal(Object.hasOwn(registry.pages, terms), false);
 		for (const path of Object.keys(registry.pages)) {
-			for (const node of listMarkupNodes(parse(built(path)))) {
+			for (const node of listMarkupNodes(parseHtml(built(path)))) {
 				if (node.name !== "a") continue;
 				const link = new URL(node.attributes.href, "https://site.test/" + path);
 				assert.notEqual(link.pathname, "/" + terms, path);
@@ -92,7 +90,9 @@ describe("the built pages against their adapter", () => {
 		const links = [];
 		for (const area of AREAS) {
 			for (const card of area.services) {
-				const nodes = listMarkupNodes(parse(built(cardPath(area.id, card.id))));
+				const nodes = listMarkupNodes(
+					parseHtml(built(cardPath(area.id, card.id))),
+				);
 				for (const table of nodes) {
 					if (
 						table.name !== "table" ||
@@ -310,7 +310,7 @@ describe("the integrated pages", () => {
 				: entry.listed_on
 					? [entry.listed_on, "source.lifecycleList"]
 					: [entry.announcement, "source.awsAnnouncement"];
-			const source = [...listMarkupNodes(parse(html))].find(
+			const source = [...listMarkupNodes(parseHtml(html))].find(
 				(node) =>
 					node.name === "a" &&
 					node.children.some(
@@ -348,7 +348,7 @@ describe("the integrated pages", () => {
 		assert.doesNotMatch(search, /new Intl\.Collator/);
 	});
 	it("credits the source of the fonts beside their licence", () => {
-		const about = [...listMarkupNodes(parse(built(HOME)))].find(
+		const about = [...listMarkupNodes(parseHtml(built(HOME)))].find(
 			(node) => node.attributes?.id === "about",
 		);
 		const elements = [...listMarkupNodes(about)];
@@ -469,7 +469,7 @@ describe("the ways to a page", () => {
 	it("links each brief row's name to its card's page", () => {
 		const html = reference.renderBriefArea(BUSINESS, areaPath(BUSINESS.id));
 		assert.equal(
-			[...listMarkupNodes(parse(html))].filter((node) =>
+			[...listMarkupNodes(parseHtml(html))].filter((node) =>
 				node.attributes?.class?.split(" ").includes("is-open"),
 			).length,
 			1,

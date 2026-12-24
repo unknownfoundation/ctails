@@ -179,11 +179,7 @@ export const pageAndRest = (page, address) => {
 
 const addressesOf = (root, site) => {
 	const path = referenceSourceFile(root, site, REPOSITORY_LAYOUT.pageRegistry);
-	return new Set(
-		path
-			? readSourceRecord(readFileSync(path, "utf8")).states.map(knownAs)
-			: [],
-	);
+	return new Set(path ? readPageRegistry(path).states.map(knownAs) : []);
 };
 
 // a state as a registry holds it: its page and its state, for a state of one page is no state of another

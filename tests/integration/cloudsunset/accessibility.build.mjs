@@ -12,7 +12,7 @@ import {
 } from "../../../scripts/shared/testing/roots.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
@@ -20,7 +20,7 @@ import { heronFixture } from "../../support/cloudsunset/heron-dialog-fixture.mjs
 
 const read = (path) => readFileSync(resolveSourcePath(path), "utf8");
 const built = "dist/cloudsunset/";
-const page = parse(read(built + "index.html"));
+const page = parseHtml(read(built + "index.html"));
 const css = read(built + "cloudsunset.css");
 const elements = (node) =>
 	[...listMarkupNodes(node)].filter((child) => child.type === "element");

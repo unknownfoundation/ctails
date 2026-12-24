@@ -1,3 +1,4 @@
+import { ALL_AREAS_SCOPE } from "../../../consts/quiz-vocabulary.mjs";
 // Draws a sitting from area histories and shuffles its questions and choices with one random stream.
 
 const BANDS = Object.freeze(["low", "middle", "court", "ace"]);
@@ -97,7 +98,7 @@ function selectAreaQuestions(area, length, random) {
 }
 
 // The first eligible area with the fewest slots wins. The caller supplies them in seeded tie order.
-function runAreaAllocation(areas, length, available, award) {
+function applyAreaAllocation(areas, length, available, award) {
 	for (let slot = 0; slot < length; slot++) {
 		let next = null;
 		for (const area of areas) {
@@ -182,7 +183,7 @@ function selectAllAreaQuestions(areas, length, areaTieBreaks) {
 	const priority = [...areas].sort(
 		(left, right) => areaTieBreaks.get(left.id) - areaTieBreaks.get(right.id),
 	);
-	runAreaAllocation(
+	applyAreaAllocation(
 		priority,
 		length,
 		(area) => area.quota < area.fresh.length,
@@ -190,13 +191,13 @@ function selectAllAreaQuestions(areas, length, areaTieBreaks) {
 	);
 	const { deficits, total } = calculateBandDeficits(areas, length);
 	const questions = selectStratifiedQuestions(areas, deficits, total);
-	runAreaAllocation(
+	applyAreaAllocation(
 		priority,
 		length - questions.length,
 		(area) => area.oldestQuestions.length,
 		(area) => questions.push(area.oldestQuestions.shift()),
 	);
-	runAreaAllocation(
+	applyAreaAllocation(
 		priority,
 		length - questions.length,
 		(area) => area.previousSittingQuestions.length,
@@ -217,7 +218,7 @@ export function drawQuestions({
 	random = seeded(seed),
 }) {
 	const byArea = new Map(areas.map((area) => [area.id, area]));
-	const requested = scope === "all" ? areaOrder : [scope];
+	const requested = scope === ALL_AREAS_SCOPE ? areaOrder : [scope];
 	const selected = requested.map((id) => {
 		const area = byArea.get(id);
 		if (!area) throw new Error("Missing area part " + id);
@@ -231,7 +232,7 @@ export function drawQuestions({
 		throw new Error("Invalid draw length " + length);
 	if (!length) return { questions: [], choiceOrders: {}, areasRestarted: [] };
 	const areaTieBreaks = new Map();
-	if (scope === "all")
+	if (scope === ALL_AREAS_SCOPE)
 		for (const area of selected) areaTieBreaks.set(area.id, random());
 	const parts = selected.map((area) =>
 		buildAreaHistory(area, {
@@ -241,7 +242,7 @@ export function drawQuestions({
 		}),
 	);
 	const membership =
-		scope === "all"
+		scope === ALL_AREAS_SCOPE
 			? selectAllAreaQuestions(parts, length, areaTieBreaks)
 			: selectAreaQuestions(parts[0], length, random);
 	const questions = buildShuffledValues(membership, random);

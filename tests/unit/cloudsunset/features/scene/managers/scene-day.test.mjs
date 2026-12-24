@@ -1,3 +1,4 @@
+import { NIGHT_MARK_SHARE } from "../../../../../../src/cloudsunset/features/scene/config/scene-motion.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { showSceneDay } from "../../../../../../src/cloudsunset/features/scene/scene.mjs";
@@ -30,4 +31,8 @@ test("the page stops wearing night above the half-night threshold", (t) => {
 	const page = registerFixture(t, { globals: true });
 	showSceneDay(2, 4, 0.5);
 	assert.equal(page.document.documentElement.hasAttribute("data-night"), false);
+});
+
+test("the scene retains its half-night threshold", () => {
+	assert.equal(NIGHT_MARK_SHARE, 0.5);
 });

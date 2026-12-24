@@ -1,6 +1,6 @@
 // Usage:
 // The lantern and the hands share one crisp pool shape.
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
@@ -13,7 +13,7 @@ import {
 	SEAT_NUMBERS,
 } from "./table-page.mjs";
 import { pressNext, startGame, waitForReadyTable } from "./live-table.mjs";
-import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import { registerReviewTurnLight } from "./review-turn-light.mjs";
 
 startPageInputs();

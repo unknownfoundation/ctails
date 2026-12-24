@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 import { readLogicalScriptAddress } from "./script-addresses.mjs";
 import {
 	listCssResources,
@@ -32,7 +32,7 @@ const readPartContent = (file, { hasFile, readText }) => {
 const listSearchImages = (content) => {
 	return (content?.areas ?? []).flatMap((area) =>
 		area.cards.flatMap((card) =>
-			[...listMarkupNodes(parse(card.html))]
+			[...listMarkupNodes(parseHtml(card.html))]
 				.map((node) => node.attributes?.src)
 				.filter(Boolean),
 		),

@@ -7,19 +7,19 @@ import { buildRegisterDayProjection } from "../engine/build-register-day-project
 export function buildDayProjection(index) {
 	const { cells, dated, datedRecords, periodPlates } = readRegisterCounts();
 	const {
-		checkedIndex,
+		checkedDayIndex,
 		formatDaysLeft,
 		ends,
 		groups,
 		resolvePeriodUrgency,
 		resolveDayUrgency,
-		words,
+		registerPayload,
 	} = readRegister();
 	return buildRegisterDayProjection(index, {
 		...datedRecords,
 		groups,
-		checkedIndex,
-		words,
+		checkedDayIndex,
+		registerPayload,
 		dated,
 		cells,
 		ends,

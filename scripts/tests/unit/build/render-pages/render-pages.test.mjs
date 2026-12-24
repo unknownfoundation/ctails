@@ -48,7 +48,7 @@ it("keeps the checked day in the Sunset page and out of its summary", async (t) 
 	});
 	syncBuiltinESMExports();
 	const { renderPages } = await import(
-		"../../../../../src/cloudsunset/pages/render-pages.mjs"
+		"../../../../../src/cloudsunset/build/render-pages.mjs"
 	);
 
 	const result = await renderProductPages(

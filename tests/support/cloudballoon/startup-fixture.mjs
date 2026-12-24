@@ -16,7 +16,7 @@ import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { renderListScript } from "../../../scripts/shared/delivery/write-parts.mjs";
-import { page as renderPage } from "../../../src/cloudballoon/pages/page.mjs";
+import { renderQuizPage as renderPage } from "../../../src/cloudballoon/build/templates/page.mjs";
 import {
 	writeSourceFiles,
 	buildCheckFixtureTree,
@@ -125,8 +125,8 @@ before(() => {
 		"scripts/shared/browser-bundles/build-browser-bundle.mjs",
 		"scripts/shared/browser-bundles/list-browser-modules.mjs",
 		"scripts/shared/config/bundles.mjs",
-		APP + "/pages/config.mjs",
-		APP + "/pages.mjs",
+		APP + "/build/config.mjs",
+		APP + "/page-registry.mjs",
 		APP + "/parameters.mjs",
 		APP + "/config/keyboard.mjs",
 		"src/shared/config/keyboard.mjs",
@@ -135,7 +135,7 @@ before(() => {
 	const root = buildCheckFixtureTree();
 	copyFixtureFiles(root, paths);
 	writeFileSync(
-		join(root, APP, "pages/config.mjs"),
+		join(root, APP, "build/config.mjs"),
 		buildPageSettingsSource(manifest),
 	);
 	writeSourceFiles(root);

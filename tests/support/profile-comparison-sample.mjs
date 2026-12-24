@@ -72,7 +72,7 @@ export function writeProfileComparisonSample(
 		const state =
 			site === "cloudforest" ? "?step=3&game=ladder" : "?state=review";
 		writeFixtureFile(
-			join(app, "pages.json"),
+			join(app, "page-registry.json"),
 			JSON.stringify({
 				pages: {
 					[page]: {

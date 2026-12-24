@@ -3,7 +3,7 @@ import { resolveDistSource } from "./scripts/build/distribution/find-distributio
 import { DELIVERY } from "./scripts/build/site/settings.mjs";
 import { FAMILY_ASSET_PATHS } from "./scripts/shared/config/asset-paths.mjs";
 import { DELIVERY_SUPPORT } from "./scripts/shared/config/delivery-support.mjs";
-import { CROSS_PRODUCT_OUTPUT } from "./src/shared/build/places.mjs";
+import { FAMILY_OUTPUT_FOLDER } from "./src/shared/build/places.mjs";
 import { ROOT } from "./src/shared/build/source-files.mjs";
 import { listCheckEntries } from "./scripts/shared/repository/list-check-entries.mjs";
 import { CHECK_CATALOGUE } from "./scripts/shared/config/check-catalogue.mjs";
@@ -31,7 +31,7 @@ const copiedScripts = Object.entries(SITES).flatMap(([site, { config }]) => {
 	const sourceOf = resolveDistSource(ROOT, site, {
 		assets: FAMILY_ASSET_PATHS,
 		delivery: DELIVERY,
-		familyOutput: CROSS_PRODUCT_OUTPUT,
+		familyOutput: FAMILY_OUTPUT_FOLDER,
 	});
 	const generated = new Set([
 		config.scripts.out,

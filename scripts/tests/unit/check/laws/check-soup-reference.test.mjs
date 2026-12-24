@@ -1,7 +1,7 @@
 // Plant markup failures that apply to every page of the Cloud Soup reference.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import { checkSoupReference } from "../../../../check/laws/check-soup-reference.mjs";
 
 const PAGE = "cloudsoup/storage/example/index.html";
@@ -13,7 +13,7 @@ const findingsAtPage = (...diagnostics) =>
 const readFindings = (body, product = "cloudsoup") => {
 	const page = {
 		path: PAGE,
-		tree: parse(`<html data-product="${product}">${body}</html>`),
+		tree: parseHtml(`<html data-product="${product}">${body}</html>`),
 	};
 
 	const findings = [];

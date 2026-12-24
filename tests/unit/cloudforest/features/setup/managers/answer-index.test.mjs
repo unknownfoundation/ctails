@@ -7,7 +7,7 @@ import {
 	startParts,
 } from "../../../../../../src/cloudforest/adapters/parts.mjs";
 import {
-	history,
+	answerHistory,
 	loadAnswerIndex,
 	startAnswerIndex,
 } from "../../../../../../src/cloudforest/features/setup/managers/answer-index.mjs";
@@ -44,17 +44,20 @@ it("shares an in-flight decode, retains its error cause, and publishes history o
 	const [failure, concurrentFailure] = await rejected;
 
 	assert.deepEqual(requests, ["answer-index"]);
-	assert.equal(history, undefined);
+	assert.equal(answerHistory, undefined);
 
 	const retry = loadAnswerIndex();
 	const concurrentRetry = loadAnswerIndex();
 
-	assert.equal(history, undefined);
+	assert.equal(answerHistory, undefined);
 	recovered.resolve({ state: "ready", content: packed });
 	await Promise.all([retry, concurrentRetry]);
 
-	assert.deepEqual(history.readAnsweredIds("storage"), ["first"]);
-	assert.deepEqual(history.countAreaAnswers("storage"), { total: 2, left: 1 });
+	assert.deepEqual(answerHistory.buildAnsweredIds("storage"), ["first"]);
+	assert.deepEqual(answerHistory.buildAreaAnswerCounts("storage"), {
+		total: 2,
+		left: 1,
+	});
 	await loadAnswerIndex();
 	assert.deepEqual(requests, ["answer-index", "answer-index"]);
 	assert.deepEqual(notices, []);

@@ -4,9 +4,9 @@ import { readTableProofSource as readOwnedSource } from "../../../../../support/
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderSeats } from "../../../../../../src/cloudforest/features/table/views/seat.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { PAGE_ASSETS } from "../../../../../../scripts/build/render-pages/settings.mjs";
-import { readTableMarkup } from "../../../../../../src/cloudforest/pages/markup-inputs.mjs";
+import { readTableMarkup } from "../../../../../../src/cloudforest/build/templates/markup-inputs.mjs";
 
 it("connects a waiting seat's toggle and hand through its matching ID", () => {
 	startPageInputs();
@@ -19,7 +19,9 @@ it("connects a waiting seat's toggle and hand through its matching ID", () => {
 	const read = readOwnedSource;
 
 	it("S1.07 the hand rise follows hover or visible keyboard focus", () => {
-		const css = read("features/table/views/seat.css");
+		const css =
+			read("features/table/views/seat.css") +
+			read("features/table/views/seat-arrangement.css");
 		assert.doesNotMatch(css, /[^{}]*:focus-within[^{}]*\{[^}]*--raise/);
 		assert.match(
 			css,
@@ -28,7 +30,11 @@ it("connects a waiting seat's toggle and hand through its matching ID", () => {
 	});
 
 	it("the shared seat stylesheet leaves the deck controls to their owning stylesheet", () => {
-		assert.doesNotMatch(read("features/table/views/seat.css"), /#draw-card\b/);
+		assert.doesNotMatch(
+			read("features/table/views/seat.css") +
+				read("features/table/views/seat-arrangement.css"),
+			/#draw-card\b/,
+		);
 		const deckControls = read("features/table/views/collect.css");
 		assert.match(deckControls, /#draw-card:focus-visible/);
 		assert.match(deckControls, /#draw-card:enabled[^{}]*\{[^}]*--edge-play/);

@@ -3,8 +3,8 @@ import { closeSync, openSync, writeSync } from "node:fs";
 import { it } from "node:test";
 import { calculateTableLayout } from "../../../../src/cloudforest/features/table/engine/layout/table-layout.mjs";
 import { calculateTableLights } from "../../../../src/cloudforest/features/table/engine/layout/table-lights.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
-import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import snapshot from "../../../support/cloudforest/table-layout-snapshot.json" with {
 	type: "json",
 };

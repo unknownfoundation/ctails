@@ -5,8 +5,11 @@ import {
 import { bindLayerKeys } from "./managers/layer-keys.mjs";
 import { buildLayerState } from "./managers/layer-state.mjs";
 import { renderPhoneHead } from "./phone-head-view.mjs";
-import { buildPhoneLayers, readLayerElements } from "./layer-adapter.mjs";
-import { bindPhoneLayersView } from "./layer-view.mjs";
+import {
+	buildDrawerAndSearchLayers,
+	readLayerElements,
+} from "./layer-adapter.mjs";
+import { buildDrawerAndSearchLayerView } from "./layer-view.mjs";
 
 export { readLayerElements, renderPhoneHead };
 
@@ -15,14 +18,14 @@ const layerKeyboard = {
 	registerCloser: bindPageLayerCloser,
 };
 
-export function bindPhonePageLayers(
+export function bindDrawerAndSearchLayers(
 	page,
 	dismissSearchResults,
 	keyboard = layerKeyboard,
 	placeLayout,
 ) {
-	const layout = buildPhoneLayers(page);
-	const view = bindPhoneLayersView({
+	const layout = buildDrawerAndSearchLayers(page);
+	const view = buildDrawerAndSearchLayerView({
 		...page,
 		behind: layout.behind,
 		drawer: layout.drawer,

@@ -14,17 +14,17 @@ import { GAME } from "../../../consts/game-vocabulary.mjs";
 let lostGame;
 let readSetupAreas;
 let startGame;
-let isReviewSetup;
+let isSetupReview;
 
 export function startLostGameRecovery({
 	source,
 	readAreas,
 	startTable,
-	readReviewSetup,
+	isSetupReview: isSetupReviewInput,
 }) {
 	readSetupAreas = readAreas;
 	startGame = startTable;
-	isReviewSetup = readReviewSetup;
+	isSetupReview = isSetupReviewInput;
 	lostGame = null;
 	gameStorageUnavailable = false;
 
@@ -36,7 +36,7 @@ export function startLostGameRecovery({
 			lostGame = game ?? GAME.lastCard;
 		},
 		notice: () => {
-			if (!isReviewSetup()) showGameStorageNotice();
+			if (!isSetupReview()) showGameStorageNotice();
 		},
 	});
 }
@@ -72,6 +72,6 @@ export function takeLostGame() {
 }
 
 export function showAnswerStorageNotice() {
-	if (!isReviewSetup() && !gameStorageUnavailable)
+	if (!isSetupReview() && !gameStorageUnavailable)
 		showForestNotice("notice.history", showAnswerStorageNotice);
 }

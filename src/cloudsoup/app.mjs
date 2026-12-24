@@ -7,7 +7,7 @@ import { bindPageNotices } from "../shared/windows/page-notices.mjs";
 import { startReferencePage } from "./adapters/reference-page.mjs";
 import { bindAbout } from "./features/about/about.mjs";
 import {
-	buildLayout,
+	buildResponsiveLayout,
 	buildPlacementView,
 	paintResponsivePlacement,
 } from "./features/layout/layout.mjs";
@@ -17,7 +17,7 @@ import {
 	readMastheadElements,
 } from "./features/masthead/masthead.mjs";
 import {
-	bindPhonePageLayers,
+	bindDrawerAndSearchLayers,
 	readLayerElements,
 } from "./features/drawer-and-search-layer/drawer-and-search-layer.mjs";
 import {
@@ -47,7 +47,7 @@ export function buildReferenceFeatures(page) {
 		...search,
 		searchLayer: buildSearchLayer({ ...page, ...search }),
 		drawerSide: buildDrawerSideControls(page),
-		layout: buildLayout(page.narrow, page.browser),
+		layout: buildResponsiveLayout(page.narrowScreenCondition, page.browser),
 	};
 }
 
@@ -70,7 +70,7 @@ export function startPage(settings, browser = window, services = family) {
 	services.bindPageNotices();
 	services.bindSiteBar();
 	const placement = buildPagePlacement(page);
-	const layers = bindPhonePageLayers(
+	const layers = bindDrawerAndSearchLayers(
 		page,
 		() => search.hideSearchResults(),
 		services.keyboard,

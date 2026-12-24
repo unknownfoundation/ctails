@@ -31,6 +31,11 @@
 	--c: var(--how);
 	--cf: var(--how-f);
 }
+.suit-sign {
+	color: var(--c);
+	fill: var(--c);
+	stroke: var(--c);
+}
 .rk {
 	font: 700 var(--t-3) / var(--lh-tight) var(--display);
 }
@@ -49,10 +54,6 @@
 	color: var(--paper-ink);
 	font: 700 var(--t-3) / var(--lh-tight) var(--display);
 }
-.card .corner .rk {
-	font: inherit;
-}
-/* the corner's sign is filled in its card's colour with white lines, so it reads as the card's own mark */
 /* the same coloured sign wherever a suit is named on its own colour (the question's bar, the hand-over line, the rule at
    the pile, the deck's kinds and the end): on a cream tab of its own */
 :is(.band, .rule, .kind h3) > .sign,
@@ -143,9 +144,6 @@
 		calc(var(--cw, var(--default-card-width)) * var(--card-label-share))
 	);
 	--corner-size: calc(var(--card-label-size) * var(--card-corner-scale));
-}
-.table .card .corner {
-	font-size: var(--corner-size);
 }
 .table .card .field {
 	font-size: var(--card-label-size);
@@ -301,6 +299,9 @@
 .band .rk {
 	margin-inline-start: auto;
 }
+.card .corner .rk {
+	font: inherit;
+}
 .face .named-service {
 	display: flex;
 	align-items: center;
@@ -346,6 +347,9 @@
 	gap: var(--surface-hair);
 	padding-block-end: calc(var(--s-1) / 2);
 }
+.table .card .corner {
+	font-size: var(--corner-size);
+}
 .last-card-face:has(.effect-corner) .corner .rk {
 	position: absolute;
 	inline-size: var(--surface-hair);
@@ -388,14 +392,12 @@
 	--art-size: 62cqw;
 	color: var(--gold);
 }
-.last-card-face .corner .sign,
-.suit-sign {
+.last-card-face .corner .sign {
 	color: var(--c);
 	fill: var(--c);
 	stroke: var(--c);
 }
-/* every suit sign, on the deck, in the owl's cloud, on the question's bar and in the rules, is filled in its suit's colour
-   with white lines, as in a card's corner */
+/* A shared sign keeps the suit's mark recognizable wherever it appears. */
 .suit-shape {
 	fill: var(--c);
 	stroke: var(--paper);

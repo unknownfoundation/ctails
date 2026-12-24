@@ -30,7 +30,7 @@ import {
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { before, describe, it } from "node:test";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 
 const FLASH_POINTS = 10;
 const LADDER_CARD_WEIGHT = 3;
@@ -69,7 +69,7 @@ function substitute(tree, changes) {
 	}
 }
 const textOf = (markup) =>
-	[...listMarkupNodes(parse(markup))]
+	[...listMarkupNodes(parseHtml(markup))]
 		.filter((n) => n.type === "text")
 		.map((n) => n.text)
 		.join("");
@@ -136,19 +136,21 @@ describe("Forest renders the locale in page templates and during play", () => {
 			const page = await import(
 				pathToFileURL(
 					buildSourceFileReader(root).locate(
-						join(app, "pages/compose-pages.mjs"),
+						join(app, "build/templates/compose-pages.mjs"),
 					),
 				)
 			);
 			({ readSiteWord } = await import(
 				pathToFileURL(
-					buildSourceFileReader(root).locate(join(app, "pages/locales.mjs")),
+					buildSourceFileReader(root).locate(
+						join(app, "build/content/locales.mjs"),
+					),
 				)
 			));
 			const { startPageInputs } = await import(
 				pathToFileURL(
 					buildSourceFileReader(root).locate(
-						join(app, "pages/page-inputs.mjs"),
+						join(app, "build/page-inputs.mjs"),
 					),
 				)
 			);
@@ -227,7 +229,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 		const word = runtime().formatWord;
 		const q = { placeId: "one", handEffect: 2, seats: ["1"] };
 		const { question } = renderLastCardBoard({
-			t: {
+			tablePosition: {
 				question: q,
 				zones: { "hand:1": ["a", "b"] },
 				rules: { game: {} },

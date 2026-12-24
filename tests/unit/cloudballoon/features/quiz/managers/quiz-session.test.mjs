@@ -6,7 +6,7 @@ import { buildQuestionView } from "../../../../../../src/cloudballoon/features/q
 import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
 import {
 	buildQuestionControls,
-	start,
+	buildSittingOpening,
 	applySittingInput,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
 import { buildAnswerHistory as answers } from "../../../../../../src/cloudballoon/adapters/answer-history.mjs";
@@ -31,7 +31,7 @@ describe("question adapter", () => {
 		const { context } = feature();
 		const paired = question("pair");
 		paired.choices[0].is_right = true;
-		const initial = start({
+		const initial = buildSittingOpening({
 			sittingId: "visit",
 			scope: "A",
 			questions: [paired],
@@ -54,8 +54,8 @@ describe("question adapter", () => {
 		}));
 		Object.assign(context, {
 			controls: buildQuestionControls,
-			findElement: () => confirm,
-			selectElements: () => choices,
+			readQuizElement: () => confirm,
+			listQuizElements: () => choices,
 		});
 		context.sittingState.liveCard = {
 			querySelector: () => confirm,
@@ -99,9 +99,9 @@ describe("question adapter", () => {
 		const store = storeOf({ [storeKey]: liveRecord });
 		const areas = { A: ["one", "two"] };
 		const areaHistory = () => answers({ store, areas, fingerprint: "fixture" });
-		context.historyManager = areaHistory();
+		context.answerHistory = areaHistory();
 		context.onVerdict = () => {};
-		const initial = start({
+		const initial = buildSittingOpening({
 			sittingId: "review",
 			scope: "A",
 			questions: [question("one")],
@@ -130,7 +130,7 @@ describe("question adapter", () => {
 
 	it("the choice click handler ignores selected text and records one verdict on a plain click", () => {
 		const { context, element } = feature();
-		const initial = start({
+		const initial = buildSittingOpening({
 			sittingId: "review",
 			scope: "A",
 			questions: [question("one")],
@@ -162,7 +162,7 @@ describe("question adapter", () => {
 			getSelection: () => ({ anchorNode: text, toString: () => selectedText }),
 			buildQuestionView,
 			renderChoiceFace,
-			runClock() {},
+			startAnswerClock() {},
 			world: { dataset: {}, classList: { remove() {} } },
 		});
 		context.sittingState.sitting = initial;

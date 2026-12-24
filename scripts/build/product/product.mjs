@@ -4,7 +4,7 @@ import { writeProblemLine } from "../../shared/repository/output-lines.mjs";
 import "../../shared/node/require-node-version.mjs";
 import { DELIVERY } from "../site/settings.mjs";
 import { BUILD_STAGES } from "../site/list-build-stages.mjs";
-import { listProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsByName } from "../../../src/shared/build/places.mjs";
 import { ROOT } from "../../../src/shared/build/source-files.mjs";
 import { buildProductWithOwnership } from "../site/build-assembled-site.mjs";
 
@@ -30,7 +30,7 @@ export const runProductCommand = (
 
 if (import.meta.main) {
 	const { code, problem } = runProductCommand(process.argv.slice(2), {
-		products: listProducts(),
+		products: listProductsByName(),
 		publish: (product) =>
 			buildProductWithOwnership(ROOT, product, {
 				stages: BUILD_STAGES,

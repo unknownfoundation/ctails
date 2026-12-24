@@ -1,0 +1,37 @@
+/* beat two, "Start the game": the clearing is dark, the lantern lights, its light widens over the stump as the dark
+   lifts; then the deal. The dark lies on the stump only, under the seats,
+   the middle of the stump and the creatures, so the lantern's light keeps its one layer (under the deck, the pile and
+   the seats) from the first frame to the last; nothing changes its layer */
+.dark {
+	display: none;
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	background: var(--night-deep);
+	pointer-events: none;
+}
+.m-light .dark {
+	display: block;
+}
+.m-light .hand > li,
+.m-light .top-card {
+	opacity: 0;
+}
+.m-light:not(.m-lit) .heap .lantern {
+	--f1: var(--ff-off);
+	--f2: var(--ff-off);
+	--f3: var(--ff-off);
+	--f4: var(--ff-off);
+	--f5: var(--ff-off);
+	--f6: var(--ff-off);
+	--glass: var(--glass-out);
+}
+.m-lit .dark {
+	animation: dark-lift var(--dur-lit) var(--e-in-out) both;
+}
+.m-lit .rays {
+	animation: rays-widen var(--dur-lit) var(--e-out) both;
+}
+.m-light:not(.m-lit) .rays {
+	opacity: 0;
+}

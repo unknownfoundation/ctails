@@ -36,7 +36,7 @@ const buildTreeWithRecords = (page, files = {}) => ({
 	},
 	"data/cloudsoup/closed-sets.json": SETS,
 	"dist/cloudsoup/index.html": page,
-	"src/cloudsoup/pages/config.mjs": {},
+	"src/cloudsoup/build/config.mjs": {},
 	...files,
 });
 
@@ -77,8 +77,8 @@ describe("closed-words check", () => {
 				"data/cloudforest/closed-sets.json": [
 					{ ...SETS[0], product: "cloudforest" },
 				],
-				"src/cloudforest/pages/config.mjs": {},
-				"src/cloudforest/pages/size.html": buildShownWord(
+				"src/cloudforest/build/config.mjs": {},
+				"src/cloudforest/build/templates/size.html": buildShownWord(
 					"small",
 					"size.small",
 					{
@@ -86,9 +86,13 @@ describe("closed-words check", () => {
 						set: other,
 					},
 				),
-				"src/cloudsoup/pages/size.html": buildShownWord("small", "size.small", {
-					text: "Small",
-				}),
+				"src/cloudsoup/build/templates/size.html": buildShownWord(
+					"small",
+					"size.small",
+					{
+						text: "Small",
+					},
+				),
 				"src/cloudsoup/locales/size.json": { small: "Small", large: "Large" },
 				"scripts/check/closed-words/settings.mjs": { ...MAP, [other]: {} },
 				"dist/cloudforest/index.html": buildShownWord("small", "size.small", {
@@ -110,9 +114,13 @@ describe("closed-words check", () => {
 		const root = buildTreeWithRecords(
 			buildShownWord("small", "size.small", { text: "Small" }),
 			{
-				"src/cloudsoup/pages/size.html": buildShownWord("small", "size.small", {
-					text: "Small",
-				}),
+				"src/cloudsoup/build/templates/size.html": buildShownWord(
+					"small",
+					"size.small",
+					{
+						text: "Small",
+					},
+				),
 				"scripts/check/closed-words/settings.mjs": { ...MAP, [unused]: {} },
 				"src/cloudsoup/locales/size.json": { small: "Small", large: "Large" },
 			},
@@ -169,12 +177,16 @@ describe("closed-words check", () => {
 	});
 
 	const partWordFixture = {
-		"src/cloudsoup/pages/size.html": buildShownWord("small", "size.small", {
-			text: "Small",
-		}),
+		"src/cloudsoup/build/templates/size.html": buildShownWord(
+			"small",
+			"size.small",
+			{
+				text: "Small",
+			},
+		),
 		"scripts/check/closed-words/settings.mjs": MAP,
 		"src/cloudsoup/locales/size.json": { small: "Small", large: "Large" },
-		"src/cloudsoup/pages/config.mjs": {
+		"src/cloudsoup/build/config.mjs": {
 			parts: {
 				out: "cloudsoup/later",
 				files: [{ name: "sizes", source: "input.js" }],
@@ -211,12 +223,16 @@ describe("closed-words check", () => {
 			source: name + ".js",
 		}));
 		const root = buildTreeWithRecords("<p>Page</p>", {
-			"src/cloudsoup/pages/size.html": buildShownWord("small", "size.small", {
-				text: "Small",
-			}),
+			"src/cloudsoup/build/templates/size.html": buildShownWord(
+				"small",
+				"size.small",
+				{
+					text: "Small",
+				},
+			),
 			"scripts/check/closed-words/settings.mjs": MAP,
 			"src/cloudsoup/locales/size.json": { small: "Small", large: "Large" },
-			"src/cloudsoup/pages/config.mjs": {
+			"src/cloudsoup/build/config.mjs": {
 				parts: { out: "cloudsoup/later", files },
 			},
 			"dist/cloudsoup/later/broken.js":

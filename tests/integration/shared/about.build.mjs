@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import { readFamilyWord } from "../../../src/shared/build/words.mjs";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes,
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
@@ -42,7 +42,7 @@ describe("The Foundation on the built home pages", () => {
 				import.meta.url,
 			);
 			const html = readFileSync(file, "utf8");
-			const elements = [...listMarkupNodes(parse(html))].filter(
+			const elements = [...listMarkupNodes(parseHtml(html))].filter(
 				(node) => node.type === "element",
 			);
 			for (const section of ["fam", "ft", "about"]) {
@@ -112,7 +112,7 @@ describe("The Foundation on the built home pages", () => {
 					[...listMarkupNodes(node)]
 						.filter((part) => part.name === "path")
 						.map((part) => part.attributes.d);
-				assert.deepEqual(paths(masthead), paths(parse(sourceLogo)));
+				assert.deepEqual(paths(masthead), paths(parseHtml(sourceLogo)));
 			}
 			const aboutWords = readTextContent(about);
 			assert.match(
@@ -160,7 +160,7 @@ describe("The Foundation on the built home pages", () => {
 });
 
 it("rejects a link to another product in an About panel", () => {
-	const about = parse(
+	const about = parseHtml(
 		'<section id="about"><a href="../cloudsoup/index.html">Cloud Soup</a></section>',
 	);
 	assert.throws(() => assertAboutLinks(about, []), /unexpected About link/);

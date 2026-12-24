@@ -1,9 +1,9 @@
 // The address strip follows an open entry through regrouping.
 import {
-	onEntryBack,
+	bindEntryBack,
 	readEntryContext,
 	readEntrySection,
-	showRegisterGroup,
+	scrollToRegisterGroup,
 } from "../adapters/addressed-entry.mjs";
 import {
 	paintEntryContextHidden,
@@ -18,7 +18,7 @@ import {
 let entryContext;
 export const readBoundEntryContext = () => entryContext;
 
-export function writeEntryContext(section) {
+export function showUpdatedEntryContext(section) {
 	const group = readSectionId(section);
 	if (readContextGroup(entryContext) !== group)
 		paintEntryContext(entryContext, readSectionContext(section, group));
@@ -29,7 +29,7 @@ export function showEntryParents(row) {
 }
 
 export function showEntryContext(row) {
-	writeEntryContext(readEntrySection(row));
+	showUpdatedEntryContext(readEntrySection(row));
 	paintEntryContextPlacement(entryContext, row);
 }
 
@@ -39,8 +39,8 @@ export function hideEntryContext() {
 
 export function bindEntryContext() {
 	entryContext = readEntryContext();
-	onEntryBack(entryContext, () => {
+	bindEntryBack(entryContext, () => {
 		hideEntryContext();
-		showRegisterGroup(readContextGroup(entryContext));
+		scrollToRegisterGroup(readContextGroup(entryContext));
 	});
 }

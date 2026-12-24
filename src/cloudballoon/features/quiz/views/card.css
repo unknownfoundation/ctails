@@ -1,4 +1,4 @@
-/* ---------- the card that holds a question, a verdict, an open entry ---------- */
+/* The card surface is shared across quiz screens. */
 .card-surface {
 	display: grid;
 	gap: var(--s-4);

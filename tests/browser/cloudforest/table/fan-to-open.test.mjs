@@ -1,12 +1,12 @@
 // Usage:
 // The incoming cards keep their own tilt as their faces grow to acting size.
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { openTable, setSeatInTurn } from "./table-page.mjs";
 import { calculateLaidTiltShare } from "../../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
-import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 
 startPageInputs();
 

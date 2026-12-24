@@ -8,10 +8,13 @@ import { isDeepStrictEqual } from "node:util";
 import { requireServiceIconAsset } from "../../../src/shared/build/service-icon.mjs";
 import { readJsonFile } from "./read-record-files.mjs";
 import { isRecord } from "../../../src/shared/build/is-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 
-const readConfigModule = (sources, file, findings) => {
+const readConfigModule = (sources, file, { findings, isPageRegistry }) => {
 	try {
-		return readSourceRecord(sources.readFile(file, "utf8"));
+		return isPageRegistry
+			? readPageRegistry(file, sources.readFile)
+			: readSourceRecord(sources.readFile(file, "utf8"));
 	} catch (error) {
 		findings.push(file + ": " + error.message);
 	}
@@ -130,7 +133,10 @@ export const checkRelations = (
 		if (!configs.has(path)) {
 			const source = resolveSourceRecordPath(path, sources.exists);
 			const value = source.endsWith(".mjs")
-				? readConfigModule(sources, source, findings)
+				? readConfigModule(sources, source, {
+						findings,
+						isPageRegistry: file === settings.pageRegistry,
+					})
 				: readJsonFile(sources, source, findings);
 			const valid =
 				value !== undefined &&

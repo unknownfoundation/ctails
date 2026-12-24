@@ -5,7 +5,7 @@ import { buildCheckContext } from "./build-check-context.mjs";
 import { calculateTextOrder } from "./calculate-text-order.mjs";
 
 const TEXT_SOURCE = /\.(?:m?js|css|html|svg|json)$/;
-const ROLE_FOLDER = /\/(engine|views|managers|adapters|pages)\//;
+const ROLE_FOLDER = /\/(engine|views|managers|adapters|build)\//;
 const ROLE_FILE = /-(view|manager|adapter)\.mjs$/;
 
 export const readSourceRole = (path) => {

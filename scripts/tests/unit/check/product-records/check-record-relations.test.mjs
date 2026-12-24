@@ -31,7 +31,7 @@ for (const [file, bytes, path] of [
 		"[0]: must name an anchor and id",
 	],
 	[
-		"cloudsoup/pages.mjs",
+		"cloudsoup/page-registry.mjs",
 		"{}",
 		".pages: must be an object of registered pages",
 	],

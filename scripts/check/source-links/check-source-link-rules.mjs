@@ -1,5 +1,5 @@
 // The owning document establishes which card or evidence page a source link may reach.
-import { listPublicProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
 import { isAwsHost } from "../../../src/shared/sources/source-addresses.mjs";
 import { SOURCE_MARK } from "../../../src/shared/sources/source-links.mjs";
 import {
@@ -7,7 +7,7 @@ import {
 	findAddressPathProblem,
 } from "../texts/resolve-address-path.mjs";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
@@ -22,7 +22,7 @@ const RAW_ADDRESS =
 	/(?:\b[a-z][a-z\d+.-]*:\/\/|(?:^|[\s(])\/\/|\bwww\.)[^\s<>]+/i;
 const EXPRESSION = /⟦[^⟧]+⟧/;
 const SAFE_REL = /(?:^|\s)noopener(?:\s|$)/i;
-const GLYPH = [...listMarkupNodes(parse(SOURCE_MARK))].find(
+const GLYPH = [...listMarkupNodes(parseHtml(SOURCE_MARK))].find(
 	(node) => node.name === "svg",
 );
 
@@ -125,7 +125,7 @@ const isFamilyNavigation = (
 		kind === "page" &&
 		Boolean(outside) &&
 		url?.origin === WEB_ORIGIN &&
-		listPublicProducts().includes(product) &&
+		listProductsInBarOrder().includes(product) &&
 		productPage === landingPage &&
 		extra === undefined &&
 		classes.split(WHITESPACE_SEPARATOR).includes("fam-item") &&

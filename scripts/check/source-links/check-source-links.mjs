@@ -2,7 +2,7 @@
 import { readLogicalScriptAddress } from "../../shared/delivery/script-addresses.mjs";
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
-import { listPublicProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
 import {
 	readDist,
 	readParts,
@@ -62,7 +62,7 @@ const readDeliveryIdentity = (
 	assembled,
 	{ findings, distributionEvidence: { hasPath, evidence }, readInventory },
 ) => {
-	const markers = listPublicProducts().map(
+	const markers = listProductsInBarOrder().map(
 		(product) => product + "/" + REVIEW_CASES_FILE,
 	);
 	const file = join(folder, evidence.layout.buildInventoryFile);
@@ -100,7 +100,7 @@ const readDeliveryIdentity = (
 		findings.push(file + ": missing build inventory; assemble the site");
 
 	const isReviewBuild = markers.some((marker) => hasPath(join(folder, marker)));
-	const isCompleteBuild = listPublicProducts().every((product) =>
+	const isCompleteBuild = listProductsInBarOrder().every((product) =>
 		hasPath(join(folder, product, evidence.layout.landingPage)),
 	);
 
@@ -291,7 +291,7 @@ const checkProductSources = async ({
 				}
 			} catch (error) {
 				findings.push(
-					`src/${product}/pages/config.mjs: could not inspect the source painter (${error.message})`,
+					`src/${product}/build/config.mjs: could not inspect the source painter (${error.message})`,
 				);
 			}
 		}
@@ -490,7 +490,7 @@ export const checkSourceLinks = async ({
 	resolvePartSettings,
 }) => {
 	const activeProducts = products.filter((product) =>
-		listPublicProducts().includes(product),
+		listProductsInBarOrder().includes(product),
 	);
 
 	if (!activeProducts.length && exceptions.problem?.missing)

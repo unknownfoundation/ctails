@@ -122,7 +122,7 @@ export const findBuildProblem = (root, product, options) => {
 		),
 	);
 	const manifest = readPageSettings(
-		join(app, "pages/config.mjs"),
+		join(app, "build/config.mjs"),
 		root,
 		REPOSITORY_LAYOUT.distributionFolder,
 	);

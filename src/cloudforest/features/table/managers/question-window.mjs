@@ -7,11 +7,7 @@ import {
 	table,
 	selectElements,
 } from "../../../board-page.mjs";
-import {
-	findPlaySeat,
-	showCardCaptions,
-	collectServices,
-} from "./table-opening.mjs";
+import { findPlaySeat, showCardCaptions } from "./table-opening.mjs";
 import {
 	formatWord,
 	writeSpokenWord,
@@ -20,8 +16,9 @@ import { readNameOf } from "./seats.mjs";
 import { resolveHandPress } from "../engine/hand-press.mjs";
 import { play } from "../../../adapters/sound-cues.mjs";
 import { formatCardName } from "./card-names.mjs";
-import { GAME } from "../../../consts/game-vocabulary.mjs";
+import { GAME, PHASE_SUIT } from "../../../consts/game-vocabulary.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
+import { buildCollectFaceMarkup } from "./collect-face-markup.mjs";
 import {
 	buildPlayElement,
 	paintClearedCardCaption,
@@ -51,7 +48,7 @@ import {
 } from "../views/pile-place.mjs";
 import {
 	bindQuestionControls,
-	findQuestionFocus,
+	readQuestionFocus,
 	readQuestionHeading,
 } from "../adapters/question-controls.mjs";
 
@@ -93,7 +90,7 @@ export let questionPhase;
 export let questionFocus;
 let questionScroll;
 let coveredQuestionFocus;
-export function playElement(tag, className, text) {
+export function buildTableElement(tag, className, text) {
 	return buildPlayElement(pageDocument, tag, className, text);
 }
 export function hideQuestionWindow(covered = false) {
@@ -106,7 +103,7 @@ export function hideQuestionWindow(covered = false) {
 export function applyTableHold() {
 	const questionOpen = Boolean(isQuestionShowing(questionWindow));
 	const covered = Boolean(readTableCover(table));
-	const choosingSuit = readTablePhase(table) === "suit";
+	const choosingSuit = readTablePhase(table) === PHASE_SUIT;
 	paintTableHold(table, findElement, selectElements, {
 		questionOpen,
 		held: questionOpen || covered || choosingSuit,
@@ -148,7 +145,7 @@ export function focusStoredQuestionTarget(phase, priorFocus = questionFocus) {
 	const target =
 		changed || identity === null
 			? null
-			: findQuestionFocus(questionWindow, selectElements, identity);
+			: readQuestionFocus(questionWindow, selectElements, identity);
 	if (target) focusPlay(target);
 	else focusQuiet(readQuestionHeading(pageDocument));
 }
@@ -218,21 +215,13 @@ export function paintPile(tablePosition) {
 	const copies =
 		!tablePosition.collect && top && readCardCopyNumbers(tablePosition);
 	paintPileFaces(
-		{ table, findElement, selectElements, playElement },
+		{ table, findElement, selectElements, buildTableElement },
 		pile,
 		top,
 		(layer, id) => {
 			const place = tablePosition.cardPlaces[id];
 			if (tablePosition.collect)
-				paintCardMarkup(
-					layer,
-					readBoardViews().renderCollectFace(place, {
-						service: collectServices.get(place.service),
-						formatWord,
-						formatSuitWord,
-						escape: formatHtmlText,
-					}),
-				);
+				paintCardMarkup(layer, buildCollectFaceMarkup(place));
 			else
 				paintPhysicalCard(
 					layer,
@@ -243,7 +232,7 @@ export function paintPile(tablePosition) {
 				);
 		},
 	);
-	if (tablePosition.phase === "suit")
+	if (tablePosition.phase === PHASE_SUIT)
 		paintSuitHeading(
 			table,
 			findElement,
@@ -273,7 +262,7 @@ export function startQuestionWindow() {
 	questionScroll = 0;
 	coveredQuestionFocus = null;
 	bindQuestionControls(pageDocument, {
-		focus(identity) {
+		onFocus(identity) {
 			questionFocus = identity;
 		},
 		pausePointer: applyPointerPause,

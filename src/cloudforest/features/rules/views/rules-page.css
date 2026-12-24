@@ -1,28 +1,3 @@
-/* the sheet's head stands under the family bar as the game menu's does: the same height and air above and below */
-.sheet > .sheet-head {
-	min-block-size: var(--head-h);
-	padding-block: var(--s-3);
-}
-/* the rules page's head is the game's name and the green Back at the far end: no masthead beside it */
-.sheet > .sheet-head:has(.rules-back) {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--s-3);
-}
-.sheet-head .title {
-	grid-template-columns: auto;
-}
-.sheet-head .title h1 {
-	grid-column: 1;
-}
-.plank {
-	padding: var(--s-4) var(--s-3) var(--s-5);
-	border-radius: var(--r-3) var(--r-3) 0 var(--r-3);
-	background: var(--bark);
-	box-shadow: var(--sh-big) var(--sh-big) 0 0 var(--root);
-}
-
 /* a game's rules on its own page: the rules window's reading, on the night, as wide as a reading line */
 .rules-page {
 	margin-block: var(--s-3) var(--s-6);
@@ -70,9 +45,6 @@
 		[data-screen-class="desktop"]
 	)
 ) {
-	.plank {
-		padding: var(--s-5) var(--s-5) var(--s-4);
-	}
 	.card-row {
 		grid-template-columns: calc(var(--s-8) * 2) calc(var(--s-8) * 8) minmax(
 				0,

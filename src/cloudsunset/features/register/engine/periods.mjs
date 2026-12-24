@@ -25,9 +25,9 @@ function listWindowQuarters(windowStart, windowEnd) {
 		1,
 	);
 	while (quarter <= windowEnd) {
-		const [y, month] = parseDateParts(quarter);
+		const [year, month] = parseDateParts(quarter);
 		const next = formatUtcDay(
-			y + (month > DECEMBER - QUARTER_MONTHS ? 1 : 0),
+			year + (month > DECEMBER - QUARTER_MONTHS ? 1 : 0),
 			((month + QUARTER_MONTHS - 1) % DECEMBER) + 1,
 			1,
 		);
@@ -47,26 +47,27 @@ function listAheadPeriods(checkedOn, windowStart, windowEnd) {
 	);
 	// With no period ahead, keep the last day as the destination for rows reopened by a rewind.
 	if (!ahead.length) ahead = [[windowEnd, windowEnd]];
-	return ahead.map(([first, last], i) => {
-		const shownFirst = i === 0 && checkedOn < last ? checkedOn : first;
+	return ahead.map(([first, last], periodIndex) => {
+		const shownFirst =
+			periodIndex === 0 && checkedOn < last ? checkedOn : first;
 		return {
 			id: `ends-${formatIsoMonth(shownFirst)}`,
 			first,
 			last,
 			shownFirst,
-			reachesBack: i === 0,
+			reachesBack: periodIndex === 0,
 		};
 	});
 }
-const resolveSortName = (item) =>
-	(item.kind === KIND_RENAME
-		? item.record.old_name
-		: item.record.name
+const resolveSortName = (registerEntry) =>
+	(registerEntry.kind === KIND_RENAME
+		? registerEntry.record.old_name
+		: registerEntry.record.name
 	).toLowerCase();
 
 // newest first by the day a row shows, a name's order among the same day; an entry without a day last
-function listNewestFirst(items) {
-	const byName = [...items].sort((first, second) =>
+function listNewestFirst(registerEntries) {
+	const byName = [...registerEntries].sort((first, second) =>
 		compareOrdered(resolveSortName(first), resolveSortName(second)),
 	);
 	return byName.sort((first, second) =>

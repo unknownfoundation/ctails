@@ -18,17 +18,17 @@ function readQuestionControlIdentity(control) {
 export const readQuestionHeading = (page) =>
 	page.getElementById(QUESTION_HEADING);
 
-export const findQuestionFocus = (dialog, selectElements, identity) =>
+export const readQuestionFocus = (dialog, selectElements, identity) =>
 	selectElements(QUESTION_CONTROLS, dialog).find(
 		(control) =>
 			!control.disabled && readQuestionControlIdentity(control) === identity,
 	);
 
-export function bindQuestionControls(page, { focus, pausePointer, press }) {
+export function bindQuestionControls(page, { onFocus, pausePointer, press }) {
 	page.addEventListener("focusin", (event) => {
 		if (event.target.closest?.(QUESTION_PANEL)) {
 			const identity = readQuestionControlIdentity(event.target);
-			if (identity !== null) focus(identity);
+			if (identity !== null) onFocus(identity);
 		}
 	});
 	page.addEventListener("pointerdown", (event) => pausePointer(event), true);

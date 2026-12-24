@@ -6,7 +6,10 @@ import {
 	renderFoot,
 	renderFootScene,
 } from "../../../../src/shared/build/foot.mjs";
-import { parse, listMarkupNodes } from "../../../../src/shared/build/html.mjs";
+import {
+	parseHtml,
+	listMarkupNodes,
+} from "../../../../src/shared/build/html.mjs";
 
 const aboutWords = {
 	foot: {
@@ -43,7 +46,7 @@ const renderFootWithOptions = (options = {}) =>
 		...options,
 	});
 const listFootItems = (markup) =>
-	[...listMarkupNodes(parse(markup))]
+	[...listMarkupNodes(parseHtml(markup))]
 		.filter((node) => node.name === "li")
 		.map((node) => node.attributes.class ?? node.attributes["data-label"]);
 
@@ -65,7 +68,7 @@ describe("foot", () => {
 
 		const links = [
 			...listMarkupNodes(
-				parse(renderFootWithOptions({ links: [TERMS, LICENCE] })),
+				parseHtml(renderFootWithOptions({ links: [TERMS, LICENCE] })),
 			),
 		].filter(
 			(node) => node.name === "a" && node.attributes.class === "ft-link",
@@ -86,7 +89,7 @@ describe("foot", () => {
 			),
 		);
 
-		const [link] = [...listMarkupNodes(parse(markup))].filter(
+		const [link] = [...listMarkupNodes(parseHtml(markup))].filter(
 			(node) => node.name === "a" && node.attributes.class === "ft-link",
 		);
 
@@ -102,7 +105,7 @@ describe("foot", () => {
 		word: "Licence",
 	};
 	const findLink = (markup, href) =>
-		[...listMarkupNodes(parse(markup))].find(
+		[...listMarkupNodes(parseHtml(markup))].find(
 			(node) => node.name === "a" && node.attributes.href === href,
 		);
 	const findBrandMark = (link) => ({

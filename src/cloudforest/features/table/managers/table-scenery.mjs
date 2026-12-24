@@ -1,6 +1,10 @@
 // Scenery projects the fitted table into CSS coordinates.
 import { readBoardViews } from "../adapters/board-script.mjs";
-import { handsOnPhone, applyHandPositions, readMovingSeat } from "./seats.mjs";
+import {
+	isHandArrangementStacked,
+	applyHandPositions,
+	readTableTurnSeat,
+} from "./seats.mjs";
 import {
 	selectElements,
 	pageDocument,
@@ -10,9 +14,9 @@ import {
 } from "../../../board-page.mjs";
 import {
 	gameData,
-	narrow,
-	readPageViewportClass,
-	seats,
+	stackedArrangement,
+	readScreenClass,
+	tableSeats,
 } from "../../../game-tables.mjs";
 import { readToken } from "../../../adapters/token-reads.mjs";
 import { playing, findPlaySeat, reviewing } from "./table-opening.mjs";
@@ -39,7 +43,7 @@ import {
 import { readSeatId } from "../views/acting-seat.mjs";
 import {
 	isOpeningDeal,
-	measureCloudClearance,
+	readCloudClearance,
 	bindTableBox,
 	readHandWidths,
 	readLayoutCardId,
@@ -51,7 +55,7 @@ import {
 } from "../adapters/table-box.mjs";
 import {
 	bindHandRailEvents,
-	startHandDrag,
+	writeHandDragCapture,
 	isHandDragCaptured,
 	isHandScrollable,
 	readHandDragFontSize,
@@ -60,21 +64,25 @@ import {
 } from "../adapters/hand-rail.mjs";
 import { schedulePageFrame } from "../../../adapters/page-lifecycle.mjs";
 
-let light;
+let applySeatLights;
 let applySeatLightOrder;
 let isSetupReview;
+// the table's box also changes where its content grows (a phone), so the places follow the box and not the window alone
+let tableObserver;
+let measuredWidth;
+let measuredHeight;
+export let tableLayout;
 
 export function bindTableScenery({
-	light: lightInput,
+	applySeatLights: applySeatLightsInput,
 	applySeatLightOrder: orderSeatLightsInput,
 	isSetupReview: readSetupReview,
 }) {
-	light = lightInput;
+	applySeatLights = applySeatLightsInput;
 	applySeatLightOrder = orderSeatLightsInput;
 	isSetupReview = readSetupReview;
 }
 
-export let tableLayout;
 export function measureStackedHand(hand) {
 	const { width, scroll } = readHandWidths(hand);
 	paintHandScroll(hand, width > 0 && scroll > width);
@@ -99,7 +107,7 @@ export function bindHandRail(hand) {
 			const threshold =
 				readHandDragFontSize(root) * parseFloat(readToken("--s-2"));
 			if (Math.abs(distance) < threshold) return;
-			startHandDrag(hand, pointer);
+			writeHandDragCapture(hand, pointer);
 		}
 		scrollHandTo(hand, pressLeft - distance);
 	};
@@ -112,15 +120,11 @@ export function bindHandRail(hand) {
 		release: clearHandPointer,
 	});
 }
-// the table's box also changes where its content grows (a phone), so the places follow the box and not the window alone
-let tableObserver;
-let measuredWidth;
-let measuredHeight;
 export function applyTableLayout() {
 	const tablePosition = playing?.table;
 	const box = readTableBox(table);
 	if (!tablePosition || !box.width) return;
-	const screenClass = readPageViewportClass();
+	const screenClass = readScreenClass();
 	const layout = readBoardViews().layout;
 	const settings = layout.resolveLayoutSettings(
 		gameData.layout,
@@ -140,8 +144,8 @@ export function applyTableLayout() {
 			else paintFittedStumpClouds(stump);
 		});
 	}
-	if (handsOnPhone !== narrow.matches)
-		applyHandPositions(tablePosition, narrow.matches);
+	if (isHandArrangementStacked !== stackedArrangement.matches)
+		applyHandPositions(tablePosition, stackedArrangement.matches);
 	const active = tablePosition.seats.map((row) => row.id);
 	const arrangement =
 		settings.arrangement === "stacked" ||
@@ -151,7 +155,12 @@ export function applyTableLayout() {
 	const isStacked = arrangement === "stacked";
 	if (isStacked) {
 		tableLayout = null;
-		paintClearedTableLayout({ table, seats, findElement, selectElements });
+		paintClearedTableLayout({
+			table,
+			seats: tableSeats,
+			findElement,
+			selectElements,
+		});
 	}
 	// the seats' lengths below change the stump's size, so its clouds are fitted once the page has laid it out again
 	schedulePageFrame(() => paintFittedStumpClouds(stump));
@@ -164,7 +173,7 @@ export function applyTableLayout() {
 		);
 	}
 	arrangements[arrangement]({
-		t: tablePosition,
+		tablePosition,
 		box,
 		screenClass,
 		settings,
@@ -172,7 +181,7 @@ export function applyTableLayout() {
 		layout,
 		hasBoard,
 	});
-	light();
+	applySeatLights();
 }
 
 const arrangements = {
@@ -186,11 +195,11 @@ function applyStackedArrangement(settings) {
 	const width =
 		settings.board?.stackedCardWidth ?? settings.hand.stackedCardWidth;
 	paintHandWidth(table, width);
-	readVisibleHands(seats, findElement).forEach(measureStackedHand);
+	readVisibleHands(tableSeats, findElement).forEach(measureStackedHand);
 }
 
 function applyModelArrangement(
-	{ t: tablePosition, box, screenClass, settings, active, layout, hasBoard },
+	{ tablePosition, box, screenClass, settings, active, layout, hasBoard },
 	shouldMeasureSeats,
 ) {
 	const { calculateTableLayout, seatMeasurements } = layout;
@@ -205,7 +214,7 @@ function applyModelArrangement(
 		// the opening deal lays every hand at the waiting size; the hand in turn grows when the lights come up after it
 		turn: isOpeningDeal(table)
 			? -1
-			: active.indexOf(readSeatId(readMovingSeat())),
+			: active.indexOf(readSeatId(readTableTurnSeat())),
 		counts: hands.map((hand) => hand.length),
 		hands: hands.map((hand) => hand.map(readLayoutCardId)),
 		screenClass,
@@ -267,12 +276,12 @@ function paintFittedStumpClouds(stump) {
 		paintCloudVisibility(cloud, true);
 		const bounds = readRearCloudBounds(cloud);
 		if (!bounds) continue;
-		const { words, plate } = measureCloudClearance({
+		const { words, plate } = readCloudClearance({
 			page: pageDocument,
 			table,
 			findElement,
 		});
-		const across = findCloudShift(bounds, words, plate, gameData.layout.air);
+		const across = resolveCloudShift(bounds, words, plate, gameData.layout.air);
 		if (across === null) paintCloudVisibility(cloud, false);
 		else if (across)
 			paintCloudTransform(
@@ -283,7 +292,7 @@ function paintFittedStumpClouds(stump) {
 }
 
 // A cloud that cannot fit between the title and the top plate is left out.
-function findCloudShift(cloud, words, plate, air) {
+function resolveCloudShift(cloud, words, plate, air) {
 	const isIntersectingCloud = (box) =>
 		box.top < cloud.bottom && box.bottom > cloud.top;
 	const start = Math.max(

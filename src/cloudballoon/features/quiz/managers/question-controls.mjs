@@ -9,7 +9,7 @@ import {
 	sittingState,
 } from "./sitting-state.mjs";
 import {
-	findElement,
+	readQuizElement,
 	writeWord,
 	formatWord,
 	world,
@@ -19,16 +19,16 @@ import { buildQuestionView } from "./question-presentation.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { renderChoiceFace } from "../../../../shared/controls/render-choice-face.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
-import { flight, paintCurrentScore } from "./quiz-flight.mjs";
-import { drawTimer, runClock } from "./answer-timer.mjs";
+import { flight, showCurrentScore } from "./quiz-flight.mjs";
+import { showTimer, startAnswerClock } from "./answer-timer.mjs";
 import {
 	buildQuestionCardCopy,
 	paintPicks,
 	paintQuestionCard,
 	paintQuestionList,
 } from "../views/live-question.mjs";
-import { paintScreen } from "../views/screen.mjs";
-export function drawPicks() {
+import { paintQuizScreen } from "../views/screen.mjs";
+export function showCurrentPicks() {
 	const { question, required, canConfirm, hasAllPicks, picksLeft } =
 		buildQuestionControls(sittingState.sitting);
 	const choices = new Map(
@@ -62,7 +62,7 @@ export function buildActiveQuestionView(question, verdict = null) {
 		verdict,
 	});
 }
-function drawQuestionCard({ question, position, roundLength, endsRound }) {
+function showQuestionCard({ question, position, roundLength, endsRound }) {
 	applyLiveCard(buildQuestionCardCopy(shell));
 	paintQuestionCard(
 		sittingState.liveCard,
@@ -96,20 +96,20 @@ function bindQuestionInput(card, tag) {
 export function showQuestion(isQuiet) {
 	const model = buildQuestionControls(sittingState.sitting);
 	const tag = buildInputTag();
-	drawQuestionCard(model);
+	showQuestionCard(model);
 	bindQuestionInput(sittingState.liveCard, tag);
 	paintQuestionList(list, sittingState.liveCard);
-	paintScreen(world, "question");
+	paintQuizScreen(world, "question");
 	flight.stopEnding();
-	drawPicks();
-	drawTimer();
-	paintCurrentScore();
+	showCurrentPicks();
+	showTimer();
+	showCurrentScore();
 	if (!isQuiet) {
 		flight.showLanding();
 		window.scrollTo({ top: 0 });
-		findElement(STEM, sittingState.liveCard).focus({ preventScroll: true });
+		readQuizElement(STEM, sittingState.liveCard).focus({ preventScroll: true });
 	}
-	if (!sittingState.isReviewClockHeld) runClock();
+	if (!sittingState.isReviewClockHeld) startAnswerClock();
 }
 
 let applyQuizInput;

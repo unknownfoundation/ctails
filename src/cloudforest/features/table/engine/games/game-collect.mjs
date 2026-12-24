@@ -5,6 +5,12 @@ import {
 	STATE_QUESTION,
 	VERDICT_RIGHT,
 	GAME,
+	PHASE_SHOWN,
+	PHASE_READY,
+	PHASE_JUDGED,
+	PHASE_OWING,
+	EVENT_DECK_EMPTIED,
+	END_DECKS_SPENT,
 } from "../../../../consts/game-vocabulary.mjs";
 import { countDecksLeft } from "../deck/card-deck.mjs";
 import { hasConservedPlaceCount } from "../deck/card-places.mjs";
@@ -24,9 +30,6 @@ import { findQuestionCandidates } from "../questions/question-ledger.mjs";
 import { buildSeatRankings } from "../table-rank.mjs";
 
 const collectStateKeys = ["aims"];
-const CHOOSE = "ready";
-const JUDGED = "judged";
-const OWING = "owing";
 const LIST_MET = "list-met";
 const REFILL = "refill";
 
@@ -167,7 +170,7 @@ function isCollectPositionValid(table, { askable, offer }) {
 	const physical = Object.keys(table.cardPlaces);
 	const placed = Object.values(zones).flat();
 	const countMissingHandCards = (seat) =>
-		phase === OWING && seat === turnSeat ? 1 : 0;
+		phase === PHASE_OWING && seat === turnSeat ? 1 : 0;
 	if (
 		!collectPosition ||
 		Object.keys(collectPosition).length !== collectStateKeys.length ||
@@ -194,9 +197,9 @@ function isCollectPositionValid(table, { askable, offer }) {
 		).includes(physical.length)
 	)
 		return false;
-	if (phase === CHOOSE)
+	if (phase === PHASE_READY)
 		return question === null && listPlayActions(table, { askable }).length > 0;
-	if (phase === OWING)
+	if (phase === PHASE_OWING)
 		return (
 			question === null &&
 			table.owed[turnSeat].some((debt) => debt.reason === REFILL)
@@ -209,8 +212,8 @@ function isCollectPositionValid(table, { askable, offer }) {
 
 export const collectGame = Object.freeze({
 	id: GAME.collect,
-	phases: [CHOOSE, STATE_QUESTION, "shown", JUDGED, OWING],
-	endReasons: [LIST_MET, "decks-spent"],
+	phases: [PHASE_READY, STATE_QUESTION, PHASE_SHOWN, PHASE_JUDGED, PHASE_OWING],
+	endReasons: [LIST_MET, END_DECKS_SPENT],
 	prepare: buildCollectSupply,
 	deal: dealCollect,
 	acceptsQuestion: isCollectQuestionAskable,
@@ -244,7 +247,9 @@ export const collectGame = Object.freeze({
 				play.applyCardMove(step.card, "deck", "pile");
 				play.applyEvent("discarded", { id: step.card });
 				if (!table.zones.deck.length)
-					play.applyEvent("deckEmptied", { decksLeft: countDecksLeft(table) });
+					play.applyEvent(EVENT_DECK_EMPTIED, {
+						decksLeft: countDecksLeft(table),
+					});
 			}
 		}
 	},

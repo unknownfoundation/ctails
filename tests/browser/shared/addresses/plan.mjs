@@ -132,7 +132,7 @@ export const planAddresses = async (
 	scope,
 	{ root = ROOT, selection = [], tab = {}, page = {} } = {},
 ) => {
-	const { listPublicProducts } = await import(
+	const { listProductsInBarOrder } = await import(
 		"../../../../src/shared/build/places.mjs"
 	);
 	const { stateSelector } = await import("../selection.mjs");
@@ -143,7 +143,7 @@ export const planAddresses = async (
 	const { registeredViewPlan } = await import("./visibility/visit.mjs");
 	const { pageKeyCases } = await import("./page-keys.mjs");
 	const { planInterfaceWordVisits } = await import("./interface-words/run.mjs");
-	const publicProducts = listPublicProducts();
+	const publicProducts = listProductsInBarOrder();
 	if (scope !== "all" && !publicProducts.includes(scope)) {
 		throw new Error("choose all or one of " + publicProducts.join(", "));
 	}

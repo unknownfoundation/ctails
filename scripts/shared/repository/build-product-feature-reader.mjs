@@ -1,9 +1,7 @@
 // A feature applies wherever its product supplies the source that declares it.
 import { join } from "node:path";
-import {
-	readSourceRecord,
-	resolveSourceRecordPath,
-} from "../../../src/shared/build/source-record.mjs";
+import { resolveSourceRecordPath } from "../../../src/shared/build/source-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import {
 	SITE_REGISTRY_PATH,
@@ -32,7 +30,7 @@ export const buildProductFeatureReader = (root, settings, checkContext) => {
 		);
 
 		return sources.hasPath(file)
-			? readSourceRecord(sources.read(file, "utf8"))
+			? readPageRegistry(file, sources.read)
 			: undefined;
 	};
 

@@ -18,7 +18,7 @@ it("rejects a draw during motion but admits the matching Pause action", async ()
 				actions: () => [{ type: "draw" }, pause],
 				applyPlayAction: async (action) => sends.push(action),
 			},
-			motionBusy: true,
+			isMotionBusy: true,
 			ABANDON: "abandon",
 			coverActions: ["pause"],
 			answerPresses: new Set(),
@@ -47,7 +47,7 @@ describe("The playing table at the page boundary", () => {
 				},
 				PLAY_COVER: "#cover",
 				PAUSE_END: "[data-paused-tool=end]",
-				lostTable: false,
+				isTableLost: false,
 				window: {
 					setTimeout() {},
 					history: { state: null },

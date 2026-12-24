@@ -16,9 +16,9 @@ import {
 } from "../../../../../../scripts/shared/testing/fixtures/check-tree.mjs";
 import { runInNewContext } from "node:vm";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
-import { renderExplanationMark } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
+import { renderExplanationMark } from "../../../../../../src/cloudballoon/features/quiz/views/question-markup.mjs";
 import { buildQuestionSource } from "../../../../../../src/cloudballoon/features/quiz/engine/evidence.mjs";
-import { formatWord } from "../../../../../../src/cloudballoon/pages/locales.mjs";
+import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
 import {
 	ANSWER,
 	CHOICE,
@@ -44,8 +44,8 @@ const replaceModule = (file, body) =>
 replaceModule(
 	"adapters/core.mjs",
 	`
-  export const findElement = (...args) => globalThis.findElement(...args);
-  export const selectElements = (...args) => globalThis.selectElements(...args);
+  export const readQuizElement = (...args) => globalThis.readQuizElement(...args);
+  export const listQuizElements = (...args) => globalThis.listQuizElements(...args);
   export const writeWord = (...args) => globalThis.writeWord(...args);
   export const formatWord = (...args) => globalThis.formatWord(...args);
   export const sound = { play: (...args) => globalThis.sound?.play(...args) };
@@ -58,9 +58,9 @@ replaceModule(
   export const isClockAway = () => false;
   export const applyClockReturn = () => {};
   export const applyClockVisibility = () => {};
-  export const runClock = () => {};
+  export const startAnswerClock = () => {};
   export const stopClock = () => {};
-  export const drawTimer = () => {};
+  export const showTimer = () => {};
   export const applyClockState = () => {};
   export const showClockSignal = () => {};
   export const isClockAvailable = () => true;
@@ -68,7 +68,7 @@ replaceModule(
 );
 replaceModule(
 	"features/quiz/managers/quiz-visit.mjs",
-	`export const historyManager = { saveAnsweredId: (...args) => globalThis.historyManager?.saveAnsweredId(...args) };`,
+	`export const answerHistory = { saveAnsweredId: (...args) => globalThis.answerHistory?.saveAnsweredId(...args) };`,
 );
 replaceModule(
 	"features/quiz/managers/verdict-presentation.mjs",
@@ -83,7 +83,7 @@ replaceModule(
 	`
   export const bindScoreFlightEndings = () => {};
   export const showLanding = () => {};
-  export const paintScore = () => {};
+  export const showFlightScore = () => {};
 `,
 );
 const { text: questionScript } = buildBrowserBundle(
@@ -99,7 +99,7 @@ const { text: questionScript } = buildBrowserBundle(
     bindScoreFlightEndings() {},
     stopEnding() {},
     showLanding() {},
-    paintScore() {},
+    showFlightScore() {},
   });
   sittingState.liveCard = {classList:{add(){}}};
   sittingState.sitting = {choiceOrders:{fixture:[]}};
@@ -128,8 +128,8 @@ export function feature(choices = []) {
 		dataset: {},
 	};
 	const context = {
-		findElement: () => element,
-		selectElements: () => [],
+		readQuizElement: () => element,
+		listQuizElements: () => [],
 		world: { dataset: {}, classList: { remove() {} } },
 		window: element,
 		document: element,
@@ -148,7 +148,7 @@ export function feature(choices = []) {
 		TIMER,
 		formatHtmlText: formatHtmlText,
 		writeWord() {},
-		drawTimer() {},
+		showTimer() {},
 		stopClock() {},
 		bindPageMainAction() {},
 		ANSWER,

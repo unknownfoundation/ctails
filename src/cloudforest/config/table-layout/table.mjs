@@ -141,7 +141,7 @@ export default {
 		stackedCardWidth: 104,
 		reachShare: 1,
 	},
-	// Directions run clockwise from the top. Three seats keep the four-seat places without the right seat. The top shift holds at every seat count, giving the top hand one lane. The foot and side seats take shifts only at four. The ring reserves room for the longest acting and waiting hands, keeping the six dealt cards at one acting size wherever the turn starts.
+	// Seat order runs clockwise from seat 1 at the bottom; place bearings run clockwise from straight up. Three seats keep the four-seat places without the right seat. The top shift holds at every seat count, giving the top hand one lane. The foot and side seats take shifts only at four. The ring reserves room for the longest acting and waiting hands, keeping the six dealt cards at one acting size wherever the turn starts.
 	seats: {
 		places: {
 			foot: {

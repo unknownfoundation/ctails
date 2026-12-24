@@ -1,11 +1,11 @@
 // Saved games respond to play rules independently of owl copy.
-import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
-import { config } from "../../../src/cloudforest/pages/page-settings.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/build/content/rules.mjs";
+import { config } from "../../../src/cloudforest/build/content/page-settings.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import {

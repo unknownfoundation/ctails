@@ -186,7 +186,7 @@ it("keeps the addressed fragment from scrolling on load beneath an open drawer",
 it("reprojects a query into the desktop column at a width change", (context) => {
 	const fixture = mountReference(context, { isNarrow: true });
 	let change;
-	fixture.page.narrow.addEventListener = (_event, callback) => {
+	fixture.page.narrowScreenCondition.addEventListener = (_event, callback) => {
 		change = callback;
 	};
 	start(fixture);
@@ -195,7 +195,7 @@ it("reprojects a query into the desktop column at a width change", (context) => 
 	field.value = "archive";
 	field.emit("input");
 	assert.equal(document.documentElement.classList.contains("finding"), false);
-	page.narrow.matches = false;
+	page.narrowScreenCondition.matches = false;
 	change();
 	assert.equal(
 		document.getElementById("mast").parentElement,

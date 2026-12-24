@@ -35,6 +35,8 @@
 	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 	.action-button
 	svg {
+	inline-size: var(--icon-s);
+	block-size: var(--icon-s);
 	fill: none;
 	stroke: currentColor;
 	stroke-width: var(--line-2);

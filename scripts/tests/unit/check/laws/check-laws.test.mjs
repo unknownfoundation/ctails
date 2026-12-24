@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 
 import { posix } from "node:path";
 
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 
 import {
 	checkStaticLaws,
@@ -30,7 +30,9 @@ const run = (body, head = "", assets = []) =>
 			pages: [
 				{
 					path: "p.html",
-					tree: parse(`<html><head>${head}</head><body>${body}</body></html>`),
+					tree: parseHtml(
+						`<html><head>${head}</head><body>${body}</body></html>`,
+					),
 				},
 			],
 			assets,
@@ -983,7 +985,7 @@ const lawReaders = [
 		read: (html) =>
 			checkStaticLaws(
 				{
-					pages: [{ path: "p.html", tree: parse(html) }],
+					pages: [{ path: "p.html", tree: parseHtml(html) }],
 					context: {},
 				},
 				BUILT_EVIDENCE.laws,

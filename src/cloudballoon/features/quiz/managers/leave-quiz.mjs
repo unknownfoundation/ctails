@@ -1,8 +1,12 @@
 // Opening a link in another tab keeps this sitting available in its own tab.
 import { sittingState } from "./sitting-state.mjs";
 import { hideOpenDialog, showDialog } from "./dialogs.mjs";
-import { findElement } from "../../../adapters/core.mjs";
-import { LINK_WITH_ADDRESS } from "../consts/quiz-selectors.mjs";
+import { readQuizElement } from "../../../adapters/core.mjs";
+import {
+	LINK_WITH_ADDRESS,
+	LEAVE_DIALOG_ID,
+	LEAVE_CONTROL,
+} from "../consts/quiz-selectors.mjs";
 import { applyQuizInput } from "./quiz-session.mjs";
 const isPlaying = () =>
 	sittingState.sitting?.phase === "question" ||
@@ -10,7 +14,7 @@ const isPlaying = () =>
 let leaveLink = null;
 export function showLeaveDialog(link) {
 	leaveLink = link;
-	showDialog("d-leave", link);
+	showDialog(LEAVE_DIALOG_ID, link);
 }
 
 export function bindQuizLeave(isMastheadLink) {
@@ -33,7 +37,7 @@ export function bindQuizLeave(isMastheadLink) {
 		},
 		true,
 	);
-	findElement('[data-do="leave"]').addEventListener("click", () => {
+	readQuizElement(LEAVE_CONTROL).addEventListener("click", () => {
 		const link = leaveLink;
 		hideOpenDialog(false);
 		if (link) applyQuizInput({ type: "leave", destination: link.href });

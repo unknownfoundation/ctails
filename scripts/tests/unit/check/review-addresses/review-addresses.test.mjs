@@ -14,7 +14,7 @@ import {
 const readInlineReviewAddress = (html) => {
 	const context = buildCheckValues(
 		{
-			"src/cloudballoon/pages.json": {
+			"src/cloudballoon/page-registry.json": {
 				pages: { "cloudballoon/index.html": { params: { state: "Review" } } },
 				states: [],
 			},
@@ -99,7 +99,7 @@ const inspectPublication = (
 
 const buildPublication = (product = "cloudsunset", param = "peck") => {
 	const page = product + "/index.html";
-	const registry = "src/" + product + "/pages.json";
+	const registry = "src/" + product + "/page-registry.json";
 	const files = {
 		[registry]: {
 			pages: { [page]: { params: { [param]: "Review fixture" } } },
@@ -412,7 +412,7 @@ it("judges a sibling product query consistently in full and focused publication 
 
 			return [
 				[
-					"src/" + product + "/pages.json",
+					"src/" + product + "/page-registry.json",
 					{
 						pages: {
 							[page]: {

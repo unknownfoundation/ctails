@@ -14,7 +14,7 @@ const schemaPath = path.replace(".mjs", "-schema.mjs");
 const inspect = (source, schema) =>
 	inspectBareNumbers(
 		{
-			"src/cloudsoup/pages/config.mjs": {},
+			"src/cloudsoup/build/config.mjs": {},
 			[path]: source,
 			...(schema && { [schemaPath]: schema }),
 		},

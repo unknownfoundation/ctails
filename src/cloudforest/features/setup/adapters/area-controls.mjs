@@ -1,8 +1,14 @@
 // The offer adapter reads area selections and carries change and press events.
-import { START } from "../consts/setup-markup.mjs";
+import {
+	START,
+	AREA_CHIP,
+	AREA_BOX,
+	LENGTH_INPUT,
+	TIMER_INPUT,
+} from "../consts/setup-markup.mjs";
 export function readAreaChips(dialog, findElement, selectElements) {
-	const box = dialog && findElement(".areas", dialog);
-	return { box, chips: box ? selectElements(".chip", box) : [] };
+	const box = dialog && findElement(AREA_BOX, dialog);
+	return { box, chips: box ? selectElements(AREA_CHIP, box) : [] };
 }
 
 export const readAreaId = (chip) => chip.dataset.area;
@@ -10,7 +16,7 @@ export const readAreaId = (chip) => chip.dataset.area;
 export const isAreaPressed = (chip) =>
 	chip.getAttribute("aria-pressed") === "true";
 
-export function writeAreaSettingListeners(
+export function bindAreaSettingListeners(
 	dialog,
 	selectElements,
 	chips,
@@ -18,8 +24,12 @@ export function writeAreaSettingListeners(
 	{ onLength, onOffer, onArea, onSeats },
 ) {
 	dialog.addEventListener("change", (event) => {
-		if (event.target.name === "length") onLength(Number(event.target.value));
-		if (event.target.name === "timer" || event.target.name === seatsParameter)
+		if (event.target.name === LENGTH_INPUT)
+			onLength(Number(event.target.value));
+		if (
+			event.target.name === TIMER_INPUT ||
+			event.target.name === seatsParameter
+		)
 			onOffer();
 	});
 	for (const chip of chips)

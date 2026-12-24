@@ -1,21 +1,27 @@
-import { INERT } from "../../adapters/reference-page.mjs";
+import {
+	DRAWER,
+	TOPBAR,
+	SERVICES,
+	SEARCH_OPEN,
+} from "../../consts/page-selectors.mjs";
+const INERT = "[inert]";
 
 const TAB_STOPS = 'a[href], button, input, summary, [tabindex="0"]';
 const LAYER_STOPS = "a[href], button:not([disabled]), input, summary";
 
 export function readLayerElements(findElement) {
-	const openSearchButton = findElement("#search-open");
+	const openSearchButton = findElement(SEARCH_OPEN);
 	return {
-		drawer: findElement("#drawer"),
-		topbar: findElement("#topbar"),
-		servicesButton: findElement("#services"),
+		drawer: findElement(DRAWER),
+		topbar: findElement(TOPBAR),
+		servicesButton: findElement(SERVICES),
 		openSearchButton,
 		onOpenSearch: (callback) =>
 			openSearchButton.addEventListener("click", callback),
 	};
 }
 
-export function buildPhoneLayers(page) {
+export function buildDrawerAndSearchLayers(page) {
 	const {
 		findElement,
 		selectElements,
@@ -32,7 +38,7 @@ export function buildPhoneLayers(page) {
 	const behind = [
 		findElement(".skip"),
 		page.main,
-		page.bar,
+		page.cardNavigationBar,
 		search,
 		page.foot,
 		...topbar.children,

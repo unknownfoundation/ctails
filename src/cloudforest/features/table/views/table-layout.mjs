@@ -3,6 +3,8 @@ import {
 	HAND,
 	TABLE_CENTRE,
 	TABLE_OWL_GROUP,
+	HAND_SCROLL_ATTRIBUTE,
+	CREATURE_SELECTOR_PREFIX,
 } from "../consts/table-markup.mjs";
 import {
 	CREATURE_HEDGEHOG,
@@ -56,7 +58,7 @@ export function paintClearedTableLayout({
 	for (const element of seats) {
 		element.removeAttribute("data-place");
 		const hand = findElement(HAND, element);
-		hand.removeAttribute("data-hand-scroll");
+		hand.removeAttribute(HAND_SCROLL_ATTRIBUTE);
 		hand.tabIndex = 0;
 	}
 	for (const element of selectElements(CREATURE_SELECTOR, table))
@@ -64,7 +66,7 @@ export function paintClearedTableLayout({
 }
 
 export function paintHandScroll(hand, scrolls) {
-	hand.toggleAttribute("data-hand-scroll", scrolls);
+	hand.toggleAttribute(HAND_SCROLL_ATTRIBUTE, scrolls);
 	// A scrolling hand is a region that keyboard focus can reach before its cards.
 	hand.tabIndex = scrolls ? 0 : -1;
 }
@@ -108,7 +110,7 @@ export function paintCentrePlacement(
 
 export function paintCreaturePlacement(table, findElement, creatures) {
 	for (const name of [CREATURE_OWL, CREATURE_HEDGEHOG, CREATURE_MUSHROOM]) {
-		const element = findElement(".c-" + name, table);
+		const element = findElement(CREATURE_SELECTOR_PREFIX + name, table);
 		const rect = creatures[name];
 		const group = element.closest(TABLE_OWL_GROUP);
 		element.toggleAttribute("data-left-out", !rect);

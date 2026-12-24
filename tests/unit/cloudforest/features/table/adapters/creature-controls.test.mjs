@@ -4,7 +4,7 @@ import { it } from "node:test";
 import {
 	isCreatureMoving,
 	isOwlCreature,
-	writeCreaturePressListeners,
+	bindCreaturePressListeners,
 } from "../../../../../../src/cloudforest/features/table/adapters/creature-controls.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
 
@@ -23,7 +23,7 @@ it("delivers each table creature click with the pressed creature", async () => {
 	const table = page.getElementById("table");
 	const pressed = [];
 
-	writeCreaturePressListeners(
+	bindCreaturePressListeners(
 		table,
 		(selector, scope) => scope.querySelectorAll(selector),
 		(creature) => pressed.push(creature.id),

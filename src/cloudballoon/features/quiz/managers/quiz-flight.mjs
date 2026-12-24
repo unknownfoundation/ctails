@@ -1,4 +1,4 @@
-import { selectElements, writeWord } from "../../../adapters/core.mjs";
+import { listQuizElements, writeWord } from "../../../adapters/core.mjs";
 import { buildSittingReport } from "../engine/sitting-report.mjs";
 import { paintQuestionScore } from "../views/live-question.mjs";
 import { sittingState } from "./sitting-state.mjs";
@@ -9,14 +9,14 @@ export function bindQuizFlight(operations) {
 	flight = operations;
 }
 
-export function paintCurrentScore() {
+export function showCurrentScore() {
 	const { height, questions } = sittingState.sitting;
 	const { right } = buildSittingReport(sittingState.sitting);
-	flight.paintScore({ height, steps: questions.length, right });
-	paintQuestionScore(selectElements(".question-right"), right, writeWord);
+	flight.showFlightScore({ height, steps: questions.length, right });
+	paintQuestionScore(listQuizElements(".question-right"), right, writeWord);
 }
 
-export function readReportScreen() {
+export function resolveReportFlightScreen() {
 	const { sitting } = sittingState;
 	if (sitting?.phase !== "report") return "ordinary";
 	return buildSittingReport(sitting).summit ? "summit" : "end";

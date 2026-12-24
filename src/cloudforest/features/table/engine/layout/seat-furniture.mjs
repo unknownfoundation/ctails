@@ -54,8 +54,8 @@ function calculateAxisSeat(config, scene, place, bar, minimumBottom = 0) {
 	const outerLine = isTopSeat
 		? Math.max(ring.y - depth - config.seats.ring.topRise, fitsBark)
 		: Math.max(ring.y + depth, minimumBottom);
-	// Keep the full plate where twelve ranks fit beside it. At a pinched title
-	// the approved scaled plate width is the lower bound.
+	// Keep the full plate where the longest hand in turn fits beside it. At a pinched title
+	// the scaled plate width is the lower bound.
 	const obstacle = isTopSeat ? head.title : scene.creatures.hedgehog;
 	// the top plate leaves room for the longest hand in turn at the least step that keeps every corner tab whole
 	const rankLane =

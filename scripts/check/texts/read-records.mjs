@@ -5,10 +5,10 @@ import {
 } from "../../../src/shared/build/source-record.mjs";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { requireValidRecord } from "../../../src/shared/build/schema.mjs";
+import { checkRecord } from "../../../src/shared/build/schema.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { resolveFieldPath } from "../../shared/records/record-references.mjs";
-import { buildEffectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
+import { buildEffectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
 import {
 	buildRuleFields as ruleFields,
 	buildRuleSource as ruleSource,
@@ -38,7 +38,7 @@ export const readRecord = (
 
 	const path = join(folder, file + ".json");
 	const value = JSON.parse(sources.readFile(path, "utf8"));
-	const findings = requireValidRecord(schemaCache.get(schema), value, {
+	const findings = checkRecord(schemaCache.get(schema), value, {
 		root: path,
 	});
 

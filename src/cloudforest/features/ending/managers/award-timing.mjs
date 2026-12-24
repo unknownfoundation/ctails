@@ -1,17 +1,17 @@
 // Beats use tenths of a second so CSS and the sound cue share the same family duration.
 import {
 	awardTimingsTenths,
-	FOUR_WINNERS_COUNT,
+	FOURTH_AWARD_PLACE_INDEX,
 	sharedSecondAwardsTenths,
 	SOLO_AWARDS_WAVE_TENTHS,
-	THREE_WINNERS_COUNT,
+	THREE_AWARD_PLACES_COUNT,
 } from "../../../config/ending-awards.mjs";
-import { gameData, narrow } from "../../../game-tables.mjs";
+import { gameData, stackedArrangement } from "../../../game-tables.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { end, main } from "../../../board-page.mjs";
 import { play } from "../../../adapters/sound-cues.mjs";
 import {
-	stopPageTask,
+	clearPageTask,
 	schedulePageTask,
 } from "../../../adapters/page-lifecycle.mjs";
 import {
@@ -23,9 +23,9 @@ import {
 export function calculateEndAwardTiming(groups) {
 	// When a place is shared, its seats take their cue together.
 	const sharedSecond =
-		groups.length === THREE_WINNERS_COUNT &&
+		groups.length === THREE_AWARD_PLACES_COUNT &&
 		groups[1].seats.length === 2 &&
-		groups[2].place === FOUR_WINNERS_COUNT;
+		groups[2].place === FOURTH_AWARD_PLACE_INDEX;
 	if (sharedSecond) return sharedSecondAwardsTenths;
 	if (groups.length > 1) return awardTimingsTenths[groups.length];
 	const finish =
@@ -47,10 +47,12 @@ export function startEndCeremony(
 	const [allAt, finish] = timing.slice(placeCount);
 	paintAwardLength(end, allAt, finish - allAt);
 	const unit = readMilliseconds("--award-unit");
-	const duration = narrow.matches
+	const duration = stackedArrangement.matches
 		? readMilliseconds("--winner-moment")
 		: finish * unit;
-	const cheerAt = narrow.matches ? 0 : timing[placeCount - 1] * unit;
+	const cheerAt = stackedArrangement.matches
+		? 0
+		: timing[placeCount - 1] * unit;
 	paintAwardMotionStart(end);
 	awardFinish = schedulePageTask(stopEndCeremony, duration);
 	if (hasWinner)
@@ -62,7 +64,7 @@ export function startEndCeremony(
 let awardFinish;
 let awardCheer;
 export function stopEndCeremonyTimers() {
-	if (awardFinish !== undefined) stopPageTask(awardFinish);
-	if (awardCheer !== undefined) stopPageTask(awardCheer);
+	if (awardFinish !== undefined) clearPageTask(awardFinish);
+	if (awardCheer !== undefined) clearPageTask(awardCheer);
 	awardFinish = awardCheer = undefined;
 }

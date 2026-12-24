@@ -1,0 +1,4 @@
+.panel .sub {
+	margin-block-start: var(--s-1);
+	color: var(--paper-muted);
+}

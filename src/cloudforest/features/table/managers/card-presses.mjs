@@ -16,12 +16,17 @@ import {
 	startPlayingAgain,
 } from "./table-session-actions.mjs";
 import { playing } from "./table-opening.mjs";
-import { applyStoredTableFocus, isVisiblePlayTarget } from "./focus.mjs";
-import { pauseShown } from "./pause.mjs";
-import { GAME } from "../../../consts/game-vocabulary.mjs";
+import { applyStoredTableFocus } from "./focus.mjs";
+import { isVisiblePlayTarget } from "../adapters/focus-controls.mjs";
+import { isPauseShown } from "./pause.mjs";
+import {
+	GAME,
+	PHASE_SUIT,
+	ACTION_PAUSE,
+} from "../../../consts/game-vocabulary.mjs";
 import { isQuestionShowing } from "../views/table-cover.mjs";
 import {
-	writeOutsideCardPressListener,
+	bindOutsideCardPressListener,
 	hasLiftedCard,
 	isTableHidden,
 	readCollectMainAction,
@@ -35,7 +40,7 @@ export function clearCardLifts() {
 export function startCardPresses(readEndingAction) {
 	bindPageLayerCloser(() => {
 		if (isQuestionShowing(questionWindow)) {
-			applyPlayIntent("pause");
+			applyPlayIntent(ACTION_PAUSE);
 			return true;
 		}
 		if (hasLiftedCard(table, findElement)) {
@@ -44,11 +49,11 @@ export function startCardPresses(readEndingAction) {
 		}
 		return applyTablePause();
 	});
-	writeOutsideCardPressListener(pageDocument, clearCardLifts);
+	bindOutsideCardPressListener(pageDocument, clearCardLifts);
 	bindPageMainAction(() => {
 		const endingAction = readEndingAction();
 		if (endingAction !== undefined) return endingAction;
-		if (pauseShown) return startPlayingAgain;
+		if (isPauseShown) return startPlayingAgain;
 		if (isQuestionShowing(questionWindow))
 			return readQuestionMainAction(
 				questionWindow,
@@ -66,9 +71,9 @@ function applyTablePause() {
 	const covers = playing?.table?.covers;
 	if (!covers || playing.table.endReason || isTableHidden(table)) return false;
 	if (!covers.length) {
-		if (playing.table.phase === "suit") return false;
+		if (playing.table.phase === PHASE_SUIT) return false;
 		applyStoredTableFocus(tablePauseButton);
-		applyPlayIntent("pause");
+		applyPlayIntent(ACTION_PAUSE);
 		return true;
 	}
 	startPlayingAgain();

@@ -4,7 +4,7 @@ import { readRegister } from "../adapters/register-page.mjs";
 import {
 	focusSearchField,
 	hasSearchRows,
-	onSearchInput,
+	bindSearchInput,
 	readSearchField,
 	readSearchHolders,
 	readSearchNames,
@@ -22,12 +22,12 @@ import {
 	paintSearchStatus,
 	paintSearchYear,
 } from "../views/search-results.mjs";
-import { paintRegisterCounts } from "./counts.mjs";
+import { showRegisterCounts } from "./counts.mjs";
 
 let statusTargets;
 
 export function applySearchFilter(raw, animate = true) {
-	const { root, words } = readRegister();
+	const { root, registerPayload } = readRegister();
 	const { query, matches, count } = buildSearchMatches(raw, readSearchNames());
 	const filtering = Boolean(query);
 	paintSearchMatches(readSearchRows(), matches);
@@ -41,16 +41,19 @@ export function applySearchFilter(raw, animate = true) {
 	const text = !query
 		? ""
 		: count
-			? formatWordSlots(count === 1 ? words.foundOne : words.foundMany, {
-					n: count,
-				})
-			: formatWordSlots(words.none, { q: raw.trim() });
+			? formatWordSlots(
+					count === 1 ? registerPayload.foundOne : registerPayload.foundMany,
+					{
+						n: count,
+					},
+				)
+			: formatWordSlots(registerPayload.none, { q: raw.trim() });
 	paintSearchStatus(root, statusTargets, {
 		filtering,
 		text,
 		showEmpty: filtering && count === 0,
 	});
-	paintRegisterCounts(animate);
+	showRegisterCounts(animate);
 }
 
 export function clearSearchFilter() {
@@ -71,7 +74,7 @@ export function scrollToAddressedSearch(query) {
 export function bindRegisterSearch() {
 	const { goneBy } = readRegisterCounts();
 	statusTargets = readSearchField(goneBy);
-	onSearchInput(applySearchFilter, () => {
+	bindSearchInput(applySearchFilter, () => {
 		clearSearchFilter();
 		focusSearchField();
 	});

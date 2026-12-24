@@ -7,13 +7,13 @@ import {
 	buildCollectBoardPresentation,
 	buildFlashBoardPresentation as renderFlashBoard,
 } from "../../../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { readSiteWord } from "../../../../../../src/cloudforest/pages/locales.mjs";
-import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { readSiteWord } from "../../../../../../src/cloudforest/build/content/locales.mjs";
+import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
 
 it("names a Ladder timeout even when the timed attempt would move the rung down", () => {
 	const board = buildLadderBoardPresentation({
-		t: { phase: "question" },
+		tablePosition: { phase: "question" },
 		activeQuestion: { id: "q" },
 		result: { outcome: "late", delta: -1 },
 		question: () => "prompt",
@@ -24,7 +24,7 @@ it("names a Ladder timeout even when the timed attempt would move the rung down"
 it("uses the physical Collect card to decide who the question names", () => {
 	const places = { slot: { id: "slot", type: "easy", kind: "joker" } };
 	const board = buildCollectBoardPresentation({
-		t: { phase: "answer", cardPlaces: places },
+		tablePosition: { phase: "answer", cardPlaces: places },
 		activeQuestion: { placeId: "slot" },
 		formatWord: (key) => key,
 		words: (key, values) => (values ? key + " " + values.service : key),
@@ -42,7 +42,7 @@ describe("The slots on the playing table", () => {
 	it('Flash keeps separate identical cards in their places, each with its worth in the corner, and no loose word "points" over them', () => {
 		const records = ["first", "second"];
 		const html = renderFlashBoard({
-			t: {
+			tablePosition: {
 				zones: { laid: records },
 				flash: { questions: records, slots: {} },
 				asked: [],

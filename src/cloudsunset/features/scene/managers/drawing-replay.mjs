@@ -1,8 +1,8 @@
 // A press replays the sun, masthead logo or visible group drawing.
 import {
 	hasVisibilityObserver,
-	onDrawingEnd,
-	onDrawingPress,
+	bindDrawingEnd,
+	bindDrawingPress,
 	readBounds,
 	readMastheadLogo,
 	readSceneRoot,
@@ -12,11 +12,11 @@ import {
 import {
 	hasEntered,
 	isLogoPlaying,
-	playDrawing,
+	paintRestartedDrawing,
 	readLogoSun,
 	paintLogoReplay,
 	paintSunReplay,
-	stopSunReplay,
+	paintSunRest,
 } from "../views/scene-state.mjs";
 import { bindHeronReplay } from "./heron-replay.mjs";
 import { bindHeronVisibility } from "./heron-visibility.mjs";
@@ -35,7 +35,7 @@ export function bindDrawingReplay(tryReplayHeron, readGroupDrawings, browser) {
 	const stage = readSceneStage(browser);
 	const disc = readSunDisc(browser);
 	const root = readSceneRoot(browser);
-	onDrawingPress(stage, (event) => {
+	bindDrawingPress(stage, (event) => {
 		if (tryReplayHeron(event)) return;
 		const { left, top, width, height } = readBounds(disc);
 		const horizontalDisplacement = event.clientX - (left + width / 2);
@@ -49,16 +49,16 @@ export function bindDrawingReplay(tryReplayHeron, readGroupDrawings, browser) {
 			return;
 		paintSunReplay(disc);
 	});
-	onDrawingEnd(disc, () => stopSunReplay(disc));
+	bindDrawingEnd(disc, () => paintSunRest(disc));
 	if (small) {
-		onDrawingPress(logo, () => {
+		bindDrawingPress(logo, () => {
 			// A press while the sun still sinks leaves the entrance in progress.
 			if (hasEntered(root) && !isLogoPlaying(logo)) paintLogoReplay(logo);
 		});
-		onDrawingEnd(small, () => stopSunReplay(logo));
+		bindDrawingEnd(small, () => paintSunRest(logo));
 	}
 	if (hasVisibilityObserver(browser)) {
 		for (const drawing of readGroupDrawings(browser))
-			onDrawingPress(drawing, () => playDrawing(drawing));
+			bindDrawingPress(drawing, () => paintRestartedDrawing(drawing));
 	}
 }

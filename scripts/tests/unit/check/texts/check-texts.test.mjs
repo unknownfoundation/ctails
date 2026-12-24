@@ -2,7 +2,7 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import {
 	resolveClockText,
 	checkTextMarkings as judgePages,
@@ -66,7 +66,9 @@ const context = {
 };
 const buildPage = (body) => ({
 	path: "p.html",
-	tree: parse(`<html><head><title>T</title></head><body>${body}</body></html>`),
+	tree: parseHtml(
+		`<html><head><title>T</title></head><body>${body}</body></html>`,
+	),
 });
 const run = (body, allowed = ALLOWED_ROWS, used = context) =>
 	judgePages({
@@ -1456,7 +1458,7 @@ it("locates the trailing text outside the parent that owns the valid prefix", ()
 	const check = (markup) =>
 		judgePages({
 			site: "cloudsoup",
-			pages: [{ path: "dist/cloudsoup/index.html", tree: parse(markup) }],
+			pages: [{ path: "dist/cloudsoup/index.html", tree: parseHtml(markup) }],
 			context: { readWord: (key) => words[key] },
 			allowed: [],
 		});

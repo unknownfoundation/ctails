@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	schedulePageTask,
-	stopPageTask,
+	clearPageTask,
 } from "../../../../src/cloudforest/adapters/page-lifecycle.mjs";
 
 it("cancels the timer on the same view that issued the handle", () => {
@@ -16,6 +16,6 @@ it("cancels the timer on the same view that issued the handle", () => {
 		},
 		clearTimeout: (handle) => calls.push([handle]),
 	};
-	stopPageTask(schedulePageTask(task, 3000, view), view);
+	clearPageTask(schedulePageTask(task, 3000, view), view);
 	assert.deepEqual(calls, [[task, 3000], [31]]);
 });

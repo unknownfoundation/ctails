@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import {
 	findRobotsMetadata,
 	HEAD_START,
@@ -21,14 +21,14 @@ it("recognizes the exact family crawler block under one head", () => {
 	assert.equal(
 		hasRobotsTemplate(valid, {
 			agents,
-			metas: findRobotsMetadata(parse(valid), agents),
+			metas: findRobotsMetadata(parseHtml(valid), agents),
 		}),
 		true,
 	);
 	assert.equal(
 		hasRobotsTemplate(changed, {
 			agents,
-			metas: findRobotsMetadata(parse(changed), agents),
+			metas: findRobotsMetadata(parseHtml(changed), agents),
 		}),
 		false,
 	);

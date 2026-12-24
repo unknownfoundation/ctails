@@ -9,6 +9,27 @@ export const CONFIRM_TWO = ".confirm-two";
 export const NEXT = ".next";
 export const NEXT_WORD = ".next > span";
 export const SIGNAL_LOG = ".signal-log";
-export const SETUP_DIALOG = "#d-set";
+
 export const QUIZ_ICONS = ".qz-icons";
 export const LINK_WITH_ADDRESS = "a[href]";
+
+export const SETUP_DIALOG_ID = "d-set";
+export const SETUP_DIALOG = `#${SETUP_DIALOG_ID}`;
+export const LEAVE_DIALOG_ID = "d-leave";
+export const LEAVE_DIALOG = `#${LEAVE_DIALOG_ID}`;
+export const AWAY_DIALOG_ID = "d-away";
+export const AWAY_DIALOG = `#${AWAY_DIALOG_ID}`;
+export const ABOUT_DIALOG_ID = "d-about";
+export const ABOUT_DIALOG = `#${ABOUT_DIALOG_ID}`;
+export const BACK_ACTION = "back";
+export const BACK_CONTROL = `[data-do="${BACK_ACTION}"]`;
+export const START_ACTION = "start";
+export const START_CONTROL = `[data-do="${START_ACTION}"]`;
+export const RESUME_ACTION = "resume";
+export const RESUME_CONTROL = `[data-do="${RESUME_ACTION}"]`;
+export const STAY_ACTION = "stay";
+export const STAY_CONTROL = `[data-do="${STAY_ACTION}"]`;
+export const LEAVE_ACTION = "leave";
+export const LEAVE_CONTROL = `[data-do="${LEAVE_ACTION}"]`;
+const KEEP_ACTION = "keep";
+export const KEEP_CONTROL = `[data-do="${KEEP_ACTION}"]`;

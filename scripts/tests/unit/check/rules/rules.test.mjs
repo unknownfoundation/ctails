@@ -10,7 +10,7 @@ const inspectRules = (files, { args = [] } = {}) => {
 
 const buildTree = (changes = {}) => ({
 	"src/soup/config/rules/throw.json": { seats: 4 },
-	"src/soup/pages/rules.mjs":
+	"src/soup/build/content/rules.mjs":
 		"// the rules\nexport const seats = (rules) => rules.seats;\n",
 	...changes,
 });
@@ -35,7 +35,7 @@ it("reads the declared quiz rule and exempts count forms and count-word idioms",
 	const locale = "src/balloon/locales/rules.mjs";
 	const files = {
 		[rules]: { mode: "short" },
-		"src/balloon/pages/quiz-rules.mjs":
+		"src/balloon/build/content/quiz-rules.mjs":
 			"export const mode = (rules) => rules.mode;",
 		[locale]: {
 			countLabel: "4 choices",
@@ -53,7 +53,7 @@ it("reads the declared quiz rule and exempts count forms and count-word idioms",
 	assert.equal(missing.code, 1);
 	assert.ok(
 		missing.lines.includes(
-			"rules: src/balloon: has pages/quiz-rules.mjs and no features/quiz/config/quiz-rules.mjs",
+			"rules: src/balloon: has build/content/quiz-rules.mjs and no features/quiz/config/quiz-rules.mjs",
 		),
 	);
 	assert.equal(heldRules.mode, "short");
@@ -79,7 +79,7 @@ describe("rules check", () => {
 		assert.equal(result.code, 1, result.stderr);
 		assert.ok(
 			result.lines.includes(
-				"rules: src/soup: has config/rules/ and no pages/rules.mjs",
+				"rules: src/soup: has config/rules/ and no build/content/rules.mjs",
 			),
 			result.lines.join("\n"),
 		);
@@ -90,7 +90,7 @@ describe("rules check", () => {
 		const run = (reader) =>
 			inspectRules(
 				buildTree({
-					"src/soup/pages/rules.mjs": diagnostic,
+					"src/soup/build/content/rules.mjs": diagnostic,
 					"src/soup/features/game.js": reader,
 				}),
 			);
@@ -130,7 +130,7 @@ describe("rules check", () => {
 		it(`refuses ${form} as a rule consumer`, () => {
 			const result = inspectRules(
 				buildTree({
-					"src/soup/pages/rules.mjs": `${prose}\nexport const seats = rules => rules.players;`,
+					"src/soup/build/content/rules.mjs": `${prose}\nexport const seats = rules => rules.players;`,
 				}),
 			);
 
@@ -145,7 +145,7 @@ describe("rules check", () => {
 	it("counts a read inside an interpolation", () => {
 		const result = inspectRules(
 			buildTree({
-				"src/soup/pages/rules.mjs": `export const line = rules => \`Seats: \${rules?.["seats"]}\`;`,
+				"src/soup/build/content/rules.mjs": `export const line = rules => \`Seats: \${rules?.["seats"]}\`;`,
 			}),
 		);
 
@@ -168,7 +168,7 @@ describe("rules check", () => {
 	]) {
 		it(`preserves indexed rule reads ${position} a diagnostic literal`, () => {
 			const result = inspectRules(
-				buildTree({ "src/soup/pages/rules.mjs": reader }),
+				buildTree({ "src/soup/build/content/rules.mjs": reader }),
 			);
 
 			assert.equal(result.code, 0, result.stderr || result.lines.join("\n"));
@@ -198,7 +198,7 @@ describe("rules check", () => {
 				[forestSourceFolder + "/config/rules/notes.txt"]: "About the rules",
 				[forestSourceFolder + "/features/rules/engine/rule-sheet.mjs"]:
 					"export {};",
-				[forestSourceFolder + "/pages/rules.mjs"]:
+				[forestSourceFolder + "/build/content/rules.mjs"]:
 					"export const read = rules => [rules.heights, rules.base, rules.note, rules.mode];",
 				[forestSourceFolder + "/locales/rules.json"]: locale,
 			});
@@ -240,7 +240,7 @@ describe("rules check", () => {
 		const result = inspectRules({
 			"src/cloudforest/config/rules/ladder.json": { mode: "open" },
 			"src/cloudforest/features/rules/engine/rule-sheet.mjs": "export {};",
-			"src/cloudforest/pages/rules.mjs":
+			"src/cloudforest/build/content/rules.mjs":
 				"export const mode = rules => rules.mode;",
 			"src/cloudforest/locales/rules.mjs": { sheet: {} },
 		});
@@ -344,7 +344,7 @@ describe("rules check", () => {
 	it("refuses an unread setting even when the guide describes it", () => {
 		const root = {
 			"src/soup/config/rules/throw.json": { spare: 6 },
-			"src/soup/pages/rules.mjs": 'const KEYS = ["spare"];',
+			"src/soup/build/content/rules.mjs": 'const KEYS = ["spare"];',
 			"docs/soup/config.md": "| `spare` | For the logic |",
 		};
 		const result = inspectRules(root, { args: ["soup"] });
@@ -359,7 +359,9 @@ describe("rules check", () => {
 
 	it("requires a property read when the key also appears in a diagnostic", () => {
 		const result = inspectRules(
-			buildTree({ "src/soup/pages/rules.mjs": 'throw new Error("seats");' }),
+			buildTree({
+				"src/soup/build/content/rules.mjs": 'throw new Error("seats");',
+			}),
 		);
 
 		assert.equal(result.code, 1);
@@ -369,7 +371,7 @@ describe("rules check", () => {
 	it("recognizes a setting consumed by an indexed lookup", () => {
 		const result = inspectRules(
 			buildTree({
-				"src/soup/pages/rules.mjs":
+				"src/soup/build/content/rules.mjs":
 					'export const seats = rules => rules["seats"];',
 			}),
 		);
@@ -387,7 +389,7 @@ describe("rules check", () => {
 
 		assert.ok(
 			result.lines.includes(
-				"rules: src/soup/features/x.js: reads config/rules/, which pages/rules.mjs alone reads",
+				"rules: src/soup/features/x.js: reads config/rules/, which build/content/rules.mjs alone reads",
 			),
 		);
 	});

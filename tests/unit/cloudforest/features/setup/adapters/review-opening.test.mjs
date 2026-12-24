@@ -7,7 +7,7 @@ import {
 	readReviewSetupGame,
 	readSetupHeading,
 	writeOpeningTableRelease,
-	writeReviewBlurListener,
+	bindReviewBlurListener,
 } from "../../../../../../src/cloudforest/features/setup/adapters/review-opening.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
 
@@ -39,7 +39,7 @@ it("clears the sample focus mark on the first blur only", () => {
 	const holder = page.querySelector(".name-field");
 	const field = new EventTarget();
 
-	writeReviewBlurListener(field, () => holder.classList.remove("is-focus"));
+	bindReviewBlurListener(field, () => holder.classList.remove("is-focus"));
 	field.dispatchEvent(new Event("input"));
 	assert.equal(holder.classList.contains("is-focus"), true);
 	field.dispatchEvent(new Event("blur"));

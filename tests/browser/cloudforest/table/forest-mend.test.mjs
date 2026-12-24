@@ -1,10 +1,10 @@
 // The review's question, setup, rules and table cases at the two approved widths.
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { assertPauseActions, readPauseActions } from "./pause-actions.mjs";
 import { test } from "../../shared/register-case.mjs";
 import { buildTableBoardView as buildBoardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
-import { readSiteWord } from "../../../../src/cloudforest/pages/locales.mjs";
+import { readSiteWord } from "../../../../src/cloudforest/build/content/locales.mjs";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { forestIndex, forestOrigin, openTable } from "./table-page.mjs";

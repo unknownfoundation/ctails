@@ -1,11 +1,17 @@
 @import "./screen.tokens.mjs";
+@import "../features/table/views/table-shell.css";
 @import "../features/table/views/table.css";
+@import "../features/table/views/table-compact-title.css";
 @import "../features/table/views/card-flight.css";
 @import "../features/table/views/seat.css";
+@import "../features/table/views/seat-arrangement.css";
 @import "../features/table/views/card.css";
 @import "../features/table/views/pile.css";
 @import "../features/table/views/suit-window.css";
 @import "../features/table/views/question.css";
+@import "./reading-sheet-head.css";
+@import "../features/rules/views/rules-heading.css";
+@import "./reading-sheet-plank.css";
 @import "../features/rules/views/rules-page.css";
 @import "../features/ending/views/ending.css";
 @import "../features/ending/views/ending-figures.css";
@@ -20,4 +26,5 @@
 @import "../features/rules/views/rules.css";
 @import "../features/table/views/creatures.css";
 @import "../features/setup/views/table-setup.tokens.mjs";
+@import "../features/setup/views/table-setup-frame.css";
 @import "../features/setup/views/table-setup.css";

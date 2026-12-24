@@ -1,5 +1,5 @@
 // Cloud Forest cases for physical places and question admission.
-import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildSeededRandom } from "../../../../../../../src/shared/adapters/build-seeded-random.mjs";
@@ -7,8 +7,8 @@ import { buildSeatAnswerCounts as countSeatAnswers } from "../../../../../../../
 import {
 	config,
 	deck,
-} from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
-import { findGameRules as rules } from "../../../../../../../src/cloudforest/pages/rules.mjs";
+} from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { findGameRules as rules } from "../../../../../../../src/cloudforest/build/content/rules.mjs";
 import {
 	requireAdmissibleQuestions,
 	findQuestionCandidates as questionCandidates,
@@ -18,9 +18,9 @@ import {
 } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { buildCardPlace as cardPlace } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
 import { dealOpeningHands } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-deck.mjs";
-import { bindQuestion } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
-import { lastCardGame } from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { ladderGame as ladder } from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { applyQuestionBinding } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+import { lastCardGame } from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { ladderGame as ladder } from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { card } from "../../../../../../support/cloudforest/fixtures.mjs";
 import { startBoardGame } from "../../../../../../support/cloudforest/board-game-position.mjs";
 
@@ -429,7 +429,7 @@ for (const rule of [lastCardGame, ladder]) {
 				(face) => face.kind === "ace",
 			);
 			for (const [index, question] of cards.entries()) {
-				bindQuestion(table, aces[index].id, () => 0);
+				applyQuestionBinding(table, aces[index].id, () => 0);
 				assert.equal(table.cardQuestions[aces[index].id], question.id);
 			}
 		},

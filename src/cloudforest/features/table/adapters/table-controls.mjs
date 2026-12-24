@@ -1,3 +1,4 @@
+import { TABLE_SELECTOR } from "../../../consts/page-markup.mjs";
 import {
 	CHOICE_ITEM,
 	CREATURE_SELECTOR,
@@ -15,6 +16,7 @@ import {
 	QUESTION_PANEL,
 	RULES_OPEN,
 	SUITS_BUTTON,
+	QUESTION_WINDOW_SELECTOR,
 } from "../consts/table-markup.mjs";
 
 export const readFamilyPress = (event) => event.target.closest(".fam-forest");
@@ -35,10 +37,10 @@ export function readTableControl(event) {
 	const target = event.target;
 	if (
 		target.closest("#page-notices") ||
-		!target.closest("#table,#question-window")
+		!target.closest(TABLE_SELECTOR + "," + QUESTION_WINDOW_SELECTOR)
 	)
 		return;
-	const control = target.closest("button,a,.choice-item");
+	const control = target.closest("button,a," + CHOICE_ITEM);
 	if (
 		!control ||
 		control.closest(CREATURE_SELECTOR) ||
@@ -86,6 +88,6 @@ export const readPressedSuit = (button) =>
 
 export const isControlDisabled = (control) => control.disabled;
 
-export const paintControlDisabled = (control, disabled) => {
+export const writeControlDisabled = (control, disabled) => {
 	control.disabled = disabled;
 };

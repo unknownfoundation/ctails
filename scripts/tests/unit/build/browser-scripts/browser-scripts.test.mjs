@@ -14,7 +14,7 @@ const product = "demo";
 const entry = "src/demo/page.mjs";
 const feature = "src/demo/feature.mjs";
 const output = "demo/app.js";
-const PRIMARY_REGISTRY = "src/demo/pages.mjs";
+const PRIMARY_REGISTRY = "src/demo/page-registry.mjs";
 
 const prepareBrowserValues = (
 	t,
@@ -30,7 +30,7 @@ const prepareBrowserValues = (
 		},
 		[pageRegistry]:
 			"export default { pages: { 'demo/index.html': { params: { z: 'Last', a: 'First' } } }, states: [] };",
-		"src/demo/pages/config.mjs": { scripts },
+		"src/demo/build/config.mjs": { scripts },
 		[entry]:
 			'import { quadruple } from "./feature.mjs"; export function startPage({familyBindings,productBindings,params,reviewQuery}) { out.settings = {familyBindings,productBindings,params}; out.value = quadruple(3); out.review = reviewQuery.has(params.a); }',
 		[feature]: "export function quadruple(n) { return n * 4; }",
@@ -41,7 +41,7 @@ const prepareBrowserValues = (
 		writeFileSync(
 			registry,
 			readFileSync(registry, "utf8").replace(
-				"src/demo/pages.json",
+				"src/demo/page-registry.json",
 				pageRegistry,
 			),
 		);

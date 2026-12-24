@@ -1,5 +1,5 @@
 // Commit the distribution as one complete output so readers never receive a partial site.
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { findScriptAddress } from "../../shared/delivery/script-addresses.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import {
@@ -29,14 +29,14 @@ import {
 	resolveScratchParent,
 } from "../../shared/repository/repository-scratch.mjs";
 import {
-	CROSS_PRODUCT_OUTPUT,
+	FAMILY_OUTPUT_FOLDER,
 	readSiteBuild,
 	readSiteRegistry,
 } from "../../../src/shared/build/places.mjs";
 import { runProductBuild } from "../product/run-product-build.mjs";
 import { renderRootPage } from "../render-pages/render-root-page.mjs";
 import {
-	writeRobotsMetadata,
+	renderPageWithRobotsMetadata,
 	readRobotsAgents,
 } from "../../../src/shared/build/robots.mjs";
 import { renderRobotsFile } from "../../shared/delivery/robots-evidence.mjs";
@@ -191,7 +191,7 @@ const listDistributionMembers = (
 			join(dist, product, delivery.landing.file),
 			"product home",
 		);
-		const { pages } = readSourceRecord(sources.read(pageRegistryPath, "utf8"));
+		const { pages } = readPageRegistry(pageRegistryPath, sources.read);
 		const { scripts, styles } = manifest;
 		const parts = readParts(root, manifest.parts, delivery.folder);
 		if (scripts)
@@ -236,7 +236,7 @@ const listDistributionMembers = (
 	}
 
 	const sharedSources = [
-		...listAssemblyFiles(dist, CROSS_PRODUCT_OUTPUT, { files }),
+		...listAssemblyFiles(dist, FAMILY_OUTPUT_FOLDER, { files }),
 	];
 	const productSources = Object.keys(registrations).flatMap((folder) => [
 		...listAssemblyFiles(dist, folder, { files }),
@@ -284,7 +284,7 @@ const checkDestination = (
 					.every(
 						(entry) =>
 							entry.isDirectory() &&
-							[...partialProducts, CROSS_PRODUCT_OUTPUT].includes(entry.name),
+							[...partialProducts, FAMILY_OUTPUT_FOLDER].includes(entry.name),
 					)
 			)
 				return;
@@ -346,7 +346,7 @@ const writeAssemblyMetadata = (
 ) => {
 	files.writeFileSync(
 		join(destination, landing.file),
-		writeRobotsMetadata(renderLanding(root, landing), agents),
+		renderPageWithRobotsMetadata(renderLanding(root, landing), agents),
 	);
 	files.writeFileSync(join(destination, robots), renderRobotsFile(agents));
 	files.writeFileSync(

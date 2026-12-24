@@ -1,11 +1,11 @@
 // Area captions on question cards leave the service to the prompt.
 
 import { readTableProofSource as readOwnedSource } from "../../../support/cloudforest/read-table-page-source.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../../src/shared/build/html.mjs";
@@ -15,14 +15,14 @@ import {
 	cardCaption,
 } from "../../../support/cloudforest/build-markup.mjs";
 import * as cardTemplate from "../../../support/cloudforest/build-markup.mjs";
-import { buildAreaCardRecords } from "../../../../src/cloudforest/pages/game-data.mjs";
+import { buildAreaCardRecords } from "../../../../src/cloudforest/build/content/game-data.mjs";
 import {
 	forest,
 	buildPrintedCard as printedCard,
-} from "../../../../src/cloudforest/pages/page-data.mjs";
+} from "../../../../src/cloudforest/build/content/page-data.mjs";
 import { buildTableBoardView as buildBoardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
 import { buildLastCardBoardPresentation as renderLastCardBoard } from "../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
-import { readSiteWord } from "../../../../src/cloudforest/pages/locales.mjs";
+import { readSiteWord } from "../../../../src/cloudforest/build/content/locales.mjs";
 
 startPageInputs();
 
@@ -36,10 +36,10 @@ const shownCard = forest.cards.find(
 );
 const captionOf = (record, options) =>
 	[
-		...listMarkupNodes(parse(cardCaption(printedCard(record.id), options))),
+		...listMarkupNodes(parseHtml(cardCaption(printedCard(record.id), options))),
 	].filter((node) => node.type === "element");
 const textOfCaption = (record, options) =>
-	readTextContent(parse(cardCaption(printedCard(record.id), options)));
+	readTextContent(parseHtml(cardCaption(printedCard(record.id), options)));
 const iconsIn = (nodes) => nodes.filter((node) => node.name === "img");
 
 describe("The caption of a card", () => {
@@ -106,7 +106,7 @@ describe("The caption of a card", () => {
 	it("stands on the card the build prints, once, with the area in it", () => {
 		const printed = card(printedCard(shownCard.id));
 		assert.equal(
-			[...listMarkupNodes(parse(printed))].filter(
+			[...listMarkupNodes(parseHtml(printed))].filter(
 				(node) => node.attributes?.class === "caption",
 			).length,
 			1,
@@ -216,7 +216,7 @@ describe("The playing table at the page boundary", () => {
 	const read = readOwnedSource;
 
 	it("OW.15 Ladder’s caption has the same width before and during the lift", () => {
-		const css = read("features/table/views/seat.css");
+		const css = read("features/table/views/seat-arrangement.css");
 		assert.match(
 			css,
 			/data-engine="ladder"\] \.seat \.hand:not\(\[data-hand-scroll\]\) > li:not\(:last-child\) \.caption/,
@@ -236,7 +236,7 @@ describe("The playing table at the page boundary", () => {
 		assert.equal(inset[1], "calc(var(--s-1) / 2)");
 		assert.match(collectFrame, /inline-size: var\(--collect-icon-size\);/);
 		assert.match(
-			read("features/table/views/seat.css"),
+			read("features/table/views/seat-arrangement.css"),
 			/--collect-icon-size: calc\(var\(--seat-service-icon\) \+ var\(--s-1\)\);/,
 		);
 		assert.match(

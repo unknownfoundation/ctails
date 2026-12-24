@@ -4,7 +4,7 @@ import { startLiveTable } from "../../../support/cloudforest/live-table-fixture.
 import { moveLiveClock } from "../../../support/cloudforest/live-table-fixture.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ladderGame as ladder } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { startBoardGame } from "../../../support/cloudforest/board-game-position.mjs";
 import { lastCardTable } from "../../../support/cloudforest/sheet-table.mjs";
 import {
@@ -12,7 +12,7 @@ import {
 	storeFixture,
 	storeSnapshot,
 } from "../../../support/cloudforest/fixtures.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { tableSceneFor } from "../../../support/cloudforest/scene-fixture.mjs";
 import { CURRENT_GAME_KEY } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 

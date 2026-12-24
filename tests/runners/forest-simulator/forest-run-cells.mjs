@@ -2,13 +2,13 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
-import { readForest } from "../../../src/cloudforest/pages/content.mjs";
+import { readForest } from "../../../src/cloudforest/build/content/content.mjs";
 import forestRunSettings from "../../../src/cloudforest/config/forest-runs.mjs";
-import { buildEffectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
+import { buildEffectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { resolveSelectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";

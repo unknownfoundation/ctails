@@ -1,7 +1,8 @@
 // The first two hits peck; the third starts the heron's flight.
+import { MANUAL_PECK_COUNT } from "../config/scene-motion.mjs";
 import {
-	onDrawingEnd,
-	onDrawingPress,
+	bindDrawingEnd,
+	bindDrawingPress,
 	readBounds,
 	readHeroHeron,
 } from "../scene-page-adapter.mjs";
@@ -9,20 +10,18 @@ import {
 	paintBirdFlying,
 	paintBirdGone,
 	isFlying,
-	playPeck,
-	stopPeck,
+	paintPeckMotion,
+	paintPeckRest,
 } from "../views/scene-state.mjs";
-
-const MANUAL_PECK_LIMIT = 2;
 
 export function bindHeronReplay(readFootHeron, browser) {
 	const bird = readHeroHeron(browser);
-	onDrawingEnd(bird, ({ animationName }) => {
+	bindDrawingEnd(bird, ({ animationName }) => {
 		if (animationName === "fly-up") paintBirdGone(bird);
 	});
 	const foot = readFootHeron(browser);
-	onDrawingPress(foot, () => paintBirdFlying(foot));
-	onDrawingEnd(foot, ({ animationName }) => {
+	bindDrawingPress(foot, () => paintBirdFlying(foot));
+	bindDrawingEnd(foot, ({ animationName }) => {
 		if (animationName === "fly-off") paintBirdGone(foot);
 	});
 	let manualPecks = 0;
@@ -38,11 +37,11 @@ export function bindHeronReplay(readFootHeron, browser) {
 			)
 		)
 			return false;
-		if (manualPecks < MANUAL_PECK_LIMIT) {
+		if (manualPecks < MANUAL_PECK_COUNT) {
 			manualPecks += 1;
-			playPeck(bird);
+			paintPeckMotion(bird);
 		} else {
-			stopPeck(bird);
+			paintPeckRest(bird);
 			paintBirdFlying(bird);
 		}
 		return true;

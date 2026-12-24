@@ -1,4 +1,4 @@
-// The bowl's letters appear once on opening and again when pressed at rest.
+// Schedule the opening motion and accept a press only when the bowl can show letters.
 
 import { MILLISECONDS_PER_SECOND } from "../../../shared/consts/time.mjs";
 export function bindBowlLetters(

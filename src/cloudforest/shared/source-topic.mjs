@@ -24,7 +24,7 @@ export function resolveSourceTopic(
 	});
 }
 
-export function answerSourceRow(
+export function renderSourceRow(
 	card,
 	{
 		formatWord,

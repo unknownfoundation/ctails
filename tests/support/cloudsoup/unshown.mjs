@@ -1,5 +1,5 @@
 // Source fields the page may omit, with the condition and reason for each exception.
-import { AREA_BRIEF } from "../../../src/cloudsoup/engine/area-services.mjs";
+import { AREA_FORM_BRIEF } from "../../../src/cloudsoup/engine/area-services.mjs";
 
 const UNTITLED_LINES = [
 	"definition",
@@ -49,7 +49,7 @@ export const NOT_SHOWN = Object.freeze([
 	Object.freeze({
 		path: /^\$\.card\.shortName$/,
 		holds: (card, _section, value) =>
-			value.form === AREA_BRIEF && card.name.text === card.shortName.text,
+			value.form === AREA_FORM_BRIEF && card.name.text === card.shortName.text,
 		reason:
 			"the brief card's plate gives its full name, which is also its short name",
 	}),

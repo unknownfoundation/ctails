@@ -1,13 +1,22 @@
 // Suit and rank follow the last effective face, even when a missed court covers it.
 import {
+	JOKER_KIND_ID,
+	NUMBER_KIND,
+} from "../../../../engine/deck/deck-vocabulary.mjs";
+import {
 	STATE_QUESTION,
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
+	PHASE_CHOOSE,
+	PHASE_SHOWN,
+	PHASE_JUDGED,
+	PHASE_OWING,
+	PHASE_REMOVE,
+	PHASE_SUIT,
+	END_DECKS_SPENT,
 } from "../../../../consts/game-vocabulary.mjs";
 import {
-	lastCardJoker,
 	LAST_CARD_QUEEN,
-	lastCardNumber,
 	resolvePendingCardEffect,
 } from "./last-card-effect.mjs";
 import { buildSeatRankings } from "../table-rank.mjs";
@@ -66,7 +75,7 @@ export function buildLastCardGame({
 			if (table.seats.length === rules.aceReplaySeatCount)
 				steps.push({ kind: "nextSeat", seat });
 		}
-		if (effect?.kind === lastCardJoker)
+		if (effect?.kind === JOKER_KIND_ID)
 			steps.push({ kind: "choice", of: "suit", count: 1 });
 		return steps;
 	}
@@ -82,15 +91,15 @@ export function buildLastCardGame({
 	return Object.freeze({
 		id: game.lastCard,
 		phases: [
-			"choose",
+			PHASE_CHOOSE,
 			STATE_QUESTION,
-			"shown",
-			"judged",
-			"owing",
-			"remove",
-			"suit",
+			PHASE_SHOWN,
+			PHASE_JUDGED,
+			PHASE_OWING,
+			PHASE_REMOVE,
+			PHASE_SUIT,
 		],
-		endReasons: ["empty-hand", "decks-spent"],
+		endReasons: ["empty-hand", END_DECKS_SPENT],
 		prepare: buildRankedSupply,
 		deal(table, play) {
 			table.lastCard = {
@@ -146,7 +155,7 @@ function isLastCardFollowable(table, id) {
 	const { followSuit, followCard } = table.lastCard;
 	return (
 		followSuit === null ||
-		face.kind === lastCardJoker ||
+		face.kind === JOKER_KIND_ID ||
 		face.suit === followSuit ||
 		face.rank === table.cardPlaces[followCard]?.rank
 	);
@@ -155,8 +164,8 @@ function isLastCardFollowable(table, id) {
 function buildFollowAfterVerdict(table, id, isRight) {
 	const { kind, suit } = table.cardPlaces[id];
 	const follows =
-		kind !== lastCardJoker &&
-		(isRight || kind === lastCardNumber || table.lastCard.followSuit === null);
+		kind !== JOKER_KIND_ID &&
+		(isRight || kind === NUMBER_KIND || table.lastCard.followSuit === null);
 	return follows ? { kind: "follow", suit, card: id } : null;
 }
 
@@ -215,7 +224,7 @@ function isLastCardPositionValid(table, formatHandZone) {
 		lastCardPosition.followCard === null &&
 		table.zones.pile.some(
 			(id) =>
-				table.cardPlaces[id].kind !== lastCardJoker &&
+				table.cardPlaces[id].kind !== JOKER_KIND_ID &&
 				!(
 					table.question &&
 					!table.question.judged &&
@@ -224,31 +233,7 @@ function isLastCardPositionValid(table, formatHandZone) {
 		)
 	)
 		return false;
-	if (!table.askedThisTurn) return lastCardPosition.pending === null;
-	const pending = lastCardPosition.pending,
-		last = table.ledger.attempts.at(-1);
-	if (
-		!pending ||
-		Object.keys(pending).length !== 2 ||
-		last?.seat !== table.turnSeat ||
-		pending.id !== last?.placeId ||
-		!table.zones.pile.includes(pending.id)
-	)
-		return false;
-	if (table.phase === "remove" || table.phase === "suit") {
-		if (
-			last.outcome !== VERDICT_RIGHT ||
-			!table.zones[formatHandZone(table.turnSeat)].length ||
-			table.cardPlaces[pending.id].kind !==
-				(table.phase === "remove" ? LAST_CARD_QUEEN : lastCardJoker)
-		)
-			return false;
-	}
-	return table.phase === "remove"
-		? Number.isInteger(pending.dropsLeft) &&
-				pending.dropsLeft >= 1 &&
-				pending.dropsLeft <= table.rules.game.queenExtraCount
-		: pending.dropsLeft === 0;
+	return isPendingLastCardValid(table, formatHandZone);
 }
 
 function applyLastCardAcknowledgement(
@@ -273,9 +258,11 @@ function applyLastCardAcknowledgement(
 				table.lastCard.direction *= -1;
 				break;
 			case "choice":
-				table.phase = step.of === "drop" ? "remove" : "suit";
+				table.phase = step.of === "drop" ? PHASE_REMOVE : PHASE_SUIT;
 				if (step.of === "drop") table.lastCard.pending.dropsLeft = step.count;
 				return { awaitsChoice: true };
+			default:
+				break;
 		}
 	}
 	return { next };
@@ -310,4 +297,33 @@ function listKeptLastCardFaces(table) {
 	const kept = followCard ? [followCard] : [];
 	if (pending && pending.id !== followCard) kept.push(pending.id);
 	return kept;
+}
+
+function isPendingLastCardValid(table, formatHandZone) {
+	const lastCardPosition = table.lastCard;
+	if (!table.askedThisTurn) return lastCardPosition.pending === null;
+	const pending = lastCardPosition.pending,
+		last = table.ledger.attempts.at(-1);
+	if (
+		!pending ||
+		Object.keys(pending).length !== 2 ||
+		last?.seat !== table.turnSeat ||
+		pending.id !== last?.placeId ||
+		!table.zones.pile.includes(pending.id)
+	)
+		return false;
+	if (table.phase === PHASE_REMOVE || table.phase === PHASE_SUIT) {
+		if (
+			last.outcome !== VERDICT_RIGHT ||
+			!table.zones[formatHandZone(table.turnSeat)].length ||
+			table.cardPlaces[pending.id].kind !==
+				(table.phase === PHASE_REMOVE ? LAST_CARD_QUEEN : JOKER_KIND_ID)
+		)
+			return false;
+	}
+	return table.phase === PHASE_REMOVE
+		? Number.isInteger(pending.dropsLeft) &&
+				pending.dropsLeft >= 1 &&
+				pending.dropsLeft <= table.rules.game.queenExtraCount
+		: pending.dropsLeft === 0;
 }

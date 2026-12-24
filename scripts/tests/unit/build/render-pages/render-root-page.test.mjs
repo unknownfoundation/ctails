@@ -3,7 +3,7 @@ import { it } from "node:test";
 import { ROOT } from "../../../../../src/shared/build/source-files.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../../../src/shared/build/html.mjs";
 import { renderRootPage } from "../../../../build/render-pages/render-root-page.mjs";
@@ -21,7 +21,7 @@ it("escapes landing page addresses, displayed words and generator metadata", () 
 	};
 	const words = { first: "A & B", second: "<Card>" };
 	const html = renderRootPage("/landing", settings, (key) => words[key]);
-	const nodes = [...listMarkupNodes(parse(html))];
+	const nodes = [...listMarkupNodes(parseHtml(html))];
 	const byName = (name) => nodes.filter((node) => node.name === name);
 	assert.deepEqual(byName("extra"), []);
 	assert.equal(byName("html")[0].attributes["data-product"], settings.product);

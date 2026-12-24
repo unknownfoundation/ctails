@@ -6,13 +6,13 @@ import {
 	readTableGame,
 	readTitleScreen,
 	writeTabTitle,
-	writeTabTitleObserver,
+	bindTabTitleObserver,
 } from "./tab-title-adapter.mjs";
 
 export function startTabTitle(readSetupGame) {
-	const paintScreenClass = () => showTabTitle(readSetupGame);
-	writeTabTitleObserver(paintScreenClass);
-	paintScreenClass();
+	const showCurrentTabTitle = () => showTabTitle(readSetupGame);
+	bindTabTitleObserver(showCurrentTabTitle);
+	showCurrentTabTitle();
 }
 
 function showTabTitle(readSetupGame) {

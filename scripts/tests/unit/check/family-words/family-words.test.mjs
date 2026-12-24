@@ -9,7 +9,7 @@ const inspectWords = (files) => {
 };
 
 const locale = "src/shared/locales/control.mjs";
-const reader = "src/soup/pages/read-controls.mjs";
+const reader = "src/soup/build/read-controls.mjs";
 const input = {
 	[reader]: [
 		'const control = "next";',
@@ -51,11 +51,11 @@ it("reads nested words only through eligible markup and build readers", () => {
 			_: "common.nested.unread",
 			nested: { unread: "Not shown" },
 		},
-		"src/soup/pages/index.html":
+		"src/soup/build/index.html":
 			'<span data-label="common.visible.name"></span>',
 		"scripts/build/render-pages/title.mjs":
 			'export const label = "common.built.name";',
-		"src/soup/pages/index.test.mjs": 'const decoy = "common.nested.unread";',
+		"src/soup/build/index.test.mjs": 'const decoy = "common.nested.unread";',
 		"src/soup/fixtures/index.mjs": 'const decoy = "common.nested.unread";',
 		"src/shared/locales/other.json": { _: "common.nested.unread" },
 	});
@@ -73,8 +73,8 @@ it("accepts a computed key whose segment is supplied by another authored module"
 		[locale]: { next: "Next", discard: "Discard" },
 		[reader]:
 			'import { current } from "./route.mjs"; export const caption = (word) => word("common." + current);',
-		"src/soup/pages/route.mjs": 'export const current = "next";',
-		"src/shared/pages/addresses.json": { labels: ["common.discard"] },
+		"src/soup/build/route.mjs": 'export const current = "next";',
+		"src/shared/build/addresses.json": { labels: ["common.discard"] },
 	});
 	assert.equal(result.code, 0);
 	assert.deepEqual(result.lines, [

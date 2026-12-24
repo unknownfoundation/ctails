@@ -180,7 +180,7 @@ it("builds pseudo-marked words without relaxing the actual product weight check"
 	const word = "Page ".repeat(60).trim();
 	const page = `<h1>${word}</h1>`;
 	const part = "window.CTales.parts.register('sample', 'Page');";
-	const configPath = "src/cloudsoup/pages/config.mjs";
+	const configPath = "src/cloudsoup/build/config.mjs";
 	const siteLocale = "src/cloudsoup/locales/site.json";
 	const published = "dist/cloudsoup/index.html";
 	const partPath = "dist/cloudsoup/parts/sample.js";

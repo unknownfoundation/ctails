@@ -88,7 +88,7 @@ export default {
 		},
 		"drawings/sprite.svg": {
 			is: "the game's sprite with card creatures, suit signs, game marks, the deck arrow, icons, lantern and fir",
-			usedBy: ["pages", "table/views/pile"],
+			usedBy: ["build", "table/views/pile"],
 		},
 		"drawings/stump.svg": {
 			is: "the board: the stump flat, its roots, rings, crack and moss",

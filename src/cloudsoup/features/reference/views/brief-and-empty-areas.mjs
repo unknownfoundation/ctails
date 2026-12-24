@@ -1,9 +1,7 @@
 // Brief service rows and the empty area reading.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import {
-	buildBriefServices,
-	selectFirstDefinition,
-} from "../../../engine/area-services.mjs";
+import { readFirstDefinition } from "../../../engine/area-services.mjs";
+import { buildBriefServices } from "../engine/area-services.mjs";
 import { ICON_PLATE_PIXELS } from "../consts/icon-sizes.mjs";
 
 // A brief service keeps its own link and a separate control for its definition.
@@ -49,7 +47,7 @@ export function buildBriefAndEmptyAreas({
 		const id = buildDomId(area.id);
 		const rows = buildBriefServices(area)
 			.map(({ card, isOpen }) => {
-				const definition = selectFirstDefinition(card);
+				const definition = readFirstDefinition(card);
 				return renderBriefRow({
 					id: buildDomId(card.id),
 					isOpen,

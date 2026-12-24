@@ -5,8 +5,8 @@ import { calculateRoundedLayoutLength } from "../../../src/cloudforest/features/
 import {
 	heapDimensionsStyle,
 	tableDimensionsStyle,
-} from "../../../src/cloudforest/pages/table-dimensions.mjs";
-import { findScreenClass } from "../../../src/cloudforest/shared/screen-class.mjs";
+} from "../../../src/cloudforest/build/templates/table-dimensions.mjs";
+import { findScreenClass } from "../../../src/cloudforest/features/layout/screen-class.mjs";
 import {
 	DESKTOP_SWEEP_BOXES,
 	SEATED_GAMES,
@@ -87,10 +87,10 @@ function createSceneryReader(config) {
 				},
 			},
 			gameData: { layout: config },
-			narrow: { matches: true },
-			readPageViewportClass: () => config.screenBounds.phone.name,
-			handsOnPhone: true,
-			paintSeatLights() {},
+			stackedArrangement: { matches: true },
+			readScreenClass: () => config.screenBounds.phone.name,
+			isHandArrangementStacked: true,
+			applySeatLights() {},
 			readTableBox: () => ({ width: 360, height: 780 }),
 			readTableStump() {},
 			bindTableBox: () => ({}),

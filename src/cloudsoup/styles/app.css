@@ -31,6 +31,7 @@
 @import "../../shared/navigation/skip-link.css";
 @import "../../shared/styles/scrollbars.css";
 @import "./tokens.mjs";
+@import "./reference.tokens.mjs";
 @import "../features/reference/views/reading-head.tokens.mjs";
 @import "../features/reference/views/service-card.tokens.mjs";
 @import "../features/reference/views/panel.tokens.mjs";

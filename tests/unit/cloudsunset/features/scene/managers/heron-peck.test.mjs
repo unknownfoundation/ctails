@@ -1,4 +1,5 @@
 // The clock and visibility decide when the natural and deliberate pecks can play.
+import { PECK_DELAY_MS } from "../../../../../../src/cloudsunset/features/scene/config/scene-motion.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { bindHeronPeck } from "../../../../../../src/cloudsunset/features/scene/managers/heron-peck.mjs";
@@ -84,4 +85,8 @@ describe("observeHeronPeck", () => {
 		heron.visible(true);
 		assert.deepEqual(heron.starts, [LAST_ALLOWED]);
 	});
+});
+
+it("the natural peck retains its ten-second delay", () => {
+	assert.equal(PECK_DELAY_MS, 10_000);
 });

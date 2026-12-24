@@ -31,7 +31,7 @@ const bindBuildAvailabilityCases = () => {
 	it("fails when a selected app has no built page", () => {
 		const result = inspectMetadata(
 			buildFixture('<meta charset="utf-8">', {
-				"src/cloudsunset/pages/config.mjs": {},
+				"src/cloudsunset/build/config.mjs": {},
 			}),
 			{ args: ["cloudsunset"] },
 		);
@@ -42,7 +42,7 @@ const bindBuildAvailabilityCases = () => {
 
 	it("reports a missing build in the default scope when the product has a build registration", () => {
 		const html = '<meta charset="utf-8">';
-		const registration = { "src/cloudsunset/pages/config.mjs": {} };
+		const registration = { "src/cloudsunset/build/config.mjs": {} };
 		const result = inspectMetadata(buildFixture(html, registration));
 
 		assert.equal(result.code, 1, result.stderr);

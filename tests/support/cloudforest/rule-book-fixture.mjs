@@ -15,11 +15,11 @@ import {
 	flashGame as flash,
 	ladderGame as ladder,
 	lastCardGame,
-} from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { readForest } from "../../../src/cloudforest/pages/content.mjs";
-import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
-import { config } from "../../../src/cloudforest/pages/page-settings.mjs";
-import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
+} from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { readForest } from "../../../src/cloudforest/build/content/content.mjs";
+import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import { config } from "../../../src/cloudforest/build/content/page-settings.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
 import { card, makeSeats } from "./fixtures.mjs";
 
 startPageInputs();

@@ -1,3 +1,4 @@
+import { DRAG_MIN_PX } from "../../../../../../src/cloudsunset/features/register/config/register-layout.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
@@ -74,4 +75,8 @@ test("a previous dial's pointer press cannot hold a newly bound dial", (t) => {
 		next.document.documentElement.classList.contains("is-held"),
 		false,
 	);
+});
+
+test("the date dial keeps its three-pixel drag threshold", () => {
+	assert.equal(DRAG_MIN_PX, 3);
 });

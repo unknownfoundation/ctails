@@ -5,8 +5,8 @@ import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { join, dirname, resolve, sep } from "node:path";
-import { CROSS_PRODUCT_OUTPUT } from "../../../src/shared/build/places.mjs";
-import { listMarkupNodes, parse } from "../../../src/shared/build/html.mjs";
+import { FAMILY_OUTPUT_FOLDER } from "../../../src/shared/build/places.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 import { listVisualReferences } from "../../shared/delivery/build-page-resource-graph.mjs";
 
 const DOMAIN_SCAN_FILE_EXTENSION = /\.(m?js|py|json|html|css)$/;
@@ -35,7 +35,7 @@ const checkSourceReferences = (files, others, findings) => {
 
 /** @param {string} text */
 function* readResourcePaths(text) {
-	for (const node of listMarkupNodes(parse(text))) {
+	for (const node of listMarkupNodes(parseHtml(text))) {
 		if (node.type !== "element") continue;
 		const paths = new Set(
 			[node.attributes.href, node.attributes.src, ...listVisualReferences(node)]
@@ -90,7 +90,7 @@ export const checkDomains = (
 		pagesRead += checkPageResources(pages, {
 			allowedFolders: [
 				join(distribution, product),
-				join(distribution, CROSS_PRODUCT_OUTPUT),
+				join(distribution, FAMILY_OUTPUT_FOLDER),
 			],
 			distribution,
 			findings,

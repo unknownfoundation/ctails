@@ -13,7 +13,7 @@ import {
 import { resolveLocaleNamespace } from "../../../src/shared/build/words.mjs";
 import { basename, join, relative } from "node:path";
 import { readdirSync } from "node:fs";
-import { parse } from "../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../src/shared/build/html.mjs";
 import { resolveFieldPath } from "../../shared/records/record-references.mjs";
 import {
 	readRecord,
@@ -139,7 +139,7 @@ export const readDist = (
 	return {
 		pages: files
 			.filter((file) => file.kind === "html")
-			.map((file) => ({ ...file, tree: parse(file.text) })),
+			.map((file) => ({ ...file, tree: parseHtml(file.text) })),
 		assets: files.filter((file) => file.kind !== "html"),
 	};
 };
@@ -175,7 +175,7 @@ const readDelivery = (asked, findings, { reviewBuild, checkContext }) => {
 
 		if (!groups.has(product)) groups.set(product, { pages: [], assets: [] });
 		if (kind === "html") {
-			groups.get(product).pages.push({ ...file, tree: parse(file.text) });
+			groups.get(product).pages.push({ ...file, tree: parseHtml(file.text) });
 			coveredWordKeys.add(product);
 		} else groups.get(product).assets.push(file);
 	};
@@ -291,7 +291,7 @@ export const readParts = (
 					...fragments.map(({ at, html }) => ({
 						path: at ? file.path + "#" + at : file.path,
 						file: delivered,
-						tree: parse(html),
+						tree: parseHtml(html),
 					})),
 				);
 				count++;
@@ -316,7 +316,7 @@ export const checkPlants = (plants, checkPages) => {
 			path: formatPlantPath(path),
 			kind: "html",
 			text,
-			tree: parse(text),
+			tree: parseHtml(text),
 		}));
 		const assets = Object.entries(plant.assets ?? {}).map(([path, text]) => ({
 			path: formatPlantPath(path),

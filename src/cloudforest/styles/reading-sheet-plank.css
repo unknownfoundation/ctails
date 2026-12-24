@@ -1,0 +1,18 @@
+.plank {
+	padding: var(--s-4) var(--s-3) var(--s-5);
+	border-radius: var(--r-3) var(--r-3) 0 var(--r-3);
+	background: var(--bark);
+	box-shadow: var(--sh-big) var(--sh-big) 0 0 var(--root);
+}
+
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.plank {
+		padding: var(--s-5) var(--s-5) var(--s-4);
+	}
+}

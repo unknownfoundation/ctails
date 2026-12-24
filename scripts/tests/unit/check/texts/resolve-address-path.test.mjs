@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 } from "../../../../../src/shared/build/html.mjs";
 import {
 	ADDRESS_PATH_MARK,
@@ -32,7 +32,7 @@ it("uses the original href for a full marked address", () => {
 });
 
 it("uses the marked peers in a numbered list to disambiguate equal file names", () => {
-	const tree = parse(
+	const tree = parseHtml(
 		[
 			'<ol><li><a href="https://docs.example.test/area/guide.html?step=1" data-address-path>First</a></li>',
 			'<li><a href="https://docs.example.test/area/guide.html?step=2" data-address-path>Second</a></li></ol>',

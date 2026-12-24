@@ -43,7 +43,9 @@
 	color: var(--l-ink);
 }
 
-.visually-hidden {
+.visually-hidden,
+.fam-says,
+.ft-says {
 	position: absolute;
 	inline-size: var(--surface-hair);
 	block-size: var(--surface-hair);
@@ -53,11 +55,6 @@
 }
 .fam-says,
 .ft-says {
-	position: absolute;
-	inline-size: var(--surface-hair);
-	block-size: var(--surface-hair);
-	overflow: hidden;
-	clip-path: inset(50%);
 	white-space: pre;
 }
 .soft {

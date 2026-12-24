@@ -1,9 +1,25 @@
 // The setup dialog keeps the table choices and game choices in two steps.
+import {
+	SETUP_DIALOG_ID,
+	SETUP_DIALOG_HEADING_ID,
+	START,
+	PORTRAIT_CHOICES_ID,
+	AREA_CHIP_CLASS,
+	AREA_BOX_CLASS,
+	SET_CHOICE_CLASS,
+	ANSWERS_INPUT,
+	TIMER_INPUT,
+	CAPTIONS_INPUT,
+} from "../consts/setup-markup.mjs";
 import { SEAT_PORTRAIT_SIZE_PX } from "../../../config/seat-portraits.mjs";
 import { SETUP_PAGE_COUNT } from "../../../config/setup.mjs";
 import { ALL_AREAS } from "../consts/setup-choices.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { ring, ANSWERS_ALOUD } from "../../../consts/game-vocabulary.mjs";
+import {
+	ring,
+	ANSWERS_ALOUD,
+	ANSWERS_PICK,
+} from "../../../consts/game-vocabulary.mjs";
 
 const renderPortrait = (animal, portraits, className) =>
 	`<img data-animal="${formatHtmlText(animal)}"${className ? ` class="${className}"` : ""} src="${portraits}${animal}.svg" alt="" width="${SEAT_PORTRAIT_SIZE_PX}" height="${SEAT_PORTRAIT_SIZE_PX}">`;
@@ -13,12 +29,12 @@ const renderTimerChoice = (seconds, index, chosen, renderClockReading) => {
 	const label = renderClockReading(seconds, {
 		setting: "cloudforest/config#shared.timer.choices[" + index + "]",
 	});
-	return `              <label class="set-choice press-control"><input type="radio" name="timer" value="${seconds}"${renderCheckedAttribute(seconds === chosen)}><span class="press-face">${label}</span></label>`;
+	return `              <label class="${SET_CHOICE_CLASS} press-control"><input type="radio" name="${TIMER_INPUT}" value="${seconds}"${renderCheckedAttribute(seconds === chosen)}><span class="press-face">${label}</span></label>`;
 };
 const renderAreaChip = (area, areaNames) =>
-	`              <button class="chip" type="button" data-area="${area.id}" data-cards="${area.cards}" data-answered="0" aria-pressed="false"><span><span data-field="cloudsoup/index.json#areas[id=${area.id}].name">${formatHtmlText(areaNames[area.id])}</span></span></button>`;
+	`              <button class="${AREA_CHIP_CLASS}" type="button" data-area="${area.id}" data-cards="${area.cards}" data-answered="0" aria-pressed="false"><span><span data-field="cloudsoup/index.json#areas[id=${area.id}].name">${formatHtmlText(areaNames[area.id])}</span></span></button>`;
 const renderAllAreasChip = (renderWord) =>
-	`              <button class="chip" type="button" data-area="${ALL_AREAS}" aria-pressed="true"><span><span data-label="areas.all">${renderWord("areas.all")}</span></span></button>`;
+	`              <button class="${AREA_CHIP_CLASS}" type="button" data-area="${ALL_AREAS}" aria-pressed="true"><span><span data-label="areas.all">${renderWord("areas.all")}</span></span></button>`;
 
 export function renderTableSetup(markup) {
 	const {
@@ -30,11 +46,11 @@ export function renderTableSetup(markup) {
 		use,
 		renderCountWord,
 	} = markup;
-	return `<dialog class="dialog-sheet set" id="set" aria-labelledby="set-h" data-page="1" data-measure="min" data-game="${gameId}" data-seats="${seatSettings.chosen}" data-names="${formatHtmlText(nameSuggestions.join("|"))}" hidden>
+	return `<dialog class="dialog-sheet set" id="${SETUP_DIALOG_ID}" aria-labelledby="${SETUP_DIALOG_HEADING_ID}" data-page="1" data-measure="min" data-game="${gameId}" data-seats="${seatSettings.chosen}" data-names="${formatHtmlText(nameSuggestions.join("|"))}" hidden>
   <header class="table-setup-head sheet-head">
     ${use("gm-" + gameId, "set-mark", "focusable")}
     <div class="set-heading">
-      <h2 id="set-h" tabindex="-1"><span class="table-setup-kicker" data-label="set.title">${renderWord("set.title")}</span> <span class="set-game" data-label="game.${gameId}">${renderWord("game." + gameId)}</span></h2>
+      <h2 id="${SETUP_DIALOG_HEADING_ID}" tabindex="-1"><span class="table-setup-kicker" data-label="set.title">${renderWord("set.title")}</span> <span class="set-game" data-label="game.${gameId}">${renderWord("game." + gameId)}</span></h2>
       <p class="setup-owl" role="status"></p>
     </div>
     <p class="table-setup-dots">${Array.from({ length: SETUP_PAGE_COUNT }, (_value, i) => `<span class="dot" data-of="${i + 1}"></span>`).join("")}<span class="visually-hidden set-of">${renderCountWord("set.page", 1)} ${renderCountWord("set.of", SETUP_PAGE_COUNT)}</span></p>
@@ -45,7 +61,7 @@ ${renderPortraitChoices(markup)}${renderSeatSettingsPage(markup)}${renderGameSet
     <button class="action-button quiet-button set-back" type="button"><span data-label="common.back">${renderWord("common.back")}</span></button>
     <button class="action-button set-next" data-page-main type="button"><span data-label="setup.next">${renderWord("setup.next")}</span></button>
     <p class="start-reason" role="status" hidden></p>
-    <button class="action-button set-start" data-page-main id="start" type="button" hidden disabled aria-disabled="true"><span data-label="setup.start">${renderWord("setup.start")}</span></button>
+    <button class="action-button set-start" data-page-main id="${START}" type="button" hidden disabled aria-disabled="true"><span data-label="setup.start">${renderWord("setup.start")}</span></button>
   </footer>
 </dialog>
 
@@ -67,9 +83,9 @@ function renderCountBadge(key, count, { renderWord, renderCountMark }) {
 }
 
 function renderSeatChoice(seatCount, markup) {
-	const { seatSettings } = markup;
+	const { seatSettings, seatsParameter } = markup;
 	const word = renderCountBadge("setup.seatCount", Number(seatCount), markup);
-	return `              <label class="set-choice press-control"${seatCount === "1" ? " hidden" : ""}><input type="radio" name="seats" value="${seatCount}"${renderCheckedAttribute(seatCount === seatSettings.chosen)}>${word}</label>`;
+	return `              <label class="${SET_CHOICE_CLASS} press-control"${seatCount === "1" ? " hidden" : ""}><input type="radio" name="${seatsParameter}" value="${seatCount}"${renderCheckedAttribute(seatCount === seatSettings.chosen)}>${word}</label>`;
 }
 
 function renderPlayerRow(
@@ -91,16 +107,16 @@ function renderPlayerRow(
 		"cloudforest/names.json#names[" +
 		forest.nameSuggestions[i].sourceIndex +
 		"]";
-	return `              <li><button class="draw draw-animal" type="button" aria-expanded="false" aria-controls="portrait-choices">${renderPortrait(playerRecord?.animal, portraits)}${use("i-next", "turn-mk")}<span class="visually-hidden" data-label="setup.drawAnimal" data-label-fill='{"name":{"field":"${nameField}"}}'>${renderWord("setup.drawAnimal", { name: formatHtmlText(nameSuggestions[i]) })}</span></button><span class="name-field"><label class="visually-hidden" for="pn-${seatNumber}" ${renderCountMark("setup.nameLabel", seatNumber)}>${renderWord("setup.nameLabel", { count: seatNumber })}</label><textarea rows="1" class="name-in" id="pn-${seatNumber}" placeholder="${formatHtmlText(nameSuggestions[i])}" data-field-placeholder="${nameField}" maxlength="${forest.nameLimit}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></textarea><button class="draw-name" type="button">${use("i-next", "name-mk")}<span class="visually-hidden nm-say" data-field="${nameField}">${formatHtmlText(nameSuggestions[i])}</span><span class="visually-hidden" data-label="setup.drawName">${renderWord("setup.drawName")}</span></button></span></li>`;
+	return `              <li><button class="draw draw-animal" type="button" aria-expanded="false" aria-controls="${PORTRAIT_CHOICES_ID}">${renderPortrait(playerRecord?.animal, portraits)}${use("i-next", "turn-mk")}<span class="visually-hidden" data-label="setup.drawAnimal" data-label-fill='{"name":{"field":"${nameField}"}}'>${renderWord("setup.drawAnimal", { name: formatHtmlText(nameSuggestions[i]) })}</span></button><span class="name-field"><label class="visually-hidden" for="pn-${seatNumber}" ${renderCountMark("setup.nameLabel", seatNumber)}>${renderWord("setup.nameLabel", { count: seatNumber })}</label><textarea rows="1" class="name-in" id="pn-${seatNumber}" placeholder="${formatHtmlText(nameSuggestions[i])}" data-field-placeholder="${nameField}" maxlength="${forest.nameLimit}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></textarea><button class="draw-name" type="button">${use("i-next", "name-mk")}<span class="visually-hidden nm-say" data-field="${nameField}">${formatHtmlText(nameSuggestions[i])}</span><span class="visually-hidden" data-label="setup.drawName">${renderWord("setup.drawName")}</span></button></span></li>`;
 }
 
 function renderAnswerModeChoice(value, { answers, renderWord }) {
 	const key = value === ANSWERS_ALOUD ? "setup.aloud" : "common.choose";
-	return `              <label class="set-choice press-control"><input type="radio" name="answers" value="${value}"${renderCheckedAttribute(value === answers.chosen)}><span class="press-face" data-label="${key}">${renderWord(key)}</span></label>`;
+	return `              <label class="${SET_CHOICE_CLASS} press-control"><input type="radio" name="${ANSWERS_INPUT}" value="${value}"${renderCheckedAttribute(value === answers.chosen)}><span class="press-face" data-label="${key}">${renderWord(key)}</span></label>`;
 }
 
 function renderPortraitChoices({ renderWord, seatPortraits, portraits }) {
-	return `    <div id="portrait-choices" class="portrait-choices" role="group" aria-label="${formatHtmlText(renderWord("setup.portraits"))}" hidden>
+	return `    <div id="${PORTRAIT_CHOICES_ID}" class="portrait-choices" role="group" aria-label="${formatHtmlText(renderWord("setup.portraits"))}" hidden>
       ${seatPortraits
 				.map(
 					(
@@ -149,7 +165,7 @@ function renderGameSettingsPage(answerTimer, markup) {
           <fieldset class="grp way">
             <legend data-label="setup.answers">${renderWord("setup.answers")}</legend>
             <div class="set-choices row answer-ways">
-${renderAnswerModeChoice("pick", markup)}
+${renderAnswerModeChoice(ANSWERS_PICK, markup)}
 ${renderAnswerModeChoice(ANSWERS_ALOUD, markup)}
             </div>
           </fieldset>
@@ -170,11 +186,11 @@ ${answerTimer.choices.map((seconds, index) => renderTimerChoice(seconds, index, 
           <fieldset class="grp caption-setting">
             <legend data-label="setup.caption">${renderWord("setup.caption")}</legend>
             <div class="set-choices row">
-              <label class="set-choice press-control"><input type="radio" name="captions" value="on"><span class="press-face" data-label="setup.on">${renderWord("setup.on")}</span></label>
-              <label class="set-choice press-control"><input type="radio" name="captions" value="off"><span class="press-face" data-label="setup.off">${renderWord("setup.off")}</span></label>
+              <label class="${SET_CHOICE_CLASS} press-control"><input type="radio" name="${CAPTIONS_INPUT}" value="on"><span class="press-face" data-label="setup.on">${renderWord("setup.on")}</span></label>
+              <label class="${SET_CHOICE_CLASS} press-control"><input type="radio" name="${CAPTIONS_INPUT}" value="off"><span class="press-face" data-label="setup.off">${renderWord("setup.off")}</span></label>
             </div>
           </fieldset>
-          <section class="grp areas" aria-labelledby="ar-head">
+          <section class="grp ${AREA_BOX_CLASS}" aria-labelledby="ar-head">
             <h4 id="ar-head" data-label="areas.heading">${renderWord("areas.heading")}</h4>
             <div class="chips area-chips" role="group" aria-labelledby="ar-head">
 ${renderAllAreasChip(renderWord)}

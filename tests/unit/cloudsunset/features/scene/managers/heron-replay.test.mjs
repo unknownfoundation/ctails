@@ -1,3 +1,4 @@
+import { MANUAL_PECK_COUNT } from "../../../../../../src/cloudsunset/features/scene/config/scene-motion.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFootHeron } from "../../../../../../src/cloudsunset/features/foot/foot.mjs";
@@ -52,4 +53,8 @@ test("the hero clears its peck before flight and disappears on its own flight en
 	assert.equal(hero.classList.contains("is-gone"), false);
 	page.emit(hero, "animationend", { animationName: "fly-up" });
 	assert.equal(hero.classList.contains("is-gone"), true);
+});
+
+test("the heron retains two manual pecks before flight", () => {
+	assert.equal(MANUAL_PECK_COUNT, 2);
 });

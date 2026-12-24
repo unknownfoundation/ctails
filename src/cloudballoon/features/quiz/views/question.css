@@ -19,9 +19,6 @@
 	line-height: var(--lh-tight);
 	text-wrap: pretty;
 }
-.stem:focus {
-	outline: 0;
-}
 /* The sticky row stays inside the card and ends at the card's own foot. */
 .question .card.card-surface {
 	padding-block: var(--section-gap);

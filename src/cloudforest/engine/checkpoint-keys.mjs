@@ -1,6 +1,6 @@
 // A pointer selects the only recoverable checkpoint.
 import { GAME } from "../consts/game-vocabulary.mjs";
-import { isSnapshotRecord } from "./checkpoint-version.mjs";
+import { isCheckpointRecord } from "./checkpoint-version.mjs";
 
 export const CURRENT_GAME_KEY = "cloudforest.current-table-key";
 const GAME_KEYS = Object.freeze({
@@ -30,13 +30,13 @@ export const RETIRED_GAME_KEYS = Object.freeze([
 	"cloudforest.game.v16.ladder",
 	"cloudforest.game.v15.collect",
 ]);
-export const findSnapshotKey = (game) =>
+export const findCheckpointKey = (game) =>
 	Object.hasOwn(GAME_KEYS, game) ? GAME_KEYS[game] : null;
-export function listSnapshotKeys() {
+export function listCheckpointKeys() {
 	return Object.values(GAME_KEYS);
 }
 
-export function isSnapshot(table, key) {
-	const expected = findSnapshotKey(table?.game);
-	return expected !== null && key === expected && isSnapshotRecord(table);
+export function isCheckpointForKey(table, key) {
+	const expected = findCheckpointKey(table?.game);
+	return expected !== null && key === expected && isCheckpointRecord(table);
 }

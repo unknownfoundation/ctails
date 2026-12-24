@@ -1,18 +1,21 @@
 // The full name and short name share a label when a reader would hear the same words twice.
 import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
-import { AREA_BRIEF } from "../../../engine/area-services.mjs";
-import { LINE_DEFINITION, LINE_PURPOSE } from "../consts/record-kinds.mjs";
+import { AREA_FORM_BRIEF } from "../../../engine/area-services.mjs";
+import {
+	LINE_KIND_DEFINITION,
+	LINE_KIND_PURPOSE,
+} from "../consts/record-kinds.mjs";
 
 export function buildCardHeading(card, area) {
 	const hasIdenticalName = card.shortName.text === card.name.text;
 	return {
 		hasIdenticalName,
-		marksShortName: hasIdenticalName && area.form !== AREA_BRIEF,
+		marksShortName: hasIdenticalName && area.form !== AREA_FORM_BRIEF,
 		hasExpansion: Boolean(card.unfold),
 		shortId: buildDomId(card.id, "short-name"),
 		definitions: card.definitions.map((record) => ({
 			record,
-			kind: record.kind === LINE_DEFINITION ? "def" : LINE_PURPOSE,
+			kind: record.kind === LINE_KIND_DEFINITION ? "def" : LINE_KIND_PURPOSE,
 		})),
 	};
 }

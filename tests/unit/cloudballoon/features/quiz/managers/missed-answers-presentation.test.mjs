@@ -1,23 +1,23 @@
 import {
 	questionPool as pool,
 	servicesByCardKey as SERVICES,
-} from "../../../../../../src/cloudballoon/pages/read-catalogue.mjs";
+} from "../../../../../../src/cloudballoon/build/content/read-catalogue.mjs";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { renderSourceLinks } from "../../../../../../src/shared/sources/source-links.mjs";
-import { formatWord } from "../../../../../../src/cloudballoon/pages/locales.mjs";
+import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildReportView } from "../../../../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
+import { buildMissedAnswersView } from "../../../../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
 import { question } from "../../../../../support/cloudballoon/fixtures.mjs";
 
 it("shows only the recorded picked choice and the correct choice for a missed question", () => {
 	const fixture = question("one");
-	const { missed } = buildReportView({
+	const { missed } = buildMissedAnswersView({
 		result: { missed: [{ id: "one", pickedIds: ["a"] }], timed: [] },
 		questions: [fixture],
 		services: {},
@@ -42,7 +42,7 @@ const missedPickLine = (question, choice) => {
 		missed: [{ id: question.id, pickedIds: [choice.id] }],
 		timed: [],
 	};
-	const { missed } = buildReportView({
+	const { missed } = buildMissedAnswersView({
 		result,
 		questions: [question],
 		services: SERVICES,
@@ -51,7 +51,7 @@ const missedPickLine = (question, choice) => {
 		render: renderSourceLinks,
 	});
 	return readTextContent(
-		parse(missed).children.flatMap(function find(node) {
+		parseHtml(missed).children.flatMap(function find(node) {
 			return node.attributes?.class === "mi-pick"
 				? [node]
 				: (node.children ?? []).flatMap(find);
@@ -87,7 +87,7 @@ it("a picked line puts the statement after a pick that ends a sentence without a
 
 // a missed question's report for one wrong pick, as markup
 const missedMarkup = (question, choice) =>
-	buildReportView({
+	buildMissedAnswersView({
 		result: {
 			byService: {},
 			missed: [{ id: question.id, pickedIds: [choice.id] }],
@@ -164,7 +164,7 @@ it("a missed two-answer review places evidence under each correct choice without
 		missed: [{ id: question.id, pickedIds: [picked] }],
 		timed: [],
 	};
-	const view = buildReportView({
+	const view = buildMissedAnswersView({
 		result,
 		questions: [question],
 		services: SERVICES,
@@ -172,7 +172,7 @@ it("a missed two-answer review places evidence under each correct choice without
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	});
-	const tree = parse(view.missed);
+	const tree = parseHtml(view.missed);
 	const [correct] = byClass(tree, "mi-correct");
 	for (const [index, row] of correct.children.entries()) {
 		assert.match(readTextContent(row), new RegExp("^" + right[index].text));

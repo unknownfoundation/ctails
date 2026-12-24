@@ -1,4 +1,6 @@
 // Remember the last input so focus returned after a pointer press can omit the keyboard ring.
+import { QUIET_FOCUS_ATTRIBUTE } from "../consts/focus.mjs";
+
 let wasKeyboardInput = false;
 export const isKeyboardInput = () => wasKeyboardInput;
 export const bindFocusRing = () => {
@@ -25,10 +27,10 @@ export const applyFocusReturn = (control) => {
 		!control.focus
 	)
 		return;
-	control.toggleAttribute("data-quiet-focus", !isKeyboardInput());
+	control.toggleAttribute(QUIET_FOCUS_ATTRIBUTE, !isKeyboardInput());
 	control.addEventListener(
 		"blur",
-		() => control.removeAttribute("data-quiet-focus"),
+		() => control.removeAttribute(QUIET_FOCUS_ATTRIBUTE),
 		{
 			once: true,
 		},

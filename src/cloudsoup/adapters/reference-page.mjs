@@ -1,14 +1,11 @@
 // The features share the handles of the single loaded page.
+import { SIDE } from "../consts/page-selectors.mjs";
 import { readScreenCondition } from "../../shared/adapters/screen.mjs";
 import { readFragmentId } from "../../shared/addresses/read-fragment-id.mjs";
 import { readSiteBar } from "../../shared/navigation/bind-site-bar.mjs";
 import { readPageFoot } from "../../shared/navigation/foot-controls.mjs";
 import { readPageNotices } from "../../shared/windows/page-notices.mjs";
 
-export const RESULTS = "#results";
-export const INERT = "[inert]";
-export const LINK = "a[href]";
-export const OVERVIEW_SERVICE_LINK = "a.ov-name";
 export const BACK_FORWARD = "back_forward";
 
 export function focusWithoutRing(element) {
@@ -52,11 +49,13 @@ export function startReferencePage(
 	const navigation = browser.performance.getEntriesByType("navigation")[0];
 	const isReturning =
 		navigation?.type === BACK_FORWARD || navigation?.type === "reload";
-	const view = findElement(".overview, article.soup-svc", main);
+	const readingElement = findElement(".overview, article.soup-svc", main);
 	const resolveViewFragment = (hash) => {
 		const id = readFragmentId(hash);
 		const element = id ? pageDocument.getElementById(id) : null;
-		return element && element !== view && view.contains(element)
+		return element &&
+			element !== readingElement &&
+			readingElement.contains(element)
 			? element
 			: null;
 	};
@@ -72,13 +71,13 @@ export function startReferencePage(
 		navigation,
 		isReturning,
 		main,
-		view,
+		readingElement,
 		resolveViewFragment,
 		hasSelection: () => Boolean(browser.getSelection?.()?.toString()),
-		narrow: readScreenCondition("--q-under-desktop", browser),
+		narrowScreenCondition: readScreenCondition("--q-under-desktop", browser),
 		siteBar: readSiteBar(findElement),
-		side: findElement("#side"),
-		bar: findElement("#bar"),
+		side: findElement(SIDE),
+		cardNavigationBar: findElement("#bar"),
 		foot: readPageFoot(findElement),
 		app: findElement(".app"),
 		notices,

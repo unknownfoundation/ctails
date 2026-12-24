@@ -33,7 +33,7 @@ export const addressTree = (product, states, addressWork = {}) => {
 		].map((path) => [path, readFileSync(resolveSourcePath(path), "utf8")]),
 	);
 	Object.assign(files, {
-		["src/" + product + "/pages.json"]: {
+		["src/" + product + "/page-registry.json"]: {
 			pages: { [page]: {} },
 			states: states.map((state) => ({ page, state })),
 		},

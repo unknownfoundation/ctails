@@ -196,7 +196,7 @@ it("finds a fixture word in a built part and names each declared part missing fr
 		undefined,
 		{
 			"scripts/check/texts/settings.mjs": [],
-			"src/cloudsoup/pages/config.mjs": {
+			"src/cloudsoup/build/config.mjs": {
 				parts: { out: "cloudsoup/later", files },
 			},
 			"dist/cloudsoup/later/rows.js":
@@ -239,7 +239,7 @@ it("allows a separator in every record of its listed part and flags the same sep
 			"scripts/check/texts/settings.mjs": [
 				{ ...soupRow, files: ["cloudsoup/later/rows.js"] },
 			],
-			"src/cloudsoup/pages/config.mjs": {
+			"src/cloudsoup/build/config.mjs": {
 				parts: { out: "cloudsoup/later", files },
 			},
 			"dist/cloudsoup/later/rows.js": `window.CTales.parts.register("rows", ${JSON.stringify([separator, separator])});`,
@@ -284,7 +284,7 @@ it("reads Forest checkpoint-only parts and rejects broken positions and unmarked
 		source: name + ".js",
 	}));
 	const root = {
-		"src/cloudforest/pages/config.mjs": {
+		"src/cloudforest/build/config.mjs": {
 			parts: { out: "cloudforest/parts", files },
 		},
 		"dist/cloudforest/index.html": '<p data-label="a.b">Title</p>',
@@ -341,7 +341,7 @@ it("judges the text rendered from the records inside a compressed question part"
 	).toString("base64");
 	const root = {
 		"scripts/check/texts/settings.mjs": [],
-		"src/cloudballoon/pages/config.mjs": {
+		"src/cloudballoon/build/config.mjs": {
 			parts: {
 				out: "cloudballoon/parts",
 				files: [{ name: "sample", source: "sample.js" }],

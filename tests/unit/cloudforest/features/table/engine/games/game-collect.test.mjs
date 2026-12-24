@@ -413,11 +413,11 @@ describe("Collect", () => {
 
 	it("keeps a played card in the hand while its question about another service is open", () => {
 		const match = game();
-		const readMovingSeat = match.table.turnSeat;
+		const readTableTurnSeat = match.table.turnSeat;
 		const [first] = match.actions("play");
 		match.move("play", { id: first.id });
 		const { table } = match;
-		assert.ok(hand(table, readMovingSeat).includes(first.id));
+		assert.ok(hand(table, readTableTurnSeat).includes(first.id));
 		assert.equal(table.question.placeId, first.id);
 		const asked = table.ledger.questions[table.question.id];
 		assert.notEqual(asked.service, table.cardPlaces[first.id].service);
@@ -425,15 +425,15 @@ describe("Collect", () => {
 
 	it("sends a card answered right to the pile, owes the deck's top with the arrow and the light on the deck, then passes the turn", () => {
 		const match = game();
-		const readMovingSeat = match.table.turnSeat;
+		const readTableTurnSeat = match.table.turnSeat;
 		const top = match.table.zones.deck[0];
 		const played = playAndAnswer(match, "right");
 		let { table } = match;
 		assert.equal(table.phase, "owing");
-		assert.ok(!hand(table, readMovingSeat).includes(played));
+		assert.ok(!hand(table, readTableTurnSeat).includes(played));
 		assert.equal(table.zones.pile.at(-1), played);
 		assert.equal(
-			hand(table, readMovingSeat).length,
+			hand(table, readTableTurnSeat).length,
 			table.rules.game.handSize - 1,
 		);
 		assert.deepEqual(
@@ -449,9 +449,12 @@ describe("Collect", () => {
 		assert.equal(scene.lights.deck, true);
 		match.move("draw");
 		table = match.table;
-		assert.ok(hand(table, readMovingSeat).includes(top));
-		assert.equal(hand(table, readMovingSeat).length, table.rules.game.handSize);
-		assert.notEqual(table.turnSeat, readMovingSeat);
+		assert.ok(hand(table, readTableTurnSeat).includes(top));
+		assert.equal(
+			hand(table, readTableTurnSeat).length,
+			table.rules.game.handSize,
+		);
+		assert.notEqual(table.turnSeat, readTableTurnSeat);
 	});
 
 	for (const outcome of ["wrong", "late"]) {
@@ -461,23 +464,23 @@ describe("Collect", () => {
 				" in the hand, burns the deck's top so the decks still run out, and passes the turn",
 			() => {
 				const match = game();
-				const readMovingSeat = match.table.turnSeat;
+				const readTableTurnSeat = match.table.turnSeat;
 				const [top, ...rest] = match.table.zones.deck;
-				const held = [...hand(match.table, readMovingSeat)];
+				const held = [...hand(match.table, readTableTurnSeat)];
 				const played = playAndAnswer(match, outcome);
 				const { table } = match;
-				assert.ok(hand(table, readMovingSeat).includes(played));
-				assert.deepEqual(hand(table, readMovingSeat), held);
+				assert.ok(hand(table, readTableTurnSeat).includes(played));
+				assert.deepEqual(hand(table, readTableTurnSeat), held);
 				assert.deepEqual(table.zones.deck, rest);
 				assert.deepEqual(table.zones.pile, [top]);
-				assert.notEqual(table.turnSeat, readMovingSeat);
+				assert.notEqual(table.turnSeat, readTableTurnSeat);
 			},
 		);
 	}
 
 	it("asks another question when a missed card is played again", () => {
 		const match = game({ size: 2 });
-		const readMovingSeat = match.table.turnSeat;
+		const readTableTurnSeat = match.table.turnSeat;
 		const [first] = match.actions("play");
 		match.move("play", { id: first.id });
 		const asked = match.table.question.id;
@@ -487,7 +490,7 @@ describe("Collect", () => {
 		match.move("play", { id: other.id });
 		match.answer("wrong");
 		match.move("next");
-		assert.equal(match.table.turnSeat, readMovingSeat);
+		assert.equal(match.table.turnSeat, readTableTurnSeat);
 		match.move("play", { id: first.id });
 		assert.notEqual(match.table.question.id, asked);
 	});
@@ -512,10 +515,10 @@ describe("Collect", () => {
 	it("finishes the seat whose drawn card fills its list, lets the seats before the starter's next turn play, then ranks by places filled and right answers", () => {
 		const match = game({ size: 3 });
 		const { table } = match;
-		const readMovingSeat = table.turnSeat;
-		const list = table.collect.aims[readMovingSeat];
+		const readTableTurnSeat = table.turnSeat;
+		const list = table.collect.aims[readTableTurnSeat];
 		// the mover lacks one service and the deck's top fills that place
-		const held = hand(table, readMovingSeat);
+		const held = hand(table, readTableTurnSeat);
 		const missing = list[4];
 		held.slice(0, 4).forEach((id, index) => {
 			table.cardPlaces[id] = {
@@ -541,14 +544,14 @@ describe("Collect", () => {
 		match.answer("right");
 		match.move("next");
 		match.move("draw");
-		assert.deepEqual(match.table.finishingRound.reached, [readMovingSeat]);
+		assert.deepEqual(match.table.finishingRound.reached, [readTableTurnSeat]);
 		while (!match.table.endReason) playAndAnswer(match, "wrong");
 		assert.equal(match.table.endReason, "list-met");
 		const report = match.table.report.places;
-		assert.equal(report.find((row) => row.seat === readMovingSeat).place, 1);
+		assert.equal(report.find((row) => row.seat === readTableTurnSeat).place, 1);
 		const standings = collectStandings(match.table);
 		assert.equal(
-			standings.find((row) => row.seat === readMovingSeat).keys[0],
+			standings.find((row) => row.seat === readTableTurnSeat).keys[0],
 			list.length,
 		);
 	});

@@ -1,11 +1,41 @@
 // These hooks are owned by the feature that reads them.
+export const QUESTION_WINDOW_ID = "question-window";
+export const PAUSE_CONTROL_ID = "pause";
+export const LAMP_CONTROL_ID = "lamp";
+export const ANNOUNCER_ID = "say";
+export const COVER_ID = "cover";
+export const LEAVE_DIALOG_ID = "leave";
+export const COVER_HEADING_ID = "cover-h";
+export const LEAVE_OWL_ID = "leave-owl";
+export const SUIT_HEADING_ID = "ns-h";
+export const DECK_BADGE_CLASS = "deck-left";
+export const GAME_PANEL_PREFIX = "g-";
+export const CREATURE_CLASS_PREFIX = "c-";
+export const GLOW_CLASS = "glow";
+export const HAND_SCROLL_ATTRIBUTE = "data-hand-scroll";
+export const PAUSED_TOOL_ATTRIBUTE = "data-paused-tool";
+export const PAUSED_RULES_VALUE = "rules";
+export const PAUSED_END_VALUE = "end";
+export const SHOW_ANSWER_CLASS = "show-ans";
+export const CONFIRM_ANSWER_CLASS = "confirm";
+export const BOARD_ACTION_ATTRIBUTE = "data-g-go";
+
+export const QUESTION_WINDOW_SELECTOR = "#" + QUESTION_WINDOW_ID;
+export const PAUSE_CONTROL = "#" + PAUSE_CONTROL_ID;
+export const LAMP_CONTROL = "#" + LAMP_CONTROL_ID;
+export const DECK_BADGE = "." + DECK_BADGE_CLASS;
+export const SUIT_HEADING = "#" + SUIT_HEADING_ID;
+export const GLOW = "." + GLOW_CLASS;
+export const GAME_PANEL_SELECTOR_PREFIX = "." + GAME_PANEL_PREFIX;
+export const CREATURE_SELECTOR_PREFIX = "." + CREATURE_CLASS_PREFIX;
+
 export const CREATURE_SELECTOR = ".critter";
 
 export const HEAP = ".heap";
 
 export const TURN_LIGHT = ".turn-light";
 
-export const PLACE_MEDAL = ".pl";
+export const PLACE_MARK = ".pl";
 
 export const PLACE_WORD = ".place";
 
@@ -21,9 +51,9 @@ export const DRAW_CARD = "draw-card";
 
 export const TABLE_CENTRE = ".centre";
 
-export const PLAY_COVER = "#cover";
+export const PLAY_COVER = "#" + COVER_ID;
 
-export const LEAVE_DIALOG = "#leave";
+export const LEAVE_DIALOG = "#" + LEAVE_DIALOG_ID;
 
 export const SUIT_WINDOW = ".name-suit";
 
@@ -47,13 +77,16 @@ export const CARD_FIGURE = ".c-fig";
 
 export const SEAT_ANIMAL_NAME = ".who .visually-hidden";
 
-export const PAUSE_CONTROLS = '#pause,#lamp,[data-go="resume"]';
+export const PAUSE_CONTROLS =
+	PAUSE_CONTROL + "," + LAMP_CONTROL + ',[data-go="resume"]';
 
 export const END_GAME = "over";
 
-export const PAUSE_RULES = '[data-paused-tool="rules"]';
+export const PAUSE_RULES =
+	"[" + PAUSED_TOOL_ATTRIBUTE + '="' + PAUSED_RULES_VALUE + '"]';
 
-export const PAUSE_END = '[data-paused-tool="end"]';
+export const PAUSE_END =
+	"[" + PAUSED_TOOL_ATTRIBUTE + '="' + PAUSED_END_VALUE + '"]';
 
 export const CARD = ".card";
 
@@ -115,3 +148,21 @@ export const PILE = ".pile";
 export const PILE_STACK = ".pile-stack";
 
 export const TABLE_TIMER = ".timer";
+
+export const OPEN_RULES_CONTROLS =
+	"#" +
+	RULES_OPEN +
+	", [" +
+	PAUSED_TOOL_ATTRIBUTE +
+	"=" +
+	PAUSED_RULES_VALUE +
+	"]";
+
+export const QUESTION_MAIN_ACTIONS =
+	"." +
+	SHOW_ANSWER_CLASS +
+	", ." +
+	CONFIRM_ANSWER_CLASS +
+	", [" +
+	BOARD_ACTION_ATTRIBUTE +
+	'="next"]';

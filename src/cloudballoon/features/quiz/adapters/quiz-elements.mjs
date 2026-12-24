@@ -1,6 +1,6 @@
-import { findElement, selectElements } from "../../../adapters/core.mjs";
+import { readQuizElement, listQuizElements } from "../../../adapters/core.mjs";
 
 export const readQuizElements = () => ({
-	questionCards: selectElements(".question"),
-	end: findElement("#end"),
+	questionCards: listQuizElements(".question"),
+	end: readQuizElement("#end"),
 });

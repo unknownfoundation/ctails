@@ -1,9 +1,5 @@
 // Report repeats keep the previous questions for the next draw.
-import {
-	visitSelection,
-	historyManager,
-	readQuizOffer,
-} from "./quiz-visit.mjs";
+import { visitSelection, answerHistory, readQuizOffer } from "./quiz-visit.mjs";
 import { capacity, listAreaIds } from "./quiz-setup.mjs";
 import {
 	applyNextSittingId,
@@ -15,7 +11,7 @@ import {
 import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
 import { drawQuestions } from "../engine/draw-questions.mjs";
 import {
-	findElement,
+	readQuizElement,
 	rules,
 	writeWord,
 	formatWord,
@@ -26,7 +22,7 @@ import { paintEmptyClockSignals } from "../views/timer-bar.mjs";
 import { dialogState } from "./dialog-state.mjs";
 import { hideOpenDialog } from "./dialogs.mjs";
 import { isClockAvailable, clearPendingSignals } from "./answer-timer.mjs";
-import { start } from "../engine/sitting.mjs";
+import { buildSittingOpening } from "../engine/sitting.mjs";
 import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import { applySittingTransition } from "./quiz-session.mjs";
@@ -40,7 +36,7 @@ export function startQuizSitting(requestedLength) {
 	applySittingRandom(buildSeededRandom(readSittingSeed()));
 	const areaOrder = listAreaIds(visitSelection.row.dataset.area);
 	const histories = Object.fromEntries(
-		areaOrder.map((id) => [id, historyManager.readAnsweredIds(id)]),
+		areaOrder.map((id) => [id, answerHistory.readAnsweredIds(id)]),
 	);
 	const previous =
 		requestedLength === undefined
@@ -56,12 +52,12 @@ export function startQuizSitting(requestedLength) {
 		random: sittingState.random,
 	});
 	if (draw.areasRestarted.length)
-		paintQuestionRestart(findElement(".restart-say"), writeWord);
+		paintQuestionRestart(readQuizElement(".restart-say"), writeWord);
 	if (dialogState.dialog) hideOpenDialog(false);
 	stopReviewClockHold();
 	clearPendingSignals();
-	paintEmptyClockSignals(findElement(SIGNAL_LOG));
-	const transition = start({
+	paintEmptyClockSignals(readQuizElement(SIGNAL_LOG));
+	const transition = buildSittingOpening({
 		...draw,
 		sittingId: applyNextSittingId(),
 		scope: visitSelection.row.dataset.area,

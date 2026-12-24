@@ -1,8 +1,16 @@
 // Visibility changes reach the clock through table actions.
-import { playing, lostTable } from "./table-opening.mjs";
+import {
+	COVER_REASON_AWAY,
+	COVER_REASON_SLEEP,
+	ACTION_VISIBLE,
+	ACTION_WAKE,
+	ACTION_RESUME,
+	ACTION_CLOCK,
+} from "../../../consts/game-vocabulary.mjs";
+import { playing, isTableLost } from "./table-opening.mjs";
 import { pageDocument, table } from "../../../board-page.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
-import { motionBusy } from "./table-motion.mjs";
+import { isMotionBusy } from "./table-motion.mjs";
 import { ABANDON, coverActions } from "../engine/table.mjs";
 import { answerPresses } from "./play-session.mjs";
 import { questionWindow } from "./question-window.mjs";
@@ -10,7 +18,7 @@ import { showGameProblem } from "../../../adapters/parts.mjs";
 import {
 	clearPageInterval,
 	isPageHidden,
-	startPageReload,
+	writePageReload,
 	schedulePageInterval,
 } from "../../../adapters/page-lifecycle.mjs";
 import { isQuestionReady, paintTableCover } from "../views/table-cover.mjs";
@@ -31,13 +39,13 @@ export function startPlayClock() {
 	clearPageInterval(playingClock);
 	playingClock = schedulePageInterval(() => {
 		if (playing?.table?.runningSince != null && !isPageHidden(pageDocument))
-			applyPlayIntent("clock");
+			applyPlayIntent(ACTION_CLOCK);
 	}, readMilliseconds("--second"));
 }
 export function applyPlayIntent(type, fields = {}) {
-	if (!playing?.table || playing.table.endReason || lostTable) return;
+	if (!playing?.table || playing.table.endReason || isTableLost) return;
 	if (
-		motionBusy &&
+		isMotionBusy &&
 		type !== ABANDON &&
 		!coverActions.includes(type) &&
 		!(answerPresses.has(type) && isQuestionReady(questionWindow))
@@ -53,20 +61,24 @@ export function applyPlayIntent(type, fields = {}) {
 	if (action) return playing.applyPlayAction(action).catch(showGameProblem);
 }
 export function startPlayingAgain() {
-	if (lostTable) {
-		startPageReload();
+	if (isTableLost) {
+		writePageReload();
 		return;
 	}
 	const covers = playing.table.covers;
-	if (isSetupReview() && !isPageHidden(pageDocument) && covers.includes("away"))
-		return applyPlayIntent("visible");
-	if (isSetupReview() && covers.includes("sleep"))
-		return applyPlayIntent("wake");
+	if (
+		isSetupReview() &&
+		!isPageHidden(pageDocument) &&
+		covers.includes(COVER_REASON_AWAY)
+	)
+		return applyPlayIntent(ACTION_VISIBLE);
+	if (isSetupReview() && covers.includes(COVER_REASON_SLEEP))
+		return applyPlayIntent(ACTION_WAKE);
 	if (!covers.length) {
 		paintTableCover(table, "");
 		return;
 	}
-	return applyPlayIntent("resume");
+	return applyPlayIntent(ACTION_RESUME);
 }
 
 export async function startAfterRulesOnPageReturn() {
@@ -78,7 +90,7 @@ export async function startAfterRulesOnPageReturn() {
 }
 
 export async function applyVisibilityMove() {
-	if (lostTable) return;
+	if (isTableLost) return;
 	await playing
 		.applyVisibility(isPageHidden(pageDocument))
 		.catch(showGameProblem);

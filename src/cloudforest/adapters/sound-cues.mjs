@@ -1,12 +1,11 @@
-// ---------- sound: made by the family's sound (sound.js); this script says when, and Sound off silences all of it ----------
-// The one sound button is the bar's (aria-pressed "true" is on), one switch for the four products, which the sound
-// keeps under the family's key, so the game opens as the last page was left; the browser lets it speak after the
-// first tap.
+// Apply the family sound preference to the game’s cues.
 import {
 	RULES_DEPARTURE,
 	findElement,
 	selectElements,
 } from "../board-page.mjs";
+
+import { readSiteSoundSwitch } from "../../shared/sound/sound-preference.mjs";
 
 let soundPlayer;
 export let soundOn;
@@ -20,9 +19,9 @@ let quietRulesReturn;
 export function play(name, after) {
 	if (soundOn && !isQuietReturn()) soundPlayer.play(name, after);
 }
-let soundButton;
+let soundToggle;
 
-export function applyQuietRulesReturn() {
+export function writeQuietRulesReturn() {
 	quietRulesReturn = true;
 }
 
@@ -53,9 +52,9 @@ export function startSoundCues() {
 			);
 		});
 	}
-	soundButton = findElement(".fam-sound");
-	if (soundButton)
-		soundButton.addEventListener("click", () => {
+	soundToggle = readSiteSoundSwitch(findElement);
+	if (soundToggle)
+		soundToggle.addEventListener("click", () => {
 			soundOn = !soundOn;
 			soundPlayer.applySoundPreference(soundOn);
 			if (soundOn) play("sheet"); // it speaks as it is turned on

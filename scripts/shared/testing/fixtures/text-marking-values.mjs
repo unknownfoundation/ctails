@@ -40,13 +40,13 @@ const buildTreeWithRecords = (
 	],
 	"data/cloudsoup/search/uncovered.json": [],
 	"dist/cloudsoup/index.html": pageText,
-	"src/cloudsoup/pages/config.mjs": {},
+	"src/cloudsoup/build/config.mjs": {},
 	"src/cloudsoup/locales/a.json": words.a,
 	"scripts/check/texts/settings.mjs": [soupRow],
 	...more,
 });
 
-export { FIELD, soupRow, buildTreeWithRecords };
+export { buildTreeWithRecords, FIELD, soupRow };
 
 export const inspectTextMarkings = (
 	files,

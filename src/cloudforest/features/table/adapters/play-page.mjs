@@ -1,7 +1,7 @@
 const STORAGE_EVENT = "storage";
 
 export function bindPlayPage(page, handlers, view = window) {
-	page.addEventListener("focusin", (event) => handlers.focusIn(event.target));
+	page.addEventListener("focusin", (event) => handlers.onFocusIn(event.target));
 	page.addEventListener("focusout", (event) =>
 		handlers.focusOut(event.relatedTarget),
 	);

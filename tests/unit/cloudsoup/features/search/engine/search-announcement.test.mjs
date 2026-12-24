@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { formatSearchAnnouncement } from "../../../../../../src/cloudsoup/features/search/engine/search-announcement.mjs";
+import { buildSearchAnnouncement } from "../../../../../../src/cloudsoup/features/search/engine/search-announcement.mjs";
 
 const words = {
 	found: "{n} found for “{q}”",
@@ -10,7 +10,7 @@ const words = {
 
 it("keeps literal query characters when reporting a combined hit count", () => {
 	assert.deepEqual(
-		formatSearchAnnouncement(words, "$& {word}", 2, [{ name: "Retired" }]),
+		buildSearchAnnouncement(words, "$& {word}", 2, [{ name: "Retired" }]),
 		{
 			found: "3 found for “$& {word}”",
 			announcement: "3 found for “$& {word}” Retired",
@@ -21,7 +21,7 @@ it("keeps literal query characters when reporting a combined hit count", () => {
 
 it("reads retirement-only result names without a card count", () => {
 	assert.deepEqual(
-		formatSearchAnnouncement(words, "archive", 0, [{ name: "Retired" }]),
+		buildSearchAnnouncement(words, "archive", 0, [{ name: "Retired" }]),
 		{
 			found: "",
 			announcement: "Retired",
@@ -31,7 +31,7 @@ it("reads retirement-only result names without a card count", () => {
 });
 
 it("announces the empty shelf and the exact search phrase when no results match", () => {
-	assert.deepEqual(formatSearchAnnouncement(words, "Archive", 0, []), {
+	assert.deepEqual(buildSearchAnnouncement(words, "Archive", 0, []), {
 		found: "",
 		announcement: "Empty No service matches “Archive”.",
 		empty: "No service matches “Archive”.",

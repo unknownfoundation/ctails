@@ -1,5 +1,5 @@
 // The owners’ Forest cases observed in the two published layouts.
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ import { pixelsAt } from "../../../../scripts/shared/testing/pixels.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { openTable, setHandCount } from "./table-page.mjs";
 import { ownerClock } from "./owner-clock.mjs";
-import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import { registerResultTime } from "./result-time.mjs";
 
 startPageInputs();

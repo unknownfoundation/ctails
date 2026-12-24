@@ -6,13 +6,7 @@ import {
 	buildVerdictAnswerLinks,
 } from "../engine/evidence.mjs";
 import { renderWebSearch } from "../../../../shared/sources/render-web-search.mjs";
-import {
-	renderExplanationMark,
-	renderFactLines,
-	renderQuestionView,
-} from "../views/question-markup.mjs";
-
-export { renderExplanationMark, renderFactLines };
+import { renderQuestionView } from "../views/question-markup.mjs";
 
 export function buildQuestionView({
 	question,

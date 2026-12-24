@@ -18,6 +18,7 @@ import {
 	SUBGROUP,
 	SUBGROUP_WHEN,
 	VERSION_SECTION,
+	NOW_SELECTOR,
 } from "../consts/register-selectors.mjs";
 import { readRegister, readRegisterBrowser } from "./register-page.mjs";
 
@@ -102,7 +103,7 @@ export function buildRegisterCountIndex() {
 				group: groups.find(
 					(candidate) => candidate.id === element.dataset.group,
 				),
-				n: element.querySelector(".cell-n"),
+				countElement: element.querySelector(".cell-n"),
 				when,
 				ownWhen: when.innerHTML,
 				verb: element.querySelector(".cell-in"),
@@ -115,7 +116,7 @@ export function buildRegisterCountIndex() {
 		group: groups.find((candidate) => candidate.id === subgroup.section.id),
 	}));
 	const countSet = [...document.querySelectorAll('[data-count="gone"]')];
-	const nowTexts = [...document.querySelectorAll("[data-now]")];
+	const nowTexts = [...document.querySelectorAll(NOW_SELECTOR)];
 	const allSubgroups = [...document.querySelectorAll(MAIN_SUBGROUPS)];
 	counts = Object.freeze({
 		dated,

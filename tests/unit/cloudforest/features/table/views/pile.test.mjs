@@ -4,10 +4,10 @@ import { readTableProofSource as readOwnedSource } from "../../../../../support/
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderPile } from "../../../../../../src/cloudforest/features/table/views/pile.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { pileMarkup } from "../../../../../support/cloudforest/build-markup.mjs";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
 
@@ -16,8 +16,8 @@ it("draws the configured stack of deck backs", () => {
 		renderWord: String,
 		drawing: String,
 		use: String,
-		HEAP_DIMENSIONS_STYLE: "--w:4px",
-		DECK_BACK_COUNT: 3,
+		heapDimensionsStyle: "--w:4px",
+		deckBackCount: 3,
 	});
 	assert.equal(pile.match(/class="cb"/g).length, 3);
 });
@@ -36,7 +36,7 @@ it("draws the configured stack of deck backs", () => {
 	});
 
 	it("the deck count stays inside the front back and the follow disc belongs to the pile", () => {
-		const nodes = [...listMarkupNodes(parse(pileMarkup()))];
+		const nodes = [...listMarkupNodes(parseHtml(pileMarkup()))];
 		const parentOf = (label) =>
 			nodes.find((node) => node.attributes?.class?.split(" ").includes(label))
 				.parent.attributes.class;

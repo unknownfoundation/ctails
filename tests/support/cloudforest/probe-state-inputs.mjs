@@ -3,32 +3,22 @@ import {
 	readReviewNormalization,
 } from "../../../src/cloudforest/adapters/address.mjs";
 import { ENDED_VISIT } from "../../../src/cloudforest/consts/table-address.mjs";
-import {
-	GAME,
-	PAGE_SCREEN,
-	STATE_QUESTION,
-	VERDICT_LATE,
-	VERDICT_RIGHT,
-	VERDICT_WRONG,
-} from "../../../src/cloudforest/consts/game-vocabulary.mjs";
+import * as gameVocabulary from "../../../src/cloudforest/consts/game-vocabulary.mjs";
+import * as tableMarkup from "../../../src/cloudforest/features/table/consts/table-markup.mjs";
+import * as setupMarkup from "../../../src/cloudforest/features/setup/consts/setup-markup.mjs";
+import * as pageMarkup from "../../../src/cloudforest/consts/page-markup.mjs";
+import * as endingMarkup from "../../../src/cloudforest/features/ending/consts/ending-markup.mjs";
 import * as endingAwards from "../../../src/cloudforest/config/ending-awards.mjs";
 import * as podium from "../../../src/cloudforest/config/podium.mjs";
 import { SETUP_PAGE_COUNT } from "../../../src/cloudforest/config/setup.mjs";
-import {
-	shuffleFallsIndex,
-	SHUFFLE_LAYER_COUNT,
-} from "../../../src/cloudforest/config/table-motion.mjs";
+import * as tableMotion from "../../../src/cloudforest/config/table-motion.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../src/shared/consts/time.mjs";
 import { buildElapsedClock } from "../../../src/shared/controls/clock-figure.mjs";
 import { buildOpeningSettings } from "../../../src/cloudforest/engine/offer.mjs";
 import { startAnswerIndex } from "../../../src/cloudforest/features/setup/managers/answer-index.mjs";
 import { startLostGameRecovery } from "../../../src/cloudforest/features/setup/managers/lost-game.mjs";
 import { showAnswerStorageNotice } from "../../../src/cloudforest/features/setup/managers/lost-game.mjs";
-import {
-	PARTS_DIRECTORY,
-	TABLE_STYLE_FILE,
-	DEFERRED_BOARD_FILE,
-} from "../../../src/cloudforest/consts/resource-addresses.mjs";
+import * as resourceAddresses from "../../../src/cloudforest/consts/resource-addresses.mjs";
 import {
 	buildEngineDraft,
 	hasValidSeatPortraits,
@@ -46,10 +36,10 @@ export function readStateInputs(sandbox) {
 		applyBackCover: assign("backCover"),
 		clearPreviousView: clear("previousView"),
 		applyLostTable: () => {
-			sandbox.lostTable = true;
+			sandbox.isTableLost = true;
 		},
 		clearTurnLightHold: () => {
-			sandbox.holdTurnLight = false;
+			sandbox.isTurnLightHeld = false;
 		},
 		clearQuestionPhase: clear("questionPhase"),
 		clearTablePauseFocus: clear("tablePauseFocus"),
@@ -57,7 +47,7 @@ export function readStateInputs(sandbox) {
 		applyStoredEndingFocus: (control) => {
 			sandbox.tablePauseFocus = { control };
 		},
-		applyQuietRulesReturn: () => {
+		writeQuietRulesReturn: () => {
 			sandbox.quietRulesReturn = true;
 		},
 		applySeatLightOrder: assign("lightSeatOrder"),
@@ -73,33 +63,29 @@ export function readStateInputs(sandbox) {
 		hasTableAddress,
 		readReviewNormalization,
 		ENDED_VISIT,
-		GAME,
-		PAGE_SCREEN,
-		STATE_QUESTION,
-		VERDICT_LATE,
-		VERDICT_RIGHT,
-		VERDICT_WRONG,
+		...gameVocabulary,
+		...tableMarkup,
+		...setupMarkup,
+		...pageMarkup,
+		...endingMarkup,
 		...endingAwards,
 		...podium,
 		SETUP_PAGE_COUNT,
-		shuffleFallsIndex,
-		SHUFFLE_LAYER_COUNT,
+		...tableMotion,
 		MILLISECONDS_PER_SECOND,
 		buildElapsedClock,
 		buildOpeningSettings,
 		startAnswerIndex,
 		startLostGameRecovery,
 		showAnswerStorageNotice,
-		PARTS_DIRECTORY,
-		TABLE_STYLE_FILE,
-		DEFERRED_BOARD_FILE,
+		...resourceAddresses,
 		applyReviewAddressNormalization: ({ invalidGame, state }) => {
 			if (invalidGame) sandbox.address.delete(sandbox.parameterNames.game);
 			if (state !== undefined)
 				sandbox.address.set(sandbox.parameterNames.state, state);
 		},
-		applyTableWords: (words) => Object.assign(sandbox.words, words),
-		bindTableSeats: assign("seats"),
+		writeTableWords: (words) => Object.assign(sandbox.words, words),
+		bindTableSeats: assign("tableSeats"),
 		bindEndingDrawings: assign("endDrawings"),
 		bindEndingScreen: assign("end"),
 		bindSpokenWordField: assign("say"),

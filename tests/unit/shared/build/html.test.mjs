@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes,
 	readAncestors,
 	resolveCollapsedText,
@@ -15,11 +15,11 @@ import {
 } from "../../../../scripts/shared/delivery/markup-evidence.mjs";
 
 const readElements = (html, name) =>
-	[...listMarkupNodes(parse(html))].filter(
+	[...listMarkupNodes(parseHtml(html))].filter(
 		(node) => node.type === "element" && node.name === name,
 	);
 const readTexts = (html) =>
-	[...listMarkupNodes(parse(html))].filter((node) => node.type === "text");
+	[...listMarkupNodes(parseHtml(html))].filter((node) => node.type === "text");
 
 const bindElementClosureCases = () => {
 	it("ends an open list item, paragraph or cell where the next of its family begins", () => {
@@ -52,7 +52,7 @@ const bindElementClosureCases = () => {
 	});
 
 	it("ends an open paragraph where a block element opens, as a browser does, and not at an inline one", () => {
-		const block = parse("<p>word<div>apart</div></p>");
+		const block = parseHtml("<p>word<div>apart</div></p>");
 		const [paragraph] = [...listMarkupNodes(block)].filter(
 			(node) => node.name === "p",
 		);
@@ -68,7 +68,7 @@ const bindElementClosureCases = () => {
 
 		assert.equal(division.parent.name, "#document");
 
-		const inline = parse("<p>word<span>kept</span></p>");
+		const inline = parseHtml("<p>word<span>kept</span></p>");
 
 		assert.equal(
 			[...listMarkupNodes(inline)].find((node) => node.name === "span").parent
@@ -78,7 +78,7 @@ const bindElementClosureCases = () => {
 	});
 
 	it("ends an open paragraph through its inline children, and the paragraph of a table cell where a block opens in it", () => {
-		const through = parse("<p>a<b>b<ul><li>c</li></ul></b></p>");
+		const through = parseHtml("<p>a<b>b<ul><li>c</li></ul></b></p>");
 
 		assert.equal(
 			[...listMarkupNodes(through)].find((node) => node.name === "ul").parent
@@ -86,7 +86,9 @@ const bindElementClosureCases = () => {
 			"#document",
 		);
 
-		const cell = parse("<table><tr><td><p>a<div>b</div></p></td></tr></table>");
+		const cell = parseHtml(
+			"<table><tr><td><p>a<div>b</div></p></td></tr></table>",
+		);
 
 		assert.equal(
 			[...listMarkupNodes(cell)].find((node) => node.name === "div").parent
@@ -100,7 +102,7 @@ const bindElementClosureCases = () => {
 			parseHtmlEntities("&#99999999;&#x110000;&#65;"),
 			"&#99999999;&#x110000;A",
 		);
-		assert.doesNotThrow(() => parse("<p>&#99999999;</p>"));
+		assert.doesNotThrow(() => parseHtml("<p>&#99999999;</p>"));
 		assert.equal(readTexts("<p>&#99999999;</p>")[0].text, "&#99999999;");
 	});
 
@@ -113,7 +115,7 @@ const bindElementClosureCases = () => {
 	});
 };
 
-describe("parse", () => {
+describe("parseHtml", () => {
 	it("nests elements by their tags and lower-cases names and attribute names", () => {
 		const [anchor] = readElements('<DIV><A HREF="x">go</A></DIV>', "a");
 
@@ -235,7 +237,7 @@ it("reports an unquoted attribute’s value range after its separating space", (
 });
 
 it("keeps an empty raw-text element separate from the element after it", () => {
-	const root = parse("<script></script>\n<p>Next</p>");
+	const root = parseHtml("<script></script>\n<p>Next</p>");
 	const [script, , paragraph] = root.children;
 
 	assert.equal(root.line, 1);
@@ -254,7 +256,7 @@ it("reads the later attributes after a stray slash or equals sign", () => {
 
 it("answers false for an element with no class attribute", () => {
 	const [plain, marked] = [
-		...listMarkupNodes(parse('<span></span><span class="one two"></span>')),
+		...listMarkupNodes(parseHtml('<span></span><span class="one two"></span>')),
 	].filter((node) => node.name === "span");
 	assert.equal(hasClass(plain, "two"), false);
 	assert.equal(hasClass(marked, "two"), true);

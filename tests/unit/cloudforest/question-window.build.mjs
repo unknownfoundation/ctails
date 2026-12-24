@@ -1,4 +1,5 @@
 // Exercise the shipped question shell, styles and focus lifecycle without layout.
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import assert from "node:assert/strict";
@@ -9,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveSourcePath } from "../../../scripts/shared/testing/roots.mjs";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
@@ -66,7 +67,7 @@ function ruleDeclarations(css, selector) {
 describe("The built question window", () => {
 	it("AR.03 uses one question scroll body and a separate action footer", () => {
 		const { markup } = registeredPart("game-last-card");
-		const windows = [...listMarkupNodes(parse(markup))].filter(
+		const windows = [...listMarkupNodes(parseHtml(markup))].filter(
 			(node) => node.attributes?.id === "question-window",
 		);
 		assert.equal(windows.length, 1, "there is one shared question window");
@@ -96,7 +97,7 @@ describe("The built question window", () => {
 
 	it("ships the pause, its distinct table confirmation and results", () => {
 		const table = registeredPart("table");
-		const nodes = [...listMarkupNodes(parse(table.cover))];
+		const nodes = [...listMarkupNodes(parseHtml(table.cover))];
 		assert.ok(nodes.some((node) => node.attributes?.id === "cover-h"));
 		const leave = nodes.find(
 			(node) => node.name === "dialog" && node.attributes?.id === "leave",
@@ -121,7 +122,9 @@ describe("The built question window", () => {
 			"Restart game",
 			"Leave",
 		]);
-		const ending = [...listMarkupNodes(parse(registeredPart("end").markup))];
+		const ending = [
+			...listMarkupNodes(parseHtml(registeredPart("end").markup)),
+		];
 		assert.ok(
 			ending.some(
 				(node) => node.name === "a" && node.attributes.id === "end-other",
@@ -135,7 +138,7 @@ describe("The built question window", () => {
 	});
 
 	it("9.43 Play again is a native button for Space activation", () => {
-		const nodes = [...listMarkupNodes(parse(registeredPart("end").markup))];
+		const nodes = [...listMarkupNodes(parseHtml(registeredPart("end").markup))];
 		const again = nodes.find((node) => node.attributes?.id === "end-again");
 		assert.equal(again?.name, "button");
 		assert.equal(again.attributes.type, "button");
@@ -143,7 +146,7 @@ describe("The built question window", () => {
 
 	it("T.19 OX.21 keeps the owl and the three pause actions in one window", () => {
 		const cover = [
-			...listMarkupNodes(parse(registeredPart("table").cover)),
+			...listMarkupNodes(parseHtml(registeredPart("table").cover)),
 		].find((node) => node.attributes?.id === "cover");
 		assert.equal(cover?.name, "div");
 		assert.doesNotMatch(cover.attributes.class ?? "", /\bdialog-sheet\b/);
@@ -291,8 +294,8 @@ describe("The built question window", () => {
 		assert.doesNotMatch(read("table.css"), /\.seat\s*\{\s*z-index:\s*11/);
 	});
 	it("registers the question window and its onward control in the frame and press lists", () => {
-		const registry = readSourceRecord(
-			readFileSync(resolveSourcePath("src/cloudforest/pages.mjs"), "utf8"),
+		const registry = readPageRegistry(
+			resolveSourcePath("src/cloudforest/page-registry.mjs"),
 		);
 		const shown = registry.states.find((row) => row.state === "?state=played");
 		assert.match(shown?.shows ?? "", /question window.+answering portrait/);

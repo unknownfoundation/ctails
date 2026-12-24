@@ -1,5 +1,5 @@
 // Read classes from selectors and authored markup without treating comments or arbitrary strings as selectors.
-import { listMarkupNodes, parse } from "../../../src/shared/build/html.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 import {
 	isExecutableScriptType,
 	readInlineScriptBody,
@@ -214,7 +214,7 @@ function* readScriptClassValue(value, line) {
 }
 
 function* readDocumentClassNames(source, { path, line, isScript }) {
-	for (const node of listMarkupNodes(parse(source))) {
+	for (const node of listMarkupNodes(parseHtml(source))) {
 		const value = node.attributes?.class;
 		if (value) {
 			const classLine = line + node.attributeLocations.class.valueLine - 1;

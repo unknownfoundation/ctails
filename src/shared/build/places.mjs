@@ -1,4 +1,4 @@
-// The page registry gives each product its source and output locations.
+// The site registry gives each product its source and output locations.
 import { createRequire } from "node:module";
 import { statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix } from "node:path";
@@ -33,15 +33,16 @@ export const readSiteRegistry = (root = ROOT) => {
 
 	return registry;
 };
-
-const CROSS_PRODUCT_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CROSS_PRODUCT_OUTPUT = "shared";
+const FAMILY_SOURCE_PATH = dirname(dirname(fileURLToPath(import.meta.url)));
+const FAMILY_OUTPUT_FOLDER = "shared";
+export const FAMILY_ADDRESS = `../${FAMILY_OUTPUT_FOLDER}/`;
 export const readSourceFolder = () => readSiteRegistry().SOURCE_FOLDER;
 export const readDataFolder = () => readSiteRegistry().DATA_FOLDER;
 export const readLocaleNamespaceAliases = () =>
 	readSiteRegistry().LOCALE_NAMESPACE_ALIASES;
-export const listPublicProducts = () => Object.keys(readSiteRegistry().SITES);
-export const listProducts = () => listPublicProducts().sort();
+export const listProductsInBarOrder = () =>
+	Object.keys(readSiteRegistry().SITES);
+export const listProductsByName = () => listProductsInBarOrder().sort();
 export const partNamePattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const sourcePath = { type: "string", form: "source path" };
 const repositorySource = { type: "string", form: "repository source path" };
@@ -496,5 +497,4 @@ export const resolveSiteBuildSettings = (
 		},
 	};
 };
-
-export { CROSS_PRODUCT_ROOT, CROSS_PRODUCT_OUTPUT };
+export { FAMILY_SOURCE_PATH, FAMILY_OUTPUT_FOLDER };

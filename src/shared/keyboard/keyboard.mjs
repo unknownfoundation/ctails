@@ -77,6 +77,9 @@ const pageKeyActions = {
 	},
 };
 
+export const hasKeyModifier = (event) =>
+	Boolean(event.isComposing || event.altKey || event.ctrlKey || event.metaKey);
+
 export const bindKeyboard = (
 	familyKeyboard,
 	productKeyboard,
@@ -94,14 +97,7 @@ export const bindKeyboard = (
 
 	document.addEventListener("keydown", (event) => {
 		for (const observe of keyObservers) observe(event);
-		if (
-			event.defaultPrevented ||
-			event.isComposing ||
-			event.altKey ||
-			event.ctrlKey ||
-			event.metaKey
-		)
-			return;
+		if (event.defaultPrevented || hasKeyModifier(event)) return;
 		if (event.key === "Tab")
 			for (const moveFocus of keyFocusObservers) moveFocus(event);
 		if (event.defaultPrevented) return;

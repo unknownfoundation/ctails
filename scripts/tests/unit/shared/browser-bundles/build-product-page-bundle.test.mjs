@@ -8,7 +8,7 @@ it("supplies registered queries and both keyboard maps to the product bundle ent
 	const root = "/registered-sources";
 	const entry = "src/cloudsoup/entry.mjs";
 	const bundle = { familyKeys: "src/shared/keys.mjs", productKeys: "keys.mjs" };
-	const file = "src/cloudsoup/pages.mjs";
+	const file = "src/cloudsoup/page-registry.mjs";
 	const records = new Map([
 		[
 			file,

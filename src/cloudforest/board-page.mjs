@@ -1,4 +1,5 @@
 // The page exposes shared handles only after its board is present.
+import { TABLE_ID, SETUP_ID, ENDING_ID } from "./consts/page-markup.mjs";
 
 export const RULES_DEPARTURE = "forestRulesTable";
 export const SOUND_KNOCK = "knock"; // a sound's name, as config/sounds.mjs holds it (the others are said once, where played)
@@ -53,10 +54,10 @@ export function startBoardPage(settings) {
 			(element || pageDocument).querySelectorAll(selector),
 		);
 	main = pageDocument.getElementById("main");
-	table = pageDocument.getElementById("table");
+	table = pageDocument.getElementById(TABLE_ID);
 	if (!main || !table) return false;
-	setup = pageDocument.getElementById("setup");
-	end = pageDocument.getElementById("end");
+	setup = pageDocument.getElementById(SETUP_ID);
+	end = pageDocument.getElementById(ENDING_ID);
 	address = settings.reviewQuery;
 	return true;
 }

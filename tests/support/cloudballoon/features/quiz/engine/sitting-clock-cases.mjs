@@ -4,11 +4,11 @@ import { it } from "node:test";
 export function registerVisibilityCases({ act, open, subject, types }) {
 	it("Only visible question time is charged, including the instant a tab hides", async () => {
 		const {
-			start,
+			buildSittingOpening,
 			applySittingInput: step,
 			buildQuestionControls: controls,
 		} = await subject();
-		let state = open(start, 2).state;
+		let state = open(buildSittingOpening, 2).state;
 		assert.equal(controls(state).endsRound, false);
 		assert.equal(controls(state).position, 1);
 		assert.equal(controls(state).secondsLeft, 30);
@@ -37,8 +37,8 @@ export function registerVisibilityCases({ act, open, subject, types }) {
 		assert.deepEqual(state.signalsSent, ["10"]);
 	});
 	it("hiding before two warnings preserves active time and each warning crosses once after return", async () => {
-		const { start, applySittingInput: step } = await subject();
-		const initial = open(start, 1, { seconds: 60 }).state;
+		const { buildSittingOpening, applySittingInput: step } = await subject();
+		const initial = open(buildSittingOpening, 1, { seconds: 60 }).state;
 		const hidden = act(step, initial, "visibility", {
 			visible: false,
 			at: 29999,
@@ -157,12 +157,12 @@ export function registerDeadlineCases({
 		],
 	]) {
 		it(title + " and the terminal result occurs once", async () => {
-			const { start, applySittingInput: step } = await subject();
+			const { buildSittingOpening, applySittingInput: step } = await subject();
 			const { buildSittingReport: report } = await import(
 				"../../../../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
 			);
 			const question = pair();
-			const initial = open(start, 1, {
+			const initial = open(buildSittingOpening, 1, {
 				questions: [question],
 				choiceOrders: orders([question]),
 			}).state;
@@ -191,8 +191,8 @@ export function registerDeadlineCases({
 
 export function registerClockInstantCases({ act, open, subject }) {
 	it("Start and Next while hidden open a paused question", async () => {
-		const { start, applySittingInput: step } = await subject();
-		const hidden = open(start, 2, { visible: false }).state;
+		const { buildSittingOpening, applySittingInput: step } = await subject();
+		const hidden = open(buildSittingOpening, 2, { visible: false }).state;
 		assert.equal(hidden.isRunning, false);
 		const verdict = act(step, hidden, "pick", { choice: "c", at: 100 }).state;
 		const next = act(step, verdict, "next", { at: 500 }).state;
@@ -203,11 +203,14 @@ export function registerClockInstantCases({ act, open, subject }) {
 		);
 	});
 	it("A current input requires a finite instant and an older instant cannot rewind the clock", async () => {
-		const { start, applySittingInput: step } = await subject();
-		const state = open(start, 2, { at: 20 }).state;
+		const { buildSittingOpening, applySittingInput: step } = await subject();
+		const state = open(buildSittingOpening, 2, { at: 20 }).state;
 		const verdict = act(step, state, "pick", { choice: "a", at: 30 }).state;
 		for (const at of [undefined, NaN, Infinity, null]) {
-			assert.throws(() => open(start, 2, { at, visible: false }), /instant/);
+			assert.throws(
+				() => open(buildSittingOpening, 2, { at, visible: false }),
+				/instant/,
+			);
 			assert.throws(() => act(step, verdict, "next", { at }), /instant/);
 		}
 		const last = act(step, verdict, "next", { at: 40 }).state;

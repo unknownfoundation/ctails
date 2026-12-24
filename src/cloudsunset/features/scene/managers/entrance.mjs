@@ -1,7 +1,7 @@
 // The sun sinks once before a requested Walk begins.
 import {
 	isAnimated,
-	onDrawingEnd,
+	bindDrawingEnd,
 	readSceneRoot,
 	readSunDisc,
 } from "../scene-page-adapter.mjs";
@@ -13,7 +13,7 @@ export function bindSceneEntrance(onEntered) {
 		{
 			animated: isAnimated(disc),
 			onAnimationEnd: (onSceneEntered) =>
-				onDrawingEnd(disc, onSceneEntered, { once: true }),
+				bindDrawingEnd(disc, onSceneEntered, { once: true }),
 			enter: () => paintEntered(readSceneRoot()),
 		},
 		onEntered,

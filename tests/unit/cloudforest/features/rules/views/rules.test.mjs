@@ -4,9 +4,9 @@ import { buildOpeningSettings } from "../../../../../../src/cloudforest/engine/o
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { resolveRulesFileName } from "../../../../../../src/cloudforest/features/rules/views/rules.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { resolveSelectedOffer } from "../../../../../../src/cloudforest/engine/offer.mjs";
-import { forest } from "../../../../../../src/cloudforest/pages/page-data.mjs";
+import { forest } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
 import {
 	buildCheckpointStore,
 	card,

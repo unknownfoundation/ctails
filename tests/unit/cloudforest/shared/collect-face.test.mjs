@@ -4,7 +4,7 @@ import { readTableProofSource as readOwnedSource } from "../../../support/cloudf
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderCollectAim } from "../../../../src/cloudforest/shared/collect-face.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 

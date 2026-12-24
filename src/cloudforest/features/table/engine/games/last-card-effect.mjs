@@ -7,8 +7,6 @@ import {
 } from "../../../../engine/deck/deck-vocabulary.mjs";
 import { formatHandZone } from "../hands.mjs";
 export const LAST_CARD_QUEEN = "queen";
-export const lastCardJoker = JOKER_KIND_ID;
-export const lastCardNumber = NUMBER_KIND;
 
 export function resolvePendingCardEffect({ kind, outcome, remaining, rule }) {
 	if (outcome && outcome !== VERDICT_RIGHT)
@@ -17,8 +15,8 @@ export function resolvePendingCardEffect({ kind, outcome, remaining, rule }) {
 			count: kind === "king" ? rule.kingDrawCount : rule.wrongDrawCount,
 		};
 	if (
-		kind === lastCardNumber ||
-		(!remaining && (kind === LAST_CARD_QUEEN || kind === lastCardJoker))
+		kind === NUMBER_KIND ||
+		(!remaining && (kind === LAST_CARD_QUEEN || kind === JOKER_KIND_ID))
 	)
 		return null;
 	const count = rule[LAST_CARD_EFFECT_COUNT_FIELDS[kind]];

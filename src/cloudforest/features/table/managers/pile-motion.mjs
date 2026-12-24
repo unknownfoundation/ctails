@@ -56,19 +56,19 @@ function startPileFlight(element, from, duration = "--dur-open") {
 	const to = readFlightBounds(element);
 	from ??= readPileOrigin(pile);
 	if (!from?.width) {
-		const tb = readFlightBounds(table),
+		const tableBounds = readFlightBounds(table),
 			pileWidth = readPixels("--cw-pile");
 		from = {
-			left: tb.left + tb.width / 2 - pileWidth / 2,
+			left: tableBounds.left + tableBounds.width / 2 - pileWidth / 2,
 			top:
-				Math.max(tb.top, 0) +
-				Math.min(tb.height, readViewportHeight()) / 2 -
+				Math.max(tableBounds.top, 0) +
+				Math.min(tableBounds.height, readViewportHeight()) / 2 -
 				(pileWidth * gameData.layout.cardHeightShare) / 2,
 			width: pileWidth,
 			height: pileWidth * gameData.layout.cardHeightShare,
 		};
 	}
-	const { x, y, s: scale } = calculateFlightDisplacement(from, to);
+	const { x, y, scale } = calculateFlightDisplacement(from, to);
 	return startAnimation(
 		element,
 		[

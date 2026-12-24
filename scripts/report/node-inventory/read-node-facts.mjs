@@ -51,7 +51,7 @@ const readKind = (path) => {
 	if (role === "adapters") return "adapter";
 	if (role === "managers") return "manager";
 	if (role === "views") return "view";
-	if (role === "pages") return "build-part";
+	if (role === "build") return "build-part";
 	return "site-module";
 };
 

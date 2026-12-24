@@ -1,4 +1,4 @@
-// The setup step and in-play window use the same reading and the same configured values.
+// The rules page and in-play reading share the wording and configured values.
 import { renderRulePicture } from "./rule-pictures.mjs";
 import { buildRuleSource } from "../engine/rule-fields.mjs";
 import { findRuleSheetProblems } from "../engine/rule-sheet.mjs";

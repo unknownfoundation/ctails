@@ -52,7 +52,7 @@ const write = (root, path, content) => {
 	mkdirSync(dirname(join(root, path)), { recursive: true });
 	writeFileSync(
 		join(root, path),
-		path.endsWith("/pages/config.mjs")
+		path.endsWith("/build/config.mjs")
 			? buildPageSettingsSource(content)
 			: (path.includes("/locales/") ||
 						path.endsWith(".tokens.mjs") ||

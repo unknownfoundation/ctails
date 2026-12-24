@@ -1,13 +1,13 @@
 // Keep shared action, clock and checkpoint contracts on the live game engines.
-import { lastCardGame } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import assert from "node:assert/strict";
 import {
 	openSeededTable,
 	seededCards,
 } from "../../../../../support/cloudforest/seeded-table-opening.mjs";
 import { describe, it } from "node:test";
-import { flashGame as flash } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { ladderGame as ladder } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { ladderGame as ladder } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	card,
 	makeSeats,

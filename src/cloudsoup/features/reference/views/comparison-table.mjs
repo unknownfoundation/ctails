@@ -16,7 +16,7 @@ export function buildComparisonView({
 }) {
 	const yes = drawing("yes-mark");
 	const no = drawing("no-mark");
-	function renderComparisonCell({ value, column, kind, pointer }) {
+	function renderComparisonCell({ value, column, cellForm, pointer }) {
 		const unit = column.unitLabel;
 		// The phone layout repeats the column header's text alongside the value.
 		const heading = unit
@@ -27,11 +27,11 @@ export function buildComparisonView({
 					},
 				})
 			: formatHtmlText(column.heading.text);
-		const renderCell = (kind, body) =>
-			`<td role="cell" class="${kind}"${value ? ` id="${buildDomId(pointer)}"` : ""} data-heading="${heading}">${body}</td>`;
-		if (kind === "nil")
+		const renderCell = (cellForm, body) =>
+			`<td role="cell" class="${cellForm}"${value ? ` id="${buildDomId(pointer)}"` : ""} data-heading="${heading}">${body}</td>`;
+		if (cellForm === "nil")
 			return renderCell(
-				kind,
+				cellForm,
 				renderLabelledWord("panel.emptyCell", { attrs: ' class="cell-value"' }),
 			);
 		const condition = value.condition
@@ -39,19 +39,19 @@ export function buildComparisonView({
 					attrs: ' class="cond"',
 				})
 			: "";
-		if (kind === "yes-no") {
+		if (cellForm === "yes-no") {
 			return renderCell(
-				kind,
+				cellForm,
 				`<span class="cell-value">${value.flag ? yes : no}${renderField(value.text, { attrs: ' class="yn-w"' })}${condition}</span>`,
 			);
 		}
-		if (kind === "num")
+		if (cellForm === "num")
 			return renderCell(
-				kind,
+				cellForm,
 				`<span class="cell-value">${renderField(value.text, { attrs: ' class="n"' })}${condition}</span>`,
 			);
 		return renderCell(
-			kind,
+			cellForm,
 			`<span class="cell-value">${renderField(value.text)}${condition}</span>`,
 		);
 	}

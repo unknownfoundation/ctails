@@ -16,7 +16,7 @@ import { join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readRegisteredQueries } from "../../../src/shared/build/read-registered-queries.mjs";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes as elements,
 } from "../../../src/shared/build/html.mjs";
 import { isExecutableScriptType } from "../../shared/delivery/markup-evidence.mjs";
@@ -224,7 +224,7 @@ const checkPage = (
 	{ html, build, reviewParams: pageReviewParams, publicDate },
 ) => {
 	const findings = [];
-	const nodes = [...elements(parse(html))].filter(
+	const nodes = [...elements(parseHtml(html))].filter(
 		(node) => node.type === "element",
 	);
 	const canonical = nodes.find(

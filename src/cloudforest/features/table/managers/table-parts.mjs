@@ -2,8 +2,8 @@
 import { loadPart, loadTableStyles } from "../../../adapters/parts.mjs";
 import {
 	bindSpokenWordField,
-	readWord,
-	applyTableWords,
+	writePageWord,
+	writeTableWords,
 } from "../../../adapters/script-words.mjs";
 import {
 	pageDocument,
@@ -14,7 +14,7 @@ import {
 	main,
 } from "../../../board-page.mjs";
 import { GAME } from "../../../consts/game-vocabulary.mjs";
-import { gameData, bindTableSeats, seats } from "../../../game-tables.mjs";
+import { gameData, bindTableSeats, tableSeats } from "../../../game-tables.mjs";
 import { bindCreatures } from "./creature-motion.mjs";
 import {
 	paintTableLabels,
@@ -33,6 +33,7 @@ let readQuestionWindow;
 let bindQuestionWindowElements;
 let bindHandRail;
 let bindPauseCover;
+let tableArtReady;
 
 export function bindParts({
 	readQuestionWindow: readQuestionWindowInput,
@@ -65,20 +66,19 @@ export async function loadTable(gameId) {
 	if (gameId === GAME.collect || !gameData.offers[gameId].handSize)
 		paintBoardPanelMount(pageDocument, table, findElement, gameId);
 	bindTableSeats(paintMountedTableSeats(table, selectElements));
-	bindTableHands(seats, findElement, bindHandRail);
+	bindTableHands(tableSeats, findElement, bindHandRail);
 	bindPauseControls(...readTableControls(pageDocument, table, findElement));
 	bindPauseCover();
 	bindSpokenWordField(readTableAnnouncer(pageDocument));
-	paintTableLabels(table, selectElements, readWord);
+	paintTableLabels(table, selectElements, writePageWord);
 	bindCreatures();
 }
-let tableArtReady;
 
 async function loadTableResources() {
 	const [base] = await Promise.all([loadPart("table"), loadTableStyles()]);
 	if (!tableArtReady) {
 		paintTableArt(main, base.art);
-		applyTableWords(base.words);
+		writeTableWords(base.words);
 		tableArtReady = true;
 	}
 	return base;

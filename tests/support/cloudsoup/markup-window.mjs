@@ -1,6 +1,6 @@
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readAncestors,
 } from "../../../src/shared/build/html.mjs";
 import { matchesElement } from "./match-browser-element.mjs";
@@ -33,7 +33,7 @@ export function markupWindow(
 	navigationType,
 	searchIndex,
 ) {
-	const document = parse(html);
+	const document = parseHtml(html);
 	const pending = [];
 	const location = new URL("https://example.test/" + state);
 	const events = new Map();
@@ -88,7 +88,7 @@ export function markupWindow(
 			},
 			innerHTML: {
 				set: (value) => {
-					node.content = parse(value);
+					node.content = parseHtml(value);
 					for (const child of [...listMarkupNodes(node.content)]) enable(child);
 				},
 			},

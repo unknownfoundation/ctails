@@ -6,8 +6,8 @@ import {
 	applyClockReturn,
 	showClockSignal,
 	bindQuizClock,
-	runBar,
-	runClock,
+	showTimerBar,
+	startAnswerClock,
 	stopClock,
 	applyClockState,
 	applyClockVisibility,
@@ -24,7 +24,7 @@ import {
 } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
 import quizRules from "../../../../../../src/cloudballoon/features/quiz/config/quiz-rules.mjs";
 import {
-	start,
+	buildSittingOpening,
 	applySittingInput,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
 import { applyClockInstant } from "../../../../../../src/cloudballoon/features/quiz/engine/answer-clock.mjs";
@@ -50,12 +50,12 @@ function drawBar(sitting) {
 		},
 		style: { setProperty: (name, value) => events.push([name, Number(value)]) },
 	};
-	runBar(timer, sitting);
+	showTimerBar(timer, sitting);
 	return events;
 }
 
 function running(at) {
-	const opened = start({
+	const opened = buildSittingOpening({
 		sittingId: 1,
 		scope: "A",
 		questions: [question("one")],
@@ -231,11 +231,11 @@ it("holds signals behind an open dialog and flushes each once in order when it c
 it("starts no clock interval in a hidden tab and dispatches a tagged tick at the visible clock interval", (test) => {
 	const { document, dispatched, intervals } = clockVisit(test);
 	document.hidden = true;
-	runClock();
+	startAnswerClock();
 	assert.deepEqual(intervals, []);
 
 	document.hidden = false;
-	runClock();
+	startAnswerClock();
 	assert.equal(intervals.length, 1);
 	assert.equal(intervals[0].duration, clockTickMs);
 	intervals[0].callback();

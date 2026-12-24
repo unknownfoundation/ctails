@@ -3,7 +3,7 @@ import {
 	HAND,
 	HAND_CARD_ITEM,
 	HAND_TOGGLE,
-	PLACE_MEDAL,
+	PLACE_MARK,
 	PLACE_WORD,
 	PORTRAIT_IMAGE,
 	SCORE_LINE,
@@ -87,11 +87,11 @@ export function paintSeatPlace(
 	{ hidden, label, place: rank, first },
 ) {
 	const place = findElement(PLACE_WORD, seat);
-	const medal = findElement(PLACE_MEDAL, seat);
-	place.hidden = medal.hidden = hidden;
+	const placeMark = findElement(PLACE_MARK, seat);
+	place.hidden = placeMark.hidden = hidden;
 	place.textContent = label;
-	medal.textContent = rank;
-	medal.classList.toggle("first", first);
+	placeMark.textContent = rank;
+	placeMark.classList.toggle("first", first);
 }
 
 export const readSeatScore = (seat, findElement) =>

@@ -70,7 +70,7 @@ export const buildSiteFixture = () => {
 	const registrations = Object.fromEntries(
 		products.map((product) => [
 			product,
-			{ pageRegistry: `src/${product}/pages.json` },
+			{ pageRegistry: `src/${product}/page-registry.json` },
 		]),
 	);
 	const manifests = new Map([["cloudballoon", buildFixturePageSettings()]]);
@@ -80,7 +80,7 @@ export const buildSiteFixture = () => {
 		if (product !== "cloudballoon")
 			packaged[`dist/${product}/parts/data.js`] = "nested part";
 		packaged[`dist/shared/logos/${product}.svg`] = product;
-		packaged[`src/${product}/pages.json`] = JSON.stringify({
+		packaged[`src/${product}/page-registry.json`] = JSON.stringify({
 			pages: {
 				[`${product}/index.html`]: {},
 				...(product === "cloudforest" && { "cloudforest/deck.html": {} }),

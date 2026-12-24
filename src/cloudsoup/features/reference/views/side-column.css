@@ -65,8 +65,7 @@
 		flex: none;
 	}
 }
-/* the family's bar is dressed by data-product alone; on a phone the layers open under it, and
-   the side column's head is empty there (the masthead heads the page, the field is the search view's) */
+/* On phones, the masthead and search field have their own places outside the drawer. */
 @media (--q-under-desktop) {
 	.js .side-column-top {
 		display: none;
@@ -181,6 +180,9 @@
 .side .list,
 .js .side {
 	scrollbar-color: var(--scroll-thumb) transparent;
+}
+:where([data-product="cloudsoup"]) .side .list {
+	scrollbar-width: var(--thin-scrollbar-width);
 }
 
 .js .side {

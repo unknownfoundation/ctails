@@ -1,6 +1,6 @@
 // The session owns the active sitting, its draw and current card.
-import { start } from "../engine/sitting.mjs";
-import { findElement, questionCards } from "../../../adapters/core.mjs";
+import { buildSittingOpening } from "../engine/sitting.mjs";
+import { readQuizElement, questionCards } from "../../../adapters/core.mjs";
 import { bindWrappedSelection } from "../../../../shared/sources/bind-wrapped-selection.mjs";
 import {
 	buildQuestionCardCopy,
@@ -29,7 +29,7 @@ export const buildInputTag = () => ({
 	id: sittingState.sitting.order[sittingState.sitting.index],
 });
 export function bindQuestionList() {
-	list = findElement(".questions");
+	list = readQuizElement(".questions");
 	bindWrappedSelection(document, window, list);
 	shell = buildQuestionCardCopy(questionCards[0]);
 	paintQuestionList(list);
@@ -75,6 +75,6 @@ export function stopReviewClockHold() {
 }
 
 export function startReviewSitting(options) {
-	applySitting(start(options).state);
+	applySitting(buildSittingOpening(options).state);
 	sittingState.reviewSittingId = sittingState.sitting.sittingId;
 }

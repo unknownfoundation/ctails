@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import {
 	readAnchors,
 	findLinkFaults,
@@ -126,7 +126,7 @@ const readSourceList = async () => {
 it("accepts a numbered source row with the family glyph and rejects a broken row", async () => {
 	const sourceList = await readSourceList();
 	const markup = sourceList([aws], "example");
-	const [anchor] = readAnchors(parse(markup));
+	const [anchor] = readAnchors(parseHtml(markup));
 	const input = {
 		site: "cloudsoup",
 		page: "cloudsoup/index.html",
@@ -146,7 +146,7 @@ it("accepts a numbered source row with the family glyph and rejects a broken row
 
 	for (const invalid of invalidRows) {
 		assert.notEqual(invalid, markup);
-		const [invalidAnchor] = readAnchors(parse(invalid));
+		const [invalidAnchor] = readAnchors(parseHtml(invalid));
 		assert.ok(
 			findLinkFaults(
 				{ ...input, anchor: invalidAnchor },
@@ -175,7 +175,7 @@ it("rejects a genuine numbered-source glyph moved into the address text", async 
 	const moved = markup
 		.replace(glyph, "")
 		.replace(/(class="source-address"[^>]*>[^<]*)/, "$1" + glyph);
-	const [anchor] = readAnchors(parse(moved));
+	const [anchor] = readAnchors(parseHtml(moved));
 	const input = {
 		site: "cloudsoup",
 		page: "cloudsoup/index.html",
@@ -210,7 +210,7 @@ it("treats Search the web as an outside link and still refuses an AWS anchor car
 	};
 	const readFaults = (html) =>
 		findLinkFaults(
-			{ ...input, anchor: readAnchors(parse(html))[0] },
+			{ ...input, anchor: readAnchors(parseHtml(html))[0] },
 			sourceLinkPolicy,
 		).map((fault) => fault.rule);
 

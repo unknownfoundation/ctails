@@ -28,7 +28,7 @@ function run(site, flags, expectedExit = 2) {
 	const root = buildTestScratch("frame-selection-");
 	try {
 		for (const [path, value] of [
-			[`src/${site}/pages.json`, registry],
+			[`src/${site}/page-registry.json`, registry],
 			["tests/browser/cloudsoup/frames/sample.json", sample],
 		]) {
 			const file = join(root, path);

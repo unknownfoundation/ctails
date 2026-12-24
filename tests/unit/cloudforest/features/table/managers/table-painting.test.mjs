@@ -9,8 +9,8 @@ import "../../../../../../src/cloudforest/features/table/managers/table-session-
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { focusAfterTableAction } from "../../../../../../src/cloudforest/features/table/managers/table-focus.mjs";
-import { lastCardGame } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { lastCardGame } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/acting-seat.mjs";
 import "../../../../../../src/cloudforest/features/table/views/acting-seat.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
@@ -18,7 +18,7 @@ import "../../../../../../src/cloudforest/features/table/managers/question-windo
 import "../../../../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
 import { findSeatSignals as seatSignals } from "../../../../../../src/cloudforest/features/table/engine/table-scene.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-import { readSiteWord } from "../../../../../../src/cloudforest/pages/locales.mjs";
+import { readSiteWord } from "../../../../../../src/cloudforest/build/content/locales.mjs";
 import { formatSuitWord } from "../../../../../../src/cloudforest/shared/suit-words.mjs";
 import { resolveQuestionCardEffect } from "../../../../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
 import { lastCardTable } from "../../../../../support/cloudforest/sheet-table.mjs";
@@ -72,7 +72,7 @@ describe("Focus when the table passes the turn", () => {
 			window: Object.assign(new EventTarget(), {
 				CTales: { forestBoards: { focusAfterTableAction } },
 			}),
-			narrow: new EventTarget(),
+			stackedArrangement: new EventTarget(),
 			GAME_LAST_CARD: "last-card",
 			lastCardGame,
 			collect: {},
@@ -84,7 +84,7 @@ describe("Focus when the table passes the turn", () => {
 			CARD_FIGURE: ".c-fig",
 			ANSWERS_ALOUD: "aloud",
 			RESUMED: "resumed",
-			reviewSetup: false,
+			isSetupReviewActive: false,
 			questionFocus: null,
 			questionPhase: null,
 			questionWindow: { hidden: true },
@@ -92,13 +92,13 @@ describe("Focus when the table passes the turn", () => {
 				actions: () => (canDraw ? [{ type: "draw" }] : [{ type: "play" }]),
 			},
 			findElement: () => ({ dataset: {} }),
-			readMovingSeat: () => ({ dataset: { p: "two" } }),
+			readTableTurnSeat: () => ({ dataset: { p: "two" } }),
 			formatGameName: (id) => id,
 			noPaint,
 			playDealReceipts: noPaint,
 			hideQuestionWindow: noPaint,
 			applyTableMotionFreeze: noPaint,
-			motionBusy: false,
+			isMotionBusy: false,
 			soundOn: false,
 			gameData: { shared: {} },
 			buildSceneOf: (_, _events, { actions }) => ({
@@ -130,7 +130,7 @@ describe("Focus when the table passes the turn", () => {
 				"features/table/managers/table-painting.mjs",
 				"features/table/managers/table-leaving.mjs",
 			],
-			"\npaintPlaySeats=noPaint; onTableEvent=noPaint; paintPlaying",
+			"\npaintPlaySeats=noPaint; onTableEvent=noPaint; applyPlayingPosition",
 			scope,
 		);
 		await paint(
@@ -212,7 +212,7 @@ describe("The playing table at the page boundary", () => {
 						fields: { seat: "seat-1" },
 					},
 				},
-				lastCardJoker: "joker",
+				JOKER_KIND_ID: "joker",
 				resolveQuestionCardEffect,
 				formatSuitWord,
 				GAME: { flash: "flash", ladder: "ladder", collect: "collect" },
@@ -267,7 +267,7 @@ describe("The playing table at the page boundary", () => {
 			"\n(t,actions)=>paintActingSeat(t,findPlaySeat(seatSignals(t,actions).inTurn),seatSignals(t,actions).gold)",
 			{
 				table,
-				seats,
+				tableSeats: seats,
 				seatSignals,
 				GAME: { all: "all", flash: "flash" },
 				findPlaySeat: (id) => seats.find((seat) => seat.id === id),
@@ -341,7 +341,7 @@ describe("The playing table at the page boundary", () => {
     `,
 			{
 				table: { toggleAttribute() {} },
-				seats,
+				tableSeats: seats,
 				seatSignals,
 				GAME: { all: "all" },
 				findPlaySeat: (id) => seats.find((seat) => seat.dataset.p === id),

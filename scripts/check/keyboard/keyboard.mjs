@@ -7,6 +7,7 @@ import { runInNewContext } from "node:vm";
 import { parse } from "acorn";
 import { build, transformSync } from "esbuild";
 import { readRegisteredQueries } from "../../../src/shared/build/read-registered-queries.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
@@ -468,7 +469,7 @@ const checkKeyboardActions = (
 	for (const key of [...map.keys, ...(map.browser || [])]) {
 		if (key.page !== undefined && !Object.hasOwn(pages, key.page))
 			findings.push(
-				`src/${product}: the key of "${key.action ?? key.keys.join(" ")}" names the page ${key.page}, which pages.mjs does not describe`,
+				`src/${product}: the key of "${key.action ?? key.keys.join(" ")}" names the page ${key.page}, which page-registry.mjs does not describe`,
 			);
 	}
 	const mappedActions = new Set(map.keys.map((key) => key.action));
@@ -508,7 +509,7 @@ const checkProductKeyboard = async (
 		hasPath,
 	);
 	const pages = hasPath(pagesPath)
-		? readSourceRecord(readFileText(pagesPath)).pages
+		? readPageRegistry(pagesPath, readFileText).pages
 		: {};
 	const params = hasPath(pagesPath)
 		? [...readRegisteredQueries(pagesPath, readFileText).pageParameters]
@@ -521,9 +522,9 @@ const checkProductKeyboard = async (
 	const at = parts.indexOf(MANAGER),
 		core = parts.indexOf(corePath);
 	if (at < 0)
-		findings.push(`src/${product}: pages/config.mjs lists no ${MANAGER}`);
+		findings.push(`src/${product}: build/config.mjs lists no ${MANAGER}`);
 	if (core < 0)
-		findings.push(`src/${product}: pages/config.mjs lists no ${corePath}`);
+		findings.push(`src/${product}: build/config.mjs lists no ${corePath}`);
 	else {
 		const finding = await checkCoreBinding(
 			{ entry: scripts.entry, corePath, settings: startupSettings, parts },

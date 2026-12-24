@@ -1,11 +1,11 @@
 // Every game teaches its goal, turn, scoring or places, and finish in one sheet.
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { config } from "../../../../../../src/cloudforest/pages/page-settings.mjs";
-import { forest } from "../../../../../../src/cloudforest/pages/page-data.mjs";
+import { config } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { forest } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
 import { shortSheet } from "../../../../../support/cloudforest/build-markup.mjs";
-import { buildEffectiveRules as effectiveRules } from "../../../../../../src/cloudforest/pages/rules.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../../../../src/cloudforest/build/content/rules.mjs";
 import {
 	buildNumericRuleLine as numericRuleLine,
 	findRuleSheetProblems as ruleSheetProblems,

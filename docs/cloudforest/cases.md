@@ -1,4 +1,4 @@
-<!-- Written by scripts/generate/docs.mjs from pages.mjs, tests/e2e/presses/cloudforest.json, tests/e2e/motion/cloudforest.json; not edited by hand. -->
+<!-- Written by scripts/generate/docs.mjs from page-registry.mjs, tests/e2e/presses/cloudforest.json, tests/e2e/motion/cloudforest.json; not edited by hand. -->
 
 # Cases
 

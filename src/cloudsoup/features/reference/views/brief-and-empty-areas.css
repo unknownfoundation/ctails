@@ -10,6 +10,10 @@
 .area-view .row-card {
 	background: var(--paper);
 }
+[data-product="cloudsoup"] .row .row-line {
+	color: var(--l-ink);
+	line-height: var(--lh-wrap);
+}
 .brief-row.is-open .row-line,
 html:not(.js) .brief-row .row-line,
 .js .row:not(.is-open) .row-card {
@@ -48,10 +52,6 @@ html:not(.js) .brief-row .row-line,
 	align-items: center;
 	gap: 0 var(--control-gap);
 	line-height: var(--lh-head);
-}
-[data-product="cloudsoup"] .row .row-line {
-	color: var(--l-ink);
-	line-height: var(--lh-wrap);
 }
 /* an area of brief cards: each row carries the service's AWS icon, on the plate's light backing at the overview's
    size, as the overview's cards and the search's results carry it, so the icon never melts into the row's tint */

@@ -12,7 +12,7 @@ it("announces a new acting seat just once at a settled turn", () => {
 		"paintActingSeat",
 		{
 			table: {},
-			seats: [seat],
+			tableSeats: [seat],
 			previousView: { turnSeat: "a" },
 			paintSeatMarker: () => undefined,
 			readNameOf: () => "Rowan",

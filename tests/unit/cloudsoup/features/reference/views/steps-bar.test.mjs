@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { renderStepsBar } from "../../../../../../src/cloudsoup/features/reference/views/steps-bar.mjs";
+import { renderCardNavigationBar } from "../../../../../../src/cloudsoup/features/reference/views/steps-bar.mjs";
 
 it("keeps one Next link when a card has no Previous destination", () => {
 	const area = { id: "storage" };
@@ -15,7 +15,7 @@ it("keeps one Next link when a card has no Previous destination", () => {
 			},
 		},
 	};
-	const markup = renderStepsBar(current, {
+	const markup = renderCardNavigationBar(current, {
 		buildRelativeAddress: (_at, to) => to,
 		buildCardPagePath: (id, name) => id + "/" + name,
 		renderField: ({ text }) => text,

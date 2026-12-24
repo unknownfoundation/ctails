@@ -16,7 +16,7 @@ import {
 } from "../../../scripts/shared/testing/roots.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent as textOfNode,
 } from "../../../src/shared/build/html.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
@@ -575,7 +575,7 @@ describe("the built page of Cloud Sunset", () => {
 	});
 
 	it("renders the named links in Snowball Edge’s source column", () => {
-		const nodes = [...listMarkupNodes(parse(built(BUILT_PAGE)))];
+		const nodes = [...listMarkupNodes(parseHtml(built(BUILT_PAGE)))];
 		const entry = nodes.find((node) => node.attributes?.id === "snowball-edge");
 		assert.ok(entry);
 		const links = [...listMarkupNodes(entry)].find(
@@ -608,7 +608,7 @@ describe("the built page of Cloud Sunset", () => {
 		assert.deepEqual(gapsOf("ends-bar"), ["var(--list-gap)"]);
 	});
 
-	const { states } = readSourceRecord(built(join(APP, "pages.mjs")));
+	const { states } = readSourceRecord(built(join(APP, "page-registry.mjs")));
 	it("registers the states that exercise entry, period and link spacing", () => {
 		assert.match(
 			states.find((state) => state.state === "").shows,
@@ -1072,7 +1072,7 @@ describe("the built page of Cloud Sunset", () => {
 	});
 
 	it("puts each entry of No new customers under a heading its row agrees with", () => {
-		const nodes = [...listMarkupNodes(parse(built(BUILT_PAGE)))].filter(
+		const nodes = [...listMarkupNodes(parseHtml(built(BUILT_PAGE)))].filter(
 			(n) => n.type === "element",
 		);
 		const sections = nodes.filter((n) =>

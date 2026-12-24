@@ -28,15 +28,15 @@ import { paintPeriodLabel } from "../views/selected-day.mjs";
 import {
 	readBoundEntryContext,
 	showEntryParents,
-	writeEntryContext,
+	showUpdatedEntryContext,
 } from "./addressed-entry-context.mjs";
-import { paintRegisterCounts } from "./counts.mjs";
+import { showRegisterCounts } from "./counts.mjs";
 import { applySearchFilter } from "./search-filter.mjs";
 
 let entryOrder;
 
 // each sub-group holds the rows given, in their order; one that holds none stands out of sight
-function paintGroupRows(subgroup, ids, registerRows) {
+function showGroupRows(subgroup, ids, registerRows) {
 	paintSubgroup(
 		subgroup,
 		ids.map((id) => registerRows.get(id).listItem),
@@ -48,10 +48,10 @@ function showVersionGroups(index, versionsByGroup, counts) {
 	const { formatMonthRange, resolveDayUrgency } = readRegister();
 	const { emptyVersions, registerRows, versionsAhead, versionYears } = counts;
 	const ahead = versionsByGroup.get(versionsAhead.id);
-	paintGroupRows(versionsAhead, ahead, registerRows);
+	showGroupRows(versionsAhead, ahead, registerRows);
 	paintVersionsEmpty(emptyVersions, ahead.length === 0);
 	for (const subgroup of versionYears)
-		paintGroupRows(subgroup, versionsByGroup.get(subgroup.id), registerRows);
+		showGroupRows(subgroup, versionsByGroup.get(subgroup.id), registerRows);
 	const { count, firstEnd, lastEnd } = buildAheadVersionSummary(
 		ahead.map((id) => registerRows.get(id).end),
 	);
@@ -64,8 +64,13 @@ function showVersionGroups(index, versionsByGroup, counts) {
 }
 
 export function showRegisterGroups(index) {
-	const { checkedIndex, buildFirstPeriodLabel, format, groups, words } =
-		readRegister();
+	const {
+		checkedDayIndex,
+		buildFirstPeriodLabel,
+		formatShownDay,
+		groups,
+		registerPayload,
+	} = readRegister();
 	const counts = readRegisterCounts();
 	const {
 		datedRecords: { entryRecords, versionRecords },
@@ -87,9 +92,9 @@ export function showRegisterGroups(index) {
 		entries: entryRecords,
 		versions: versionRecords,
 		periods: groups,
-		checkedDay: checkedIndex,
+		checkedDay: checkedDayIndex,
 		day: index,
-		nextLimit: words.next,
+		nextLimit: registerPayload.next,
 	});
 	const groupsInOrder = entryGroups.map((subgroup) =>
 		entriesByGroup.get(subgroup.id),
@@ -99,7 +104,7 @@ export function showRegisterGroups(index) {
 	if (order !== entryOrder) {
 		entryOrder = order;
 		entryGroups.forEach((subgroup, i) => {
-			paintGroupRows(subgroup, groupsInOrder[i], registerRows);
+			showGroupRows(subgroup, groupsInOrder[i], registerRows);
 		});
 		paintPassedRows(
 			goneByList,
@@ -110,7 +115,7 @@ export function showRegisterGroups(index) {
 		paintPeriodLabel(
 			firstQuarterLabel.target,
 			buildFirstPeriodLabel(
-				Math.min(index, checkedIndex),
+				Math.min(index, checkedDayIndex),
 				groups[0].last,
 				firstQuarterLabel.original,
 			),
@@ -119,17 +124,17 @@ export function showRegisterGroups(index) {
 		goneBy,
 		goneByWords,
 		passed.length > 0,
-		formatWordSlots(words.goneBy, {
-			date: format(index),
+		formatWordSlots(registerPayload.goneBy, {
+			date: formatShownDay(index),
 			count: passed.length,
 		}),
 	);
 	showVersionGroups(index, versionsByGroup, counts);
 	const query = readSearchText();
 	if (query) applySearchFilter(query, false);
-	else paintRegisterCounts();
+	else showRegisterCounts();
 	if (addressed) {
-		writeEntryContext(readEntrySection(addressed));
+		showUpdatedEntryContext(readEntrySection(addressed));
 		const focusOpener = keepFocus && active !== readActiveElement();
 		if (
 			(readEntrySubgroup(addressed) !== previousGroup || focusOpener) &&

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	readEndingHeading,
-	writeEndingActionListeners,
+	bindEndingActionListeners,
 } from "../../../../../../src/cloudforest/features/ending/adapters/ending-controls.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
 
@@ -27,7 +27,7 @@ for (const [control, intent] of [
 		const event = new Event("click", { cancelable: true });
 		const intents = [];
 
-		writeEndingActionListeners(
+		bindEndingActionListeners(
 			page,
 			() => intents.push(["replay", event.defaultPrevented]),
 			() => intents.push(["new game", event.defaultPrevented]),

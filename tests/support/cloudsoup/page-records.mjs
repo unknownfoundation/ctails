@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import { NOT_SHOWN } from "./unshown.mjs";
 const DIST = fileURLToPath(new URL("../../../dist/", import.meta.url));
@@ -54,7 +54,7 @@ const excuse = ({ path, owner, section, form, card }) =>
 
 // Compare a service to its own article. A shared sidebar, neighbouring card or search result cannot satisfy its marks.
 function cardArticle(html, card) {
-	const main = [...listMarkupNodes(parse(html))].find(
+	const main = [...listMarkupNodes(parseHtml(html))].find(
 		(node) => node.name === "main",
 	);
 	assert.ok(main, card.id);

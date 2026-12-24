@@ -41,6 +41,6 @@ export const buildStaticSourceModuleReader = (site, replacements = {}) =>
 	buildSourceModuleReader({
 		replacements: {
 			...replacements,
-			[`src/${site}/pages/locales.mjs`]: preparedLocale,
+			[`src/${site}/build/content/locales.mjs`]: preparedLocale,
 		},
 	});

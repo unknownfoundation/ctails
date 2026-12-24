@@ -10,8 +10,8 @@ import {
 	storeFixture,
 } from "../../../support/cloudforest/fixtures.mjs";
 import {
-	isSnapshot,
-	listSnapshotKeys,
+	isCheckpointForKey,
+	listCheckpointKeys,
 } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 
 it("accepts a checkpoint only at its matching current key", () => {
@@ -25,14 +25,20 @@ it("accepts a checkpoint only at its matching current key", () => {
 		areas: [],
 		answerMs: 120000,
 	};
-	assert.deepEqual(listSnapshotKeys(), [
+	assert.deepEqual(listCheckpointKeys(), [
 		"cloudforest.table-checkpoint.last-card",
 		"cloudforest.table-checkpoint.ladder",
 		"cloudforest.table-checkpoint.collect",
 		"cloudforest.table-checkpoint.flash",
 	]);
-	assert.equal(isSnapshot(flash, "cloudforest.table-checkpoint.flash"), true);
-	assert.equal(isSnapshot(flash, "cloudforest.table-checkpoint.ladder"), false);
+	assert.equal(
+		isCheckpointForKey(flash, "cloudforest.table-checkpoint.flash"),
+		true,
+	);
+	assert.equal(
+		isCheckpointForKey(flash, "cloudforest.table-checkpoint.ladder"),
+		false,
+	);
 });
 
 describe("Browser stores at a Forest table", () => {
@@ -47,13 +53,19 @@ describe("Browser stores at a Forest table", () => {
 			areas: ["one"],
 			answerMs: 120000,
 		};
-		assert.equal(isSnapshot(table, "cloudforest.table-checkpoint.flash"), true);
 		assert.equal(
-			isSnapshot({ ...table, v: 8 }, "cloudforest.table-checkpoint.flash"),
+			isCheckpointForKey(table, "cloudforest.table-checkpoint.flash"),
+			true,
+		);
+		assert.equal(
+			isCheckpointForKey(
+				{ ...table, v: 8 },
+				"cloudforest.table-checkpoint.flash",
+			),
 			false,
 		);
 		assert.equal(
-			isSnapshot(
+			isCheckpointForKey(
 				{ ...table, tableId: "" },
 				"cloudforest.table-checkpoint.flash",
 			),
@@ -99,7 +111,7 @@ const balloon = (store) =>
 
 it("the current registry and checkpoint keys bear no format version", () => {
 	assert.deepEqual(
-		listSnapshotKeys(),
+		listCheckpointKeys(),
 		["last-card", "ladder", "collect", "flash"].map(
 			(game) => `cloudforest.table-checkpoint.${game}`,
 		),
@@ -139,7 +151,7 @@ it("the first visit drops all retired checkpoints and keeps the base answer reco
 	});
 	for (const key of [...keys, pointer])
 		assert.equal(store.getItem(key), null, key);
-	assert.deepEqual(forest(store).readAnsweredIds("one"), ["a"]);
+	assert.deepEqual(forest(store).buildAnsweredIds("one"), ["a"]);
 	assert.deepEqual(balloon(store).readAnsweredIds("one"), ["a"]);
 	for (const [key, record] of Object.entries(answerRecords))
 		assert.equal(store.getItem(key), record);

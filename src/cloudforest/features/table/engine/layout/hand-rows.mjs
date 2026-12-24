@@ -89,31 +89,12 @@ export function calculateHandRows(
 				row.height + 2 * down,
 			);
 		}
-		if (hands) {
-			const outer = seat.side === RIGHT_SIDE ? count - 1 : 0;
-			const published = hands[seat.index].map((id, index) =>
-				calculateHandCardPose(config.cardTilt, { id, outer: index === outer }),
+		if (hands)
+			row = buildPaintedHandRow(
+				config,
+				{ table, seat, count, isTurn, tabs, hands },
+				row,
 			);
-			row.poses = published;
-			if (tabs) {
-				row.poses = published.slice();
-				const extra = applyCoveringCardEase(row, row.poses, tabs);
-				if (extra > 0) {
-					row = calculateHandRow(
-						config,
-						table,
-						seat,
-						count,
-						isTurn,
-						row.step + extra,
-					);
-					row.poses = published;
-					applyCoveringCardEase(row, row.poses, tabs);
-				}
-			}
-			if (count && !row.isScrolling)
-				row.painted = measurePaintedHand(row, row.poses);
-		}
 		return { ...seat, count, isTurn, row };
 	});
 	return { ...table, seats };
@@ -160,7 +141,7 @@ function calculateHandCardPose(tilt, { id, outer }) {
 
 // Compare the painted mark with the next card's leading edge at the mark's height.
 // The service icon also keeps clear of the full horizontal reach of the next face.
-function measureMarkIntrusion(row, mark, held, covering) {
+function calculateMarkIntrusion(row, mark, held, covering) {
 	const angle = calculateRadians(held.rotate),
 		cos = Math.cos(angle),
 		sin = Math.sin(angle);
@@ -198,7 +179,7 @@ function applyCoveringCardEase(row, poses, marks) {
 			tabs = marks[index - 1];
 		const calculateIntrusion = (pose) =>
 			Math.max(
-				...tabs.map((mark) => measureMarkIntrusion(row, mark, held, pose)),
+				...tabs.map((mark) => calculateMarkIntrusion(row, mark, held, pose)),
 			);
 		if (calculateIntrusion(covering) <= 0) continue;
 		const calculatePoseAt = (share) => ({
@@ -249,4 +230,36 @@ function measurePaintedHand(row, poses) {
 		foot = Math.max(foot, y + down);
 	}
 	return buildRectangle(left, top, end - left, foot - top);
+}
+
+function buildPaintedHandRow(
+	config,
+	{ table, seat, count, isTurn, tabs, hands },
+	initialRow,
+) {
+	let row = { ...initialRow };
+	const outer = seat.side === RIGHT_SIDE ? count - 1 : 0;
+	const published = hands[seat.index].map((id, index) =>
+		calculateHandCardPose(config.cardTilt, { id, outer: index === outer }),
+	);
+	row.poses = published;
+	if (tabs) {
+		row.poses = published.slice();
+		const extra = applyCoveringCardEase(row, row.poses, tabs);
+		if (extra > 0) {
+			row = calculateHandRow(
+				config,
+				table,
+				seat,
+				count,
+				isTurn,
+				row.step + extra,
+			);
+			row.poses = published;
+			applyCoveringCardEase(row, row.poses, tabs);
+		}
+	}
+	if (count && !row.isScrolling)
+		row.painted = measurePaintedHand(row, row.poses);
+	return row;
 }

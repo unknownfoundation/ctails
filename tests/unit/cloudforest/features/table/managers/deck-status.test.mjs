@@ -1,16 +1,16 @@
 // Read the same physical deck count through the projection and clock that paint the table.
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
 import "../../../../../../src/cloudforest/features/table/managers/deck-status.mjs";
 import "../../../../../../src/cloudforest/features/table/views/deck-status.mjs";
 import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
-import { flashGame as flash } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { game as startGame } from "../../../../../support/cloudforest/sheet-table.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-import { buildReviewTable as frozenTable } from "../../../../../../src/cloudforest/pages/table-reviews.mjs";
+import { buildReviewTable as frozenTable } from "../../../../../../src/cloudforest/build/review-states/table-reviews.mjs";
 
 startPageInputs();
 

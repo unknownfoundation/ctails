@@ -14,7 +14,7 @@ import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { statSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes as walkMarkup,
 } from "../../../src/shared/build/html.mjs";
 
@@ -25,7 +25,7 @@ const ANCHOR = "#",
 
 /** @param {string} html */
 function* readPageElements(html) {
-	for (const node of walkMarkup(parse(html)))
+	for (const node of walkMarkup(parseHtml(html)))
 		if (node.type === "element") yield node;
 }
 

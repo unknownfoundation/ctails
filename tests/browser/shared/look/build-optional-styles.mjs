@@ -13,7 +13,7 @@ import {
 } from "../../../../scripts/shared/testing/roots.mjs";
 
 const SITE = new URL("../../../../", import.meta.url);
-const CROSS_PRODUCT_ROOT = new URL("src/shared/", SITE);
+const FAMILY_SOURCE_PATH = new URL("src/shared/", SITE);
 const OPTIONAL_STYLES = [
 	"src/shared/tokens/scale.tokens.mjs",
 	"src/shared/tokens/palettes.tokens.mjs",
@@ -35,7 +35,7 @@ const OPTIONAL_STYLES = [
 export const buildOptionalStyles = (folder) => {
 	const app = join(folder, "src", "fixture");
 	mkdirSync(app, { recursive: true });
-	copySourceFolder(CROSS_PRODUCT_ROOT, join(folder, "src/shared"));
+	copySourceFolder(FAMILY_SOURCE_PATH, join(folder, "src/shared"));
 	const builder = join(folder, "scripts/build/stylesheets/stylesheets.mjs");
 	copyFixtureFiles(folder, [
 		"scripts/build/stylesheets/stylesheets.mjs",
@@ -58,9 +58,9 @@ export const buildOptionalStyles = (folder) => {
 			(file) => `@import "../../${file.slice("src/".length)}";`,
 		).join("\n"),
 	);
-	mkdirSync(join(app, "pages"), { recursive: true });
+	mkdirSync(join(app, "build"), { recursive: true });
 	writeFileSync(
-		join(app, "pages/config.mjs"),
+		join(app, "build/config.mjs"),
 		buildPageSettingsSource({
 			styles: {
 				out: "fixture/optional.css",

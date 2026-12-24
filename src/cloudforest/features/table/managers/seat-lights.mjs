@@ -22,27 +22,27 @@ import {
 	readLanternLight,
 } from "../adapters/light-boxes.mjs";
 import { readSeatId } from "../views/acting-seat.mjs";
-import { readMovingSeat } from "./seats.mjs";
+import { readTableTurnSeat } from "./seats.mjs";
 import { tableScene } from "./table-painting.mjs";
-import { readPageViewportClass, gameData } from "../../../game-tables.mjs";
+import { readScreenClass, gameData } from "../../../game-tables.mjs";
 import { findPlaySeat, playing } from "./table-opening.mjs";
 
 let lightSeatOrder;
 // while a played card flies, the light stays as it stood when it was pressed; it moves on when the card has landed
-let holdTurnLight;
+let isTurnLightHeld;
 export function applyTurnLightHold() {
-	holdTurnLight = true;
+	isTurnLightHeld = true;
 }
-export function paintSeatLights() {
-	const seat = readMovingSeat(),
+export function applySeatLights() {
+	const seat = readTableTurnSeat(),
 		box = readTableBox(table);
 	if (!box.width || !isHandTable(table)) return;
 	const surface = { table, findElement, pageDocument };
 	paintLanternMask(
 		surface,
-		findLanternMask(box, readLanternLight(table, findElement)),
+		buildLanternMask(box, readLanternLight(table, findElement)),
 	);
-	if (holdTurnLight) return;
+	if (isTurnLightHeld) return;
 	const seatId = readSeatId(seat);
 	const scene = tableScene?.lights ?? {
 		actor: seatId,
@@ -56,7 +56,7 @@ export function paintSeatLights() {
 	const layout = readBoardViews().layout;
 	const settings = layout.resolveLayoutSettings(
 		gameData.layout,
-		readPageViewportClass(),
+		readScreenClass(),
 		playing?.table.game,
 	);
 	const pool = paintTurnLightState(surface, !wanted.seats.includes(seatId));
@@ -110,15 +110,15 @@ export function applySeatLightOrder(active) {
 	lightSeatOrder = active;
 }
 export function clearTurnLightHold() {
-	holdTurnLight = false;
+	isTurnLightHeld = false;
 }
 
 export function startSeatLights() {
 	lightSeatOrder = [];
-	holdTurnLight = false;
+	isTurnLightHeld = false;
 }
 
-function findLanternMask(bounds, light) {
+function buildLanternMask(bounds, light) {
 	return {
 		x: light.left + light.width / 2 - bounds.left,
 		y: light.top + light.height / 2 - bounds.top,

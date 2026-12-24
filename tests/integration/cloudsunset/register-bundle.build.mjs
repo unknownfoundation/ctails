@@ -80,7 +80,7 @@ it("ships one register-day calculator for live projection and regrouping", () =>
 
 it("ships one declaration for each published urgency calculation", () => {
 	const { readable } = verifiedRegisterBundle();
-	for (const name of ["resolveSoonStep", "resolvePeriodSoon"]) {
+	for (const name of ["resolveEndUrgency", "resolvePeriodUrgencyStep"]) {
 		assert.equal(declarationsNamed(readable, name).length, 1, name);
 	}
 });

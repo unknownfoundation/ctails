@@ -3,7 +3,7 @@ import { findScriptAddress } from "../../../scripts/shared/delivery/script-addre
 import { PAGE_ASSETS } from "../../../scripts/build/render-pages/settings.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
-import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import {
 	ROOT,
@@ -21,8 +21,8 @@ import { listBrowserModulePaths } from "../../../scripts/shared/browser-bundles/
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { buildPages } from "../../../src/cloudforest/pages/compose-pages.mjs";
-import { selectTableWords as tableWords } from "../../../src/cloudforest/pages/render-script-words.mjs";
+import { buildPages } from "../../../src/cloudforest/build/templates/compose-pages.mjs";
+import { selectTableWords as tableWords } from "../../../src/cloudforest/build/templates/render-script-words.mjs";
 
 startPageInputs();
 
@@ -220,7 +220,7 @@ describe("Forest accessibility review", () => {
 			"\nfocusQuiet(card)",
 			{
 				card,
-				narrow: { matches: true },
+				stackedArrangement: { matches: true },
 				PICK: ".pick",
 			},
 		);

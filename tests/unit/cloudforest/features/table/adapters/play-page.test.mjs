@@ -10,7 +10,7 @@ it("reports window and document events with their browser values", () => {
 	bindPlayPage(
 		{ addEventListener: (type, listener) => pageEvents.set(type, listener) },
 		{
-			focusIn: (target) => calls.push(["focus", target]),
+			onFocusIn: (target) => calls.push(["focus", target]),
 			show: (persisted) => calls.push(["show", persisted]),
 			onStorage: (key) => calls.push(["storage", key]),
 		},

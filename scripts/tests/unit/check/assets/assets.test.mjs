@@ -75,7 +75,7 @@ it("names a missing description and a shared asset owner with no site", () => {
 		},
 		"src/shared/assets/mark.svg": SVG,
 		"src/soup/components/bar/bar.mjs": 'const address = "mark.svg";',
-		"src/soup/pages/config.mjs": {},
+		"src/soup/build/config.mjs": {},
 	});
 	assert.equal(result.code, 1);
 	assert.deepEqual(result.lines, [
@@ -173,7 +173,7 @@ describe("assets check", () => {
 				files: { "mark.svg": { is: "a mark", usedBy: ["page"] } },
 			},
 			"src/cloudsunset/assets/mark.svg": SVG,
-			"src/cloudsunset/pages/page.mjs": "drawing('mark');\n",
+			"src/cloudsunset/build/templates/page.mjs": "drawing('mark');\n",
 		};
 		const result = inspectAssets(root);
 
@@ -308,7 +308,7 @@ describe("assets check", () => {
 		"src/shared/assets/icons/s3.svg": SVG,
 		"src/shared/assets/icons/fsx.svg": SVG,
 		"src/shared/assets/icons/gone.svg": SVG,
-		"src/soup/pages/config.mjs": {},
+		"src/soup/build/config.mjs": {},
 		"src/soup/supplements/entry-icons.json": {
 			task: "T-1",
 			holds: "icons",
@@ -319,7 +319,7 @@ describe("assets check", () => {
 			{ id: "gone", name: "gone" },
 		],
 		"src/soup/components/row/row.mjs": `const row = (s) => \`<img src="\${ICONS}\${s.icon}.svg">\`;\n`,
-		"src/tea/pages/config.mjs": {},
+		"src/tea/build/config.mjs": {},
 		...changes,
 	});
 	const readUnnamedFindings = (result) =>
@@ -396,7 +396,7 @@ for (const [name, ignore] of [
 	["unignored", false],
 ])
 	it(`counts a shared asset manifest consumer only in the source population (${name} app)`, () => {
-		const manifest = "src/local/pages/config.mjs";
+		const manifest = "src/local/build/config.mjs";
 		const root = {
 			".gitignore": ignore ? "src/local/\n" : "",
 			[registry]: { licence: "x", files: { "mark.svg": { is: "a mark" } } },

@@ -1,25 +1,23 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildAboutView } from "../../../../../src/cloudsoup/features/about/about-view.mjs";
-import {
-	renderField,
-	renderFieldDay,
-} from "../../../../../src/cloudsoup/pages/field-markup.mjs";
+import { renderFieldDay } from "../../../../../src/cloudsoup/build/templates/field-markup.mjs";
+import { renderField } from "../../../../../src/cloudsoup/build/templates/render-field.mjs";
 import {
 	aboutWords,
 	formatWordPair,
 	renderLabelledWord,
-} from "../../../../../src/cloudsoup/pages/locales.mjs";
+} from "../../../../../src/cloudsoup/build/content/locales.mjs";
 import {
 	renderNamedOutwardLink,
 	renderOutwardLink,
-} from "../../../../../src/cloudsoup/pages/outward-links.mjs";
+} from "../../../../../src/cloudsoup/build/templates/outward-links.mjs";
 import {
 	awsAddresses,
 	bundledAssets,
 	siteIdentity,
-} from "../../../../../src/cloudsoup/pages/read-reference.mjs";
-import { renderNamedSource } from "../../../../../src/cloudsoup/pages/sources.mjs";
+} from "../../../../../src/cloudsoup/build/content/read-reference.mjs";
+import { renderNamedSource } from "../../../../../src/cloudsoup/build/content/sources.mjs";
 
 function renderAbout(assets) {
 	const view = buildAboutView({

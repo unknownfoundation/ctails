@@ -360,7 +360,7 @@ it("requires a tool's named duration to be supplied by command settings", () => 
 
 it("accepts named nested values and keeps family CSS outside a product request", () => {
 	const root = {
-		"src/cloudsoup/pages/config.mjs": {},
+		"src/cloudsoup/build/config.mjs": {},
 		"src/cloudsoup/features/chart.mjs": [
 			"const DISPLAY = Object.freeze({ point: [-48, POINTS[28]], 36: { x: 45 } });",
 			"const radix = Number.parseInt(word, 36);",

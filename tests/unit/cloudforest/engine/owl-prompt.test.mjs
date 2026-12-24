@@ -6,7 +6,7 @@ import {
 	selectNextOwlLine,
 	resolveOwlPrompt as constellateOwl,
 } from "../../../../src/cloudforest/engine/owl-prompt.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { tableSceneFor } from "../../../support/cloudforest/scene-fixture.mjs";
 
 it("T.17 draws a different line when woken again even if the next random value repeats", () => {

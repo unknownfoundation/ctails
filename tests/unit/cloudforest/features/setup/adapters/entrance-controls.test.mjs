@@ -5,7 +5,7 @@ import {
 	isTwinkling,
 	readGrowingGroups,
 	readSetupLogo,
-	writeLogoPressListeners,
+	bindLogoPressListeners,
 	writeLogoTwinkle,
 } from "../../../../../../src/cloudforest/features/setup/adapters/entrance-controls.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
@@ -45,7 +45,7 @@ it("binds replay to an unlinked logo and leaves a linked logo alone", async () =
 					.filter((logo) => !logo.closest("a"))
 			: page.querySelectorAll(selector);
 
-	writeLogoPressListeners(selectAll, (logo) => replayed.push(logo.id));
+	bindLogoPressListeners(selectAll, (logo) => replayed.push(logo.id));
 	await page.getElementById("catalogue").click();
 	assert.deepEqual(replayed, ["catalogue"]);
 	await page.getElementById("linked").click();

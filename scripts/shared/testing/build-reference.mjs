@@ -25,7 +25,7 @@ const require = createRequire(import.meta.url);
 
 const ARCHIVE_LIMIT = 512 * 1024 * 1024;
 const REFERENCE_FILES =
-	/^(?:dist\/|src\/apps\/[^/]+\/dist\/|src\/(?:apps\/)?[^/]+\/(?:build\.json|pages\.(?:json|mjs))$)/;
+	/^(?:dist\/|src\/apps\/[^/]+\/dist\/|src\/(?:apps\/)?[^/]+\/(?:build\.json|page-registry\.(?:json|mjs)|pages\.(?:json|mjs)|parameters\.mjs|(?:pages|build\/registries)\/[a-z][a-z-]*-registry\.mjs|build\/config\.mjs)$)/;
 const BUILT_HTML = /^(?:dist|src\/apps\/[^/]+\/dist)\/.+\.html$/;
 const TRAILING_SLASH = /\/$/;
 
@@ -52,9 +52,10 @@ export const productFiles = (
 	if (dist !== join(root, "dist")) return { dist, files: builtFiles(dist) };
 	const pages = productPages(root, site);
 	const own = builtFiles(join(dist, site)).map((path) => join(site, path));
-	const current = join(root, "src", site, "pages/config.mjs");
+	const current = join(root, "src", site, "build/config.mjs");
 	const config = historical
-		? (referenceSourceFile(root, site, "pages/config.mjs") ??
+		? (referenceSourceFile(root, site, "build/config.mjs") ??
+			referenceSourceFile(root, site, "pages/config.mjs") ??
 			referenceSourceFile(root, site, "build.json"))
 		: existsSync(current)
 			? current
@@ -92,7 +93,16 @@ export const referenceSourceFile = (root, site, name) => {
 	const current = join(root, "src", site, name);
 	const historical = join(root, "src/apps", site, name);
 	const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile();
-	return [current, historical]
+	return [
+		current,
+		historical,
+		...(name === REPOSITORY_LAYOUT.pageRegistry
+			? [
+					join(root, "src", site, "pages.mjs"),
+					join(root, "src/apps", site, "pages.mjs"),
+				]
+			: []),
+	]
 		.map((path) => resolveSourceRecordPath(path, isFile))
 		.find(isFile);
 };

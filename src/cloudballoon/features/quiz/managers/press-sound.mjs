@@ -1,12 +1,13 @@
 // The family sound switch carries the visitor’s preference between sites.
-import { findElement, sound } from "../../../adapters/core.mjs";
+import { CHOICE } from "../consts/quiz-selectors.mjs";
+import { readQuizElement, sound } from "../../../adapters/core.mjs";
 import { isInSiteBar } from "../../../../shared/navigation/bind-site-bar.mjs";
 import { readSiteSoundSwitch } from "../../../../shared/sound/sound-preference.mjs";
 const CONTROL_SELECTOR =
 	'button, summary, input[type="radio"], a.action-button';
 
 export function bindQuizPressSound() {
-	readSiteSoundSwitch(findElement).addEventListener("click", () =>
+	readSiteSoundSwitch(readQuizElement).addEventListener("click", () =>
 		sound.applySoundPreference(!sound.isOn()),
 	);
 	document.addEventListener(
@@ -27,7 +28,7 @@ export function bindQuizPressSound() {
 				control.contains(selection.anchorNode)
 			)
 				return; // a selection, not a press
-			sound.play(control.matches(".qz, .choice") ? "choose" : "soft");
+			sound.play(control.matches(`.qz, ${CHOICE}`) ? "choose" : "soft");
 		},
 		true,
 	);

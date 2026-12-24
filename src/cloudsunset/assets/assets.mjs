@@ -31,21 +31,15 @@ export default {
 		},
 		"drawings/heron-asleep.svg": {
 			is: "the foot's heron asleep, with the bird in flight it becomes at a press",
-			usedBy: ["foot", "scene/views/sky"],
+			usedBy: ["foot"],
 		},
 		"drawings/heron.svg": {
 			is: "the scene's heron: awake (it pecks), asleep once nothing is left, in flight at the third press",
-			usedBy: ["scene/views/sky", "scene/views/sky"],
+			usedBy: ["scene/views/sky"],
 		},
 		"drawings/leave.svg": {
 			is: "the mark after a link that opens a new tab, used from the sprite",
-			usedBy: [
-				"about/about-manager",
-				"register/views/entry-card",
-				"register/views/entry-groups",
-				"foot",
-				"scene/views/hero",
-			],
+			usedBy: ["entry-sources"],
 		},
 		"drawings/letter-tile.svg": {
 			is: "the tile for an entry without an icon, showing the first letter or digit after any leading Amazon or AWS",

@@ -48,7 +48,7 @@ it("requires a traced duration and easing and allows inactive transitions", () =
 const inspectMotion = (declarations) =>
 	inspectNumbers(
 		{
-			"src/cloudsoup/pages/config.mjs": {},
+			"src/cloudsoup/build/config.mjs": {},
 			"src/shared/tokens/scale.tokens.mjs": {
 				items: [
 					{

@@ -4,8 +4,8 @@ import { findScriptAddress } from "../../../scripts/shared/delivery/script-addre
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/pages/paths.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
+import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/build/paths.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import {
 	readTextContent,

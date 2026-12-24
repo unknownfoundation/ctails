@@ -11,7 +11,7 @@ import {
 
 test("the direct frame command selects states from a source registry module", (context) => {
 	const root = buildCheckFixtureTree({
-		"pages.mjs":
+		"page-registry.mjs":
 			'export default { states: [{ page: "selected.html", state: "" }] };',
 	});
 	const entry = fileURLToPath(
@@ -19,7 +19,7 @@ test("the direct frame command selects states from a source registry module", (c
 	);
 	const result = spawnSync(
 		process.execPath,
-		[entry, "9250", root, root, join(root, "pages.mjs")],
+		[entry, "9250", root, root, join(root, "page-registry.mjs")],
 		{ encoding: "utf8" },
 	);
 

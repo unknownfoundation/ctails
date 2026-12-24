@@ -1,14 +1,14 @@
 // The logo keeps a press during its entrance and replays after the entrance finishes.
-import { findElement } from "../../../adapters/core.mjs";
+import { readQuizElement } from "../../../adapters/core.mjs";
 const ENTRANCE = "masthead-aerostat-rise";
 const REPLAY = "mh-again";
 
 export function bindLogoReplay() {
-	const aerostat = findElement(".masthead-large .masthead-aerostat");
+	const aerostat = readQuizElement(".masthead-large .masthead-aerostat");
 	if (!aerostat) return;
 	let replayAfterEntrance = false;
 	let isReplaying = false;
-	const playAgain = () => {
+	const startLogoReplay = () => {
 		isReplaying = true;
 		aerostat.classList.add("is-up", "is-again");
 	};
@@ -16,7 +16,7 @@ export function bindLogoReplay() {
 		if (event.target !== aerostat) return;
 		if (event.animationName === ENTRANCE) {
 			aerostat.classList.add("is-up");
-			if (replayAfterEntrance) playAgain();
+			if (replayAfterEntrance) startLogoReplay();
 			replayAfterEntrance = false;
 		}
 		if (event.animationName === REPLAY) {
@@ -36,6 +36,6 @@ export function bindLogoReplay() {
 				)
 		)
 			replayAfterEntrance = true;
-		else playAgain();
+		else startLogoReplay();
 	});
 }

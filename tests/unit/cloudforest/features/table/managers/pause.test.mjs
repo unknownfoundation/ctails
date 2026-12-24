@@ -57,10 +57,10 @@ function question(playing, { history, notices, warnings } = {}) {
 			playing,
 			pageDocument,
 			table,
-			motionBusy: false,
+			isMotionBusy: false,
 			window: pageWindow,
 			RULES_DEPARTURE,
-			narrow: element(),
+			stackedArrangement: element(),
 			main: { dataset: { screen: "play" } },
 			GAME_LAST_CARD: "last-card",
 			lastCardGame: {},
@@ -80,7 +80,7 @@ function question(playing, { history, notices, warnings } = {}) {
 			DECK_STACK: ".deck",
 			END_GAME: "over",
 			PAUSE_END: "[data-paused-tool=end]",
-			reviewSetup: false,
+			isSetupReviewActive: false,
 			bindReadingSheet: noop,
 			soundOn: false,
 			paintLanternPressed: noop,
@@ -158,7 +158,7 @@ describe("Forest pause controls", () => {
 						ABANDON: "abandon",
 						COVER_PAUSED: "paused",
 						COVER_SLEPT: "slept",
-						pauseShown: true,
+						isPauseShown: true,
 						pageDocument: { getElementById: (id) => nodes[id] },
 						findElement: (selector) => elements[selector],
 						table: { dataset: {}, removeAttribute: noop },
@@ -329,7 +329,7 @@ describe("Forest pause controls", () => {
 				END_GAME: "over",
 				QUESTION_CONTROLS: "button,a[href]",
 				selectElements: () => [second, replacement],
-				narrow: { matches: false },
+				stackedArrangement: { matches: false },
 				tablePauseButton: pause,
 			},
 		);
@@ -395,7 +395,7 @@ describe("Forest pause controls", () => {
 					],
 					`
         readScene=()=>scene;
-        ({applyStoredTableFocus,paintPlaying})`,
+        ({applyStoredTableFocus,applyPlayingPosition})`,
 					{
 						pageDocument,
 						table,
@@ -403,7 +403,7 @@ describe("Forest pause controls", () => {
 						window: Object.assign(new EventTarget(), {
 							CTales: { forestBoards: { focusAfterTableAction } },
 						}),
-						narrow: new EventTarget(),
+						stackedArrangement: new EventTarget(),
 						tablePauseButton: pause,
 						HAND_CARD_ITEM: hand,
 						QUESTION_CONTROLS: "button,a[href]",
@@ -413,10 +413,10 @@ describe("Forest pause controls", () => {
 						SUITS_BUTTON: ".suits button",
 						coverActions: ["pause", "resume"],
 						RESUMED: "resumed",
-						motionBusy: true,
+						isMotionBusy: true,
 						soundOn: false,
 						selectElements: () => mounted,
-						readMovingSeat: () => table,
+						readTableTurnSeat: () => table,
 						questionWindow: { hidden: true },
 						applyTableMotionFreeze() {},
 						paintPlayCover(t) {
@@ -436,14 +436,14 @@ describe("Forest pause controls", () => {
 				pageDocument.activeElement =
 					remembered === "pause button" ? pause : old;
 				paint.applyStoredTableFocus(pause);
-				await paint.paintPlaying(
+				await paint.applyPlayingPosition(
 					{ ...position, covers: ["pause"] },
 					[{ type: "covered" }],
 					"pause",
 				);
 				assert.equal(pageDocument.activeElement, cover);
 				old.visible = false;
-				await paint.paintPlaying(
+				await paint.applyPlayingPosition(
 					{ ...position, covers: [] },
 					[{ type: "resumed" }],
 					"resume",

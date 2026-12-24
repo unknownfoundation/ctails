@@ -1,6 +1,6 @@
 // Reconcile quiz questions and artwork with the indexed area, thread and reference cards.
 import { buildAddress } from "../../../src/shared/addresses/addresses.mjs";
-import { buildCardPagePath } from "../../../src/cloudsoup/pages/paths.mjs";
+import { buildCardPagePath } from "../../../src/cloudsoup/build/paths.mjs";
 import { isRecord } from "../../../src/shared/build/is-record.mjs";
 import {
 	resolveServiceFieldReference,

@@ -4,13 +4,13 @@ import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
-} from "../../../src/cloudsoup/pages/paths.mjs";
+} from "../../../src/cloudsoup/build/paths.mjs";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
@@ -20,7 +20,9 @@ import {
 	DIST,
 } from "../../support/cloudsoup/page-records.mjs";
 
-const registry = readPageRegistry(resolveSourceUrl("src/cloudsoup/pages.mjs"));
+const registry = readPageRegistry(
+	resolveSourceUrl("src/cloudsoup/page-registry.mjs"),
+);
 const sample = JSON.parse(
 	readFileSync(
 		new URL("../../browser/cloudsoup/frames/sample.json", import.meta.url),
@@ -56,7 +58,7 @@ const groupsOn = (nodes, area, path) => {
 	}
 	return main;
 };
-const elements = (path) => [...listMarkupNodes(parse(built(path)))];
+const elements = (path) => [...listMarkupNodes(parseHtml(built(path)))];
 const article = (area, card) => [
 	...listMarkupNodes(cardArticle(built(cardPage(area.id, card.id)), card)),
 ];

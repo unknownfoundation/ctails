@@ -2,7 +2,7 @@
 import { main, pageDocument, table, end } from "../../board-page.mjs";
 import { readPageScreen } from "../../shared/page-screen.mjs";
 
-export function writeTabTitleObserver(update) {
+export function bindTabTitleObserver(update) {
 	new MutationObserver(update).observe(main, {
 		attributes: true,
 		attributeFilter: ["data-screen"],

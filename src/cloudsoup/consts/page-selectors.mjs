@@ -1,0 +1,17 @@
+// The site uses these values in its writers and readers.
+export const LINK = "a[href]";
+export const OVERVIEW_SERVICE_LINK = "a.ov-name";
+export const SIDE_ID = "side";
+export const SIDE = `#${SIDE_ID}`;
+export const DRAWER_ID = "drawer";
+export const DRAWER = `#${DRAWER_ID}`;
+export const TOPBAR_ID = "topbar";
+export const TOPBAR = `#${TOPBAR_ID}`;
+export const SERVICES_ID = "services";
+export const SERVICES = `#${SERVICES_ID}`;
+export const SEARCH_OPEN_ID = "search-open";
+export const SEARCH_OPEN = `#${SEARCH_OPEN_ID}`;
+export const SEARCH_ID = "search";
+export const SEARCH = `#${SEARCH_ID}`;
+export const MAST_ID = "mast";
+export const MAST = `#${MAST_ID}`;

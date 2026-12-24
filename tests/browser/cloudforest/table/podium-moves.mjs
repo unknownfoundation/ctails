@@ -1,14 +1,14 @@
 // Plan a winning review deal so the keyboard sweep spends each press on a legal move.
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import {
 	forest,
 	ruleBook,
-} from "../../../../src/cloudforest/pages/page-data.mjs";
-import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/pages/table-reviews.mjs";
-import { buildCollectReviewPosition } from "../../../../src/cloudforest/pages/collect-review.mjs";
+} from "../../../../src/cloudforest/build/content/page-data.mjs";
+import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/build/review-states/table-reviews.mjs";
+import { buildCollectReviewPosition } from "../../../../src/cloudforest/build/review-states/collect-review.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 

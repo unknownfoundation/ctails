@@ -1,7 +1,7 @@
 // returns visible hand marks with the edge-rounding pixel.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { measureSeats } from "../../../../../../src/cloudforest/features/table/adapters/seat-measurements.mjs";
+import { readSeatMeasurements } from "../../../../../../src/cloudforest/features/table/adapters/seat-measurements.mjs";
 
 it("returns visible hand marks with the edge-rounding pixel", () => {
 	const mark = {
@@ -15,7 +15,7 @@ it("returns visible hand marks with the edge-rounding pixel", () => {
 		querySelector: () => ({ getBoundingClientRect: () => ({ height: 27 }) }),
 	};
 	const card = { querySelectorAll: () => [{ offsetWidth: 0 }, mark] };
-	assert.deepEqual(measureSeats([seat], [[card]]), {
+	assert.deepEqual(readSeatMeasurements([seat], [[card]]), {
 		plateHeights: [27],
 		marks: [[[{ x: 3, y: 4, width: 10, height: 8, isCaption: true }]]],
 	});

@@ -384,13 +384,25 @@ export default {
 					$value: "96px",
 				},
 				{
+					name: "--cloud-ratio-width",
+					$value: "49",
+					$type: "number",
+				},
+				{
+					name: "--cloud-ratio-height",
+					$value: "33",
+					$type: "number",
+				},
+				{
 					name: "--flag-foot",
-					$value: "calc(var(--flag-w) * 33 / 49 * 0.4)",
+					$value:
+						"calc(var(--flag-w) * var(--cloud-ratio-height) / var(--cloud-ratio-width) * 0.4)",
 					$description: "the pole stands in the cloud, under its top",
 				},
 				{
 					name: "--flag-from",
-					$value: "calc(var(--flag-w) * 33 / 49)",
+					$value:
+						"calc(var(--flag-w) * var(--cloud-ratio-height) / var(--cloud-ratio-width))",
 					$description: "the flag's cloud rises its own height into place",
 				},
 				{
@@ -403,7 +415,8 @@ export default {
 				},
 				{
 					name: "--part-w",
-					$value: "calc(var(--part-h) * 49 / 33)",
+					$value:
+						"calc(var(--part-h) * var(--cloud-ratio-width) / var(--cloud-ratio-height))",
 				},
 				{
 					name: "--part-tail",
@@ -451,7 +464,7 @@ export default {
 				},
 				{
 					$comment:
-						"the burner (a press on the aerostat): a step up is a fifth of the aerostat's height, each next press of one burn a\n     quarter of a step more; up over 900 ms, the flame burns 1400 ms after the last press, down over 1400 ms for each\n     height of the aerostat it has to fall (never under 1400 ms, never over three and a half times that)",
+						"Burner motion: successive presses grow the lift, and the fall duration follows the distance travelled",
 				},
 				{
 					name: "--puff-step",
@@ -496,7 +509,7 @@ export default {
 				},
 				{
 					$comment:
-						"sound (src/sound.js): lengths read by the script; not motion",
+						"The playback script reads these sound lengths to time audible cues independently of visual motion.",
 				},
 				{
 					name: "--snd-strike",

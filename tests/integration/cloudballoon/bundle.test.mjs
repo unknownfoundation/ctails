@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { page as renderPage } from "../../../src/cloudballoon/pages/page.mjs";
+import { renderQuizPage as renderPage } from "../../../src/cloudballoon/build/templates/page.mjs";
 import { buildProductPageBundle } from "../../../scripts/shared/browser-bundles/build-product-page-bundle.mjs";
 import { listBrowserScriptSourcePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
 import { openQuizPage } from "../../support/cloudballoon/startup-page.mjs";
@@ -57,14 +57,14 @@ it("The page builder takes the engine with the existing Balloon features and adm
 		"scripts/shared/config/bundles.mjs",
 		"src/shared/config/keyboard.mjs",
 		app + "config/keyboard.mjs",
-		app + "pages.mjs",
+		app + "page-registry.mjs",
 		app + "parameters.mjs",
-		app + "pages/config.mjs",
+		app + "build/config.mjs",
 		...inputs,
 	]);
 	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	writeFileSync(
-		buildSourceFileReader(root).locate(app + "pages/config.mjs"),
+		buildSourceFileReader(root).locate(app + "build/config.mjs"),
 		buildPageSettingsSource(manifest),
 	);
 	writeSourceFiles(root);

@@ -256,7 +256,7 @@ it("uses the part declaration's source address for an invalid list and permits a
 		empty,
 	);
 	assert.deepEqual(findings, [
-		"NOREAD src/cloudsoup/pages/config.mjs: invalid parts declaration",
+		"NOREAD src/cloudsoup/build/config.mjs: invalid parts declaration",
 	]);
 });
 
@@ -336,7 +336,7 @@ it("adds page results and the exact counts from both held sites", () => {
 
 it("reports the pages and registrations a single held site passes to its judge", () => {
 	const checkContext = buildEvidenceContext({
-		"src/cloudsoup/pages/config.mjs": {
+		"src/cloudsoup/build/config.mjs": {
 			parts: {
 				out: "cloudsoup/parts",
 				files: [{ name: "rows", source: "input/rows.js" }],
@@ -366,7 +366,7 @@ it("reports the pages and registrations a single held site passes to its judge",
 it("reports missing page evidence from both page and delivery judges", () => {
 	const checkContext = buildEvidenceContext(
 		{
-			"src/cloudsoup/pages/config.mjs": {},
+			"src/cloudsoup/build/config.mjs": {},
 			"dist/cloudsoup/view.js": "const view = true;",
 		},
 		["cloudsoup"],
@@ -456,7 +456,7 @@ it("skips review-case text in a review build and still checks the reader's page"
 	const check = (readerPage, flags) =>
 		inspectReviewText(
 			{
-				"src/cloudsoup/pages/config.mjs": {},
+				"src/cloudsoup/build/config.mjs": {},
 				"src/cloudsoup/locales/sample.json": { heading: "A reader heading" },
 				"scripts/check/texts/settings.mjs": [],
 				[soup]: buildPageMarkup(readerPage),

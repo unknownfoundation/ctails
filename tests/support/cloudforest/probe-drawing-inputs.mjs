@@ -14,16 +14,16 @@ import * as playingSeatDrawing from "../../../src/cloudforest/features/table/vie
 import * as playingTableDrawing from "../../../src/cloudforest/features/table/views/playing-table.mjs";
 import * as flightPlaces from "../../../src/cloudforest/features/table/adapters/flight-places.mjs";
 import {
-	startCreatureMove,
-	stopCreatureMove,
+	startCreatureAnimation,
+	stopCreatureAnimation,
 } from "../../../src/cloudforest/features/table/managers/creature-gesture.mjs";
 import {
-	writeCreaturePressListeners,
+	bindCreaturePressListeners,
 	isCreatureMoving,
 	isOwlCreature,
 } from "../../../src/cloudforest/features/table/adapters/creature-controls.mjs";
 import {
-	writeOutsideCardPressListener,
+	bindOutsideCardPressListener,
 	hasLiftedCard,
 	isTableHidden,
 	readCollectMainAction,
@@ -122,12 +122,12 @@ import {
 } from "../../../src/cloudforest/features/table/views/pile-place.mjs";
 import {
 	bindQuestionControls,
-	findQuestionFocus,
+	readQuestionFocus,
 	readQuestionHeading,
 } from "../../../src/cloudforest/features/table/adapters/question-controls.mjs";
 import {
 	isControlDisabled,
-	paintControlDisabled,
+	writeControlDisabled,
 } from "../../../src/cloudforest/features/table/adapters/table-controls.mjs";
 import { readSeatId } from "../../../src/cloudforest/features/table/views/acting-seat.mjs";
 import { readHandWidths } from "../../../src/cloudforest/features/table/adapters/table-box.mjs";
@@ -158,7 +158,7 @@ import {
 	isPageFocus,
 	readTableFocus,
 	isVisiblePlayTarget,
-	writeHandoverListeners,
+	bindHandoverListeners,
 } from "../../../src/cloudforest/features/table/adapters/focus-controls.mjs";
 import {
 	showPlayFocus,
@@ -174,7 +174,7 @@ import {
 	readStartFields,
 } from "../../../src/cloudforest/features/setup/adapters/setup-fields.mjs";
 import {
-	writeLogoPressListeners,
+	bindLogoPressListeners,
 	isTwinkling,
 	readGrowingGroups,
 	readSetupLogo,
@@ -208,11 +208,11 @@ const drawings = {
 	paintBoardState,
 	readBoardPanel,
 	readPreviousBoardState,
-	writeCreaturePressListeners,
-	stopCreatureMove,
+	bindCreaturePressListeners,
+	stopCreatureAnimation,
 	isCreatureMoving,
 	isOwlCreature,
-	writeOutsideCardPressListener,
+	bindOutsideCardPressListener,
 	paintClearedCardLifts,
 	hasLiftedCard,
 	isTableHidden,
@@ -273,11 +273,11 @@ const drawings = {
 	paintSuitControls,
 	paintSuitHeading,
 	bindQuestionControls,
-	findQuestionFocus,
+	readQuestionFocus,
 	readQuestionHeading,
 	isQuestionHidden,
 	isControlDisabled,
-	paintControlDisabled,
+	writeControlDisabled,
 	readTableControl,
 	readTableControlKind,
 	checkNarrowReviewSeat,
@@ -301,7 +301,7 @@ const drawings = {
 	startElementAnimation,
 	readRemountedFocus,
 	isPageFocus,
-	writeHandoverListeners,
+	bindHandoverListeners,
 	showPlayFocus,
 	showQuietFocus,
 	readPausePointer,
@@ -309,7 +309,7 @@ const drawings = {
 	readCardNameFields,
 	bindStartPress,
 	readStartFields,
-	writeLogoPressListeners,
+	bindLogoPressListeners,
 	stopGrowth,
 	isTwinkling,
 	readGrowingGroups,
@@ -339,11 +339,11 @@ export const readDrawingInputs = (sandbox) => ({
 			event,
 			sandbox.Node?.DOCUMENT_POSITION_FOLLOWING,
 		),
-	startCreatureMove: (creature, findElement) =>
-		startCreatureMove(creature, findElement, sandbox.CSSAnimation),
+	startCreatureAnimation: (creature, findElement) =>
+		startCreatureAnimation(creature, findElement, sandbox.CSSAnimation),
 	focusPlay: (element) =>
-		showPlayFocus(element, sandbox.pageDocument, sandbox.narrow),
-	focusQuiet: (element) => showQuietFocus(element, sandbox.narrow),
+		showPlayFocus(element, sandbox.pageDocument, sandbox.stackedArrangement),
+	focusQuiet: (element) => showQuietFocus(element, sandbox.stackedArrangement),
 	isSetupOpen: () => !setupControls.isSetupHidden(sandbox.setupDialogElement),
 	isTableLayerOpen: () =>
 		isQuestionShowing(sandbox.questionWindow) || sandbox.table?.dataset?.cover,
@@ -352,7 +352,7 @@ export const readDrawingInputs = (sandbox) => ({
 		setupControls.readSelectedGame(sandbox.setupDialogElement),
 	readReplayControl: (page = sandbox.pageDocument) =>
 		page.getElementById("end-again"),
-	readSetupNames: (dialog = sandbox.setupDialogElement) =>
+	readSetupNameSuggestions: (dialog = sandbox.setupDialogElement) =>
 		sandbox
 			.selectElements(sandbox.NAME_INPUT, dialog)
 			.map((field) => field.placeholder),

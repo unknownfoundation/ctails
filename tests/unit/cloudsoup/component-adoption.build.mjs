@@ -4,20 +4,20 @@ import { describe, it } from "node:test";
 import {
 	areas as AREAS,
 	bundledAssets as ASSETS,
-} from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/pages/paths.mjs";
+} from "../../../src/cloudsoup/build/content/read-reference.mjs";
+import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/build/paths.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes as readNodes,
 } from "../../../src/shared/build/html.mjs";
-import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
+import { buildSearchPayload as searchIndex } from "../../../src/cloudsoup/build/content/search-index.mjs";
 import { built, cardArticle } from "../../support/cloudsoup/page-records.mjs";
 
 const storage = AREAS.find((area) => area.id === "storage");
 const s3 = storage.services.find((card) => card.id === "amazon-s3");
-const elements = (markup) => [...readNodes(parse(markup))];
+const elements = (markup) => [...readNodes(parseHtml(markup))];
 const hasClass = (node, name) =>
 	node?.attributes?.class?.split(" ").includes(name);
 const byId = (nodes, id) => nodes.find((node) => node.attributes?.id === id);

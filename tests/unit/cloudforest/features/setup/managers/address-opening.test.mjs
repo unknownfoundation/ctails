@@ -177,7 +177,7 @@ async function startAddressOpening(
 		applyAskedAreas: (areas) => calls.push("areas " + areas.join(",")),
 		showSetup: (page, game) => calls.push("setup " + page + " " + game),
 		showRules: (game, opener) => calls.push("rules " + game + " " + opener),
-		named: (name) => calls.push("name " + name.value),
+		applySeatNameLabels: (name) => calls.push("name " + name.value),
 	};
 	await runForestModules(
 		["board-page.mjs", "features/setup/managers/address-opening.mjs"],

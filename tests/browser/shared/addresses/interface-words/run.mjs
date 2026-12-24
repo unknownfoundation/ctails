@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { listProducts } from "../../../../../src/shared/build/places.mjs";
+import { listProductsByName } from "../../../../../src/shared/build/places.mjs";
 import { PSEUDO_BUILD } from "../../../../../scripts/build/pseudo-locale/settings.mjs";
 import { WEIGHT_BUDGETS_FILE } from "../../../../../scripts/shared/config/repository-layout.mjs";
 import { readContentAttributes } from "../../../../../scripts/check/interface-words/read-source-words.mjs";
@@ -249,8 +249,10 @@ export const runInterfaceWordCommand = async (args) => {
 				root: { type: "string", default: ROOT },
 			},
 		});
-		if (extra || (product !== "all" && !listProducts().includes(product)))
-			throw new Error("choose all or one of " + listProducts().join(", "));
+		if (extra || (product !== "all" && !listProductsByName().includes(product)))
+			throw new Error(
+				"choose all or one of " + listProductsByName().join(", "),
+			);
 		const port = Number(values.port);
 		if (!/^\d+$/.test(values.port) || port < 1 || port > LAST_PORT)
 			throw new Error("invalid debugging port " + values.port);
@@ -259,7 +261,7 @@ export const runInterfaceWordCommand = async (args) => {
 			values.shard && "--shard=" + values.shard,
 		].filter(Boolean);
 		const pick = stateSelector(selection);
-		const products = product === "all" ? listProducts() : [product];
+		const products = product === "all" ? listProductsByName() : [product];
 		const select =
 			values.plant && !values.only
 				? (states) => pick(states).slice(0, 1)

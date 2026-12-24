@@ -61,7 +61,7 @@ const checkSourceUses = (part, modules, { product, registered, findings }) => {
 	for (const { name, line } of readParameterUses(modules.get(part), modules)) {
 		if (!registered.has(name))
 			findings.push(
-				`${part}:${line}: query parameter "${name}" is absent from src/${product}/pages.mjs`,
+				`${part}:${line}: query parameter "${name}" is absent from src/${product}/page-registry.mjs`,
 			);
 	}
 };
@@ -140,7 +140,7 @@ const checkPart = (part, source, { product, reads, registered, findings }) => {
 		reads.add(name);
 		if (!registered.has(name))
 			findings.push(
-				`${part}: reads ${node.object.name}.${name}, which src/${product}/pages.mjs does not register`,
+				`${part}: reads ${node.object.name}.${name}, which src/${product}/page-registry.mjs does not register`,
 			);
 	}
 };
@@ -178,9 +178,9 @@ export const runParams = (
 		[
 			parametersRead,
 			"registered parameters",
-			"no pages.mjs registers a parameter",
+			"no page-registry.mjs registers a parameter",
 		],
-		[partsRead, "script parts", "no pages/config.mjs lists a script part"],
+		[partsRead, "script parts", "no build/config.mjs lists a script part"],
 	]);
 };
 
@@ -222,13 +222,13 @@ const checkProductParameters = (
 		checkSourceUses(path, modules, { product, registered, findings });
 	if (soundParam && !registered.has(soundParam))
 		findings.push(
-			`src/${product}/pages.mjs: registers no "${soundParam}", which the family's sound reads`,
+			`src/${product}/page-registry.mjs: registers no "${soundParam}", which the family's sound reads`,
 		);
 	if (soundParam) reads.add(soundParam);
 	for (const name of registered)
 		if (!reads.has(name))
 			findings.push(
-				`src/${product}/pages.mjs: registers "${name}", which no part of its script reads`,
+				`src/${product}/page-registry.mjs: registers "${name}", which no part of its script reads`,
 			);
 	return { parameters: registered.size, parts: parts.length };
 };

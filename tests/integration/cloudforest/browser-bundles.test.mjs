@@ -5,6 +5,7 @@ import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-lay
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import {
 	copyFixtureFiles,
+	listSourceNames,
 	resolveSourceUrl,
 	ROOT,
 } from "../../../scripts/shared/testing/roots.mjs";
@@ -24,10 +25,10 @@ import {
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
-import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	writeSourceFiles,
 	buildPageSettingsSource,
@@ -62,15 +63,18 @@ function bundleFixture(t) {
 		"src/shared/build/read-registered-queries.mjs",
 		"src/shared/build/is-record.mjs",
 		"scripts/shared/browser-bundles/build-product-page-bundle.mjs",
-		app + "pages/config.mjs",
-		app + "pages.mjs",
+		app + "build/config.mjs",
+		app + "page-registry.mjs",
+		...listSourceNames(app + "build/registries")
+			.filter((name) => name.endsWith("-registry.mjs"))
+			.map((name) => app + "build/registries/" + name),
 		app + "parameters.mjs",
 		app + "config/keyboard.mjs",
 		"src/shared/config/keyboard.mjs",
 		...parts,
 	]);
 	writeFileSync(
-		join(root, app, "pages/config.mjs"),
+		join(root, app, "build/config.mjs"),
 		buildPageSettingsSource(manifest),
 	);
 	writeSourceFiles(root);
@@ -118,7 +122,7 @@ it("The page builder keeps the scheduled games and table layout out of the openi
 	}
 	const sharedLayoutInputs = new Set([
 		"src/cloudforest/features/table/engine/layout/laid-tilt.mjs",
-		"src/cloudforest/shared/screen-class.mjs",
+		"src/cloudforest/features/layout/screen-class.mjs",
 	]);
 	for (const deferred of listBrowserModulePaths(
 		ROOT,
@@ -222,7 +226,9 @@ it("the board core keeps both single and multiple DOM queries after initializati
 });
 
 it("RR.01 the Forest opening head treats typed fixtures as public visits unless opted in", () => {
-	const module = resolveSourceUrl("src/cloudforest/pages/early-opening.mjs");
+	const module = resolveSourceUrl(
+		"src/cloudforest/build/templates/early-opening.mjs",
+	);
 	for (const [review, reserved] of [
 		[false, false],
 		[true, true],

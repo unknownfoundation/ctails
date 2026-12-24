@@ -1,3 +1,4 @@
+import { IN_VIEW_SHARE } from "../../../../../../src/cloudsunset/features/scene/config/scene-motion.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readGroupDrawings } from "../../../../../../src/cloudsunset/features/register/register.mjs";
@@ -34,4 +35,8 @@ test("the observer reports a full exit as well as the playing threshold", (t) =>
 	const page = registerFixture(t, { observes: true });
 	bindGroupDrawings(readGroupDrawings, page.browser);
 	assert.deepEqual(page.observers[0].options.threshold, [0, 0.6]);
+});
+
+test("a group retains its visible share threshold", () => {
+	assert.equal(IN_VIEW_SHARE, 0.6);
 });

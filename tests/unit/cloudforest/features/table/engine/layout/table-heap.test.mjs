@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import assert from "node:assert/strict";
 

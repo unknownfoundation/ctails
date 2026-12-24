@@ -19,7 +19,7 @@
 	top: calc(var(--fam-bar-h) + var(--hair));
 	height: var(--part-h);
 	width: auto;
-	aspect-ratio: 49 / 33;
+	aspect-ratio: var(--cloud-ratio-width) / var(--cloud-ratio-height);
 	overflow: visible;
 }
 .parting-cloud-left {
@@ -54,7 +54,7 @@
 		bottom: var(--part2-foot);
 		left: calc(var(--page-edge) + var(--card-w) + var(--s-4));
 		width: auto;
-		aspect-ratio: 49 / 33;
+		aspect-ratio: var(--cloud-ratio-width) / var(--cloud-ratio-height);
 		overflow: visible;
 		--part-out: var(--part2-out);
 	}

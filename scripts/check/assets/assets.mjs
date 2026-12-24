@@ -26,13 +26,25 @@ const LISTED_BY = "listedBy";
 const SCRIPT = /\.(m?js)$/;
 const DRAWING_CALLS = new Set(["drawing", "renderDrawing"]);
 const SOURCE = /\.(m?js|html|css)$/;
+const BUILD_SHELVES = new Set([
+	"templates",
+	"content",
+	"review-states",
+	"registries",
+]);
 // Relative owner names let a module’s source role witness the registered owner.
 const readSourceOwners = (sourceFolder, code) => {
 	const owners = new Set();
 
 	for (const file of code) {
 		const members = relative(sourceFolder, file).split(sep);
-		if (members.length > 1) members.shift();
+		if (members.length > 1) {
+			const role = members.shift();
+			if (role === "build") {
+				owners.add(role);
+				if (BUILD_SHELVES.has(members[0])) members.shift();
+			}
+		}
 		const member = members.join("/");
 		if (JAVASCRIPT_EXTENSION.test(member))
 			owners.add(member.replace(JAVASCRIPT_EXTENSION, ""));

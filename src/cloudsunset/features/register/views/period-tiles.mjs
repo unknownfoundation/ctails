@@ -1,6 +1,7 @@
 // The tiles: what has already ended by the day, and what ends in each period ahead; five tiles of one width, each its
 // count and its words on two fixed lines.
-import { SOON_STEPS } from "../engine/urgency.mjs";
+import { TILE_BY_WORD } from "../consts/register-selectors.mjs";
+import { URGENCY_STEPS } from "../engine/urgency.mjs";
 
 // the key of the word of each step of how soon an end is
 const SOON_WORDS = Object.freeze({
@@ -18,7 +19,7 @@ function renderTiles(
 	checkedOn,
 	{ formatDayMonthYear, renderRewritableDay, renderLabelledWord },
 ) {
-	const goneDay = renderLabelledWord("tile.by", {
+	const goneDay = renderLabelledWord(TILE_BY_WORD, {
 		attrs: ' class="cell-when"',
 		fill: { date: renderRewritableDay(checkedOn) },
 		sources: { date: { day: checkedOn } },
@@ -46,7 +47,7 @@ function renderTiles(
 // the key to the scale of how soon: each step's colour beside its word, so the colour of a row, a tile and a plate is
 // read without being guessed
 function renderSoonKey(renderLabelledWord) {
-	const steps = SOON_STEPS.map((step) => {
+	const steps = URGENCY_STEPS.map((step) => {
 		if (!Object.hasOwn(SOON_WORDS, step))
 			throw new Error(`the key has no word for the step ${step}`);
 		return `<li data-soon="${step}">${renderLabelledWord(SOON_WORDS[step])}</li>`;

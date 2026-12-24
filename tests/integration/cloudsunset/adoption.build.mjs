@@ -6,15 +6,15 @@ import { describe, it } from "node:test";
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import { GROUP_AHEAD as STATE_AHEAD } from "../../../src/cloudsunset/consts/register-vocabulary.mjs";
-import { renderEntryCard as renderCard } from "../../../src/cloudsunset/pages/render-entry-card.mjs";
-import { parse, readTextContent } from "../../../src/shared/build/html.mjs";
+import { renderEntryCard as renderCard } from "../../../src/cloudsunset/build/templates/render-entry-card.mjs";
+import { parseHtml, readTextContent } from "../../../src/shared/build/html.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { resolveSourcePageAddress } from "../../../src/shared/sources/source-addresses.mjs";
 import { elementDescendants as elements } from "../../support/cloudsunset/element-descendants.mjs";
 import { readSunsetFile as read } from "../../support/cloudsunset/read-sunset-file.mjs";
 
 const html = read("../../dist/cloudsunset/index.html");
-const page = parse(html);
+const page = parseHtml(html);
 const css = read("../../dist/cloudsunset/cloudsunset.css");
 const all = elements(page);
 const byId = (id) => all.find((node) => node.attributes.id === id);
@@ -275,7 +275,8 @@ describe("Cloud Sunset family adoption", () => {
 				record,
 			};
 		}
-		const anchorsOf = (entry) => links(parse(renderCard(entry, STATE_AHEAD)));
+		const anchorsOf = (entry) =>
+			links(parseHtml(renderCard(entry, STATE_AHEAD)));
 		const namesOf = (entry) => anchorsOf(entry).map(readTextContent);
 
 		it("names a page by its role: a documentation page, a lifecycle list, a support page", () => {
@@ -403,7 +404,7 @@ describe("Cloud Sunset family adoption", () => {
 
 		it("shows the day a person read the source announcement beside it, said as now, and nowhere else", () => {
 			const day = "2026-11-21";
-			const withDay = parse(
+			const withDay = parseHtml(
 				renderCard(
 					madeUpEntry({
 						stands_on: "announcement",
@@ -436,7 +437,7 @@ describe("Cloud Sunset family adoption", () => {
 		});
 
 		it("shows no read day and no sign of confirmation on a source announcement nobody has read yet", () => {
-			const unread = parse(
+			const unread = parseHtml(
 				renderCard(
 					madeUpEntry({
 						stands_on: "nothing-yet",
@@ -458,7 +459,7 @@ describe("Cloud Sunset family adoption", () => {
 		});
 
 		it("shows no read day and no sign of a source on further reading, though the record holds a day", () => {
-			const reading = parse(
+			const reading = parseHtml(
 				renderCard(
 					madeUpEntry({
 						stands_on: "nothing-yet",

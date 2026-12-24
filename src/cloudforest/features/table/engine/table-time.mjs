@@ -1,10 +1,28 @@
 // Settles active play and answer durations against supplied monotonic instants.
 
+import {
+	COVER_REASON_PAUSE,
+	ACTION_HIDE,
+	ACTION_PAUSE,
+	ACTION_SLEEP,
+	COVER_REASON_AWAY,
+	COVER_REASON_SLEEP,
+	ACTION_VISIBLE,
+	ACTION_WAKE,
+	ACTION_RESUME,
+} from "../../../consts/game-vocabulary.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 export const CHECKPOINT_MS = 5000;
 
-const openCovers = { pause: "pause", hide: "away", sleep: "sleep" };
-const closeCovers = { visible: "away", wake: "sleep" };
+const openCovers = {
+	[ACTION_PAUSE]: COVER_REASON_PAUSE,
+	[ACTION_HIDE]: COVER_REASON_AWAY,
+	[ACTION_SLEEP]: COVER_REASON_SLEEP,
+};
+const closeCovers = {
+	[ACTION_VISIBLE]: COVER_REASON_AWAY,
+	[ACTION_WAKE]: COVER_REASON_SLEEP,
+};
 
 export function buildInitialTime(now, seats = []) {
 	if (!Number.isFinite(now)) throw new Error("Invalid monotonic instant");
@@ -55,20 +73,9 @@ export function applyElapsedTime(
 		const thresholds = [...new Set([...table.signalSeconds, ...ticks, 0])].sort(
 			(first, second) => second - first,
 		);
-		for (const seconds of thresholds) {
-			const threshold = seconds * MILLISECONDS_PER_SECOND;
-			if (
-				before <= threshold ||
-				table.answerLeftMs > threshold ||
-				table.signalsSent.includes(seconds)
-			)
-				continue;
-			table.signalsSent.push(seconds);
-			if (table.signalSeconds.includes(seconds))
-				events.push({ type: "signal", seconds });
-			if (ticks.includes(seconds)) events.push({ type: "tick", seconds });
-			if (seconds === 0) events.push({ type: "timeUp", id: table.question.id });
-		}
+		const signals = buildCrossedSignals(table, { before, ticks, thresholds });
+		table.signalsSent.push(...signals.sent);
+		events.push(...signals.events);
 	}
 	return events;
 }
@@ -79,20 +86,21 @@ export function applyCoverChange(table, type, now) {
 		const reason = openCovers[type];
 		if (table.covers.includes(reason)) return false;
 		table.covers.push(reason);
-		if (type === "hide") table.visible = false;
+		if (type === ACTION_HIDE) table.visible = false;
 		table.runningSince = null;
 		delete table.answerDeadline;
 	} else if (Object.hasOwn(closeCovers, type)) {
 		const reason = closeCovers[type];
 		if (!table.covers.includes(reason)) return false;
 		table.covers = table.covers.filter((coverReason) => coverReason !== reason);
-		if (!table.covers.includes("pause")) table.covers.push("pause");
-		if (type === "visible") table.visible = true;
-	} else if (type === "resume") {
+		if (!table.covers.includes(COVER_REASON_PAUSE))
+			table.covers.push(COVER_REASON_PAUSE);
+		if (type === ACTION_VISIBLE) table.visible = true;
+	} else if (type === ACTION_RESUME) {
 		if (
 			!table.visible ||
 			table.covers.length !== 1 ||
-			table.covers[0] !== "pause"
+			table.covers[0] !== COVER_REASON_PAUSE
 		)
 			return false;
 		table.covers = [];
@@ -100,4 +108,27 @@ export function applyCoverChange(table, type, now) {
 	} else return false;
 	if (wasStopped && table.runningSince !== null) delete table.answerDeadline;
 	return true;
+}
+
+function buildCrossedSignals(
+	{ answerLeftMs, signalsSent, signalSeconds, question },
+	{ before, ticks, thresholds },
+) {
+	const sent = [];
+	const events = [];
+	for (const seconds of thresholds) {
+		const threshold = seconds * MILLISECONDS_PER_SECOND;
+		if (
+			before <= threshold ||
+			answerLeftMs > threshold ||
+			signalsSent.includes(seconds)
+		)
+			continue;
+		sent.push(seconds);
+		if (signalSeconds.includes(seconds))
+			events.push({ type: "signal", seconds });
+		if (ticks.includes(seconds)) events.push({ type: "tick", seconds });
+		if (seconds === 0) events.push({ type: "timeUp", id: question.id });
+	}
+	return { sent, events };
 }

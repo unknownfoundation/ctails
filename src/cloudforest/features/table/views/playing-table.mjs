@@ -4,9 +4,8 @@ import {
 	CARD_FIGURE,
 	OPENING_DEAL,
 	PAGE_HEADING,
+	OPEN_RULES_CONTROLS,
 } from "../consts/table-markup.mjs";
-
-export const isPlayingQuestionHidden = (question) => question.hidden;
 
 export const readPlayingFocus = (page) => page.activeElement;
 
@@ -33,9 +32,7 @@ export function paintOpeningDeal(table) {
 }
 
 export function paintCollectRulesAddress(page, hash) {
-	for (const link of page.querySelectorAll(
-		"#rules-open, [data-paused-tool=rules]",
-	))
+	for (const link of page.querySelectorAll(OPEN_RULES_CONTROLS))
 		link.hash = hash;
 }
 

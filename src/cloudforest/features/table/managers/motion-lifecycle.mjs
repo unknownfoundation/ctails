@@ -1,6 +1,6 @@
 // Covers freeze active motion.
 import { readMilliseconds, readToken } from "../../../adapters/token-reads.mjs";
-import { motionBusy, startTrackedMotion } from "./table-motion.mjs";
+import { isMotionBusy, startTrackedMotion } from "./table-motion.mjs";
 import { schedulePageTask } from "../../../adapters/page-lifecycle.mjs";
 import {
 	hasAnimationSupport,
@@ -10,11 +10,14 @@ import {
 export function scheduleMotionTask(fn, at) {
 	schedulePageTask(fn, at);
 }
-export function startAnimation(element, frames, dur, ease) {
+export function startAnimation(element, frames, durationToken, easingToken) {
 	if (!hasAnimationSupport(element)) return Promise.resolve();
-	const timing = { duration: readMilliseconds(dur), easing: readToken(ease) };
+	const timing = {
+		duration: readMilliseconds(durationToken),
+		easing: readToken(easingToken),
+	};
 	return (
-		motionBusy
+		isMotionBusy
 			? startTrackedMotion(element, frames, timing)
 			: startElementAnimation(element, frames, timing)
 	).finished.catch(() => {});

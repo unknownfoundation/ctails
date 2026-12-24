@@ -4,6 +4,12 @@ import { isVerdictConsistentWithPicks } from "../questions/choice-sampling.mjs";
 import {
 	VERDICT_RIGHT,
 	STATE_QUESTION,
+	ANSWERS_PICK,
+	PHASE_CHOOSE,
+	PHASE_SHOWN,
+	PHASE_JUDGED,
+	ACTION_NEXT,
+	ACTION_CHOOSE,
 } from "../../../../consts/game-vocabulary.mjs";
 import { countFlashBoards } from "./flash-supply.mjs";
 
@@ -39,8 +45,8 @@ export function findFlashQuestionForSlot({
 export function buildFlashGame({
 	GAME: game,
 	findClockwiseSeat,
-	flashBoardQuestions: selectFlashBoardQuestions,
-	flashBoardSize: findFlashBoardSize,
+	selectFlashBoardQuestions,
+	findFlashBoardSize,
 	buildFlashSupply,
 }) {
 	function applyLaidBoard(table, play, ordered, index) {
@@ -71,7 +77,7 @@ export function buildFlashGame({
 			if (index + 1 === total) return play.applyGameEnd("board-empty");
 			applyLaidBoard(table, play, ordered, index + 1);
 		}
-		table.phase = "choose";
+		table.phase = PHASE_CHOOSE;
 		table.turnSeat = findClockwiseSeat(table, table.turnSeat, 1);
 		play.applyEvent("turnOpened", { seat: table.turnSeat });
 	}
@@ -80,9 +86,9 @@ export function buildFlashGame({
 		id: game.flash,
 		prepare: buildFlashSupply,
 		endReasons: ["board-empty"],
-		phases: ["choose", STATE_QUESTION, "shown", "judged"],
+		phases: [PHASE_CHOOSE, STATE_QUESTION, PHASE_SHOWN, PHASE_JUDGED],
 		deal(table, play, { ordered }) {
-			table.phase = "choose";
+			table.phase = PHASE_CHOOSE;
 			applyLaidBoard(table, play, ordered, 0);
 			play.applyEvent("turnOpened", { seat: table.turnSeat });
 		},
@@ -225,13 +231,13 @@ function isFlashCheckpointValid(
 			question.seats[0] !== turnSeat ||
 			table.phase !==
 				(question.judged
-					? "judged"
+					? PHASE_JUDGED
 					: question.revealed
-						? "shown"
+						? PHASE_SHOWN
 						: STATE_QUESTION))
 	)
 		return false;
-	if (!question && table.phase !== "choose") return false;
+	if (!question && table.phase !== PHASE_CHOOSE) return false;
 
 	const opened = opening();
 	if (
@@ -270,30 +276,17 @@ function requireValidFlashReplay(
 	const openings =
 		question && !question.judged ? [...results, question] : results;
 	const findReplayedChoices =
-		table.way === "pick" ? replayChoices(opened) : () => [];
+		table.way === ANSWERS_PICK ? replayChoices(opened) : () => [];
 	for (const [index, row] of openings.entries()) {
 		const boardIndex = Math.floor(index / size);
 		const slot = Number(row.slotId?.split("-").at(-1));
 		const pass = Math.floor(index / pool.length);
 		if (
-			!Number.isSafeInteger(slot) ||
-			slot < 0 ||
-			slot >= size ||
-			usedSlots.has(row.slotId) ||
-			row.slotId !== buildFlashSlotId(boardIndex, slot) ||
-			findSlotPass(boardIndex, size, slot, pool.length) !== pass ||
-			row.id !==
-				findFlashQuestionForSlot({
-					board: boardIndex,
-					questions: layouts[boardIndex],
-					capacity: pool.length,
-					slot,
-					used,
-					card,
-				}) ||
-			(boardIndex === board &&
-				(row.slotId !== asked[index % size] ||
-					flash.slots[row.slotId] !== row.id))
+			!isFlashReplaySlotValid(
+				{ row, slot, boardIndex, pass, used, usedSlots, index },
+				{ layouts, size, board, card },
+				{ pool, asked, flash },
+			)
 		)
 			return false;
 		used.add(row.id);
@@ -327,7 +320,7 @@ function requireValidFlashReplay(
 
 function listFlashActions(table, { card }) {
 	const seat = table.turnSeat;
-	if (table.phase === "choose") {
+	if (table.phase === PHASE_CHOOSE) {
 		// A short batch can share a board with the following pass. Open the
 		// following pass only after the last question in the current one clears.
 		const available = table.zones.laid.filter(
@@ -357,14 +350,14 @@ function listFlashActions(table, { card }) {
 					}) !== null
 				);
 			})
-			.map((id) => ({ type: "choose", id, seat }));
+			.map((id) => ({ type: ACTION_CHOOSE, id, seat }));
 	}
-	return table.phase === "judged" ? [{ type: "next", seat }] : [];
+	return table.phase === PHASE_JUDGED ? [{ type: ACTION_NEXT, seat }] : [];
 }
 
 function applyFlashAction(table, action, play, applyClosedFlashTurn) {
 	switch (action.type) {
-		case "choose": {
+		case ACTION_CHOOSE: {
 			const { index, questions } = table.flash;
 			const capacity = table.pool.length;
 			const used = listUsedFlashQuestions(table);
@@ -396,12 +389,41 @@ function applyFlashAction(table, action, play, applyClosedFlashTurn) {
 					row.outcome,
 					calculateFlashPoints(play.requireCard(row.id), rule),
 				) - before;
-			table.phase = "judged";
+			table.phase = PHASE_JUDGED;
 			return;
 		}
-		case "next":
+		case ACTION_NEXT:
 			return applyClosedFlashTurn(table, play);
 		default:
 			throw new Error("Unknown Flash action " + action.type);
 	}
+}
+
+function isFlashReplaySlotValid(
+	{ row, slot, boardIndex, pass, used, usedSlots, index },
+	{ layouts, size, board, card },
+	{ pool, asked, flash },
+) {
+	if (
+		!Number.isSafeInteger(slot) ||
+		slot < 0 ||
+		slot >= size ||
+		usedSlots.has(row.slotId) ||
+		row.slotId !== buildFlashSlotId(boardIndex, slot) ||
+		findSlotPass(boardIndex, size, slot, pool.length) !== pass ||
+		row.id !==
+			findFlashQuestionForSlot({
+				board: boardIndex,
+				questions: layouts[boardIndex],
+				capacity: pool.length,
+				slot,
+				used,
+				card,
+			}) ||
+		(boardIndex === board &&
+			(row.slotId !== asked[index % size] ||
+				flash.slots[row.slotId] !== row.id))
+	)
+		return false;
+	return true;
 }

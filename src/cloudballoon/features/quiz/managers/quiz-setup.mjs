@@ -1,6 +1,6 @@
-// Setup owns the visit's length preference and the currently requested area parts.
+// Setup keeps the loaded area parts tied to the current quiz request.
 import {
-	findElement,
+	readQuizElement,
 	rules,
 	writeWord,
 	formatWord,
@@ -10,18 +10,23 @@ import {
 	QUIZ_ICONS,
 	TIME_CHOICES,
 	SETUP_DIALOG,
+	SETUP_DIALOG_ID,
+	START_CONTROL,
 } from "../consts/quiz-selectors.mjs";
 import {
 	visitSelection,
-	catalogue,
+	quizCatalogue,
 	applyQuizLength,
 	applyQuizTime,
 	readQuizOffer,
 	rows,
 	selectQuizRow,
 } from "./quiz-visit.mjs";
-import { countAvailableQuestions } from "../engine/quiz-availability.mjs";
-import { SECONDS_PER_MINUTE } from "../../../../shared/controls/clock-figure.mjs";
+import {
+	countAvailableQuestions,
+	listScopeAreas,
+} from "../engine/quiz-availability.mjs";
+import { SECONDS_PER_MINUTE } from "../../../../shared/consts/time.mjs";
 import { isQuizLengthAvailable } from "../engine/quiz-setup.mjs";
 import {
 	paintSetupLoad,
@@ -40,18 +45,17 @@ export let set;
 let startButton;
 let loadLine;
 let requestNumber = 0;
-export const listAreaIds = (id) =>
-	id === "all" ? catalogue.rows.filter((area) => area !== "all") : [id];
+export const listAreaIds = (id) => listScopeAreas(id, quizCatalogue.rows);
 export let capacity = 0;
 export const countQuestionsForRow = (button) =>
 	countAvailableQuestions(
 		button.dataset.area,
-		catalogue.rows,
-		(id) => catalogue.areas[id],
+		quizCatalogue.rows,
+		(id) => quizCatalogue.areas[id],
 	);
 const formatDuration = (seconds) =>
 	formatWord("setup.minutes", { n: seconds / SECONDS_PER_MINUTE });
-function drawSet(total, offer) {
+function showSetupOptions(total, offer) {
 	const isShort = !isQuizLengthAvailable(rules.length[0], total, rules);
 	const lengths = isShort
 		? []
@@ -74,7 +78,7 @@ function drawSet(total, offer) {
 }
 
 export function showLoadState(state, { n: loadedCount, m: totalCount } = {}) {
-	const status = findElement('span[role="status"]', loadLine);
+	const status = readQuizElement('span[role="status"]', loadLine);
 	const statusKey =
 		state === "loading"
 			? totalCount > 1
@@ -96,7 +100,7 @@ export function showLoadState(state, { n: loadedCount, m: totalCount } = {}) {
 export function selectSetRow(button) {
 	selectQuizRow(button);
 	const row = visitSelection.row;
-	const name = findElement(".qz-name", row);
+	const name = readQuizElement(".qz-name", row);
 	paintSetupQuiz(set, {
 		area: row.dataset.area,
 		name: name.textContent,
@@ -104,7 +108,7 @@ export function selectSetRow(button) {
 			mark,
 			name.getAttribute(mark),
 		]),
-		icons: findElement(QUIZ_ICONS, row).innerHTML,
+		icons: readQuizElement(QUIZ_ICONS, row).innerHTML,
 	});
 }
 export async function loadQuizSet(
@@ -117,8 +121,9 @@ export async function loadQuizSet(
 	const ticket = ++requestNumber;
 	const ids = listAreaIds(visitSelection.row.dataset.area);
 	clearQuizParts();
-	drawSet(capacity, readQuizOffer(capacity));
-	if (dialogState.dialog !== set) showDialog("d-set", visitSelection.row);
+	showSetupOptions(capacity, readQuizOffer(capacity));
+	if (dialogState.dialog !== set)
+		showDialog(SETUP_DIALOG_ID, visitSelection.row);
 	const isCurrent = () =>
 		dialogState.dialog === set && ticket === requestNumber;
 	let loadedCount = 0;
@@ -179,13 +184,13 @@ let begin, startVisit;
 export function bindQuizSetupControls(beginCallback, startVisitCallback) {
 	begin = beginCallback;
 	startVisit = startVisitCallback;
-	set = findElement(SETUP_DIALOG);
-	startButton = findElement('[data-do="start"]', set);
-	loadLine = findElement(".set-load", set);
-	findElement(LENGTH_CHOICES, set).addEventListener("change", (event) => {
+	set = readQuizElement(SETUP_DIALOG);
+	startButton = readQuizElement(START_CONTROL, set);
+	loadLine = readQuizElement(".set-load", set);
+	readQuizElement(LENGTH_CHOICES, set).addEventListener("change", (event) => {
 		applyQuizLength(capacity, Number(event.target.value));
 	});
-	findElement(TIME_CHOICES, set).addEventListener("change", (event) => {
+	readQuizElement(TIME_CHOICES, set).addEventListener("change", (event) => {
 		applyQuizTime(Number(event.target.value));
 	});
 	rows.forEach((button) => {
@@ -196,10 +201,10 @@ export function bindQuizSetupControls(beginCallback, startVisitCallback) {
 				button.contains(getSelection().anchorNode)
 			)
 				return;
-			if (catalogue) loadQuizSet(button);
+			if (quizCatalogue) loadQuizSet(button);
 			else if (dialogState.dialog !== set) {
 				selectSetRow(button);
-				showDialog("d-set", button);
+				showDialog(SETUP_DIALOG_ID, button);
 				showLoadState("failed");
 				showQuestionLoadFailure(startVisit, () => startVisit({ retry: true }));
 			}

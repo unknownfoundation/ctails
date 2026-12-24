@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	buildLayout,
+	buildResponsiveLayout,
 	paintResponsivePlacement,
 } from "../../../../../src/cloudsoup/features/layout/layout.mjs";
 
 it("supplies the current narrow decision and viewport height and observes their distinct changes", () => {
-	const narrow = new EventTarget();
-	narrow.matches = true;
+	const narrowScreenCondition = new EventTarget();
+	narrowScreenCondition.matches = true;
 	const browser = new EventTarget();
 	browser.innerHeight = 620;
-	const layout = buildLayout(narrow, browser);
+	const layout = buildResponsiveLayout(narrowScreenCondition, browser);
 	const changes = [];
 	layout.onResponsiveChange(() => changes.push(layout.isNarrow()));
 	layout.onViewportResize(() => changes.push(layout.readViewportHeight()));
@@ -18,8 +18,8 @@ it("supplies the current narrow decision and viewport height and observes their 
 	assert.deepEqual(changes, []);
 	assert.equal(layout.isNarrow(), true);
 	assert.equal(layout.readViewportHeight(), 620);
-	narrow.matches = false;
-	narrow.dispatchEvent(new Event("change"));
+	narrowScreenCondition.matches = false;
+	narrowScreenCondition.dispatchEvent(new Event("change"));
 	browser.innerHeight = 700;
 	browser.dispatchEvent(new Event("resize"));
 	assert.equal(layout.isNarrow(), false);

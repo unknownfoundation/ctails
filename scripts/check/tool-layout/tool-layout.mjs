@@ -15,7 +15,7 @@ import {
 	readScriptNodes,
 } from "../../shared/syntax/read-program.mjs";
 import { ROOT } from "../../../src/shared/build/source-files.mjs";
-import { listPublicProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { CHECK_CATALOGUE } from "../../shared/config/check-catalogue.mjs";
 import { listFileEntries } from "../../shared/repository/source-entries.mjs";
@@ -355,7 +355,7 @@ const readAcceptanceRoutes = async (root, sources) => {
 		CHECK_CATALOGUE,
 	).map(({ name }) => name);
 	const routes = await Promise.all(
-		listPublicProducts().map(async (product) => {
+		listProductsInBarOrder().map(async (product) => {
 			const { visits } = await planAddresses(product, { root });
 			const plan = planSteps(product, { files: [], groupFiles: [] });
 			const args = plan.find((step) => step.name === "addresses")?.args;

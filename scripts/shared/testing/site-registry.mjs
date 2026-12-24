@@ -30,7 +30,7 @@ export const writeFixtureSiteRegistry = (
 	if (!refresh && hasPath(registry)) return;
 	const source = join(root, SOURCE_FOLDER);
 	const sites = (hasPath(source) ? list(source) : []).filter((site) =>
-		hasPath(join(source, site, "pages/config.mjs")),
+		hasPath(join(source, site, "build/config.mjs")),
 	);
 	if (onlyWithPageSettings && !sites.length) return;
 	const otherSites = includeAllSites
@@ -41,14 +41,14 @@ export const writeFixtureSiteRegistry = (
 			"import { PAGE_CONFIG as config" +
 			index +
 			" } from " +
-			JSON.stringify("./" + site + "/pages/config.mjs") +
+			JSON.stringify("./" + site + "/build/config.mjs") +
 			";",
 	);
 	const rows = new Map(
 		sites.map((site, index) => {
 			const config = "config" + index;
-			const render = JSON.stringify("./" + site + "/pages/render-pages.mjs");
-			const registryPath = SOURCE_FOLDER + "/" + site + "/pages";
+			const render = JSON.stringify("./" + site + "/build/render-pages.mjs");
+			const registryPath = SOURCE_FOLDER + "/" + site + "/page-registry";
 			const pageRegistry = JSON.stringify(
 				registryPath +
 					(hasPath(join(root, registryPath + ".mjs")) ? ".mjs" : ".json"),

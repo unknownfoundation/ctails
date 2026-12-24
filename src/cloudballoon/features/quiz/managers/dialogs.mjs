@@ -1,18 +1,29 @@
 // A native modal makes the rest of the document inert while the question clock is paused.
+import {
+	SETUP_DIALOG_ID,
+	AWAY_DIALOG_ID,
+	SETUP_DIALOG,
+	LEAVE_DIALOG,
+	AWAY_DIALOG,
+	RESUME_CONTROL,
+	BACK_CONTROL,
+	KEEP_CONTROL,
+	STAY_CONTROL,
+} from "../consts/quiz-selectors.mjs";
 import { applyClockReturn, isClockAway } from "./answer-timer.mjs";
-import { findElement, selectElements } from "../../../adapters/core.mjs";
+import { readQuizElement, listQuizElements } from "../../../adapters/core.mjs";
 import { applyFocusReturn } from "../../../../shared/keyboard/focus-ring.mjs";
 import { applyDialog, dialogState, stopDialog } from "./dialog-state.mjs";
 export function showDialog(id, from) {
 	if (dialogState.dialog) hideDialog();
-	applyDialog(findElement("#" + id), from || null);
+	applyDialog(readQuizElement("#" + id), from || null);
 	dialogState.dialog.showModal();
-	if (!findElement("[autofocus]", dialogState.dialog))
-		findElement("h2", dialogState.dialog).focus({ preventScroll: true });
+	if (!readQuizElement("[autofocus]", dialogState.dialog))
+		readQuizElement("h2", dialogState.dialog).focus({ preventScroll: true });
 	applyClockState();
 }
 function hideDialog() {
-	if (dialogState.dialog?.id === "d-set") stopSetupRequests();
+	if (dialogState.dialog?.id === SETUP_DIALOG_ID) stopSetupRequests();
 	const closing = dialogState.dialog;
 	stopDialog();
 	closing.close();
@@ -26,7 +37,7 @@ export function focusDialogOrigin(target) {
 export function hideOpenDialog(back = true) {
 	if (
 		!dialogState.dialog ||
-		(dialogState.dialog.id === "d-away" && isClockAway())
+		(dialogState.dialog.id === AWAY_DIALOG_ID && isClockAway())
 	)
 		return;
 	const from = dialogState.dialogFrom;
@@ -47,31 +58,33 @@ export function bindQuizDialogs(
 ) {
 	applyClockState = applyClockStateCallback;
 	stopSetupRequests = withdrawSetupRequestsCallback;
-	findElement('[data-do="resume"]').addEventListener(
+	readQuizElement(RESUME_CONTROL).addEventListener(
 		"click",
 		startClockAfterReturn,
 	);
-	selectElements("#d-set, #d-leave, #d-away").forEach((box) => {
-		box.addEventListener("cancel", (event) => {
-			event.preventDefault();
-			if (box.id === "d-away") startClockAfterReturn();
-			else hideOpenDialog();
-		});
-		box.addEventListener("click", (event) => {
-			if (event.target !== box) return;
-			const { left, right, top, bottom } = box.getBoundingClientRect();
-			if (
-				event.clientX < left ||
-				event.clientX > right ||
-				event.clientY < top ||
-				event.clientY > bottom
-			)
-				hideOpenDialog();
-		});
-	});
-	selectElements(
-		'[data-do="back"], [data-do="keep"], [data-do="stay"]',
-	).forEach((button) => {
-		button.addEventListener("click", () => hideOpenDialog());
-	});
+	listQuizElements(`${SETUP_DIALOG}, ${LEAVE_DIALOG}, ${AWAY_DIALOG}`).forEach(
+		(box) => {
+			box.addEventListener("cancel", (event) => {
+				event.preventDefault();
+				if (box.id === AWAY_DIALOG_ID) startClockAfterReturn();
+				else hideOpenDialog();
+			});
+			box.addEventListener("click", (event) => {
+				if (event.target !== box) return;
+				const { left, right, top, bottom } = box.getBoundingClientRect();
+				if (
+					event.clientX < left ||
+					event.clientX > right ||
+					event.clientY < top ||
+					event.clientY > bottom
+				)
+					hideOpenDialog();
+			});
+		},
+	);
+	listQuizElements(`${BACK_CONTROL}, ${KEEP_CONTROL}, ${STAY_CONTROL}`).forEach(
+		(button) => {
+			button.addEventListener("click", () => hideOpenDialog());
+		},
+	);
 }

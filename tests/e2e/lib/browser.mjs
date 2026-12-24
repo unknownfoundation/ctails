@@ -16,7 +16,7 @@ import {
 } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 import { once } from "node:events";
-import { listPublicProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
 import { resolveScratchParent } from "../../../scripts/shared/repository/repository-scratch.mjs";
 import {
 	buildSourceFileReader,
@@ -118,7 +118,7 @@ export function readProductScheme(product) {
 function resolveAddressScheme(url, requested) {
 	const product = new URL(url).pathname
 		.split("/")
-		.findLast((segment) => listPublicProducts().includes(segment));
+		.findLast((segment) => listProductsInBarOrder().includes(segment));
 	const declared = product ? readProductScheme(product) : "light";
 
 	if (requested !== undefined && requested !== declared)

@@ -1,5 +1,5 @@
 // A live table and an addressed review both draw accepted engine positions.
-import { seats, gameData, animals } from "../../../game-tables.mjs";
+import { tableSeats, gameData, animals } from "../../../game-tables.mjs";
 import { readNameOf } from "./seats.mjs";
 import { answerSecondsOf, buildTableEngine } from "../engine/table.mjs";
 import {
@@ -17,6 +17,7 @@ import {
 	CREATURE_HEDGEHOG,
 	CREATURE_MUSHROOM,
 	GAME,
+	CREATURE_OWL,
 } from "../../../consts/game-vocabulary.mjs";
 import { collectGame } from "../engine/games/game-collect.mjs";
 import { decks, loadPart, loadDecks } from "../../../adapters/parts.mjs";
@@ -43,7 +44,7 @@ let applyBoardDetail;
 let applyBackCover;
 let clearPreviousView;
 let clearTurnLightHold;
-let paintPlaying;
+let applyPlayingPosition;
 let loadBoardViews;
 let readBoardDetail;
 let paintShufflePreview;
@@ -68,7 +69,7 @@ export function bindTableOpening({
 	applyBackCover: rememberBackCoverInput,
 	clearPreviousView: resetPreviousViewInput,
 	clearTurnLightHold: releaseTurnLightInput,
-	paintPlaying: paintPlayingInput,
+	applyPlayingPosition: paintPlayingInput,
 	loadBoardViews: loadBoardViewsInput,
 	readBoardDetail: readBoardDetailInput,
 	paintShufflePreview: previewShuffleInput,
@@ -92,7 +93,7 @@ export function bindTableOpening({
 	applyBackCover = rememberBackCoverInput;
 	clearPreviousView = resetPreviousViewInput;
 	clearTurnLightHold = releaseTurnLightInput;
-	paintPlaying = paintPlayingInput;
+	applyPlayingPosition = paintPlayingInput;
 	loadBoardViews = loadBoardViewsInput;
 	readBoardDetail = readBoardDetailInput;
 	paintShufflePreview = previewShuffleInput;
@@ -116,13 +117,13 @@ export let playing;
 export let playingCards;
 export let playingGame;
 export let collectServices;
-export let lostTable;
+export let isTableLost;
 export let playDraft;
 export let showCardCaptions;
 export let reviewing;
 
 export function findPlaySeat(id) {
-	return seats.find((element) => readSeatId(element) === id);
+	return tableSeats.find((element) => readSeatId(element) === id);
 }
 export function readPlayName(id) {
 	return readNameOf(findPlaySeat(id));
@@ -137,7 +138,7 @@ export async function startPlayReview(gameId) {
 	const group = typeof data === "string" ? await readPackedJson(data) : data;
 	const position = findAddressedReview(group);
 	if (!position) return false;
-	const { entry, params: parameters, t: tablePosition } = position;
+	const { entry, parameters, tablePosition } = position;
 	await Promise.all([
 		loadTable(tablePosition.game),
 		loadDecks(tablePosition.areas),
@@ -173,7 +174,7 @@ export async function startPlayReview(gameId) {
 		paintShufflePreview(Number(address.get(parameterNames.at) ?? 0));
 	if (!tablePosition.report) {
 		const creature = address.get(parameterNames.critter);
-		if (["owl", CREATURE_HEDGEHOG, CREATURE_MUSHROOM].includes(creature))
+		if ([CREATURE_OWL, CREATURE_HEDGEHOG, CREATURE_MUSHROOM].includes(creature))
 			scheduleMotionTask(
 				() =>
 					startCreaturePress(readTableCreature(table, findElement, creature)),
@@ -192,7 +193,7 @@ export async function startPlaying(gameId, draft) {
 		return;
 	}
 	await playing.start(draft);
-	if (!playing.table || lostTable) return;
+	if (!playing.table || isTableLost) return;
 	playDraft = draft;
 	applyPlayHistoryGuard();
 	startPlayClock();
@@ -222,7 +223,7 @@ export async function loadPlayingCheckpoint() {
 }
 
 export function applyLostTable() {
-	lostTable = true;
+	isTableLost = true;
 }
 
 function buildTableChoices(tablePosition) {
@@ -258,7 +259,7 @@ function buildPlayingSession(gameId, areas, options = {}) {
 	reviewing = !!options.keeper;
 	showCardCaptions =
 		options.captionShown ?? gameData.offers[gameId].captionShown;
-	lostTable = false;
+	isTableLost = false;
 	applyBoardDetail({});
 	applyBackCover(null);
 	playingCards = new Map(cards.map((card) => [card.id, card]));
@@ -286,7 +287,7 @@ function buildPlayingSession(gameId, areas, options = {}) {
 		engine,
 		keeper,
 		preferences: options.keeper ? undefined : readPreferences(),
-		history: options.keeper ? undefined : readAnswerHistory(),
+		answerHistory: options.keeper ? undefined : readAnswerHistory(),
 		areaOf: (id) => playingCards.get(id).area,
 		now: readPlayClock,
 		opening: () => {
@@ -300,7 +301,7 @@ function buildPlayingSession(gameId, areas, options = {}) {
 				tableId: buildTableId(),
 			};
 		},
-		paint: paintPlaying,
+		paint: applyPlayingPosition,
 		...options,
 	});
 	return engine;
@@ -338,7 +339,7 @@ function findAddressedReview(group) {
 			Object.entries(entry[1]).map(([key, i]) => [key, group.fields[key][i]]),
 		),
 	);
-	return { entry, params: parameters, t: tablePosition };
+	return { entry, parameters, tablePosition };
 }
 
 async function loadPositionCheckpoint(head) {

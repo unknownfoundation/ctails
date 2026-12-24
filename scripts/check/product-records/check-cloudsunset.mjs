@@ -4,7 +4,7 @@ import { buildAddress } from "../../../src/shared/addresses/addresses.mjs";
 import {
 	buildCardPagePath,
 	sunsetPage,
-} from "../../../src/cloudsoup/pages/paths.mjs";
+} from "../../../src/cloudsoup/build/paths.mjs";
 import { serviceIconFile } from "../../../src/shared/build/service-icon.mjs";
 import { isRecord } from "../../../src/shared/build/is-record.mjs";
 import { resolveServiceFieldReference } from "./check-cloudsoup.mjs";

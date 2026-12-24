@@ -93,7 +93,7 @@ function flashPressScene(isNarrow = true, withheld = null) {
 			bindPageLayerCloser: (handler) => keys.set("Escape", handler),
 			bindPageMainAction: noop,
 			questionWindow: null,
-			narrow: { matches: isNarrow },
+			stackedArrangement: { matches: isNarrow },
 			CREATURE_SELECTOR: ".critter",
 			PICK: ".pick",
 			HAND_CARD_ITEM: ".hand > li",
@@ -126,7 +126,7 @@ function flashPressScene(isNarrow = true, withheld = null) {
 				selector.includes(".flash-board")
 					? rows.filter((row) => lifted.has(row.dataset.card))
 					: [],
-			motionBusy: false,
+			isMotionBusy: false,
 			applyPlayIntent: (type, { id }) => {
 				assert.equal(type, "choose");
 				opened.push(id);

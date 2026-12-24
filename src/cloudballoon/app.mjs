@@ -9,7 +9,7 @@ import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
 import {
 	bindQuiz,
 	readQuizElements,
-	readReportScreen,
+	resolveReportFlightScreen,
 	shouldPartClouds,
 } from "./features/quiz/quiz.mjs";
 import {
@@ -41,6 +41,6 @@ export async function startPage(settings) {
 	bindFlight({
 		shouldPartClouds: shouldPartClouds(),
 		readLastCloud,
-		readReportScreen,
+		resolveReportFlightScreen,
 	});
 }

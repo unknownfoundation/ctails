@@ -9,9 +9,9 @@ const source = root + "/src";
 it("uses prepared page settings and includes the other family sites only when requested", () => {
 	const files = new Set([
 		source,
-		source + "/cloudsoup/pages/config.mjs",
-		source + "/cloudsoup/pages.mjs",
-		source + "/example/pages/config.mjs",
+		source + "/cloudsoup/build/config.mjs",
+		source + "/cloudsoup/page-registry.mjs",
+		source + "/example/build/config.mjs",
 	]);
 	const folders = [];
 	const writes = [];
@@ -28,14 +28,14 @@ it("uses prepared page settings and includes the other family sites only when re
 	assert.deepEqual(folders, [[source, { recursive: true }]]);
 	const [[writtenPath, script]] = writes;
 	assert.equal(writtenPath, registry);
-	assert.match(script, /import .* from "\.\/example\/pages\/config\.mjs";/);
+	assert.match(script, /import .* from "\.\/example\/build\/config\.mjs";/);
 	assert.match(
 		script,
-		/"cloudsoup": \{ config: config1, pageRegistry: "src\/cloudsoup\/pages\.mjs"/,
+		/"cloudsoup": \{ config: config1, pageRegistry: "src\/cloudsoup\/page-registry\.mjs"/,
 	);
 	assert.match(
 		script,
-		/"example": \{ config: config0, pageRegistry: "src\/example\/pages\.json"/,
+		/"example": \{ config: config0, pageRegistry: "src\/example\/page-registry\.json"/,
 	);
 	assert.doesNotMatch(script, /"cloudforest":|"shared": \{ config/);
 	assert.ok(script.indexOf('"cloudsoup": {') < script.indexOf('"example": {'));

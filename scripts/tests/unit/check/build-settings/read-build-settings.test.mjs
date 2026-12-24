@@ -8,7 +8,7 @@ import {
 import { SITE_REGISTRY_PATH } from "../../../../../src/shared/build/places.mjs";
 
 const root = "/settings";
-const pageSettings = "pages/config.mjs";
+const pageSettings = "build/config.mjs";
 const defaultContext = {
 	root,
 	sourceFolder: "src",

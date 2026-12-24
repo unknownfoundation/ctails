@@ -1,5 +1,5 @@
 // The adapter, overview and side column preserve the order of the site records.
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import {
 	resolveSourcePath,
 	resolveSourceUrl,
@@ -9,11 +9,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
-import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
 
 const DATA = fileURLToPath(
 	new URL("../../../data/cloudsoup/", import.meta.url),
@@ -28,8 +28,8 @@ const TERMS_PATH = "/cloudsoup/terms/index.html";
 const record = (path) =>
 	JSON.parse(readFileSync(resolveSourcePath(DATA + path + ".json"), "utf8"));
 const index = record("index");
-const { pages } = readSourceRecord(
-	readFileSync(resolveSourceUrl("src/cloudsoup/pages.mjs"), "utf8"),
+const { pages } = readPageRegistry(
+	resolveSourceUrl("src/cloudsoup/page-registry.mjs"),
 );
 
 function expectedOrder(id) {
@@ -97,7 +97,7 @@ describe("the order of Cloud Soup", () => {
 	it("TR.01 the side column omits Terms on every page and lists the areas in index order", () => {
 		const sidebars = Object.keys(pages).map((path) => {
 			const nodes = [
-				...listMarkupNodes(parse(page(path.slice("cloudsoup/".length)))),
+				...listMarkupNodes(parseHtml(page(path.slice("cloudsoup/".length)))),
 			];
 			const sidebar = nodes.find((node) => node.attributes?.id === "side");
 			const links = [...listMarkupNodes(sidebar)].filter(

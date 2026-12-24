@@ -2,7 +2,7 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import {
 	checkClosedWords,
 	resolveStaleWordSets,
@@ -31,7 +31,7 @@ const buildShownWord = (value, key, { text, set = SET }) =>
 const run = (body, words = MAP) =>
 	checkClosedWords({
 		site: "soup",
-		pages: [{ path: "p.html", tree: parse(`<body>${body}</body>`) }],
+		pages: [{ path: "p.html", tree: parseHtml(`<body>${body}</body>`) }],
 		context,
 		words,
 	});
@@ -189,11 +189,15 @@ const checkPartAndPage = (partLabel) =>
 		pages: [
 			{
 				path: "dist/cloudsoup/index.html",
-				tree: parse(buildShownWord("small", "size.small", { text: "Small" })),
+				tree: parseHtml(
+					buildShownWord("small", "size.small", { text: "Small" }),
+				),
 			},
 			{
 				path: "dist/cloudsoup/later/sizes.js",
-				tree: parse(buildShownWord("small", "size.small", { text: partLabel })),
+				tree: parseHtml(
+					buildShownWord("small", "size.small", { text: partLabel }),
+				),
 			},
 		],
 	});

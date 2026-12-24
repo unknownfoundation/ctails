@@ -1,0 +1,65 @@
+export default {
+	parameterRegistry: "parameters.mjs",
+	areaRegistries: [
+		"build/registries/compute-registry.mjs",
+		"build/registries/containers-registry.mjs",
+		"build/registries/storage-registry.mjs",
+		"build/registries/databases-registry.mjs",
+		"build/registries/networking-registry.mjs",
+		"build/registries/identity-registry.mjs",
+		"build/registries/security-registry.mjs",
+		"build/registries/analytics-registry.mjs",
+		"build/registries/application-integration-registry.mjs",
+		"build/registries/machine-learning-registry.mjs",
+		"build/registries/generative-ai-registry.mjs",
+		"build/registries/developer-tools-registry.mjs",
+		"build/registries/management-registry.mjs",
+		"build/registries/migration-registry.mjs",
+		"build/registries/cost-registry.mjs",
+		"build/registries/business-applications-registry.mjs",
+	],
+	pages: {
+		"cloudsoup/index.html": {
+			name: "The site's address",
+			is: "The overview of the area config/site.mjs names (Storage), the same overview as that area's own page, built at the site's address.",
+			hash: "a group of the overview (ov-<group>)",
+		},
+	},
+	states: [
+		{
+			page: "cloudsoup/storage/amazon-s3/index.html",
+			state: "#amazon-s3--choosing",
+			shows: "Choosing with the S3 type comparisons",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "#ov-file-system",
+			shows: "The File system tile on the Storage overview",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "#ov-block",
+			shows: "The Block tile on the Storage overview",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "?drawer=open",
+			shows: "The Areas drawer with direct links to the Storage services",
+		},
+		{
+			page: "cloudsoup/storage/amazon-efs/index.html",
+			state: "#amazon-efs--file-system-comparison",
+			shows:
+				"The File system comparison in Choosing with plain-text row descriptions and values",
+		},
+		{
+			page: "cloudsoup/index.html",
+			state: "",
+			design: "cloudsoup/storage/index.html",
+			shows:
+				"the overview of Storage at the site's address, its masthead large",
+			plays:
+				"once the masthead's plates have come into register, the abbreviations in its masthead rise out of the bowl and sink back",
+		},
+	],
+};

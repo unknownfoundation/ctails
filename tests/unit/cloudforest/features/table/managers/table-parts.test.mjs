@@ -35,11 +35,11 @@ it("draws one question across repeated table-part loads", async () => {
 			bindPauseControls() {},
 			readTableAnnouncer: () => null,
 			paintTableLabels() {},
-			readWord() {},
+			writePageWord() {},
 			bindCreatures() {},
 			findElement: () => null,
 			selectElements: () => [],
-			seats: [],
+			tableSeats: [],
 		},
 	);
 	connect({

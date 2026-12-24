@@ -1,5 +1,5 @@
 // Opening measurements start from the list's top so the link lands in the same place as fonts and bars settle.
-export function buildOpeningLayout(layout, applyTableFits) {
+export function buildOpeningAreaControls(layout, applyTableFits) {
 	let isOpeningPage = true;
 
 	function showCurrentArea(isOpening) {

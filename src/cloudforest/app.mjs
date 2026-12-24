@@ -18,7 +18,7 @@ import {
 	loadTable,
 	questionWindow,
 	isTableLayerOpen,
-	playElement,
+	buildTableElement,
 	bindQuestionWindowElements,
 	bindQuestionWindow,
 	startQuestionWindow,
@@ -42,14 +42,14 @@ import {
 	paintWrappedNames,
 	tableScene,
 	clearPreviousView,
-	paintPlaying,
+	applyPlayingPosition,
 	bindTablePainting,
 	startTablePainting,
 	previousView,
 	applyStoredTableScene,
 	readScene,
 	paintHandArrival,
-	paintSeatLights,
+	applySeatLights,
 	applySeatLightOrder,
 	startSeatLights,
 	clearTurnLightHold,
@@ -59,13 +59,13 @@ import {
 	startReplayPosition,
 	showGameChoice,
 	applyPlayWake,
-	playSceneSounds,
+	applySceneSoundCues,
 	focusTableAfterPlay,
 	onTableEvent,
 	startCardPresses,
 	clearCardLifts,
 	bindCreatureMotion,
-	formatOwlLineParts,
+	buildOwlLineParts,
 	showTableSpeech,
 	paintTableOwl,
 	paintDealOwl,
@@ -99,19 +99,19 @@ import {
 } from "./features/table/table.mjs";
 import {
 	areaChips,
-	checkpoints,
+	checkpointStore,
 	gameStorageUnavailable,
-	history,
+	answerHistory,
 	populatedAreas,
 	readPackedJson,
 	startReplacementGame,
 	readSetupAreas,
 	takeLostGame,
-	reviewSetup,
+	isSetupReviewActive,
 	applyRestoredSettings,
-	paintAreasLine,
+	showAreasLine,
 	loadAnswerIndex,
-	preferences,
+	tableSettingsStore,
 	bindAreas,
 	startAreas,
 	buildSetupPosition,
@@ -136,7 +136,7 @@ import {
 	startEntrance,
 	readAreaName,
 	readAreaNames,
-	readSetupNames,
+	readSetupNameSuggestions,
 } from "./features/setup/setup.mjs";
 import {
 	bindEnding,
@@ -148,7 +148,7 @@ import { startScriptWords } from "./adapters/script-words.mjs";
 import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
 import { startGameTables } from "./game-tables.mjs";
 import {
-	about,
+	aboutDialog,
 	bindAbout,
 	isOutsideSheet,
 	startAboutSheet,
@@ -201,24 +201,24 @@ function bindOpeningFeatures() {
 	});
 	bindSeats({ readTableScene: () => tableScene, measureStackedHand });
 	bindTableScenery({
-		light: paintSeatLights,
+		applySeatLights,
 		applySeatLightOrder,
-		isSetupReview: () => reviewSetup,
+		isSetupReview: () => isSetupReviewActive,
 	});
 	bindEnding({
-		playElement,
+		buildTableElement,
 		readTableScene: () => tableScene,
 		formatPlaceLabel,
 		readMissedCard: (id) => playingCards.get(id),
 		readPlayName,
-		formatOwlLineParts,
+		buildOwlLineParts,
 		startReplayPosition,
 		showGameChoice,
 		focusPlay,
 	});
 	bindPause({
 		applyPlayWake,
-		isSetupReview: () => reviewSetup,
+		isSetupReview: () => isSetupReviewActive,
 		isGameStorageUnavailable: () => gameStorageUnavailable,
 	});
 	bindCreatureMotion({ showTableSpeech });
@@ -242,8 +242,8 @@ function bindOpeningFeatures() {
 		loadBoardViews,
 	});
 	bindTableLeaving({
-		isSetupReview: () => reviewSetup,
-		readPreferences: () => preferences,
+		isSetupReview: () => isSetupReviewActive,
+		readPreferences: () => tableSettingsStore,
 		loadAnswerIndex,
 		openReplaySetup: (draft) => {
 			applySelectedGame(draft.game, draft);
@@ -259,7 +259,7 @@ function bindPlayFeatures() {
 		applyBackCover,
 		clearPreviousView,
 		clearTurnLightHold,
-		paintPlaying,
+		applyPlayingPosition,
 		loadBoardViews,
 		readBoardDetail: () => boardDetail,
 		paintShufflePreview,
@@ -270,9 +270,9 @@ function bindPlayFeatures() {
 		startAfterRules,
 		paintSetupPrompt,
 		readAreaOrder: () => populatedAreas,
-		readCheckpointStore: () => checkpoints,
-		readPreferences: () => preferences,
-		readAnswerHistory: () => history,
+		readCheckpointStore: () => checkpointStore,
+		readPreferences: () => tableSettingsStore,
+		readAnswerHistory: () => answerHistory,
 		readPackedJson,
 		takeLostGame,
 		startReplacementGame,
@@ -280,14 +280,14 @@ function bindPlayFeatures() {
 	});
 	bindTableSessionActions({
 		startAfterRules,
-		isSetupReview: () => reviewSetup,
+		isSetupReview: () => isSetupReviewActive,
 	});
 	bindPileMotion({ readViewportHeight });
 	bindTablePainting({
 		observeViewportResize: bindViewportResize,
 		paintTableOwl,
 		applyPlayWake,
-		playSceneSounds,
+		applySceneSoundCues,
 		focusTableAfterPlay,
 		clearTurnLightHold,
 		showPlayReport,
@@ -295,10 +295,10 @@ function bindPlayFeatures() {
 		paintActingSeat,
 		paintDecks,
 		paintDealOwl,
-		light: paintSeatLights,
+		applySeatLights,
 		onTableEvent,
-		isSetupReview: () => reviewSetup,
-		readCheckpointStore: () => checkpoints,
+		isSetupReview: () => isSetupReviewActive,
+		readCheckpointStore: () => checkpointStore,
 		showTabsNotice,
 		hideSetup,
 	});
@@ -314,20 +314,20 @@ function bindPlayFeatures() {
 		readSetupAreaName: (area) => readAreaName(areaChips, area),
 	});
 	bindBoardViews({
-		readSetupNames,
+		readSetupNameSuggestions,
 		readSetupAreaNames: () => readAreaNames(areaChips),
 	});
 	bindSetup({
 		focusQuiet,
-		readReviewSetup: () => reviewSetup,
+		isSetupReview: () => isSetupReviewActive,
 		applyRestoredSettings,
-		paintAreasLine,
+		showAreasLine,
 		readSetupAreas,
 		startGame,
-		readAbout: () => about,
+		readAbout: () => aboutDialog,
 		startAddressOpening,
 		loadAnswerIndex,
-		readPreferences: () => preferences,
+		readPreferences: () => tableSettingsStore,
 		isOutsideSheet,
 	});
 	bindAreas({ startGame, buildSetupPosition, hasValidSetupPortraits });

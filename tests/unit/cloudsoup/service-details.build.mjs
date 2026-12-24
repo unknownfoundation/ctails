@@ -2,14 +2,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { areaById } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { reference } from "../../../src/cloudsoup/pages/presentation.mjs";
+import { areaById } from "../../../src/cloudsoup/build/content/read-reference.mjs";
+import { reference } from "../../../src/cloudsoup/build/templates/presentation.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
-} from "../../../src/cloudsoup/pages/paths.mjs";
+} from "../../../src/cloudsoup/build/paths.mjs";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
@@ -19,7 +19,7 @@ const storage = areaById.get("storage");
 const efs = storage.services.find((card) => card.id === "amazon-efs");
 const efsPage = cardPage(storage.id, efs.id);
 const s3Page = cardPage(storage.id, "amazon-s3");
-const nodes = (markup) => [...listMarkupNodes(parse(markup))];
+const nodes = (markup) => [...listMarkupNodes(parseHtml(markup))];
 const hasClass = (node, name) =>
 	node.attributes?.class?.split(" ").includes(name);
 const byClass = (elements, name) =>

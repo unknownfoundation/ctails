@@ -1,5 +1,5 @@
 export default {
-	_: "The shared About text keeps the same order across the four products. Each product supplies its description and credits.",
+	_: "The shared About text keeps the same section order across the four products, with descriptions and facts for each product where needed.",
 	order: ["what", "facts", "privacy", "unofficial", "licences", "maker"],
 	parts: {
 		what: {

@@ -2,7 +2,7 @@
 import { buildAnswerLinks, buildMissedPicks } from "../engine/evidence.mjs";
 import { renderReportView } from "../views/report-markup.mjs";
 
-export function buildReportView({
+export function buildMissedAnswersView({
 	result,
 	questions,
 	services,

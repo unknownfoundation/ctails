@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildReferencePreparation } from "../../../../../../src/cloudsoup/features/reference/engine/build-reference-preparation.mjs";
-import { config } from "../../../../../../src/cloudsoup/pages/page-settings.mjs";
+import { siteConfig } from "../../../../../../src/cloudsoup/build/content/page-settings.mjs";
 
 it("scopes the bowl's field marks to the service name before rendering", () => {
 	const preparation = buildReferencePreparation({});
@@ -20,7 +20,7 @@ it("sends the pricing-only Cost panel to the source list and keeps other panels 
 	const call = [];
 	const pages = ["https://example.test/service"];
 	const preparation = buildReferencePreparation({
-		config,
+		siteConfig,
 		listCardEvidenceAddresses: (...values) => {
 			call.push(values);
 			return pages;
@@ -37,7 +37,7 @@ it("sends the pricing-only Cost panel to the source list and keeps other panels 
 		panels: { choose: [use, choice], parts: [], rules: [], cost: [] },
 	};
 	const choosing = {
-		kind: "choose",
+		panelKind: "choose",
 		id: "service--choosing",
 		label: "panel.choosing",
 		records: [choice],
@@ -45,7 +45,7 @@ it("sends the pricing-only Cost panel to the source list and keeps other panels 
 		pricing: null,
 	};
 	const cost = {
-		kind: "cost",
+		panelKind: "cost",
 		id: "service--cost",
 		label: "panel.cost",
 		records: [],
@@ -71,7 +71,7 @@ it("sends the pricing-only Cost panel to the source list and keeps other panels 
 
 it("keeps a Cost record at its article panel", () => {
 	const preparation = buildReferencePreparation({
-		config,
+		siteConfig,
 		listCardEvidenceAddresses: () => [],
 	});
 	const group = { id: "storage" };
@@ -92,7 +92,7 @@ it("keeps a Cost record at its article panel", () => {
 });
 
 it("identifies an unknown card group before attempting to prepare the article", () => {
-	const preparation = buildReferencePreparation({ config });
+	const preparation = buildReferencePreparation({ siteConfig });
 	assert.throws(
 		() =>
 			preparation.buildServiceArticle(

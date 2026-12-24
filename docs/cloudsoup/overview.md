@@ -28,7 +28,7 @@ Edit Soup’s interface labels in its locale namespaces. The [interface words re
 | File or Folder | What to Open It For |
 |---|---|
 | [App locales](../../src/cloudsoup/locales/) | Edit reference labels, search messages and credits. |
-| [Page registry](../../src/cloudsoup/pages.mjs) | Set the page inventory and the review states it exposes. |
-| `src/cloudsoup/pages/config.mjs` | Set the resources included in the product build. |
+| [Page registry](../../src/cloudsoup/page-registry.mjs) | Set the home and leading review states and name each area's page and state registry under `build/registries/`. |
+| `src/cloudsoup/build/config.mjs` | Set the resources included in the product build. |
 
 The area, card and search readers feed page components at build time. Browser features handle search and page controls. The [Development Structure](../development/structure.md) explain their placement and build outputs. See [Build](../development/build.md) for the product’s build and output.

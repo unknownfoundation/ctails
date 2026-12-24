@@ -15,7 +15,7 @@ it("reports a keyboard finding through the process exit and summary", (t) => {
 		},
 		"src/shared/keyboard/keyboard.mjs": "export function bindKeyboard() {}",
 		"src/cloudballoon/config/keyboard.json": { keys: [] },
-		"src/cloudballoon/pages/config.mjs": { scripts: { entry } },
+		"src/cloudballoon/build/config.mjs": { scripts: { entry } },
 		"src/cloudballoon/adapters/core.mjs":
 			"export function initializeQuizPage() { if (!main) return false; return true; }",
 		[entry]:

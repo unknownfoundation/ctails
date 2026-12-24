@@ -6,7 +6,7 @@ import { resolveSourceTopic } from "../../../../../src/cloudforest/shared/source
 import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../../../src/shared/build/html.mjs";
 import { readSourcePainterWord } from "../../../../shared/testing/fixtures/source-painter-values.mjs";
@@ -76,8 +76,8 @@ it("refuses a game verdict whose only outside link is Search the web", async () 
 	await assert.doesNotReject(() => render(forest));
 	const readModule = useReplacement(
 		"src/cloudforest/features/table/views/board-view.mjs",
-		"return answerSourceRow(cardRecord,",
-		"if (webSearch) return renderSourceLinks({webSearch,word:formatWord,escape:formatHtmlText}); return answerSourceRow(cardRecord,",
+		"return renderSourceRow(cardRecord,",
+		"if (webSearch) return renderSourceLinks({webSearch,word:formatWord,escape:formatHtmlText}); return renderSourceRow(cardRecord,",
 	);
 	await assert.rejects(
 		() => render(forest, { readModule }),
@@ -121,7 +121,8 @@ it("names an absent word in the built producer payload", async () => {
 	const [page] = evidence.pages;
 	const text = '<script id="script-words" type="application/json">{}</script>';
 	await assert.rejects(
-		() => render(balloon, { pages: [{ ...page, text, tree: parse(text) }] }),
+		() =>
+			render(balloon, { pages: [{ ...page, text, tree: parseHtml(text) }] }),
 		/Missing producer word [\w.]+/,
 	);
 });
@@ -206,7 +207,7 @@ it("reads the same answer links when the bundled entry is renamed", async () => 
 	const withEntry = (name) =>
 		pages.map((page) => {
 			const text = page.text + `<script type="module" src="${name}"></script>`;
-			return { ...page, text, tree: parse(text) };
+			return { ...page, text, tree: parseHtml(text) };
 		});
 	const [original] = await render(balloon, { pages: withEntry("entry.js") });
 	const [renamed] = await render(balloon, {
@@ -275,7 +276,7 @@ it("ships no Search the web anchor in the unanswered Cloud Balloon page markup",
 	const markup = [view.stem, view.pickCount, view.choices].join("\n");
 	assert.ok(markup.includes(question.choices[0].text));
 	assert.deepEqual(
-		readAnchors(parse(markup)).filter(
+		readAnchors(parseHtml(markup)).filter(
 			(anchor) =>
 				Object.hasOwn(anchor.attributes, "data-web-search") ||
 				readTextContent(anchor).trim() === "Search the web",
@@ -363,7 +364,7 @@ for (const site of products) {
 				escape: formatHtmlText,
 			});
 			assert.equal(runtime, staticReading);
-			const anchors = readAnchors(parse(runtime));
+			const anchors = readAnchors(parseHtml(runtime));
 			assert.deepEqual(anchors.map(readTextContent), [
 				"Cloud Soup",
 				"AWS page",
@@ -494,7 +495,7 @@ for (const site of products) {
 			assert.ok(expected.length > 0);
 			const withNote = pages.map((page) => {
 				const text = INERT_INLINE_NOTE + page.text;
-				return { ...page, text, tree: parse(text) };
+				return { ...page, text, tree: parseHtml(text) };
 			});
 			assert.deepEqual(await readAddresses(withNote), expected);
 
@@ -523,7 +524,7 @@ for (const site of products) {
 							'"' +
 							sourceAttribute +
 							page.text.slice(end + 1);
-						return { ...page, text, tree: parse(text) };
+						return { ...page, text, tree: parseHtml(text) };
 					});
 					assert.ok(found, id);
 					assert.deepEqual(

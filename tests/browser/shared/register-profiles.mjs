@@ -4,7 +4,7 @@ import { reviewIndex } from "../../../scripts/report/review-page/review-index.mj
 import { FAMILY_ASSET_PATHS } from "../../../scripts/shared/config/asset-paths.mjs";
 import { REPORT_FOLDERS } from "../../../scripts/shared/config/report-folders.mjs";
 import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
-import { listProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsByName } from "../../../src/shared/build/places.mjs";
 import { join } from "node:path";
 import { test, usingBrowser } from "./register-case.mjs";
 import { browser, PHONE_BELOW } from "./browser-session.mjs";
@@ -32,7 +32,7 @@ export const registerProfileComparisons = (site) => {
 	}
 	plans ??= declareSample(
 		sampleRoot,
-		readMediaCensus(sampleRoot, listProducts(), {
+		readMediaCensus(sampleRoot, listProductsByName(), {
 			resources: PAGE_RESOURCES,
 			assets: FAMILY_ASSET_PATHS,
 		}),

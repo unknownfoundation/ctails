@@ -1,3 +1,4 @@
+import { FLIP_ROW_COUNT } from "../../../../../../src/cloudsunset/features/register/config/register-layout.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -58,4 +59,8 @@ test("only sixteen following rows contribute to a disclosure’s motion", (t) =>
 	for (let index = 0; index < 17; index += 1)
 		list.append(page.document.createElement("li"));
 	assert.equal(measureFollowingRows(row, true).followingRows.length, 16);
+});
+
+test("row motion keeps its sixteen-row limit", () => {
+	assert.equal(FLIP_ROW_COUNT, 16);
 });

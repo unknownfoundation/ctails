@@ -1,6 +1,6 @@
 // Made stock pins the reported plays and checkpoints at their original seeds.
 import assert from "node:assert/strict";
-import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 

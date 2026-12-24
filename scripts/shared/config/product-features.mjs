@@ -10,7 +10,7 @@ export const PRODUCT_FEATURES = Object.freeze({
 		owlLines: "locales/owl.mjs",
 		quizCatalogue: "features/quiz/adapters/catalogue-reader.mjs",
 		quizRules: "features/quiz/config/quiz-rules.mjs",
-		reference: "pages/read-reference.mjs",
+		reference: "build/content/read-reference.mjs",
 		rulesSheet: "features/rules/engine/rule-sheet.mjs",
 		screenBreakpoints: config + "/screen-classes.mjs",
 		table: config + "/table-layout/table.mjs",

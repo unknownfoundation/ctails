@@ -1,5 +1,10 @@
 // A Collect face draws its service from the supplied card.
+import {
+	CARD_CORNER_CLASS,
+	SERVICE_CAPTION_VALUE,
+} from "../consts/page-markup.mjs";
 import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
+import { formatJokerArtKey } from "./format-joker-art-key.mjs";
 // Collect keeps the full service name with the face even when only its icon is visible.
 
 export function renderCollectFace(
@@ -29,15 +34,14 @@ export function renderCollectFace(
 		'"></use></svg>';
 	const icon = !service
 		? ""
-		: '<span class="caption" data-caption="service">' +
+		: '<span class="caption" data-caption="' +
+			SERVICE_CAPTION_VALUE +
+			'">' +
 			service.tile +
 			"</span>";
 	const label = joker ? formatWord("card.jokerMark") : rank;
 	const name = joker
-		? formatWord(
-				"card.jokerArt." +
-					artId.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase()),
-			)
+		? formatWord(formatJokerArtKey(artId))
 		: service
 			? formatWord("collect.cardName", {
 					service: service.service,
@@ -54,7 +58,9 @@ export function renderCollectFace(
 		formatHtmlText(suit ?? JOKER_KIND_ID) +
 		'" role="img" aria-label="' +
 		formatHtmlText(name) +
-		'"><span class="corner"><b class="rk"' +
+		'"><span class="' +
+		CARD_CORNER_CLASS +
+		'"><b class="rk"' +
 		(joker ? ' data-label="card.jokerMark"' : markRank(rank)) +
 		">" +
 		formatHtmlText(label) +

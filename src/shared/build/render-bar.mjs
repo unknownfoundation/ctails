@@ -4,7 +4,7 @@ import { posix } from "node:path";
 import { formatHtmlText } from "../markup/escape.mjs";
 import { writeBuildProblem } from "./problems.mjs";
 import { readFamilyWord } from "./words.mjs";
-import { CROSS_PRODUCT_OUTPUT } from "./places.mjs";
+import { FAMILY_OUTPUT_FOLDER } from "./places.mjs";
 
 const pageFile = /\.html$/;
 const comment = /<!--[\s\S]*?-->\s*/g;
@@ -91,7 +91,7 @@ const renderBar = (page, { banner = false, used = null, templatePath }) => {
 		.replace(address, (all, attribute, url) => {
 			if (kept.test(url)) return all;
 
-			const target = posix.join(CROSS_PRODUCT_OUTPUT, url);
+			const target = posix.join(FAMILY_OUTPUT_FOLDER, url);
 			const relativeAddress = posix.relative(page, target);
 
 			if (

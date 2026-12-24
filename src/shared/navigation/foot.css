@@ -127,7 +127,7 @@
 		line-height: var(--target);
 	}
 }
-/* where the row does not fit in one line (48rem to 72rem) it breaks at one fixed place: the two plain lines first,
+/* where the wrapped-row condition applies it breaks at one fixed place: the two plain lines first,
    then the maker's link with the button beside it; never the button alone on a line */
 @container ft (--q-foot-wrapped-row) {
 	.ft-in::before {

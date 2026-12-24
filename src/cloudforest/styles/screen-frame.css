@@ -1,0 +1,26 @@
+.screen {
+	padding: 0 var(--gutter) var(--s-7);
+}
+main > .screen {
+	display: none;
+}
+.screen-inner {
+	max-inline-size: var(--sheet-max);
+	margin-inline: auto;
+}
+.screen-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	padding-block: var(--s-4);
+}
+.screen-head .title {
+	position: static;
+	margin: 0;
+	min-block-size: 0;
+}
+.screen-head .tools {
+	position: static;
+	margin: 0;
+}

@@ -7,7 +7,7 @@ import {
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 
 const readPageText = (page) => readFileSync(page, "utf8");
 
@@ -60,7 +60,7 @@ export const checkBalloonCatalogue = (
 };
 
 const readInlineCatalogue = (markup) => {
-	const scripts = [...listMarkupNodes(parse(markup))].filter(
+	const scripts = [...listMarkupNodes(parseHtml(markup))].filter(
 		(node) => node.name === "script" && node.attributes.id === "catalogue",
 	);
 

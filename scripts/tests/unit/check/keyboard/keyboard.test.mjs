@@ -43,7 +43,7 @@ const buildCorePage = (body) =>
 const dispatcher =
 	"export function bindKeyboard() {} export function bindKeyAction() {}";
 const buildTree = (changes = {}) => ({
-	"src/cloudballoon/pages/config.mjs": BUILD,
+	"src/cloudballoon/build/config.mjs": BUILD,
 	"src/shared/config/keyboard.json": {
 		keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 	},
@@ -69,7 +69,7 @@ for (const [product, core] of [
 					keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 				},
 				[MANAGER]: dispatcher,
-				[folder + "/pages/config.mjs"]: { scripts: { entry } },
+				[folder + "/build/config.mjs"]: { scripts: { entry } },
 				[folder + "/config/keyboard.json"]: { keys: [] },
 				[entry]:
 					"import '../shared/keyboard/keyboard.mjs'; export function startPage() {}",
@@ -78,7 +78,7 @@ for (const [product, core] of [
 		);
 		assert.equal(result.code, 1);
 		assert.deepEqual(result.lines, [
-			`keyboard: ${folder}: pages/config.mjs lists no ${folder}/${core}`,
+			`keyboard: ${folder}: build/config.mjs lists no ${folder}/${core}`,
 			`keyboard: 1 key maps read, 2 script parts read, 1 finding in ${product}`,
 		]);
 	});
@@ -105,7 +105,7 @@ describe("keyboard check", () => {
 	it("reports a product with a key map but no script to bind the family keys", async () => {
 		const result = await inspectKeyboard(
 			buildTree({
-				"src/cloudballoon/pages/config.mjs": {},
+				"src/cloudballoon/build/config.mjs": {},
 			}),
 		);
 
@@ -203,7 +203,7 @@ describe("keyboard check", () => {
 		const buildPageTree = (page) =>
 			buildTree({
 				[CORE]: buildCorePage(handler),
-				"src/cloudballoon/pages.json": {
+				"src/cloudballoon/page-registry.json": {
 					pages: { "cloudballoon/index.html": { name: "Soup" } },
 					states: [],
 				},
@@ -218,7 +218,7 @@ describe("keyboard check", () => {
 
 		assert.ok(
 			stray.lines.includes(
-				'keyboard: src/cloudballoon: the key of "find" names the page cloudballoon/nowhere.html, which pages.mjs does not describe',
+				'keyboard: src/cloudballoon: the key of "find" names the page cloudballoon/nowhere.html, which page-registry.mjs does not describe',
 			),
 			stray.lines.join("\n"),
 		);
@@ -240,7 +240,7 @@ describe("keyboard check", () => {
 
 		assert.ok(
 			result.lines.includes(
-				`keyboard: src/cloudballoon: pages/config.mjs lists no ${MANAGER}`,
+				`keyboard: src/cloudballoon: build/config.mjs lists no ${MANAGER}`,
 			),
 		);
 	});
@@ -252,7 +252,7 @@ it("refuses an unmapped key action behind a forwarded initializer", async () => 
 	const owner = "src/cloudsunset/features/register/managers/register-start.mjs";
 	const check = (action) =>
 		inspectKeyboard({
-			"src/cloudsunset/pages/config.mjs": { scripts: { entry } },
+			"src/cloudsunset/build/config.mjs": { scripts: { entry } },
 			"src/cloudsunset/config/keyboard.json": { keys: [] },
 			"src/shared/config/keyboard.json": {
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
@@ -335,7 +335,7 @@ it("names an unknown page on a browser key by the key combination", async () => 
 	);
 	assert.equal(result.code, 1);
 	assert.deepEqual(result.lines, [
-		'keyboard: src/cloudballoon: the key of "Shift Tab" names the page cloudballoon/missing.html, which pages.mjs does not describe',
+		'keyboard: src/cloudballoon: the key of "Shift Tab" names the page cloudballoon/missing.html, which page-registry.mjs does not describe',
 		"keyboard: 1 key maps read, 3 script parts read, 1 finding",
 	]);
 });
@@ -355,7 +355,7 @@ it("refuses an entry that imports the dispatcher but not the core", async () => 
 		assert.equal(result.code, 1, result.lines.join("\n"));
 		assert.ok(
 			result.lines.includes(
-				"keyboard: src/cloudballoon: pages/config.mjs lists no src/cloudballoon/adapters/core.mjs",
+				"keyboard: src/cloudballoon: build/config.mjs lists no src/cloudballoon/adapters/core.mjs",
 			),
 		);
 	}
@@ -375,7 +375,7 @@ it("a guarded quiz entry binds the family keyboard once and only after initializ
 	const core = "src/cloudballoon/adapters/core.mjs";
 	const entry = "src/cloudballoon/app.mjs";
 	const buildInitializationTree = (calls) => ({
-		"src/cloudballoon/pages/config.mjs": {
+		"src/cloudballoon/build/config.mjs": {
 			scripts: { entry, out: "cloudballoon/app.js" },
 		},
 		"src/shared/config/keyboard.json": {
@@ -446,7 +446,7 @@ it("accepts a refusing Forest initializer guard but not a void Soup initializer 
 	]) {
 		const entry = "src/" + product + "/entry.mjs";
 		const root = {
-			["src/" + product + "/pages/config.mjs"]: { scripts: { entry } },
+			["src/" + product + "/build/config.mjs"]: { scripts: { entry } },
 			["src/" + product + "/config/keyboard.json"]: { keys: [] },
 			"src/shared/config/keyboard.json": {
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
@@ -750,7 +750,7 @@ for (const [behavior, calls, expected] of [
 		const entry = soupSourceFolder + "reference-entry.mjs";
 		const core = soupSourceFolder + "adapters/reference-page.mjs";
 		const tree = {
-			[soupSourceFolder + "pages/config.mjs"]: {
+			[soupSourceFolder + "build/config.mjs"]: {
 				scripts: { out: "cloudsoup/app.js", entry },
 			},
 			[soupSourceFolder + "config/keyboard.json"]: { keys: [] },
@@ -792,7 +792,7 @@ const checkStart = async ({
 	const entry = folder + "entry.mjs";
 	const manager = "src/shared/keyboard/keyboard.mjs";
 	const root = {
-		[folder + "pages/config.mjs"]: { scripts: { entry } },
+		[folder + "build/config.mjs"]: { scripts: { entry } },
 		[folder + "config/keyboard.json"]: { keys },
 		"src/shared/config/keyboard.json": {
 			keys: [{ keys: ["Escape"], action: "closeTopLayer" }],

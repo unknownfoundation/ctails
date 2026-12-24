@@ -1,33 +1,3 @@
-.screen {
-	padding: 0 var(--gutter) var(--s-7);
-}
-main > .screen {
-	display: none;
-}
-.screen-inner {
-	max-inline-size: var(--sheet-max);
-	margin-inline: auto;
-}
-.screen-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	padding-block: var(--s-4);
-}
-.screen-head .title {
-	position: static;
-	margin: 0;
-	min-block-size: 0;
-}
-.screen-head .tools {
-	position: static;
-	margin: 0;
-}
-.panel .sub {
-	margin-block-start: var(--s-1);
-	color: var(--paper-muted);
-}
 /* the setup's head stands where the board's does: the full width, the board's gutter; the large masthead
    is its h1, "Forest" heavy in the gold with the logo's small star */
 .setup .screen-head {
@@ -123,9 +93,9 @@ main > .screen {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-block-size: var(--s-6);
-	padding-inline: var(--s-2);
-	border-radius: var(--r-1);
+	min-block-size: var(--link-chip-height);
+	padding-inline: var(--link-chip-padding);
+	border-radius: var(--link-chip-corner);
 	background: var(--paper);
 	box-shadow: inset 0 0 0 var(--surface-hair) var(--paper-edge);
 	color: var(--paper-ink);
@@ -138,7 +108,7 @@ main > .screen {
 	content: "";
 	position: absolute;
 	inset-inline: 0;
-	inset-block: min(0px, calc((100% - var(--target)) / 2));
+	inset-block: var(--link-chip-target-inset);
 }
 .game .g-rules:hover {
 	box-shadow: inset 0 0 0 var(--underline) var(--paper-edge);

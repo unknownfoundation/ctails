@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import * as owl from "../../../../../../src/cloudforest/features/table/engine/owl.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	parseScript,
 	readScriptNodes,
@@ -113,10 +113,10 @@ describe("The visible owl line", () => {
 				formatWord: (key) => key,
 				GAME_LAST_CARD: "last-card",
 				GAME: { ladder: "ladder" },
-				holdTurnLight: false,
+				isTurnLightHeld: false,
 				OWL_SEED_OFFSET: 0,
 				seeded: () => () => 0,
-				playElement: (tag, _style, text = "") => ({
+				buildTableElement: (tag, _style, text = "") => ({
 					tag,
 					text,
 					append(...parts) {
@@ -338,8 +338,8 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 				},
 				OWL_SEED_OFFSET: 0,
 				seeded: () => () => 0,
-				holdTurnLight: false,
-				playElement: (_tag, _class, textContent = "") => ({
+				isTurnLightHeld: false,
+				buildTableElement: (_tag, _class, textContent = "") => ({
 					textContent,
 					append(...parts) {
 						this.textContent += parts.join("");
@@ -433,7 +433,11 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 					},
 					owlBoardLines: {},
 				},
-				playElement: (tag, cls, textContent) => ({ tag, cls, textContent }),
+				buildTableElement: (tag, cls, textContent) => ({
+					tag,
+					cls,
+					textContent,
+				}),
 			},
 		);
 		page.paintDealOwl(t);

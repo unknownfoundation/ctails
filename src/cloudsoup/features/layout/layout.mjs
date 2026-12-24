@@ -14,11 +14,11 @@ export const paintResponsivePlacement = (isNarrow, placement) => {
 	applySearchPlacement(isNarrow, placement);
 };
 
-export function buildLayout(narrow, browser) {
+export function buildResponsiveLayout(narrowScreenCondition, browser) {
 	return {
-		isNarrow: () => narrow.matches,
+		isNarrow: () => narrowScreenCondition.matches,
 		onResponsiveChange: (callback) =>
-			narrow.addEventListener("change", callback),
+			narrowScreenCondition.addEventListener("change", callback),
 		onViewportResize: (callback) => bindViewportResize(callback, browser),
 		readViewportHeight: () => readViewportHeight(browser),
 	};

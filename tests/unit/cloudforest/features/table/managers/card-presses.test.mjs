@@ -19,7 +19,7 @@ it("routes Escape to Pause while the question is open", () => {
 				close = handler;
 			},
 			bindPageMainAction: () => {},
-			writeOutsideCardPressListener() {},
+			bindOutsideCardPressListener() {},
 			applyPlayIntent: (type) => sends.push(type),
 		},
 		{ skipInitializers: ["features/table/managers/card-presses.mjs"] },

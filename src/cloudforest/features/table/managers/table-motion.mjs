@@ -1,23 +1,15 @@
 // Animation time is the single clock for faces, masks and sound receipts.
 import {
-	shuffleFallsIndex,
-	SHUFFLE_LAYER_COUNT,
+	FLIGHT_MIDPOINT_SHARE,
+	PILE_LAND_SHARE,
+	DEAL_VISIBLE_SHARE,
 } from "../../../config/table-motion.mjs";
-import { readBoardViews } from "../adapters/board-script.mjs";
-import { formatSuitWord } from "../../../shared/suit-words.mjs";
 import { readMilliseconds, readToken } from "../../../adapters/token-reads.mjs";
-import {
-	table,
-	findElement,
-	SOUND_KNOCK,
-	selectElements,
-} from "../../../board-page.mjs";
+import { table, findElement, selectElements } from "../../../board-page.mjs";
 import { soundOn, play } from "../../../adapters/sound-cues.mjs";
 import { showGameProblem } from "../../../adapters/parts.mjs";
-import { playing, collectServices } from "./table-opening.mjs";
-import { playElement, paintPhysicalCard } from "./question-window.mjs";
-import { formatWord } from "../../../adapters/script-words.mjs";
-import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
+import { playing } from "./table-opening.mjs";
+import { buildTableElement, paintPhysicalCard } from "./question-window.mjs";
 import { calculateFlightDisplacement } from "./flight-geometry.mjs";
 import {
 	readDealFaces,
@@ -35,20 +27,19 @@ import {
 	paintOpeningDealStart,
 	paintOpeningDealEnd,
 	paintMountedPileFlight,
-	paintShuffleStage,
-	paintShuffleFace,
 	paintDeckArrowState,
 	paintDealPosition,
 	paintDealWidth,
 	paintPileFlight,
 	paintTableMotion,
-	readDeckBadge,
 	paintFlightRemoval,
-	paintShuffleRemoval,
 	showDrawingCard,
 } from "../views/card-flight.mjs";
 import { startElementAnimation } from "../views/element-motion.mjs";
 import { paintCardMarkup } from "../views/question-panel.mjs";
+import { buildCollectFaceMarkup } from "./collect-face-markup.mjs";
+
+import { startPileShuffleMotion } from "./start-pile-shuffle-motion.mjs";
 
 let readPreviousView;
 let applyStoredTableScene;
@@ -79,14 +70,9 @@ export function bindTableMotion({
 	readReducedMotion = readReducedMotionInput;
 }
 
-const SHUFFLE_FIRST_RELEASE_SHARE = 0.12;
-const SHUFFLE_RELEASE_SPREAD = 0.42;
-const DEAL_VISIBLE_SHARE = 0.2;
-const FLIGHT_MIDPOINT = 0.5;
-const PILE_LAND_SHARE = 0.85;
 let tableAnimations;
 export let tableMotionDone;
-export let motionBusy;
+export let isMotionBusy;
 let motionFrozen;
 let motionSnapped;
 export function startTrackedMotion(element, frames, timing) {
@@ -109,18 +95,18 @@ export function applyTableMotionFreeze(frozen) {
 	}
 }
 export function stopTableMotion() {
-	motionSnapped = motionBusy;
+	motionSnapped = isMotionBusy;
 	for (const animation of tableAnimations) animation.finish();
 }
 export function startTableMotion(paint, onError, settled) {
 	motionSnapped = false;
-	motionBusy = true;
+	isMotionBusy = true;
 	paintTableMotion(table, true);
 	tableMotionDone = Promise.resolve()
 		.then(paint)
 		.catch(onError)
 		.finally(() => {
-			motionBusy = false;
+			isMotionBusy = false;
 			motionSnapped = false;
 			paintTableMotion(table, false);
 			settled?.();
@@ -146,172 +132,18 @@ export async function startPileShuffle({
 	cards,
 	position = playing.table,
 } = {}) {
-	const deck = readDeckStack(table, findElement);
-	const pile = readPileStack(table, findElement);
-	const stage = playElement("span", "shuffle-stage");
-	paintShuffleStage(table, deck, stage);
-	const reduced = shouldSkipCardFlight();
-	const lengths = (
-		reduced
-			? ["--d-3"]
-			: [
-					"--d-5",
-					"--d-3",
-					"--d-3",
-					"--d-4",
-					"--d-3",
-					"--d-4",
-					"--d-2",
-					"--d-5",
-					"--d-2",
-				]
-	).map(readMilliseconds);
-	const edges = [0];
-	for (const length of lengths) edges.push(edges.at(-1) + length);
-	const duration = edges.at(-1);
-	const to = readFlightBounds(deck);
-	const from = readFlightBounds(pile);
-	const origin = from.width ? from : to;
-	const x = origin.x - to.x + (origin.width - to.width) / 2,
-		y = origin.y - to.y + (origin.height - to.height) / 2;
-	const layers = [];
-	const animations = [];
-	const gathered = selectShuffleCards(
-		cards ?? position.zones.deck,
-		readPreviousView()?.zones.pile ?? [],
+	return startPileShuffleMotion(
+		{ at, cards, position },
+		{
+			readPreviousView,
+			shouldSkipCardFlight,
+			startTrackedMotion,
+			startMotionCue,
+			applyTableMotionFreeze,
+			readAnimations: () => tableAnimations,
+			applyMovingCardFace,
+		},
 	);
-	const count = gathered.length;
-	for (let i = 0; i < count; i++) {
-		const layer = playElement("span", "cb shuffle-card");
-		const card = position.cardPlaces[gathered[i]];
-		const face = paintShuffleFace(
-			stage,
-			layer,
-			gathered[i],
-			playElement,
-			(face) => drawMovingFace(face, card, position),
-		);
-		const flipAt = reduced ? duration : edges[1] + lengths[1] / 2;
-		startTrackedMotion(
-			face,
-			[
-				{ opacity: 1 },
-				{ opacity: 1, offset: flipAt / duration },
-				{ opacity: 0, offset: flipAt / duration },
-				{ opacity: 0 },
-			],
-			{ duration, fill: "forwards" },
-		);
-		layers.push(layer);
-		const split = i % 2 ? 1 : -1;
-		const formatFlightTransform = (along, spread, turn = "") =>
-			"translate(" +
-			(x * along + (spread * split * to.width) / 2) +
-			"px," +
-			y * along +
-			"px) " +
-			turn;
-
-		const tilt =
-			"rotate(" +
-			readToken(split > 0 ? "--fan-tilt-right" : "--fan-tilt-left") +
-			")";
-		const path = [
-			formatFlightTransform(1, 0),
-			formatFlightTransform(0, 0),
-			formatFlightTransform(0, 0, "rotateY(180deg)"),
-			formatFlightTransform(0, 1, tilt),
-			formatFlightTransform(0, 0),
-			formatFlightTransform(0, 1, tilt),
-			formatFlightTransform(0, 0),
-			formatFlightTransform(0, 0),
-			formatFlightTransform(0, 0),
-			formatFlightTransform(0, 0),
-		];
-		const frames = reduced
-			? [
-					{ transform: formatFlightTransform(1, 0), opacity: 1 },
-					{ transform: formatFlightTransform(1, 0), opacity: 0 },
-				]
-			: path.map((position, index) => ({
-					transform: position,
-					offset: edges[index] / duration,
-					easing: index === 0 ? "linear" : readToken("--e-out"),
-				}));
-		if (!reduced) {
-			const release =
-				SHUFFLE_FIRST_RELEASE_SHARE +
-				(SHUFFLE_RELEASE_SPREAD * i) / Math.max(1, count - 1);
-			for (const beat of shuffleFallsIndex) {
-				frames.push({
-					transform: path[beat],
-					offset: (edges[beat] + lengths[beat] * release) / duration,
-					easing: readToken("--e-out"),
-				});
-			}
-			frames.sort((first, second) => first.offset - second.offset);
-		}
-		animations.push(
-			startTrackedMotion(layer, frames, { duration, fill: "both" }),
-		);
-	}
-	const sounds = reduced
-		? [null, "count"]
-		: [
-				null,
-				"flip",
-				"riffle",
-				null,
-				"riffle",
-				null,
-				SOUND_KNOCK,
-				null,
-				"deal",
-				"count",
-			];
-	const cues = sounds.map(
-		(cue, index) => cue && playMotionCue(stage, cue, edges[index]),
-	);
-	const lay = reduced ? 0 : duration - lengths.at(-1);
-	const reveal = { duration: duration - lay, delay: lay, fill: "forwards" };
-	startTrackedMotion(
-		deck,
-		[
-			{ visibility: "visible", opacity: 0 },
-			{ visibility: "visible", opacity: 1 },
-		],
-		reveal,
-	);
-	if (reduced) {
-		const badge = readDeckBadge(deck);
-		startTrackedMotion(
-			badge,
-			[{ visibility: "hidden" }, { visibility: "hidden" }],
-			{
-				duration,
-			},
-		);
-	}
-	if (at !== undefined) {
-		applyTableMotionFreeze(true);
-		for (const animation of tableAnimations)
-			animation.currentTime = Math.min(
-				Number.isFinite(at) ? Math.max(0, at) : 0,
-				animation.effect.getComputedTiming().endTime,
-			);
-	}
-	try {
-		await Promise.all([
-			...cues,
-			...animations.map((animation) =>
-				animation.finished.catch((error) => {
-					if (error.name !== "AbortError") throw error;
-				}),
-			),
-		]);
-	} finally {
-		paintShuffleRemoval(table, deck, layers, stage);
-	}
 }
 export function readPileMoveOrigin(move) {
 	if (!move) return null;
@@ -344,9 +176,13 @@ export async function startPileCardFlight(tablePosition, move, origin) {
 	}
 	// A rebuild can empty the pile before the last move into it is painted.
 	const pile = readPileStack(table, findElement);
-	face = playElement("span", "pile-flight");
+	face = buildTableElement("span", "pile-flight");
 	paintMountedPileFlight(pile, face, move.card, (face) =>
-		drawMovingFace(face, tablePosition.cardPlaces[move.card], tablePosition),
+		applyMovingCardFace(
+			face,
+			tablePosition.cardPlaces[move.card],
+			tablePosition,
+		),
 	);
 	try {
 		await startCardFlight(
@@ -361,17 +197,8 @@ export async function startPileCardFlight(tablePosition, move, origin) {
 	}
 }
 
-function drawMovingFace(face, card, position) {
-	if (position.collect)
-		paintCardMarkup(
-			face,
-			readBoardViews().renderCollectFace(card, {
-				service: collectServices.get(card.service),
-				formatWord,
-				formatSuitWord,
-				escape: formatHtmlText,
-			}),
-		);
+function applyMovingCardFace(face, card, position) {
+	if (position.collect) paintCardMarkup(face, buildCollectFaceMarkup(card));
 	else paintPhysicalCard(face, card, position);
 }
 
@@ -450,11 +277,11 @@ export function startSlotFlights(ids, kind, beforeDraw, onArrival) {
 	}
 	return Promise.all(
 		cards.map(({ id, face, box, inSlot }, index) => {
-			const flight = playElement("div", "dealing-card");
+			const flight = buildTableElement("div", "dealing-card");
 			const clone = paintDealFlight(table, flight, face, id);
 			const width = inSlot ? box.width : handWidth || source.width;
 			// the flying copy stands outside its hand: it carries where it lands, so a card bound for the hand in turn draws
-			// a Collect icon at that hand's size from the first frame and never grows as it lands (seat.css)
+			// a Collect icon at that hand's size from the first frame and never grows as it lands (seat-arrangement.css)
 			paintDealWidth(flight, width, face);
 			const height = inSlot ? box.height : readFlightBounds(clone).height;
 			paintDealPosition(flight, {
@@ -490,7 +317,7 @@ export function startSlotFlights(ids, kind, beforeDraw, onArrival) {
 			);
 			// the card in its slot stays hidden until its flying copy lands on it, so no face shows before the card arrives
 			startTrackedMotion(face, [{ opacity: 0 }, { opacity: 0 }], timing);
-			if (soundOn) playMotionCue(flight, "deal", delay);
+			if (soundOn) startMotionCue(flight, "deal", delay);
 			return landed.finally(() => {
 				paintFlightRemoval(flight);
 				onArrival?.(id);
@@ -501,7 +328,7 @@ export function startSlotFlights(ids, kind, beforeDraw, onArrival) {
 export function startTableMotionState() {
 	tableAnimations = new Set();
 	tableMotionDone = Promise.resolve();
-	motionBusy = false;
+	isMotionBusy = false;
 	motionFrozen = false;
 	motionSnapped = false;
 }
@@ -521,7 +348,7 @@ function readFlightTiming(kind) {
 	};
 }
 
-function playMotionCue(element, cue, delay) {
+function startMotionCue(element, cue, delay) {
 	if (!soundOn) return;
 	if (!delay) return play(cue);
 	const clock = startTrackedMotion(element, [], { duration: delay });
@@ -531,13 +358,6 @@ function playMotionCue(element, cue, delay) {
 			if (error.name !== "AbortError") showGameProblem(error);
 		},
 	);
-}
-
-function selectShuffleCards(recycled, prior) {
-	return [
-		...recycled.filter((id) => !prior.includes(id)),
-		...prior.filter((id) => recycled.includes(id)),
-	].slice(-SHUFFLE_LAYER_COUNT);
 }
 
 function startCardFlight(element, frames, kind, timing = {}) {
@@ -568,7 +388,11 @@ function paintDrawRoom(faces, slots, before, timing) {
 		const held = { translate: x + "px " + y + "px" };
 		startTrackedMotion(
 			face,
-			[held, { ...held, offset: FLIGHT_MIDPOINT }, { translate: "0px 0px" }],
+			[
+				held,
+				{ ...held, offset: FLIGHT_MIDPOINT_SHARE },
+				{ translate: "0px 0px" },
+			],
 			timing,
 		);
 	}
@@ -585,11 +409,11 @@ function buildPileFlightFrames(from) {
 				"px) rotate(" +
 				readToken("--lay-tilt") +
 				") scale(" +
-				from.s +
+				from.scale +
 				")",
 		},
 		{
-			offset: FLIGHT_MIDPOINT,
+			offset: FLIGHT_MIDPOINT_SHARE,
 			transform:
 				"translate(" +
 				from.x / 2 +

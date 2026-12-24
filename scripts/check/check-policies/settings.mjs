@@ -20,7 +20,7 @@ export const COMMAND_PATHS = Object.freeze({
 	glossaryFile: "glossary.md",
 	iconsFolder: "icons",
 	indexFile: "index.json",
-	pagesQuizRulesModule: "pages/quiz-rules.mjs",
+	pagesQuizRulesModule: "build/content/quiz-rules.mjs",
 	publicationModule: "publication.mjs",
 	quizCatalogue: "data/cloudballoon/catalogue.json",
 	referenceAreaFolder: "data/cloudsoup/areas",

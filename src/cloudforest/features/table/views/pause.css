@@ -108,7 +108,6 @@
 .pause-bubble:empty {
 	visibility: hidden;
 }
-/* the pause cover's bubble is quiet, with no edge, until the woken owl draws one in the miss colour */
 .cover h2 {
 	font-size: var(--pause-title-size);
 	font-weight: 800;

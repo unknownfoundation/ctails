@@ -3,7 +3,7 @@ import { buildAddress } from "../../../src/shared/addresses/addresses.mjs";
 import {
 	buildCardPagePath,
 	sunsetPage,
-} from "../../../src/cloudsoup/pages/paths.mjs";
+} from "../../../src/cloudsoup/build/paths.mjs";
 import { readRecordBranches } from "./check-record-relations.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 

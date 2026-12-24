@@ -17,7 +17,7 @@ it("distinguishes figures, flags and empty cells on scoped row addresses", () =>
 		reportProblem: (failure) => failures.push(failure),
 	});
 	assert.deepEqual(
-		result.rows[0].cells.map(({ kind, pointer }) => [kind, pointer]),
+		result.rows[0].cells.map(({ cellForm, pointer }) => [cellForm, pointer]),
 		[
 			["num", "scoped/known:size"],
 			["yes-no", "scoped/known:flag"],
@@ -49,7 +49,7 @@ it("requires a measured kind, unit and finite maximum before a column aligns as 
 	);
 	assert.deepEqual(result.figureColumnsByIndex, [false, false, false, false]);
 	assert.deepEqual(
-		result.rows[0].cells.map(({ kind }) => kind),
+		result.rows[0].cells.map(({ cellForm }) => cellForm),
 		["txt", "txt", "txt", "txt"],
 	);
 	assert.equal(result.columnCount, 5);

@@ -10,9 +10,6 @@ main {
 	flex: 1 0 auto;
 	padding: var(--heading-gap) var(--main-gutter) var(--section-gap);
 }
-main:focus {
-	outline: 0;
-}
 .card.card-surface {
 	display: block;
 	position: relative;

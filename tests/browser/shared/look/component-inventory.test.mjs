@@ -24,7 +24,7 @@ import {
 	renderFootScene,
 } from "../../../../src/shared/build/foot.mjs";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
-import { listPublicProducts } from "../../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../../src/shared/build/places.mjs";
 import { addressPage } from "../addresses/page.mjs";
 import { reachedState } from "../addresses/registered.mjs";
 import { browser, sleep } from "../browser-session.mjs";
@@ -54,11 +54,11 @@ const VIEWS = [
 	[1440, 900],
 ];
 const SITE = new URL("../../../../", import.meta.url);
-const CROSS_PRODUCT_ROOT = new URL("src/shared/", SITE);
+const FAMILY_SOURCE_PATH = new URL("src/shared/", SITE);
 const LONG_ABOUT_PARAGRAPHS = 28;
 
 const read = (name) =>
-	readFileSync(resolveSourceUrl(new URL(name, CROSS_PRODUCT_ROOT)), "utf8");
+	readFileSync(resolveSourceUrl(new URL(name, FAMILY_SOURCE_PATH)), "utf8");
 const built = (product, name) => new URL(`dist/${product}/${name}`, SITE);
 const json = (name) => readSourceRecord(read(name));
 const words = Object.fromEntries(
@@ -215,7 +215,7 @@ test.describe("family component browser states", () => {
 					page.js(
 						`(${measureControl.toString()})(${JSON.stringify(selector)})`,
 					);
-				for (const product of listPublicProducts()) {
+				for (const product of listProductsInBarOrder()) {
 					const address = join(folder, product + ".html");
 					writeFileSync(address, fixture(product, styles));
 					for (const [width, height] of VIEWS)

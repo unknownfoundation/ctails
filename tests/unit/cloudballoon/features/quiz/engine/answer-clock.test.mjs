@@ -103,7 +103,7 @@ describe("The question clock and Setup", () => {
 	});
 	it("The page publishes the three question durations and no way to add time to a question", async () => {
 		const { quizRules: rules } = await import(
-			"../../../../../../src/cloudballoon/pages/quiz-rules.mjs"
+			"../../../../../../src/cloudballoon/build/content/quiz-rules.mjs"
 		);
 		assert.deepEqual(rules.time, { choices: [60, 120, 180], chosen: 120 });
 		assert.ok(Object.isFrozen(rules.time.choices));
@@ -111,7 +111,7 @@ describe("The question clock and Setup", () => {
 	it("A fresh setup has two minutes chosen, and a chosen time of the visit still wins", async () => {
 		const { selectQuizTime } = await subject();
 		const { quizRules: rules } = await import(
-			"../../../../../../src/cloudballoon/pages/quiz-rules.mjs"
+			"../../../../../../src/cloudballoon/build/content/quiz-rules.mjs"
 		);
 		assert.equal(rules.time.chosen, 120);
 		const fresh = buildQuizPreference(rules);
@@ -128,7 +128,7 @@ describe("The question clock and Setup", () => {
 	it("Thirty seconds is no choice: a visit cannot select it and the page offers one, two and three minutes", async () => {
 		const { selectQuizTime } = await subject();
 		const { quizRules: rules } = await import(
-			"../../../../../../src/cloudballoon/pages/quiz-rules.mjs"
+			"../../../../../../src/cloudballoon/build/content/quiz-rules.mjs"
 		);
 		const visit = buildQuizPreference(rules);
 		assert.throws(() => selectQuizTime(visit, 30, rules), /time/i);

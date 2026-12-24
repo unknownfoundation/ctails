@@ -1,4 +1,4 @@
-// The reading order and framing are shared. Each product supplies its marked words and credits.
+// About sections follow the family order while allowing product-specific paragraphs and credits.
 import { formatHtmlText } from "../markup/escape.mjs";
 
 export const renderAboutBody = ({

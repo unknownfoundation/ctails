@@ -1,8 +1,8 @@
 import { it } from "node:test";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { combinations } from "../../../../../../browser/shared/combinations.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 
 startPageInputs();

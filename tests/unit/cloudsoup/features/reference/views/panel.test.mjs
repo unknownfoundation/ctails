@@ -1,19 +1,24 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildPanelView } from "../../../../../../src/cloudsoup/features/reference/views/panel.mjs";
-import { buildDomId } from "../../../../../../src/cloudsoup/pages/field-markup.mjs";
+import { buildDomId } from "../../../../../../src/shared/addresses/addresses.mjs";
 import {
 	readRawWord,
 	renderLabelledWord,
-} from "../../../../../../src/cloudsoup/pages/locales.mjs";
-import { config } from "../../../../../../src/cloudsoup/pages/page-settings.mjs";
+} from "../../../../../../src/cloudsoup/build/content/locales.mjs";
+import { siteConfig } from "../../../../../../src/cloudsoup/build/content/page-settings.mjs";
 
 const renderField = ({ text }) => text;
 
 it("labels and addresses a panel from the supplied model", () => {
 	const view = buildPanelView({ renderLabelledWord: (key) => key });
 	const panel = view.renderPanel(
-		{ kind: "rules", id: "service--rules", label: "panel.rules", records: [] },
+		{
+			panelKind: "rules",
+			id: "service--rules",
+			label: "panel.rules",
+			records: [],
+		},
 		{},
 		"card",
 	);
@@ -47,7 +52,7 @@ it("keeps a use section's legacy addresses and draws each statement in order", (
 		renderField,
 		readRawWord,
 		renderLabelledWord,
-		config,
+		siteConfig,
 		renderStatementLine: ({ claim }, { tag, className }) =>
 			`<${tag} class="${className}">${claim.text}</${tag}>`,
 	});
@@ -77,13 +82,13 @@ it("draws the comparison after the panel's own sections and anchors it to this g
 		renderField,
 		readRawWord,
 		renderLabelledWord,
-		config,
+		siteConfig,
 		renderComparisonTable: (_table, { headId, currentRow, rowPrefix }) =>
 			`<table aria-labelledby="${headId}" data-row="${rowPrefix}${currentRow}"></table>`,
 	});
 	const markup = view.renderPanel(
 		{
-			kind: "choose",
+			panelKind: "choose",
 			id: "choices",
 			label: "panel.choosing",
 			records: [],

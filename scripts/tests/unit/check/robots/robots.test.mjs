@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import { runRobots } from "../../../../check/robots/robots.mjs";
-import { writeRobotsMetadata } from "../../../../../src/shared/build/robots.mjs";
+import { renderPageWithRobotsMetadata } from "../../../../../src/shared/build/robots.mjs";
 
 const inspectRobots = (
 	files,
@@ -170,7 +170,7 @@ describe("crawler metadata in built pages", () => {
 
 	it("uses only the general directive with an empty list of permitted crawlers", () => {
 		assert.equal(
-			writeRobotsMetadata(buildPageMarkup(""), []),
+			renderPageWithRobotsMetadata(buildPageMarkup(""), []),
 			buildPageMarkup(GENERAL + "\n"),
 		);
 

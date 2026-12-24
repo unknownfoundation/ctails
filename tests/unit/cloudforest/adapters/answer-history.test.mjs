@@ -19,7 +19,7 @@ describe("Answer history", () => {
 		history.saveAnsweredId("one", "a");
 		assert.deepEqual(raw.writes, [key, key]);
 		assert.equal(store.getItem(key), before);
-		assert.deepEqual(history.readAnsweredIds("one"), ["a", "b"]);
+		assert.deepEqual(history.buildAnsweredIds("one"), ["a", "b"]);
 	});
 
 	it("N081 a retired card is filtered only from the area that lost it", () => {
@@ -69,7 +69,7 @@ describe("answers", () => {
 			prefix + "one",
 			JSON.stringify({ v: 1, ids: ["A", "B", "C", "retired"] }),
 		);
-		assert.deepEqual(a.readAnsweredIds("one"), ["A", "B", "C"]);
+		assert.deepEqual(a.buildAnsweredIds("one"), ["A", "B", "C"]);
 		raw.setItem(
 			prefix + "one",
 			JSON.stringify({ v: 1, ids: ["A", "C", "D", "retired"] }),
@@ -95,7 +95,7 @@ it("a malformed Forest answer record is removed without touching the healthy are
 		buildAnswerHistory({
 			store,
 			areas: { one: ["a"], two: ["b"] },
-		}).readAnsweredIds("one"),
+		}).buildAnsweredIds("one"),
 		[],
 	);
 	assert.equal(store.getItem("cloudforest.answered.one"), null);

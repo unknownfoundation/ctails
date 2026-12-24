@@ -1,11 +1,16 @@
 // Physical faces survive a shuffle. A question belongs to one stay in a hand.
+import {
+	PHASE_CHOOSE,
+	PHASE_OWING,
+	END_DECKS_SPENT,
+} from "../../../../consts/game-vocabulary.mjs";
 import { listSeatsFromStarter, formatHandZone } from "../hands.mjs";
 import { JOKER_KIND_ID } from "../../../../engine/deck/deck-vocabulary.mjs";
 import { buildCardPlace } from "./card-places.mjs";
 import { buildShuffledCards, buildHandReceipts } from "./random-draws.mjs";
 import {
 	requireAdmissibleQuestions,
-	bindQuestion,
+	applyQuestionBinding,
 } from "../questions/question-ledger.mjs";
 
 export function countDecksLeft(table) {
@@ -79,7 +84,7 @@ export function dealRankedDeck(table, play, { questions }) {
 	for (const seat of seats)
 		table.zones[formatHandZone(seat)] = opening.hands[seat];
 	for (const { placeId: id, seat } of opening.receipts) {
-		bindQuestion(table, id, play.random);
+		applyQuestionBinding(table, id, play.random);
 		play.applyEvent("cardDealt", { id, seat });
 	}
 	for (const seat of seats)
@@ -90,8 +95,8 @@ export function isDeckSupplyDue(table, rule) {
 	return (
 		!table.zones.deck.length &&
 		(Boolean(table.collect) ||
-			table.phase === "owing" ||
-			(table.phase === "choose" &&
+			table.phase === PHASE_OWING ||
+			(table.phase === PHASE_CHOOSE &&
 				!table.zones[formatHandZone(table.turnSeat)].some((id) =>
 					rule.fits(table, id),
 				)))
@@ -104,7 +109,7 @@ export function requireDeckSupply(table, game, play) {
 	const gathered = table.zones.pile.filter((id) => !kept.has(id));
 	if (!countDecksLeft(table) || !gathered.length)
 		return play.applyGameEnd(
-			table.finishingRound ? game.endReasons[0] : "decks-spent",
+			table.finishingRound ? game.endReasons[0] : END_DECKS_SPENT,
 		);
 	table.zones.deck = buildShuffledCards(gathered, play.random);
 	table.zones.pile = table.zones.pile.filter((id) => kept.has(id));

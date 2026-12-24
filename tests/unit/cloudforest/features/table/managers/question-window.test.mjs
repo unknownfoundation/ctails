@@ -3,12 +3,12 @@ import "../../../../../../src/cloudforest/features/table/managers/question-windo
 import "../../../../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/seats.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
 import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
 import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
-import { flashGame as flash } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 
 describe("The playing table at the page boundary", () => {
 	it("an empty pile clears the last card and its spoken name", () => {

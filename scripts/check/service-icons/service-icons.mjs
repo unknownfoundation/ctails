@@ -23,7 +23,7 @@ import {
 } from "../built-evidence/read-built-evidence.mjs";
 import {
 	listMarkupNodes as elements,
-	parse,
+	parseHtml,
 } from "../../../src/shared/build/html.mjs";
 import { resolvePartMarkup } from "../built-evidence/read-parts.mjs";
 
@@ -215,7 +215,7 @@ const checkProduct = (product, context, inputs) => {
 		isMarkupFile,
 	)) {
 		for (const { name, attributes, line } of elements(
-			parse(readFileText(file)),
+			parseHtml(readFileText(file)),
 		)) {
 			if (name !== "symbol" || !AWS_SYMBOL.test(attributes.id ?? "")) continue;
 			evidence.symbolsRead++;

@@ -17,10 +17,12 @@ const BUILD_INPUTS = [
 	"scripts/shared/config/weight-budgets.mjs",
 	// Loading the site registry also loads each product's settings.
 	"src/sites.mjs",
-	"src/cloudballoon/pages/config.mjs",
-	"src/cloudforest/pages/config.mjs",
+	"src/cloudballoon/build/config.mjs",
+	"src/cloudballoon/consts/quiz-vocabulary.mjs",
+	"src/cloudforest/build/config.mjs",
 	"src/cloudforest/consts/resource-addresses.mjs",
-	"src/cloudsunset/pages/config.mjs",
+	"src/cloudsunset/build/config.mjs",
+	"src/cloudsunset/consts/register-vocabulary.mjs",
 ];
 const SOURCE_FOLDERS = ["src/cloudsoup", "src/shared", "data/cloudsoup"];
 

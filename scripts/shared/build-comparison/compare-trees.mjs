@@ -12,7 +12,7 @@ import { calculateTextOrder } from "../repository/calculate-text-order.mjs";
 import { REPORT_FOLDERS } from "../config/report-folders.mjs";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 import { resolveReportPath, writeReport } from "../repository/report-run.mjs";
 import { ROOT, flag } from "../testing/roots.mjs";
 import {
@@ -26,7 +26,7 @@ const SITE_NAME = /^[a-z][a-z0-9-]*$/;
 const LIST_OPTION = /^--(list|against|root)=/;
 
 const rows = (html) => {
-	const root = parse(html);
+	const root = parseHtml(html);
 	const indices = new Map();
 	return Array.from(listMarkupNodes(root), (node, index) => {
 		indices.set(node, index);

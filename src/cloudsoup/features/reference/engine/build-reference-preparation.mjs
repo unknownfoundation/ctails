@@ -1,17 +1,13 @@
 // The static page supplies its data and paths to the navigation and illustration rules.
 
+import { PANEL_CHOOSE, PANEL_COST } from "../consts/record-kinds.mjs";
 import { buildBowlLetters } from "./bowl-layout.mjs";
-import {
-	KIND_CHOOSE,
-	KIND_COST,
-	listUseRecords,
-	buildServicePanels,
-} from "./card-sections.mjs";
+import { listUseRecords, buildServicePanels } from "./card-sections.mjs";
 import { buildSideNavigation } from "./side-navigation.mjs";
 
 export function buildReferencePreparation({
 	listCardEvidenceAddresses,
-	config,
+	siteConfig,
 	areas,
 	buildAreaPagePath,
 	buildCardPagePath,
@@ -33,7 +29,7 @@ export function buildReferencePreparation({
 	}
 
 	function resolveServicePanels(card, group) {
-		return buildServicePanels(card, group, config);
+		return buildServicePanels(card, group, siteConfig);
 	}
 
 	function buildServiceArticle(
@@ -44,8 +40,8 @@ export function buildReferencePreparation({
 		if (!group)
 			throw new Error(`card ${card.id} names unknown group ${card.group}`);
 		const present = resolveServicePanels(card, group);
-		const choosing = present.find((entry) => entry.kind === KIND_CHOOSE);
-		const cost = present.find((entry) => entry.kind === KIND_COST);
+		const choosing = present.find((entry) => entry.panelKind === PANEL_CHOOSE);
+		const cost = present.find((entry) => entry.panelKind === PANEL_COST);
 		const otherPanels = present.filter((entry) => entry !== cost);
 		const pagesStoodOn = listCardEvidenceAddresses(
 			card,

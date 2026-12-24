@@ -1,10 +1,10 @@
-import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { requireDeckSupply } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-deck.mjs";
-import { bindQuestion } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+import { applyQuestionBinding } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { buildSeededRandom } from "../../../../../../../src/shared/adapters/build-seeded-random.mjs";
-import { ladderGame as ladder } from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildGameRuleSource as gameRuleSource } from "../../../../../../../src/cloudforest/features/rules/engine/rule-fields.mjs";
 import { gameCards } from "../../../../../../support/cloudforest/build-markup.mjs";
 import { card } from "../../../../../../support/cloudforest/fixtures.mjs";
@@ -54,7 +54,7 @@ function play(position, kind, verdict = "right", next = true) {
 		const [replacement] = table.zones.deck.splice(slot, 1, held[0]);
 		delete table.cardQuestions[held[0]];
 		held[0] = replacement;
-		bindQuestion(table, replacement, () => 0);
+		applyQuestionBinding(table, replacement, () => 0);
 	}
 	const id = choice(position, kind);
 	assert.ok(id, "expected a ready " + kind);

@@ -96,7 +96,8 @@ ul {
 	transform: none;
 }
 /* Focus returned after a pointer press draws no keyboard ring. */
-[data-quiet-focus]:focus-visible {
+[data-quiet-focus]:focus-visible,
+.find input[data-quiet-focus]:focus-visible {
 	outline: none;
 }
 .is-quiet {

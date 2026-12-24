@@ -15,7 +15,7 @@ export function paintPeriodFacts(button) {
 	facts.remove();
 }
 
-export const showPeriodJump = (button) => {
+export const paintPeriodJump = (button) => {
 	button.hidden = false;
 };
 

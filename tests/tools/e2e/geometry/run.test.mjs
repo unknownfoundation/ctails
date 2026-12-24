@@ -66,7 +66,7 @@ it("measures only the requested widths and keeps the Sunset zoom in a default ru
 		"<title>Geometry fixture</title>",
 	);
 	writeFileSync(
-		join(app, "pages.json"),
+		join(app, "page-registry.json"),
 		JSON.stringify({ states: [{ page: "cloudsunset/index.html", state: "" }] }),
 	);
 	for (const [flags, widths] of [

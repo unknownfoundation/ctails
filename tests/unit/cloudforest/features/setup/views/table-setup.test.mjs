@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderTableSetup } from "../../../../../../src/cloudforest/features/setup/views/table-setup.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { readSetupMarkup } from "../../../../../../src/cloudforest/pages/markup-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { readSetupMarkup } from "../../../../../../src/cloudforest/build/templates/markup-inputs.mjs";
 
 it("gives the first seat a labeled name field before the second", () => {
 	startPageInputs();

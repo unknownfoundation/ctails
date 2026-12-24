@@ -23,7 +23,7 @@ Edit Sunset’s interface labels in its locale namespaces. The [interface words 
 | File or Folder | What to Open It For |
 |---|---|
 | [App locales](../../src/cloudsunset/locales/) | Edit register headings, dial labels and messages. |
-| [Page registry](../../src/cloudsunset/pages.mjs) | Set the review addresses and their expected states. |
-| `src/cloudsunset/pages/config.mjs` | Set the resources included in the product build. |
+| [Page registry](../../src/cloudsunset/page-registry.mjs) | Set the review addresses and their expected states. |
+| `src/cloudsunset/build/config.mjs` | Set the resources included in the product build. |
 
 The build places the register in the page and the browser handles the dial, search and entry controls. The [Development Structure](../development/structure.md) explain the app’s source layout. See [Build](../development/build.md) for its output.

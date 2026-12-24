@@ -4,7 +4,7 @@ import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { isAwsHost } from "../../../src/shared/sources/source-addresses.mjs";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 
 const CHECK = "link-fragments";
 const WEB_ADDRESS = /^(?:https?:)?\/\//i;
@@ -28,7 +28,7 @@ export const runLinkFragments = (context) => {
 	const files = findBuiltDocuments(findings);
 	let linksRead = 0;
 	for (const file of files) {
-		for (const node of listMarkupNodes(parse(readFileText(file)))) {
+		for (const node of listMarkupNodes(parseHtml(readFileText(file)))) {
 			if (
 				(node.name !== "a" && node.name !== "area") ||
 				!Object.hasOwn(node.attributes, "href")

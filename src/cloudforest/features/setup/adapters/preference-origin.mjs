@@ -1,3 +1,3 @@
-export function readPreferenceOrigin(reviewSetup, origin = window) {
-	return { origin, ...(reviewSetup ? { store: {} } : {}) };
+export function readPreferenceOrigin(isSetupReviewActive, origin = window) {
+	return { origin, ...(isSetupReviewActive ? { store: {} } : {}) };
 }

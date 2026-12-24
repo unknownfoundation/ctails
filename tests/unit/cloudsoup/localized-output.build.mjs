@@ -3,19 +3,20 @@ import {
 	readSourceRecord,
 	renderSourceRecord,
 } from "../../../src/shared/build/source-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { buildTestScratch } from "../../../scripts/shared/testing/test-scratch.mjs";
 import assert from "node:assert/strict";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { before, after, describe, it } from "node:test";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
-import { renderWord as T } from "../../../src/cloudsoup/pages/locales.mjs";
-import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { renderWord as T } from "../../../src/cloudsoup/build/content/locales.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
 import {
 	buildIsolatedSoup,
 	copyIsolatedSoupInputs,
@@ -94,8 +95,9 @@ describe("Soup reads visitor wording from the locales", () => {
 		];
 		writeFileSync(storage, JSON.stringify(cards));
 		buildIsolatedSoup(scratch);
-		const registry = readSourceRecord(
-			buildSourceFileReader(scratch).read(join(product, "pages.mjs")),
+		const registry = readPageRegistry(
+			join(product, "page-registry.mjs"),
+			buildSourceFileReader(scratch).read,
 		);
 		pages = Object.keys(registry.pages).map((path) =>
 			readFileSync(join(scratch, "dist", path), "utf8"),
@@ -120,7 +122,7 @@ describe("Soup reads visitor wording from the locales", () => {
 		assert.ok(has(/StepX/));
 	});
 	it("localizes the About name and tagline and the credits", () => {
-		const about = [...listMarkupNodes(parse(pages[0]))].find(
+		const about = [...listMarkupNodes(parseHtml(pages[0]))].find(
 			(n) => n.attributes?.class === "about-sheet-body",
 		);
 		assert.ok(

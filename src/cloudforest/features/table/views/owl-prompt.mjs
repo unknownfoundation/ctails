@@ -26,23 +26,27 @@ export function paintOwlSpeech(speech, duration, hold) {
 	);
 }
 
-export function drawOwlLine(playElement, template, fields, animals) {
+export function drawOwlLine(buildTableElement, template, fields, animals) {
 	return template.split(/(\{(?:name|answerer)\})/).flatMap((part) => {
 		const slot = part.slice(1, -1);
 		if (Object.hasOwn(animals, slot) && part === "{" + slot + "}")
 			return [
-				buildOwlPortrait(playElement, animals[slot](), fields[slot] ?? ""),
+				buildOwlPortrait(
+					buildTableElement,
+					animals[slot](),
+					fields[slot] ?? "",
+				),
 			];
 		const words = part.replace(
 			/\{(\w+)\}/g,
 			(_match, key) => fields[key] ?? "",
 		);
-		return words.trim() ? [playElement("span", "owl-words", words)] : [];
+		return words.trim() ? [buildTableElement("span", "owl-words", words)] : [];
 	});
 }
 
-function buildOwlPortrait(playElement, animal, description = "") {
-	const portrait = playElement("img", "owl-actor");
+function buildOwlPortrait(buildTableElement, animal, description = "") {
+	const portrait = buildTableElement("img", "owl-actor");
 	portrait.src = "../shared/animals/" + animal + ".svg";
 	portrait.alt = description;
 	return portrait;
@@ -53,13 +57,13 @@ export function paintFullOwlLine(table, findElement, parts) {
 }
 
 export function paintShortOwlLine(
-	{ table, findElement, selectElements, playElement, readCardOf },
+	{ table, findElement, selectElements, buildTableElement, readCardOf },
 	{ animal, before, after, suit, suitLabel, joker, readSeat },
 	escapeSelector = globalThis.CSS?.escape,
 ) {
 	const line = findElement(SHORT_OWL_LINE, table);
-	const seat = buildOwlPortrait(playElement, animal);
-	const words = playElement("span", "owl-words owl-short-words", before);
+	const seat = buildOwlPortrait(buildTableElement, animal);
+	const words = buildTableElement("span", "owl-words owl-short-words", before);
 	if (suit) {
 		const sign = findElement(
 			'.suits [data-suit="' + escapeSelector(suit) + '"] .sign',

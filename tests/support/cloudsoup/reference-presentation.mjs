@@ -1,30 +1,30 @@
-import { drawing } from "../../../src/cloudsoup/pages/drawings.mjs";
+import { drawing } from "../../../src/cloudsoup/build/content/drawings.mjs";
+import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
+import { renderField } from "../../../src/cloudsoup/build/templates/render-field.mjs";
 import {
-	buildDomId,
 	renderCheckedDate,
 	renderConditionField,
-	renderField,
 	renderFieldDay,
 	renderReason,
-} from "../../../src/cloudsoup/pages/field-markup.mjs";
+} from "../../../src/cloudsoup/build/templates/field-markup.mjs";
 import {
 	formatWordList,
 	readRawWord,
 	renderLabelledWord,
 	renderWord,
-} from "../../../src/cloudsoup/pages/locales.mjs";
+} from "../../../src/cloudsoup/build/content/locales.mjs";
 import {
 	buildAreaPagePath,
 	buildAwsIconPath,
 	buildCardPagePath,
 	buildRelativeAddress,
-} from "../../../src/cloudsoup/pages/paths.mjs";
+} from "../../../src/cloudsoup/build/paths.mjs";
 import {
 	buildSourceList,
 	renderSourceNamedByField,
 	renderSunsetSource,
-} from "../../../src/cloudsoup/pages/sources.mjs";
-import { buildServiceSigns } from "../../../src/cloudsoup/pages/service-icon.mjs";
+} from "../../../src/cloudsoup/build/content/sources.mjs";
+import { buildServiceSigns } from "../../../src/cloudsoup/build/templates/service-icon.mjs";
 
 const words = { readRawWord, renderLabelledWord, renderWord };
 const addresses = {

@@ -1,4 +1,5 @@
 // Table focus is read from the active control and its current replacement.
+import { TABLE_SELECTOR } from "../../../consts/page-markup.mjs";
 import {
 	DRAW_CARD,
 	HAND_CARD_ITEM,
@@ -45,7 +46,7 @@ export function readTableFocus(page, opener) {
 	const card = focused?.closest?.(HAND_CARD_ITEM)?.dataset.card;
 	if (card) return { card };
 	if (focused?.dataset?.move) return { move: focused.dataset.move };
-	return { control: focused?.closest?.("#table") ? focused : opener };
+	return { control: focused?.closest?.(TABLE_SELECTOR) ? focused : opener };
 }
 
 export function readRemountedFocus(table, selectElements, { card, move }) {
@@ -58,7 +59,7 @@ export function readRemountedFocus(table, selectElements, { card, move }) {
 	);
 }
 
-export function writeHandoverListeners(table, card, release, options) {
+export function bindHandoverListeners(table, card, release, options) {
 	for (const input of ["keydown", "pointermove", "pointerdown"])
 		table.ownerDocument.addEventListener(input, release, options);
 	card.addEventListener("blur", release, options);

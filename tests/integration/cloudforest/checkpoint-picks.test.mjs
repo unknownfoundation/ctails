@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	startBoardGame,
 	makeDeck,

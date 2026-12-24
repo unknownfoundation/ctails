@@ -1,4 +1,4 @@
-// Report where the feet, hands and scenery leave the surface or crowd another object.
+// Judge fitted table bounds, readable hands and clearance between scene objects.
 import {
 	calculateLeastHandStep,
 	isHandOnBark,
@@ -75,21 +75,7 @@ export function findTableLayoutProblems(config, scene) {
 			problems.push("board leaves the bark");
 		}
 	}
-	for (const seat of scene.seats) {
-		if (seat.lane && seat.lane[1] - seat.lane[0] < scene.waitingWidth)
-			problems.push("narrow lane " + seat.at);
-		if (
-			seat.count > 1 &&
-			!seat.row.isScrolling &&
-			seat.row.step + Number.EPSILON * scene.box.width <
-				calculateLeastHandStep(config, seat.row.cardWidth)
-		)
-			problems.push("covered rank " + seat.at);
-		if (!isHandOnBark(scene.bark, seat))
-			problems.push("hand " + seat.index + " leaves the bark");
-		if (!isPlateOnBark(scene.bark, seat))
-			problems.push("plate " + seat.index + " leaves the bark");
-	}
+	problems.push(...findSeatLayoutProblems(config, scene));
 	for (let i = 0; i < objects.length; i++) {
 		const [name, firstBox] = objects[i];
 		if (
@@ -99,39 +85,10 @@ export function findTableLayoutProblems(config, scene) {
 			calculateBottomEdge(firstBox) > scene.box.height
 		)
 			problems.push(name + " leaves the table");
-		for (let j = i + 1; j < objects.length; j++) {
-			const [other, secondBox] = objects[j];
-			if (
-				(name === "owl" && other === "speech") ||
-				(name === MIDDLE && other === "arrow")
-			)
-				continue;
-			const required =
-				name === MIDDLE && other.startsWith("hand ")
-					? config.airToMiddle
-					: name === "board" && endPlates.has(other)
-						? config.board.endPlateAir
-						: config.air;
-			const gap = calculateBoxDistance(firstBox, secondBox);
-			if (gap + Number.EPSILON * scene.box.width >= required) continue;
-			problems.push(name + " too close to " + other);
-			overlap +=
-				(required - gap) ** 2 +
-				Math.max(
-					0,
-					Math.min(
-						calculateRightEdge(firstBox),
-						calculateRightEdge(secondBox),
-					) - Math.max(firstBox.x, secondBox.x),
-				) *
-					Math.max(
-						0,
-						Math.min(
-							calculateBottomEdge(firstBox),
-							calculateBottomEdge(secondBox),
-						) - Math.max(firstBox.y, secondBox.y),
-					);
-		}
+		const nearby = findCrowdedObjects(config, scene, { objects, endPlates, i });
+		problems.push(...nearby.problems);
+		// Preserve the left-to-right accumulation of individual overlaps.
+		for (const area of nearby.overlaps) overlap += area;
 	}
 	return { problems, overlap };
 }
@@ -152,4 +109,65 @@ export function findTurnSizeProblems(config, scene, turn) {
 		seat.row.isScrolling
 		? ["small hand in turn " + seat.at]
 		: [];
+}
+
+function findSeatLayoutProblems(config, scene) {
+	const problems = [];
+	for (const seat of scene.seats) {
+		if (seat.lane && seat.lane[1] - seat.lane[0] < scene.waitingWidth)
+			problems.push("narrow lane " + seat.at);
+		if (
+			seat.count > 1 &&
+			!seat.row.isScrolling &&
+			seat.row.step + Number.EPSILON * scene.box.width <
+				calculateLeastHandStep(config, seat.row.cardWidth)
+		)
+			problems.push("covered rank " + seat.at);
+		if (!isHandOnBark(scene.bark, seat))
+			problems.push("hand " + seat.index + " leaves the bark");
+		if (!isPlateOnBark(scene.bark, seat))
+			problems.push("plate " + seat.index + " leaves the bark");
+	}
+	return problems;
+}
+
+function findCrowdedObjects(config, scene, { objects, endPlates, i }) {
+	const problems = [];
+	const overlaps = [];
+	const [name, firstBox] = objects[i];
+	for (let j = i + 1; j < objects.length; j++) {
+		const [other, secondBox] = objects[j];
+		if (
+			(name === "owl" && other === "speech") ||
+			(name === MIDDLE && other === "arrow")
+		)
+			continue;
+		const required =
+			name === MIDDLE && other.startsWith("hand ")
+				? config.airToMiddle
+				: name === "board" && endPlates.has(other)
+					? config.board.endPlateAir
+					: config.air;
+		const gap = calculateBoxDistance(firstBox, secondBox);
+		if (gap + Number.EPSILON * scene.box.width >= required) continue;
+		problems.push(name + " too close to " + other);
+		overlaps.push(
+			(required - gap) ** 2 +
+				Math.max(
+					0,
+					Math.min(
+						calculateRightEdge(firstBox),
+						calculateRightEdge(secondBox),
+					) - Math.max(firstBox.x, secondBox.x),
+				) *
+					Math.max(
+						0,
+						Math.min(
+							calculateBottomEdge(firstBox),
+							calculateBottomEdge(secondBox),
+						) - Math.max(firstBox.y, secondBox.y),
+					),
+		);
+	}
+	return { problems, overlaps };
 }

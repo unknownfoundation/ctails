@@ -2,7 +2,7 @@
 import { readPackedJson } from "../adapters/packed-json.mjs";
 import { buildAnswerHistory } from "../../../adapters/answer-history.mjs";
 import { loadPart, ForestPartError } from "../../../adapters/parts.mjs";
-export let history;
+export let answerHistory;
 
 let answerIndexLoad;
 let storageSource;
@@ -25,7 +25,7 @@ export function loadAnswerIndex() {
 			}
 		})
 		.then((areas) => {
-			history = buildAnswerHistory({
+			answerHistory = buildAnswerHistory({
 				areas,
 				...storageSource,
 				notice: showAnswerStorageNotice,

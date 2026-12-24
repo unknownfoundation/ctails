@@ -1,12 +1,16 @@
 // A creature plays its own drawing's CSS animation.
-export function startCreatureMove(
+import { CREATURE_CLASS_PREFIX } from "../consts/table-markup.mjs";
+import { CREATURE_HEDGEHOG } from "../../../consts/game-vocabulary.mjs";
+export function startCreatureAnimation(
 	creature,
 	findElement,
 	Animation = globalThis.CSSAnimation,
 ) {
 	creature.classList.add("act");
 	const drawing = findElement(
-		creature.classList.contains("c-hedgehog") ? ".h-ball" : ".c-body",
+		creature.classList.contains(CREATURE_CLASS_PREFIX + CREATURE_HEDGEHOG)
+			? ".h-ball"
+			: ".c-body",
 		creature,
 	);
 	return drawing
@@ -14,4 +18,5 @@ export function startCreatureMove(
 		.find((animation) => animation instanceof Animation);
 }
 
-export const stopCreatureMove = (creature) => creature.classList.remove("act");
+export const stopCreatureAnimation = (creature) =>
+	creature.classList.remove("act");

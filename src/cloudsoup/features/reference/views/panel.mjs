@@ -3,16 +3,16 @@
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { renderWebSearch } from "../../../../shared/sources/render-web-search.mjs";
 import {
-	LINE_DEFINITION,
+	LINE_KIND_DEFINITION,
 	SECTION_COMPARISON,
+	RECORD_FORM_COMPONENTS,
+	RECORD_FORM_RULES,
+	RECORD_FORM_SETTINGS,
+	RECORD_FORM_TYPES,
+	RECORD_FORM_USE,
 } from "../consts/record-kinds.mjs";
 import {
 	buildSectionId,
-	FORM_COMPONENTS,
-	FORM_RULES,
-	FORM_SETTINGS,
-	FORM_TYPES,
-	FORM_USE,
 	buildPanelSectionGroups,
 	buildPartsSection,
 	buildSectionHeading,
@@ -21,7 +21,7 @@ import {
 	selectLeadingUses,
 } from "../engine/card-sections.mjs";
 import { resolveSectionColumns } from "../engine/section-columns.mjs";
-import { renderKindMark } from "./kind-mark.mjs";
+import { renderPanelKindMark } from "./kind-mark.mjs";
 import { renderDetailSection } from "./section.mjs";
 
 function buildSectionSearch(readRawWord) {
@@ -76,7 +76,8 @@ function buildSectionContent({
 					.map((record) =>
 						renderStatementLine(record, {
 							at: pagePath,
-							className: record.kind === LINE_DEFINITION ? "def" : "more-ln",
+							className:
+								record.kind === LINE_KIND_DEFINITION ? "def" : "more-ln",
 						}),
 					)
 					.join("");
@@ -106,7 +107,7 @@ function buildSectionContent({
 		const list = table
 			? renderComparisonTable(table, { name, headId, items }) +
 				items.map(renderComponentSections).join("")
-			: `<ul class="pairs${record.form === FORM_TYPES ? " type-defs" : ""}" data-wide-columns="${tracks}">${renderNamedItems(items, { at: pagePath, after: renderComponentSections, heading: partHeading })}</ul>`;
+			: `<ul class="pairs${record.form === RECORD_FORM_TYPES ? " type-defs" : ""}" data-wide-columns="${tracks}">${renderNamedItems(items, { at: pagePath, after: renderComponentSections, heading: partHeading })}</ul>`;
 		return (selected ? renderDefaultValue(selected.name) : "") + list;
 	}
 
@@ -116,10 +117,10 @@ function buildSectionContent({
 		{ headId, at: pagePath, renderComponentSections, partHeading, isNested },
 	) {
 		switch (record.form) {
-			case FORM_USE:
+			case RECORD_FORM_USE:
 				return renderUseList(record, pagePath);
-			case FORM_COMPONENTS:
-			case FORM_TYPES:
+			case RECORD_FORM_COMPONENTS:
+			case RECORD_FORM_TYPES:
 				return renderPartsList(record, {
 					headId,
 					at: pagePath,
@@ -127,9 +128,9 @@ function buildSectionContent({
 					partHeading,
 					isNested,
 				});
-			case FORM_SETTINGS:
+			case RECORD_FORM_SETTINGS:
 				return renderSettings(record, pagePath, partHeading);
-			case FORM_RULES:
+			case RECORD_FORM_RULES:
 				return renderStatements(record, card, pagePath);
 			default:
 				throw new Error(
@@ -146,7 +147,7 @@ export function buildPanelView({
 	renderLabelledWord,
 	formatWordList,
 	readRawWord,
-	config,
+	siteConfig,
 	renderNamedItems,
 	renderLegacyId,
 	renderStatementLine,
@@ -178,7 +179,7 @@ export function buildPanelView({
 		card,
 		{
 			at: pagePath,
-			kind,
+			panelKind,
 			owned = [],
 			isNested = false,
 			parentName,
@@ -197,7 +198,7 @@ export function buildPanelView({
 		const renderComponentSections = (part) => {
 			const sections = sectionsByComponent.get(part.id) ?? [];
 			return sections.length
-				? `<div class="component-sections">${sections.map((candidate) => renderCardSection(candidate, card, { at: pagePath, kind, isNested: true, parentName: part.name })).join("")}</div>`
+				? `<div class="component-sections">${sections.map((candidate) => renderCardSection(candidate, card, { at: pagePath, panelKind, isNested: true, parentName: part.name })).join("")}</div>`
 				: "";
 		};
 		const content = renderSectionContent(record, card, {
@@ -226,7 +227,7 @@ export function buildPanelView({
 
 	// A use section leads the card, before the kinds.
 	function renderUseSections(card, pagePath, choosing) {
-		return selectLeadingUses(card, choosing, config.panelId.choose)
+		return selectLeadingUses(card, choosing, siteConfig.panelId.choose)
 			.map(({ record, aliases }) =>
 				renderCardSection(record, card, {
 					at: pagePath,
@@ -260,16 +261,16 @@ export function buildPanelView({
 	}
 
 	function renderPanel(entry, card, pagePath) {
-		const { kind, id, label, records, comparison } = entry;
-		const { owned, independent } = buildPanelSectionGroups(kind, records);
+		const { panelKind, id, label, records, comparison } = entry;
+		const { owned, independent } = buildPanelSectionGroups(panelKind, records);
 		const headId = id + "--h";
 		const sections = independent.map((record) =>
-			renderCardSection(record, card, { at: pagePath, kind, owned }),
+			renderCardSection(record, card, { at: pagePath, panelKind, owned }),
 		);
 		const groupTable = comparison
 			? renderGroupComparison(comparison, card)
 			: "";
-		return `<section class="panel" data-kind="${kind}" id="${id}" aria-labelledby="${headId}"><div class="kind-head"><h2 id="${headId}" tabindex="-1">${renderKindMark(kind)}${renderLabelledWord(label)}</h2></div>
+		return `<section class="panel" data-kind="${panelKind}" id="${id}" aria-labelledby="${headId}"><div class="kind-head"><h2 id="${headId}" tabindex="-1">${renderPanelKindMark(panelKind)}${renderLabelledWord(label)}</h2></div>
 ${sections.join("\n")}${groupTable}</section>`;
 	}
 

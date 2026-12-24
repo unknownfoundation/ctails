@@ -2,7 +2,7 @@ import { ROW_FRAMES } from "./settings.mjs";
 // Specimens supply content and state to the family renderers, or the same
 // markup contract used by product views where the family owns only CSS.
 import { renderChoiceFace } from "../../../src/shared/controls/render-choice-face.mjs";
-import { renderNoticeHost } from "../../../src/shared/build/render-notice-host.mjs";
+import { renderNoticeHost } from "../../../src/shared/windows/render-notice-host.mjs";
 import {
 	renderConfirmationSheet,
 	renderReadingSheet,
@@ -21,9 +21,9 @@ import { renderBar } from "../../../src/shared/build/render-bar.mjs";
 import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
 import { readFamilyWord } from "../../../src/shared/build/words.mjs";
 import aboutWords from "../../../src/shared/locales/about.mjs";
-import { renderServiceIcon } from "../../../src/cloudballoon/pages/quiz/service-icon.mjs";
-import { QUIZ_VERDICT_GLYPHS } from "../../../src/cloudballoon/pages/quiz/verdict-heading.mjs";
-import { renderFoot as renderSunsetFoot } from "../../../src/cloudsunset/pages/foot-view.mjs";
+import { renderServiceIcon } from "../../../src/cloudballoon/build/templates/quiz/service-icon.mjs";
+import { QUIZ_VERDICT_GLYPHS } from "../../../src/cloudballoon/build/templates/quiz/verdict-heading.mjs";
+import { renderFoot as renderSunsetFoot } from "../../../src/cloudsunset/build/templates/foot-view.mjs";
 
 const ASSET_FOLDER = "src/shared/assets/";
 const SHEET_ACTIONS = {

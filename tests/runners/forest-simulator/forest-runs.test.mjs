@@ -120,7 +120,7 @@ describe("forest-runs command", () => {
 
 	it("7.03 rejects an invalid cell, seed or index before starting a table", () => {
 		const startTripwire = plantHook(
-			"table.mjs",
+			"build-table-opening.mjs",
 			({ node }) =>
 				node.type === "VariableDeclaration" &&
 				node.declarations.some(

@@ -1,7 +1,12 @@
-import { FLASH_PLACES, CARD_SEAL, PICK } from "../consts/table-markup.mjs";
+import {
+	FLASH_PLACES,
+	CARD_SEAL,
+	PICK,
+	GAME_PANEL_SELECTOR_PREFIX,
+} from "../consts/table-markup.mjs";
 
 export const readBoardPanel = (table, findElement, game) =>
-	findElement(".g-" + game, table);
+	findElement(GAME_PANEL_SELECTOR_PREFIX + game, table);
 
 export const readPreviousBoardState = (table, page) => ({
 	state: table.dataset.gstate,

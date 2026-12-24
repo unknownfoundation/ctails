@@ -9,7 +9,7 @@ import {
 	readPortraitOption,
 	readPreferredSeats,
 	readStartButton,
-	writeAreaSettingListeners,
+	bindAreaSettingListeners,
 } from "../../../../../../src/cloudforest/features/setup/adapters/area-controls.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
 
@@ -58,7 +58,7 @@ it("routes area clicks, length and timer changes, and the seat change to their r
 
 	for (const input of dialog.querySelectorAll("input"))
 		input.name = input.getAttribute("name");
-	writeAreaSettingListeners(
+	bindAreaSettingListeners(
 		dialog,
 		selectAll,
 		dialog.querySelectorAll(".areas .chip"),

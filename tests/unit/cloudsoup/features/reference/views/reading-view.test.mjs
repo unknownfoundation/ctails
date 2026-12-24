@@ -4,10 +4,13 @@ import { buildReadingView } from "../../../../../../src/cloudsoup/features/refer
 
 it("unhides the reference's disclosure control and reading bar", () => {
 	const row = { hidden: true };
-	const bar = { hidden: true };
-	buildReadingView({ selectElements: () => [row], bar }).showControls();
+	const cardNavigationBar = { hidden: true };
+	buildReadingView({
+		selectElements: () => [row],
+		cardNavigationBar,
+	}).showControls();
 	assert.equal(row.hidden, false);
-	assert.equal(bar.hidden, false);
+	assert.equal(cardNavigationBar.hidden, false);
 });
 
 it("paints the supplied sticky and bar heights as root properties", () => {

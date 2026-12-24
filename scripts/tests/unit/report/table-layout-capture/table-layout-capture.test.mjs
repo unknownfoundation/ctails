@@ -9,7 +9,7 @@ const registered = {
 	states: states.map((state) => ({ page: "cloudforest/index.html", state })),
 };
 const records = {
-	"pages.mjs": registered,
+	"page-registry.mjs": registered,
 	"config/site.mjs": { firstGame: "ladder" },
 	"config/table-layout/table.mjs": {
 		seats: { ring: { inset: 3 } },

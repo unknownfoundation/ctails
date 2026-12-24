@@ -1,16 +1,21 @@
 import { paintTopBarHeight } from "../../../shared/header-size.mjs";
 import { ROW_BUTTON } from "../consts/reference-selectors.mjs";
 
-export function buildReadingView({ selectElements, root, view, bar }) {
+export function buildReadingView({
+	selectElements,
+	root,
+	readingElement,
+	cardNavigationBar,
+}) {
 	return {
 		showControls() {
 			selectElements(ROW_BUTTON).forEach((button) => {
 				button.hidden = false;
 			});
-			if (bar) bar.hidden = false;
+			if (cardNavigationBar) cardNavigationBar.hidden = false;
 		},
 		paintInkReady() {
-			view.classList.add("inked");
+			readingElement.classList.add("inked");
 			root.classList.add("inks-ready");
 		},
 		paintTabsHeight(height) {

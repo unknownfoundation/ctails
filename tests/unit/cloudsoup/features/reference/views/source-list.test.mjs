@@ -5,7 +5,7 @@ import { findAddressPathProblem } from "../../../../../../scripts/check/texts/re
 import { buildSourceListView } from "../../../../../../src/cloudsoup/features/reference/views/source-list.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 	resolveCollapsedText,
 } from "../../../../../../src/shared/build/html.mjs";
@@ -18,7 +18,7 @@ const PRICING = "https://docs.aws.amazon.com/example/latest/guide/pricing.html";
 const OWNER = "made-up-service";
 
 const entriesOf = (markup) =>
-	[...listMarkupNodes(parse(markup))].filter((node) => node.name === "li");
+	[...listMarkupNodes(parseHtml(markup))].filter((node) => node.name === "li");
 const linkOf = (entry) =>
 	[...listMarkupNodes(entry)].find((node) => node.name === "a");
 
@@ -74,7 +74,9 @@ describe("sourceList", () => {
 			),
 		);
 		assert.equal(
-			[...listMarkupNodes(parse(markup))].some((node) => node.name === "ol"),
+			[...listMarkupNodes(parseHtml(markup))].some(
+				(node) => node.name === "ol",
+			),
 			true,
 		);
 		assert.ok(!markup.includes('href="#'));
@@ -134,7 +136,7 @@ describe("sourceList", () => {
 
 	it("is the section named by the owner's id, headed by the word for AWS sources", () => {
 		const [section] = [
-			...listMarkupNodes(parse(sourceList([GUIDE], OWNER))),
+			...listMarkupNodes(parseHtml(sourceList([GUIDE], OWNER))),
 		].filter((node) => node.name === "section");
 		assert.equal(section.attributes.id, OWNER + "--sources");
 		assert.equal(

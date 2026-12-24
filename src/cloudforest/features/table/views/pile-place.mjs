@@ -1,7 +1,13 @@
-import { CARD, PILE, SUITS_BUTTON, TOP_CARD } from "../consts/table-markup.mjs";
+import {
+	CARD,
+	PILE,
+	SUITS_BUTTON,
+	TOP_CARD,
+	SUIT_HEADING,
+} from "../consts/table-markup.mjs";
 
 export function paintPileFaces(
-	{ table, findElement, selectElements, playElement },
+	{ table, findElement, selectElements, buildTableElement },
 	ids,
 	topId,
 	paintFace,
@@ -10,7 +16,7 @@ export function paintPileFaces(
 	const top = findElement(TOP_CARD, pile);
 	for (const layer of selectElements(".pile-layer", pile)) layer.remove();
 	for (const id of ids) {
-		const layer = id === topId ? top : playElement("span", "pile-layer");
+		const layer = id === topId ? top : buildTableElement("span", "pile-layer");
 		if (layer !== top) {
 			layer.setAttribute("aria-hidden", "true");
 			top.before(layer);
@@ -33,7 +39,7 @@ export function paintPileFaces(
 }
 
 export function paintSuitHeading(table, findElement, heading) {
-	findElement("#ns-h", table).textContent = heading;
+	findElement(SUIT_HEADING, table).textContent = heading;
 }
 
 export function paintSuitControls(table, selectElements, suits) {

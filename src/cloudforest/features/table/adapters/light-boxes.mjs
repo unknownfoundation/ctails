@@ -4,12 +4,13 @@ import {
 	HAND,
 	HAND_CARD_ITEM,
 	RETIRED_HAND_CARDS,
+	GLOW,
 } from "../consts/table-markup.mjs";
 
 export const isHandTable = (table) => table.hasAttribute("data-hand-table");
 
 export const readLanternLight = (table, findElement) =>
-	findElement(".glow", table).getBoundingClientRect();
+	findElement(GLOW, table).getBoundingClientRect();
 
 export const readDeckLight = (table, findElement) =>
 	findElement(FRONT_STACK, table)?.getBoundingClientRect();

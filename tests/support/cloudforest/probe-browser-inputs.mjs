@@ -1,3 +1,4 @@
+import { readSiteSoundSwitch } from "../../../src/shared/sound/sound-preference.mjs";
 import {
 	bindViewportResize,
 	hasReducedMotionPreference,
@@ -6,10 +7,10 @@ import {
 import { readBoardViews } from "../../../src/cloudforest/features/table/adapters/board-script.mjs";
 import { readPreferenceOrigin } from "../../../src/cloudforest/features/setup/adapters/preference-origin.mjs";
 import {
-	stopPageTask,
+	clearPageTask,
 	clearPageInterval,
 	isPageHidden,
-	startPageReload,
+	writePageReload,
 	schedulePageInterval,
 	schedulePageFrame,
 	schedulePageTask,
@@ -17,9 +18,9 @@ import {
 	readPageSelection,
 } from "../../../src/cloudforest/adapters/page-lifecycle.mjs";
 import {
-	applyPreviousVisit,
+	writePreviousVisit,
 	buildCurrentAddress,
-	applyVisitOffset,
+	writeVisitOffset,
 	writePageAddress,
 	bindHistoryReturn,
 	writeNewVisit,
@@ -46,8 +47,9 @@ import { bindGroupEntrance } from "../../../src/cloudforest/features/setup/adapt
 import { readSetupSeed } from "../../../src/cloudforest/features/setup/adapters/setup-seed.mjs";
 
 export const readBrowserInputs = (sandbox) => ({
-	readPreferenceOrigin: (reviewSetup) =>
-		readPreferenceOrigin(reviewSetup, sandbox.window),
+	readSiteSoundSwitch,
+	readPreferenceOrigin: (isSetupReviewActive) =>
+		readPreferenceOrigin(isSetupReviewActive, sandbox.window),
 	bindViewportResize: (listener) =>
 		bindViewportResize(listener, sandbox.window),
 	readReducedMotion: () =>
@@ -56,7 +58,7 @@ export const readBrowserInputs = (sandbox) => ({
 			sandbox.window,
 		),
 	readViewportHeight: () => readViewportHeight(sandbox.window),
-	readPageViewportClass: () => sandbox.root?.dataset.screenClass,
+	readScreenClass: () => sandbox.root?.dataset.screenClass,
 	readBoardViews: () => readBoardViews(sandbox.window),
 	schedulePageInterval: (tick, delay) =>
 		schedulePageInterval(tick, delay, sandbox.window),
@@ -67,11 +69,11 @@ export const readBrowserInputs = (sandbox) => ({
 		sandbox.requestAnimationFrame
 			? sandbox.requestAnimationFrame(draw)
 			: schedulePageFrame(draw, sandbox.window),
-	stopPageTask: (task) => stopPageTask(task, sandbox.window),
-	startPageReload: () => startPageReload(sandbox.location),
-	applyPreviousVisit: () => applyPreviousVisit(sandbox.window),
+	clearPageTask: (task) => clearPageTask(task, sandbox.window),
+	writePageReload: () => writePageReload(sandbox.location),
+	writePreviousVisit: () => writePreviousVisit(sandbox.window),
 	buildCurrentAddress: (query) => buildCurrentAddress(query, sandbox.location),
-	applyVisitOffset: (offset) => applyVisitOffset(offset, sandbox.window),
+	writeVisitOffset: (offset) => writeVisitOffset(offset, sandbox.window),
 	writePageAddress: (address) => writePageAddress(address, sandbox.location),
 	bindHistoryReturn: (onReturn) => bindHistoryReturn(onReturn, sandbox.window),
 	writeNewVisit: (state) => writeNewVisit(state, sandbox.window),

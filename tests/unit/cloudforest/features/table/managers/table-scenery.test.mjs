@@ -1,20 +1,20 @@
 import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 import * as desktopLayout from "../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
 import { startBoardGame } from "../../../../../support/cloudforest/board-game-position.mjs";
-import { flashGame as flash } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
 	tableLayout,
 	tableLayout as config,
-} from "../../../../../../src/cloudforest/pages/page-settings.mjs";
+} from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { findLayoutProblems } from "../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
 import { calculateDeckArrowBox as deckArrowBox } from "../../../../../../src/cloudforest/features/table/engine/layout/table-heap.mjs";
 import { calculateTableLayout } from "../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
 
@@ -68,7 +68,7 @@ describe("The slots on the playing table", () => {
 
 	it("one moss cloud stands at the stump’s top-left and one, the front one, at the right", () => {
 		const moss = [
-			...listMarkupNodes(parse(read("assets/drawings/stump.svg"))),
+			...listMarkupNodes(parseHtml(read("assets/drawings/stump.svg"))),
 		].find((node) => node.attributes?.class === "moss");
 		const clouds = [...listMarkupNodes(moss)].filter(
 			(node) => node.name === "use",

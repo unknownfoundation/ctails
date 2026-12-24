@@ -3,7 +3,10 @@
 import { read as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { renderTableOwl } from "../../../../../../src/cloudforest/features/table/views/creatures.mjs";
+import {
+	renderCreatures,
+	renderTableOwl,
+} from "../../../../../../src/cloudforest/features/table/views/creatures.mjs";
 
 it("labels the owl control with the supplied words", () => {
 	const owl = renderTableOwl({
@@ -29,17 +32,21 @@ it("labels the owl control with the supplied words", () => {
 	});
 
 	it("OX.24 hides the pointing-only Forest animals from the Tab order and accessibility tree", () => {
-		const markup = read("features/table/views/creatures.mjs");
+		const drawing = () => "<svg/>";
+		const markup = renderCreatures({ drawing });
 		const decorative = markup
 			.split("\n")
-			.filter((line) => line.includes('class="critter c-${CREATURE_'));
+			.filter((line) => line.includes('class="critter c-'));
 		assert.equal(
 			decorative.filter((line) =>
 				line.includes('tabindex="-1" aria-hidden="true"'),
 			).length,
 			2,
 		);
-		assert.match(markup, /class="critter c-owl"[^>]* type="button" aria-label/);
+		assert.match(
+			renderTableOwl({ renderWord: () => "Replay speech", drawing }),
+			/class="critter c-owl"[^>]* type="button" aria-label/,
+		);
 	});
 
 	it("OX.11 declares the animated pointer targets on all four sites", () => {

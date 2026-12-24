@@ -4,7 +4,7 @@ import {
 	startRegisterPage,
 } from "../../../src/cloudsunset/features/register/register.mjs";
 import { buildLayout } from "../../../src/cloudsunset/features/layout/layout.mjs";
-import { readRawWord } from "../../../src/cloudsunset/pages/locales.mjs";
+import { readRawWord } from "../../../src/cloudsunset/build/content/locales.mjs";
 import { listWebSearchDatedEntryWords } from "../../../src/shared/build/web-search-words.mjs";
 import { builtDocument } from "../built-document.mjs";
 import { installBrowserGlobals } from "../shared/install-browser-globals.mjs";

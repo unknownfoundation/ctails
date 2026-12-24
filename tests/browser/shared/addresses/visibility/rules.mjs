@@ -1,5 +1,5 @@
 // Judge the rendered-state observations without a browser, one verdict per rule and element.
-import { listPublicProducts } from "../../../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../../../src/shared/build/places.mjs";
 import { buildSourceAddressLabel as sourceAddressLabel } from "../../../../../src/shared/sources/build-source-address-label.mjs";
 import { findAppearanceFindings } from "./appearance.mjs";
 import { findSpacingFindings } from "./spacing.mjs";
@@ -242,7 +242,7 @@ const isOutbound = (href, productUrl) => {
 };
 
 const isSiteBarDestination = (href, productUrl) => {
-	return listPublicProducts().some(
+	return listProductsInBarOrder().some(
 		(product) =>
 			href === new URL("../" + product + "/index.html", productUrl).href,
 	);

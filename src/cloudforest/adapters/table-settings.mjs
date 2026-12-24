@@ -51,25 +51,28 @@ export function buildTableSettings({
 	function read() {
 		if (keepsSettings) {
 			try {
-				const storage = readStorage();
-				const current = readRecord(storage, SETTINGS_KEY);
-				const retired = readRecord(storage, RETIRED_SETTINGS_KEY);
-				const value = current ?? retired;
-				const names = buildNamesBySlot(value?.names);
-				const table = value?.table ?? null;
-				tableId =
-					table && typeof value.tableId === "string" ? value.tableId : null;
-				memory = { names, table };
-				if (retired) {
-					if (!current) write(memory, tableId);
-					if (keepsSettings) storage.removeItem(RETIRED_SETTINGS_KEY);
-				}
+				readSavedSettings();
 			} catch {
 				showSettingsUnavailable();
 			}
 		}
 		const { names, table } = structuredClone(memory);
 		return { names, table: table && { ...table, names } };
+	}
+
+	function readSavedSettings() {
+		const storage = readStorage();
+		const current = readRecord(storage, SETTINGS_KEY);
+		const retired = readRecord(storage, RETIRED_SETTINGS_KEY);
+		const value = current ?? retired;
+		const names = buildNamesBySlot(value?.names);
+		const table = value?.table ?? null;
+		tableId = table && typeof value.tableId === "string" ? value.tableId : null;
+		memory = { names, table };
+		if (retired) {
+			if (!current) write(memory, tableId);
+			if (keepsSettings) storage.removeItem(RETIRED_SETTINGS_KEY);
+		}
 	}
 
 	function write(record, id) {

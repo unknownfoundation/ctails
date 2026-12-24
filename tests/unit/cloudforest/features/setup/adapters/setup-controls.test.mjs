@@ -20,10 +20,10 @@ import {
 	readSetupSeatCount,
 	readSetupWays,
 	readSuggestedNames,
-	writeGameChoiceListener,
-	writePlayerNameListeners,
-	writePortraitChoiceListeners,
-	writeSetupFieldListeners,
+	bindGameChoiceListener,
+	bindPlayerNameListeners,
+	bindPortraitChoiceListeners,
+	bindSetupFieldListeners,
 } from "../../../../../../src/cloudforest/features/setup/adapters/setup-controls.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
 
@@ -134,9 +134,7 @@ it("routes a game card's nested click to that game's opener", async () => {
 	const choices = [];
 	const flash = setup.querySelector('[data-game="flash"] .g-open');
 
-	writeGameChoiceListener(setup, (game, opener) =>
-		choices.push([game, opener]),
-	);
+	bindGameChoiceListener(setup, (game, opener) => choices.push([game, opener]));
 	await page.getElementById("catalogue-caption").click();
 	assert.deepEqual(choices, []);
 	await flash.querySelector("span").click();
@@ -151,7 +149,7 @@ it("routes field changes to the draft, player names and seat settings", async ()
 
 	page.getElementById("pn-1").value = "Avery";
 	page.getElementById("pn-2").value = "River";
-	writeSetupFieldListeners(dialog, selectAll, "seats", {
+	bindSetupFieldListeners(dialog, selectAll, "seats", {
 		onChange: () => calls.push(["change"]),
 		onNames: (names) => calls.push(["names", names]),
 		onSeats: () => calls.push(["seat settings"]),
@@ -185,7 +183,7 @@ it("carries back and next pointer intents from their nested controls", async () 
 	const dialog = setupPage().getElementById("set");
 	const controls = [];
 
-	writeSetupFieldListeners(dialog, selectAll, "seats", {
+	bindSetupFieldListeners(dialog, selectAll, "seats", {
 		onPointer: (event, back, next) =>
 			controls.push([
 				event.target.textContent,
@@ -207,7 +205,7 @@ it("prevents default dialog cancellation before dispatching its intent", () => {
 	const event = new Event("cancel", { cancelable: true });
 	const cancellations = [];
 
-	writeSetupFieldListeners(dialog, () => [], "seats", {
+	bindSetupFieldListeners(dialog, () => [], "seats", {
 		onCancel: () => cancellations.push(event.defaultPrevented),
 	});
 	dialog.dispatchEvent(event);
@@ -223,7 +221,7 @@ it("opens the selected seat's portrait choices and refuses a held portrait", asy
 	const opened = [];
 	const selected = [];
 
-	writePortraitChoiceListeners(
+	bindPortraitChoiceListeners(
 		dialog,
 		choices,
 		selectAll,
@@ -265,7 +263,7 @@ it("normalizes typed names, caps them on blur and clears the typed value after a
 	const first = page.getElementById("pn-1");
 	const calls = [];
 
-	writePlayerNameListeners(dialog, select, selectAll, {
+	bindPlayerNameListeners(dialog, select, selectAll, {
 		onName: (field) => calls.push(["name", field.id, field.value]),
 		onDraw: (field) => calls.push(["draw", field.id, field.value]),
 		onDrawn: () => calls.push(["drawn"]),

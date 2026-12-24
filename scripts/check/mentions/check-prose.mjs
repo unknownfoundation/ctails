@@ -24,7 +24,7 @@ const COMMIT_HISTORY =
 const CAMPAIGN_REFERENCE =
 	/\b(?:PLAN\.md|campaigns[/\\]|launches[/\\]|(?:block|step|phase)\s+[A-Z]+[-]?\d+[a-z]?)\b/;
 const SITE_SOURCE_REFERENCE =
-	/\b(?:features|engine|adapters|config|pages|styles|consts)\/[\w./-]+\.(?:mjs|css|html)\b/g;
+	/\b(?:scripts\/)?(?:features|engine|adapters|config|build|styles|consts)\/[\w./-]+\.(?:mjs|css|html)\b/g;
 const CHECKLIST_LABELS = new Set([
 	"RULE",
 	"SCOPE",

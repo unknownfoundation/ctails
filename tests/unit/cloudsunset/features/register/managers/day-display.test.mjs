@@ -3,7 +3,7 @@ import test from "node:test";
 import {
 	bindDayScene,
 	showRegisterDay,
-	show,
+	showDayProjection,
 	showOpeningDay,
 } from "../../../../../../src/cloudsunset/features/register/managers/day-display.mjs";
 import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
@@ -20,7 +20,7 @@ test("a displayed day paints counts before handing the scene continuous values",
 			page.find('[data-count="gone"]').textContent,
 		]),
 	);
-	show(4);
+	showDayProjection(4);
 	assert.deepEqual(observed, [[1, 2, 0.5, "0.5000", "1"]]);
 });
 
@@ -29,7 +29,7 @@ test("the newly connected scene receives the day instead of the previous scene",
 	bindDayScene(() => assert.fail("old scene still connected"));
 	const values = [];
 	bindDayScene((...day) => values.push(day));
-	show(3);
+	showDayProjection(3);
 	assert.deepEqual(values, [[1, 2, 0.5]]);
 });
 

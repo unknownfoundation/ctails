@@ -1,6 +1,6 @@
 // Usage:
-import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { readPageRegistry } from "../../../../src/shared/build/read-page-registry.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
@@ -12,21 +12,21 @@ import { forestBuildIndex, forestIndex, forestOrigin } from "./table-page.mjs";
 import { podiumMoves } from "./podium-moves.mjs";
 import { pressNext } from "./live-table.mjs";
 import { sleep, viewsOf } from "../../shared/browser-session.mjs";
-import { buildLadderReviewPosition as ladderReview } from "../../../../src/cloudforest/pages/ladder-review.mjs";
-import { findSnapshotKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
-import { buildFlashReviewPosition as flashReview } from "../../../../src/cloudforest/pages/flash-review.mjs";
+import { buildLadderReviewPosition as ladderReview } from "../../../../src/cloudforest/build/review-states/ladder-review.mjs";
+import { findCheckpointKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { buildFlashReviewPosition as flashReview } from "../../../../src/cloudforest/build/review-states/flash-review.mjs";
 import {
 	forest,
 	ruleBook,
-} from "../../../../src/cloudforest/pages/page-data.mjs";
+} from "../../../../src/cloudforest/build/content/page-data.mjs";
 import { measureQuestionWindow } from "./measure-question-window.mjs";
 
 startPageInputs();
 
 const app = new URL("../../../../src/cloudforest/", import.meta.url);
 
-const states = readSourceRecord(
-	readFileSync(resolveSourceUrl(new URL("pages.mjs", app)), "utf8"),
+const states = readPageRegistry(
+	resolveSourceUrl(new URL("page-registry.mjs", app)),
 ).states;
 // the pause window holds Play on, so the table's own tools stand hidden behind its cover
 const PLAY_ON = "#cover [data-go=resume]";
@@ -1295,7 +1295,7 @@ test.describe("The built Forest table in a browser", () => {
 			source: `
       if(location.pathname===${JSON.stringify(forestIndex.pathname)}) {
         if(!location.search) {
-          const key=${JSON.stringify(findSnapshotKey(checkpoint.game))};
+          const key=${JSON.stringify(findCheckpointKey(checkpoint.game))};
           localStorage.setItem(key,${JSON.stringify(JSON.stringify({ ...checkpoint, savedAt: Date.now() }))});
           localStorage.setItem('cloudforest.current-table-key',key);
         }

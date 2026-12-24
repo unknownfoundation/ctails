@@ -553,5 +553,5 @@ The browser suite's dry run prints the selected command arguments without starti
 
 ```text
 node tests/runners/browser.mjs all --dry-run
-node tests/e2e/frames/same.mjs <port> <left> <right> <pages.json|->
+node tests/e2e/frames/same.mjs <port> <left> <right> <page-registry.mjs|->
 ```

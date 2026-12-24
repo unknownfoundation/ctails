@@ -6,8 +6,8 @@ import { requireQuizArea } from "../../../src/cloudballoon/features/quiz/adapter
 import { renderSourceLinks } from "../../../src/shared/sources/source-links.mjs";
 import { renderChoiceFace } from "../../../src/shared/controls/render-choice-face.mjs";
 import { buildQuestionView } from "../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
-import { buildReportView } from "../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
-import { renderField } from "../../../src/cloudsoup/pages/render-field.mjs";
+import { buildMissedAnswersView } from "../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
+import { renderField } from "../../../src/cloudsoup/build/templates/render-field.mjs";
 
 const MARKUP_FIELD_SUFFIX = /(?:^|\.)html$/i;
 const MARKUP_OPENING = /^\s*</;
@@ -87,7 +87,7 @@ const resolveQuestionMarkup = (content, name, context) => {
 		const missedChoices = question.choices
 			.filter((choice) => !choice.is_right)
 			.map((choice) => ({ id: question.id, pickedIds: [choice.id] }));
-		const report = buildReportView({
+		const report = buildMissedAnswersView({
 			...options,
 			questions: [question],
 			result: { missed: missedChoices, timed: [] },

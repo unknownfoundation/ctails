@@ -1,6 +1,14 @@
 // The editable field owns the current query, including edits made while a part is pending.
 
-import { formatSearchAnnouncement } from "./engine/search-announcement.mjs";
+import {
+	SEARCH_LOADING_STATE,
+	SEARCH_LOADING_DISMISSED,
+	SEARCH_IDLE,
+	SEARCH_IDLE_AFTER_LOAD,
+	SEARCH_READY,
+	SEARCH_FAILED,
+} from "./consts/search-hooks.mjs";
+import { buildSearchAnnouncement } from "./engine/search-announcement.mjs";
 import { formatLowerSearchText } from "./engine/search-index.mjs";
 import { selectSearchResults } from "./engine/search-results.mjs";
 
@@ -32,7 +40,7 @@ export function bindSearchManager(
 		const retirements =
 			matches?.uncovered.map(({ html }) => page.readRetirement(html)) ?? [];
 		const resultWords = matches
-			? formatSearchAnnouncement(
+			? buildSearchAnnouncement(
 					words,
 					displayedQuery,
 					matches.total,
@@ -49,16 +57,16 @@ export function bindSearchManager(
 	}
 
 	async function readSearch() {
-		view.paintLoadState("loading");
+		view.paintLoadState(SEARCH_LOADING_STATE);
 		try {
 			if (!part.hasParts()) await part.loadParts();
 			const result = await part.loadAgain();
 			if (result.state !== "ready") throw new Error(result.reason);
 			searchIndex = result.content;
-			view.paintLoadState("ready");
+			view.paintLoadState(SEARCH_READY);
 			applySearchProjection();
 		} catch (error) {
-			view.paintLoadState("failed");
+			view.paintLoadState(SEARCH_FAILED);
 			throw error;
 		}
 	}
@@ -72,12 +80,15 @@ export function bindSearchManager(
 	}
 
 	function startSearchLoad() {
-		if (pending || !["idle", "idle-after-load"].includes(page.readLoadState()))
+		if (
+			pending ||
+			![SEARCH_IDLE, SEARCH_IDLE_AFTER_LOAD].includes(page.readLoadState())
+		)
 			return;
 		loadSearch().catch((error) => {
 			page.reportFailure(error);
 			if (page.isNarrow() && !isSearchOpen()) {
-				view.paintLoadState("idle-after-load");
+				view.paintLoadState(SEARCH_IDLE_AFTER_LOAD);
 				return;
 			}
 			page.notices().show({
@@ -114,8 +125,10 @@ export function bindSearchManager(
 		clearSearchQuery,
 		hideSearchResults() {
 			page.notices().withdraw(loadSearch);
-			if (!searchIndex && page.readLoadState() !== "idle")
-				view.paintLoadState(pending ? "loading-dismissed" : "idle-after-load");
+			if (!searchIndex && page.readLoadState() !== SEARCH_IDLE)
+				view.paintLoadState(
+					pending ? SEARCH_LOADING_DISMISSED : SEARCH_IDLE_AFTER_LOAD,
+				);
 			clearSearchQuery();
 		},
 		applySearchProjection,

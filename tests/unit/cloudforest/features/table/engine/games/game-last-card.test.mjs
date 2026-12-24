@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import { tableSceneFor } from "../../../../../../support/cloudforest/scene-fixture.mjs";
 import { countDecksLeft as decksLeft } from "../../../../../../../src/cloudforest/features/table/engine/deck/card-deck.mjs";
-import { lastCardGame } from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { requireAdmissibleQuestions } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { resolveSelectedOffer } from "../../../../../../../src/cloudforest/engine/offer.mjs";
 import {

@@ -1,12 +1,12 @@
 // The site's catalogue computes its rule and its displayed quantities.
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	buildCatalogueOffer as catalogueOffer,
 	resolveSelectedOffer,
 } from "../../../../../../src/cloudforest/engine/offer.mjs";
-import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
+import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
 import { card } from "../../../../../support/cloudforest/fixtures.mjs";
 import { catalogueRow } from "../../../../../support/cloudforest/build-markup.mjs";
 

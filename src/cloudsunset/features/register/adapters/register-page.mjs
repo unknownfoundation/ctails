@@ -1,5 +1,11 @@
 // Read the register's payload and elements and connect its browser controls.
-import { ROW, ROW_NAME } from "../consts/register-selectors.mjs";
+import {
+	ROW,
+	ROW_NAME,
+	REGISTER_WORDS_ID,
+	DIAL_INPUT_ID,
+	DIAL_BACK_ID,
+} from "../consts/register-selectors.mjs";
 
 let register;
 let registerBrowser;
@@ -19,18 +25,18 @@ export const writeDialDay = (day) => {
 	register.input.value = String(day);
 };
 export const focusDial = () => register.input.focus();
-export const onDial = (event, listen) =>
+export const bindDialInput = (event, listen) =>
 	register.input.addEventListener(event, listen);
-export const onBack = (listen) =>
+export const bindDialBack = (listen) =>
 	register.backButton.addEventListener("click", listen);
 
 export const readRegisterPayload = (document) =>
-	JSON.parse(document.getElementById("sunset-words").textContent);
+	JSON.parse(document.getElementById(REGISTER_WORDS_ID).textContent);
 
 export function readRegisterElements(document) {
 	const root = document.documentElement;
-	const input = document.getElementById("when");
-	const backButton = document.getElementById("back");
+	const input = document.getElementById(DIAL_INPUT_ID);
+	const backButton = document.getElementById(DIAL_BACK_ID);
 	const dial = input.closest(".dial");
 	const rows = [...document.querySelectorAll(`main ${ROW}`)];
 	return { root, input, backButton, dial, rows };

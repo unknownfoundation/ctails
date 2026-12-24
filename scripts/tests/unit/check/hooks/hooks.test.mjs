@@ -22,7 +22,7 @@ const BUILD = { scripts: { entry: "src/soup/features/find.mjs" } };
 const buildFeatureTree = (source) =>
 	'import "./core.mjs"; export function startPage() {' + source + "}";
 const buildTree = (changes = {}) => ({
-	"src/soup/pages/config.mjs": BUILD,
+	"src/soup/build/config.mjs": BUILD,
 	"src/soup/features/core.mjs":
 		"export function core() { const find = $('#find'); }",
 	"src/soup/features/find.mjs": buildFeatureTree("const panel = $('.panel');"),
@@ -77,13 +77,13 @@ describe("hooks check", () => {
 		);
 	});
 
-	it("ends red, naming the reason, where no pages/config.mjs lists a script part", () => {
-		const result = inspectHooks({ "src/soup/pages/config.mjs": {} });
+	it("ends red, naming the reason, where no build/config.mjs lists a script part", () => {
+		const result = inspectHooks({ "src/soup/build/config.mjs": {} });
 
 		assert.equal(result.code, 1);
 		assert.ok(
 			result.lines.includes(
-				"hooks: read no script parts: no pages/config.mjs lists a script part",
+				"hooks: read no script parts: no build/config.mjs lists a script part",
 			),
 		);
 	});

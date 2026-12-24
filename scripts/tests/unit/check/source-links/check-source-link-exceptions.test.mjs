@@ -21,7 +21,7 @@ it("uses one canonical waiver in both builds and refuses a moved occurrence", as
 	for (const offset of [0, 1]) {
 		const root = {
 			[EXCEPTIONS]: [row],
-			"src/cloudballoon/pages/config.mjs": {},
+			"src/cloudballoon/build/config.mjs": {},
 			[PAGE]: buildPageMarkup(offset),
 			[assembledPage]: buildPageMarkup(offset),
 		};
@@ -134,8 +134,8 @@ it("refuses an unknown waiver product before filtering the scope", async () => {
 	const root = {
 		[EXCEPTIONS]: [buildAllowanceRow(unknown), buildAllowanceRow(sibling)],
 		[PAGE]: '<a href="index.html">Home</a>',
-		"src/cloudballoon/pages/config.mjs": {},
-		"src/cloudsunset/pages/config.mjs": {},
+		"src/cloudballoon/build/config.mjs": {},
+		"src/cloudsunset/build/config.mjs": {},
 		"dist/cloudsunset/index.html": '<a href="index.html">Home</a>',
 	};
 

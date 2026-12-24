@@ -1,5 +1,5 @@
 // A markup-backed document for the site bundles. Layout, focus painting and default navigation need a browser.
-import { parse, listMarkupNodes } from "../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../src/shared/build/html.mjs";
 import { formatHtmlText } from "../../src/shared/markup/escape.mjs";
 
 const COMPOUND =
@@ -235,7 +235,7 @@ export function builtDocument(html) {
 			return this.node.children.map(serialize).join("");
 		}
 		set innerHTML(markup) {
-			this.node.children = parse(markup).children;
+			this.node.children = parseHtml(markup).children;
 			for (const child of this.node.children) child.parent = this.node;
 		}
 		get outerHTML() {
@@ -243,7 +243,7 @@ export function builtDocument(html) {
 		}
 		set outerHTML(markup) {
 			const parent = this.node.parent;
-			const replacements = parse(markup).children;
+			const replacements = parseHtml(markup).children;
 			for (const replacement of replacements) replacement.parent = parent;
 			parent.children.splice(
 				parent.children.indexOf(this.node),
@@ -296,7 +296,7 @@ export function builtDocument(html) {
 			return node ? wrap(node) : null;
 		}
 		createElement(tag) {
-			return wrap(parse(`<${tag}></${tag}>`).children[0]);
+			return wrap(parseHtml(`<${tag}></${tag}>`).children[0]);
 		}
 		hasChildNodes() {
 			return Boolean(this.node.children.length);
@@ -305,7 +305,7 @@ export function builtDocument(html) {
 			return [...listMarkupNodes(this.node)].includes(element.node);
 		}
 		cloneNode() {
-			return wrap(parse(this.outerHTML).children[0]);
+			return wrap(parseHtml(this.outerHTML).children[0]);
 		}
 		remove() {
 			if (this.node.parent)
@@ -435,7 +435,7 @@ export function builtDocument(html) {
 		if (!wrappers.has(node)) wrappers.set(node, new Element(node));
 		return wrappers.get(node);
 	}
-	document = wrap(parse(html));
+	document = wrap(parseHtml(html));
 	document.documentElement = document.querySelector("html");
 	document.head = document.querySelector("head");
 	document.body = document.querySelector("body");

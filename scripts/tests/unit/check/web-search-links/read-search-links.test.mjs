@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import {
 	WEB_SEARCH_MAX_LENGTH,
 	WEB_SEARCH_URL_PREFIX,
@@ -32,7 +32,7 @@ const readFindings = (product, html, enabled = true) =>
 	checkWebSearchPlacement(
 		{
 			site: product,
-			tree: parse(html),
+			tree: parseHtml(html),
 			enabled,
 			search: WEB_SEARCH_URL_PREFIX,
 			maximumLength: WEB_SEARCH_MAX_LENGTH,

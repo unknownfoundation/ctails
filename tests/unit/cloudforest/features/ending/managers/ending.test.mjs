@@ -24,7 +24,7 @@ it("reaches the ending draw only after the accepted table has a report", () => {
 				calls.push(["draw", table.game]);
 				return null;
 			},
-			writeEndingActionListeners: () => undefined,
+			bindEndingActionListeners: () => undefined,
 			paintEndingVisibility: () => undefined,
 			paintEndingScreen: () => undefined,
 			stopEndCeremonyTimers: () => undefined,

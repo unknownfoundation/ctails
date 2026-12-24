@@ -8,30 +8,30 @@ import { buildBoardScene } from "../engine/table-scene.mjs";
 import { PILE_LAYER_COUNT } from "../../../config/table-motion.mjs";
 
 export const buildTableScene = ({
-	decksLeft,
-	collectStandings,
-	rankedReportRows,
-	places,
+	countDecksLeft,
+	buildCollectStandings,
+	buildRankedReportRows,
+	buildPlaces,
 	STATE_QUESTION: stateQuestion,
-	tableOwlKey,
+	findOwlPromptKey,
 }) =>
 	buildBoardScene({
-		decksLeft,
-		collectStandings,
-		rankedReportRows,
-		places,
+		countDecksLeft,
+		buildCollectStandings,
+		buildRankedReportRows,
+		buildPlaces,
 		STATE_QUESTION: stateQuestion,
-		tableOwlKey,
+		findOwlPromptKey,
 		pileLayers: PILE_LAYER_COUNT,
 	});
 
 export function buildScene(table, events, options) {
 	return buildTableScene({
-		decksLeft: countDecksLeft,
-		collectStandings: buildCollectStandings,
-		rankedReportRows: buildRankedReportRows,
-		places: buildPlaces,
+		countDecksLeft,
+		buildCollectStandings,
+		buildRankedReportRows,
+		buildPlaces,
 		STATE_QUESTION,
-		tableOwlKey: findOwlPromptKey,
+		findOwlPromptKey,
 	})(table, events, options);
 }

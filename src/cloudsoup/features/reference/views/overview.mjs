@@ -1,11 +1,11 @@
 // An area's overview: its plate, and its groups as things, each a card of its services' rows, each row a link to its
 // card's page. The same row template builds the entries of the search part.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
+import { readFirstDefinition } from "../../../engine/area-services.mjs";
 import {
-	selectFirstDefinition,
 	selectGroupDescription,
 	readWholeServiceStatus,
-} from "../../../engine/area-services.mjs";
+} from "../engine/area-services.mjs";
 import { ICON_PLATE_PIXELS } from "../consts/icon-sizes.mjs";
 
 export function buildOverview({
@@ -39,7 +39,7 @@ export function buildOverview({
 		pagePath,
 		{
 			isSearchResult = false,
-			definition = isSearchResult ? selectFirstDefinition(card)?.claim : null,
+			definition = isSearchResult ? readFirstDefinition(card)?.claim : null,
 		} = {},
 	) {
 		const formerNames = renderFormerNames(card, {

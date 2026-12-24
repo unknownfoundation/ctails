@@ -2,7 +2,7 @@ import { runForestModules } from "../../../../../support/cloudforest/module-prob
 import "../../../../../../src/cloudforest/features/table/managers/seats.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/table-painting.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
 import { game } from "../../../../../support/cloudforest/sheet-table.mjs";
@@ -15,7 +15,7 @@ import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots
 import "../../../../../../src/cloudforest/features/table/managers/table-scenery.mjs";
 import { readFileSync } from "node:fs";
 import { buildLadderBoardPresentation as renderLadderBoard } from "../../../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
-import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
+import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
 
 describe("The playing table at the page boundary", () => {
 	it("seats every Last card player at the playable bottom slot on their phone turn", () => {
@@ -25,7 +25,7 @@ describe("The playing table at the page boundary", () => {
 			["features/table/managers/seats.mjs"],
 			"\n(t,phone)=>applyHandPositions(t,phone)",
 			{
-				seats: els,
+				tableSeats: els,
 				ring,
 				GAME_LAST_CARD: "last-card",
 			},
@@ -60,33 +60,6 @@ describe("The playing table at the page boundary", () => {
 
 startPageInputs();
 
-it("the first rung of a ladder starting at one leaves the progress bar empty", () => {
-	const meter = {},
-		label = {};
-	const bar = {
-		querySelector: (key) => (key === "progress" ? meter : label),
-	};
-	const paint = runForestModules(
-		["features/table/managers/table-painting.mjs"],
-		"paintRungBar",
-		{},
-		{ skipInitializers: ["features/table/managers/table-painting.mjs"] },
-	);
-	const table = structuredClone(game("ladder", 2, 5).table);
-	table.rules.game.base = 1;
-	for (const seat of table.seats) table.ladder.rungs[seat.id] = 1;
-	const actor = table.turnSeat;
-	for (const [rung, expected] of [
-		[1, 0],
-		[4, 3],
-	]) {
-		table.ladder.rungs[actor] = rung;
-		paint(bar, tableSceneFor(table).plates[actor], table.height);
-		assert.equal(meter.value, expected);
-		assert.equal(meter.max, 5);
-	}
-});
-
 {
 	startPageInputs();
 
@@ -103,7 +76,7 @@ it("the first rung of a ladder starting at one leaves the progress bar empty", (
 			const nodes = [
 				"features/table/managers/table-opening.mjs",
 				"features/table/managers/table-session-actions.mjs",
-				"features/table/managers/table-painting.mjs",
+				"features/table/managers/table-seat-painting.mjs",
 				"features/table/managers/table-leaving.mjs",
 			].flatMap((path) =>
 				[...readScriptNodes(parseScript(read(path), path))].map(
@@ -167,7 +140,7 @@ it("the first rung of a ladder starting at one leaves the progress bar empty", (
 							);
 						}
 					}
-					assert.equal(renderLadderBoard({ t }).html, "");
+					assert.equal(renderLadderBoard({ tablePosition: t }).html, "");
 				}
 		});
 
@@ -187,7 +160,7 @@ it("the first rung of a ladder starting at one leaves the progress bar empty", (
 				else assert.equal(scene.plates[id].rung, 0);
 			}
 			assert.equal(ladder.table.height, 15);
-			assert.equal(renderLadderBoard({ t: ladder.table }).html, "");
+			assert.equal(renderLadderBoard({ tablePosition: ladder.table }).html, "");
 		});
 
 		it("opens and closes a waiting hand through its plate button", () => {

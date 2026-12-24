@@ -4,7 +4,7 @@ import { buildServiceCard } from "../../../../../../src/cloudsoup/features/refer
 import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../../../../src/shared/build/html.mjs";
 import {
@@ -87,7 +87,7 @@ import {
 			STORAGE,
 			AT,
 		);
-		return [...listMarkupNodes(parse(html))].filter((node) =>
+		return [...listMarkupNodes(parseHtml(html))].filter((node) =>
 			node.attributes?.class?.split(" ").includes("retire"),
 		);
 	}
@@ -100,7 +100,7 @@ import {
 			name: text("Part " + id, `made#part-${id}.name`),
 		});
 		const linksOfCard = (card) =>
-			[...listMarkupNodes(parse(service(card, STORAGE, AT)))].filter(
+			[...listMarkupNodes(parseHtml(service(card, STORAGE, AT)))].filter(
 				(node) =>
 					node.name === "a" &&
 					node.attributes.class?.split(" ").includes("source-link") &&

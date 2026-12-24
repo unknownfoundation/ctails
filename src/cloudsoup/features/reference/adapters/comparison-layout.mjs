@@ -1,19 +1,19 @@
 import { COMPARISON_FRAME } from "../consts/reference-selectors.mjs";
 
-export function buildComparisonLayout(
+export function buildComparisonControls(
 	{
 		findElement,
 		selectElements,
 		readComputedStyle,
 		layout,
 		pageDocument,
-		view,
+		readingElement,
 	},
 	buildComparisonProbe,
 ) {
 	return {
 		frames: (inView) =>
-			selectElements(COMPARISON_FRAME, inView ? view : pageDocument),
+			selectElements(COMPARISON_FRAME, inView ? readingElement : pageDocument),
 		onResize: layout?.onViewportResize,
 		tableIn: (frame) => findElement("table", frame),
 		readScroll: (frame) => frame.scrollLeft,

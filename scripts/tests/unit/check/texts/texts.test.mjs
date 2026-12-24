@@ -70,7 +70,7 @@ describe("texts check", () => {
 					why: "keeps the leaving mark beside its link",
 				},
 			],
-			"src/cloudforest/pages/config.mjs": {},
+			"src/cloudforest/build/config.mjs": {},
 			"src/cloudforest/locales/score.mjs": { between: " · " },
 			"dist/cloudforest/index.html":
 				'<body><span data-label="score.between"> · </span><i>·</i><a class="ft-maker">&#8288;</a></body>',
@@ -164,7 +164,7 @@ it("ignores unmarked prose in another product when selecting one product", () =>
 		'<h1 data-label="a.b">Title</h1><i class="sep">·</i>',
 		undefined,
 		{
-			"src/cloudsunset/pages/config.mjs": {},
+			"src/cloudsunset/build/config.mjs": {},
 			"dist/cloudsunset/index.html": "<p>Other product prose</p>",
 		},
 	);

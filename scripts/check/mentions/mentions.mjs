@@ -210,7 +210,11 @@ export const runMentions = (context) => {
 				hasSiteFile:
 					path.startsWith("src/") && path.endsWith(".css")
 						? (reference) =>
-								hasPath(join(root, ...path.split("/").slice(0, 2), reference))
+								hasPath(
+									reference.startsWith("scripts/")
+										? join(root, reference)
+										: join(root, ...path.split("/").slice(0, 2), reference),
+								)
 						: undefined,
 			}),
 		);

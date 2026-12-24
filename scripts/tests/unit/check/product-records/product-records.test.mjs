@@ -87,7 +87,7 @@ const buildSunsetValues = () => {
 			JSON.stringify(schema),
 		);
 	}
-	write(soup + "pages.json", '{"pages":{}}');
+	write(soup + "page-registry.json", '{"pages":{}}');
 
 	return { root, write };
 };

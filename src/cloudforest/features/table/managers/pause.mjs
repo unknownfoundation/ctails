@@ -4,9 +4,9 @@ import {
 	readLeaveAction,
 	readLeaveOwl,
 	readPauseCoverControls,
-	writePauseCoverListeners,
+	bindPauseCoverListeners,
 } from "../adapters/pause-controls.mjs";
-import { playing, lostTable, reviewing } from "./table-opening.mjs";
+import { playing, isTableLost, reviewing } from "./table-opening.mjs";
 import {
 	applyPlayIntent,
 	startPlayingAgain,
@@ -21,7 +21,7 @@ import {
 	paintLanternPressed,
 } from "../../../board-page.mjs";
 import {
-	applyQuietRulesReturn,
+	writeQuietRulesReturn,
 	soundOn,
 	play,
 } from "../../../adapters/sound-cues.mjs";
@@ -32,8 +32,19 @@ import { gameData } from "../../../game-tables.mjs";
 import {
 	bindKeyAction,
 	bindKeyboardInput,
+	hasKeyModifier,
 } from "../../../../shared/keyboard/keyboard.mjs";
-import { COVER_SLEPT, COVER_PAUSED } from "../../../consts/game-vocabulary.mjs";
+import {
+	COVER_SLEPT,
+	COVER_PAUSED,
+	COVER_REASON_PAUSE,
+	COVER_REASON_AWAY,
+	COVER_REASON_SLEEP,
+	ACTION_PAUSE,
+	ACTION_VISIBLE,
+	ACTION_WAKE,
+	ACTION_RESUME,
+} from "../../../consts/game-vocabulary.mjs";
 import { formatWord } from "../../../adapters/script-words.mjs";
 import { applyTableHold } from "./question-window.mjs";
 import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
@@ -45,8 +56,8 @@ import {
 } from "../../../consts/table-address.mjs";
 import { applyFocusReturn } from "../../../../shared/keyboard/focus-ring.mjs";
 import {
-	applyPreviousVisit,
-	applyVisitOffset,
+	writePreviousVisit,
+	writeVisitOffset,
 	writePageAddress,
 	bindHistoryReturn,
 	writeNewVisit,
@@ -56,9 +67,9 @@ import {
 	writeCurrentVisitAddress,
 } from "../../../adapters/page-history.mjs";
 import {
-	stopPageTask,
+	clearPageTask,
 	isPageHidden,
-	startPageReload,
+	writePageReload,
 	schedulePageTask,
 } from "../../../adapters/page-lifecycle.mjs";
 import {
@@ -95,8 +106,8 @@ export function bindPause({
 
 let pauseCover;
 let leaveElement;
-export let pauseShown;
-export let confirmingEnd;
+export let isPauseShown;
+export let isConfirmingEnd;
 let leavingByBack;
 let returningToMenu;
 // Two entries for one live visit give Back a same-document edge before it can leave the table.
@@ -110,13 +121,14 @@ let pauseRandom;
 let pauseSeed;
 const pauseLines = { peek: -1, wake: -1 };
 let otherPeekEye;
+let backCover;
 
 export async function showRulesFromTable(linkAddress) {
 	const tableId = playing.table.tableId;
-	await applyPlayIntent("pause");
+	await applyPlayIntent(ACTION_PAUSE);
 	if (
 		playing.table?.tableId !== tableId ||
-		!playing.table.covers.includes("pause")
+		!playing.table.covers.includes(COVER_REASON_PAUSE)
 	)
 		return;
 	writeCurrentVisit({ ...readVisitState(), [RULES_DEPARTURE]: tableId });
@@ -131,17 +143,17 @@ export async function showRulesFromTable(linkAddress) {
 
 export async function startAfterRules() {
 	const id = readVisitState()?.[RULES_DEPARTURE];
-	if (!id || !playing?.table || lostTable) return;
+	if (!id || !playing?.table || isTableLost) return;
 	if (id !== playing.table.tableId) {
 		clearRulesDeparture();
 		return;
 	}
 	if (
 		isPageHidden(pageDocument) ||
-		!playing.actions().some(({ type }) => type === "resume")
+		!playing.actions().some(({ type }) => type === ACTION_RESUME)
 	)
 		return;
-	applyQuietRulesReturn();
+	writeQuietRulesReturn();
 	clearRulesDeparture();
 	await startPlayingAgain();
 }
@@ -153,7 +165,7 @@ export function bindPauseCover() {
 		findElement,
 	});
 
-	writePauseCoverListeners(cover, leave, {
+	bindPauseCoverListeners(cover, leave, {
 		resume: startPlayingAgain,
 		wake: () => showPauseOwl("wake"),
 	});
@@ -162,18 +174,18 @@ export function bindPauseCover() {
 }
 
 export function showEndConfirmation(byBack = false) {
-	if (lostTable || playing.table.endReason) return;
+	if (isTableLost || playing.table.endReason) return;
 	const covers = playing.table.covers;
 	if (covers.length && !isEndGameAvailable(playing.table)) return;
-	if (confirmingEnd) {
+	if (isConfirmingEnd) {
 		if (byBack) leavingByBack = true;
 		return;
 	}
-	confirmingEnd = true;
+	isConfirmingEnd = true;
 	leavingByBack = byBack;
 	applyStoredEndingFocus(readEndControl(pageDocument));
 	if (covers.length) return paintPlayCover(playing.table);
-	return applyPlayIntent("pause");
+	return applyPlayIntent(ACTION_PAUSE);
 }
 
 export function applyPlayHistoryGuard() {
@@ -186,11 +198,11 @@ export function applyPlayHistoryGuard() {
 export function startEndedTableDeparture() {
 	if (readVisitState()?.[TABLE_HISTORY] !== AT_TABLE) return showGameMenu();
 	if (leavingByBack) {
-		applyVisitOffset(PREVIOUS_PAGE_OFFSET);
+		writeVisitOffset(PREVIOUS_PAGE_OFFSET);
 		return;
 	}
 	returningToMenu = true;
-	applyPreviousVisit();
+	writePreviousVisit();
 }
 
 export function paintGameCover(on, why) {
@@ -204,8 +216,8 @@ export function paintGameCover(on, why) {
 }
 
 export async function paintPlayCover(tablePosition, action) {
-	if (action === "visible") backCover = "back";
-	if (action === "wake") backCover = COVER_SLEPT;
+	if (action === ACTION_VISIBLE) backCover = "back";
+	if (action === ACTION_WAKE) backCover = COVER_SLEPT;
 	if (!tablePosition.covers.length) {
 		backCover = null;
 		clearRulesDeparture();
@@ -216,7 +228,7 @@ export async function paintPlayCover(tablePosition, action) {
 	paintEndControl(
 		pauseCover,
 		findElement,
-		lostTable || !isEndGameAvailable(tablePosition),
+		isTableLost || !isEndGameAvailable(tablePosition),
 	);
 	paintTableCover(table, confirmation ? "abandon" : covered ? reason : "");
 	paintLanternPressed(covered);
@@ -243,35 +255,31 @@ export async function paintPlayCover(tablePosition, action) {
 
 function isEndGameAvailable({ covers }) {
 	const interruptedPause =
-		covers.includes("pause") &&
-		(covers.includes("away") || covers.includes("sleep"));
+		covers.includes(COVER_REASON_PAUSE) &&
+		(covers.includes(COVER_REASON_AWAY) || covers.includes(COVER_REASON_SLEEP));
 	return (
 		!interruptedPause && playing.actions().some(({ type }) => type === ABANDON)
 	);
 }
 
-let backCover;
 export function applyBackCover(cover) {
 	backCover = cover;
 }
 
 export function startPause() {
-	pauseShown = false;
-	confirmingEnd = false;
+	isPauseShown = false;
+	isConfirmingEnd = false;
 	leavingByBack = false;
 	returningToMenu = false;
 	otherPeekEye = false;
 
 	bindKeyboardInput((event) => {
 		if (
-			!pauseShown ||
+			!isPauseShown ||
 			event.target !== readPauseOwl(pauseCover, findElement) ||
 			event.repeat ||
 			event.shiftKey ||
-			event.isComposing ||
-			event.altKey ||
-			event.ctrlKey ||
-			event.metaKey
+			hasKeyModifier(event)
 		)
 			return;
 		const mainAction = familyKeyboardBindings.find(
@@ -288,8 +296,8 @@ export function startPause() {
 			returningToMenu = false;
 			return showGameMenu();
 		}
-		if (!playing?.table || playing.table.endReason || lostTable)
-			return applyPreviousVisit();
+		if (!playing?.table || playing.table.endReason || isTableLost)
+			return writePreviousVisit();
 		writeNewVisit({ ...event.state, [TABLE_HISTORY]: AT_TABLE });
 		showEndConfirmation(true);
 	});
@@ -308,8 +316,8 @@ function hidePauseOwl() {
 }
 
 function stopPauseOwl() {
-	stopPageTask(owlSleep);
-	stopPageTask(owlPeek);
+	clearPageTask(owlSleep);
+	clearPageTask(owlPeek);
 	hidePauseOwl();
 }
 
@@ -357,8 +365,8 @@ function showPauseCover(reason, seed) {
 				? "cover.slept"
 				: null;
 	paintPauseReason(pauseCover, findElement, message, formatWord);
-	if (pauseShown) return;
-	pauseShown = true;
+	if (isPauseShown) return;
+	isPauseShown = true;
 	paintPauseWindow(table, pauseCover, true);
 	applyTableHold();
 	if (seed !== pauseSeed) {
@@ -372,15 +380,15 @@ function showPauseCover(reason, seed) {
 }
 
 function hidePauseCover() {
-	if (!pauseShown) return;
-	pauseShown = false;
+	if (!isPauseShown) return;
+	isPauseShown = false;
 	paintPauseWindow(table, pauseCover, false);
 	applyTableHold();
 	stopPauseOwl();
 }
 
 function hideEndConfirmation() {
-	confirmingEnd = false;
+	isConfirmingEnd = false;
 	leavingByBack = false;
 	if (leaveElement?.open) leaveElement.close();
 }
@@ -394,7 +402,7 @@ function showGameMenu() {
 		{ [ENDED_VISIT]: isGameStorageUnavailable() },
 		catalogue,
 	);
-	startPageReload();
+	writePageReload();
 }
 
 function buildPauseCover(tablePosition) {
@@ -406,13 +414,16 @@ function buildPauseCover(tablePosition) {
 	const covered = covers.length > 0;
 	// The confirmation is a view of an ordinary engine pause, never a distinct saved position.
 	const confirmation =
-		confirmingEnd && covers.length === 1 && covers[0] === "pause" && !lostTable;
+		isConfirmingEnd &&
+		covers.length === 1 &&
+		covers[0] === COVER_REASON_PAUSE &&
+		!isTableLost;
 	// A rules return is not a tab departure while its lifecycle events settle.
 	const reason = returnedFromRules
 		? COVER_PAUSED
-		: covers.includes("sleep")
+		: covers.includes(COVER_REASON_SLEEP)
 			? COVER_SLEPT
-			: covers.includes("away")
+			: covers.includes(COVER_REASON_AWAY)
 				? "away"
 				: backCover || COVER_PAUSED;
 	return { returnedFromRules, covered, confirmation, reason };
@@ -420,7 +431,7 @@ function buildPauseCover(tablePosition) {
 
 export const bindPauseOwlKeyAction = () => {
 	bindKeyAction("wakePauseOwl", (event) => {
-		if (!pauseShown || event.repeat || readInteractiveTarget(event)) return;
+		if (!isPauseShown || event.repeat || readInteractiveTarget(event)) return;
 		showPauseOwl("wake");
 		event.preventDefault();
 	});

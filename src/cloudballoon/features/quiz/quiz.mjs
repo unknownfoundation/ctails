@@ -1,4 +1,15 @@
-import { frozen } from "../../adapters/core.mjs";
+import {
+	SETUP_DIALOG_ID,
+	LEAVE_DIALOG_ID,
+	AWAY_DIALOG_ID,
+	ABOUT_DIALOG_ID,
+	BACK_ACTION,
+	START_ACTION,
+	RESUME_ACTION,
+	STAY_ACTION,
+	LEAVE_ACTION,
+} from "./consts/quiz-selectors.mjs";
+import { reviewState } from "../../adapters/core.mjs";
 import { bindQuizVisit } from "./managers/quiz-visit.mjs";
 import { bindQuizPressSound } from "./managers/press-sound.mjs";
 import { bindQuizClock, applyClockState } from "./managers/answer-timer.mjs";
@@ -16,15 +27,15 @@ import { showReviewStorageNotices } from "./adapters/storage-notices.mjs";
 import { dialogAt, readReviewAddress } from "./managers/review-address.mjs";
 import { startVisit } from "./managers/start-visit.mjs";
 import { startQuizSitting } from "./managers/start-sitting.mjs";
-import { readReportScreen } from "./managers/quiz-flight.mjs";
+import { resolveReportFlightScreen } from "./managers/quiz-flight.mjs";
 import { readQuizElements } from "./adapters/quiz-elements.mjs";
 import { selectCorrectChoices } from "./engine/answer-choices.mjs";
 import { buildCardKey } from "./engine/evidence.mjs";
 import { applyRecordFreeze } from "./engine/apply-record-freeze.mjs";
 import { countAvailableQuestions } from "./engine/quiz-availability.mjs";
 import { buildSittingReport } from "./engine/sitting-report.mjs";
-import { start, applySittingInput } from "./engine/sitting.mjs";
-import { buildReportView } from "./managers/missed-answers-presentation.mjs";
+import { buildSittingOpening, applySittingInput } from "./engine/sitting.mjs";
+import { buildMissedAnswersView } from "./managers/missed-answers-presentation.mjs";
 import { buildQuestionView } from "./managers/question-presentation.mjs";
 
 export {
@@ -33,15 +44,24 @@ export {
 	applyRecordFreeze,
 	buildQuestionView,
 	readQuizElements,
-	readReportScreen,
-	buildSittingReport as report,
-	buildReportView,
+	resolveReportFlightScreen,
+	buildSittingReport,
+	buildMissedAnswersView,
 	selectCorrectChoices,
-	start,
-	applySittingInput as step,
+	buildSittingOpening,
+	applySittingInput,
+	SETUP_DIALOG_ID,
+	LEAVE_DIALOG_ID,
+	AWAY_DIALOG_ID,
+	ABOUT_DIALOG_ID,
+	BACK_ACTION,
+	START_ACTION,
+	RESUME_ACTION,
+	STAY_ACTION,
+	LEAVE_ACTION,
 };
 
-export const shouldPartClouds = () => !frozen && !dialogAt;
+export const shouldPartClouds = () => !reviewState && !dialogAt;
 export function bindQuiz(operations, isMastheadLink) {
 	bindQuizVisit();
 	bindQuizPressSound();

@@ -344,12 +344,12 @@ it("reads words and accessible marks in single-quoted shared markup", () => {
 });
 
 it("checks keys named through a product's own word renderer", () => {
-	const renderer = "src/cloudsunset/pages/locales.mjs";
+	const renderer = "src/cloudsunset/build/content/locales.mjs";
 	const run = (key) =>
 		inspectLocales(
 			{
 				[renderer]: "export function renderWord(key) { return key; }",
-				"src/cloudsunset/pages/page.mjs":
+				"src/cloudsunset/build/templates/page.mjs":
 					"import { renderWord } from './locales.mjs'; renderWord(" +
 					JSON.stringify(key) +
 					");",
@@ -364,7 +364,7 @@ it("checks keys named through a product's own word renderer", () => {
 	assert.equal(missing.code, 1, missing.stderr || missing.lines.join("\n"));
 	assert.ok(
 		missing.lines.includes(
-			'locales: src/cloudsunset/pages/page.mjs: the key "register.missing" names no word',
+			'locales: src/cloudsunset/build/templates/page.mjs: the key "register.missing" names no word',
 		),
 	);
 });

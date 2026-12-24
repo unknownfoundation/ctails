@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 
-export const site = new URL("../../../src/cloudforest/", import.meta.url);
+const site = new URL("../../../src/cloudforest/", import.meta.url);
 export const dist = new URL("../../dist/cloudforest/", site);
 export const read = (name, base = dist) =>
 	readFileSync(

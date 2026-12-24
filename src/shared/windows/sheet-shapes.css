@@ -92,8 +92,7 @@
 	inline-size: 100%;
 }
 /* Window actions meet the edges of the text column. */
-.dialog-sheet:modal .dialog-sheet-actions,
-.dialog-sheet-actions-setup {
+.dialog-sheet:modal .dialog-sheet-actions {
 	inline-size: 100%;
 	justify-content: space-between;
 }

@@ -4,7 +4,7 @@ Cloud Forest builds its deck and review tables from local records. The deck keep
 
 ## Deck and Setup Records
 
-The area list gives deck membership and catalogue order. The build joins the selected areas’ IDs to playable cards and supplies each card by ID. The table engine builds the review positions from `pages.json`. The question window reads the same prompt, answer and evidence as live play.
+The area list gives deck membership and catalogue order. The build joins the selected areas’ IDs to playable cards and supplies each card by ID. The table engine builds the review positions from `page-registry.mjs`. The question window reads the same prompt, answer and evidence as live play.
 
 The answer window shows the explanation and links to its sources. When a face carries a quotation reference, the build uses the source address in those links.
 

@@ -58,7 +58,7 @@ These rules govern native page structure.
 
 This registry governs pages, parameters and review states.
 
-- Edit the page registry (pages.json) for new pages, parameters or review states; browser code uses registered parameter names.
+- Edit the page registry (page-registry.mjs) for new pages, parameters or review states; browser code uses registered parameter names.
 - Page: build path, `name`, `is`; optional `hash`, `params`, `wait`.
 - State: `page`, `state`, `shows`; optional `plays`, `wait`, `design`.
 - Design selects a differing review counterpart address; wait lets a page or state settle before comparison.

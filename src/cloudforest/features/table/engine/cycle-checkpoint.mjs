@@ -1,5 +1,13 @@
 // A checkpoint may only rest where the engine can accept the next press.
-import { STATE_QUESTION, GAME } from "../../../consts/game-vocabulary.mjs";
+import {
+	STATE_QUESTION,
+	GAME,
+	PHASE_SHOWN,
+	PHASE_JUDGED,
+	PHASE_OWING,
+	PHASE_REMOVE,
+	PHASE_SUIT,
+} from "../../../consts/game-vocabulary.mjs";
 import { isDeckSupplyDue } from "./deck/card-deck.mjs";
 import { JOKER_KIND_ID } from "../../../engine/deck/deck-vocabulary.mjs";
 import { formatHandZone, listSeatsFromStarter } from "./hands.mjs";
@@ -28,19 +36,21 @@ export function isCycleCheckpointValid(table, rule) {
 		typeof table.askedThisTurn !== "boolean"
 	)
 		return false;
-	const hasActiveQuestion = [STATE_QUESTION, "shown", "judged"].includes(
-		table.phase,
-	);
+	const hasActiveQuestion = [
+		STATE_QUESTION,
+		PHASE_SHOWN,
+		PHASE_JUDGED,
+	].includes(table.phase);
 	if (
 		Boolean(table.question) !== hasActiveQuestion ||
 		(hasActiveQuestion &&
 			(table.question.seats?.[0] !== table.turnSeat ||
 				table.question.revealed !== (table.phase !== STATE_QUESTION) ||
-				table.question.judged !== (table.phase === "judged"))) ||
+				table.question.judged !== (table.phase === PHASE_JUDGED))) ||
 		table.askedThisTurn !==
 			(hasActiveQuestion ||
-				["suit", "remove"].includes(table.phase) ||
-				(table.phase === "owing" &&
+				[PHASE_SUIT, PHASE_REMOVE].includes(table.phase) ||
+				(table.phase === PHASE_OWING &&
 					(Boolean(table.lastCard?.pending) || Boolean(table.collect))))
 	)
 		return false;
@@ -132,7 +142,7 @@ function hasValidCycleDebts(table, seats, isNonnegativeSafeInteger) {
 		)
 	)
 		return false;
-	if (Boolean(owed[table.turnSeat].length) !== (table.phase === "owing"))
+	if (Boolean(owed[table.turnSeat].length) !== (table.phase === PHASE_OWING))
 		return false;
 	return true;
 }

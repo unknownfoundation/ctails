@@ -6,19 +6,19 @@ import { renderTableSetup } from "./views/table-setup.mjs";
 import {
 	readAreaName,
 	readAreaNames,
-	readSetupNames as readNameFields,
+	readSetupNameSuggestions as readNameFields,
 } from "./adapters/setup-fields.mjs";
 import { isSetupHidden, readSelectedGame } from "./adapters/setup-controls.mjs";
 import {
 	areaChips,
-	paintAreasLine,
-	checkpoints,
+	showAreasLine,
+	checkpointStore,
 	bindAreas,
 	startAreas,
 	populatedAreas,
-	preferences,
+	tableSettingsStore,
 	applyRestoredSettings,
-	reviewSetup,
+	isSetupReviewActive,
 	readSetupAreas,
 } from "./managers/areas.mjs";
 import {
@@ -26,7 +26,7 @@ import {
 	startReplacementGame,
 	takeLostGame,
 } from "./managers/lost-game.mjs";
-import { history, loadAnswerIndex } from "./managers/answer-index.mjs";
+import { answerHistory, loadAnswerIndex } from "./managers/answer-index.mjs";
 import { readPackedJson } from "./adapters/packed-json.mjs";
 import {
 	bindAddressOpening,
@@ -59,7 +59,8 @@ import {
 export const isSetupOpen = () => !isSetupHidden(setupDialogElement);
 export const readSetupGame = () =>
 	setupDialogElement ? readSelectedGame(setupDialogElement) : undefined;
-export const readSetupNames = () => readNameFields(setupDialogElement);
+export const readSetupNameSuggestions = () =>
+	readNameFields(setupDialogElement);
 
 export {
 	renderGameCatalogueRow,
@@ -68,19 +69,19 @@ export {
 	readAreaName,
 	readAreaNames,
 	areaChips,
-	paintAreasLine,
-	checkpoints,
+	showAreasLine,
+	checkpointStore,
 	bindAreas,
 	gameStorageUnavailable,
-	history,
+	answerHistory,
 	startAreas,
 	loadAnswerIndex,
 	populatedAreas,
-	preferences,
+	tableSettingsStore,
 	readPackedJson,
 	startReplacementGame,
 	applyRestoredSettings,
-	reviewSetup,
+	isSetupReviewActive,
 	readSetupAreas,
 	takeLostGame,
 	bindAddressOpening,

@@ -10,18 +10,18 @@ import {
 	resolveOwningComponent,
 	selectLeadingUses,
 } from "../../../../../../src/cloudsoup/features/reference/engine/card-sections.mjs";
-import { config } from "../../../../../../src/cloudsoup/pages/page-settings.mjs";
+import { siteConfig } from "../../../../../../src/cloudsoup/build/content/page-settings.mjs";
 import {
 	cardById,
 	groupById,
-} from "../../../../../../src/cloudsoup/pages/read-reference.mjs";
+} from "../../../../../../src/cloudsoup/build/content/read-reference.mjs";
 
 it("keeps the service's Rules, Components, Choose and Cost tabs in reading order", () => {
 	const service = cardById.get("amazon-s3");
 	const panels = buildServicePanels(
 		service,
 		groupById.get(service.group),
-		config,
+		siteConfig,
 	);
 	assert.deepEqual(
 		panels.map(({ id }) => id),
@@ -64,9 +64,9 @@ it("keeps uses and alternatives out of the Choosing panel while moving Types int
 		pricingPage: pricing,
 	};
 	const matching = { table: { rows: [{ type: service.id }] } };
-	assert.deepEqual(buildServicePanels(service, matching, config), [
+	assert.deepEqual(buildServicePanels(service, matching, siteConfig), [
 		{
-			kind: "parts",
+			panelKind: "parts",
 			id: "service--parts",
 			label: "panel.parts",
 			records: [parts],
@@ -74,7 +74,7 @@ it("keeps uses and alternatives out of the Choosing panel while moving Types int
 			pricing: null,
 		},
 		{
-			kind: "choose",
+			panelKind: "choose",
 			id: "service--choosing",
 			label: "panel.choosing",
 			records: [settings, types],
@@ -82,7 +82,7 @@ it("keeps uses and alternatives out of the Choosing panel while moving Types int
 			pricing: null,
 		},
 		{
-			kind: "cost",
+			panelKind: "cost",
 			id: "service--cost",
 			label: "panel.cost",
 			records: [],
@@ -101,13 +101,13 @@ it("drops a comparison without the current service but keeps one that supplies t
 		buildServicePanels(
 			service,
 			{ table: { rows: [{ type: "other" }] } },
-			config,
+			siteConfig,
 		),
 		[],
 	);
 	const matching = { table: { rows: [{ type: service.id }] } };
 	assert.deepEqual(
-		buildServicePanels(service, matching, config).map(
+		buildServicePanels(service, matching, siteConfig).map(
 			({ comparison }) => comparison,
 		),
 		[matching],

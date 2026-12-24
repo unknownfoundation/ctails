@@ -1,22 +1,10 @@
-/* The masthead: a logo and a name on every page, one pattern in four dresses.
-   The product's logo (the large file, assets/logos/cloud-*.svg, never the bar's cut) beside its name in two weights
-   of the product's own display face: "Cloud" light, the product's word heavy. It comes after the scale's and the
-   palettes' tokens (the face is the palette's --face-name, the ink the layer's --l-ink).
-
-   Two sizes:
-     .masthead-large  a product's home: the page's first thing under the bar, and its h1.
-                It fits the box it stands in (a container query on .masthead-block): from 44rem one line at --t-7 (64) with the
-                logo at 88; from 28rem one line at --t-6 (48), logo 72; narrower, "Cloud" over the word at --t-5 (36),
-                the logo 88 beside both lines (Soup's side column of 14rem, a phone).
-     .masthead-small  an inner page (a card of Cloud Soup, a question, a table of play): one line, --t-3 (22), logo 40;
-                not the h1; a link to the product's home.
-   A product sets nothing but data-product (it may set --mh-ink where the masthead stands on a coloured plate).
-   Words: "Cloud" and the product's word, data-label "masthead.cloud" and "bar.products.<product>", the family's. */
+/* The large masthead responds to its own container so it fits both a side column and a full page.
+   The small masthead links back to the product home. Both keep the product's display face. */
 
 .masthead-block {
-	--mh-logo-xl: calc(var(--s-8) + var(--s-5)); /* 88 */
-	--mh-logo-l: calc(var(--s-8) + var(--s-2)); /* 72 */
-	--mh-logo-s: calc(var(--s-6) + var(--s-2)); /* 40 */
+	--mh-logo-xl: calc(var(--s-8) + var(--s-5));
+	--mh-logo-l: calc(var(--s-8) + var(--s-2));
+	--mh-logo-s: calc(var(--s-6) + var(--s-2));
 	--mh-gap: var(--s-3);
 	--mh-lh: 1.05; /* two stacked lines of a display face, tails clear */
 	container: masthead-block / inline-size;

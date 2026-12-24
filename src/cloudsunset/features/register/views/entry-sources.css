@@ -1,5 +1,4 @@
-/* a link out: the leaving mark after its words (assets/drawings/leave.svg); the space before its hidden words is
-   the link's own (views/register/entry-sources.mjs) */
+/* The leaving mark follows the link's visible words. */
 .leaving-mark {
 	display: inline-block;
 	width: var(--out-mark);

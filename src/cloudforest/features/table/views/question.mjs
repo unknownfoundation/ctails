@@ -1,5 +1,9 @@
 // The shared question shell and the timed reading configured by Forest.
-import { SECONDS_PER_MINUTE } from "../../../../shared/controls/clock-figure.mjs";
+import {
+	QUESTION_WINDOW_ID,
+	QUESTION_HEADING,
+} from "../consts/table-markup.mjs";
+import { SECONDS_PER_MINUTE } from "../../../../shared/consts/time.mjs";
 
 function renderTimeBar(
 	timer,
@@ -25,14 +29,14 @@ function renderTimeBar(
 }
 
 export const buildQuestionPart = (timer, words) => ({
-	markup: `<dialog id="question-window" class="dialog-sheet question-window" aria-labelledby="question-heading" aria-describedby="question-turn" hidden>
+	markup: `<dialog id="${QUESTION_WINDOW_ID}" class="dialog-sheet question-window" aria-labelledby="${QUESTION_HEADING}" aria-describedby="question-turn" hidden>
       <div class="question-portraits" aria-hidden="true"></div>
       <p id="question-turn" class="visually-hidden question-turn" role="status"></p>
       <article class="face question-panel">
         <div class="question-body">
           <div class="question-context"></div>
           <div class="question-timer"></div>
-          <div class="question-content"><h2 id="question-heading" tabindex="-1"></h2></div>
+          <div class="question-content"><h2 id="${QUESTION_HEADING}" tabindex="-1"></h2></div>
         </div>
         <footer class="question-actions dialog-sheet-actions dialog-sheet-foot"></footer>
       </article>

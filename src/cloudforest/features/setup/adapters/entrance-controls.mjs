@@ -12,7 +12,7 @@ export function writeLogoTwinkle(logo, showsTwinkle) {
 	else logo.classList.remove("m-twinkle");
 }
 
-export function writeLogoPressListeners(selectElements, onPress) {
+export function bindLogoPressListeners(selectElements, onPress) {
 	selectElements(".masthead-logo:not(a .masthead-logo)").forEach((logo) => {
 		logo.addEventListener("click", () => onPress(logo));
 	});

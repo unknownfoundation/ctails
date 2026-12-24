@@ -1,9 +1,9 @@
-import { readTableLayoutSettings } from "../../../src/cloudforest/pages/read-table-layout-settings.mjs";
+import { readTableLayoutSettings } from "../../../src/cloudforest/build/content/read-table-layout-settings.mjs";
 import {
 	startPageSettings,
 	screenClasses,
 	config,
-} from "../../../src/cloudforest/pages/page-settings.mjs";
+} from "../../../src/cloudforest/build/content/page-settings.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { readFileSync } from "node:fs";
 

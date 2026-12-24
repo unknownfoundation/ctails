@@ -40,14 +40,14 @@ const BUDGET_PATH = "scripts/shared/config/weight-budgets.mjs";
 it("reports the missing local resource and the held build manifest independently", () => {
 	const root = {
 		[BUDGET_PATH]: budgets,
-		"src/nimbus/pages.mjs": { pages: { "nimbus/index.html": {} } },
+		"src/nimbus/page-registry.mjs": { pages: { "nimbus/index.html": {} } },
 		"dist/nimbus/index.html": '<img src="local.svg">',
 	};
 	const result = inspectWeight(root);
 	assert.equal(result.code, 1);
 	assert.deepEqual(result.lines.slice(1), [
 		"weight: dist/nimbus/index.html: missing local resource dist/nimbus/local.svg",
-		"weight: src/nimbus/pages/config.mjs: missing held site build manifest",
+		"weight: src/nimbus/build/config.mjs: missing held site build manifest",
 		"weight: 1 built pages read, 0 held loader parts read, 2 findings",
 	]);
 });
@@ -62,7 +62,7 @@ describe("weight check", () => {
 			const limit = budgets.sites[product]?.bytes ?? budgets.default;
 			const files = {
 				"scripts/shared/config/weight-budgets.mjs": budgets,
-				[productSourceFolder + "/pages/config.mjs"]: {
+				[productSourceFolder + "/build/config.mjs"]: {
 					parts: {
 						out: product + "/parts",
 						files: [{ name: "storage" }, { name: "compute" }],
@@ -183,7 +183,7 @@ describe("weight check", () => {
 	const pageWeightAtLimit = "x".repeat(budgets.default);
 	const quizFiles = {
 		"scripts/shared/config/weight-budgets.mjs": budgets,
-		"src/cloudballoon/pages/config.mjs": {
+		"src/cloudballoon/build/config.mjs": {
 			parts: {
 				out: "cloudballoon/parts",
 				files: [{ name: "storage" }, { name: "compute" }],

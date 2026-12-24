@@ -92,7 +92,7 @@ function buildSittingRound(base, order, choiceOrders, at) {
 export const readSittingDuration = (state) =>
 	calculateDurationMilliseconds(state.seconds, state.rules);
 
-export function start({
+export function buildSittingOpening({
 	sittingId,
 	scope,
 	questions,
@@ -231,15 +231,56 @@ function advanceQuestion(state, events) {
 	return { state: question, events };
 }
 
+function applyReportInput({ previous, state, input, type, at, events }) {
+	if (type === "again")
+		return {
+			state,
+			events: [
+				...events,
+				{
+					type: "againAsked",
+					scope: state.scope,
+					n: state.questions.length,
+				},
+			],
+		};
+	if (type === "retry") {
+		const ids = buildSittingReport(state).missed.map((miss) => miss.id);
+		if (!ids.length) return { state: previous, events };
+		const round = buildSittingRound(
+			{ ...state, round: state.round + 1 },
+			ids,
+			input.choiceOrders,
+			at,
+		);
+		return {
+			state: round,
+			events: [
+				{
+					type: "retryStarted",
+					missedIds: ids,
+					durationMs: readSittingDuration(round),
+				},
+				buildQuestionOpenedEvent(round),
+			],
+		};
+	}
+	return { state, events };
+}
+
+function isSittingInputCurrent(previous, input, type) {
+	const id = readCurrentQuestionId(previous);
+	return (
+		input.sittingId === previous.sittingId &&
+		input.round === previous.round &&
+		(!(questionInputs.includes(type) || input.id !== undefined) ||
+			input.id === id)
+	);
+}
+
 export function applySittingInput(previous, input) {
 	const { type } = input;
-	const id = readCurrentQuestionId(previous);
-	if (
-		input.sittingId !== previous.sittingId ||
-		input.round !== previous.round ||
-		((questionInputs.includes(type) || input.id !== undefined) &&
-			input.id !== id)
-	) {
+	if (!isSittingInputCurrent(previous, input, type)) {
 		return { state: previous, events: [] };
 	}
 	const { state, events } = applyClockInstant(previous, input.at);
@@ -272,34 +313,7 @@ export function applySittingInput(previous, input) {
 	}
 	if (state.phase === "verdict" && type === "next")
 		return advanceQuestion(state, events);
-	if (state.phase === "report") {
-		if (type === "again")
-			events.push({
-				type: "againAsked",
-				scope: state.scope,
-				n: state.questions.length,
-			});
-		if (type === "retry") {
-			const ids = buildSittingReport(state).missed.map((miss) => miss.id);
-			if (!ids.length) return { state: previous, events };
-			const round = buildSittingRound(
-				{ ...state, round: state.round + 1 },
-				ids,
-				input.choiceOrders,
-				at,
-			);
-			return {
-				state: round,
-				events: [
-					{
-						type: "retryStarted",
-						missedIds: ids,
-						durationMs: readSittingDuration(round),
-					},
-					buildQuestionOpenedEvent(round),
-				],
-			};
-		}
-	}
+	if (state.phase === "report")
+		return applyReportInput({ previous, state, input, type, at, events });
 	return { state, events };
 }

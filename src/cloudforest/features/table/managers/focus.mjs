@@ -1,5 +1,5 @@
 // A pointer pause remembers the control before the page moves focus.
-import { narrow } from "../../../game-tables.mjs";
+import { stackedArrangement } from "../../../game-tables.mjs";
 import { pageDocument, table, selectElements } from "../../../board-page.mjs";
 import {
 	readRemountedFocus,
@@ -12,10 +12,10 @@ import { isQuestionShowing, readTableCover } from "../views/table-cover.mjs";
 import { readPausePointer } from "../adapters/pause-controls.mjs";
 import { questionWindow } from "./question-window.mjs";
 
-export const focusQuiet = (element) => showQuietFocus(element, narrow);
+export const focusQuiet = (element) =>
+	showQuietFocus(element, stackedArrangement);
 export const focusPlay = (element) =>
-	showPlayFocus(element, pageDocument, narrow);
-export { isVisiblePlayTarget };
+	showPlayFocus(element, pageDocument, stackedArrangement);
 
 export let tablePauseFocus;
 let pointerPauseFocus;

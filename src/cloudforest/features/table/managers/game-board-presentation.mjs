@@ -1,15 +1,19 @@
-import { JOKER_KIND_ID } from "../../../engine/deck/deck-vocabulary.mjs";
 import {
-	lastCardNumber,
-	resolveQuestionCardEffect,
-} from "../engine/games/last-card-effect.mjs";
+	VERDICT_LATE,
+	ACTION_CHOOSE,
+} from "../../../consts/game-vocabulary.mjs";
+import {
+	JOKER_KIND_ID,
+	NUMBER_KIND,
+} from "../../../engine/deck/deck-vocabulary.mjs";
+import { resolveQuestionCardEffect } from "../engine/games/last-card-effect.mjs";
 import { renderCollectBoard } from "../views/collect-board.mjs";
 import { renderFlashBoard } from "../views/flash-board.mjs";
 import { renderLadderBoard } from "../views/ladder-board.mjs";
 import { renderLastCardBoard } from "../views/last-card-board.mjs";
 
 export function buildCollectBoardPresentation({
-	t: tablePosition,
+	tablePosition,
 	activeQuestion,
 	result,
 	formatWord,
@@ -45,7 +49,7 @@ export function buildCollectBoardPresentation({
 }
 
 export function buildFlashBoardPresentation({
-	t: tablePosition,
+	tablePosition,
 	activeQuestion,
 	result,
 	actions,
@@ -70,13 +74,13 @@ export function buildFlashBoardPresentation({
 			spent: answered.has(id),
 			worth: flashWorth(record),
 			intent: actions.find(
-				(action) => action.type === "choose" && action.id === id,
+				(action) => action.type === ACTION_CHOOSE && action.id === id,
 			),
 		};
 	});
 	const state = result
-		? result.outcome === "late"
-			? "late"
+		? result.outcome === VERDICT_LATE
+			? VERDICT_LATE
 			: "marked"
 		: activeQuestion
 			? tablePosition.phase
@@ -98,14 +102,14 @@ export function buildFlashBoardPresentation({
 }
 
 export function buildLadderBoardPresentation({
-	t: tablePosition,
+	tablePosition,
 	activeQuestion,
 	result,
 	question,
 }) {
 	const state = result
-		? result.outcome === "late"
-			? "late"
+		? result.outcome === VERDICT_LATE
+			? VERDICT_LATE
 			: result.delta > 0
 				? "up"
 				: result.delta < 0
@@ -120,7 +124,7 @@ export function buildLadderBoardPresentation({
 }
 
 export function buildLastCardBoardPresentation({
-	t: tablePosition,
+	tablePosition,
 	activeQuestion,
 	result,
 	words,
@@ -130,11 +134,11 @@ export function buildLastCardBoardPresentation({
 	const effects = [];
 	if (result) {
 		const pending = resolveQuestionCardEffect(tablePosition, result.outcome);
-		if (result.outcome === "late")
+		if (result.outcome === VERDICT_LATE)
 			effects.push({ key: "verdict.lateRule", className: "late-rule" });
 		if (
 			pending?.kind === "penalty" &&
-			tablePosition.cardPlaces[activeQuestion.placeId].kind !== lastCardNumber
+			tablePosition.cardPlaces[activeQuestion.placeId].kind !== NUMBER_KIND
 		)
 			effects.push({
 				key: "verdict.specialMiss",

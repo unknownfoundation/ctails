@@ -1,3 +1,4 @@
+import { MAST } from "../../consts/page-selectors.mjs";
 export function buildBowlLettersControls(
 	masthead,
 	{ browser, readStyleToken },
@@ -21,7 +22,7 @@ export function buildBowlLettersControls(
 }
 export function readMastheadElements(findElement) {
 	return {
-		mastheadElement: findElement("#mast"),
+		mastheadElement: findElement(MAST),
 		sideMastheadSlot: findElement(".side-column-top"),
 		phoneMastheadSlot: findElement(".phone-head-masthead"),
 	};

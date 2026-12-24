@@ -356,7 +356,7 @@ const checkValue = (schema, value, { path, findings }) => {
 };
 
 // Generator annotations carry no validation rule.
-export const checkSchema = (schema, { ignore = [] } = {}) => {
+export const requireValidSchema = (schema, { ignore = [] } = {}) => {
 	const ignoredKeywords = new Set(ignore);
 	const disabledKeywords = keywords.filter((keyword) =>
 		ignoredKeywords.has(keyword),
@@ -364,7 +364,7 @@ export const checkSchema = (schema, { ignore = [] } = {}) => {
 
 	if (disabledKeywords.length)
 		throw new Error(
-			`checkSchema: ignore names ${disabledKeywords.map((keyword) => `"${keyword}"`).join(", ")}, which the validator knows and holds`,
+			`requireValidSchema: ignore names ${disabledKeywords.map((keyword) => `"${keyword}"`).join(", ")}, which the validator knows and holds`,
 		);
 
 	const problems = [];
@@ -376,12 +376,12 @@ export const checkSchema = (schema, { ignore = [] } = {}) => {
 	if (problems.length) throw new SchemaError(problems);
 };
 
-export const requireValidRecord = (
+export const checkRecord = (
 	schema,
 	value,
 	{ root = VALUE_ROOT, ignore = [] } = {},
 ) => {
-	checkSchema(schema, { ignore });
+	requireValidSchema(schema, { ignore });
 
 	const findings = [];
 

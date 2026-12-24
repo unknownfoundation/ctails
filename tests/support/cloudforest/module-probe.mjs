@@ -26,6 +26,30 @@ const logical = (name) =>
 			: SITE + name;
 const probeName = "installProbeBindings";
 const entryPath = SITE + "app.mjs";
+// These portions of the selected manager still run with its probe inputs.
+const splitSubjects = {
+	[SITE + "shared/collect-face.mjs"]: [
+		SITE + "shared/format-joker-art-key.mjs",
+	],
+	[SITE + "shared/last-card-face.mjs"]: [
+		SITE + "shared/format-joker-art-key.mjs",
+	],
+	[SITE + "features/table/managers/question-window.mjs"]: [
+		SITE + "features/table/managers/collect-face-markup.mjs",
+	],
+	[SITE + "features/table/managers/table-seat-painting.mjs"]: [
+		SITE + "features/table/managers/collect-face-markup.mjs",
+	],
+	[SITE + "features/table/managers/table-painting.mjs"]: [
+		SITE + "features/table/managers/table-seat-painting.mjs",
+		SITE + "features/table/managers/collect-face-markup.mjs",
+		SITE + "features/table/managers/table-open-position.mjs",
+	],
+	[SITE + "features/table/managers/table-motion.mjs"]: [
+		SITE + "features/table/managers/start-pile-shuffle-motion.mjs",
+		SITE + "features/table/managers/collect-face-markup.mjs",
+	],
+};
 
 function moduleDeclarations(tree) {
 	return tree.body.flatMap((node) => {
@@ -202,7 +226,11 @@ function stateDoubles(sandbox) {
 }
 
 function probeBundle(root, paths, skipInitializers, overrides) {
-	const selected = new Set(paths.map(logical)),
+	const selected = new Set(
+			paths
+				.map(logical)
+				.flatMap((file) => [file, ...(splitSubjects[file] ?? [])]),
+		),
 		doubles = new Map();
 	const imports = [],
 		expose = [],

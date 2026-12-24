@@ -1,13 +1,14 @@
 // Review addresses use the review length, or the area's first offer for a drawn example, without recording answers.
+import { ALL_AREAS_SCOPE } from "../../../consts/quiz-vocabulary.mjs";
 import {
-	findElement,
+	readQuizElement,
 	reviewParameters,
 	rules,
-	frozen,
+	reviewState,
 	parameters,
 	formatWord,
 } from "../../../adapters/core.mjs";
-import { visitSelection, catalogue, readQuizOffer } from "./quiz-visit.mjs";
+import { visitSelection, quizCatalogue, readQuizOffer } from "./quiz-visit.mjs";
 import {
 	applyNextSittingId,
 	startReviewSitting,
@@ -37,7 +38,7 @@ import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
 import { showEnd } from "./report-presentation.mjs";
 import { buildSittingReport } from "../engine/sitting-report.mjs";
-import { drawPicks, showQuestion } from "./question-controls.mjs";
+import { showCurrentPicks, showQuestion } from "./question-controls.mjs";
 import { showVerdict } from "./verdict-presentation.mjs";
 import { applySittingTransition } from "./quiz-session.mjs";
 import {
@@ -67,7 +68,7 @@ function applyReview(input) {
 		}).state,
 	);
 }
-function answerReview(isRight, wrongChoice) {
+function applyReviewAnswers(isRight, wrongChoice) {
 	const question = buildQuestionControls(sittingState.sitting).question;
 	const correct = selectCorrectChoices(question);
 	const picks = isRight
@@ -79,22 +80,93 @@ function answerReview(isRight, wrongChoice) {
 	for (const choice of picks) applyReview({ type: "pick", choice: choice.id });
 	if (picks.length > 1) applyReview({ type: "confirm" });
 }
+function showReviewQuestion(now, shownAt) {
+	applyReview({ type: "tick", at: shownAt });
+	showQuestion(true);
+	const question = buildQuestionControls(sittingState.sitting).question;
+	if (
+		[
+			"right",
+			"wrong",
+			"wrong140",
+			"statements",
+			"evidence",
+			"paired-evidence",
+			"paired-services",
+			"sources",
+		].includes(reviewState)
+	) {
+		const longestWrong =
+			reviewState === "wrong140" && findLongestWrongChoice(question);
+		applyReviewAnswers(
+			["right", "paired-evidence", "paired-services", "sources"].includes(
+				reviewState,
+			),
+			longestWrong || undefined,
+		);
+		showVerdict(sittingState.sitting.results[question.id], true);
+	} else if (reviewState === "late") {
+		applySittingTransition(
+			applySittingInput(sittingState.sitting, {
+				...buildInputTag(),
+				type: "tick",
+				at: now,
+			}),
+			true,
+		);
+	} else if (
+		["picktwo", "sentencepair", "longest-pair", "longstem"].includes(
+			reviewState,
+		) &&
+		buildQuestionControls(sittingState.sitting).required > 1
+	) {
+		applyReview({
+			type: "pick",
+			choice: question.choices.find((choice) => choice.is_right).id,
+		});
+		if (parameters.get(reviewParameters.picked) !== "1")
+			applyReview({
+				type: "pick",
+				choice: question.choices.find((choice) => !choice.is_right).id,
+			});
+		showCurrentPicks();
+	}
+}
+
+function applyReviewHold(signal) {
+	applyReview({ type: "visibility", visible: false });
+	if (dialogAt === "away") stopClockForAbsence();
+	if (dialogAt === "leave")
+		showLeaveDialog(
+			readQuizElement(".masthead-small a", sittingState.liveCard),
+		);
+	if (sittingState.sitting.phase === "question" && signal) {
+		applyClockState();
+		const due = rules.signals.find(
+			(item) =>
+				item.at === signal &&
+				sittingState.sitting.signalsSent.includes(item.signal),
+		);
+		if (due) showClockSignal({ signalId: due.signal, figure: due.figure });
+	}
+}
+
 export function showReviewSitting() {
 	hideOpenDialog(false);
 	const candidates = readActiveQuizParts().flatMap((part) => part.questions);
 	const requested = Number(parameters.get(reviewParameters.steps));
 	const hasDrawnExample = Boolean(
-		catalogue.reviewCases[frozen] && frozen !== "picktwo",
+		quizCatalogue.reviewCases[reviewState] && reviewState !== "picktwo",
 	);
 	const defaultLength =
 		hasDrawnExample ||
-		(visitSelection.row.dataset.area === "all" &&
+		(visitSelection.row.dataset.area === ALL_AREAS_SCOPE &&
 			parameters.has(reviewParameters.signal))
 			? readQuizOffer(capacity).length
-			: catalogue.review.length;
+			: quizCatalogue.review.length;
 	const special = findReviewQuestion(candidates, {
-		example: catalogue.reviewCases[frozen],
-		state: frozen,
+		example: quizCatalogue.reviewCases[reviewState],
+		state: reviewState,
 	});
 	const { questions, length, position } = buildReviewQuestionOrder({
 		candidates,
@@ -106,7 +178,7 @@ export function showReviewSitting() {
 		}),
 		position:
 			Math.trunc(Number(parameters.get(reviewParameters.q))) ||
-			(REVIEW_ADDRESS.positionsIndex[frozen] ??
+			(REVIEW_ADDRESS.positionsIndex[reviewState] ??
 				REVIEW_ADDRESS.defaultPositionIndex),
 	});
 	applySittingRandom(buildSeededRandom(0));
@@ -123,7 +195,7 @@ export function showReviewSitting() {
 		: duration;
 	startReviewClockHold();
 	const now = readMonotonicTime();
-	const shownAt = frozen === "late" ? now - remaining : now;
+	const shownAt = reviewState === "late" ? now - remaining : now;
 	startReviewSitting({
 		sittingId: applyNextSittingId(),
 		scope: visitSelection.row.dataset.area,
@@ -134,11 +206,12 @@ export function showReviewSitting() {
 		seconds: duration / MILLISECONDS_PER_SECOND,
 		at: shownAt - (duration - remaining),
 	});
-	const isEnding = frozen === "end" || frozen === "summit";
+	const isEnding = reviewState === "end" || reviewState === "summit";
 	for (let index = 0; index < (isEnding ? length : position - 1); index++) {
-		answerReview(
+		applyReviewAnswers(
 			isEnding
-				? frozen === "summit" || !catalogue.review.misses.includes(index)
+				? reviewState === "summit" ||
+						!quizCatalogue.review.misses.includes(index)
 				: parameters.has(reviewParameters.clean) || index !== 1,
 		);
 		applyReview({ type: "next" });
@@ -151,67 +224,8 @@ export function showReviewSitting() {
 		showEnd(buildSittingReport(sittingState.sitting), true);
 		return;
 	}
-	applyReview({ type: "tick", at: shownAt });
-	showQuestion(true);
-	const question = buildQuestionControls(sittingState.sitting).question;
-	if (
-		[
-			"right",
-			"wrong",
-			"wrong140",
-			"statements",
-			"evidence",
-			"paired-evidence",
-			"paired-services",
-			"sources",
-		].includes(frozen)
-	) {
-		const longestWrong =
-			frozen === "wrong140" && findLongestWrongChoice(question);
-		answerReview(
-			["right", "paired-evidence", "paired-services", "sources"].includes(
-				frozen,
-			),
-			longestWrong || undefined,
-		);
-		showVerdict(sittingState.sitting.results[question.id], true);
-	} else if (frozen === "late") {
-		applySittingTransition(
-			applySittingInput(sittingState.sitting, {
-				...buildInputTag(),
-				type: "tick",
-				at: now,
-			}),
-			true,
-		);
-	} else if (
-		["picktwo", "sentencepair", "longest-pair", "longstem"].includes(frozen) &&
-		buildQuestionControls(sittingState.sitting).required > 1
-	) {
-		applyReview({
-			type: "pick",
-			choice: question.choices.find((choice) => choice.is_right).id,
-		});
-		if (parameters.get(reviewParameters.picked) !== "1")
-			applyReview({
-				type: "pick",
-				choice: question.choices.find((choice) => !choice.is_right).id,
-			});
-		drawPicks();
-	}
-	applyReview({ type: "visibility", visible: false });
-	if (dialogAt === "away") stopClockForAbsence();
-	if (dialogAt === "leave")
-		showLeaveDialog(findElement(".masthead-small a", sittingState.liveCard));
-	if (sittingState.sitting.phase === "question" && signal) {
-		applyClockState();
-		const due = rules.signals.find(
-			(item) =>
-				item.at === signal &&
-				sittingState.sitting.signalsSent.includes(item.signal),
-		);
-		if (due) showClockSignal({ signalId: due.signal, figure: due.figure });
-	}
+	showReviewQuestion(now, shownAt);
+	applyReviewHold(signal);
 }
 
 export function readReviewAddress() {

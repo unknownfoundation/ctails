@@ -6,7 +6,7 @@ import { FAMILY_ENTRIES, SITES } from "./src/sites.mjs";
 const manifest = JSON.parse(
 	readFileSync(new URL("./package.json", import.meta.url), "utf8"),
 );
-const buildSource = "^src/[^/]+/(?:build|pages)/";
+const buildSource = "^src/[^/]+/build/";
 const pinnedDevelopment = Object.entries(manifest.devDependencies ?? {})
 	.filter(
 		([name, version]) =>
@@ -59,8 +59,8 @@ const allowedFeatureEngineImports =
 const views = [
 	"^src/[^/]+/(?:views/|features/[^/]+/(?:views/|[^/]+-view[.]mjs$))",
 	"^src/cloudforest/features/about/(?:about-view|face)[.]mjs$",
-	"^src/cloudforest/pages/(?:body-opening|document-close|document-head|masthead)[.]mjs$",
-	"^src/(?:cloudballoon|cloudsoup)/pages/page[.]mjs$",
+	"^src/cloudforest/build/templates/(?:body-opening|document-close|document-head|masthead)[.]mjs$",
+	"^src/(?:cloudballoon|cloudsoup)/build/templates/page[.]mjs$",
 ].join("|");
 const managers = [
 	"^src/[^/]+/(?:managers/|features/[^/]+/(?:managers/|[^/]+-manager[.]mjs$))",
@@ -141,7 +141,7 @@ export default {
 			comment: "Only the build trees may import the Node runtime.",
 			from: {
 				path: "^src/",
-				pathNot: "^src/(?:shared/build|(?:" + products.join("|") + ")/pages)/",
+				pathNot: "^src/(?:shared/build|(?:" + products.join("|") + ")/build)/",
 			},
 			to: { dependencyTypes: ["core"] },
 		},
@@ -188,7 +188,7 @@ export default {
 					comment:
 						"The site composes features through its application and page entries.",
 					from: { path: featurePath + "[^/]+/" },
-					to: { path: sitePath + "(?:pages/|app[.]mjs$)" },
+					to: { path: sitePath + "(?:build/|app[.]mjs$)" },
 				},
 			];
 		}),

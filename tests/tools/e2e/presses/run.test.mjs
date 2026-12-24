@@ -92,7 +92,7 @@ function runPresses(args, loads = {}, files = {}) {
 		);
 	const root = buildCheckFixtureTree({
 		["dist/" + PAGE]: "<p>Table</p>",
-		"src/cloudforest/pages.json": JSON.stringify({
+		"src/cloudforest/page-registry.json": JSON.stringify({
 			pages: { [PAGE]: {} },
 			states: STATES.map((state) => ({ page: PAGE, state })),
 		}),

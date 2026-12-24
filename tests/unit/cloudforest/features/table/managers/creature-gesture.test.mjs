@@ -1,7 +1,7 @@
 // uses the hedgehog ball's CSS motion and ignores a different kind of animation.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { startCreatureMove } from "../../../../../../src/cloudforest/features/table/managers/creature-gesture.mjs";
+import { startCreatureAnimation } from "../../../../../../src/cloudforest/features/table/managers/creature-gesture.mjs";
 
 it("uses the hedgehog ball's CSS motion and ignores a different kind of animation", () => {
 	class CSSAnimation {}
@@ -17,6 +17,6 @@ it("uses the hedgehog ball's CSS motion and ignores a different kind of animatio
 		assert.equal(selector, ".h-ball");
 		return { getAnimations: () => [{}, gesture] };
 	};
-	assert.equal(startCreatureMove(creature, lookup, CSSAnimation), gesture);
+	assert.equal(startCreatureAnimation(creature, lookup, CSSAnimation), gesture);
 	assert.deepEqual(calls, ["act"]);
 });

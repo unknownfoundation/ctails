@@ -1,5 +1,6 @@
 // Setup hands the selected game and seats to the table that owns play.
-import { reviewSetup, currentOffer } from "./areas.mjs";
+import { SETUP_PAGE_COUNT } from "../../../config/setup.mjs";
+import { isSetupReviewActive, currentOffer } from "./areas.mjs";
 import { buildSetupPosition } from "./setup-draft.mjs";
 import { readChosenSetupValue, setupDialogElement } from "./setup.mjs";
 import { seatsParameter, pageDocument } from "../../../board-page.mjs";
@@ -22,21 +23,21 @@ let loadTable;
 let loadBoardViews;
 
 export function bindStartTable({
-	loadPlayingCheckpoint: restoreTable,
-	startPlayReview: openReview,
-	startPlaying: startTable,
-	loadTable: loadTablePart,
-	loadBoardViews: loadBoards,
+	loadPlayingCheckpoint: loadPlayingCheckpointInput,
+	startPlayReview: startPlayReviewInput,
+	startPlaying: startPlayingInput,
+	loadTable: loadTableInput,
+	loadBoardViews: loadBoardViewsInput,
 }) {
-	loadPlayingCheckpoint = restoreTable;
-	startPlayReview = openReview;
-	startPlaying = startTable;
-	loadTable = loadTablePart;
-	loadBoardViews = loadBoards;
+	loadPlayingCheckpoint = loadPlayingCheckpointInput;
+	startPlayReview = startPlayReviewInput;
+	startPlaying = startPlayingInput;
+	loadTable = loadTableInput;
+	loadBoardViews = loadBoardViewsInput;
 }
 
 export async function resolveTableOpening({ screen, playView, gameId }) {
-	if (!reviewSetup && !playView) return loadPlayingCheckpoint();
+	if (!isSetupReviewActive && !playView) return loadPlayingCheckpoint();
 	if (!playView && screen !== "end") return false;
 	return startPlayReview(gameId);
 }
@@ -81,7 +82,7 @@ function readStart() {
 	const game = selectedGame || GAME.lastCard;
 	if (
 		!isOpen ||
-		page !== "2" ||
+		page !== String(SETUP_PAGE_COUNT) ||
 		!isOfferReady(gameData.offers[game], currentOffer)
 	)
 		return null;

@@ -1,5 +1,5 @@
 // The number of days until an end determines the shared urgency scale.
-export const SOON_STEPS = Object.freeze(["near", "mid", "far"]);
+export const URGENCY_STEPS = Object.freeze(["near", "mid", "far"]);
 export function resolveUrgency(daysLeft, nearDays, middleDays) {
 	return daysLeft <= 0
 		? "set"
@@ -13,12 +13,12 @@ export function countDaysUntilPeriod(day, first, last, reachesBack) {
 	return last <= day ? 0 : reachesBack ? 1 : Math.max(1, first - day);
 }
 
-export function resolveSoonStep(day, end, near, middle) {
+export function resolveEndUrgency(day, end, near, middle) {
 	return resolveUrgency(end - day, near, middle);
 }
 
 // The first period reaches back to the day on the dial, so its first possible end is tomorrow.
-export function resolvePeriodSoon(
+export function resolvePeriodUrgencyStep(
 	{ first, last, reachesBack },
 	day,
 	near,

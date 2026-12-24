@@ -11,6 +11,9 @@
 .tframe[data-overflows] {
 	overflow-x: scroll;
 }
+:where([data-product="cloudsoup"]) .tframe {
+	scrollbar-width: var(--thin-scrollbar-width);
+}
 @supports selector(::-webkit-scrollbar) {
 	.tframe {
 		scrollbar-width: auto;

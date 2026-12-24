@@ -112,7 +112,7 @@ for (const [claim, markup, fault] of [
 				"src/shared/sources/web-search-config.mjs":
 					"export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = " +
 					JSON.stringify(WEB_SEARCH_URL_PREFIX),
-				[balloon + "/pages/config.mjs"]: {
+				[balloon + "/build/config.mjs"]: {
 					parts: {
 						out: "cloudballoon/later",
 						files: [{ name: "question", source: "question.js" }],
@@ -154,7 +154,7 @@ it("reads source beside an assembled build without counting generated search lin
 			"src/shared/sources/web-search-config.mjs":
 				"export const WEB_SEARCH_ENABLED=true; export const WEB_SEARCH_URL_PREFIX=" +
 				JSON.stringify(WEB_SEARCH_URL_PREFIX),
-			"src/cloudsunset/pages/config.mjs": {},
+			"src/cloudsunset/build/config.mjs": {},
 			"dist/cloudsunset/index.html": link,
 			"src/cloudsunset/managers/dist/example.js": JSON.stringify(href),
 		},
@@ -205,7 +205,7 @@ for (const [surface, path] of [
 				"src/shared/sources/web-search-config.mjs":
 					"export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = " +
 					JSON.stringify(WEB_SEARCH_URL_PREFIX),
-				"src/cloudforest/pages/config.mjs": {
+				"src/cloudforest/build/config.mjs": {
 					parts: {
 						out: "cloudforest/games",
 						files: [{ name: "question", source: "question.js" }],
@@ -252,7 +252,7 @@ it("Forest refuses a retirement mark after a live verdict", async () => {
 			"src/shared/sources/web-search-config.mjs":
 				"export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = " +
 				JSON.stringify(WEB_SEARCH_URL_PREFIX),
-			"src/cloudforest/pages/config.mjs": {},
+			"src/cloudforest/build/config.mjs": {},
 			[forestPage]: buildForestQuestion(
 				forestVerdict + `<div class="why">${link}</div>`,
 			),
@@ -275,7 +275,7 @@ it("Forest refuses a retirement mark after a live verdict", async () => {
 
 it("judges an interactive fragment using the settings it already read", async () => {
 	const root = {
-		"src/cloudforest/pages/config.mjs": {
+		"src/cloudforest/build/config.mjs": {
 			parts: {
 				out: "cloudforest/games",
 				areaRecords: { file: "cloudforest/areas.json" },
@@ -323,7 +323,7 @@ it("reads the search address cap and both interface words from the selected root
 	) =>
 		await inspectSearchLinks(
 			{
-				"src/cloudsunset/pages/config.mjs": {},
+				"src/cloudsunset/build/config.mjs": {},
 				"src/shared/sources/web-search-config.mjs":
 					"export const WEB_SEARCH_ENABLED = true;\n" +
 					"export const WEB_SEARCH_URL_PREFIX = " +

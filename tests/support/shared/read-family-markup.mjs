@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
@@ -17,5 +17,5 @@ export const readFixtureLocale = (name) =>
 		),
 	);
 export const listElements = (html, name) =>
-	[...listMarkupNodes(parse(html))].filter((node) => node.name === name);
+	[...listMarkupNodes(parseHtml(html))].filter((node) => node.name === name);
 export { formatHtmlText, readTextContent, listMarkupNodes };

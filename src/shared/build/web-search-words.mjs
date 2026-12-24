@@ -1,7 +1,7 @@
 // Ship only the web search words each runtime can use.
 import { buildSourceFileReader } from "./source-files.mjs";
 import { join } from "node:path";
-import { CROSS_PRODUCT_ROOT } from "./places.mjs";
+import { FAMILY_SOURCE_PATH } from "./places.mjs";
 import {
 	checkWebSearchRules,
 	ENTRY_WITHOUT_END_DATE,
@@ -13,7 +13,7 @@ let catalogue;
 const readSearchCatalogue = () => {
 	catalogue ??= readSourceRecord(
 		buildSourceFileReader().read(
-			join(CROSS_PRODUCT_ROOT, SEARCH_WORDS),
+			join(FAMILY_SOURCE_PATH, SEARCH_WORDS),
 			"utf8",
 		),
 	);

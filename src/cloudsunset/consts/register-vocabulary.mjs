@@ -1,6 +1,6 @@
 // Register IDs and icon kinds select the views of each entry.
 
-// the product and its generated register files
+// The product and the virtual register path used in field references.
 export const PRODUCT_ID = "cloudsunset";
 export const REGISTER_FILE = "register.json";
 // the icon kinds recorded in the register
@@ -66,3 +66,9 @@ export const CATEGORY_WORDS = Object.freeze({
 	"security-and-identity": "areas.securityAndIdentity",
 	storage: "areas.storage",
 });
+
+export const FIELD_ANNOUNCED = "announced";
+export const FIELD_KEY_DAY = "key_day";
+export const FIELD_NAME = "name";
+export const FIELD_OLD_NAME = "old_name";
+export const FIELD_NEW_NAME = "new_name";

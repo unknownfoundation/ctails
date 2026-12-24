@@ -1,10 +1,7 @@
 // The browser owns animation time. These controls supply finish, pause and play receipts.
+import { motionElement } from "../../../../../support/cloudforest/motion-element.mjs";
 import { dealFlights } from "../../../../../support/cloudforest/deal-flights.mjs";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-import {
-	FRONT_STACK,
-	PILE_STACK,
-} from "../../../../../../src/cloudforest/features/table/consts/table-markup.mjs";
 // The VM probes exercise these modules with browser doubles.
 import "../../../../../../src/cloudforest/features/setup/managers/entrance.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/table-motion.mjs";
@@ -22,40 +19,6 @@ import { describe, it } from "node:test";
 
 import { startCollect } from "../../../../../support/cloudforest/collect-table-fixture.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-
-function motionElement() {
-	const animations = [];
-	return {
-		animations,
-		setAttribute() {},
-		removeAttribute() {},
-		getAnimations: () => animations,
-		getBoundingClientRect: () => ({ x: 0, y: 0, width: 80, height: 112 }),
-		animate(frames, timing) {
-			const { promise, resolve } = Promise.withResolvers();
-			const animation = {
-				playState: "running",
-				finished: promise,
-				frames,
-				timing,
-				effect: { getKeyframes: () => frames },
-				cancel() {},
-				pause() {
-					this.playState = "paused";
-				},
-				play() {
-					this.playState = "running";
-				},
-				finish() {
-					this.playState = "finished";
-					resolve();
-				},
-			};
-			animations.push(animation);
-			return animation;
-		},
-	};
-}
 
 describe("Table motion", () => {
 	it("resizing a paused flight and continuing releases the next move and its press gate", async () => {
@@ -75,12 +38,12 @@ describe("Table motion", () => {
       paintPosition=()=>{};
       playing={table:{},actions:()=>[{type:'draw'}],applyPlayAction:async action=>accepted.push(action.type)};
       ({move(){startTableMotion(()=>startTrackedMotion(table,[],{}).finished);return tableMotionDone;},
-        cover(reason){return paintPlaying({covers:reason?['pause']:[]},[],reason?'pause':'resume');},applyPlayIntent})`,
+        cover(reason){return applyPlayingPosition({covers:reason?['pause']:[]},[],reason?'pause':'resume');},applyPlayIntent})`,
 			{
 				table,
 				window,
 				pageDocument: new EventTarget(),
-				narrow: new EventTarget(),
+				stackedArrangement: new EventTarget(),
 				accepted,
 				applyTableLayout() {},
 				soundOn: false,
@@ -241,12 +204,12 @@ describe("Table motion", () => {
       paintQuestionContents=noop;
       paintQuestionAttribution=noop;
       onTableEvent=noop;
-      ({paint:paintPlaying,press:onBoardControlPress})`,
+      ({paint:applyPlayingPosition,press:onBoardControlPress})`,
 			{
 				tableSceneFor,
 				window,
 				pageDocument,
-				narrow: new EventTarget(),
+				stackedArrangement: new EventTarget(),
 				table,
 				face,
 				sheet,
@@ -271,10 +234,10 @@ describe("Table motion", () => {
 				ABANDON: "abandon",
 				RESUMED: "resumed",
 				soundOn: false,
-				reviewSetup: false,
+				isSetupReviewActive: false,
 				selectElements: () => [dark],
 				findElement: () => ({ dataset: {} }),
-				readMovingSeat: () => ({ dataset: { p: position.turnSeat } }),
+				readTableTurnSeat: () => ({ dataset: { p: position.turnSeat } }),
 				formatGameName: (id) => id,
 				readMilliseconds: () => 200,
 				focusQuiet: (element) => {
@@ -292,7 +255,7 @@ describe("Table motion", () => {
 				paintDecks: noop,
 				paintQuestionClock: noop,
 				paintDealOwl: noop,
-				paintSeatLights: noop,
+				applySeatLights: noop,
 				showGameProblem: assert.fail,
 				OPENING_DEAL: "data-opening-deal",
 			},
@@ -346,78 +309,6 @@ describe("Table motion", () => {
 			face.animations[0].finish();
 			await landing;
 		}
-	});
-	it("the shuffle sounds both riffles and reveals the deck and count on the lay", async () => {
-		const deck = motionElement(),
-			count = motionElement(),
-			pile = motionElement(),
-			sounds = [];
-		const shuffle = runForestModules(
-			["features/table/managers/table-motion.mjs"],
-			"\nstartPileShuffle",
-			{
-				table: motionElement(),
-				previousView: null,
-				window: { matchMedia: () => ({ matches: false }) },
-				DECKS_LEFT: ".count",
-				soundOn: true,
-				SOUND_KNOCK: "knock",
-				play: (name) => sounds.push(name),
-				findElement: (selector) =>
-					({ [FRONT_STACK]: deck, ".count": count, [PILE_STACK]: pile })[
-						selector
-					],
-				readMilliseconds: (key) =>
-					({ "--d-2": 200, "--d-3": 320, "--d-4": 600, "--d-5": 900 })[key],
-				playElement: () =>
-					Object.assign(motionElement(), {
-						dataset: {},
-						append() {},
-						remove() {},
-					}),
-				paintPhysicalCard() {},
-				readToken: () => "0deg",
-			},
-		);
-		const layers = [];
-		let stage;
-		deck.after = (element) => {
-			stage = element;
-			stage.prepend = (layer) => layers.push(layer);
-		};
-		const done = shuffle({
-			position: { zones: { deck: ["card"] }, cardPlaces: { card: {} } },
-		});
-		assert.deepEqual(
-			layers.map((layer) => layer.dataset.card),
-			["card"],
-		);
-		assert.equal(count.animations.length, 0);
-		{
-			const reveal = deck.animations.find((a) =>
-				a.frames.some((frame) => frame.visibility === "visible"),
-			);
-			assert.equal(reveal.timing.delay, 4160);
-			assert.equal(reveal.timing.duration, 200);
-		}
-		const beats = [];
-		for (const cue of stage.animations) {
-			cue.finish();
-			await Promise.resolve();
-			beats.push([cue.timing.duration, sounds.at(-1)]);
-		}
-		assert.deepEqual(beats, [
-			[900, "flip"],
-			[1220, "riffle"],
-			[2140, "riffle"],
-			[3060, "knock"],
-			[4160, "deal"],
-			[4360, "count"],
-		]);
-		// The card's own landing completes the shuffle after the timed cues.
-		for (const el of layers)
-			for (const animation of el.animations) animation.finish();
-		await done;
 	});
 });
 

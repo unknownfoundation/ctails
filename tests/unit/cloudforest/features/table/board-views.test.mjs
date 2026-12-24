@@ -7,7 +7,7 @@ import { game } from "../../../../support/cloudforest/sheet-table.mjs";
 import {
 	lastCardGame,
 	ladderGame as ladder,
-} from "../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+} from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { collectGame as collect } from "../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 
 it("supplies the scheduled game's real identities from the sole factory", () => {

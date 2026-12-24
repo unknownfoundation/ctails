@@ -18,12 +18,12 @@ export function findReviewQuestion(questions, { example, state }) {
 	return (
 		[...questions].sort(
 			(first, second) =>
-				measureLongestWrongStatement(second) -
-				measureLongestWrongStatement(first),
+				calculateLongestWrongStatementLength(second) -
+				calculateLongestWrongStatementLength(first),
 		)[0] ?? null
 	);
 }
-function measureLongestWrongStatement(question) {
+function calculateLongestWrongStatementLength(question) {
 	return Math.max(
 		0,
 		...question.choices
@@ -36,7 +36,7 @@ export function findLongestWrongChoice(question) {
 		(choice) =>
 			!choice.is_right &&
 			(choice.statement?.text?.length ?? 0) ===
-				measureLongestWrongStatement(question),
+				calculateLongestWrongStatementLength(question),
 	);
 }
 

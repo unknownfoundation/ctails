@@ -32,7 +32,7 @@ import {
 	readAddressCounts,
 } from "../e2e/lib/shards.mjs";
 import { buildReviewEnvironment } from "../../src/shared/build/review-addresses.mjs";
-import { listPublicProducts } from "../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../src/shared/build/places.mjs";
 import { resolveScratchParent } from "../../scripts/shared/repository/repository-scratch.mjs";
 import { findBuildProblem } from "./build-freshness.mjs";
 import { buildReportRun } from "../../scripts/shared/repository/report-run.mjs";
@@ -676,7 +676,7 @@ const main = async (argv) => {
 			? names.length === 1
 			: names.length > 0 &&
 				new Set(names).size === names.length &&
-				names.every((name) => listPublicProducts().includes(name));
+				names.every((name) => listProductsInBarOrder().includes(name));
 	if (!known || !validProducts) {
 		console.error(
 			"usage: node tests/runners/accept.mjs <product...|all> [--port=N] [--skip-browser|--release] [--dry-run]",
@@ -721,8 +721,8 @@ const main = async (argv) => {
 	const dryRun = flags.includes("--dry-run");
 	const products =
 		target === "all"
-			? listPublicProducts()
-			: listPublicProducts().filter((product) => names.includes(product));
+			? listProductsInBarOrder()
+			: listProductsInBarOrder().filter((product) => names.includes(product));
 	const isShared = products.length > 1;
 	const lanes = laneFlags.length
 		? [

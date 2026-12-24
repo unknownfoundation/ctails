@@ -1,0 +1,11 @@
+@keyframes twinkle {
+	0% {
+		transform: none;
+	}
+	50% {
+		transform: rotate(var(--turn-half)) scale(1.4);
+	}
+	100% {
+		transform: rotate(var(--turn-whole));
+	}
+}

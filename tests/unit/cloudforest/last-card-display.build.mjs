@@ -1,14 +1,12 @@
 // Last card instructions couple the browser's owl prompt with the table display.
+import { JOKER_KIND_ID } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
 import { runForestModules } from "../../support/cloudforest/module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
 import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { tableSceneFor } from "../../support/cloudforest/scene-fixture.mjs";
-import {
-	lastCardJoker,
-	resolveQuestionCardEffect,
-} from "../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
+import { resolveQuestionCardEffect } from "../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
 import { buildLastCardBoardPresentation as renderLastCardBoard } from "../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
 import { hand, lastCardTable } from "../../support/cloudforest/sheet-table.mjs";
 
@@ -29,7 +27,7 @@ function owlOf(t) {
 			table,
 			questionWindow,
 			resolveQuestionCardEffect,
-			lastCardJoker,
+			JOKER_KIND_ID,
 			GAME_LAST_CARD: "last-card",
 			reviewing: false,
 			gameData: {
@@ -78,7 +76,7 @@ describe("Last card instructions", () => {
 					const t = game.table;
 					const before = structuredClone(t);
 					const { question: effect } = renderLastCardBoard({
-						t,
+						tablePosition: t,
 						activeQuestion: t.question,
 						result: t.results.at(-1),
 						name: String,

@@ -2,8 +2,8 @@
 // table of the group the card is a row of.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/pages/paths.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
+import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/build/paths.mjs";
 import {
 	readTextContent,
 	listMarkupNodes,

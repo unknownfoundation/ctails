@@ -57,7 +57,7 @@ export const plant = (dir, runner) => {
 	}
 	mkdirSync(join(dir, "src/site"), { recursive: true });
 	writeFileSync(
-		join(dir, "src/site/pages.json"),
+		join(dir, "src/site/page-registry.json"),
 		JSON.stringify({ states: [state], pages: { [state.page]: {} } }),
 	);
 	if (runner === "presses") {

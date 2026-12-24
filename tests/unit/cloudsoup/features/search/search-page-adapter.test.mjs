@@ -1,6 +1,18 @@
+import {
+	FIND,
+	DROP,
+	FIND_CLEAR,
+	EMPTY,
+	EMPTY_WORD,
+	FOUND,
+	NO_CARDS,
+	RESULTS,
+	SEARCH_STATUS,
+	SEARCH_CLOSE,
+} from "../../../../../src/cloudsoup/features/search/consts/search-hooks.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildLayout } from "../../../../../src/cloudsoup/features/layout/layout.mjs";
+import { buildResponsiveLayout } from "../../../../../src/cloudsoup/features/layout/layout.mjs";
 import { buildSearchPage } from "../../../../../src/cloudsoup/features/search/search-page-adapter.mjs";
 
 it("reads a retirement name from the detached result intended for insertion", () => {
@@ -15,7 +27,7 @@ it("reads a retirement name from the detached result intended for insertion", ()
 		},
 		pageDocument: document,
 		drop,
-		layout: buildLayout({ matches: false }, {}),
+		layout: buildResponsiveLayout({ matches: false }, {}),
 	};
 	const search = buildSearchPage(page, (html, pageDocument, block) => {
 		assert.equal(html, "retirement markup");
@@ -27,4 +39,17 @@ it("reads a retirement name from the detached result intended for insertion", ()
 		fragment,
 		name: "Example Retirement",
 	});
+});
+
+it("the search controls keep their delivered addresses", () => {
+	assert.equal(FIND, "#find");
+	assert.equal(DROP, "#drop");
+	assert.equal(FIND_CLEAR, "#find-clear");
+	assert.equal(EMPTY, "#empty");
+	assert.equal(EMPTY_WORD, "#empty-word");
+	assert.equal(FOUND, "#found");
+	assert.equal(NO_CARDS, "#no-cards");
+	assert.equal(RESULTS, "#results");
+	assert.equal(SEARCH_STATUS, "#search-status");
+	assert.equal(SEARCH_CLOSE, "#search-close");
 });

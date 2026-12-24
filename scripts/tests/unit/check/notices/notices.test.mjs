@@ -36,8 +36,8 @@ it("ignores an uncredited icon in the other held product when selecting one prod
 	const root = {
 		...LOCALES,
 		"scripts/check/notices/page-notice-scope.mjs": ["cloudsoup", "cloudsunset"],
-		"src/cloudsoup/pages/config.mjs": {},
-		"src/cloudsunset/pages/config.mjs": {},
+		"src/cloudsoup/build/config.mjs": {},
+		"src/cloudsunset/build/config.mjs": {},
 		"src/cloudsunset/locales/credits.mjs": {
 			withLink: "{credit} {link}",
 			documentationLicence: "Text is under",
@@ -66,7 +66,7 @@ it("ignores an uncredited icon in the other held product when selecting one prod
 it("checks notices outside the held list in a dry review check", () => {
 	const root = {
 		...LOCALES,
-		"src/cloudsoup/pages/config.mjs": {},
+		"src/cloudsoup/build/config.mjs": {},
 		"data/cloudsoup/schemas/index.schema.json": { type: "object" },
 		"data/cloudsoup/index.json": { aws: AWS },
 		"dist/cloudsoup/index.html": `<body>${FOUR}</body>`,

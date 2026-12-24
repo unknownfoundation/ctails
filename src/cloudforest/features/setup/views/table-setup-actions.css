@@ -1,0 +1,5 @@
+/* Setup's action row reaches the edges before the dialog is promoted to the top layer. */
+.dialog-sheet-actions-setup {
+	inline-size: 100%;
+	justify-content: space-between;
+}

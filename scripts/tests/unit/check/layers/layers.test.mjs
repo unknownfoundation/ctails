@@ -40,23 +40,23 @@ const FAMILY_SOURCE_FOLDER = "src/shared/";
 
 const fileGroups = {
 	components: `
-		cloudballoon/pages/page cloudsoup/pages/page
-		cloudforest/pages/body-opening cloudforest/pages/document-close
-		cloudforest/features/foot/foot cloudforest/pages/masthead
+		cloudballoon/build/templates/page cloudsoup/build/templates/page
+		cloudforest/build/templates/body-opening cloudforest/build/templates/document-close
+		cloudforest/features/foot/foot cloudforest/build/templates/masthead
 
-		cloudforest/pages/board-review-parts
-		cloudforest/pages/review-cases-page cloudforest/pages/render-script-words
+		cloudforest/build/review-states/board-review-parts
+		cloudforest/build/review-states/review-cases-page cloudforest/build/templates/render-script-words
 		 shared/controls/render-choice-face
 		shared/sources/render-source-address
 		shared/sources/source-links shared/sources/web-search-config
 		shared/sources/render-web-search shared/sources/web-search shared/windows/render-about-body
 		shared/windows/credits shared/windows/render-maker-link
-		shared/windows/sheet
+		shared/windows/sheet shared/windows/render-notice-host
 	`,
 	build: `
-		cloudforest/pages/document-head  cloudforest/pages/compose-pages cloudforest/pages/game-data
-		cloudforest/pages/collect-review cloudforest/pages/flash-review
-		cloudballoon/pages/quiz/verdict-heading shared/build/render-notice-host
+		cloudforest/build/templates/document-head  cloudforest/build/templates/compose-pages cloudforest/build/content/game-data
+		cloudforest/build/review-states/collect-review cloudforest/build/review-states/flash-review
+		cloudballoon/build/templates/quiz/verdict-heading
 	`,
 	consts: `
 		shared/markup/link-target
@@ -158,7 +158,7 @@ for (const [layer, paths] of Object.entries(defaultGroups)) {
 it("Balloon service icons and evidence use their folders' default boundaries", () => {
 	const paths = [
 		["src/cloudballoon/features/quiz/engine/evidence.mjs", "lib"],
-		["src/cloudballoon/pages/quiz/service-icon.mjs", "build"],
+		["src/cloudballoon/build/templates/quiz/service-icon.mjs", "build"],
 	];
 	const plant = 'import "node:fs";\nexport const title = document.title;';
 	const result = inspectLayers(
@@ -206,12 +206,12 @@ const CLEAN_FILES = {
 const CROSSINGS = [
 	...[
 		[SOUP_SOURCE_FOLDER + "shared/bounds.mjs", "window"],
-		[SOUP_SOURCE_FOLDER + "pages/page.mjs", "document"],
-		["src/cloudballoon/pages/page.mjs", "document"],
+		[SOUP_SOURCE_FOLDER + "build/templates/page.mjs", "document"],
+		["src/cloudballoon/build/templates/page.mjs", "document"],
 		["src/cloudsunset/features/scene/views/hero.mjs", "document"],
 		["src/cloudforest/features/foot/foot.mjs", "document"],
 		...["document-close", "body-opening", "masthead"].map((name) => [
-			`src/cloudforest/pages/${name}.mjs`,
+			`src/cloudforest/build/templates/${name}.mjs`,
 			"document",
 		]),
 	].map(([file, global]) => [

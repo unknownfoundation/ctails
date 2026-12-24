@@ -199,7 +199,7 @@ const copyWith = (states, historical = false) => {
 	const source = join(dir, historical ? "src/apps" : "src", "cloudsoup");
 	mkdirSync(source, { recursive: true });
 	writeFileSync(
-		join(source, "pages.json"),
+		join(source, "page-registry.json"),
 		JSON.stringify({
 			pages: {},
 			states: states.map((state) => ({

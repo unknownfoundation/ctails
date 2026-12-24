@@ -4,8 +4,8 @@ import {
 	isTabHidden,
 	readMonotonicTime,
 	scheduleFrame,
-	startInterval,
-	stopInterval,
+	scheduleClockInterval,
+	clearClockInterval,
 } from "../../../../src/cloudballoon/adapters/browser-time.mjs";
 import { supplyGlobals } from "../../../support/cloudballoon/browser-values.mjs";
 
@@ -31,8 +31,8 @@ it("reads the supplied platform time and visibility and passes the scheduler's h
 	assert.equal(readMonotonicTime(), 712.25);
 	assert.equal(isTabHidden(), true);
 	assert.equal(scheduleFrame(callback), 7);
-	assert.equal(startInterval(callback, 250), handle);
-	stopInterval(handle);
+	assert.equal(scheduleClockInterval(callback, 250), handle);
+	clearClockInterval(handle);
 	assert.deepEqual(calls, [
 		["frame", callback],
 		["interval", callback, 250],

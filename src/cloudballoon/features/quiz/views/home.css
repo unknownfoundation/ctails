@@ -1,4 +1,3 @@
-/* The one action that is not a quiz stands at the foot, a section's step under the list, so it is never read as an area. */
 /* a row is two lines tall, so the rows stand apart by the gap of adjacent controls, one step above an ordinary list's */
 .quizzes {
 	display: grid;

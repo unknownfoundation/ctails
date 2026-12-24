@@ -1,6 +1,6 @@
 // A verdict behind a dialog returns focus when the dialog closes.
 import {
-	findElement,
+	readQuizElement,
 	readDurationMilliseconds,
 	writeWord,
 	sound,
@@ -12,10 +12,10 @@ import { stopClock, clearPendingSignals } from "./answer-timer.mjs";
 import { buildQuestionControls } from "../engine/sitting.mjs";
 import { buildQuestionEvidence } from "../engine/evidence.mjs";
 import { buildActiveQuestionView } from "./question-controls.mjs";
-import { flight, paintCurrentScore } from "./quiz-flight.mjs";
+import { flight, showCurrentScore } from "./quiz-flight.mjs";
 import { applyDialogReturn, dialogState } from "./dialog-state.mjs";
 import { paintQuestionVerdict } from "../views/live-question.mjs";
-import { paintScreen } from "../views/screen.mjs";
+import { paintQuizScreen } from "../views/screen.mjs";
 import { paintEmptyClockSignals } from "../views/timer-bar.mjs";
 import { buildQuizElement } from "../adapters/quiz-input.mjs";
 import { CLIMB_AFTER_NOTES_COUNT } from "../config/verdict-sound.mjs";
@@ -55,10 +55,10 @@ export function showVerdict(event, isQuiet) {
 		writeWord,
 		buildQuizElement,
 	);
-	paintScreen(world, isRight ? "right" : "wrong");
+	paintQuizScreen(world, isRight ? "right" : "wrong");
 	clearPendingSignals();
-	paintEmptyClockSignals(findElement(SIGNAL_LOG));
-	paintCurrentScore();
+	paintEmptyClockSignals(readQuizElement(SIGNAL_LOG));
+	showCurrentScore();
 	if (!isQuiet) {
 		flight.showSunVerdict(isRight);
 		if (event.outcome !== "late")
@@ -71,7 +71,7 @@ export function showVerdict(event, isQuiet) {
 				"climb",
 				readDurationMilliseconds("--snd-note") * CLIMB_AFTER_NOTES_COUNT,
 			);
-		const heading = findElement(
+		const heading = readQuizElement(
 			".verdict-" + event.outcome,
 			sittingState.liveCard,
 		);

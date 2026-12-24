@@ -41,9 +41,9 @@ const pageSettings = {
 
 const authoredFiles = {
 	".gitignore": "/dist/\n",
-	"src/cloudsoup/pages/config.mjs": buildPageSettingsSource(pageSettings),
-	"src/cloudsoup/pages/render-pages.mjs": RENDER,
-	"src/cloudsoup/pages.json": JSON.stringify({
+	"src/cloudsoup/build/config.mjs": buildPageSettingsSource(pageSettings),
+	"src/cloudsoup/build/render-pages.mjs": RENDER,
+	"src/cloudsoup/page-registry.json": JSON.stringify({
 		pages: { "cloudsoup/index.html": {} },
 		states: [],
 	}),

@@ -9,10 +9,7 @@ import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { join, basename } from "node:path";
-import {
-	requireValidRecord,
-	SchemaError,
-} from "../../../src/shared/build/schema.mjs";
+import { checkRecord, SchemaError } from "../../../src/shared/build/schema.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 
 const ANNOTATIONS = ["$comment"];
@@ -30,7 +27,7 @@ const readSchemaFindings = (
 		return [`${path}: no schema beside it (${basename(schema)})`];
 
 	try {
-		return requireValidRecord(
+		return checkRecord(
 			JSON.parse(readFileText(schema)),
 			JSON.parse(readFileText(file)),
 			{ root: basename(file), ignore: ANNOTATIONS },

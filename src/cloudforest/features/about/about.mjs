@@ -1,6 +1,6 @@
 import { renderAbout } from "./about-view.mjs";
 import {
-	about,
+	aboutDialog,
 	bindAbout,
 	startAboutSheet,
 	showAboutSheet,
@@ -9,7 +9,7 @@ import { isOutsideSheet } from "./about-adapter.mjs";
 
 export {
 	renderAbout,
-	about,
+	aboutDialog,
 	bindAbout,
 	startAboutSheet,
 	showAboutSheet,

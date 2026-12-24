@@ -1,4 +1,7 @@
-import { bindReadingSheet } from "../../../shared/windows/bind-reading-sheet.mjs";
+import {
+	bindReadingSheet,
+	isOutsideSheet,
+} from "../../../shared/windows/bind-reading-sheet.mjs";
 import { applyFocusReturn } from "../../../shared/keyboard/focus-ring.mjs";
 
 export function bindForestAbout(page, findElement, onVisibilityChange, sound) {
@@ -18,13 +21,4 @@ export function bindForestAbout(page, findElement, onVisibilityChange, sound) {
 
 export const isAboutOpen = (dialog) => dialog.open;
 
-export function isOutsideSheet(event, sheet) {
-	if (event.target !== sheet) return false;
-	const { left, right, top, bottom } = sheet.getBoundingClientRect();
-	return (
-		event.clientX < left ||
-		event.clientX > right ||
-		event.clientY < top ||
-		event.clientY > bottom
-	);
-}
+export { isOutsideSheet };

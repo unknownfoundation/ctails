@@ -1,5 +1,5 @@
 // A row can open without interrupting an active link or text selection.
-import { onEntryPress } from "../adapters/addressed-entry.mjs";
+import { bindEntryPress } from "../adapters/addressed-entry.mjs";
 import { isEntryOpen, paintEntryOpen } from "../views/entry-disclosure.mjs";
 import {
 	startFollowingRowsMotion,
@@ -14,5 +14,5 @@ export function applyEntryOpen(row, isOpen, isAnimated) {
 }
 
 export function bindEntryDisclosure() {
-	onEntryPress((row) => applyEntryOpen(row, !isEntryOpen(row), true));
+	bindEntryPress((row) => applyEntryOpen(row, !isEntryOpen(row), true));
 }

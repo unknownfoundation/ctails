@@ -1,8 +1,6 @@
 // The Flash board shows each card in its original place after it is asked.
 import { renderFlashFace } from "../../../shared/flash-face.mjs";
-// Every laid card keeps its place through the question and its verdict. A place is the card of every other game, with what the card
-// is worth, as the engine reckons it, in its corner where the other games print the card's height; a card already asked lies
-// turned in the place it had, so the board keeps its shape.
+
 export function renderFlashBoard({
 	slots,
 	state,

@@ -4,7 +4,7 @@ import { buildBriefAndEmptyAreas } from "../../../../../../src/cloudsoup/feature
 import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../../../../src/shared/build/html.mjs";
 import {
@@ -38,7 +38,7 @@ describe("brief area", () => {
 		const area = { ...STORAGE, services: [service("archive", "Archive"), EBS] };
 		const nodes = [
 			...listMarkupNodes(
-				parse(briefArea(area, "cloudsoup/storage/index.html")),
+				parseHtml(briefArea(area, "cloudsoup/storage/index.html")),
 			),
 		];
 		const row = nodes.find((node) => node.attributes?.id === EBS.id);
@@ -60,7 +60,7 @@ describe("brief area", () => {
 
 it("names the supplied area on the empty shelf when it has no cards", () => {
 	const markup = emptyArea({ ...STORAGE, groups: [], services: [] });
-	const nodes = [...listMarkupNodes(parse(markup))];
+	const nodes = [...listMarkupNodes(parseHtml(markup))];
 	const message = nodes.find(
 		(node) => node.attributes?.["data-label"] === "area.noCards",
 	);

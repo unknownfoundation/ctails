@@ -74,14 +74,16 @@ Choose the verbs permitted for a callable's owning role. Predicates follow their
 | Views | paint, render |
 | Managers | apply, bind, build, clear, find, format, hide, list, measure, read, resolve, select, show, start, stop, take; event handlers |
 | Adapters | bind, build, clear, focus, list, load, parse, read, save, schedule, scroll, write |
-| Pages | build, calculate, check, compare, count, find, format, list, read, render, require, resolve, select |
+| Build | build, calculate, check, compare, count, find, format, list, read, render, require, resolve, select, write |
 | Checks | build, check, count, find, parse, read, resolve |
 
 Checks use `build` for constructed fixtures and planted pages. Runners and Git tools use `run` for execution. Git tools use `commit` for recorded revisions.
 
-Engines use `format` for pure serialization forms and `parse` for pure interpretation of serialized values. Pages use `count` and `calculate` for pure projections.
+Engines use `format` for pure serialization forms and `parse` for pure interpretation of serialized values. Build modules use `count` and `calculate` for pure projections. They use `write` to send a record to a diagnostic stream or a file.
 
 Adapters bind page event listeners. Managers bind logical callbacks and action registrations, and supply their handlers to adapters.
+
+A view file may export `build` for a pure factory that returns its painters and renderers and decides and binds nothing when it is created; the painters it returns use `paint` and `render`.
 
 The JavaScript scripts for building, generating, checking, running, recording changes, releasing, sharing, taking inventories, reviewing pages and reading the repository use the whole verb dictionary. Start a named callable with a dictionary verb, a predicate with `is`, `has` or `should`, and an event handler with `on`. A callback can be inline where the receiving call makes its purpose clear. Name a reusable callback for its result or effect. A test helper follows the same grammar and names the operation or fixture it supplies. Preserve names required by the language or an external protocol.
 
@@ -89,7 +91,7 @@ The JavaScript scripts for building, generating, checking, running, recording ch
 
 Use lower-case file names with hyphens between words and keep the project's extensions. Google's JavaScript guide permits both hyphens and underscores in lower-case names. This project uses hyphens. [Google JavaScript Style Guide](https://google.github.io/styleguide/jsguide.html#file-name)
 
-Name a command file for its command. Name a library file with one exported function for that function, including its verb, in file-name case. A file with several related exports takes its subject noun. Airbnb's guide ties the filename to the default export. This project applies the principle to its main named export. [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript#naming--filename-matches-export)
+Name a command file for its command. Name a library file with one exported function for that function, including its verb, in file-name case. A file with several related exports takes its subject noun. Airbnb's guide ties the filename to the default export. This project applies the principle to its main named export. [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript#naming--filename-matches-export) A build domain module (a reader, a registry shard, a template set) may take the stable subject noun of what it holds; a library file with one exported function still takes that function's name. Rename a file when its name misleads, not to match an export count.
 
 Keep one concept per file and group files by feature or subject. Angular's guide gives both conventions. [Angular Coding Style Guide](https://angular.dev/style-guide#organize-your-project-by-feature-areas)
 
@@ -101,6 +103,7 @@ These anchors govern owned names across the repository.
 - `name-banned` — Refuse the banned synonyms in the glossary's Not column for the concepts they replace. [names scanner]
 - `name-role` — Use only the verbs listed for the owning role. (census and review)
 - `name-vocabulary` — Register a concept shared by two sites once in the family vocabulary; a site vocabulary holds only its own words. (review)
+- `name-locale-key` — One locale key serves one concept in one context with one slot contract. Text that reads the same in English but warns at a different threshold, or fills different slots, keeps its own key. A key kept only for a page mark is named as an alias beside the mark that needs it. (review)
 - `name-export-file` — Match a library's sole exported function in file-name case. Start a file with several exports with its subject noun. Keep each registered command at its declared path with a usage line. [callable names check for scripts and the shared page-build library]
 - `name-export-concept` — One concept has one exported name, and one exported name identifies one concept, across the repository. (review)
 - `name-word` — Use full words. Accept new terms only through a vocabulary decision. [names check for single-letter, symbol and documented clipped forms in owned bindings; review of other words]

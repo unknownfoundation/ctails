@@ -1,6 +1,6 @@
 // Exercise the browser storage table through accepted game actions.
 import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
-import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
 import { buildBrowserBundle } from "../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
 import { runForestModules } from "../../support/cloudforest/module-probe.mjs";
 import forestSounds from "../../../src/cloudforest/config/sounds.mjs";
@@ -29,8 +29,8 @@ import { buildTableSettings } from "../../../src/cloudforest/adapters/table-sett
 import { buildAnswerHistory } from "../../../src/cloudforest/adapters/answer-history.mjs";
 import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
 import { findFlashQuestionForSlot as flashQuestionForSlot } from "../../../src/cloudforest/features/table/engine/games/game-flash.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { bindReadingSheet } from "../../../src/shared/windows/bind-reading-sheet.mjs";
 import {
 	makeDeck,
@@ -140,7 +140,7 @@ function visit(
 		engine: tableEngine,
 		keeper,
 		preferences,
-		history,
+		answerHistory: history,
 		areaOf: () => "one",
 		now: () => 0,
 		opening: () => ({ seed: TABLE_SEED, tableId }),
@@ -228,7 +228,7 @@ async function openPlainForest(store) {
 			GAME: { collect: "collect" },
 			GAME_LAST_CARD: "last-card",
 			endPrompt,
-			motionBusy: false,
+			isMotionBusy: false,
 			lastCardGame: null,
 			collectGame: null,
 			START: "start",
@@ -250,7 +250,7 @@ async function openPlainForest(store) {
 			address: new URLSearchParams(),
 			URLSearchParams,
 			location: { search: "" },
-			reviewSetup: false,
+			isSetupReviewActive: false,
 			gameData: {
 				games: ["flash"],
 				offers: { flash: {} },
@@ -267,7 +267,7 @@ async function openPlainForest(store) {
 			lostGame: null,
 			checkpoints: keeper,
 			preferences,
-			history: undefined,
+			answerHistory: undefined,
 			loadAnswerIndex: ignorePageEffects,
 			loadDecks: ignorePageEffects,
 			loadTable: ignorePageEffects,
@@ -291,7 +291,7 @@ async function openPlainForest(store) {
 							? { href: "" }
 							: null,
 			},
-			narrow: { addEventListener: ignorePageEffects },
+			stackedArrangement: { addEventListener: ignorePageEffects },
 			table: { dataset: {} },
 			main,
 			setup: {},
@@ -317,8 +317,8 @@ async function openPlainForest(store) {
 		},
 		{
 			beforeInitialize: `
-    const paintTable = paintPlaying;
-    paintPlaying = (position, events) => position ? recordPosition(position) : paintTable(position, events);
+    const paintTable = applyPlayingPosition;
+    applyPlayingPosition = (position, events) => position ? recordPosition(position) : paintTable(position, events);
   `,
 		},
 	);
@@ -386,8 +386,8 @@ function openReview(store, search = "game=flash&state=choose", sound = null) {
 			"features/about/about-adapter.mjs",
 		],
 		`
-    const paintEmptyTable = paintPlaying;
-    paintPlaying = (position,events) => position ? recordPaint(position,events) : paintEmptyTable(position,events);
+    const paintEmptyTable = applyPlayingPosition;
+    applyPlayingPosition = (position,events) => position ? recordPaint(position,events) : paintEmptyTable(position,events);
     ({startPlayReview:()=>startPlayReview('flash'), pause:()=>applyPlayIntent('pause'), showGameChoice, showAboutSheet});
   `,
 		{
@@ -414,7 +414,7 @@ function openReview(store, search = "game=flash&state=choose", sound = null) {
 			CREATURE_HEDGEHOG: "hedgehog",
 			CREATURE_MUSHROOM: "mushroom",
 			endPrompt,
-			motionBusy: false,
+			isMotionBusy: false,
 			lastCardGame: null,
 			collectGame: null,
 			readScheduledGames: () => ({ flash }),
@@ -443,7 +443,7 @@ function openReview(store, search = "game=flash&state=choose", sound = null) {
 					id === "about" ? about : id === "rules-open" ? rulesLink : null,
 				documentElement: { classList: { replace: ignorePageEffects } },
 			},
-			narrow: { addEventListener: ignorePageEffects },
+			stackedArrangement: { addEventListener: ignorePageEffects },
 			table: { dataset: {} },
 			main: { dataset: {} },
 			findElement: (selector) =>
@@ -460,7 +460,10 @@ function openReview(store, search = "game=flash&state=choose", sound = null) {
 			applyFocusReturn: (opener) => opener.focus(),
 			checkpoints: buildCheckpointStore({ origin: window, exclusive }),
 			preferences: buildTableSettings({ origin: window }),
-			history: buildAnswerHistory({ origin: window, areas: { one: ids } }),
+			answerHistory: buildAnswerHistory({
+				origin: window,
+				areas: { one: ids },
+			}),
 			location: { assign: (destination) => destinations.push(destination) },
 			showGameProblem: (error) => {
 				throw error;
@@ -506,7 +509,7 @@ async function paintConflict({ table, events }) {
 			GAME: { collect: "collect" },
 			GAME_LAST_CARD: "last-card",
 			endPrompt,
-			motionBusy: false,
+			isMotionBusy: false,
 			lastCardGame: null,
 			collectGame: null,
 			TABS_NOTICE: "notice-tabs",
@@ -519,7 +522,7 @@ async function paintConflict({ table, events }) {
 				addEventListener: ignorePresentation,
 				clearInterval: ignorePresentation,
 			},
-			narrow: { addEventListener: ignorePresentation },
+			stackedArrangement: { addEventListener: ignorePresentation },
 			showTabsNotice: () => {
 				notice.hidden = false;
 			},
@@ -638,7 +641,7 @@ describe("Browser stores at a Forest table", () => {
 		const id = play.table.question.id;
 		await act(play, "show");
 		await act(play, "mark", { outcome: "right" });
-		assert.ok(visit(store).history.readAnsweredIds("one").includes(id));
+		assert.ok(visit(store).history.buildAnsweredIds("one").includes(id));
 		assert.equal(JSON.parse(store.getItem(settingsKey)).table.game, "flash");
 	});
 
@@ -708,7 +711,7 @@ describe("Browser stores at a Forest table", () => {
 					})),
 				[{ id: firstId, seats: [{ seat: repeatSeat, outcome }] }],
 			);
-			assert.deepEqual(visit(table.store).history.readAnsweredIds("one"), [
+			assert.deepEqual(visit(table.store).history.buildAnsweredIds("one"), [
 				firstId,
 				secondId,
 			]);
@@ -749,7 +752,7 @@ describe("Browser stores at a Forest table", () => {
 		const table = visit();
 		for (const id of ids) table.history.saveAnsweredId("one", id);
 		await table.play.start(draft);
-		assert.deepEqual(table.history.readAnsweredIds("one"), ids);
+		assert.deepEqual(table.history.buildAnsweredIds("one"), ids);
 	});
 
 	it("9.07 Play again opens setup without a checkpoint and Start commits a fresh position", async () => {
@@ -863,7 +866,7 @@ describe("Browser stores at a Forest table", () => {
 				GAME: { collect: "collect" },
 				GAME_LAST_CARD: "last-card",
 				endPrompt,
-				motionBusy: false,
+				isMotionBusy: false,
 				lastCardGame: null,
 				collectGame: null,
 				preferences,
@@ -891,7 +894,7 @@ describe("Browser stores at a Forest table", () => {
 				formatTableClock: ignorePresentation,
 				resolveOwlPrompt: ignorePresentation,
 				owlText: ignorePresentation,
-				formatOwlLineParts: () => [],
+				buildOwlLineParts: () => [],
 				buildSeededRandom: ignorePresentation,
 				OWL_SEED_OFFSET: 0,
 				focusPlay: ignorePresentation,
@@ -905,7 +908,7 @@ describe("Browser stores at a Forest table", () => {
 					addEventListener: ignorePresentation,
 					scrollTo: ignorePresentation,
 				},
-				narrow: { addEventListener: ignorePresentation },
+				stackedArrangement: { addEventListener: ignorePresentation },
 				findElement: (selector) => fields.get(selector) ?? null,
 				selectElements: () => [],
 				bindKeyAction: ignorePresentation,
@@ -918,7 +921,7 @@ describe("Browser stores at a Forest table", () => {
 				tableResources: ignorePresentation,
 				clearPartError: ignorePresentation,
 				isOutsideSheet: () => false,
-				paintAreasLine: ignorePresentation,
+				showAreasLine: ignorePresentation,
 				focusQuiet: ignorePresentation,
 				applyFocusReturn: ignorePresentation,
 				play: ignorePresentation,
@@ -986,7 +989,7 @@ describe("Browser stores at a Forest table", () => {
 		for (const id of ids) history.saveAnsweredId("one", id);
 		await visit(store, engine, "again").play.start(preferences.read().table);
 		assert.equal(
-			visit(store).history.readAnsweredIds("one").length,
+			visit(store).history.buildAnsweredIds("one").length,
 			ids.length,
 		);
 	});
@@ -1030,7 +1033,7 @@ describe("Browser stores at a Forest table", () => {
 		it(cases[2] + " " + event + " keeps the recorded right IDs", async () => {
 			const table = await active();
 			await go(table);
-			assert.deepEqual(visit(table.store).history.readAnsweredIds("one"), [
+			assert.deepEqual(visit(table.store).history.buildAnsweredIds("one"), [
 				ids[0],
 			]);
 			assert.equal(visit(table.store).preferences.read().table, null);
@@ -1051,7 +1054,7 @@ describe("Browser stores at a Forest table", () => {
 
 	it("9.18 finishing keeps the right IDs and settings through the result", async () => {
 		const { history, preferences } = await finished();
-		assert.ok(history.readAnsweredIds("one").length >= BOARD_SIZE);
+		assert.ok(history.buildAnsweredIds("one").length >= BOARD_SIZE);
 		assert.deepEqual(preferences.read().table, draft);
 	});
 
@@ -1066,7 +1069,7 @@ describe("Browser stores at a Forest table", () => {
 			await act(play, "next");
 			await act(play, "choose");
 		}
-		assert.deepEqual(visit(store).history.readAnsweredIds("one"), [firstId]);
+		assert.deepEqual(visit(store).history.buildAnsweredIds("one"), [firstId]);
 		const finalId = play.table.question.id;
 		await act(play, "show");
 		await act(play, "mark", { outcome: "right" });
@@ -1079,7 +1082,10 @@ describe("Browser stores at a Forest table", () => {
 		assert.equal(restored.table.question?.id, finalId);
 		assert.equal(restored.table.results.at(-1)?.outcome, "right");
 		assert.deepEqual(restored.events, []);
-		assert.deepEqual(judged.history.readAnsweredIds("one"), [firstId, finalId]);
+		assert.deepEqual(judged.history.buildAnsweredIds("one"), [
+			firstId,
+			finalId,
+		]);
 		await act(judged.play, "resume");
 		const completed = await act(judged.play, "next");
 
@@ -1094,7 +1100,7 @@ describe("Browser stores at a Forest table", () => {
 		const reloaded = visit(store, oneBoardEngine);
 		await reloaded.play.loadPlayCheckpoint();
 		assert.equal(reloaded.play.table, null);
-		assert.deepEqual(reloaded.history.readAnsweredIds("one"), [
+		assert.deepEqual(reloaded.history.buildAnsweredIds("one"), [
 			firstId,
 			finalId,
 		]);
@@ -1107,7 +1113,7 @@ describe("Browser stores at a Forest table", () => {
 	it("9.21 browser-managed clearing empties history", async () => {
 		const { store, history } = await active();
 		store.removeItem(answerKey);
-		assert.deepEqual(history.readAnsweredIds("one"), []);
+		assert.deepEqual(history.buildAnsweredIds("one"), []);
 	});
 
 	it("9.22 a refused game read keeps live progress and a new visit has no position", async () => {
@@ -1140,8 +1146,8 @@ describe("Browser stores at a Forest table", () => {
 		store.getItem = () => {
 			throw Error("read denied");
 		};
-		assert.deepEqual(history.readAnsweredIds("one"), [ids[0]]);
-		assert.deepEqual(visit(store).history.readAnsweredIds("one"), []);
+		assert.deepEqual(history.buildAnsweredIds("one"), [ids[0]]);
+		assert.deepEqual(visit(store).history.buildAnsweredIds("one"), []);
 	});
 
 	it("9.25 a refused game write keeps play in memory and retains the last whole durable position", async () => {
@@ -1213,7 +1219,7 @@ describe("Browser stores at a Forest table", () => {
 		assert.equal(first.store.getItem(ladderKey), snapshot);
 		assert.equal(first.store.getItem(flashKey), null);
 		assert.equal(first.store.getItem(answerKey), history);
-		assert.deepEqual(reloaded.history.readAnsweredIds("one"), [
+		assert.deepEqual(reloaded.history.buildAnsweredIds("one"), [
 			ids[0],
 			questionId,
 		]);
@@ -1255,7 +1261,7 @@ describe("Browser stores at a Forest table", () => {
 
 		assert.equal(first.store.getItem(current), null);
 		assert.equal(first.store.getItem(flashKey), null);
-		assert.deepEqual(visit(first.store).history.readAnsweredIds("one"), [
+		assert.deepEqual(visit(first.store).history.buildAnsweredIds("one"), [
 			ids[0],
 		]);
 		assert.deepEqual(visit(first.store).preferences.read(), {
@@ -1336,7 +1342,7 @@ describe("Browser stores at a Forest table", () => {
 			throw Error("write denied");
 		};
 		history.saveAnsweredId("one", ids[0]);
-		assert.deepEqual(history.readAnsweredIds("one"), [ids[0]]);
+		assert.deepEqual(history.buildAnsweredIds("one"), [ids[0]]);
 	});
 
 	it("9.28 the longest seeded board holds one position, one settings record and unique bounded history", async () => {
@@ -1493,7 +1499,7 @@ describe("Browser stores at a Forest table", () => {
 		await reloaded.play.loadPlayCheckpoint();
 		assert.equal(reloaded.play.table.tableId, "newer-ladder");
 		assert.equal(reloaded.play.table.revision, 1);
-		assert.deepEqual(reloaded.history.readAnsweredIds("one"), [ids[0]]);
+		assert.deepEqual(reloaded.history.buildAnsweredIds("one"), [ids[0]]);
 		assert.deepEqual(first.store.writes.slice(writes), []);
 		assert.deepEqual(stale.events, [{ type: "newerTableFound" }]);
 		assert.deepEqual(first.play.table.covers, ["pause"]);
@@ -1680,7 +1686,7 @@ describe("Browser stores at a Forest table", () => {
 			covers: ["pause"],
 		});
 		assert.equal(storedSnapshot(table.store).revision, SAVED_RESULT_REVISION);
-		assert.deepEqual(restored.history.readAnsweredIds("one"), [id]);
+		assert.deepEqual(restored.history.buildAnsweredIds("one"), [id]);
 	});
 
 	it("9.36 a fully answered selection still deals and retains the recorded IDs", async () => {
@@ -1696,15 +1702,15 @@ describe("Browser stores at a Forest table", () => {
 		await play.start(draft);
 		await act(play, "choose");
 		await act(play, "show");
-		assert.deepEqual(history.readAnsweredIds("one"), []);
+		assert.deepEqual(history.buildAnsweredIds("one"), []);
 		await act(play, "mark", { outcome: "wrong" });
-		assert.deepEqual(history.readAnsweredIds("one"), []);
+		assert.deepEqual(history.buildAnsweredIds("one"), []);
 		await act(play, "next");
 		await act(play, "choose");
 		const id = play.table.question.id;
 		await act(play, "show");
 		await act(play, "mark", { outcome: "right" });
-		assert.deepEqual(history.readAnsweredIds("one"), [id]);
+		assert.deepEqual(history.buildAnsweredIds("one"), [id]);
 	});
 
 	it("9.38 resets the current table settings while preserving names by slot", () => {

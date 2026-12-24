@@ -2,9 +2,6 @@
 	color-scheme: light;
 }
 /* the page */
-* {
-	box-sizing: border-box;
-}
 html {
 	background: var(--c-sky-ground);
 }

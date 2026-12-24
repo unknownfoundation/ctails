@@ -1,5 +1,6 @@
-// The right verdict is the only write to an area's ordered answer set.
+// Keep each area's admitted answers in order and discard entries outside its admitted set.
 import { readStoredProgress } from "../../shared/adapters/read-stored-progress.mjs";
+const ANSWER_HISTORY_VERSION = 1;
 const ANSWER_PREFIX = "cloudforest.answered.";
 
 export function buildAnswerHistory({ areas, store, origin, notice }) {
@@ -24,14 +25,14 @@ export function buildAnswerHistory({ areas, store, origin, notice }) {
 		return current.get(area);
 	}
 
-	function readAnsweredIds(area) {
+	function buildAnsweredIds(area) {
 		const admitted = requireArea(area);
 		runStorageOperation((storage) => {
 			const key = ANSWER_PREFIX + area;
 			const progress = readStoredProgress({
 				store: storage,
 				key,
-				version: 1,
+				version: ANSWER_HISTORY_VERSION,
 				valid: (record) =>
 					Array.isArray(record.ids) &&
 					record.ids.every((id) => typeof id === "string"),
@@ -47,25 +48,30 @@ export function buildAnswerHistory({ areas, store, origin, notice }) {
 	function saveAnsweredId(area, id) {
 		if (!requireArea(area).has(id))
 			throw new Error("Unknown answer " + id + " in " + area);
-		const ids = readAnsweredIds(area);
+		const ids = buildAnsweredIds(area);
 		if (ids.includes(id)) return;
 		ids.push(id);
 		memory.set(area, ids);
 		runStorageOperation((storage) =>
-			storage.setItem(ANSWER_PREFIX + area, JSON.stringify({ v: 1, ids })),
+			storage.setItem(
+				ANSWER_PREFIX + area,
+				JSON.stringify({ v: ANSWER_HISTORY_VERSION, ids }),
+			),
 		);
 	}
 
-	function countAreaAnswers(area) {
+	function buildAreaAnswerCounts(area) {
 		const total = requireArea(area).size;
-		return { total, left: total - readAnsweredIds(area).length };
+		return { total, left: total - buildAnsweredIds(area).length };
 	}
 
 	return {
-		readAnsweredIds,
+		buildAnsweredIds,
 		saveAnsweredId,
-		countAreaAnswers,
+		buildAreaAnswerCounts,
 		histories: (selected) =>
-			Object.fromEntries(selected.map((area) => [area, readAnsweredIds(area)])),
+			Object.fromEntries(
+				selected.map((area) => [area, buildAnsweredIds(area)]),
+			),
 	};
 }

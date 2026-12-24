@@ -1,13 +1,13 @@
 // Copy the standalone build inputs into a temporary site.
 import { buildTestScratch } from "../test-scratch.mjs";
-import { listProducts } from "../../../../src/shared/build/places.mjs";
+import { listProductsByName } from "../../../../src/shared/build/places.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { ROOT, copySourceTree } from "../roots.mjs";
 
-const PRODUCTS = listProducts();
+const PRODUCTS = listProductsByName();
 
 export { PRODUCTS };
 // Allow time for a complete deck build while bounding a hung archive command.

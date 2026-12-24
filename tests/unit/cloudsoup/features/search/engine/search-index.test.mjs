@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildSearchIndex } from "../../../../../../src/cloudsoup/features/search/engine/search-index.mjs";
+import { buildPreparedSearchIndex } from "../../../../../../src/cloudsoup/features/search/engine/search-index.mjs";
 
 it("keeps area order while sorting services by name and retaining the first definition", () => {
 	const definition = { text: "First meaning", ref: "sample.definition" };
@@ -16,7 +16,7 @@ it("keeps area order while sorting services by name and retaining the first defi
 		services,
 		name: { text: id, ref: id + ".name" },
 	});
-	const index = buildSearchIndex(
+	const index = buildPreparedSearchIndex(
 		[
 			area("storage", [card("Z"), card("A", [definition])]),
 			area("compute", []),
@@ -46,7 +46,7 @@ it("records the first whole-service retirement status beside its searchable name
 		definitions: [],
 		notes: [{ status: { value: "ending" } }, { status: { value: "ended" } }],
 	};
-	const index = buildSearchIndex(
+	const index = buildPreparedSearchIndex(
 		[
 			{
 				id: "area",

@@ -2,7 +2,7 @@
 import {
 	hasVisibilityObserver,
 	bindSceneVisibility,
-	onDrawingEnd,
+	bindDrawingEnd,
 	readHeroHeron,
 	readSceneRoot,
 	schedulePeck,
@@ -11,23 +11,23 @@ import {
 	isDark,
 	isFlying,
 	isPecking,
-	playPeck,
-	stopPeck,
+	paintPeckMotion,
+	paintPeckRest,
 } from "../views/scene-state.mjs";
 import { bindHeronPeck } from "./heron-peck.mjs";
 
 export function bindHeronVisibility(forced, browser) {
 	const bird = readHeroHeron(browser);
 	const root = readSceneRoot(browser);
-	onDrawingEnd(bird, ({ animationName }) => {
-		if (animationName === "peck-tilt") stopPeck(bird);
+	bindDrawingEnd(bird, ({ animationName }) => {
+		if (animationName === "peck-tilt") paintPeckRest(bird);
 	});
 	const updateVisibility = bindHeronPeck({
 		forced,
 		awake: () => !isFlying(bird) && !isPecking(bird) && !isDark(root),
 		schedule: (peck, delay) => schedulePeck(peck, delay, browser),
-		play: () => playPeck(bird),
-		stop: () => stopPeck(bird),
+		play: () => paintPeckMotion(bird),
+		stop: () => paintPeckRest(bird),
 	});
 	if (hasVisibilityObserver(browser)) {
 		bindSceneVisibility(

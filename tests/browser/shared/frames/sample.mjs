@@ -1,17 +1,20 @@
 // Pick Cloud Soup's frame pages from the same validated areas and cards as its build.
 
 import {
-	AREA_BRIEF,
-	AREA_EMPTY,
-	AREA_FULL,
+	AREA_FORM_BRIEF,
+	AREA_FORM_EMPTY,
+	AREA_FORM_FULL,
 } from "../../../../src/cloudsoup/engine/area-services.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
 	homePage,
-} from "../../../../src/cloudsoup/pages/paths.mjs";
+} from "../../../../src/cloudsoup/build/paths.mjs";
 import { buildDomId } from "../../../../src/shared/addresses/addresses.mjs";
-import { listMarkupNodes, parse } from "../../../../src/shared/build/html.mjs";
+import {
+	listMarkupNodes,
+	parseHtml,
+} from "../../../../src/shared/build/html.mjs";
 import { FOLDED_LEVEL } from "../../../support/cloudsoup/section-levels.mjs";
 
 // Measure strings and lists by length. Keep the first
@@ -48,7 +51,7 @@ const countParts = (card) => {
 };
 
 const isFullCard = (html) => {
-	const article = [...listMarkupNodes(parse(html))].find(
+	const article = [...listMarkupNodes(parseHtml(html))].find(
 		(node) =>
 			node.name === "article" &&
 			node.attributes.class?.split(" ").includes("soup-svc"),
@@ -71,9 +74,9 @@ export const pickSample = (areas, registry, readPage) => {
 	};
 
 	add(homePage, "Home");
-	for (const form of [AREA_FULL, AREA_BRIEF, AREA_EMPTY]) {
+	for (const form of [AREA_FORM_FULL, AREA_FORM_BRIEF, AREA_FORM_EMPTY]) {
 		const area = areas.find((area) => area.form === form);
-		if (area || form === AREA_FULL)
+		if (area || form === AREA_FORM_FULL)
 			add(area && areaPage(area.id), `${form} area`);
 	}
 	const cards = areas.flatMap((area) =>

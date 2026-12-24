@@ -1,7 +1,7 @@
 // Made records use distinct IDs, evidence and five source-ordered distractors.
 import assert from "node:assert/strict";
 import { buildCheckpointStore as buildStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
-import { findSnapshotKey } from "../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { findCheckpointKey } from "../../../src/cloudforest/engine/checkpoint-keys.mjs";
 
 const COVERS = new Set(["pause", "rules", "sleep", "hide"]);
 
@@ -85,7 +85,7 @@ export function parseCheckpointTable(text) {
 
 // A stored checkpoint consists of the snapshot and the pointer published after it.
 export function storeSnapshot(store, snapshot, game = snapshot.game) {
-	const key = findSnapshotKey(game);
+	const key = findCheckpointKey(game);
 	store.setItem(
 		key,
 		typeof snapshot === "string"

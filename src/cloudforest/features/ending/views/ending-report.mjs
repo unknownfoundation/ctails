@@ -17,7 +17,7 @@ import {
 	firefliesSvgUnits,
 } from "../../../config/podium.mjs";
 import { formatTableClock } from "./ending-clock.mjs";
-import { answerSourceRow } from "../../../shared/source-topic.mjs";
+import { renderSourceRow } from "../../../shared/source-topic.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import {
@@ -111,8 +111,8 @@ function renderEndFigure(animal, place, first) {
 	);
 }
 
-function buildEndPortrait(animal, playElement) {
-	const image = playElement("img", "end-portrait");
+function buildEndPortrait(animal, buildTableElement) {
+	const image = buildTableElement("img", "end-portrait");
 	image.src = "../shared/animals/" + animal + ".svg";
 	image.alt = "";
 	return image;
@@ -123,9 +123,9 @@ function paintEndSeat(
 	group,
 	unit,
 	beat,
-	{ playElement, formatPlaceLabel, readTableScene, formatWord },
+	{ buildTableElement, formatPlaceLabel, readTableScene, formatWord },
 ) {
-	const item = playElement("li", "end-seat");
+	const item = buildTableElement("li", "end-seat");
 	Object.assign(item.dataset, {
 		seat: seat.id,
 		animal: seat.animal,
@@ -140,15 +140,15 @@ function paintEndSeat(
 	const stump = readTableScene().stumps.find((row) => row.seat === seat.id);
 	item.toggleAttribute("data-cheers", stump.animated);
 	item.innerHTML = renderEndFigure(seat.animal, stump.place, stump.animated);
-	const details = playElement("div", "end-seat-details");
+	const details = buildTableElement("div", "end-seat-details");
 	if (group.badge) {
 		const label = formatPlaceLabel(group.place, group.seats.length > 1);
-		details.append(playElement("span", "visually-hidden", label));
+		details.append(buildTableElement("span", "visually-hidden", label));
 	}
-	const totals = playElement("span", "end-seat-totals");
+	const totals = buildTableElement("span", "end-seat-totals");
 	if (seat.showsRight)
 		totals.append(
-			playElement(
+			buildTableElement(
 				"span",
 				"end-seat-right",
 				formatWord("score.answerTotal", {
@@ -158,20 +158,20 @@ function paintEndSeat(
 			),
 		);
 	totals.append(
-		playElement(
+		buildTableElement(
 			"span",
 			"end-seat-missed",
 			formatWord("end.missedTotal", { count: seat.missed }),
 		),
-		playElement(
+		buildTableElement(
 			"span",
 			"end-seat-time",
 			formatWord("end.seatTime", { time: formatTableClock(seat.turnMs) }),
 		),
 	);
 	details.append(
-		playElement("b", "end-seat-name", seat.name),
-		playElement(
+		buildTableElement("b", "end-seat-name", seat.name),
+		buildTableElement(
 			"span",
 			"end-seat-score",
 			formatWord("score." + unit, { count: seat.score }, seat.score),
@@ -183,8 +183,8 @@ function paintEndSeat(
 }
 
 function paintEndGroup(group, unit, split, beat, slots, presentation) {
-	const { playElement, formatPlaceLabel } = presentation;
-	const item = playElement("div", "end-place");
+	const { buildTableElement, formatPlaceLabel } = presentation;
+	const item = buildTableElement("div", "end-place");
 	item.dataset.place = group.place;
 	if (split) {
 		item.dataset.sharedSecond = "";
@@ -193,7 +193,7 @@ function paintEndGroup(group, unit, split, beat, slots, presentation) {
 	}
 	item.style.setProperty("--end-seats", group.seats.length);
 	if (group.badge) {
-		const badge = playElement(
+		const badge = buildTableElement(
 			"span",
 			"end-place-badge",
 			formatPlaceLabel(group.place, group.seats.length > 1),
@@ -201,7 +201,7 @@ function paintEndGroup(group, unit, split, beat, slots, presentation) {
 		badge.setAttribute("aria-hidden", "true");
 		item.append(badge);
 	}
-	const seats = playElement("ol", "end-seat-list");
+	const seats = buildTableElement("ol", "end-seat-list");
 	seats.setAttribute("role", "list");
 	if (!split && slots.length) item.style.setProperty("--award-slot", slots[0]);
 	seats.replaceChildren(
@@ -216,7 +216,7 @@ function paintEndGroup(group, unit, split, beat, slots, presentation) {
 }
 
 function renderAnswerLinks(card, formatWord, hasWord) {
-	return answerSourceRow(card, {
+	return renderSourceRow(card, {
 		formatWord,
 		hasWord,
 		escape: formatHtmlText,
@@ -226,15 +226,15 @@ function renderAnswerLinks(card, formatWord, hasWord) {
 
 function paintEndMiss(
 	miss,
-	{ playElement, readMissedCard, formatWord, hasWord },
+	{ buildTableElement, readMissedCard, formatWord, hasWord },
 ) {
 	const card = readMissedCard(miss.id);
 	if (!card) throw new Error("No missed card " + miss.id);
-	const item = playElement("li", "end-miss");
+	const item = buildTableElement("li", "end-miss");
 	Object.assign(item.dataset, { card: miss.id, seat: miss.seat });
-	const heading = playElement("header", "end-miss-head");
+	const heading = buildTableElement("header", "end-miss-head");
 	const suit = readCardSuit(card);
-	const rank = playElement("span", "end-rank", card.rank);
+	const rank = buildTableElement("span", "end-rank", card.rank);
 	rank.dataset.suit = suit;
 	rank.insertAdjacentHTML(
 		"beforeend",
@@ -243,12 +243,16 @@ function paintEndMiss(
 			'"></use></svg>',
 	);
 	rank.append(
-		playElement("span", "visually-hidden", formatWord("kind." + card.kind)),
+		buildTableElement(
+			"span",
+			"visually-hidden",
+			formatWord("kind." + card.kind),
+		),
 	);
 	heading.append(rank);
 	heading.insertAdjacentHTML("beforeend", card.page.tile);
-	heading.append(playElement("b", "", card.page.service));
-	const by = playElement(
+	heading.append(buildTableElement("b", "", card.page.service));
+	const by = buildTableElement(
 		"p",
 		"end-miss-by",
 		formatWord(miss.count > 1 ? "end.missedByMultiple" : "end.missedBy", {
@@ -256,15 +260,15 @@ function paintEndMiss(
 			count: miss.count,
 		}),
 	);
-	by.prepend(buildEndPortrait(miss.animal, playElement));
+	by.prepend(buildEndPortrait(miss.animal, buildTableElement));
 	const { ask, clue } = card.page.prompt;
-	const answer = playElement(
+	const answer = buildTableElement(
 		"p",
 		"end-miss-answer",
 		formatWord("verdict.answer"),
 	);
 	answer.append(
-		playElement(
+		buildTableElement(
 			"b",
 			"",
 			card.right
@@ -275,7 +279,7 @@ function paintEndMiss(
 	item.append(
 		heading,
 		by,
-		playElement(
+		buildTableElement(
 			"p",
 			"end-miss-question",
 			[ask, clue].filter(Boolean).join(" "),
@@ -307,7 +311,7 @@ export function paintEndReport(
 	} = result;
 	const {
 		readTableScene,
-		formatOwlLineParts,
+		buildOwlLineParts,
 		formatWord,
 		formatGameName,
 		findElement,
@@ -326,7 +330,7 @@ export function paintEndReport(
 	const endingPrompt = readTableScene().endOwl;
 	const { name, score } = leaders[0];
 	findElement(".end-owl", end).replaceChildren(
-		...formatOwlLineParts(
+		...buildOwlLineParts(
 			tablePosition,
 			endingPrompt,
 			{ name, score },

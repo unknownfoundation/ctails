@@ -1,5 +1,6 @@
 // Score changes drive the same scene in questions, verdicts and reports.
-import { findElement, writeWord, world } from "../../../adapters/core.mjs";
+import { writeLiveScore } from "../../../shared/live-score.mjs";
+import { readQuizElement, writeWord, world } from "../../../adapters/core.mjs";
 let sunMotion = null;
 
 export function showLanding() {
@@ -25,12 +26,12 @@ function stopSunMotion(motion) {
 	if (sunMotion === motion) sunMotion = null;
 	world.classList.remove(motion);
 }
-export function paintScore({ height, steps, right }) {
+export function showFlightScore({ height, steps, right }) {
 	world.style.setProperty("--h", height);
 	world.style.setProperty("--steps", steps);
-	writeWord(findElement(".flag-n"), "question.right", { n: right });
+	writeLiveScore(readQuizElement(".flag-n"), right, writeWord);
 }
-export function paintInitialScore() {
+export function showInitialScore() {
 	sunMotion = null;
 	world.style.setProperty("--h", 0);
 	world.classList.remove("ending", "landing", "sun-right", "sun-wrong");
@@ -43,15 +44,15 @@ export function stopEnding() {
 }
 export let rays;
 export function bindScoreFlightEndings() {
-	rays = findElement(".rays");
+	rays = readQuizElement(".rays");
 	rays.addEventListener("animationend", () => stopSunMotion("sun-right"));
-	findElement(".pass").addEventListener("animationend", () =>
+	readQuizElement(".pass").addEventListener("animationend", () =>
 		stopSunMotion("sun-wrong"),
 	);
-	findElement(".flag-cloth").addEventListener("animationend", () =>
+	readQuizElement(".flag-cloth").addEventListener("animationend", () =>
 		world.classList.remove("ending"),
 	);
-	findElement("main").addEventListener("animationend", (event) => {
+	readQuizElement("main").addEventListener("animationend", (event) => {
 		if (event.animationName === "land") world.classList.remove("landing");
 	});
 }

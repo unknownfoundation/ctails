@@ -1,6 +1,5 @@
 // UTC day arithmetic and the register window.
-import { MILLISECONDS_PER_SECOND } from "../../shared/consts/time.mjs";
-export const MILLISECONDS_PER_DAY = 24 * 60 * 60 * MILLISECONDS_PER_SECOND;
+import { MILLISECONDS_PER_DAY } from "../../shared/consts/time.mjs";
 const YEAR_MONTHS = 12;
 export const DECEMBER = 12;
 const LAST_DAY = 31;
@@ -22,8 +21,10 @@ export const formatUtcDay = (year, month, day) =>
 export const readYear = (iso) => Number(iso.slice(0, CALENDAR_YEAR_DIGITS));
 export const countDaysBetween = (from, to) =>
 	calculateUtcDayIndex(to) - calculateUtcDayIndex(from);
-export const resolveLaterDate = (first, second) =>
-	first > second ? first : second;
+export function resolveLaterDate(first, second) {
+	if (first > second) return first;
+	return second;
+}
 export const compareOrdered = (first, second) =>
 	first < second ? -1 : first > second ? 1 : 0;
 export const readIsoDayTime = (iso) => Date.parse(iso + "T00:00:00Z");

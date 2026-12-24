@@ -7,11 +7,11 @@ import {
 	calculateHandRow,
 	calculateLeastHandStep as leastHandStep,
 } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	tableLayout,
 	tableLayout as config,
-} from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+} from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { combinations } from "../../../../../../browser/shared/combinations.mjs";
 

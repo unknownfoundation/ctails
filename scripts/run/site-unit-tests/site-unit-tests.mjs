@@ -1,7 +1,7 @@
 // Run unit tests for the sites or a selected site.
 // Usage: [<site|shared>]
 import "../../shared/node/require-node-version.mjs";
-import { listProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsByName } from "../../../src/shared/build/places.mjs";
 import { ROOT } from "../../../src/shared/build/source-files.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
@@ -18,7 +18,7 @@ export const runSiteUnitTests = async (
 	[site, extra],
 	{
 		root = ROOT,
-		readProducts = listProducts,
+		readProducts = listProductsByName,
 		readFiles = discoverTests,
 		verifyInventory = requireTrackedTests,
 		runAll = runSiteSuite,

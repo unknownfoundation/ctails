@@ -194,18 +194,18 @@ describe("The Collect draw after a right answer", () => {
 		const { zones } = match.table;
 		zones.pile.push(...zones.deck.splice(1));
 		const top = zones.deck[0];
-		const readMovingSeat = match.table.turnSeat;
+		const readTableTurnSeat = match.table.turnSeat;
 		const played = match.actions("play")[0];
 		match.press(played);
 		match.answer("right");
 		match.choose("next");
 		match.choose("draw");
 		const table = match.table;
-		assert.notEqual(table.turnSeat, readMovingSeat);
+		assert.notEqual(table.turnSeat, readTableTurnSeat);
 		assert.equal(table.rebuilds, 1);
 		assert.ok(table.zones.deck.includes(played.id));
 		assert.deepEqual(table.zones.pile, []);
-		assert.ok(table.zones["hand:" + readMovingSeat].includes(top));
+		assert.ok(table.zones["hand:" + readTableTurnSeat].includes(top));
 		assert.equal(match.engine.isCheckpointValid(table), true);
 	});
 });
@@ -213,13 +213,13 @@ describe("The Collect draw after a right answer", () => {
 it("Collect passes a winning turn at once to the first remaining seat of the finishing round", () => {
 	const match = game("collect", 4);
 	const table = match.table,
-		readMovingSeat = table.turnSeat;
+		readTableTurnSeat = table.turnSeat;
 	const ids = table.seats.map((s) => s.id);
-	const start = ids.indexOf(readMovingSeat);
+	const start = ids.indexOf(readTableTurnSeat);
 	const order = [...ids.slice(start), ...ids.slice(0, start)];
-	const hand = table.zones["hand:" + readMovingSeat],
+	const hand = table.zones["hand:" + readTableTurnSeat],
 		deck = table.zones.deck;
-	const list = table.collect.aims[readMovingSeat];
+	const list = table.collect.aims[readTableTurnSeat];
 	const listed = (id) =>
 		list.includes(table.cardPlaces[id].service) ||
 		table.cardPlaces[id].kind === "joker";
@@ -254,7 +254,7 @@ it("Collect passes a winning turn at once to the first remaining seat of the fin
 	const passed = match.table;
 	assert.equal(passed.turnSeat, order[1]);
 	assert.deepEqual(passed.finishingRound, {
-		reached: [readMovingSeat],
+		reached: [readTableTurnSeat],
 		toPlay: order.slice(1),
 	});
 	assert.equal(match.engine.isCheckpointValid(passed), true);

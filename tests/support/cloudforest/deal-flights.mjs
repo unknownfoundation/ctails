@@ -57,7 +57,7 @@ export function dealFlights({
 		calculateFlightDisplacement: () => ({ x: 0, y: 0 }),
 		readToken: () => "",
 		readPixels: () => rectangle.width,
-		playElement() {
+		buildTableElement() {
 			let clone;
 			return {
 				dataset: {},

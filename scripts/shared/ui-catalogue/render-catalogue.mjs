@@ -1,3 +1,4 @@
+import { formatScriptJson } from "../../../src/shared/build/format-script-json.mjs";
 import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
 import { DEFAULT_FRAME_HEIGHT } from "./settings.mjs";
 import { calculateTextOrder } from "../repository/calculate-text-order.mjs";
@@ -92,7 +93,6 @@ const formatProduct = (product) => {
 	const [first, ...rest] = product.slice("cloud".length);
 	return "Cloud " + first.toUpperCase() + rest.join("");
 };
-const formatJson = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
 const DIFFERENCES_ID = "differences";
 const renderColumns = (products) =>
 	"<tr><th>Element / state</th>" +
@@ -326,7 +326,7 @@ ${renderGrid(products, rows, differences)}
 <section id="tokens"><h2>Token scales</h2>${renderTokenScales(products)}</section>
 <section id="conditions"><h2>Named screen conditions</h2>${renderConditions(conditions)}</section>
 <section id="${DIFFERENCES_ID}"><h2>Authored geometry differences</h2>${renderDifferences(differences)}</section>
-<script type="application/json" id="catalogue-data">${formatJson(model)}</script>
+<script type="application/json" id="catalogue-data">${formatScriptJson(model)}</script>
 <script>(${bindCatalogue.toString()})();</script></body></html>
 `;
 	return { html, counts };

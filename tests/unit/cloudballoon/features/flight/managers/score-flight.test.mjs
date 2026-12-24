@@ -7,8 +7,8 @@ import {
 	stopEnding,
 	isSunMoving,
 	showLanding,
-	paintScore,
-	paintInitialScore,
+	showFlightScore,
+	showInitialScore,
 } from "../../../../../../src/cloudballoon/features/flight/managers/score-flight.mjs";
 import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
 
@@ -24,7 +24,7 @@ it("applies the supplied height and length to the scene and updates the right-co
 		nodes: { ".world": world, ".flag-n": flag },
 		words: { "question.right": "{n} right" },
 	});
-	paintScore({ height: 2.25, steps: 20, right: 7 });
+	showFlightScore({ height: 2.25, steps: 20, right: 7 });
 	assert.deepEqual(
 		[...style],
 		[
@@ -33,7 +33,7 @@ it("applies the supplied height and length to the scene and updates the right-co
 		],
 	);
 	assert.equal(flag.textContent, "7 right");
-	paintInitialScore();
+	showInitialScore();
 	assert.equal(style.get("--h"), 0);
 	assert.equal(style.get("--steps"), 20);
 	assert.deepEqual(cleared, ["ending", "landing", "sun-right", "sun-wrong"]);
@@ -70,7 +70,7 @@ function flightScene(test) {
 	}
 	supplyQuizDocument(test, { nodes });
 	bindScoreFlightEndings();
-	test.after(paintInitialScore);
+	test.after(showInitialScore);
 	return {
 		classes,
 		changes,

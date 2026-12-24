@@ -1,9 +1,7 @@
 // A spotlight follows the cards at rest.
 import { calculateHandRow } from "./hand-rows.mjs";
 
-// The lights of a table: a bright pool on every hand that holds a card to press and on the deck when it is to be pressed, a
-// dim pool on the hand of the seat in turn when its own cards wait. A pool is keyed by its place, so a seat's pool changes
-// its brightness where it lies and a pool that moves to another place goes out and comes on there.
+// A pool is keyed by its place so it changes brightness where it lies and moves by going out and coming on elsewhere.
 export function calculateTableLights(
 	config,
 	scene,

@@ -11,10 +11,11 @@ import { writeFixtureSiteRegistry } from "../../../../shared/testing/site-regist
 
 it("detects an authored feature for an otherwise unknown product", () => {
 	const context = buildCheckValues({
-		"src/nimbus/pages/page.mjs":
+		"src/nimbus/build/templates/page.mjs":
 			"export const markup = '<p data-closed-set=\"size\">Size</p>';",
 		"src/nimbus/features/quiz/config/quiz-rules.json": {},
-		"src/cirrus/pages/page.mjs": "export const markup = '<p>Size</p>';",
+		"src/cirrus/build/templates/page.mjs":
+			"export const markup = '<p>Size</p>';",
 	});
 	const { hasFeature } = buildProductFeatureReader(
 		context.root,
@@ -30,14 +31,14 @@ it("detects an authored feature for an otherwise unknown product", () => {
 
 it("takes public date keys only from the product's declared date states", () => {
 	const context = buildCheckValues({
-		"src/nimbus/pages.json": {
+		"src/nimbus/page-registry.json": {
 			states: [
 				{ dateDial: "Earlier period", state: "?month=2026-03" },
 				{ dateDial: "Later period", state: "?month=2026-06#register" },
 				{ state: "?review=fixture" },
 			],
 		},
-		"src/cirrus/pages.json": { states: [{ state: "?month=2026-06" }] },
+		"src/cirrus/page-registry.json": { states: [{ state: "?month=2026-06" }] },
 	});
 	const { readDateParameters } = buildProductFeatureReader(
 		context.root,
@@ -52,8 +53,8 @@ it("takes public date keys only from the product's declared date states", () => 
 it("reads declared data paths and the installed site registry's part settings", (t) => {
 	t.after(stopFixtureTrees);
 	const root = buildCheckFixtureTree({
-		"src/nimbus/pages/config.mjs": { parts: { areaRecords: true } },
-		"src/cirrus/pages/config.mjs": {},
+		"src/nimbus/build/config.mjs": { parts: { areaRecords: true } },
+		"src/cirrus/build/config.mjs": {},
 		"data/nimbus/source.json": [],
 		"data/nimbus/content/record.json": {},
 	});

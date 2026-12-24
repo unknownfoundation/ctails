@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { runTableReviewAtWidths } from "./table-preview.mjs";
-import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 
 const WIDTHS = [360, 1440];
 const PHONE = WIDTHS[0];

@@ -1,4 +1,4 @@
-import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { makeDeck, startBoardGame } from "./board-game-position.mjs";
 import { cards as collectCards } from "./sheet-table.mjs";

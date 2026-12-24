@@ -175,8 +175,6 @@
 	min-block-size: 0;
 	overflow: auto;
 	overscroll-behavior: contain;
-	scrollbar-width: thin;
-	scrollbar-color: var(--paper-edge) var(--paper-d);
 }
 .question-content {
 	display: grid;

@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createContext, runInContext } from "node:vm";
 import {
-	start,
+	buildSittingOpening,
 	applySittingInput,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
 import {
@@ -28,7 +28,7 @@ const { text: probe } = buildBrowserBundle(
   import { readQuizElements } from './src/cloudballoon/features/quiz/quiz.mjs';
   import { bindPageNotices } from './src/shared/windows/page-notices.mjs';
   import { bindQuizVisit, startQuizVisit } from './src/cloudballoon/features/quiz/managers/quiz-visit.mjs';
-  import { bindQuizClock, runClock, applyClockState, drawTimer } from './src/cloudballoon/features/quiz/managers/answer-timer.mjs';
+  import { bindQuizClock, startAnswerClock, applyClockState, showTimer } from './src/cloudballoon/features/quiz/managers/answer-timer.mjs';
   import { bindQuestionDispatch } from './src/cloudballoon/features/quiz/managers/question-controls.mjs';
   import { bindQuizSession, applyQuizInput } from './src/cloudballoon/features/quiz/managers/quiz-session.mjs';
   import { bindQuizDialogs, showDialog, hideOpenDialog } from './src/cloudballoon/features/quiz/managers/dialogs.mjs';
@@ -51,8 +51,8 @@ const { text: probe } = buildBrowserBundle(
   startQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] });
   sittingState.sitting = session.state;
   sittingState.liveCard = document.querySelectorAll('.question')[0];
-  runClock();
-  Object.assign(globalThis, { sittingState, dialogState, buildInputTag, runClock, showDialog, hideOpenDialog, openAbout, drawTimer });
+  startAnswerClock();
+  Object.assign(globalThis, { sittingState, dialogState, buildInputTag, startAnswerClock, showDialog, hideOpenDialog, openAbout, showTimer });
 `,
 	},
 	BUNDLE_SETTINGS,
@@ -110,7 +110,7 @@ function page() {
 			});
 		return elements.get(selector);
 	}
-	const session = start({
+	const session = buildSittingOpening({
 		sittingId: "quiz",
 		scope: "A",
 		questions: [question("one"), question("two")],
@@ -235,7 +235,7 @@ describe("A question behind a dialog", () => {
 					'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "pick", choice: "c", at: 0 }).state',
 				);
 				p.run(
-					'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "next", at: 0 }).state; runClock()',
+					'sittingState.sitting = step(sittingState.sitting, { ...buildInputTag(), type: "next", at: 0 }).state; startAnswerClock()',
 				);
 				const sitting = p.run("sittingState.sitting");
 				assert.equal(sitting.index, 1);
@@ -326,7 +326,7 @@ describe("A question behind a dialog", () => {
 	});
 	it("draws the bar against this question’s budget and announces the ten-second signal once", () => {
 		const p = page();
-		p.run("drawTimer()");
+		p.run("showTimer()");
 		assert.equal(p.element(".timer").style["--run"], 30000);
 		p.advance(20000);
 		p.tick();

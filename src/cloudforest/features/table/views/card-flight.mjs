@@ -1,4 +1,9 @@
-import { OPENING_DEAL, SEAT_IS_TURN } from "../consts/table-markup.mjs";
+// Flight drawings stay outside the focus order and preserve the original card in its hand.
+import {
+	OPENING_DEAL,
+	SEAT_IS_TURN,
+	DECK_BADGE,
+} from "../consts/table-markup.mjs";
 
 export function paintDealFlight(table, flight, face, id) {
 	const clone = face.cloneNode(true);
@@ -34,17 +39,23 @@ export function paintShuffleStage(table, deck, stage) {
 	table.setAttribute("data-rebuilding", "");
 }
 
-export function paintShuffleFace(stage, layer, id, playElement, drawFace) {
+export function paintShuffleFace(
+	stage,
+	layer,
+	id,
+	buildTableElement,
+	drawFace,
+) {
 	layer.setAttribute("aria-hidden", "true");
 	layer.dataset.card = id;
-	const face = playElement("span", "shuffle-face");
+	const face = buildTableElement("span", "shuffle-face");
 	drawFace(face);
 	layer.append(face);
 	stage.prepend(layer);
 	return face;
 }
 
-export const readDeckBadge = (deck) => deck.querySelector(".deck-left");
+export const readDeckBadge = (deck) => deck.querySelector(DECK_BADGE);
 
 export function paintShuffleRemoval(table, deck, layers, stage) {
 	for (const layer of layers) layer.remove();

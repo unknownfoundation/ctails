@@ -6,7 +6,10 @@ import { syncBuiltinESMExports } from "node:module";
 import { after, before, describe, it, mock } from "node:test";
 import { renderBar } from "../../../../src/shared/build/render-bar.mjs";
 import { readBuildProblemCount } from "../../../../src/shared/build/problems.mjs";
-import { parse, listMarkupNodes } from "../../../../src/shared/build/html.mjs";
+import {
+	parseHtml,
+	listMarkupNodes,
+} from "../../../../src/shared/build/html.mjs";
 import { readCheckoutAsSourceValues } from "../../../../scripts/shared/testing/fixtures/checkout-source-values.mjs";
 import {
 	listElements,
@@ -81,7 +84,7 @@ it("the four products share the current tab while the maker uses a new one", () 
 	]) {
 		const links = [
 			...listMarkupNodes(
-				parse(renderBar(product, { templatePath: PAGE_ASSETS.bar })),
+				parseHtml(renderBar(product, { templatePath: PAGE_ASSETS.bar })),
 			),
 		].filter((node) => node.name === "a");
 		const sites = links.filter((link) =>

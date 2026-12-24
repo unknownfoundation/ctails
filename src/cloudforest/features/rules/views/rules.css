@@ -13,7 +13,6 @@
 	font: var(--rule-type) / var(--lh-text) var(--text);
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	scrollbar-color: var(--paper-edge) var(--paper-d);
 	padding-block-end: var(--s-4);
 }
 .r-body:focus-visible {

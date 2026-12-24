@@ -23,8 +23,8 @@ const buildSiteScratchFixture = (prepareSite = () => undefined) => {
 	const root = buildCheckFixtureTree({
 		".gitignore": ".tmp/\nignored/\nreports/\n",
 		"package.json": { version: "1.0.0", scripts: { build: "node build.mjs" } },
-		"src/cloudsunset/pages.json": { pages: {} },
-		"src/cloudsunset/pages/config.mjs": {},
+		"src/cloudsunset/page-registry.json": { pages: {} },
+		"src/cloudsunset/build/config.mjs": {},
 		"data/cloudsunset/register/index.json": { checkedOn: "2000-01-01" },
 		"dist/cloudsunset/index.html": "<title>Sunset</title>",
 		"src/subject.mjs": "const answer = 7;",

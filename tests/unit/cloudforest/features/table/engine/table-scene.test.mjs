@@ -14,7 +14,7 @@ import {
 } from "../../../../../../src/cloudforest/features/table/engine/table-time.mjs";
 import { buildScene as buildSceneOf } from "../../../../../../src/cloudforest/features/table/managers/scene-presentation.mjs";
 import { tableSceneFor } from "../../../../../support/cloudforest/scene-fixture.mjs";
-import { lastCardGame } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	game,
 	lastCardTable,

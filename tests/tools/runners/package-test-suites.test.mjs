@@ -225,7 +225,7 @@ function acceptancePlan(acceptSource, soupFiles) {
 	const root = buildCheckFixtureTree({
 		...sources,
 		"tests/runners/accept.mjs": acceptSource,
-		"src/cloudsoup/pages/config.mjs": {},
+		"src/cloudsoup/build/config.mjs": {},
 		...Object.fromEntries(soupFiles.map((path) => [path, testSource(path)])),
 		"tests/unit/shared/reading.test.mjs": testSource("shared reading"),
 		"tests/unit/cloudsunset/nested/register.test.mjs":
@@ -325,7 +325,7 @@ for (const hasPublishedBuild of [true, false]) {
         }`,
 				...Object.fromEntries(
 					products.map((product) => [
-						`src/${product}/pages.json`,
+						`src/${product}/page-registry.json`,
 						{ pages: {}, states: [] },
 					]),
 				),
@@ -411,7 +411,7 @@ it("a failed build restores every prior distribution and publication file", () =
       process.exitCode = 1;`,
 		...Object.fromEntries(
 			products.map((product) => [
-				`src/${product}/pages.json`,
+				`src/${product}/page-registry.json`,
 				{ pages: {}, states: [] },
 			]),
 		),
@@ -974,7 +974,7 @@ it("the acceptance plan prints runnable paths for all five planned steps", () =>
 		t.after(() => rmSync(root, { recursive: true, force: true }));
 		const site = "cloudsoup";
 		const productPage = site + "/index.html";
-		write(root, "src/cloudsoup/pages.json", '{"states":[]}');
+		write(root, "src/cloudsoup/page-registry.json", '{"states":[]}');
 		const git = (...args) =>
 			execFileSync("git", ["-C", root, ...args], {
 				encoding: "utf8",

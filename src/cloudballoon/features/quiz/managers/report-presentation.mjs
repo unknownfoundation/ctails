@@ -1,8 +1,8 @@
-// Reports use the latest result of each question, including retried answers.
-import { buildReportView } from "./missed-answers-presentation.mjs";
+// The report brings the sitting's results, screen, focus and flight together when a sitting ends.
+import { buildMissedAnswersView } from "./missed-answers-presentation.mjs";
 import { list, readServicesInPlay, sittingState } from "./sitting-state.mjs";
 import {
-	findElement,
+	readQuizElement,
 	end,
 	readDurationMilliseconds,
 	writeWord,
@@ -13,12 +13,12 @@ import {
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { stopClock } from "./answer-timer.mjs";
-import { flight, paintCurrentScore } from "./quiz-flight.mjs";
+import { flight, showCurrentScore } from "./quiz-flight.mjs";
 import { paintReport, paintReportHeading } from "../views/report-markup.mjs";
 import { paintQuestionList } from "../views/live-question.mjs";
-import { paintScreen } from "../views/screen.mjs";
-function drawReport(result) {
-	const view = buildReportView({
+import { paintQuizScreen } from "../views/screen.mjs";
+function showReportCards(result) {
+	const view = buildMissedAnswersView({
 		result,
 		questions: sittingState.sitting.questions,
 		services: readServicesInPlay(),
@@ -42,15 +42,15 @@ export function showEnd(result, isQuiet) {
 	paintQuestionList(list);
 	const screen = result.summit ? "summit" : "end";
 	const heading = screen + "-h";
-	paintScreen(world, screen);
+	paintQuizScreen(world, screen);
 	paintReportHeading(end, heading);
-	drawReport(result);
-	paintCurrentScore();
+	showReportCards(result);
+	showCurrentScore();
 	if (!isQuiet) {
 		flight.startEnding();
 		if (result.summit)
 			sound.play("summit", readDurationMilliseconds("--snd-note"));
 		window.scrollTo({ top: 0 });
-		findElement("#" + heading).focus({ preventScroll: true });
+		readQuizElement("#" + heading).focus({ preventScroll: true });
 	}
 }

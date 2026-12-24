@@ -5,7 +5,7 @@ export function calculatePanelReadingLine(top, viewportHeight, minimumGap) {
 	return top + Math.max(minimumGap, (viewportHeight - top) * FOLLOW_SHARE);
 }
 
-export function selectReadingPanel(
+export function resolveReadingPanel(
 	panels,
 	line,
 	targetPanel,

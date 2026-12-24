@@ -3,7 +3,7 @@ const MAX_TOOL_OUTPUT = 32 * 1024 * 1024;
 
 export const COMMAND_PATHS = Object.freeze({
 	cloneReceiptSuffix: "/jscpd-report.json",
-	cloudforestPagesRenderPagesModule: "src/cloudforest/pages/render-pages.mjs",
+	cloudforestPagesRenderPagesModule: "src/cloudforest/build/render-pages.mjs",
 	dataFolderExport: "src/sites.mjs:DATA_FOLDER",
 	duplicateDetectorEntry: "../../../node_modules/jscpd/run-jscpd.js",
 	duplicateRulesFile: ".jscpd.json",

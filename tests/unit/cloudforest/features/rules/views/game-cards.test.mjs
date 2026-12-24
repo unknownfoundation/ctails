@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderGameCards } from "../../../../../../src/cloudforest/features/rules/views/game-cards.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
-import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
-import { readRulesMarkup } from "../../../../../../src/cloudforest/pages/markup-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
+import { readRulesMarkup } from "../../../../../../src/cloudforest/build/templates/markup-inputs.mjs";
 
 it("includes a Joker specimen in the Last card rank examples", () => {
 	startPageInputs();

@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
-import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
+import { buildSearchPayload as searchIndex } from "../../../src/cloudsoup/build/content/search-index.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readAncestors,
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
@@ -16,7 +16,7 @@ const read = (path) =>
 	readFileSync(resolveSourceUrl("src/cloudsoup/" + path), "utf8");
 const nodes = (path) => [
 	...listMarkupNodes(
-		parse(read("../../dist/cloudsoup/" + path + "index.html")),
+		parseHtml(read("../../dist/cloudsoup/" + path + "index.html")),
 	),
 ];
 const card = nodes("storage/amazon-efs/");

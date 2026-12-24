@@ -98,7 +98,7 @@ function fixture() {
 		{ page: kept, state: "?open", plays: "arrival" },
 		{ page: kept, state: "", plays: "arrival" },
 	];
-	files["src/example/pages.json"] = {
+	files["src/example/page-registry.json"] = {
 		states,
 		pages: { [kept]: {}, [skipped]: {} },
 	};
@@ -202,7 +202,7 @@ describe("sharded runner entry points", () => {
 					? [index, second]
 					: [index];
 			writeFileSync(
-				join(root, "src", site, "pages.json"),
+				join(root, "src", site, "page-registry.json"),
 				JSON.stringify({
 					pages: Object.fromEntries(pages.map((page) => [page, {}])),
 					states: pages.map((page) => ({ page, state: "" })),
@@ -211,7 +211,7 @@ describe("sharded runner entry points", () => {
 		} else {
 			mkdirSync(join(root, "src/neighbour"), { recursive: true });
 			writeFileSync(
-				join(root, "src/neighbour/pages.json"),
+				join(root, "src/neighbour/page-registry.json"),
 				JSON.stringify({ states: [] }),
 			);
 		}
@@ -247,7 +247,7 @@ describe("sharded runner entry points", () => {
 						const directory = join(root, "src", product);
 						mkdirSync(directory, { recursive: true });
 						writeFileSync(
-							join(directory, "pages.json"),
+							join(directory, "page-registry.json"),
 							JSON.stringify({
 								pages: { [page]: {} },
 								states: [{ page, state: "" }],
@@ -693,7 +693,7 @@ describe("sharded runner entry points", () => {
 	it("C03 measures each applicable key and names a failed word view at its own width", () => {
 		const root = addressTree("cloudsoup", ["?dialog=about"]);
 		writeFileSync(
-			join(root, "src/cloudsoup/pages.json"),
+			join(root, "src/cloudsoup/page-registry.json"),
 			JSON.stringify({
 				pages: { "cloudsoup/index.html": {} },
 				states: [

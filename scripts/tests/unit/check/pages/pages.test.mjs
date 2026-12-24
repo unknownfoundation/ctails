@@ -12,7 +12,7 @@ const inspect = (files, { args = [] } = {}) => {
 
 const PAGE = "soup/index.html";
 const SECOND_PAGE = "soup/search/index.html";
-const REGISTRY = "src/soup/pages.json";
+const REGISTRY = "src/soup/page-registry.json";
 const buildPageRegistry = (states, params = { q: "a query" }) => ({
 	pages: { [PAGE]: { name: "Home", is: "the page", params } },
 	states,
@@ -21,7 +21,7 @@ const buildTree = (
 	states = [{ page: PAGE, state: "?q=1", shows: "a result" }],
 	params,
 ) => ({
-	"src/soup/pages.json": buildPageRegistry(states, params),
+	"src/soup/page-registry.json": buildPageRegistry(states, params),
 });
 
 // biome-ignore lint/complexity/noExcessiveLinesPerFunction: The suite callback registers named cases; each case keeps the function length limit.
@@ -33,20 +33,20 @@ describe("pages check", () => {
 		assert.equal(result.last, "pages: 1 states read, 1 pages read, 0 findings");
 	});
 
-	it("ends red, naming a reason for each unit, where no pages.mjs holds a state or a page", () => {
+	it("ends red, naming a reason for each unit, where no page-registry.mjs holds a state or a page", () => {
 		const result = inspect({
-			"src/soup/pages.json": { pages: {}, states: [] },
+			"src/soup/page-registry.json": { pages: {}, states: [] },
 		});
 
 		assert.equal(result.code, 1);
 		assert.ok(
 			result.lines.includes(
-				"pages: read no states: no pages.mjs holds a state",
+				"pages: read no states: no page-registry.mjs holds a state",
 			),
 		);
 		assert.ok(
 			result.lines.includes(
-				"pages: read no pages: no pages.mjs describes a page",
+				"pages: read no pages: no page-registry.mjs describes a page",
 			),
 		);
 	});
@@ -129,7 +129,7 @@ describe("pages check", () => {
 
 		assert.ok(
 			result.lines.includes(
-				'pages: src/soup/pages.json: the state "?q=1&z=2" uses "z", which the page does not describe',
+				'pages: src/soup/page-registry.json: the state "?q=1&z=2" uses "z", which the page does not describe',
 			),
 		);
 	});
@@ -141,7 +141,7 @@ describe("pages check", () => {
 
 		assert.ok(
 			result.lines.includes(
-				`pages: src/soup/pages.json: the page ${PAGE} describes "q", and none of its states uses it`,
+				`pages: src/soup/page-registry.json: the page ${PAGE} describes "q", and none of its states uses it`,
 			),
 		);
 	});
@@ -151,7 +151,7 @@ describe("pages check", () => {
 
 		assert.ok(
 			result.lines.includes(
-				'pages: src/soup/pages.json: the state "?q=1" does not say what it shows',
+				'pages: src/soup/page-registry.json: the state "?q=1" does not say what it shows',
 			),
 		);
 	});
@@ -166,7 +166,7 @@ describe("pages check", () => {
 
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines, [
-			"pages: src/sunset: no registry of pages (pages.mjs)",
+			"pages: src/sunset: no registry of pages (page-registry.mjs)",
 			"pages: 1 states read, 1 pages read, 1 finding",
 		]);
 	});
@@ -212,13 +212,13 @@ describe("pages check", () => {
 
 		const run = (states) =>
 			inspect({
-				"src/soup/pages.json": { ...listing, states },
+				"src/soup/page-registry.json": { ...listing, states },
 			});
 		const result = run(listing.states);
 
 		assert.equal(result.code, 1);
 		assert.deepEqual(result.lines, [
-			`pages: src/soup/pages.json: the page ${SECOND_PAGE} describes "q", and none of its states uses it`,
+			`pages: src/soup/page-registry.json: the page ${SECOND_PAGE} describes "q", and none of its states uses it`,
 			"pages: 2 states read, 2 pages read, 1 finding",
 		]);
 
@@ -237,18 +237,18 @@ it("refuses an empty page registry even when a sibling has pages and states", ()
 		[REGISTRY]: buildPageRegistry([
 			{ page: PAGE, state: "?q=1", shows: "Results" },
 		]),
-		"src/sunset/pages.json": { pages: {}, states: [] },
+		"src/sunset/page-registry.json": { pages: {}, states: [] },
 	});
 
 	assert.equal(result.code, 1, result.lines.join("\n"));
 	assert.ok(
 		result.lines.includes(
-			"pages: src/sunset/pages.json: registry has no pages",
+			"pages: src/sunset/page-registry.json: registry has no pages",
 		),
 	);
 	assert.ok(
 		result.lines.includes(
-			"pages: src/sunset/pages.json: registry has no states",
+			"pages: src/sunset/page-registry.json: registry has no states",
 		),
 	);
 });
@@ -277,7 +277,7 @@ describe("page registry address identities", () => {
 		listing.pages[searchPage] = listing.pages[referencePage];
 
 		const buildRegistryTree = (states) => ({
-			"src/soup/pages.json": { ...listing, states },
+			"src/soup/page-registry.json": { ...listing, states },
 		});
 		const planted = buildRegistryTree([
 			...listing.states,
@@ -287,7 +287,7 @@ describe("page registry address identities", () => {
 
 		assert.equal(result.code, 1);
 		assert.deepEqual(result.lines, [
-			`pages: src/soup/pages.json: ${referencePage}?q=1#result declared in states[0] and states[4]`,
+			`pages: src/soup/page-registry.json: ${referencePage}?q=1#result declared in states[0] and states[4]`,
 			"pages: 5 states read, 2 pages read, 1 finding",
 		]);
 		assert.throws(() => readRegisteredAddresses("soup", planted[REGISTRY]), {
@@ -314,8 +314,8 @@ const indexedRegistry = JSON.stringify({
 
 it("reports the distinct source files read by the check in its count line", () => {
 	const files = {
-		"src/cloudsoup/pages.json": indexedRegistry,
-		"src/cloudsunset/pages.json": indexedRegistry,
+		"src/cloudsoup/page-registry.json": indexedRegistry,
+		"src/cloudsunset/page-registry.json": indexedRegistry,
 		"src/cloudsunset/extra.json": "{}",
 	};
 	const context = buildCheckValues(files, undefined, {
@@ -333,10 +333,10 @@ it("reports the distinct source files read by the check in its count line", () =
 it("reads only page registries in the visible source tree", () => {
 	const result = inspect({
 		".gitignore": "src/local/\nsrc/forced/\n",
-		"src/cloudsoup/pages.json": indexedRegistry,
-		"src/forced/pages.json": indexedRegistry,
-		"src/untracked/pages.json": indexedRegistry,
-		"src/local/pages.json": "{",
+		"src/cloudsoup/page-registry.json": indexedRegistry,
+		"src/forced/page-registry.json": indexedRegistry,
+		"src/untracked/page-registry.json": indexedRegistry,
+		"src/local/page-registry.json": "{",
 	});
 
 	assert.deepEqual(

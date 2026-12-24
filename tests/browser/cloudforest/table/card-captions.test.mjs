@@ -2,11 +2,11 @@ import { registerForestCardSurfaces } from "../../shared/look/remaining-family-o
 // Usage:
 // The caption at the foot of a card names its area, in one form for every card, so no card on the table or in a hand gives its answer
 // away. Collect's marked cards carry a service icon and an accessible name.
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
-import { forest } from "../../../../src/cloudforest/pages/page-data.mjs";
+import { forest } from "../../../../src/cloudforest/build/content/page-data.mjs";
 import { openTable } from "./table-page.mjs";
 
 startPageInputs();

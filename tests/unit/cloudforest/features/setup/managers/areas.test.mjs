@@ -1,20 +1,21 @@
 // Exercise count-only setup, the released minute snapshot and the answer timer.
+import { readPageRegistry } from "../../../../../../src/shared/build/read-page-registry.mjs";
 import { buildOpeningSettings } from "../../../../../../src/cloudforest/engine/offer.mjs";
 import { buildSourceFileReader } from "../../../../../../src/shared/build/source-files.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
 } from "../../../../../../src/shared/build/source-record.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots.mjs";
 import { buildTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
 import { resolveSelectedOffer } from "../../../../../../src/cloudforest/engine/offer.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
+import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
 import { buildTableSettings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
-import { ladderGame as ladder } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
 import { tableSetup } from "../../../../../support/cloudforest/build-markup.mjs";
 import {
@@ -135,7 +136,9 @@ describe("Count-only lengths", () => {
 	});
 
 	it("a minute query cannot select a table length", () => {
-		const { states } = readSourceRecord(read("pages.mjs"));
+		const { states } = readPageRegistry(
+			resolveSourceUrl(new URL("page-registry.mjs", siteSourceFolder)),
+		);
 		assert.equal(
 			states.some(
 				({ state }) => new URLSearchParams(state).get("length") === "minutes",

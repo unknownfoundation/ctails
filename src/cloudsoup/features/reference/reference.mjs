@@ -2,20 +2,23 @@ import {
 	bindKeyboardFocus,
 	bindKeyboardInput,
 } from "../../../shared/keyboard/keyboard.mjs";
-import { buildComparisonLayout } from "./adapters/comparison-layout.mjs";
+import { buildComparisonControls } from "./adapters/comparison-layout.mjs";
 import {
 	buildDrawerSideControls,
-	buildReadingLayout,
+	buildReadingControls,
 } from "./adapters/reading-layout.mjs";
 import { buildReferencePreparation } from "./engine/build-reference-preparation.mjs";
-import { listOrderedViews, resolveSteps } from "./engine/steps.mjs";
+import {
+	listOrderedReferencePages,
+	resolveAdjacentCards,
+} from "./engine/steps.mjs";
 import { buildComparisonFitting } from "./managers/fit-comparison-tables.mjs";
 import { bindHistory } from "./managers/history.mjs";
 import { buildHeaderSizing } from "./managers/measure-header-sizes.mjs";
-import { buildRowDisclosure } from "./managers/open-rows.mjs";
+import { buildRowDisclosure } from "./managers/build-row-disclosure.mjs";
 import { bindPageClicks } from "./managers/page-clicks.mjs";
 import { buildPanelTabs } from "./managers/panel-tabs.mjs";
-import { buildOpeningLayout } from "./managers/reveal-current-area.mjs";
+import { buildOpeningAreaControls } from "./managers/reveal-current-area.mjs";
 import { showView } from "./managers/show-view.mjs";
 import { showFromAddress } from "./managers/start-from-address.mjs";
 import { buildBriefAndEmptyAreas } from "./views/brief-and-empty-areas.mjs";
@@ -32,9 +35,13 @@ import { buildServiceCard } from "./views/service-card.mjs";
 import { buildSideColumn } from "./views/side-column.mjs";
 import { buildSourceListView } from "./views/source-list.mjs";
 import { buildStatementLines } from "./views/statement-lines.mjs";
-import { renderStepsBar } from "./views/steps-bar.mjs";
+import { renderCardNavigationBar } from "./views/steps-bar.mjs";
 
-export { buildDrawerSideControls, listOrderedViews, resolveSteps };
+export {
+	buildDrawerSideControls,
+	listOrderedReferencePages,
+	resolveAdjacentCards,
+};
 
 const pageKeyboard = {
 	observeFocus: bindKeyboardFocus,
@@ -42,22 +49,25 @@ const pageKeyboard = {
 };
 
 export function bindReference(page, onLocalTarget, keyboard = pageKeyboard) {
-	const layout = buildReadingLayout(page, keyboard);
-	const view = buildReadingView(page);
-	const { bindPanelTabs, applyCurrentPanel } = buildPanelTabs(layout, view);
+	const readingControls = buildReadingControls(page, keyboard);
+	const readingView = buildReadingView(page);
+	const { bindPanelTabs, applyCurrentPanel } = buildPanelTabs(
+		readingControls,
+		readingView,
+	);
 	const { bindComparisonTables, applyTableFits } = buildComparisonFitting(
-		buildComparisonLayout(page, buildComparisonProbe),
+		buildComparisonControls(page, buildComparisonProbe),
 		buildComparisonFitView(page),
 		applyCurrentPanel,
 	);
-	const rows = buildRowDisclosure(layout);
-	const headers = buildHeaderSizing(layout, view);
-	const opening = buildOpeningLayout(layout, applyTableFits);
-	bindPageClicks(layout, rows.applyRowOpen);
+	const rows = buildRowDisclosure(readingControls);
+	const headers = buildHeaderSizing(readingControls, readingView);
+	const opening = buildOpeningAreaControls(readingControls, applyTableFits);
+	bindPageClicks(readingControls, rows.applyRowOpen);
 	bindPanelTabs();
 	bindComparisonTables();
 	bindHistory(
-		layout,
+		readingControls,
 		{
 			rows,
 			applyCurrentPanel,
@@ -68,13 +78,13 @@ export function bindReference(page, onLocalTarget, keyboard = pageKeyboard) {
 	return {
 		showFromAddress: (intents) =>
 			showFromAddress(
-				layout,
-				view,
+				readingControls,
+				readingView,
 				{
 					showAddressedView: (target) =>
 						showView(
-							layout,
-							view,
+							readingControls,
+							readingView,
 							{ applyTableFits, rows, applyCurrentPanel },
 							target,
 						),
@@ -126,6 +136,7 @@ export function buildReferencePage(inputs, signs) {
 				prepared.buildReferenceNavigation(page),
 				masthead,
 			),
-		renderStepsBar: (page) => renderStepsBar(page, presentation),
+		renderCardNavigationBar: (page) =>
+			renderCardNavigationBar(page, presentation),
 	};
 }

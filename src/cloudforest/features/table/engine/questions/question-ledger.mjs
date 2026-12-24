@@ -45,7 +45,7 @@ export function findQuestionCandidates(
 	return findNearestBandQuestions(available, place, bands);
 }
 
-export function bindQuestion(table, id, random) {
+export function applyQuestionBinding(table, id, random) {
 	const { ledger, cardQuestions, previouslyAnswered } = table;
 	const questions = Object.values(ledger.questions);
 	const uses = new Map(questions.map(({ id }) => [id, 0]));
@@ -187,10 +187,11 @@ function findNextQuestions(ledger) {
 }
 
 function findNearestBandQuestions(available, place, bands) {
+	const [lowBand, middleBand] = BANDS;
 	const configured = bands[place.type];
 	const isPrintedNumberRule =
 		place.printedBand &&
-		configured.every((band) => band === "low" || band === "middle");
+		configured.every((band) => band === lowBand || band === middleBand);
 	const requested =
 		isPrintedNumberRule && configured.includes(place.printedBand)
 			? place.printedBand

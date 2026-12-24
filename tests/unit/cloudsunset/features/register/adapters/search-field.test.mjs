@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	onSearchInput,
+	bindSearchInput,
 	readSearchField,
 	readSearchNames,
 	readSearchText,
@@ -16,7 +16,7 @@ test("only the live field’s entered text is reported to the finder", (t) => {
 	startRegisterPage(page.settings, undefined, page.browser);
 	readSearchField(page.find(".gone-by"));
 	const typed = [];
-	onSearchInput(
+	bindSearchInput(
 		(text) => typed.push(text),
 		() => {},
 	);

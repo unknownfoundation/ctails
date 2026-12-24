@@ -10,7 +10,7 @@ import { readLogicalScriptAddress } from "../../shared/delivery/script-addresses
 import { ROOT } from "../../../src/shared/build/source-files.mjs";
 import {
 	readAncestors,
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
@@ -91,7 +91,7 @@ const readObservedLinkRows = (calls) => {
 	return (draw) => (options) => {
 		const html = draw(options);
 
-		calls.push(...readAnchors(parse(html)));
+		calls.push(...readAnchors(parseHtml(html)));
 
 		return html;
 	};
@@ -126,7 +126,7 @@ const readMarkupOutput = ({ output, page, html, line, calls }) => {
 	return {
 		output,
 		page,
-		anchors: readProducerAnchors(readAnchors(parse(html)), calls, line),
+		anchors: readProducerAnchors(readAnchors(parseHtml(html)), calls, line),
 	};
 };
 
@@ -189,7 +189,7 @@ const readBalloonEvidence = ({
 	word,
 	render,
 	buildQuestionView,
-	buildReportView,
+	buildMissedAnswersView,
 	resolveLinkSources,
 	buildMissedPicks,
 }) => {
@@ -220,7 +220,7 @@ const readBalloonEvidence = ({
 			]),
 		);
 
-		for (const link of readAnchors(parse(html))) {
+		for (const link of readAnchors(parseHtml(html))) {
 			const container = [...readAncestors(link)].find((node) =>
 				Object.hasOwn(node.attributes, "data-explanation"),
 			);
@@ -258,7 +258,7 @@ const readBalloonEvidence = ({
 			expectedStatements.push({ index, explanation: "statement" });
 		if (showsDifference && choice.difference.pointer)
 			expectedStatements.push({ index, explanation: "difference" });
-		const report = buildReportView({
+		const report = buildMissedAnswersView({
 			...options,
 			questions: [question],
 			result: { missed: [miss], timed: [] },
@@ -275,7 +275,7 @@ const readBalloonPaint = ({
 	word,
 	render,
 	buildQuestionView,
-	buildReportView,
+	buildMissedAnswersView,
 	buildMissedPicks,
 	buildRenderedVerdictLinks,
 	resolveLinkSources,
@@ -344,7 +344,7 @@ const readBalloonPaint = ({
 			word,
 			render,
 			buildQuestionView,
-			buildReportView,
+			buildMissedAnswersView,
 			buildMissedPicks,
 			resolveLinkSources,
 		}),
@@ -426,7 +426,7 @@ const checkBalloonEvidence = (evidence, services) => {
 const checkBalloonVerdicts = (verdicts, searchEnabled, painted) => {
 	for (const { id, last, rows } of verdicts) {
 		for (const [index, { html, expected }] of rows.entries()) {
-			const links = readAnchors(parse(html));
+			const links = readAnchors(parseHtml(html));
 			checkWebSearchVerdict(links, id, {
 				place: index === last,
 				enabled: searchEnabled,
@@ -553,7 +553,7 @@ const loadForestSources = async (input) => {
 
 	if (!card) throw new Error("Forest storage deck has no answer evidence");
 
-	const { answerSourceRow } = await readModule(root, settings.tableAnswer);
+	const { renderSourceRow } = await readModule(root, settings.tableAnswer);
 	const { buildTableBoardView } = await readModule(root, settings.tableBoard);
 	const { renderSourceLinks, searchEnabled } = await buildSourceRenderer(
 		root,
@@ -562,7 +562,7 @@ const loadForestSources = async (input) => {
 	);
 	const calls = [];
 	const render = readObservedLinkRows(calls)(renderSourceLinks);
-	const html = answerSourceRow(card, {
+	const html = renderSourceRow(card, {
 		formatWord: word,
 		hasWord,
 		escape: formatHtmlText,
@@ -609,7 +609,7 @@ const loadForestSources = async (input) => {
 			escape: formatHtmlText,
 			render: ({ question }) => question().body,
 		});
-		const anchors = readAnchors(parse(boardMarkup));
+		const anchors = readAnchors(parseHtml(boardMarkup));
 		// Matching output shows the board renders the same links as the family renderer.
 		const markup = {
 			output: buildSourceOutputIdentity(settings.tableBoard),
@@ -660,7 +660,7 @@ const loadStaticSources = async ({
 		const path = settings.referencePresentation;
 		const { reference } = await readModule(root, path);
 		const anchors = readAnchors(
-			parse(reference.renderSourceList([settings.storageGuide], "example")),
+			parseHtml(reference.renderSourceList([settings.storageGuide], "example")),
 		);
 		requireEvidence(anchors);
 
@@ -672,7 +672,7 @@ const loadStaticSources = async ({
 	const path = settings.registerSources;
 	const { renderNamedSource } = await readModule(root, path);
 	const anchors = readAnchors(
-		parse(
+		parseHtml(
 			renderNamedSource({
 				address: settings.storageGuide,
 				name: "Storage guide",

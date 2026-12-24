@@ -1,14 +1,27 @@
 // A live turn keeps its checkpoint and browser events in order.
-import { VERDICT_RIGHT } from "../../../consts/game-vocabulary.mjs";
-// Serialize accepted table actions and apply each store's event at the live entry point.
+import {
+	VERDICT_RIGHT,
+	ACTION_HIDE,
+	ACTION_VISIBLE,
+	ACTION_CLOCK,
+	ACTION_PICK,
+	ACTION_CONFIRM,
+	ACTION_SHOW,
+	ACTION_MARK,
+} from "../../../consts/game-vocabulary.mjs";
 
-export const answerPresses = new Set(["pick", "confirm", "show", "mark"]);
+export const answerPresses = new Set([
+	ACTION_PICK,
+	ACTION_CONFIRM,
+	ACTION_SHOW,
+	ACTION_MARK,
+]);
 
 export function buildPlaySession({
 	engine,
 	keeper,
 	preferences,
-	history,
+	answerHistory,
 	areaOf,
 	now,
 	opening,
@@ -28,7 +41,7 @@ export function buildPlaySession({
 	async function show(result, action) {
 		position = result.table;
 		if (
-			action !== "clock" ||
+			action !== ACTION_CLOCK ||
 			result.events.some(
 				(event) => event.type === "timeUp" || event.type === "newerTableFound",
 			)
@@ -56,7 +69,7 @@ export function buildPlaySession({
 					return now();
 				},
 				get histories() {
-					return history?.histories(areas);
+					return answerHistory?.histories(areas);
 				},
 			};
 			const saveSettings = (table) =>
@@ -79,7 +92,7 @@ export function buildPlaySession({
 				event.type === "verdict" &&
 				event.seatOutcomes.some((row) => row.outcome === VERDICT_RIGHT)
 			) {
-				history?.saveAnsweredId(areaOf(event.id), event.id);
+				answerHistory?.saveAnsweredId(areaOf(event.id), event.id);
 			}
 			if (event.type === "abandoned")
 				preferences?.clearTableSettings(position.tableId);
@@ -99,7 +112,7 @@ export function buildPlaySession({
 
 	function applyAction(action, token, isRevisionRequired) {
 		if (
-			action.type === "clock" &&
+			action.type === ACTION_CLOCK &&
 			position?.question &&
 			!position.question.revealed &&
 			answerStartsAt === undefined
@@ -133,7 +146,11 @@ export function buildPlaySession({
 
 	function applyVisibility(hidden) {
 		// An external edge applies to the table even if a queued move has advanced it.
-		return applyAction({ type: hidden ? "hide" : "visible" }, position, false);
+		return applyAction(
+			{ type: hidden ? ACTION_HIDE : ACTION_VISIBLE },
+			position,
+			false,
+		);
 	}
 
 	function clearPlaySession() {

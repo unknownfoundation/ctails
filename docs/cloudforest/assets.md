@@ -27,6 +27,6 @@ Find an asset by its name in the registry. The licence column gives its credit t
 | `drawings/place-stump.svg` | a place's stump: its shadow, bark, cut top and two rings | `game-data` | CC BY-SA 4.0 |
 | `drawings/place-use.svg` | a part of the family's figures used by reference | `game-data` | CC BY-SA 4.0 |
 | `drawings/small-stump.svg` | the small stump of "Your table" with its rings | `setup/views/table-setup` | CC BY-SA 4.0 |
-| `drawings/sprite.svg` | the game's sprite with card creatures, suit signs, game marks, the deck arrow, icons, lantern and fir | `pages`, `table/views/pile` | CC BY-SA 4.0 |
+| `drawings/sprite.svg` | the game's sprite with card creatures, suit signs, game marks, the deck arrow, icons, lantern and fir | `build`, `table/views/pile` | CC BY-SA 4.0 |
 | `drawings/stump.svg` | the board: the stump flat, its roots, rings, crack and moss | `table/views/table` | CC BY-SA 4.0 |
 | `drawings/use.svg` | a symbol of the sprite used by reference: a suit's sign, a creature, a mark, an icon | `drawings` | CC BY-SA 4.0 |

@@ -36,7 +36,7 @@ test("the payload dates share one UTC index across a change of year", () => {
 	const days = wordsFor();
 	assert.deepEqual(
 		[
-			days.checkedIndex,
+			days.checkedDayIndex,
 			days.ends[0],
 			days.groups[0].first,
 			days.groups[0].last,
@@ -71,7 +71,7 @@ test("the first period reaches back and an ordinary future period waits for its 
 	assert.deepEqual(
 		[
 			days.resolvePeriodUrgency(days.groups[0], 0),
-			days.resolvePeriodUrgency({ first: 5, last: 8, i: 1 }, 0),
+			days.resolvePeriodUrgency({ first: 5, last: 8, periodIndex: 1 }, 0),
 		],
 		["near", "far"],
 	);

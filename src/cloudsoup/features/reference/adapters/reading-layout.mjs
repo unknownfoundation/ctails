@@ -1,9 +1,9 @@
-import { readFragmentId } from "../../../../shared/addresses/read-fragment-id.mjs";
 import {
-	focusWithoutRing,
 	LINK,
 	OVERVIEW_SERVICE_LINK,
-} from "../../../adapters/reference-page.mjs";
+} from "../../../consts/page-selectors.mjs";
+import { readFragmentId } from "../../../../shared/addresses/read-fragment-id.mjs";
+import { focusWithoutRing } from "../../../adapters/reference-page.mjs";
 import {
 	AREA_LINK,
 	GROUP_SQUARE,
@@ -12,10 +12,11 @@ import {
 	PANEL,
 	ROW_OPEN,
 	VIEW_NAME,
+	ROW_BUTTON,
 } from "../consts/reference-selectors.mjs";
 import { bindReadingPosition, writePageFragment } from "../history-adapter.mjs";
 
-const ROW_HEADS = ".row-btn, h2, h3, h4";
+const ROW_HEADS = `${ROW_BUTTON}, h2, h3, h4`;
 
 export function buildDrawerSideControls({ findElement, side }) {
 	return {
@@ -36,7 +37,7 @@ export function buildDrawerSideControls({ findElement, side }) {
 	};
 }
 
-export function buildReadingLayout(page, keyboard) {
+export function buildReadingControls(page, keyboard) {
 	const {
 		findElement,
 		selectElements,
@@ -44,7 +45,7 @@ export function buildReadingLayout(page, keyboard) {
 		pageDocument,
 		root,
 		main,
-		view,
+		readingElement,
 		side,
 		siteBar,
 		topbar,
@@ -52,7 +53,7 @@ export function buildReadingLayout(page, keyboard) {
 		calculateTokenPixels,
 	} = page;
 	const readBounds = (element) => element.getBoundingClientRect();
-	const readMarks = () => findElement(MARKS, view);
+	const readMarks = () => findElement(MARKS, readingElement);
 	return {
 		readBounds,
 		readMarks,
@@ -130,7 +131,7 @@ export function buildReadingLayout(page, keyboard) {
 		readHref: (link) => link.getAttribute("href"),
 		isInSide: (link) => side.contains(link),
 		isCurrentPageLink: (link) => link.getAttribute("aria-current") === "page",
-		readHeading: () => findElement(VIEW_NAME, view),
+		readHeading: () => findElement(VIEW_NAME, readingElement),
 		isFromResults: page.isFromResults,
 		readHash: () => browser.location.hash,
 		resolveViewFragment: page.resolveViewFragment,
@@ -139,12 +140,14 @@ export function buildReadingLayout(page, keyboard) {
 			writePageFragment(browser.history, browser.location, fragment),
 		onHashChange: (callback) =>
 			browser.addEventListener("hashchange", callback),
-		readPanels: () => selectElements(PANEL, view),
+		readPanels: () => selectElements(PANEL, readingElement),
 		readPanelTarget() {
 			const id = readFragmentId(browser.location.hash);
 			const target = id ? pageDocument.getElementById(id) : null;
 			const panel =
-				target && view.contains(target) ? target.closest(PANEL) : null;
+				target && readingElement.contains(target)
+					? target.closest(PANEL)
+					: null;
 			return { panel, bounds: panel && readBounds(target) };
 		},
 		readPanelId: (panel) => panel.id,

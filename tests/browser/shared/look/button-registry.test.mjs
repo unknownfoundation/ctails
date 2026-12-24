@@ -66,7 +66,7 @@ test(
 			const app = join(root, "src", site);
 			mkdirSync(app, { recursive: true });
 			writeFileSync(
-				join(app, "pages.json"),
+				join(app, "page-registry.json"),
 				JSON.stringify({
 					pages: { [page]: {} },
 					states: [{ page, state: "" }],

@@ -1,10 +1,9 @@
 /* The family's bar: the project name and the way from product to product at the top of every page.
 
    Local outlines let the bar show each product in its own display face without loading that face.
-   The current item's plate takes its product's colour, its logo on a disc of the bar's own
-   ground. At the far end: the maker's name, as words, from 64rem up; the sound's round button at every width.
+   The current item's plate takes its product's colour. The sound button keeps its target at every width.
 
-   A product dresses the bar through these properties alone (tokens/components.tokens.mjs holds the four dresses):
+   A product dresses the bar through the family navigation tokens:
      --fam-bg  the ground     --fam-ink  its words and the buttons' marks     --fam-line  the rule under it
      --fam-here  the current product's plate     --fam-here-ink  the words on it
      --fam-disc  the disc under the current logo     --fam-focus  the ring     --fam-hover  the plate under a pointer */
@@ -232,8 +231,7 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 	white-space: nowrap;
 }
 
-/* the maker, where the bar has room (64rem and wider): its name alone, no mark, "Unknown" light and "Foundation"
-   heavy, in the bar's own face and ink, on a plate of the items' form. Narrower, the page's foot names it. */
+/* The maker moves out of the bar when the maker-width condition is not met; the footer still names it. */
 .fam-maker-name {
 	white-space: nowrap;
 }

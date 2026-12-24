@@ -9,8 +9,8 @@ export function buildRegisterDayProjection(
 		entryRecords,
 		versionRecords,
 		groups,
-		checkedIndex,
-		words,
+		checkedDayIndex,
+		registerPayload,
 		dated,
 		cells,
 		ends,
@@ -24,9 +24,9 @@ export function buildRegisterDayProjection(
 		entries: entryRecords,
 		versions: versionRecords,
 		periods: groups,
-		checkedDay: checkedIndex,
+		checkedDay: checkedDayIndex,
 		day: index,
-		nextLimit: words.next,
+		nextLimit: registerPayload.next,
 	});
 	const nextRows = new Set(nextIds);
 	const annotations = dated.map((binding) => {
@@ -38,8 +38,10 @@ export function buildRegisterDayProjection(
 			binding,
 			daysText: formatDaysLeft(left),
 			urgency,
-			labelText: isEnded ? words.ended : words.ends,
-			labelKey: isEnded ? words.keys.ended : words.keys.ends,
+			labelText: isEnded ? registerPayload.ended : registerPayload.ends,
+			labelKey: isEnded
+				? registerPayload.keys.ended
+				: registerPayload.keys.ends,
 			isVisible,
 		};
 	});

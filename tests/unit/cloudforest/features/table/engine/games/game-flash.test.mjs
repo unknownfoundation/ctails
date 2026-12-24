@@ -1,8 +1,8 @@
 // Fixed-board play uses the normal engine, offer and saved-game entry points.
-import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { flashGame as flash } from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { shortSheet } from "../../../../../../support/cloudforest/build-markup.mjs";
 import {
 	makeDeck,

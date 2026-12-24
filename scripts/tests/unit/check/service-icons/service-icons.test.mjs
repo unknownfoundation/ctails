@@ -120,7 +120,7 @@ const buildDeferredIcon = (product, markup, icon) => {
 
 	return {
 		[MANIFEST]: buildManifest(icon),
-		[productSourceFolder + "/pages/config.mjs"]: {
+		[productSourceFolder + "/build/config.mjs"]: {
 			parts: {
 				out: product + "/parts",
 				files: [{ name: "sample", source: productSourceFolder + "/sample.js" }],
@@ -314,7 +314,7 @@ describe("service icon use", () => {
 	});
 
 	it("names a registered product with no built page", () => {
-		const result = run(image, { "src/cloudsoup/pages/config.mjs": {} });
+		const result = run(image, { "src/cloudsoup/build/config.mjs": {} });
 
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines, [

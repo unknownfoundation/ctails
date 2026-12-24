@@ -3,6 +3,10 @@ import {
 	STATE_QUESTION,
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
+	PHASE_CHOOSE,
+	PHASE_SHOWN,
+	PHASE_JUDGED,
+	END_DECKS_SPENT,
 } from "../../../../consts/game-vocabulary.mjs";
 import { buildSeatRankings } from "../table-rank.mjs";
 const LADDER_SIMPLE_TYPE = "simple";
@@ -53,8 +57,8 @@ export function buildLadderGame({
 
 	return Object.freeze({
 		id: game.ladder,
-		phases: ["choose", STATE_QUESTION, "shown", "judged"],
-		endReasons: ["top", "decks-spent"],
+		phases: [PHASE_CHOOSE, STATE_QUESTION, PHASE_SHOWN, PHASE_JUDGED],
+		endReasons: ["top", END_DECKS_SPENT],
 		prepare: buildRankedSupply,
 		deal(table, play) {
 			table.ladder = {

@@ -14,7 +14,7 @@ import { buildCheckContext } from "../../shared/repository/build-check-context.m
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { join } from "node:path";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes as walkMarkup,
 } from "../../../src/shared/build/html.mjs";
 import { checkHeldSourceFindings } from "../source-rules/check-held-source-findings.mjs";
@@ -88,7 +88,7 @@ const readMarkupLiterals = (source) => {
 	const text = source.replace(/<!--[\s\S]*?-->/g, "");
 	const quotedValues = [];
 
-	for (const node of walkMarkup(parse(text))) {
+	for (const node of walkMarkup(parseHtml(text))) {
 		if (node.type === "text") {
 			for (const [, value] of text
 				.slice(node.start, node.end)

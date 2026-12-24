@@ -1,12 +1,3 @@
 :root {
 	--thin-scrollbar-width: thin;
 }
-
-:where([data-product="cloudballoon"]) .set-fields,
-:where([data-product="cloudsoup"]) .dialog-sheet,
-:where([data-product="cloudsoup"]) .side .list,
-:where([data-product="cloudsoup"]) .soup-search.open,
-:where([data-product="cloudsoup"]) .tframe,
-:where([data-product="cloudsunset"]) #about {
-	scrollbar-width: var(--thin-scrollbar-width);
-}

@@ -47,18 +47,18 @@ export function resolveDatedEntryGroup(end, day) {
 	return resolveGroupOfStatus(resolveDatedStatus(end, day));
 }
 
-export function resolveEntryGroup(item, day) {
-	if (item.kind === KIND_RENAME) return GROUP_RENAMED;
-	return resolveGroupOfStatus(resolveStatusOnDay(item.record, day));
+export function resolveEntryGroup(registerEntry, day) {
+	if (registerEntry.kind === KIND_RENAME) return GROUP_RENAMED;
+	return resolveGroupOfStatus(resolveStatusOnDay(registerEntry.record, day));
 }
 
 // the day a row shows, and what kind of day it is: a retirement's key day as the register gives it, a rename's day
-export function resolveKeyDay(item) {
-	if (item.kind === KIND_RENAME) {
-		const { day, kind } = item.keyDay;
+export function resolveKeyDay(registerEntry) {
+	if (registerEntry.kind === KIND_RENAME) {
+		const { day, kind } = registerEntry.keyDay;
 		return [day, kind];
 	}
-	return [item.record.key_day, item.record.key_day_kind];
+	return [registerEntry.record.key_day, registerEntry.record.key_day_kind];
 }
 
 // the key of the words before a row's date

@@ -84,7 +84,7 @@ it("compares the product's pages and its referenced shared assets without siblin
 it("discovers old separate build folders only for historical comparisons", (t) => {
 	t.after(stopFixtureTrees);
 	const root = buildCheckFixtureTree({
-		"src/current/pages.mjs": "export default {};",
+		"src/current/page-registry.mjs": "export default {};",
 		"src/apps/earlier/pages.json": {},
 		"src/apps/earlier/dist/earlier/index.html": "<p>Earlier page</p>",
 		"src/apps/unbuilt/pages.json": {},
@@ -93,12 +93,12 @@ it("discovers old separate build folders only for historical comparisons", (t) =
 	assert.deepEqual(sitesIn(root), ["current"]);
 	assert.deepEqual(sitesIn(root, true), ["current", "earlier"]);
 	assert.equal(
-		referenceSourceFile(root, "earlier", "pages.mjs"),
+		referenceSourceFile(root, "earlier", "page-registry.mjs"),
 		join(root, "src/apps/earlier/pages.json"),
 	);
 	assert.equal(
-		referenceSourceFile(root, "current", "pages.mjs"),
-		join(root, "src/current/pages.mjs"),
+		referenceSourceFile(root, "current", "page-registry.mjs"),
+		join(root, "src/current/page-registry.mjs"),
 	);
 	const retired = join(root, "src/apps/earlier/dist");
 	assert.deepEqual(productFiles(root, "earlier", { historical: true }), {
@@ -123,8 +123,8 @@ it("refuses a build entry that is not a regular file", (t) => {
 it("names an unbuilt product omitted from a historical comparison", (t) => {
 	t.after(stopFixtureTrees);
 	const root = buildCheckFixtureTree({
-		"src/demo/pages.mjs": "export default {};",
-		"src/recent/pages.mjs": "export default {};",
+		"src/demo/page-registry.mjs": "export default {};",
+		"src/recent/page-registry.mjs": "export default {};",
 	});
 	const earlier = buildCheckFixtureTree({
 		"dist/demo/index.html": "<p>Earlier</p>",

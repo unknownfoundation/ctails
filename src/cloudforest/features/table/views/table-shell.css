@@ -1,0 +1,24 @@
+/* A narrow table (a phone, and a tablet's width) stacks: the head, the middle, then each seat's plate with its hand as one row that scrolls
+   sideways. Each seat owns its plate and hand; the middle and the controls have tracks of their own. */
+.table {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: repeat(8, auto) 1fr;
+	grid-template-areas: "head tools" "prompt prompt" "centre centre" "me me" "o1 o1" "o2 o2" "o3 o3" "creatures creatures" ". .";
+	--table-tools-slot: tools;
+	--table-tools-inset: 0;
+	--table-tools-gap: var(--s-2);
+	gap: var(--s-2);
+	align-content: start;
+	min-block-size: calc(100svh - var(--fam-h) - var(--notice-room));
+	padding: 0 var(--gutter);
+	overflow: clip;
+	isolation: isolate;
+	background: var(--night);
+}
+.centre {
+	grid-area: centre;
+	align-self: center;
+	min-inline-size: 0;
+}

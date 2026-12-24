@@ -11,7 +11,7 @@ const checkContext = {
 	root,
 	sourceFolder: "src",
 	distFolder: DIST,
-	layout: { pageSettings: "pages/config.mjs" },
+	layout: { pageSettings: "build/config.mjs" },
 	selectedProducts: [PRODUCT],
 	hasPath: (path) => path === join(root, SITE_REGISTRY_PATH),
 };

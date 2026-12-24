@@ -10,7 +10,7 @@ import {
 import { buildSeatCountKey } from "./engine/layout/table-geometry.mjs";
 import { calculateTableLayout } from "./engine/layout/table-layout.mjs";
 import { resolveLayoutSettings } from "../../engine/layout-settings.mjs";
-import { measureSeats } from "./adapters/seat-measurements.mjs";
+import { readSeatMeasurements } from "./adapters/seat-measurements.mjs";
 import { renderLastCardFace } from "../../shared/last-card-face.mjs";
 import {
 	renderCollectFace,
@@ -49,8 +49,8 @@ const scheduledInputs = {
 	findClockwiseSeat,
 	formatHandZone,
 	buildRankedSupply,
-	flashBoardQuestions: selectFlashBoardQuestions,
-	flashBoardSize: findFlashBoardSize,
+	selectFlashBoardQuestions,
+	findFlashBoardSize,
 	buildFlashSupply,
 };
 
@@ -68,7 +68,7 @@ function buildBoardViews() {
 			handSpotlight: calculateHandSpotlight,
 			calculateTableLayout,
 			resolveLayoutSettings,
-			seatMeasurements: measureSeats,
+			seatMeasurements: readSeatMeasurements,
 			tableLights: calculateTableLights,
 		},
 		renderLastCardFace,

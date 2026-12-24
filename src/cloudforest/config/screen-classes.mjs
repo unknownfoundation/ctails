@@ -1,4 +1,4 @@
-// The ascending viewport limits choose the table arrangement; the suit dialog has its own narrower bound.
+// The ascending viewport limits reserve space for the table arrangement; narrow phones also need a compact suit dialog.
 export default [
 	{ name: "phone", below: 768, dialogs: { narrowBelow: 360 } },
 	{ name: "tablet", below: 1000 },

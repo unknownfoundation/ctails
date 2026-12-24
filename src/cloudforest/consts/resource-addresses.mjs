@@ -2,3 +2,5 @@
 export const TABLE_STYLE_FILE = "table.css";
 export const PARTS_DIRECTORY = "parts";
 export const DEFERRED_BOARD_FILE = "board-views.js";
+
+export const DECK_PART_PREFIX = "deck-";

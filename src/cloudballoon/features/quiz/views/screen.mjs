@@ -1,5 +1,5 @@
-export function paintScreen(world, state) {
-	world.dataset.state = state;
+export function paintQuizScreen(world, screen) {
+	world.dataset.state = screen;
 }
 
 export function paintQuizButtonsEnabled(buttons) {

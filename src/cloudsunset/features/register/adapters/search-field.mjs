@@ -4,6 +4,9 @@ import {
 	MAIN_SUBGROUPS,
 	ROWS_SHOWN,
 	SECTION,
+	FINDER_ID,
+	FIND_INPUT_ID,
+	FIND_EMPTY_ID,
 } from "../consts/register-selectors.mjs";
 import { readRegister, readRegisterBrowser } from "./register-page.mjs";
 
@@ -19,11 +22,11 @@ let years;
 
 export function readSearchField(goneBy) {
 	const { document } = readRegisterBrowser();
-	finder = document.getElementById("finder");
+	finder = document.getElementById(FINDER_ID);
 	form = document.querySelector(".find");
-	searchField = document.getElementById("q");
+	searchField = document.getElementById(FIND_INPUT_ID);
 	status = form.querySelector(".find-status");
-	empty = document.getElementById("find-empty");
+	empty = document.getElementById(FIND_EMPTY_ID);
 	holders = [
 		...document.querySelectorAll(
 			`${MAIN_SUBGROUPS}, main ${SECTION}, ${GONE_BY}`,
@@ -53,13 +56,13 @@ export const readSearchYears = () =>
 		openedForSearch: "findOpened" in target.dataset,
 	}));
 
-export function onSearchInput(filter, clear) {
+export function bindSearchInput(filter, clear) {
 	form.addEventListener("submit", (event) => event.preventDefault());
 	searchField.addEventListener("input", () => filter(readSearchText()));
 	empty.querySelector(".find-clear").addEventListener("click", clear);
 }
 
-export function onSearchFocus(focus, blur) {
+export function bindSearchFocus(focus, blur) {
 	searchField.addEventListener("focus", focus);
 	searchField.addEventListener("blur", blur);
 }

@@ -1,7 +1,7 @@
 // Forest browser actions trigger a scheduled score. The audio nodes record calls without a speaker.
 
 import { readTableProofSource as readOwnedSource } from "../../../support/cloudforest/read-table-page-source.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import {
 	ROOT,
@@ -13,7 +13,7 @@ import "../../../../src/cloudforest/features/table/managers/table-motion.mjs";
 import {
 	config as sharedConfig,
 	deck,
-} from "../../../../src/cloudforest/pages/page-settings.mjs";
+} from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -22,9 +22,9 @@ import { runInNewContext } from "node:vm";
 import { buildSoundScript } from "../../../../scripts/shared/browser-bundles/build-sound-script.mjs";
 import { BUNDLE_SETTINGS } from "../../../../scripts/shared/config/bundles.mjs";
 import { DELIVERY_SUPPORT } from "../../../../scripts/shared/config/delivery-support.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
-import { findGameRules as rules } from "../../../../src/cloudforest/pages/rules.mjs";
+import { findGameRules as rules } from "../../../../src/cloudforest/build/content/rules.mjs";
 import { dealFlights } from "../../../support/cloudforest/deal-flights.mjs";
 import { card, makeSeats } from "../../../support/cloudforest/fixtures.mjs";
 

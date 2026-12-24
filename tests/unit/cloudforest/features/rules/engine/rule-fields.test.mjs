@@ -11,7 +11,7 @@ import {
 	readSourceRecord,
 	renderSourceRecord,
 } from "../../../../../../src/shared/build/source-record.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	copySourceFolder,
 	resolveSourceUrl,
@@ -19,7 +19,7 @@ import {
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { buildEffectiveRules as effectiveRules } from "../../../../../../src/cloudforest/pages/rules.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../../../../src/cloudforest/build/content/rules.mjs";
 import { shortSheet } from "../../../../../support/cloudforest/build-markup.mjs";
 import exported from "../../../../../../data/cloudforest/rules/book.json" with {
 	type: "json",

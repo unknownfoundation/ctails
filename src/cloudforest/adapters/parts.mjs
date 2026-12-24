@@ -1,9 +1,11 @@
 // Parts are checked by the family loader before they are supplied to the table.
+import { STYLE_END_ID } from "../consts/page-markup.mjs";
 import { readPageNotices } from "../../shared/windows/page-notices.mjs";
 import { formatWord } from "./script-words.mjs";
 import {
 	PARTS_DIRECTORY,
 	TABLE_STYLE_FILE,
+	DECK_PART_PREFIX,
 } from "../consts/resource-addresses.mjs";
 import { pageDocument, root } from "../board-page.mjs";
 
@@ -50,7 +52,7 @@ export function loadTableStyles() {
 				tableStyles = null;
 				reject(new ForestPartError(TABLE_STYLE_FILE + " did not load"));
 			};
-			pageDocument.getElementById("table-style-end").before(sheet);
+			pageDocument.getElementById(STYLE_END_ID).before(sheet);
 		});
 	return tableStyles;
 }
@@ -59,7 +61,7 @@ export async function loadDecks(ids) {
 		ids
 			.filter((id) => !decks.has(id))
 			.map(async (id) => {
-				const cards = await loadPart("deck-" + id);
+				const cards = await loadPart(DECK_PART_PREFIX + id);
 				decks.set(
 					id,
 					cards.map((card) => ({ ...card, area: id })),

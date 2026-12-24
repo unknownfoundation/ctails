@@ -2,7 +2,7 @@
 import { dirname, join } from "node:path";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import {
-	checkSchema,
+	requireValidSchema,
 	SchemaError,
 	SETTING_UNITS,
 } from "../../../src/shared/build/schema.mjs";
@@ -273,7 +273,7 @@ const readSchema = (path, context) => {
 		if (!context.hasPath(file)) continue;
 		const schema = readSourceRecord(context.readFileText(file));
 		try {
-			checkSchema(schema);
+			requireValidSchema(schema);
 		} catch (error) {
 			if (!(error instanceof SchemaError)) throw error;
 			const subject = context.resolveRelativePath(file);

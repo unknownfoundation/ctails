@@ -12,6 +12,7 @@
 @import "./sheet-veil.css";
 @import "./sheet.css";
 @import "../../shared/windows/sheet-shapes.css";
+@import "../features/setup/views/table-setup-actions.css";
 @import "../../shared/sources/source-links.css";
 @import "./sheet.motion.css";
 @import "../features/table/views/verdict.css";
@@ -32,4 +33,8 @@
 @import "../../shared/navigation/foot.tokens.mjs";
 @import "../../shared/navigation/foot.css";
 @import "./page.css";
+@import "../features/setup/views/table-setup-choice-grid.css";
+@import "../features/setup/views/game-card.css";
+@import "../features/setup/views/table-setup-choices.css";
+@import "./page-controls.css";
 @import "./button.css";

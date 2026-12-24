@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	isSnapshotRecord,
+	isCheckpointRecord,
 	isSamePosition,
 } from "../../../../src/cloudforest/engine/checkpoint-version.mjs";
 
@@ -17,8 +17,8 @@ it("keeps the same checkpoint identity across presentation changes", () => {
 		areas: [],
 		answerMs: 30000,
 	};
-	assert.equal(isSnapshotRecord(checkpoint), true);
-	assert.equal(isSnapshotRecord({ ...checkpoint, v: 17 }), false);
+	assert.equal(isCheckpointRecord(checkpoint), true);
+	assert.equal(isCheckpointRecord({ ...checkpoint, v: 17 }), false);
 	assert.equal(
 		isSamePosition(checkpoint, { ...checkpoint, phase: "question" }),
 		true,

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { game } from "../../../../../../support/cloudforest/sheet-table.mjs";
 import { resolveSelectedOffer } from "../../../../../../../src/cloudforest/engine/offer.mjs";
-import { config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 
 describe("The physical deck", () => {
 	for (const limit of [1, 2, 3])

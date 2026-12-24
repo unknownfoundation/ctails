@@ -12,7 +12,7 @@ import {
 import { join } from "node:path";
 
 import { spawnSync } from "node:child_process";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 import { reportFixture } from "../../../scripts/shared/testing/fixtures/report-fixture.mjs";
 import { writeReview } from "../../../scripts/report/review-page/review-page.mjs";
 import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
@@ -93,7 +93,7 @@ function measure(t, runner, browserCode, flags) {
 		const candidate = { ...state, state: browserCode.state };
 		mkdirSync(join(dir, "src/site"), { recursive: true });
 		writeFileSync(
-			join(dir, "src/site/pages.json"),
+			join(dir, "src/site/page-registry.json"),
 			JSON.stringify({ states: [candidate], pages: { [state.page]: {} } }),
 		);
 	}
@@ -104,7 +104,7 @@ function measure(t, runner, browserCode, flags) {
 				"9250",
 				join(dir, "design"),
 				join(dir, "dist"),
-				join(dir, "src/site/pages.json"),
+				join(dir, "src/site/page-registry.json"),
 				"--site=cloudsunset",
 			]
 		: [
@@ -438,7 +438,7 @@ describe("review runners", () => {
 			);
 			const nodes = [
 				...listMarkupNodes(
-					parse(readFileSync(join(result.out, "review.html"), "utf8")),
+					parseHtml(readFileSync(join(result.out, "review.html"), "utf8")),
 				),
 			];
 			const section = nodes.find((node) => node.name === "section");
@@ -473,7 +473,7 @@ describe("review runners", () => {
 		];
 		mkdirSync(join(dir, "src/site"), { recursive: true });
 		writeFileSync(
-			join(dir, "src/site/pages.json"),
+			join(dir, "src/site/page-registry.json"),
 			JSON.stringify({
 				states,
 				pages: { [state.page]: {}, [other]: {}, [unsampled]: {} },
@@ -607,7 +607,7 @@ it("P106 captures every selected arrival and timed interaction and sweeps only t
 	}));
 	mkdirSync(join(dir, "src/site"), { recursive: true });
 	writeFileSync(
-		join(dir, "src/site/pages.json"),
+		join(dir, "src/site/page-registry.json"),
 		JSON.stringify({
 			states: [...arrivals, { page: omittedPage, state: "", plays: "omitted" }],
 			pages: { [state.page]: {}, [sweepPage]: {}, [omittedPage]: {} },

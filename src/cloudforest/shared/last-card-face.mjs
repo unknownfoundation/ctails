@@ -1,14 +1,10 @@
 // The physical card stays the same before and after its question is bound.
+import { CARD_CORNER_CLASS } from "../consts/page-markup.mjs";
+import rankArt from "../config/last-card-art.mjs";
 import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../consts/last-card-effect-fields.mjs";
 import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
+import { formatJokerArtKey } from "./format-joker-art-key.mjs";
 import { renderAreaCardCaption } from "./area-card-caption.mjs";
-
-const rankArt = {
-	jack: "fox-head",
-	queen: "boar",
-	king: "wolf-howl",
-	ace: "oak",
-};
 
 export function renderLastCardFace(
 	place,
@@ -40,20 +36,11 @@ export function renderLastCardFace(
 		'"></use></svg>';
 	// A joker has no suit of its own: its corner holds its star, and under it, once named, the suit to follow, as a card's
 	// corner holds its rank and its suit.
-	const jokerFollows = joker && Boolean(followMark);
-	const marks = jokerFollows
-		? renderSign(followMark)
-		: joker
-			? ""
-			: renderSign(suit);
-	const picture = artId ?? (showEffects ? rankArt[kind] : undefined);
-	const art = picture
-		? '<svg class="art" data-art="' +
-			formatHtmlText(picture) +
-			'" aria-hidden="true"><use href="#gi-' +
-			formatHtmlText(picture) +
-			'"></use></svg>'
-		: renderSign(suit, "art");
+	const { marks, art, jokerFollows } = buildFaceArt(
+		{ joker, followMark, suit, artId, showEffects, kind },
+		renderSign,
+		formatHtmlText,
+	);
 	const effect = rule[LAST_CARD_EFFECT_COUNT_FIELDS[kind]];
 	const hasEffect = showEffects && kind !== "number" && !joker;
 	const hint = hasEffect
@@ -123,7 +110,9 @@ export function renderLastCardFace(
 		'"' +
 		nameAttributes +
 		description +
-		'><span class="corner"><b class="rk"' +
+		'><span class="' +
+		CARD_CORNER_CLASS +
+		'"><b class="rk"' +
 		(joker ? mark("card.jokerMark") : markRank(rank)) +
 		">" +
 		formatHtmlText(label) +
@@ -172,11 +161,32 @@ function renderLastCardSign(
 
 function formatFaceIdentity(place, copyNumber, formatWord, formatSuitWord) {
 	const key = place.artId
-		? "card.jokerArt." +
-			place.artId.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase())
+		? formatJokerArtKey(place.artId)
 		: formatSuitWord(place.suit);
 	const name = formatWord(key);
 	return copyNumber > 1
 		? formatWord("card.faceCopy", { name, count: copyNumber })
 		: name;
+}
+
+function buildFaceArt(
+	{ joker, followMark, suit, artId, showEffects, kind },
+	renderSign,
+	formatHtmlText,
+) {
+	const jokerFollows = joker && Boolean(followMark);
+	const marks = jokerFollows
+		? renderSign(followMark)
+		: joker
+			? ""
+			: renderSign(suit);
+	const picture = artId ?? (showEffects ? rankArt[kind] : undefined);
+	const art = picture
+		? '<svg class="art" data-art="' +
+			formatHtmlText(picture) +
+			'" aria-hidden="true"><use href="#gi-' +
+			formatHtmlText(picture) +
+			'"></use></svg>'
+		: renderSign(suit, "art");
+	return { marks, art, jokerFollows };
 }

@@ -6,9 +6,6 @@
 .masthead-large .masthead-wordmark {
 	color: var(--c-sky-high);
 }
-.masthead-large .masthead-content:focus {
-	outline: 0;
-}
 .masthead-aerostat {
 	animation: masthead-aerostat-rise var(--d-5) var(--e-settle) var(--logo-start)
 		both;

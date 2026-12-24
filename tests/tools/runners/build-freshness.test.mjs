@@ -28,8 +28,8 @@ const fixtureTest =
 
 function acceptanceFixture() {
 	const root = buildCheckFixtureTree({
-		[app + "/pages.json"]: { pages: { [page]: {} } },
-		[app + "/pages/config.mjs"]: {
+		[app + "/page-registry.json"]: { pages: { [page]: {} } },
+		[app + "/build/config.mjs"]: {
 			styles: { out: "cloudsunset/cloudsunset.css" },
 			parts: {
 				out: "cloudsunset/parts",
@@ -80,8 +80,8 @@ function acceptanceFixture() {
 	const later = new Date("2000-01-02T00:00:00Z");
 	writeSourceFiles(root, { timestamp: earlier });
 	for (const path of [
-		app + "/pages.json",
-		app + "/pages/config.mjs",
+		app + "/page-registry.json",
+		app + "/build/config.mjs",
 		app + "/retirements.json",
 		"scripts/shared/delivery/write-parts.mjs",
 		"scripts/shared/node/require-node-version.mjs",

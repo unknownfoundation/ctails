@@ -1,5 +1,5 @@
 // Page builders share one validator so their markup obeys the same delivery laws.
-import { parse, listMarkupNodes } from "./html.mjs";
+import { parseHtml, listMarkupNodes } from "./html.mjs";
 
 const slot = /\{\w+\}/g;
 const figure = /\d/;
@@ -30,10 +30,13 @@ export const checkShownWords = (words, used, { warn, apart = [] }) => {
 			warn(`a word never shown ${key}`);
 };
 
-export const checkPage = (html, { used, warn, name = "", leftBehind = [] }) => {
+export const listPageLabels = (
+	html,
+	{ used, warn, name = "", leftBehind = [] },
+) => {
 	const at = name ? `${name}: ` : "";
 	const elementIds = new Set();
-	const elements = [...listMarkupNodes(parse(html))].filter(
+	const elements = [...listMarkupNodes(parseHtml(html))].filter(
 		(node) => node.attributes,
 	);
 

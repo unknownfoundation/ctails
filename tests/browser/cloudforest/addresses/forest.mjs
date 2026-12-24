@@ -1,5 +1,5 @@
 // Drive the built Forest table through the play, focus and saved-game contracts.
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
@@ -7,23 +7,23 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { sleep } from "../../shared/browser-session.mjs";
-import { bindQuestion } from "../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
-import { findSnapshotKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { applyQuestionBinding } from "../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+import { findCheckpointKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
-import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/pages/table-reviews.mjs";
-import { tableLayout } from "../../../../src/cloudforest/pages/page-settings.mjs";
+import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/build/review-states/table-reviews.mjs";
+import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import {
 	forest,
 	ruleBook,
-} from "../../../../src/cloudforest/pages/page-data.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+} from "../../../../src/cloudforest/build/content/page-data.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	isOfferReady,
 	resolveSelectedOffer,
 } from "../../../../src/cloudforest/engine/offer.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { flashGame as flash } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { flashGame as flash } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 import { forestWindowCases } from "./windows.mjs";
 import { readForestEllipsis } from "./forest-ellipsis.mjs";
@@ -124,7 +124,7 @@ const LADDER_CAPTION_SAMPLE_SHARES = Object.freeze([0.1, 0.5, 0.9]);
 const FLASH_BOARD_BY_SEATS = [20, 20, 30, 20];
 const FLASH_SEAT_COUNTS = [1, 2, 3, 4];
 const FLASH_RELOAD_SEED = 42;
-const FLASH_GAME_KEY = findSnapshotKey("flash");
+const FLASH_GAME_KEY = findCheckpointKey("flash");
 const SHORTEST_FLASH_ANSWER_SECONDS = Math.min(
 	...ruleBook.shared.timer.choices,
 );
@@ -668,7 +668,7 @@ const waitForRestoredQuestion = async (page, saved) => {
 };
 
 const savedTableStorage = (table) => {
-	const key = findSnapshotKey(table.game);
+	const key = findCheckpointKey(table.game);
 	return { [GAME_KEY]: key, [key]: { ...table, savedAt: Date.now() } };
 };
 
@@ -943,7 +943,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			assert.equal(
 				await page.read(
 					(key) => localStorage.getItem(key),
-					findSnapshotKey(before.game),
+					findCheckpointKey(before.game),
 				),
 				null,
 			);
@@ -972,7 +972,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		async () => {
 			await page.open();
 			const saved = await startPublicGame(page, "last-card", 2);
-			const key = findSnapshotKey(saved.game);
+			const key = findCheckpointKey(saved.game);
 			for (const game of ["last-card", "collect", "ladder", "flash"]) {
 				const prefix = game === "last-card" ? "" : "game=" + game + "&";
 				await page.open("?" + prefix + "state=abandon", {
@@ -1014,7 +1014,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 			);
 			const picked = await readSaved(page);
 			assert.equal(picked.question.picks.length, 1);
-			const key = findSnapshotKey(picked.game);
+			const key = findCheckpointKey(picked.game);
 			const checkpoint = {
 				...picked,
 				covers: ["leave"],
@@ -1823,7 +1823,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 					const hand = table.zones["hand:" + receiver];
 					for (const id of table.zones.deck.splice(0, handSize - hand.length)) {
 						hand.push(id);
-						bindQuestion(table, id, () => 0);
+						applyQuestionBinding(table, id, () => 0);
 					}
 					assert.ok(forestEngine("last-card").isCheckpointValid(table));
 					return table;
@@ -2089,7 +2089,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 		"FR.10 an unreadable save starts a new game before acknowledgment",
 		TABLE_VIEWPORTS,
 		async () => {
-			const key = findSnapshotKey("ladder");
+			const key = findCheckpointKey("ladder");
 			await page.open("", { storage: { [GAME_KEY]: key, [key]: "{" } });
 			await page.active(".page-notice:popover-open .notice-words");
 			await page.until(
@@ -3203,7 +3203,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 						CROWDED_HAND_SIZE - hand.length,
 					)) {
 						hand.push(id);
-						bindQuestion(position, id, () => 0);
+						applyQuestionBinding(position, id, () => 0);
 					}
 					assert.equal(hand.length, CROWDED_HAND_SIZE);
 					assert.ok(

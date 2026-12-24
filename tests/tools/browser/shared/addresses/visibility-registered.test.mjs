@@ -1395,7 +1395,7 @@ describe("Registered addresses", () => {
 			context.after(() => rmSync(root, { recursive: true, force: true }));
 			const app = join(root, "src", PRODUCT);
 			mkdirSync(app, { recursive: true });
-			const path = join(app, "pages.json");
+			const path = join(app, "page-registry.json");
 			const plain = { page: STORAGE, state: "", shows: "Storage" };
 			const search = { page: STORAGE, state: "?q=s3", shows: "Search for S3" };
 			const about = {

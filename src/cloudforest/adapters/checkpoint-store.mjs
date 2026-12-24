@@ -1,20 +1,22 @@
 // The head runs before styles so a restoring table never flashes the catalogue.
+import { COVER_REASON_PAUSE } from "../consts/game-vocabulary.mjs";
 import { readStoredProgress } from "../../shared/adapters/read-stored-progress.mjs";
+import { MILLISECONDS_PER_DAY } from "../../shared/consts/time.mjs";
 import { CHECKPOINT_RETENTION_DAYS } from "../config/checkpoint.mjs";
 import { applyRestoredTime } from "../engine/restore-time.mjs";
 import {
 	CURRENT_GAME_KEY,
 	RETIRED_GAME_KEYS,
 	RETIRED_TABLE_CHECKPOINT_KEYS,
-	findSnapshotKey,
-	listSnapshotKeys,
-	isSnapshot,
+	findCheckpointKey,
+	listCheckpointKeys,
+	isCheckpointForKey,
 } from "../engine/checkpoint-keys.mjs";
 import {
-	findSnapshotVersion,
+	findCheckpointVersion,
 	isSamePosition,
 } from "../engine/checkpoint-version.mjs";
-const RETENTION_MS = CHECKPOINT_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+const RETENTION_MS = CHECKPOINT_RETENTION_DAYS * MILLISECONDS_PER_DAY;
 
 export function renderSavedGameOpeningScript() {
 	return (
@@ -23,7 +25,7 @@ export function renderSavedGameOpeningScript() {
 		")(window," +
 		JSON.stringify(CURRENT_GAME_KEY) +
 		"," +
-		JSON.stringify(listSnapshotKeys()) +
+		JSON.stringify(listCheckpointKeys()) +
 		")"
 	);
 }
@@ -38,7 +40,7 @@ export function buildCheckpointStore({
 	isCheckpointValid,
 	readClock,
 }) {
-	const snapshotKeys = new Set(listSnapshotKeys());
+	const checkpointKeys = new Set(listCheckpointKeys());
 	const readStorage = () => store ?? origin.localStorage;
 	// Compare and replace the selected checkpoint under one origin-wide lock.
 	const lock =
@@ -61,7 +63,7 @@ export function buildCheckpointStore({
 	function readHead() {
 		const storage = readStorage();
 		const key = storage.getItem(CURRENT_GAME_KEY);
-		if (!snapshotKeys.has(key)) {
+		if (!checkpointKeys.has(key)) {
 			const newlyRetired = RETIRED_TABLE_CHECKPOINT_KEYS.includes(key);
 			return { key, table: null, shouldRecover: key !== null && !newlyRetired };
 		}
@@ -69,10 +71,10 @@ export function buildCheckpointStore({
 		const progress = readStoredProgress({
 			store: storage,
 			key,
-			version: findSnapshotVersion(game),
+			version: findCheckpointVersion(game),
 			fingerprint,
 			valid: (value) =>
-				isSnapshot(value, key) &&
+				isCheckpointForKey(value, key) &&
 				Number.isFinite(value.savedAt) &&
 				value.savedAt >= 0,
 		});
@@ -106,7 +108,7 @@ export function buildCheckpointStore({
 
 	function showLostGame(key) {
 		lost?.(
-			snapshotKeys.has(key) || RETIRED_GAME_KEYS.includes(key)
+			checkpointKeys.has(key) || RETIRED_GAME_KEYS.includes(key)
 				? key.split(".").at(-1)
 				: null,
 		);
@@ -115,7 +117,7 @@ export function buildCheckpointStore({
 	function clearRetiredCheckpoints(keep) {
 		try {
 			const storage = readStorage();
-			for (const key of [...snapshotKeys, ...RETIRED_GAME_KEYS]) {
+			for (const key of [...checkpointKeys, ...RETIRED_GAME_KEYS]) {
 				if (key !== keep && storage.getItem(key) !== null)
 					storage.removeItem(key);
 			}
@@ -144,32 +146,17 @@ export function buildCheckpointStore({
 		const table = readCurrentCheckpoint(true);
 		if (expected !== undefined && !isSamePosition(table, expected))
 			return { table: null, events: [], changed: true };
-		const restored = table && structuredClone(table);
-		let incompatible = false;
-		const key = restored && findSnapshotKey(restored.game);
-		if (restored) {
-			const { covers } = restored;
-			try {
-				if (Array.isArray(covers) && covers.includes("leave")) {
-					// Validate uniqueness before merging the two reasons for a pause.
-					if (new Set(covers).size !== covers.length)
-						throw new Error("Duplicate covers in saved game");
-					restored.covers = covers.includes("pause")
-						? covers.filter((reason) => reason !== "leave")
-						: covers.map((reason) => (reason === "leave" ? "pause" : reason));
-				}
-				incompatible = !check(restored);
-			} catch {
-				incompatible = true;
-			}
-		}
+		const { restored, incompatible, key } = buildRestoredCheckpoint(
+			table,
+			check,
+		);
 		if (incompatible) {
 			clear();
 			showLostGame(key);
 			return { table: null, events: [] };
 		}
 		if (keepsPosition)
-			clearRetiredCheckpoints(table ? findSnapshotKey(table.game) : null);
+			clearRetiredCheckpoints(table ? findCheckpointKey(table.game) : null);
 		if (restored) {
 			applyRestoredTime(restored);
 			return { table: restored, events: [] };
@@ -177,11 +164,91 @@ export function buildCheckpointStore({
 		return { table: null, events: [] };
 	}
 
+	const operations = buildCheckpointOperations({
+		readCurrentCheckpoint,
+		clear,
+		lock,
+		readStorage,
+		readClock,
+		readLastDurableKey: () =>
+			lastDurable && findCheckpointKey(lastDurable.game),
+		applyMemory: (value) => {
+			memory = value;
+		},
+		hasDurablePosition: () => keepsPosition,
+		applyLastDurable: (value) => {
+			lastDurable = value;
+		},
+		refuseStorage: () => {
+			keepsPosition = false;
+			showStorageWarning();
+		},
+		clearRetiredCheckpoints,
+	});
+
+	return {
+		readCurrentCheckpoint: () => lock(() => readCurrentCheckpoint(true)),
+		loadPlayCheckpoint: (check = isCheckpointValid, expected) =>
+			lock(() => loadLockedCheckpoint(check, expected)),
+		...operations,
+		observes: (key) =>
+			key === null || key === CURRENT_GAME_KEY || checkpointKeys.has(key),
+		matches: (expected) =>
+			lock(() => isSamePosition(readCurrentCheckpoint(), expected)),
+	};
+}
+
+function hasSavedGame(origin, pointer, keys) {
+	try {
+		return keys.includes(origin.localStorage.getItem(pointer));
+	} catch {
+		return false;
+	}
+}
+
+function buildRestoredCovers(covers) {
+	// Validate uniqueness before merging the two reasons for a pause.
+	if (new Set(covers).size !== covers.length)
+		throw new Error("Duplicate covers in saved game");
+	return covers.includes(COVER_REASON_PAUSE)
+		? covers.filter((reason) => reason !== "leave")
+		: covers.map((reason) =>
+				reason === "leave" ? COVER_REASON_PAUSE : reason,
+			);
+}
+
+function buildRestoredCheckpoint(table, check) {
+	const restored = table && structuredClone(table);
+	const key = restored && findCheckpointKey(restored.game);
+	if (!restored) return { restored, incompatible: false, key };
+	const { covers } = restored;
+	try {
+		if (Array.isArray(covers) && covers.includes("leave"))
+			restored.covers = buildRestoredCovers(covers);
+		return { restored, incompatible: !check(restored), key };
+	} catch {
+		return { restored, incompatible: true, key };
+	}
+}
+
+function buildCheckpointOperations({
+	readCurrentCheckpoint,
+	clear,
+	lock,
+	readStorage,
+	readClock,
+	readLastDurableKey,
+	applyMemory,
+	hasDurablePosition,
+	applyLastDurable,
+	refuseStorage,
+	clearRetiredCheckpoints,
+}) {
 	function resolveCheckpointConflict(expected) {
 		if (isSamePosition(readCurrentCheckpoint(), expected)) return null;
 		return {
 			table: expected
-				? { ...expected, covers: ["pause"], runningSince: null }
+				? { ...expected, covers: [COVER_REASON_PAUSE], runningSince: null }
 				: null,
 			events: [{ type: "newerTableFound" }],
 		};
@@ -194,19 +261,19 @@ export function buildCheckpointStore({
 			clear();
 			return transition;
 		}
-		const previousKey = lastDurable && findSnapshotKey(lastDurable.game);
-		const key = findSnapshotKey(table.game);
-		memory = { ...table, runningSince: null };
+		const previousKey = readLastDurableKey();
+		const key = findCheckpointKey(table.game);
+		const memory = { ...table, runningSince: null };
 		delete memory.answerDeadline;
-		if (!keepsPosition) return transition;
+		applyMemory(memory);
+		if (!hasDurablePosition()) return transition;
 		try {
 			const storage = readStorage();
 			storage.setItem(key, JSON.stringify({ ...memory, savedAt: readClock() }));
 			if (previousKey !== key) storage.setItem(CURRENT_GAME_KEY, key);
-			lastDurable = memory;
+			applyLastDurable(memory);
 		} catch {
-			keepsPosition = false;
-			showStorageWarning();
+			refuseStorage();
 			return transition;
 		}
 		if (previousKey !== key) clearRetiredCheckpoints(key);
@@ -243,24 +310,5 @@ export function buildCheckpointStore({
 		});
 	}
 
-	return {
-		readCurrentCheckpoint: () => lock(() => readCurrentCheckpoint(true)),
-		loadPlayCheckpoint: (check = isCheckpointValid, expected) =>
-			lock(() => loadLockedCheckpoint(check, expected)),
-		start,
-		saveCheckpointTransition,
-		clearTableCheckpoint,
-		observes: (key) =>
-			key === null || key === CURRENT_GAME_KEY || snapshotKeys.has(key),
-		matches: (expected) =>
-			lock(() => isSamePosition(readCurrentCheckpoint(), expected)),
-	};
-}
-
-function hasSavedGame(origin, pointer, keys) {
-	try {
-		return keys.includes(origin.localStorage.getItem(pointer));
-	} catch {
-		return false;
-	}
+	return { start, saveCheckpointTransition, clearTableCheckpoint };
 }

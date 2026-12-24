@@ -1,9 +1,12 @@
 // Plan a frame once for every distinct address and profile, preserving every reason for its inclusion.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { listProducts } from "../../../../src/shared/build/places.mjs";
+import { listProductsByName } from "../../../../src/shared/build/places.mjs";
 import { REVIEW_CASES_FILE } from "../../../../src/shared/build/review-addresses.mjs";
-import { parse, listMarkupNodes } from "../../../../src/shared/build/html.mjs";
+import {
+	parseHtml,
+	listMarkupNodes,
+} from "../../../../src/shared/build/html.mjs";
 import { registeredAddresses } from "../addresses/registered.mjs";
 import { PHONE_BELOW } from "../browser-session.mjs";
 import {
@@ -22,7 +25,7 @@ const DEFAULT_WAIT = 900;
 export const reviewAddresses = (markup, sites) => {
 	const addresses = new Set(["cloudforest/" + REVIEW_CASES_FILE]);
 	let links = 0;
-	for (const node of listMarkupNodes(parse(markup))) {
+	for (const node of listMarkupNodes(parseHtml(markup))) {
 		if (node.name !== "a" || !["h3", "td"].includes(node.parent.name)) continue;
 		const url = new URL(
 			node.attributes.href,
@@ -43,7 +46,7 @@ export const reviewAddresses = (markup, sites) => {
 };
 
 export const declareSample = (root, census) => {
-	const sites = listProducts();
+	const sites = listProductsByName();
 	const review = reviewAddresses(
 		readFileSync(
 			join(

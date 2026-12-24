@@ -1,12 +1,13 @@
 // Exercise the registered table views and their buttons with the shipped cards and persistence manager.
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
-import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
-import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
+import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	registry as readSiteRegistry,
+	readFixtureSourceRecord,
+} from "../../../scripts/shared/testing/roots.mjs";
 import {
 	dist,
 	part,
 	read,
-	site,
 	views,
 } from "../../support/cloudforest/built-board.mjs";
 import { runForestModules } from "../../support/cloudforest/module-probe.mjs";
@@ -28,7 +29,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
@@ -40,27 +41,30 @@ import { buildPlaces as places } from "../../../src/cloudforest/features/table/e
 import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
 import { buildSeatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
 import { calculateLaidTiltShare } from "../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
-import { config } from "../../../src/cloudforest/pages/page-settings.mjs";
-import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { config } from "../../../src/cloudforest/build/content/page-settings.mjs";
+import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	resolveSelectedOffer,
 	isOfferReady,
 } from "../../../src/cloudforest/engine/offer.mjs";
-import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
+import {
+	forest,
+	ruleBook,
+} from "../../../src/cloudforest/build/content/page-data.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { buildRankedSupply } from "../../../src/cloudforest/features/table/engine/questions/ranked-supply.mjs";
 import {
-	selectFlashBoardQuestions as flashBoardQuestions,
-	findFlashBoardSize as flashBoardSize,
+	selectFlashBoardQuestions,
+	findFlashBoardSize,
 	buildFlashSupply,
 } from "../../../src/cloudforest/features/table/engine/games/flash-supply.mjs";
 import {
 	makeDeck,
 	startBoardGame,
 } from "../../support/cloudforest/board-game-position.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { calculateFlashPoints as flashPoints } from "../../../src/cloudforest/features/table/engine/games/flash-points.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	findClockwiseSeat,
 	formatHandZone,
@@ -77,9 +81,9 @@ import {
 	storedSnapshot,
 } from "../../support/cloudforest/fixtures.mjs";
 import { readEnding } from "../../../src/cloudforest/features/ending/views/ending-summary.mjs";
-import { endReviews } from "../../../src/cloudforest/pages/end-reviews.mjs";
+import { endReviews } from "../../../src/cloudforest/build/review-states/end-reviews.mjs";
 import { isReviewAddressMode } from "../../../src/shared/build/review-addresses.mjs";
-import { answerSourceRow } from "../../../src/cloudforest/shared/source-topic.mjs";
+import { renderSourceRow } from "../../../src/cloudforest/shared/source-topic.mjs";
 import { renderSourceLinks } from "../../../src/shared/sources/source-links.mjs";
 import {
 	requireCardChoiceLabel,
@@ -88,25 +92,19 @@ import {
 import { resolveRulesFileName as rulesFile } from "../../../src/cloudforest/features/rules/rules.mjs";
 import { finalEnginePosition } from "../../browser/cloudforest/addresses/forest.mjs";
 startPageInputs();
-
 // the worths the owners set: a card is worth its band's figure, and an ace is worth what a court card is
 const SCHEDULED_ENGINE_INPUTS = {
 	GAME,
 	findClockwiseSeat,
 	formatHandZone,
 	buildRankedSupply,
-	flashBoardQuestions,
-	flashBoardSize,
-	selectFlashBoardQuestions: flashBoardQuestions,
-	findFlashBoardSize: flashBoardSize,
+	selectFlashBoardQuestions,
+	findFlashBoardSize,
 	buildFlashSupply,
 };
 // the decks a setup offers by default: the most its choice allows
-const DEFAULT_DECKS = readSourceRecord(
-	readFileSync(
-		resolveSourceUrl("src/cloudforest/config/rules/last-card.mjs"),
-		"utf8",
-	),
+const DEFAULT_DECKS = readFixtureSourceRecord(
+	"src/cloudforest/config/rules/last-card.mjs",
 ).deckRebuildLimit;
 const FLASH_WORTH = { low: 100, middle: 200, court: 300, ace: 300 };
 const FLASH_BOARD_CARDS = 20;
@@ -230,7 +228,6 @@ function lastCardMove(actions, table) {
 		)[0] ?? actions.find((action) => action.type === "remove")
 	);
 }
-
 function viewMarkup(view) {
 	return (
 		view.html +
@@ -240,7 +237,7 @@ function viewMarkup(view) {
 	);
 }
 function controls(html) {
-	return [...listMarkupNodes(parse(html))]
+	return [...listMarkupNodes(parseHtml(html))]
 		.filter((n) => n.name === "button" && n.attributes["data-move"])
 		.map((n) => JSON.parse(n.attributes["data-move"]));
 }
@@ -269,13 +266,13 @@ function press(moves, t) {
 // and a paint destination. Geometry, animation, focus and sound are exercised by the browser scenes.
 // the caption a painted card holds: its words are what a reader of the screen hears, and a caption put in its place says the words of the new one
 function captionOf(html) {
-	const node = [...listMarkupNodes(parse(html))].find(
+	const node = [...listMarkupNodes(parseHtml(html))].find(
 		(member) => member.attributes?.class === "caption",
 	);
 	return {
 		textContent: node ? readTextContent(node) : "",
 		set outerHTML(markup) {
-			this.textContent = readTextContent(parse(markup));
+			this.textContent = readTextContent(parseHtml(markup));
 		},
 	};
 }
@@ -366,7 +363,7 @@ function mountBoard(
 		address,
 		parameterNames: { seed: "seed" },
 		tableSceneFor,
-		motionBusy: false,
+		isMotionBusy: false,
 		animals: ruleBook.shared.portraits,
 		resolveHandPress,
 		formatCappedSeatName: (name) => name.trim(),
@@ -390,7 +387,7 @@ function mountBoard(
 		PLAYER_ROWS: "rows",
 		DRAW_ANIMAL_IMAGE: "img",
 		PAGE_HEADING: "h1",
-		checkpoints: buildCheckpointStore({
+		checkpointStore: buildCheckpointStore({
 			store,
 			exclusive: (operation) => operation(),
 		}),
@@ -437,8 +434,8 @@ function mountBoard(
 			[rank, kind, service].filter(Boolean).join(" "),
 		flashAreas: forest.areaNames,
 		...SCHEDULED_ENGINE_INPUTS,
-		narrow: { addEventListener: noop },
-		reviewSetup: false,
+		stackedArrangement: { addEventListener: noop },
+		isSetupReviewActive: false,
 		GAME_LAST_CARD: "last-card",
 		decks: new Map(areas.map((a) => [a, cards.filter((c) => c.area === a)])),
 		lostGame: null,
@@ -452,8 +449,8 @@ function mountBoard(
 				Object.keys(ruleBook.games).map((id) => [id, rulesFile(id)]),
 			),
 		},
-		preferences: buildTableSettings({ store }),
-		history,
+		tableSettingsStore: buildTableSettings({ store }),
+		answerHistory: history,
 		structuredClone,
 		navigator: {},
 		performance: { now },
@@ -465,7 +462,7 @@ function mountBoard(
 		},
 		hideSetup: noop,
 		focusQuiet: noop,
-		paintSeatLights: noop,
+		applySeatLights: noop,
 		readMilliseconds: () => 1000,
 		loadTable: noop,
 		loadBoardViews: noop,
@@ -473,7 +470,7 @@ function mountBoard(
 		applyPlayHistoryGuard: noop,
 		startAfterRules: noop,
 		loadAnswerIndex: async () => {
-			runtime.history = await loadHistory();
+			runtime.answerHistory = await loadHistory();
 		},
 		showGameProblem: (e) => {
 			throw e;
@@ -540,7 +537,7 @@ function mountBoard(
 		`
     paintPhysicalCard=(row,physical)=>{row.innerHTML=physical.id;};
     let html, ending;
-    paintPlaying=async t=>{
+    applyPlayingPosition=async t=>{
       if(t){tableScene=tableSceneFor(t,playing.actions());playing.applyQuestionShown(t);}
       if (t?.report) ending=await paintEnding(t,buildBoardNames(t));
       else if (t) html=readView(buildBoardRender(t,playing.actions()));
@@ -605,7 +602,6 @@ function endNode(tag, className, textContent = "") {
 		},
 	};
 }
-
 function renderEnding(
 	table,
 	names,
@@ -653,7 +649,7 @@ function renderEnding(
 			seeded: buildSeededRandom,
 			gameData: { shared: ruleBook.shared },
 			readPlayName: (id) => names[id],
-			playElement: endNode,
+			buildTableElement: endNode,
 			pageDocument: { getElementById: () => button },
 			END_AGAIN: "end-again",
 			END_OTHER: "end-other",
@@ -662,7 +658,7 @@ function renderEnding(
 			playingCards,
 			play() {},
 			readMilliseconds: (name) => (name === "--award-unit" ? 100 : 0),
-			narrow: { matches: false },
+			stackedArrangement: { matches: false },
 			focusPlay() {},
 			window: { scrollTo() {}, setTimeout() {}, clearTimeout() {} },
 			findElement: (selector) => nodes.get(selector),
@@ -673,7 +669,7 @@ function renderEnding(
 			formatPlaceLabel: (place, shared) =>
 				String(place) + (shared ? " shared" : ""),
 			formatGameName: (id) => word("game." + id),
-			answerSourceRow,
+			renderSourceRow,
 			renderSourceLinks,
 			formatHtmlText: views.escape,
 			GAME,
@@ -734,7 +730,7 @@ for (const game of [lastCardGame, collect, ladder, flash]) {
 	it(
 		game.id + " ships a paused question in place of its old abandon review",
 		() => {
-			const registry = readSourceRecord(read("pages.mjs", site));
+			const registry = readSiteRegistry("cloudforest");
 			const gallery = part("review-" + game.id);
 			assert.ok(Object.keys(gallery.positions).length);
 			assert.ok(
@@ -795,7 +791,7 @@ it("the three-seat review ending shows missed answers with their source links", 
 			pointers: card.rests_on,
 		});
 		assert.ok(table.answerCounts[row.dataset.seat].missedAnswers > 0);
-		const links = [...listMarkupNodes(parse(row.children.at(-1)))].filter(
+		const links = [...listMarkupNodes(parseHtml(row.children.at(-1)))].filter(
 			(node) => node.name === "a",
 		);
 		assert.ok(links.length > 1);
@@ -918,7 +914,7 @@ for (const game of [lastCardGame, collect, ladder, flash])
 					seatCount,
 				);
 				const suitButtons = [
-					...listMarkupNodes(parse(part("table").board)),
+					...listMarkupNodes(parseHtml(part("table").board)),
 				].filter(
 					(node) => node.name === "button" && node.attributes["data-suit"],
 				);
@@ -933,7 +929,7 @@ for (const game of [lastCardGame, collect, ladder, flash])
 				);
 				for (; !session.table.report && now < 1000; now++) {
 					const before = session.table;
-					const buttons = [...listMarkupNodes(parse(session.html))].filter(
+					const buttons = [...listMarkupNodes(parseHtml(session.html))].filter(
 						(node) => node.name === "button" && node.attributes["data-move"],
 					);
 					const rightAnswer =
@@ -1168,12 +1164,12 @@ describe("Forest table controls on the generated deck", () => {
 		await restored.applyPlayAction({ type: "resume" });
 		await restored.applyPlayAction({ type: "show" });
 		await restored.applyPlayAction({ type: "mark", outcome: "right" });
-		assert.deepEqual(history.readAnsweredIds(area), [id]);
+		assert.deepEqual(history.buildAnsweredIds(area), [id]);
 	});
 	it("ships each icon a dealt card or service control can show", () => {
 		const sources = new Set(
 			cards.flatMap((c) =>
-				[...listMarkupNodes(parse(c.face + c.page.tile))]
+				[...listMarkupNodes(parseHtml(c.face + c.page.tile))]
 					.filter((n) => n.name === "img")
 					.map((n) => n.attributes.src),
 			),
@@ -1313,7 +1309,7 @@ describe("Forest table controls on the generated deck", () => {
 				]),
 			);
 			const html = draw(table, engine, cards).question.body;
-			const links = [...listMarkupNodes(parse(html))].filter(
+			const links = [...listMarkupNodes(parseHtml(html))].filter(
 				(node) =>
 					node.name === "a" &&
 					Object.hasOwn(node.attributes, "data-web-search"),
@@ -1351,13 +1347,13 @@ describe("Forest table controls on the generated deck", () => {
 			],
 		);
 		assert.deepEqual(
-			[...listMarkupNodes(parse(view.question.actions))]
+			[...listMarkupNodes(parseHtml(view.question.actions))]
 				.filter((node) => node.name === "button")
 				.map(readTextContent),
 			["Missed", "Right"],
 		);
 		assert.equal(
-			[...listMarkupNodes(parse(view.html))].filter(
+			[...listMarkupNodes(parseHtml(view.html))].filter(
 				(node) => node.name === "li",
 			).length,
 			20,
@@ -1378,7 +1374,9 @@ describe("Forest table controls on the generated deck", () => {
 		const engine = tableFor(flash, cards);
 		const view = draw(opening, engine, cards);
 		const places = (html) =>
-			[...listMarkupNodes(parse(html))].filter((node) => node.name === "li");
+			[...listMarkupNodes(parseHtml(html))].filter(
+				(node) => node.name === "li",
+			);
 		const readCardOf = (place) =>
 			[...listMarkupNodes(place)].find((node) =>
 				node.attributes?.class?.split(" ").includes("card"),
@@ -1565,7 +1563,7 @@ describe("Forest table controls on the generated deck", () => {
 		);
 		const view = draw(table, tableFor(ladder, cards), cards);
 		assert.deepEqual(
-			[...listMarkupNodes(parse(view.question.actions))]
+			[...listMarkupNodes(parseHtml(view.question.actions))]
 				.filter((node) => node.name === "button")
 				.map(readTextContent),
 			["Missed", "Right"],
@@ -1694,7 +1692,9 @@ describe("Forest table controls on the generated deck", () => {
 					} else assert.equal(t.report.reason, "list-met");
 					assert.ok(t.report.misses.length);
 					assert.equal(storedSnapshot(store), null);
-					assert.ok(areas.some((area) => history.readAnsweredIds(area).length));
+					assert.ok(
+						areas.some((area) => history.buildAnsweredIds(area).length),
+					);
 				},
 			);
 		}
@@ -1716,7 +1716,7 @@ describe("Forest table controls on the generated deck", () => {
 					state,
 					drawing: group.drawing,
 				});
-				const links = [...listMarkupNodes(parse(viewMarkup(view)))].filter(
+				const links = [...listMarkupNodes(parseHtml(viewMarkup(view)))].filter(
 					(n) => n.name === "a" && n.attributes.target === "_blank",
 				);
 				const webSearches = links.filter((node) =>
@@ -1757,7 +1757,7 @@ describe("Forest table controls on the generated deck", () => {
 					.filter((row) => row.game === game.id)
 					.map(({ state }) => ({ page: "cloudforest/index.html", state }));
 				const rows = [
-					...readSourceRecord(read("pages.mjs", site)).states,
+					...readSiteRegistry("cloudforest").states,
 					...(isReviewAddressMode(process.env) ? ends : []),
 				].filter((row) => {
 					const q = new URLSearchParams(row.state);

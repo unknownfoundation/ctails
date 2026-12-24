@@ -10,7 +10,7 @@ it("routes the motion to the active table's animation clock", () => {
 		["features/table/managers/motion-lifecycle.mjs"],
 		"startAnimation",
 		{
-			motionBusy: true,
+			isMotionBusy: true,
 			hasAnimationSupport: () => true,
 			readMilliseconds: () => 320,
 			readToken: () => "ease-out",

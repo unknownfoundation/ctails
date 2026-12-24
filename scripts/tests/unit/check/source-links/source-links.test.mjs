@@ -13,7 +13,7 @@ import {
 it("runs the source law without a selector on a product build", async () => {
 	const root = {
 		[EXCEPTIONS]: [],
-		"src/cloudballoon/pages/config.mjs": {},
+		"src/cloudballoon/build/config.mjs": {},
 		[PAGE]:
 			'<a href="index.html">Balloon</a><a href="https://example.org/">Guide</a>',
 	};

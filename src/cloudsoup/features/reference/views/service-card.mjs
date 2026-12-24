@@ -1,12 +1,12 @@
 // A service's card leads from its definition through the decisions a reader makes.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { ICON_PLATE_PIXELS } from "../consts/icon-sizes.mjs";
-import { LINE_PICTURE } from "../consts/record-kinds.mjs";
+import { LINE_KIND_PICTURE } from "../consts/record-kinds.mjs";
 import { buildCardFacts } from "../engine/card-facts.mjs";
 import { buildCardHeading } from "../engine/card-heading.mjs";
 import { buildNameExpansion } from "../engine/name-expansion.mjs";
 import { buildRetirementNotes } from "../engine/retirement-notes.mjs";
-import { renderKindMark } from "./kind-mark.mjs";
+import { renderPanelKindMark } from "./kind-mark.mjs";
 import { renderDetailSection } from "./section.mjs";
 
 // the parts of a card's ids: its name, its closing parts' notes, its figures
@@ -132,7 +132,6 @@ function buildCardHeadingView({
 		return `${expansion.lead ? `<span class="pre">${formatHtmlText(expansion.lead)}</span>` : ""}${words.join(" ")}${formatHtmlText(expansion.tail)}`;
 	}
 
-	// Keep the dates together so the arrow reads as a move from the service or part to its successor.
 	function renderCardHeading(card, { area, at: pagePath, group }) {
 		const {
 			definitions,
@@ -166,14 +165,14 @@ function buildCardHeadingView({
 			attrs: ' class="former-name"',
 		});
 		return `<header class="head svc-head"><div class="masthead"><div class="title-row"><div class="plate">${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<h1 id="${buildDomId(card.id, NAME)}" tabindex="-1"${description}>${name}</h1>${alias}</div></div>${renderField(group.name, { tag: "h2", attrs: ' class="soup-tabs"' })}</div>${buildRetirementNotes(card).map(renderRetirementNote).join("")}<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>
-<div class="defs">${renderKindMark("what")}${definitionsMarkup}${formerNames}</div>${renderPicture(card, pagePath)}</header>`;
+<div class="defs">${renderPanelKindMark("what")}${definitionsMarkup}${formerNames}</div>${renderPicture(card, pagePath)}</header>`;
 	}
 
 	// The name remains readable when a feature has no corresponding entry in the register.
 	// The picture's text reserves a place for its drawing.
 	function renderPicture(card, pagePath) {
 		if (!card.pictures.length) return "";
-		return `<div class="pic"><div class="pic-text">${card.pictures.map((line) => renderStatementLine(line, { at: pagePath, className: LINE_PICTURE })).join("")}</div></div>`;
+		return `<div class="pic"><div class="pic-text">${card.pictures.map((line) => renderStatementLine(line, { at: pagePath, className: LINE_KIND_PICTURE })).join("")}</div></div>`;
 	}
 	return renderCardHeading;
 }
@@ -282,7 +281,7 @@ export function buildServiceCard({
 			: "";
 		const nameId = buildDomId(card.id, NAME);
 		const marks = present.length
-			? `<nav class="marks" aria-labelledby="${nameId}"><ul>${present.map(({ kind, id, label }) => `<li><a data-kind="${kind}" href="#${id}">${renderKindMark(kind)}${renderLabelledWord(label)}</a></li>`).join("")}</ul></nav>`
+			? `<nav class="marks" aria-labelledby="${nameId}"><ul>${present.map(({ panelKind, id, label }) => `<li><a data-kind="${panelKind}" href="#${id}">${renderPanelKindMark(panelKind)}${renderLabelledWord(label)}</a></li>`).join("")}</ul></nav>`
 			: "";
 		const panels = otherPanels.map((entry) =>
 			renderPanel(entry, card, pagePath),

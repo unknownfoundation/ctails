@@ -45,7 +45,7 @@ export const readLayoutCardId = (element) => element.dataset.card;
 
 export const isOpeningDeal = (table) => table.hasAttribute(OPENING_DEAL);
 
-export function measureCloudClearance({ page, table, findElement }) {
+export function readCloudClearance({ page, table, findElement }) {
 	const words = [];
 	const walk = page.createTreeWalker(
 		findElement(TABLE_TITLE, table),

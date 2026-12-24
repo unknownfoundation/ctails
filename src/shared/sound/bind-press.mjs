@@ -1,6 +1,6 @@
-// Interface controls share a soft press. Games and quizzes supply their own choice sounds.
 // Opening an external link or selecting text has no in-page action to announce.
 import { SOUND_SWITCH } from "./sound-preference.mjs";
+import { isInSiteBar } from "../navigation/bind-site-bar.mjs";
 
 const PRESS = "press";
 const CONTROL =
@@ -28,7 +28,7 @@ export const bindPress = (sound) => {
 
 			if (
 				!control ||
-				control.closest(".fam") ||
+				isInSiteBar(control) ||
 				control.target === "_blank" ||
 				control.disabled ||
 				control.getAttribute("aria-disabled") === "true"

@@ -14,7 +14,7 @@ function selectFigureColumns(table) {
 	);
 }
 
-function resolveComparisonCellKind(value, column, hasFigures) {
+function resolveComparisonCellForm(value, column, hasFigures) {
 	if (value === null) return "nil";
 	if (column.kind === FLAG && value.flag !== null) return "yes-no";
 	return hasFigures && Number.isFinite(value.maximum) ? "num" : "txt";
@@ -40,7 +40,7 @@ export function buildComparisonTable(
 			return {
 				value,
 				column,
-				kind: resolveComparisonCellKind(
+				cellForm: resolveComparisonCellForm(
 					value,
 					column,
 					figureColumnsByIndex[index],

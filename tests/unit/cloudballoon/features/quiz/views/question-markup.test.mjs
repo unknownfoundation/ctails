@@ -9,7 +9,7 @@ import {
 } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
-import { formatWord } from "../../../../../../src/cloudballoon/pages/locales.mjs";
+import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
 import { checkBalloonVerdictLinks } from "../../../../../browser/cloudballoon/addresses/balloon-review.mjs";
 import { balloonActionCases } from "../../../../../browser/cloudballoon/addresses/balloon.mjs";
 

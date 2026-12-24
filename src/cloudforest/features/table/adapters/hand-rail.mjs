@@ -1,4 +1,6 @@
-export const isHandScrollable = (hand) => hand.hasAttribute("data-hand-scroll");
+import { HAND_SCROLL_ATTRIBUTE } from "../consts/table-markup.mjs";
+export const isHandScrollable = (hand) =>
+	hand.hasAttribute(HAND_SCROLL_ATTRIBUTE);
 
 export const readHandOffset = (hand) => hand.scrollLeft;
 
@@ -8,7 +10,7 @@ export const isHandDragCaptured = (hand, pointer) =>
 export const readHandDragFontSize = (root) =>
 	parseFloat(getComputedStyle(root).fontSize);
 
-export function startHandDrag(hand, pointer) {
+export function writeHandDragCapture(hand, pointer) {
 	hand.setPointerCapture(pointer);
 	hand.setAttribute("data-hand-drag", "");
 }

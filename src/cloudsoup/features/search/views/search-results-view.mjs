@@ -1,3 +1,7 @@
+import {
+	SEARCH_LOADING_STATE,
+	SEARCH_LOADING_DISMISSED,
+} from "../consts/search-hooks.mjs";
 import { renderSearchGroup } from "./search-result-group.mjs";
 
 export function bindSearchResultsView({
@@ -55,7 +59,7 @@ export function bindSearchResultsView({
 		paintLoadState(state) {
 			drop.dataset.partState = state;
 			searchLoading.hidden =
-				state !== "loading" && state !== "loading-dismissed";
+				state !== SEARCH_LOADING_STATE && state !== SEARCH_LOADING_DISMISSED;
 		},
 		paintQuery(query) {
 			find.value = query;

@@ -323,7 +323,7 @@ const readSpecialMarkupTag = (html, at) => {
 	return null;
 };
 
-export const parse = (html) => {
+export const parseHtml = (html) => {
 	const root = buildElement("#document", {
 		attributes: {},
 		parent: null,

@@ -12,7 +12,7 @@ it("weighs a loader part by its physical bytes using the supplied budget module"
 	t.after(stopFixtureTrees);
 	const root = buildCheckFixtureTree({
 		[BUDGET_PATH]: { default: 8, sites: {} },
-		"src/nimbus/pages/config.mjs": {
+		"src/nimbus/build/config.mjs": {
 			parts: { out: "nimbus/parts", files: [{ name: "test" }] },
 		},
 		"dist/nimbus/index.html": "Page",

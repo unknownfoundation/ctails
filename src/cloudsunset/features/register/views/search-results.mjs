@@ -1,4 +1,6 @@
 // Draw matches, the status line and the years temporarily opened by the finder.
+import { QUIET_FOCUS_ATTRIBUTE } from "../../../../shared/consts/focus.mjs";
+
 export function paintSearchMatches(rows, matches) {
 	rows.forEach((row, index) => {
 		row.hidden = !matches[index];
@@ -25,9 +27,9 @@ export function paintSearchStatus(
 }
 
 export const paintQuietFocus = (target, quiet) =>
-	target.toggleAttribute("data-quiet-focus", quiet);
+	target.toggleAttribute(QUIET_FOCUS_ATTRIBUTE, quiet);
 export const paintQuietFocusEnd = (target) =>
-	target.removeAttribute("data-quiet-focus");
+	target.removeAttribute(QUIET_FOCUS_ATTRIBUTE);
 export function paintSearchName(row, name) {
 	row.dataset.name = name;
 }

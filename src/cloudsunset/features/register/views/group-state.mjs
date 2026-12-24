@@ -1,13 +1,16 @@
 // Move the existing rows so open cards and their controls survive a regroup.
-import { SUBGROUP_WHEN } from "../consts/register-selectors.mjs";
+import {
+	SUBGROUP_WHEN,
+	NO_TIME_ATTRIBUTE,
+} from "../consts/register-selectors.mjs";
 
 export function paintSubgroup(subgroup, rows, empty) {
 	subgroup.list.append(...rows);
-	subgroup.section.toggleAttribute("data-notime", empty);
+	subgroup.section.toggleAttribute(NO_TIME_ATTRIBUTE, empty);
 }
 
 export const paintVersionsEmpty = (target, empty) =>
-	target.toggleAttribute("data-notime", !empty);
+	target.toggleAttribute(NO_TIME_ATTRIBUTE, !empty);
 
 export function paintVersionsAhead(target, label, urgency) {
 	target.querySelector(SUBGROUP_WHEN).textContent = label;

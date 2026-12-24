@@ -1,0 +1,17 @@
+@keyframes page-step-forward {
+	from {
+		opacity: 0;
+		transform: translateX(var(--s-6));
+	}
+}
+@keyframes page-step-back {
+	from {
+		opacity: 0;
+		transform: translateX(calc(var(--s-6) * -1));
+	}
+}
+@keyframes fir-grow {
+	from {
+		transform: scale(0.5, 0);
+	}
+}

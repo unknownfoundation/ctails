@@ -2,6 +2,17 @@
 import {
 	STATE_QUESTION,
 	VERDICT_RIGHT,
+	PHASE_CHOOSE,
+	PHASE_READY,
+	PHASE_SHOWN,
+	PHASE_JUDGED,
+	PHASE_OWING,
+	PHASE_REMOVE,
+	PHASE_SUIT,
+	ACTION_NEXT,
+	ACTION_REMOVE,
+	ACTION_PLAY,
+	EVENT_DECK_EMPTIED,
 } from "../../../consts/game-vocabulary.mjs";
 import { isDeckSupplyDue } from "./deck/card-deck.mjs";
 import {
@@ -9,44 +20,48 @@ import {
 	requireDeckSupply,
 	dealRankedDeck,
 } from "./deck/card-deck.mjs";
-import { bindQuestion } from "./questions/question-ledger.mjs";
+import { applyQuestionBinding } from "./questions/question-ledger.mjs";
 import { formatHandZone, listSeatsFromStarter } from "./hands.mjs";
 
 export function listCycleActions(table, rule, access) {
 	const seat = table.turnSeat;
 	const hand = table.zones[formatHandZone(seat)];
 	switch (table.phase) {
-		case "owing":
+		case PHASE_OWING:
 			return [{ type: "draw", seat }];
-		case "choose": {
+		case PHASE_CHOOSE: {
 			const playable = hand.filter((id) => rule.fits(table, id));
 			return playable.length
-				? playable.map((id) => ({ type: "play", seat, id }))
+				? playable.map((id) => ({ type: ACTION_PLAY, seat, id }))
 				: [{ type: "draw", seat }];
 		}
-		case "ready":
+		case PHASE_READY:
 			return rule.sources(table, access);
-		case "judged":
+		case PHASE_JUDGED:
 			return [
-				{ type: "next", seat, ...(!table.ladder && { id: table.question.id }) },
+				{
+					type: ACTION_NEXT,
+					seat,
+					...(!table.ladder && { id: table.question.id }),
+				},
 			];
-		case "remove":
-			return hand.map((id) => ({ type: "remove", seat, id }));
-		case "suit":
+		case PHASE_REMOVE:
+			return hand.map((id) => ({ type: ACTION_REMOVE, seat, id }));
+		case PHASE_SUIT:
 			return table.rules.shared.deck.playSuits.map((suit) => ({
 				type: "nameSuit",
 				seat,
 				suit,
 			}));
 		case STATE_QUESTION:
-		case "shown":
+		case PHASE_SHOWN:
 			return [];
 		default:
 			throw new Error("Unknown resting phase " + table.phase);
 	}
 }
 
-export function startCycle(table, rule, play, prepared) {
+export function applyCycleOpening(table, rule, play, prepared) {
 	table.owed = Object.fromEntries(table.seats.map(({ id }) => [id, []]));
 	table.rebuilds = 0;
 	table.cardQuestions = {};
@@ -64,7 +79,7 @@ export function applyCycleAction(table, action, rule, play) {
 	switch (action.type) {
 		case "draw":
 			return drawOwedCard(table, rule, play);
-		case "play": {
+		case ACTION_PLAY: {
 			// a Collect card stays in the hand while it is asked: a right answer gives it up, a miss keeps it
 			if (table.collect) {
 				table.askedThisTurn = true;
@@ -85,10 +100,10 @@ export function applyCycleAction(table, action, rule, play) {
 		}
 		case "verdict":
 			return applyVerdict(table, action, rule);
-		case "next":
+		case ACTION_NEXT:
 			return advanceCycle(table, rule, play);
 		case "nameSuit":
-		case "remove":
+		case ACTION_REMOVE:
 			if (rule.applyAfterVerdictChoice(table, action, play))
 				return applyClosedCycleTurn(table, rule, play);
 			return;
@@ -106,15 +121,15 @@ function applyOpenedCycleTurn(table, rule, play) {
 	table.takenThisTurn = 0;
 	table.askedThisTurn = false;
 	table.phase = table.owed[table.turnSeat].length
-		? "owing"
+		? PHASE_OWING
 		: table.collect
-			? "ready"
-			: "choose";
+			? PHASE_READY
+			: PHASE_CHOOSE;
 	applyDueSupply(table, rule, play);
 	if (!table.endReason) play.applyEvent("turnOpened", { seat: table.turnSeat });
 }
 
-function checkFinishers(table, rule, play) {
+function applyFinishers(table, rule, play) {
 	if (table.results.at(-1)?.outcome !== VERDICT_RIGHT) return;
 	const winners = rule.wins(table);
 	if (!winners.length) return;
@@ -138,7 +153,7 @@ function applyClosedCycleTurn(table, rule, play, next) {
 	table.completedTurns++;
 	const seat = table.turnSeat;
 	if (table.lastCard) table.lastCard.pending = null;
-	checkFinishers(table, rule, play);
+	applyFinishers(table, rule, play);
 	const round = table.finishingRound;
 	if (round) {
 		round.toPlay = round.toPlay.filter((id) => id !== seat);
@@ -156,7 +171,7 @@ function applyClosedCycleTurn(table, rule, play, next) {
 
 function applyEmptyDeckEvent(table, play) {
 	if (!table.zones.deck.length)
-		play.applyEvent("deckEmptied", { decksLeft: countDecksLeft(table) });
+		play.applyEvent(EVENT_DECK_EMPTIED, { decksLeft: countDecksLeft(table) });
 }
 
 function drawOwedCard(table, rule, play) {
@@ -166,21 +181,21 @@ function drawOwedCard(table, rule, play) {
 	const hand = table.zones[formatHandZone(seat)];
 	const id = table.zones.deck.shift();
 	hand.push(id);
-	if (!table.collect) bindQuestion(table, id, play.random);
+	if (!table.collect) applyQuestionBinding(table, id, play.random);
 	table.takenThisTurn++;
 	play.applyEvent("drew", { seat, id, count: hand.length });
 	applyEmptyDeckEvent(table, play);
 	if (debt && --debt.count === 0) owed.shift();
 	if (!owed.length && table.askedThisTurn)
 		return applyClosedCycleTurn(table, rule, play);
-	table.phase = owed.length ? "owing" : "choose";
+	table.phase = owed.length ? PHASE_OWING : PHASE_CHOOSE;
 	applyDueSupply(table, rule, play);
 }
 
 function applyVerdict(table, action, rule) {
 	const row = action.rows[0];
 	rule.applyVerdict?.(table, row);
-	table.phase = "judged";
+	table.phase = PHASE_JUDGED;
 }
 
 function advanceCycle(table, rule, play) {
@@ -190,7 +205,7 @@ function advanceCycle(table, rule, play) {
 		rule.applyVerdictAcknowledgement?.(table, row, play) ?? {};
 	if (awaitsChoice) return;
 	if (table.owed[table.turnSeat].length) {
-		table.phase = "owing";
+		table.phase = PHASE_OWING;
 		return applyDueSupply(table, rule, play);
 	}
 	return applyClosedCycleTurn(table, rule, play, next);

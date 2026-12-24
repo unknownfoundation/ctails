@@ -4,10 +4,13 @@ import {
 	NAME_INPUT,
 	PORTRAIT_OPTION,
 	SET_NEXT,
+	SETUP_DIALOG_ID,
+	PORTRAIT_CHOICES_ID,
+	GAME_OPEN,
 } from "../consts/setup-markup.mjs";
 export function readSetupControls(page, selectElements) {
-	const dialog = page.getElementById("set");
-	const portraits = page.getElementById("portrait-choices");
+	const dialog = page.getElementById(SETUP_DIALOG_ID);
+	const portraits = page.getElementById(PORTRAIT_CHOICES_ID);
 	return {
 		dialog,
 		portraits,
@@ -38,7 +41,7 @@ export const readSetupPortraits = (dialog, selectElements) =>
 export const readAssignedAnimal = (image) => image.dataset.animal;
 
 export const readGameCard = (setup, findElement, game) =>
-	findElement('.game[data-game="' + game + '"] .g-open', setup);
+	findElement('.game[data-game="' + game + '"] ' + GAME_OPEN, setup);
 
 export const readSetupDialogHeading = (page, section = "set") =>
 	page.getElementById(section + "-h");
@@ -51,9 +54,9 @@ export const isSetupOpenerAvailable = (page, opener) =>
 export const readOpenerPortrait = (opener, findElement) =>
 	findElement("img", opener);
 
-export function writeGameChoiceListener(setup, choose) {
+export function bindGameChoiceListener(setup, choose) {
 	setup?.addEventListener("click", (event) => {
-		const opener = event.target.closest(".g-open");
+		const opener = event.target.closest(GAME_OPEN);
 		if (opener) choose(opener.dataset.game, opener);
 	});
 }
@@ -61,7 +64,7 @@ export function writeGameChoiceListener(setup, choose) {
 export const readSuggestedNames = (dialog) =>
 	(dialog.dataset.names || "").split("|").filter(Boolean);
 
-export function writeSetupFieldListeners(
+export function bindSetupFieldListeners(
 	dialog,
 	selectElements,
 	seatsParameter,
@@ -96,7 +99,7 @@ export function writeSetupFieldListeners(
 	});
 }
 
-export function writePortraitChoiceListeners(
+export function bindPortraitChoiceListeners(
 	dialog,
 	choices,
 	selectElements,
@@ -121,7 +124,7 @@ export const readNameSuggestions = (dialog, selectElements, field) => ({
 		.map(readNameOfField),
 });
 
-export function writePlayerNameListeners(
+export function bindPlayerNameListeners(
 	dialog,
 	findElement,
 	selectElements,

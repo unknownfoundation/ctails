@@ -4,7 +4,7 @@ import { resolveLayoutSettings } from "../../../../src/cloudforest/engine/layout
 import {
 	startPageSettings,
 	tableLayout,
-} from "../../../../src/cloudforest/pages/page-settings.mjs";
+} from "../../../../src/cloudforest/build/content/page-settings.mjs";
 
 it("merges nested settings in layer order, replaces lists, and reuses a record after other requests", () => {
 	const settings = {

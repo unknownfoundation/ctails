@@ -1,7 +1,7 @@
 // The home panel can cover the sky with its empty space. Use the drawings' bounds there while leaving controls
 // and the masthead to their own listeners. The score aerostat is drawn over the sun where they meet.
 import {
-	findElement,
+	readQuizElement,
 	css,
 	readDurationMilliseconds,
 	sound,
@@ -34,9 +34,9 @@ function findSkyPress(event) {
 		: null;
 }
 
-export function bindSkyPress(readReportScreen) {
-	skyAerostat = findElement(".flyer .aero");
-	skySun = findElement(".sun");
+export function bindSkyPress(resolveReportFlightScreen) {
+	skyAerostat = readQuizElement(".flyer .aero");
+	skySun = readQuizElement(".sun");
 	startBurn = buildBurner(skyAerostat, {
 		css,
 		readDurationMilliseconds,
@@ -56,7 +56,7 @@ export function bindSkyPress(readReportScreen) {
 			return;
 		}
 		if (isSunMoving()) return;
-		const screen = readReportScreen();
+		const screen = resolveReportFlightScreen();
 		if (screen === "summit") {
 			const turns = rays
 				.getAnimations()

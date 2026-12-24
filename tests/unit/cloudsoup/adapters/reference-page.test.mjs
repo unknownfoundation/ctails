@@ -1,7 +1,18 @@
+import {
+	LINK,
+	OVERVIEW_SERVICE_LINK,
+	SIDE,
+	DRAWER,
+	TOPBAR,
+	SERVICES,
+	SEARCH_OPEN,
+	SEARCH,
+	MAST,
+} from "../../../../src/cloudsoup/consts/page-selectors.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { focusWithoutRing } from "../../../../src/cloudsoup/adapters/reference-page.mjs";
-import { buildReadingLayout } from "../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
+import { buildReadingControls } from "../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
 import { mountReference } from "../../../support/cloudsoup/mount-reference.mjs";
 
 it("returns the bound controls by role", (context) => {
@@ -16,13 +27,13 @@ it("returns the bound controls by role", (context) => {
 		[page.siteBar, ".fam"],
 		[page.main, "#main"],
 		[page.side, "#side"],
-		[page.bar, "#bar"],
+		[page.cardNavigationBar, "#bar"],
 		[page.topbar, "#topbar"],
 		[page.foot, "#foot"],
 		[page.search, "#search"],
 		[page.find, "#find"],
 		[page.drop, "#drop"],
-		[page.view, ".overview"],
+		[page.readingElement, ".overview"],
 		[page.mastheadElement, "#mast"],
 		[page.sideMastheadSlot, ".side-column-top"],
 		[page.phoneMastheadSlot, ".phone-head-masthead"],
@@ -30,7 +41,7 @@ it("returns the bound controls by role", (context) => {
 		[page.app, ".app"],
 	])
 		assert.equal(element, document.querySelector(selector), selector);
-	assert.equal(page.narrow.matches, false);
+	assert.equal(page.narrowScreenCondition.matches, false);
 	assert.equal(page.navigation.type, "navigate");
 	assert.equal(page.isReturning, false);
 });
@@ -45,7 +56,7 @@ it("applies the reading heading's quiet focus until the heading blurs", (context
 		focus = options;
 		focusHeading();
 	};
-	buildReadingLayout(page, {}).focusTargetHeading(section);
+	buildReadingControls(page, {}).focusTargetHeading(section);
 	assert.equal(document.activeElement, heading);
 	assert.equal(heading.getAttribute("tabindex"), "-1");
 	assert.equal(heading.hasAttribute("data-quiet"), true);
@@ -86,4 +97,16 @@ it("resolves an encoded reading target inside the view and rejects an unrelated 
 	);
 	assert.equal(page.resolveViewFragment("#about-heading"), null);
 	assert.equal(page.resolveViewFragment("#%"), null);
+});
+
+it("the shared page selectors keep their delivered values", () => {
+	assert.equal(LINK, "a[href]");
+	assert.equal(OVERVIEW_SERVICE_LINK, "a.ov-name");
+	assert.equal(SIDE, "#side");
+	assert.equal(DRAWER, "#drawer");
+	assert.equal(TOPBAR, "#topbar");
+	assert.equal(SERVICES, "#services");
+	assert.equal(SEARCH_OPEN, "#search-open");
+	assert.equal(SEARCH, "#search");
+	assert.equal(MAST, "#mast");
 });

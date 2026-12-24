@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
-import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/pages/paths.mjs";
-import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/build/paths.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
 import { built, cardArticle } from "../../support/cloudsoup/page-records.mjs";
@@ -121,7 +121,7 @@ it("OW.03 each retired S3 feature names the feature once and links to Sunset", (
 
 it("OW.04 every Soup Search the web button has its outward mark", () => {
 	const links = [
-		...listMarkupNodes(parse(built(cardPage("storage", s3.id)))),
+		...listMarkupNodes(parseHtml(built(cardPage("storage", s3.id)))),
 	].filter((node) => node.attributes?.["data-web-search"]);
 	assert.ok(links.length);
 	assert.ok(

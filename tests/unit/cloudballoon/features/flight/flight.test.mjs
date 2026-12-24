@@ -25,7 +25,10 @@ it("connects the sky pointer and masthead press", (test) => {
 		globals: { requestAnimationFrame() {} },
 	});
 	document.addEventListener = element("document").addEventListener;
-	bindFlight({ shouldPartClouds: false, readReportScreen: () => "ordinary" });
+	bindFlight({
+		shouldPartClouds: false,
+		resolveReportFlightScreen: () => "ordinary",
+	});
 	assert.deepEqual(events, [
 		["logo", "animationend"],
 		["logo drawing", "click"],

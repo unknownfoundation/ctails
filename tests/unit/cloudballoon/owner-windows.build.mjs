@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 
 const dir = new URL("../../../dist/cloudballoon/", import.meta.url);
 const html = readFileSync(new URL("index.html", dir), "utf8");
@@ -15,7 +15,7 @@ it("the question card uses the same inset above and below", () => {
 });
 
 it("the answer has its reading above the footer, which stays at the foot of the screen", () => {
-	const page = [...listMarkupNodes(parse(html))];
+	const page = [...listMarkupNodes(parseHtml(html))];
 	const card = page.find(
 		(node) => has(node, "card-surface") && has(node.parent, "question"),
 	);
@@ -35,7 +35,7 @@ it("the answer has its reading above the footer, which stays at the foot of the 
 });
 
 it("the ordinary report puts quiet Retry left of main Start new", () => {
-	const pane = [...listMarkupNodes(parse(html))].find((node) =>
+	const pane = [...listMarkupNodes(parseHtml(html))].find((node) =>
 		has(node, "end-ordinary"),
 	);
 	const row = [...listMarkupNodes(pane)].find((node) =>
@@ -56,7 +56,7 @@ it("the ordinary report puts quiet Retry left of main Start new", () => {
 });
 
 it("the verdict reads through its source chips without an inner clipping box", () => {
-	const page = [...listMarkupNodes(parse(html))];
+	const page = [...listMarkupNodes(parseHtml(html))];
 	assert.ok(page.find((node) => has(node, "question-reading")));
 	assert.doesNotMatch(css, /\.question-reading\s*\{[^}]*overflow/);
 	assert.doesNotMatch(css, /\.has-verdict[^{}]*\{[^}]*max-block-size/);

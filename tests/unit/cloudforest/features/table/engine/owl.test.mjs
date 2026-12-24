@@ -7,7 +7,7 @@ import {
 	calculateOwlPeekDelay,
 	findOwlPromptKey as tableOwlKey,
 } from "../../../../../../src/cloudforest/features/table/engine/owl.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 
 it("names a missed answer before a lawful Continue action", () => {
 	assert.equal(

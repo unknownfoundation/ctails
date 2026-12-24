@@ -1,5 +1,5 @@
 // Play and reload a table through the page's session.
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { buildTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -7,8 +7,8 @@ import { buildPlaySession } from "../../../../../../src/cloudforest/features/tab
 import {
 	forest,
 	ruleBook,
-} from "../../../../../../src/cloudforest/pages/page-data.mjs";
-import { buildAreaCardRecords } from "../../../../../../src/cloudforest/pages/game-data.mjs";
+} from "../../../../../../src/cloudforest/build/content/page-data.mjs";
+import { buildAreaCardRecords } from "../../../../../../src/cloudforest/build/content/game-data.mjs";
 import { buildAnswerHistory } from "../../../../../../src/cloudforest/adapters/answer-history.mjs";
 import {
 	buildCheckpointStore,
@@ -16,9 +16,9 @@ import {
 	storeFixture,
 } from "../../../../../support/cloudforest/fixtures.mjs";
 import { buildTableSettings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
-import { ladderGame as ladder } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { flashGame as flash } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { lastCardGame } from "../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { lastCardGame } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
 import { makeDeck } from "../../../../../support/cloudforest/board-game-position.mjs";
 import {
@@ -75,7 +75,7 @@ describe("Forest play session", () => {
 					buildPlaySession({
 						engine,
 						keeper,
-						history,
+						answerHistory: history,
 						preferences: buildTableSettings({ store }),
 						areaOf: (id) => cards.find((card) => card.id === id).area,
 						now: () => instant,
@@ -192,7 +192,7 @@ describe("Forest play session", () => {
 					assert.equal(new Set(reveals.map((e) => e.id)).size, reveals.length);
 				for (const { area, id } of reveals)
 					assert.equal(
-						history.readAnsweredIds(area).includes(id),
+						history.buildAnsweredIds(area).includes(id),
 						page.table.results.some(
 							(row) => row.id === id && row.outcome === "right",
 						),
@@ -294,7 +294,7 @@ describe("Forest play session", () => {
 			engine,
 			keeper,
 			preferences,
-			history,
+			answerHistory: history,
 			areaOf: (id) => cards.find((card) => card.id === id).area,
 			now: () => instant,
 			opening: () => ({ seed: 7, tableId: "flash-table" }),

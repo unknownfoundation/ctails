@@ -14,7 +14,7 @@ const siteSourceFolder = fileURLToPath(
 	new URL("../../../../src/cloudforest/", import.meta.url),
 );
 const SOURCE_FOLDERS = [
-	"pages",
+	"build",
 	"features",
 	"shared",
 	"adapters",
@@ -28,7 +28,7 @@ const CARD_COMPONENT = "shared/card.mjs";
 
 // the files that read a field of a card's service, each for a job that is not a caption
 const FILES_READING_SERVICE_IS_ANSWER = [
-	"pages/game-data.mjs",
+	"build/content/game-data.mjs",
 	"features/table/managers/board-presentation.mjs",
 ];
 const FILES_READING_SERVICE_NAME = [

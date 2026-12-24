@@ -31,10 +31,10 @@ Use the [product build](#build-a-product) from a fresh checkout. Run the distrib
 
 Each site's page settings name its output addresses, cascade layer, loadable parts and extra resources. A stylesheet entry holds the ordered direct imports. Component stylesheets have no imports. Tokens are resolved in entry order before bundling. Forest bundles three screen stylesheets alongside its main stylesheet for components, the table and other screens.
 
-- Cloud Soup settings (`src/cloudsoup/pages/config.mjs`)
-- Cloud Balloon settings (`src/cloudballoon/pages/config.mjs`)
-- Cloud Forest settings (`src/cloudforest/pages/config.mjs`)
-- Cloud Sunset settings (`src/cloudsunset/pages/config.mjs`)
+- Cloud Soup settings (`src/cloudsoup/build/config.mjs`)
+- Cloud Balloon settings (`src/cloudballoon/build/config.mjs`)
+- Cloud Forest settings (`src/cloudforest/build/config.mjs`)
+- Cloud Sunset settings (`src/cloudsunset/build/config.mjs`)
 
 Edit the [bundle settings](../../scripts/shared/config/bundles.mjs) to change the browser level. Published and review builds both use minification. Serve the result over HTTP. Script addresses take the first 16 hexadecimal digits of SHA-256 over the delivered bytes.
 

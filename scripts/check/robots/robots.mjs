@@ -8,7 +8,7 @@ import {
 	readRobotsAgents,
 } from "../../../src/shared/build/robots.mjs";
 import { hasRobotsTemplate } from "../../shared/delivery/robots-evidence.mjs";
-import { parse } from "../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../src/shared/build/html.mjs";
 
 const CHECK = "robots";
 
@@ -28,7 +28,7 @@ export const runRobots = (context, loadAgents = readRobotsAgents) => {
 		const agents = loadAgents(root);
 		for (const file of files) {
 			const html = readFileText(file);
-			const metas = findRobotsMetadata(parse(html), agents);
+			const metas = findRobotsMetadata(parseHtml(html), agents);
 			metasRead += metas.length;
 			const namedPaths = new Set(
 				metas

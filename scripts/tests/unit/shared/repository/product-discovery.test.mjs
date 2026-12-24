@@ -23,7 +23,7 @@ for (const [name, ignored] of [
 		const files = {
 			".gitignore": ignored ? "src/local/\n" : "",
 			"src/soup/.keep": "",
-			"src/local/pages.json": {
+			"src/local/page-registry.json": {
 				pages: { "/": {} },
 				states: [{ page: "/", state: "", shows: "Home" }],
 			},
@@ -67,8 +67,8 @@ for (const [name, ignored] of [
 
 it("app discovery lists physical product folders and standalone built products, not the shared folder", () => {
 	const context = buildCheckValues({
-		"src/demo/pages/config.mjs": "{}",
-		"src/other/pages/config.mjs": "{}",
+		"src/demo/build/config.mjs": "{}",
+		"src/other/build/config.mjs": "{}",
 		"src/shared/locales/first.json": "{}",
 		"src/family/features/loader.js": "",
 		"dist/old/index.html": "",

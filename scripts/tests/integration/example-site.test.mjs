@@ -13,7 +13,7 @@ import {
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { after, before, it } from "node:test";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
-import { listMarkupNodes, parse } from "../../../src/shared/build/html.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import { resolveParts } from "../../../src/shared/build/resolve-parts.mjs";
 import { readFamilyWord } from "../../../src/shared/build/words.mjs";
@@ -154,7 +154,7 @@ it("publishes only JavaScript files with their content hash in the address", () 
 it("writes delivered script addresses into the page and the loader lists", () => {
 	const page = join(dist, PRODUCT, "index.html");
 	const html = readFileSync(page, "utf8");
-	const addresses = [...listMarkupNodes(parse(html))].flatMap(
+	const addresses = [...listMarkupNodes(parseHtml(html))].flatMap(
 		({ name, attributes }) =>
 			[
 				name === "script" && attributes?.src,

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { calculateFlightDisplacement } from "../../../../../../src/cloudforest/features/table/managers/flight-geometry.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
 import "../../../../../../src/cloudforest/features/table/managers/table-motion.mjs";
 
@@ -13,7 +13,7 @@ it("moves between unequal faces by their centres", () => {
 	assert.deepEqual(calculateFlightDisplacement(origin, destination), {
 		x: 0,
 		y: 10,
-		s: 3,
+		scale: 3,
 	});
 });
 

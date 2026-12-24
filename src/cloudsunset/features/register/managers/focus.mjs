@@ -1,7 +1,7 @@
 // Keyboard focus keeps its ring. Pointer focus places only the caret.
 import { isKeyboardInput } from "../../../../shared/keyboard/focus-ring.mjs";
 import {
-	onSearchFocus,
+	bindSearchFocus,
 	readSearchControl,
 	scrollToSearchField,
 } from "../adapters/search-field.mjs";
@@ -12,7 +12,7 @@ import {
 
 export function bindRegisterFocus(isKeyboard = isKeyboardInput) {
 	const searchField = readSearchControl();
-	onSearchFocus(
+	bindSearchFocus(
 		() => {
 			paintQuietFocus(searchField, !isKeyboard());
 			scrollToSearchField();

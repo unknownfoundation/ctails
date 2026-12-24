@@ -1,4 +1,8 @@
 // Answer choices are sampled from the table's replayed random stream.
+import {
+	VERDICT_LATE,
+	ANSWERS_PICK,
+} from "../../../../consts/game-vocabulary.mjs";
 import { requireWrongChoices } from "./choice-supply.mjs";
 import { buildShuffledCards } from "../deck/random-draws.mjs";
 
@@ -40,7 +44,8 @@ export function hasExactPicks(picks, right) {
 }
 
 export function isVerdictConsistentWithPicks(way, row, card, rightVerdict) {
-	if (way !== "pick" || row.outcome === "late") return row.picks.length === 0;
+	if (way !== ANSWERS_PICK || row.outcome === VERDICT_LATE)
+		return row.picks.length === 0;
 	const { right } = card(row.id);
 	return (
 		row.picks.length === right.length &&

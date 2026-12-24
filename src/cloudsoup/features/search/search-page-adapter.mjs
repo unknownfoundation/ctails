@@ -1,15 +1,28 @@
+import { SUNSET_LABEL } from "../../consts/source-words.mjs";
+import {
+	RESULTS,
+	FIND,
+	DROP,
+	FIND_CLEAR,
+	EMPTY,
+	EMPTY_WORD,
+	FOUND,
+	NO_CARDS,
+	SEARCH_STATUS,
+	SEARCH_CLOSE,
+} from "./consts/search-hooks.mjs";
 import {
 	LINK,
 	OVERVIEW_SERVICE_LINK,
-	RESULTS,
-} from "../../adapters/reference-page.mjs";
+	SEARCH,
+} from "../../consts/page-selectors.mjs";
 import { bindSearchPart } from "./load-search-adapter.mjs";
 
 export function readSearchElements(findElement) {
 	return {
-		search: findElement("#search"),
-		find: findElement("#find"),
-		drop: findElement("#drop"),
+		search: findElement(SEARCH),
+		find: findElement(FIND),
+		drop: findElement(DROP),
 		slot: findElement(".search-slot"),
 		isFromResults: (link) => Boolean(link.closest(RESULTS)),
 	};
@@ -60,21 +73,21 @@ export function buildSearchPlacement({
 export function buildSearchPage(page, renderResultFragment) {
 	const { findElement, browser, pageDocument, find, drop, search, root } = page;
 	const controls = {
-		clearSearchButton: findElement("#find-clear"),
+		clearSearchButton: findElement(FIND_CLEAR),
 		drop,
-		empty: findElement("#empty"),
-		emptyWord: findElement("#empty-word"),
-		found: findElement("#found"),
-		noCards: findElement("#no-cards"),
+		empty: findElement(EMPTY),
+		emptyWord: findElement(EMPTY_WORD),
+		found: findElement(FOUND),
+		noCards: findElement(NO_CARDS),
 		pageDocument,
 		results: findElement(RESULTS),
 		root,
 		search,
-		searchStatus: findElement("#search-status"),
+		searchStatus: findElement(SEARCH_STATUS),
 	};
 	const { clearSearchButton, empty, emptyWord, found, noCards, results } =
 		controls;
-	const closeSearchButton = findElement("#search-close");
+	const closeSearchButton = findElement(SEARCH_CLOSE);
 	return {
 		controls,
 		part: bindSearchPart(pageDocument, () => browser.CTales?.parts, drop),
@@ -113,7 +126,7 @@ export function buildSearchPage(page, renderResultFragment) {
 			applyLinkFollow(findElement(OVERVIEW_SERVICE_LINK, results)),
 		followRetirement: () =>
 			applyLinkFollow(
-				findElement('a:has([data-label="source.cloudSunset"])', noCards),
+				findElement(`a:has([data-label="${SUNSET_LABEL}"])`, noCards),
 			),
 	};
 }

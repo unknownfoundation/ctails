@@ -20,7 +20,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-	listPublicProducts,
+	listProductsInBarOrder,
 	SITE_REGISTRY_PATH,
 	readSiteBuildLayout,
 } from "../../../src/shared/build/places.mjs";
@@ -45,7 +45,7 @@ const readLeaf = ({ name, address, header, usages }) => {
 
 const isPublicProduct = (root, product) => {
 	if (!existsSync(join(root, SITE_REGISTRY_PATH)))
-		return listPublicProducts().includes(product);
+		return listProductsInBarOrder().includes(product);
 
 	return readSiteBuildLayout(root).products.includes(product);
 };

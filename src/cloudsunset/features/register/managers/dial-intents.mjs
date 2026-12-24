@@ -3,11 +3,12 @@
 // press without a move is a jump to that day, which the sun travels slowly; a press on the sun while it travels
 // takes it where it is. Back goes back to the day of the check.
 
+import { DRAG_MIN_PX } from "../config/register-layout.mjs";
 import { scheduleFrame } from "../../../adapters/animation-frame.mjs";
 import {
 	focusDial,
-	onBack,
-	onDial,
+	bindDialBack,
+	bindDialInput,
 	readDialDay,
 	readRegister,
 	readRegisterBrowser,
@@ -15,13 +16,10 @@ import {
 import { paintDialHeld } from "../views/dial-state.mjs";
 import {
 	showRegisterDay,
-	show,
-	paintCurrentDayAnnouncement,
+	showDayProjection,
+	showCurrentDayAnnouncement,
 } from "./day-display.mjs";
 import { showRegisterGroups } from "./settle-register.mjs";
-
-// a pointer moved further than this while down is a drag
-const DRAG_MIN_PIXELS = 3;
 
 let isFrameScheduled = false;
 
@@ -33,31 +31,31 @@ const onDialRelease = () => {
 };
 
 export function bindDateDial() {
-	const { checkedIndex, root } = readRegister();
+	const { checkedDayIndex, root } = readRegister();
 	const browser = readRegisterBrowser();
 	isFrameScheduled = false;
 	downX = null;
-	onDial("input", () => {
+	bindDialInput("input", () => {
 		if (isFrameScheduled) return;
 		isFrameScheduled = true;
 		scheduleFrame(() => {
 			isFrameScheduled = false;
-			show(readDialDay());
+			showDayProjection(readDialDay());
 		}, browser);
 	});
-	onDial("change", () => showRegisterGroups(readDialDay()));
-	onDial("pointerdown", (event) => {
+	bindDialInput("change", () => showRegisterGroups(readDialDay()));
+	bindDialInput("pointerdown", (event) => {
 		downX = event.clientX;
 	});
-	onDial("pointermove", (event) => {
-		if (downX !== null && Math.abs(event.clientX - downX) > DRAG_MIN_PIXELS)
+	bindDialInput("pointermove", (event) => {
+		if (downX !== null && Math.abs(event.clientX - downX) > DRAG_MIN_PX)
 			paintDialHeld(root, true);
 	});
 	for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
-		onDial(type, onDialRelease);
-	onBack(() => {
-		showRegisterDay(checkedIndex);
+		bindDialInput(type, onDialRelease);
+	bindDialBack(() => {
+		showRegisterDay(checkedDayIndex);
 		focusDial();
-		paintCurrentDayAnnouncement(checkedIndex);
+		showCurrentDayAnnouncement(checkedDayIndex);
 	});
 }

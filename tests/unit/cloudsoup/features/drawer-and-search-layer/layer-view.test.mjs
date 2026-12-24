@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { bindPhoneLayersView } from "../../../../../src/cloudsoup/features/drawer-and-search-layer/layer-view.mjs";
+import { buildDrawerAndSearchLayerView } from "../../../../../src/cloudsoup/features/drawer-and-search-layer/layer-view.mjs";
 import { mountReference } from "../../../../support/cloudsoup/mount-reference.mjs";
 
 it("leaves the drawer's controls available and releases the rest of the page on close", (context) => {
@@ -13,7 +13,7 @@ it("leaves the drawer's controls available and releases the rest of the page on 
 		main = get("main");
 	const heights = [];
 	root.style.setProperty = (...write) => heights.push(write);
-	const view = bindPhoneLayersView({
+	const view = buildDrawerAndSearchLayerView({
 		behind: [side, main, servicesButton],
 		drawer,
 		root,
@@ -59,7 +59,7 @@ it("exposes only the search layer and restores the supplied side state on close"
 		search = get("search"),
 		main = get("main");
 	const button = get("search-open");
-	const view = bindPhoneLayersView({
+	const view = buildDrawerAndSearchLayerView({
 		behind: [side, main, search],
 		drawer: get("drawer"),
 		root,

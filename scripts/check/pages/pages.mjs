@@ -140,7 +140,7 @@ export const runPages = (context) => {
 			hasPath,
 		);
 		if (!hasPath(file)) {
-			findings.push(`src/${product}: no registry of pages (pages.mjs)`);
+			findings.push(`src/${product}: no registry of pages (page-registry.mjs)`);
 			continue;
 		}
 		const listing = readRegistry(file, context, findings);
@@ -162,8 +162,8 @@ export const runPages = (context) => {
 		checkPageParameters(pageCountsByKind, where, findings);
 	}
 	return buildCheckReport("pages", findings, [
-		[statesRead, "states", "no pages.mjs holds a state"],
-		[pagesRead, "pages", "no pages.mjs describes a page"],
+		[statesRead, "states", "no page-registry.mjs holds a state"],
+		[pagesRead, "pages", "no page-registry.mjs describes a page"],
 	]);
 };
 

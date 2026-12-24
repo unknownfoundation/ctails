@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import "../../../../../../src/cloudforest/features/setup/managers/setup.mjs";
 import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { readSourceRecord } from "../../../../../../src/shared/build/source-record.mjs";
 import "../../../../../../src/cloudforest/features/setup/managers/areas.mjs";
 

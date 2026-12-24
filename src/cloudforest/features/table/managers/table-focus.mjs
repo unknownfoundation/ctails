@@ -1,4 +1,6 @@
 // After a turn the player can act immediately. A key or pointer movement reveals the focus.
+import { GAME_PANEL_SELECTOR_PREFIX } from "../consts/table-markup.mjs";
+import { PHASE_SUIT, ACTION_RESUME } from "../../../consts/game-vocabulary.mjs";
 import {
 	hasPlayableFocus,
 	readActionPicks,
@@ -23,7 +25,7 @@ export function focusAfterTableAction(
 		focusPlay,
 	},
 ) {
-	if (handover || action === "resume") {
+	if (handover || action === ACTION_RESUME) {
 		// Collect offers a neighbouring hand and Flash offers the board.
 		const picks = readActionPicks(table, pickSelector + ":enabled").filter(
 			isVisiblePlayTarget,
@@ -43,10 +45,11 @@ export function focusAfterTableAction(
 	if (isVisiblePlayTarget(drawButton)) return focusPlay(drawButton);
 	let first;
 	if (!tablePosition.rules.game.handSize) {
-		first = readPanelButtons(table, ".g-" + tablePosition.game).find(
-			isVisiblePlayTarget,
-		);
-	} else if (tablePosition.phase === "suit") {
+		first = readPanelButtons(
+			table,
+			GAME_PANEL_SELECTOR_PREFIX + tablePosition.game,
+		).find(isVisiblePlayTarget);
+	} else if (tablePosition.phase === PHASE_SUIT) {
 		first = readActionPicks(table, suitSelector).find(isVisiblePlayTarget);
 	} else {
 		first = readActionPicks(seat, pickSelector + ":enabled").find(

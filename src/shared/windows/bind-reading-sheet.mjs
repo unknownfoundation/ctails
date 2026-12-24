@@ -1,4 +1,15 @@
 // Let the document carry one reading, with native modal behavior after startup.
+export const isOutsideSheet = (event, sheet) => {
+	if (event.target !== sheet) return false;
+	const { left, right, top, bottom } = sheet.getBoundingClientRect();
+	return (
+		event.clientX < left ||
+		event.clientX > right ||
+		event.clientY < top ||
+		event.clientY > bottom
+	);
+};
+
 export const bindReadingSheet = ({
 	dialog,
 	trigger,
@@ -24,17 +35,7 @@ export const bindReadingSheet = ({
 	trigger.addEventListener("click", () => showReadingSheet());
 	close.addEventListener("click", () => dialog.close());
 	dialog.addEventListener("click", (event) => {
-		if (event.target !== dialog) return;
-
-		const { left, right, top, bottom } = dialog.getBoundingClientRect();
-
-		if (
-			event.clientX < left ||
-			event.clientX > right ||
-			event.clientY < top ||
-			event.clientY > bottom
-		)
-			dialog.close();
+		if (isOutsideSheet(event, dialog)) dialog.close();
 	});
 	dialog.addEventListener("close", () => {
 		// The close event from startup can arrive after a direct address opens the modal again.

@@ -5,11 +5,11 @@ import { moveLiveClock } from "../../../../../../support/cloudforest/live-table-
 import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { buildMergedMisses } from "../../../../../../../src/cloudforest/features/table/engine/questions/answer-counts.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	flashGame as flash,
 	ladderGame as ladder,
-} from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+} from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { collectGame as collect } from "../../../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
 	lastCardCards,

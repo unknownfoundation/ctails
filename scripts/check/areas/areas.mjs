@@ -13,7 +13,7 @@ import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { join } from "node:path";
 import {
 	resolveCollapsedText,
-	parse,
+	parseHtml,
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
@@ -93,7 +93,7 @@ const readAreaToggles = (
 ) => {
 	const toggles = [];
 	if (page !== undefined) {
-		for (const node of listMarkupNodes(parse(page))) {
+		for (const node of listMarkupNodes(parseHtml(page))) {
 			const id = node.attributes?.["data-area"];
 			if (node.name !== "button" || id === undefined || id === ALL) continue;
 			toggles.push(id);

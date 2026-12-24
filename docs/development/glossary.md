@@ -13,10 +13,11 @@ Use these terms for the same controls, states and actions across products. The n
 | area | Top-level division of the reference, such as Storage or Compute. It also identifies quiz and game pools. | topic, category |
 | badge | State marker with a shape and a word. |  |
 | bar | Navigation line that carries the product links, maker and sound switch. | strip, nav |
-| choice | An answer a person can pick or a setting they can select. | option, opt, ch |
+| choice | An answer a person can pick. | opt, ch |
 | figure | An animal whole, standing, composed of its parts. | whole |
 | foot | Bottom line carrying the notices, maker link and About. | footer |
 | group | Division of an area, such as Object, Block or File system. | topic, subgroup |
+| legal notice | A notice the foot carries by law or licence; its mark is `data-notice`. |  |
 | masthead | A site's logo and name, large on its home, small elsewhere. | title, lockup |
 | new tab | The words a screen reader hears on a link that opens another tab. | out |
 | place mark | The round mark of a seat's place (1st, 2nd…) on its portrait and on the podium. | medal |
@@ -25,6 +26,7 @@ Use these terms for the same controls, states and actions across products. The n
 | question | What a quiz or a game asks. | q |
 | sound switch | The bar's one button that turns all sound on or off. | mute |
 | status | A service's state in Cloud Sunset's words (retiring, no new customers). |  |
+| timer track | The line along which an answer timer runs down. |  |
 | verdict | Result of an answer, shown as right, wrong or time up. | judge, v, timeout, timeup |
 
 ## Family Parts
@@ -130,6 +132,7 @@ A sitting is one run of the quiz, from the question draw through the end report.
 | `parting-clouds` | The two clouds of the entrance. |
 | `quiz-rows` | The rows of the list of quizzes. |
 | `screens` | The screens one at a time: the home, the question, the end. |
+| setup option | One selectable value on the quiz setup, such as a length; the stored selection is its setting. |
 | `sky-press` | Routes a press to the sun’s rays or the score aerostat’s burner. |
 | `verdict-right`, `verdict-wrong`, `verdict-late` | The verdict's marks. |
 
@@ -139,8 +142,13 @@ A table is the current game and its seats. Forest groups components by setup, ta
 
 | Term | Meaning | Existing spelling |
 |---|---|---|
+| correctly answered | The cards a player has answered right, which Forest keeps per area. The family's answered counts every verdict. | `cloudforest.answered.<area>` in browser storage |
 | creature | One of the animals and the mushroom round the stump. | `critter` in the address, sound and CSS contracts |
 | rank creature | The creature marking a deck rank band. | `creature` in the deck record |
+| seat number | A seat's number, 1 to 4, fixed for a game and counted clockwise round the stump from the bottom seat. | `data-p` in the markup, the seat ID in stored games |
+| bottom seat | Seat 1, the seat at the bottom of the unrotated table. |  |
+| seat order | The seats in seat-number order, clockwise from the bottom seat. |  |
+| seat place | Where a seat is drawn (bottom, left, top, right). The places depend on seat number and seat count and can rotate on a phone, where seat 3 can be drawn at the bottom. | `data-at` |
 
 | Term | Meaning |
 |---|---|
@@ -177,22 +185,25 @@ The register arranges entries around the day selected on the date dial.
 | `address` | The state an address asks for. |
 | `counts` | The counts of the list. |
 | `date-dial` | The date the visitor moves. |
+| `day-display` | The page showing the day chosen on the dial. |
 | `drawing-replay` | A press plays a drawing again. |
 | entry icon | The icon beside a retirement entry, including a site-supplied icon when AWS has none. |
 | `entry-groups` | The groups of the list. |
 | `entry-row`, `entry-card` | An entry's row and the card it opens. |
-| `entry-rows` | A row opened and closed. |
 | `fill-*` | Prefix for a drawing fill. |
-| `focus` | Focus moved by the script. |
+| `focus` | Focus the script moves after a press or an address; the search field's quiet focus is the search's own. |
 | `group-*` | Prefix for one of the register groups’ drawings. |
 | `hero` | The page's first screen. |
 | `heron`, `heron-asleep`, `heron-peck` | The heron of the first screen, asleep at night, and its pecks. |
 | `high-contrast` | The styles for a forced-colours screen. |
 | `next-to-go` | The site's words for what closes soonest. |
+| period | A span of dates inside a section, shown as a tile. |
 | `period-tiles` | A tile a period ahead. |
 | `play-*` | A drawing's motion, by what it does. |
+| `row-disclosure` | A row opened and closed, with its motion. |
 | `search` | The search; one word with Soup's. |
-| `settle-list` | The list settling at the day chosen. |
-| `show-day` | The page showing the day chosen. |
+| section | A top division of the register by status: Shut down, No new customers. Its published IDs keep their spelling. |
+| `settle-register` | The list settling at the day chosen. |
 | `shut-down-line` | The line at the head of Shut down: what has gone by the date chosen. |
 | `time-ruler` | The line's scale of quarters and years. |
+| year group | The entries of one year inside a period. |

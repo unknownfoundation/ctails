@@ -25,16 +25,16 @@ import {
 	readSetupMarkup,
 	readTableMarkup,
 	renderPlainCard,
-} from "../../../src/cloudforest/pages/markup-inputs.mjs";
+} from "../../../src/cloudforest/build/templates/markup-inputs.mjs";
 import {
 	areaNames,
 	ruleBook,
-} from "../../../src/cloudforest/pages/page-data.mjs";
+} from "../../../src/cloudforest/build/content/page-data.mjs";
 import {
 	renderWord,
 	renderWordSpan,
-} from "../../../src/cloudforest/pages/locales.mjs";
-import { renderDrawingUse } from "../../../src/cloudforest/pages/drawings.mjs";
+} from "../../../src/cloudforest/build/content/locales.mjs";
+import { renderDrawingUse } from "../../../src/cloudforest/build/content/drawings.mjs";
 
 export { renderPlainCard as card };
 export const cardCaption = (face, options = {}) =>

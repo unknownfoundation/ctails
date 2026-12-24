@@ -4,7 +4,7 @@ import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs
 import { it } from "node:test";
 import {
 	checkFiguresInWords,
-	checkPage,
+	listPageLabels,
 	checkShownWords,
 } from "../../../../src/shared/build/page-checks.mjs";
 
@@ -19,7 +19,7 @@ it("reports page warnings in reading order within each check and preserves valid
 		'<a href="https://valid.example/" target="_blank" rel="noopener">New tab</a>',
 	].join("\n");
 	const warnings = [];
-	const labels = checkPage(html, {
+	const labels = listPageLabels(html, {
 		name: "page",
 		used: new Set(["known"]),
 		leftBehind: ["left behind"],
@@ -74,7 +74,7 @@ it("allows a bare fragment and requires both protections on an outward link", ()
 	const address = "https://example.invalid/" + "a".repeat(90);
 	const missingTarget = `<a href="${address}" rel="noopener">`;
 	const missingRel = '<a href="https://example.invalid/" target="_blank">';
-	checkPage(
+	listPageLabels(
 		`<a href="#">Start</a>${missingTarget}Long</a>${missingRel}Other</a>`,
 		{
 			used: new Set(),
@@ -93,7 +93,7 @@ it("exempts a missing target when the undrawn marker precedes or follows the lin
 		'<a data-not-drawn href="#first">First</a><a href="#second" class="row" data-not-drawn>Second</a>' +
 		'<a data-not-drawn-extra href="#third">Third</a><a href="#fourth">Fourth</a>';
 
-	checkPage(html, {
+	listPageLabels(html, {
 		used: new Set(),
 		warn: (problem) => {
 			return problems.push(problem);
@@ -111,7 +111,7 @@ it("compares decoded links and IDs, still warning for missing targets", () => {
 		'<a href="#a&amp;b">Link</a><div id="a&amp;b">Target</div>' +
 		'<a href="#c&amp;d">Missing</a><div aria-labelledby="a&amp;b"></div>';
 
-	checkPage(html, {
+	listPageLabels(html, {
 		used: new Set(),
 		warn: (problem) => {
 			return problems.push(problem);

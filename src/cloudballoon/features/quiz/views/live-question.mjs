@@ -1,3 +1,4 @@
+import { writeLiveScore } from "../../../shared/live-score.mjs";
 import {
 	ANSWER,
 	CHOICE,
@@ -18,8 +19,7 @@ export function buildQuestionCardCopy(template) {
 }
 
 export function paintQuestionScore(counters, right, writeWord) {
-	for (const counter of counters)
-		writeWord(counter, "question.right", { n: right });
+	for (const counter of counters) writeLiveScore(counter, right, writeWord);
 }
 
 export function paintQuestionRestart(status, writeWord) {
@@ -55,7 +55,9 @@ export function paintPicks(
 	const confirm = card.querySelector(CONFIRM_TWO);
 	confirm.hidden = confirmHidden;
 	confirm.setAttribute("aria-disabled", String(!canConfirm));
-	writeWord(card.querySelector(".confirm-two > span"), word, { n: picksLeft });
+	writeWord(card.querySelector(`${CONFIRM_TWO} > span`), word, {
+		n: picksLeft,
+	});
 	for (const button of card.querySelectorAll(CHOICE)) {
 		const { isPicked, isCapped } = choices.get(button.dataset.choice);
 		button.dataset.state = isPicked ? "picked" : "rest";

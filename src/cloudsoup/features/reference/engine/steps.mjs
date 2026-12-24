@@ -2,7 +2,7 @@
 import { VIEW_AREA, VIEW_CARD } from "../../../consts/views.mjs";
 
 // areas: the adapted areas, in the index's order, each with its services in the page's order
-function listOrderedViews(areas) {
+function listOrderedReferencePages(areas) {
 	const views = [];
 	for (const area of areas) {
 		views.push(Object.freeze({ kind: VIEW_AREA, area }));
@@ -19,7 +19,7 @@ function isViewOf(view, { kind, id }) {
 }
 
 // Service reading order passes through consecutive cards without stopping on an overview.
-function resolveSteps(views, key) {
+function resolveAdjacentCards(views, key) {
 	const cards = views.filter((view) => view.kind === VIEW_CARD);
 	const cardIndex = cards.findIndex((view) => isViewOf(view, key));
 	if (cardIndex < 0)
@@ -32,4 +32,4 @@ function resolveSteps(views, key) {
 	});
 }
 
-export { listOrderedViews, resolveSteps };
+export { listOrderedReferencePages, resolveAdjacentCards };

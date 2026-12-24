@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildPhoneLayers } from "../../../../../src/cloudsoup/features/drawer-and-search-layer/layer-adapter.mjs";
+import { buildDrawerAndSearchLayers } from "../../../../../src/cloudsoup/features/drawer-and-search-layer/layer-adapter.mjs";
 
 function stop({
 	inert = false,
@@ -16,7 +16,7 @@ function stop({
 	};
 }
 const adapter = (stops) =>
-	buildPhoneLayers({
+	buildDrawerAndSearchLayers({
 		findElement: () => null,
 		selectElements: (selector) =>
 			selector.includes(":not([disabled])")

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildReadingLayout } from "../../../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
+import { buildReadingControls } from "../../../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
 
 it("finds subsequent rows inside the current area and includes the footer", () => {
 	const area = {};
@@ -16,7 +16,7 @@ it("finds subsequent rows inside the current area and includes the footer", () =
 		browser: { Node: { DOCUMENT_POSITION_PRECEDING: 2 } },
 		foot,
 	};
-	assert.deepEqual(buildReadingLayout(page, {}).selectFollowingRows(row), [
+	assert.deepEqual(buildReadingControls(page, {}).selectFollowingRows(row), [
 		after,
 		foot,
 	]);
@@ -33,7 +33,7 @@ it("registers input through the keyboard and through each opening gesture", () =
 		observeInput: (callback) => observed.set("keyboard", callback),
 	};
 	const finish = () => {};
-	buildReadingLayout(page, keyboard).onOpeningGesture(finish);
+	buildReadingControls(page, keyboard).onOpeningGesture(finish);
 	assert.deepEqual(
 		[...observed],
 		[

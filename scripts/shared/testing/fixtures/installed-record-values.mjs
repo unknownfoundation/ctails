@@ -34,7 +34,16 @@ const readInstalledRecords = () => {
 			.filter((entry) => entry.isFile())
 			.map((entry) => relative(ROOT, join(entry.parentPath, entry.name))),
 	);
-	included.push(...PRODUCTS.map((product) => "src/" + product + "/pages.mjs"));
+	for (const product of PRODUCTS) {
+		const folder = "src/" + product + "/";
+		const file = folder + "page-registry.mjs";
+		const registry = readSourceRecord(readFileSync(join(ROOT, file), "utf8"));
+		included.push(file);
+		if (registry.parameterRegistry)
+			included.push(folder + registry.parameterRegistry);
+		for (const name of registry.areaRegistries ?? [])
+			included.push(folder + name);
+	}
 	installed = Object.fromEntries(
 		included.map((file) => [
 			file,

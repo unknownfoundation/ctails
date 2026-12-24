@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { calculateLaidTiltShare } from "../../../../../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import * as desktopLayout from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
 

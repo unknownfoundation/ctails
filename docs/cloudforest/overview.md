@@ -57,7 +57,7 @@ Edit Forest’s labels in its locale namespaces. The [interface words reference]
 | File or Folder | What to Open It For |
 |---|---|
 | [App locales](../../src/cloudforest/locales/) | Edit the game interface and rule sheet text. |
-| [Page registry](../../src/cloudforest/pages.mjs) | Set the addresses and visible review states. |
-| `src/cloudforest/pages/config.mjs` | Set the resources included in the product build. |
+| [Page registry](../../src/cloudforest/page-registry.mjs) | Set the addresses and visible review states. |
+| `src/cloudforest/build/config.mjs` | Set the resources included in the product build. |
 
 The shared table tracks seats, cards and time. Each game applies its own moves and scoring. The [Development Structure](../development/structure.md) explain the app’s build and source layout. See [Build](../development/build.md) for the product’s build and output.

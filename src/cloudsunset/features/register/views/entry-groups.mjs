@@ -1,6 +1,7 @@
 // The groups of the list: each group's head (its drawing, its plate, what its state means), its sub-groups (the
 // quarters ahead, the years of what has ended, the years since no new customers, the versions ahead and those that
 // ended, by year), and at the head of the versions AWS's full schedules.
+import { NO_TIME_ATTRIBUTE } from "../consts/register-selectors.mjs";
 import {
 	GROUP_VERSIONS_AHEAD,
 	GROUP_VERSIONS_NONE,
@@ -11,7 +12,7 @@ import {
 
 const STRONG = ' class="plate-strong"';
 // a sub-group with nothing under it at the day shown stands in the page, out of sight, for the moved day to fill
-const EMPTY = " data-notime";
+const EMPTY = ` ${NO_TIME_ATTRIBUTE}`;
 
 // A group's head is a plate in the group's own quiet tone, with its words; its drawing plays its state once when it
 // comes into view and ends on its still form.
@@ -89,9 +90,9 @@ function renderYears(groups, rows, words) {
 // that says so.
 function renderSince(groups, rows, { renderLabelledWord, renderYearTime }) {
 	const parts = [];
-	for (const { id: subgroupId, year: y, entries, count } of groups) {
-		const words = y
-			? `${renderLabelledWord("group.since", { attrs: STRONG })} ${renderYearTime(y)}`
+	for (const { id: subgroupId, year, entries, count } of groups) {
+		const words = year
+			? `${renderLabelledWord("group.since", { attrs: STRONG })} ${renderYearTime(year)}`
 			: renderLabelledWord("group.sinceUnknown", { attrs: STRONG });
 		parts.push(
 			`<section class="sub" id="${subgroupId}">` +

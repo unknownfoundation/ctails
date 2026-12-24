@@ -1,14 +1,14 @@
 // A table driven by accepted actions and an injected clock.
-import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
-import { bindQuestion } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import { applyQuestionBinding } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import assert from "node:assert/strict";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
-import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/build/content/rules.mjs";
+import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { card, makeSeats } from "./fixtures.mjs";
 
 startPageInputs();
@@ -225,7 +225,7 @@ export function lastCardTable({
 			],
 		};
 		table.cardQuestions = {};
-		for (const id of dealt.flat()) bindQuestion(table, id, () => 0);
+		for (const id of dealt.flat()) applyQuestionBinding(table, id, () => 0);
 		return seats;
 	}
 	return {

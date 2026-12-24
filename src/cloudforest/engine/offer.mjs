@@ -3,10 +3,9 @@ import {
 	listCollectIcons,
 	buildCollectOpeningSupply,
 } from "./collect-opening-supply.mjs";
-import { GAME, ANSWERS_ALOUD } from "../consts/game-vocabulary.mjs";
+import { GAME } from "../consts/game-vocabulary.mjs";
 
 export const COLLECT_NO_LIST = "collect-list-undersupplied";
-export const spokenWay = ANSWERS_ALOUD;
 
 export const isOfferReady = (_rule, offer) =>
 	Boolean(offer && !offer.reasons.length);
@@ -57,21 +56,14 @@ export function resolveSelectedOffer({
 			return supply && !supply.needsMoreSpares;
 		});
 	}
-	const reason = !rule.enabled
-		? "owner-disabled"
-		: !rule.seats.includes(seats)
-			? "unsupported-seats"
-			: !selection.length
-				? "empty-selection"
-				: !pool.length
-					? "empty-question-pool"
-					: rule.listKits && !counts.length
-						? COLLECT_NO_LIST
-						: rule.listKits &&
-								services !== undefined &&
-								!counts.includes(services)
-							? "collect-list-too-long"
-							: null;
+	const reason = findOfferRefusal({
+		rule,
+		seats,
+		selection,
+		pool,
+		counts,
+		services,
+	});
 	return {
 		areas: selection,
 		seats,
@@ -137,4 +129,15 @@ export function buildOpeningSettings({ game, rule, areas, offer, shared }) {
 				? { captionShown: rule.captionShown }
 				: {}),
 	};
+}
+
+function findOfferRefusal({ rule, seats, selection, pool, counts, services }) {
+	if (!rule.enabled) return "owner-disabled";
+	if (!rule.seats.includes(seats)) return "unsupported-seats";
+	if (!selection.length) return "empty-selection";
+	if (!pool.length) return "empty-question-pool";
+	if (rule.listKits && !counts.length) return COLLECT_NO_LIST;
+	if (rule.listKits && services !== undefined && !counts.includes(services))
+		return "collect-list-too-long";
+	return null;
 }

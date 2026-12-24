@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	calculatePanelReadingLine,
-	selectReadingPanel,
+	resolveReadingPanel,
 } from "../../../../../../src/cloudsoup/features/reference/engine/select-reading-panel.mjs";
 
 it("uses a quarter of the screen below the tabs unless the minimum gap is greater", () => {
@@ -16,14 +16,14 @@ it("chooses the next panel where the line touches two boundaries", () => {
 		{ panel: "second", bounds: { top: 80, bottom: 120 } },
 	];
 	assert.equal(
-		selectReadingPanel(panels, 80, null, null, 0, 400, 0, () => null),
+		resolveReadingPanel(panels, 80, null, null, 0, 400, 0, () => null),
 		"second",
 	);
 });
 
 it("retains a visible addressed panel at the sticky tab gap", () => {
 	assert.equal(
-		selectReadingPanel(
+		resolveReadingPanel(
 			() => [],
 			100,
 			"addressed",
@@ -39,7 +39,7 @@ it("retains a visible addressed panel at the sticky tab gap", () => {
 
 it("falls back to the last panel supplied at the end of reading", () => {
 	assert.equal(
-		selectReadingPanel(
+		resolveReadingPanel(
 			() => [],
 			100,
 			"addressed",

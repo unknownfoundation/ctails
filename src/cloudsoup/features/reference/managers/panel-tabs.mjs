@@ -1,6 +1,6 @@
 import {
 	calculatePanelReadingLine,
-	selectReadingPanel,
+	resolveReadingPanel,
 } from "../engine/select-reading-panel.mjs";
 
 export function buildPanelTabs(layout, view) {
@@ -29,7 +29,7 @@ export function buildPanelTabs(layout, view) {
 				? panels.at(-1) || null
 				: null;
 		}
-		const current = selectReadingPanel(
+		const current = resolveReadingPanel(
 			listMeasuredPanels,
 			line,
 			target.panel,

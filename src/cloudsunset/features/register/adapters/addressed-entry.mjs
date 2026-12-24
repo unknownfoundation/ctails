@@ -4,6 +4,7 @@ import {
 	ROW_KNOB,
 	SECTION,
 	SUBGROUP,
+	ENTRY_CONTEXT_ID,
 } from "../consts/register-selectors.mjs";
 import { readRegister, readRegisterBrowser } from "./register-page.mjs";
 
@@ -33,18 +34,18 @@ export function readAddressDay() {
 		? new URLSearchParams(location.search).get(reviewParameters.at)
 		: browser.readAddressDay(reviewParameters.at);
 }
-export const onHashChange = (open) =>
+export const bindHashChange = (open) =>
 	readRegisterBrowser().window.addEventListener("hashchange", open);
 export const isRegisterEntry = (target) => target?.classList.contains("row");
 export const isFilteredEntry = (row) => row.parentElement.hidden;
 export const scrollToEntry = (row) => row.scrollIntoView({ block: "start" });
 
-export const readEntryContext = () => readEntryId("entry-context");
+export const readEntryContext = () => readEntryId(ENTRY_CONTEXT_ID);
 
-export const onEntryBack = (target, goBack) =>
+export const bindEntryBack = (target, goBack) =>
 	target.querySelector(".entry-context-back").addEventListener("click", goBack);
 
-export function showRegisterGroup(id) {
+export function scrollToRegisterGroup(id) {
 	const browser = readRegisterBrowser();
 	if (browser === globalThis)
 		history.replaceState(null, "", location.pathname + location.search);
@@ -52,7 +53,7 @@ export function showRegisterGroup(id) {
 	scrollToEntry(readEntryId(id));
 }
 
-export function onEntryPress(press) {
+export function bindEntryPress(press) {
 	const browser = readRegisterBrowser();
 	const { document } = browser;
 	document.addEventListener("click", (event) => {

@@ -1,6 +1,6 @@
 // Each gate names its child, required evidence and dependencies.
 import { fileURLToPath } from "node:url";
-import { listPublicProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
 
 const build = {
 	name: "build",
@@ -104,7 +104,7 @@ export const SITE_GATES = {
 		{
 			name: "browser",
 			args: ["tests/runners/accept.mjs", "all"],
-			count: buildAcceptanceCountPattern(listPublicProducts().length),
+			count: buildAcceptanceCountPattern(listProductsInBarOrder().length),
 			requires: "review-build",
 			prerequisite: "browser",
 		},

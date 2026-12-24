@@ -1,4 +1,9 @@
 // The setup footer keeps the actions in reach while the choices scroll.
+import {
+	ANSWERS_INPUT,
+	TIMER_INPUT,
+	DECKS_INPUT,
+} from "../consts/setup-markup.mjs";
 import { SETUP_PAGE_COUNT } from "../../../config/setup.mjs";
 import { readSetupSeed } from "../adapters/setup-seed.mjs";
 import { gameData } from "../../../game-tables.mjs";
@@ -10,10 +15,10 @@ import {
 	setup,
 } from "../../../board-page.mjs";
 import {
-	writeGameChoiceListener,
-	writePlayerNameListeners,
-	writePortraitChoiceListeners,
-	writeSetupFieldListeners,
+	bindGameChoiceListener,
+	bindPlayerNameListeners,
+	bindPortraitChoiceListeners,
+	bindSetupFieldListeners,
 	isSetupOpenerAvailable,
 	isBlockingDialogOpen,
 	isSetupHidden,
@@ -69,9 +74,9 @@ import { applyFocusReturn } from "../../../../shared/keyboard/focus-ring.mjs";
 import { bindKeyAction } from "../../../../shared/keyboard/keyboard.mjs";
 
 let focusQuiet;
-let readReviewSetup;
+let isSetupReview;
 let applyRestoredSettings;
-let paintAreasLine;
+let showAreasLine;
 let readSetupAreas;
 let startGame;
 let readAbout;
@@ -82,25 +87,25 @@ let isOutsideSheet;
 
 export function bindSetup({
 	focusQuiet: focusQuietInput,
-	readReviewSetup: readReviewSetupInput,
-	applyRestoredSettings: restoreSettingsInput,
-	paintAreasLine: areasLineInput,
-	readSetupAreas: setupAreasInput,
+	isSetupReview: isSetupReviewInput,
+	applyRestoredSettings: applyRestoredSettingsInput,
+	showAreasLine: showAreasLineInput,
+	readSetupAreas: readSetupAreasInput,
 	startGame: startGameInput,
 	readAbout: readAboutInput,
-	startAddressOpening: openAddressInput,
+	startAddressOpening: startAddressOpeningInput,
 	loadAnswerIndex: loadAnswerIndexInput,
 	readPreferences: readPreferencesInput,
 	isOutsideSheet: outsideSheetInput,
 }) {
 	focusQuiet = focusQuietInput;
-	readReviewSetup = readReviewSetupInput;
-	applyRestoredSettings = restoreSettingsInput;
-	paintAreasLine = areasLineInput;
-	readSetupAreas = setupAreasInput;
+	isSetupReview = isSetupReviewInput;
+	applyRestoredSettings = applyRestoredSettingsInput;
+	showAreasLine = showAreasLineInput;
+	readSetupAreas = readSetupAreasInput;
 	startGame = startGameInput;
 	readAbout = readAboutInput;
-	startAddressOpening = openAddressInput;
+	startAddressOpening = startAddressOpeningInput;
 	loadAnswerIndex = loadAnswerIndexInput;
 	readPreferences = readPreferencesInput;
 	isOutsideSheet = outsideSheetInput;
@@ -111,7 +116,6 @@ export let setupDialogElement;
 const REVIEW_SETUP_SEED = 0;
 let portraitChoices;
 export let portraitOptions;
-export { paintPortraitChoice };
 let portraitOpener;
 export function formatCappedSeatName(name) {
 	return formatSeatName(name, gameData.shared.seatNames.maximumCharacters);
@@ -133,16 +137,16 @@ export function readChosenSetupValue(name) {
 	return readCheckedSetupValue(findElement, name);
 }
 export function readSetupSeconds() {
-	return Number(readChosenSetupValue("timer"));
+	return Number(readChosenSetupValue(TIMER_INPUT));
 }
 export function readSetupDecks() {
-	return Number(readChosenSetupValue("decks"));
+	return Number(readChosenSetupValue(DECKS_INPUT));
 }
 // the way chosen in the group "Answers", for a game that has two
 export function isSpokenWay() {
 	return (
 		!!readSetupWays(setupDialogElement) &&
-		readChosenSetupValue("answers") === ANSWERS_ALOUD
+		readChosenSetupValue(ANSWERS_INPUT) === ANSWERS_ALOUD
 	);
 }
 export function applySeatCount(seatCount) {
@@ -190,14 +194,14 @@ export function applySelectedGame(gameId, replay) {
 	);
 	applyRestoredSettings(gameId, allow, replay);
 	applySeatCount(readChosenSetupValue(seatsParameter));
-	paintAreasLine();
+	showAreasLine();
 }
 // The page slides as focus moves to its heading. The footer stays outside the scrolling choices.
 let setOpener;
 // The chosen card opens the settings in a modal dialog.
 export function showSetup(pageNumber, from) {
 	if (!setupDialogElement || isBlockingDialogOpen(readAbout())) return;
-	paintAreasLine();
+	showAreasLine();
 	setOpener = from || readSetupOpener(pageDocument);
 	showSetupDialog(setupDialogElement);
 	showSetupPage(pageNumber);
@@ -222,8 +226,8 @@ export function hideSetup(quiet) {
 let selection;
 let gameSelection;
 let pool;
-export let named;
-export let suggestName;
+export let applySeatNameLabels;
+export let applySeatNameSuggestion;
 
 export function startSetup() {
 	gameOffers = gameData.offers;
@@ -276,7 +280,7 @@ function listAvailableSeatNames(names, placeholder, taken) {
 
 function applySetupPresentation() {
 	setupPresentationRandom ??= buildSeededRandom(
-		readReviewSetup() ? REVIEW_SETUP_SEED : readSetupSeed(),
+		isSetupReview() ? REVIEW_SETUP_SEED : readSetupSeed(),
 	);
 	return setupPresentationRandom();
 }
@@ -302,7 +306,7 @@ function showSetupPage(pageNumber, move) {
 		pageNumber,
 		pageNumber === list.at(-1),
 	);
-	if (pageNumber === list.at(-1)) paintAreasLine();
+	if (pageNumber === list.at(-1)) showAreasLine();
 	else paintSetupPrompt("setup.ready");
 	const label =
 		formatWord("set.page", { count: at + 1 }) +
@@ -325,7 +329,7 @@ function findOffsetSetupPage(by) {
 }
 
 function bindGameChoices() {
-	writeGameChoiceListener(setup, (game, opener) => {
+	bindGameChoiceListener(setup, (game, opener) => {
 		const request = ++selection;
 		const areas = readSetupAreas();
 		readPageNotices().withdraw(gameSelection);
@@ -357,7 +361,7 @@ function bindSetupDialog() {
 			return showSetupPage(findOffsetSetupPage(-1), true);
 		hideSetup();
 	}
-	writeSetupFieldListeners(setupDialogElement, selectElements, seatsParameter, {
+	bindSetupFieldListeners(setupDialogElement, selectElements, seatsParameter, {
 		onChange: () => readPageNotices().withdraw(startGame),
 		onNames: (names) => readPreferences().saveSeatNames(names),
 		onSeats: () => applySeatCount(readChosenSetupValue(seatsParameter)),
@@ -372,7 +376,7 @@ function bindSetupDialog() {
 		},
 	});
 	pool = readSuggestedNames(setupDialogElement);
-	writePortraitChoiceListeners(
+	bindPortraitChoiceListeners(
 		setupDialogElement,
 		portraitChoices,
 		selectElements,
@@ -385,7 +389,7 @@ function bindSetupDialog() {
 			hideSetupPortraitChoices(true);
 			play("pick");
 			applySeatCount(readChosenSetupValue(seatsParameter));
-			paintAreasLine();
+			showAreasLine();
 		},
 	);
 	bindPlayerNameFields();
@@ -395,14 +399,14 @@ function bindPlayerNameFields() {
 	// a player's name is a field, empty at first: the drawn name stands in it as its placeholder, and a field left
 	// empty means the seat takes the name shown; what is typed replaces it; Enter keeps it and moves on; the badge at its
 	// end draws another name into the placeholder and clears what was typed
-	named = (input) => {
+	applySeatNameLabels = (input) => {
 		const name = readNameOfField(input);
 		// the animal's button names its player; the badge's button says whose name it draws again
 		paintSeatNameLabels(findElement, input, name, () =>
 			formatWord("setup.drawAnimal", { name }),
 		);
 	};
-	suggestName = (input) => {
+	applySeatNameSuggestion = (input) => {
 		const { placeholder, taken } = readNameSuggestions(
 			setupDialogElement,
 			selectElements,
@@ -414,9 +418,9 @@ function bindPlayerNameFields() {
 			choices[Math.floor(applySetupPresentation() * choices.length)],
 		);
 	};
-	writePlayerNameListeners(setupDialogElement, findElement, selectElements, {
-		onName: named,
-		onDraw: suggestName,
+	bindPlayerNameListeners(setupDialogElement, findElement, selectElements, {
+		onName: applySeatNameLabels,
+		onDraw: applySeatNameSuggestion,
 		onDrawn: () => play("pick"),
 		cappedName: formatCappedSeatName,
 	});

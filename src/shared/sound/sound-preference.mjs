@@ -29,14 +29,14 @@ export const startSound = (settings, apiName, soundQuery) => {
 
 		if (button) button.setAttribute("aria-pressed", String(isSoundOn));
 	};
-	// the switch turned on or off for the whole family; turned on, the page may speak at once
+	// Enabling sound from the switch can wake audio within the user's gesture.
 	const applySoundPreference = (value) => {
 		isSoundOn = Boolean(value);
 		try {
 			if (isSoundOn) localStorage.removeItem(SOUND_STORAGE_KEY);
 			else localStorage.setItem(SOUND_STORAGE_KEY, SOUND_OFF_VALUE);
 		} catch {
-			/* a page opened where nothing may be kept: the switch still works for this visit */
+			// When storage is unavailable, the switch still works for this visit.
 		}
 		onSoundSwitchReady();
 		if (isSoundOn) player.wake();

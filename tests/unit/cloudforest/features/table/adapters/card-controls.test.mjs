@@ -6,7 +6,7 @@ import {
 	isTableHidden,
 	readCollectMainAction,
 	readQuestionMainAction,
-	writeOutsideCardPressListener,
+	bindOutsideCardPressListener,
 } from "../../../../../../src/cloudforest/features/table/adapters/card-controls.mjs";
 import { builtDocument } from "../../../../../support/built-document.mjs";
 
@@ -22,7 +22,7 @@ it("ignores a click inside a pick and dispatches a click outside it", async () =
 	`);
 	const outsidePresses = [];
 
-	writeOutsideCardPressListener(page, () => outsidePresses.push("outside"));
+	bindOutsideCardPressListener(page, () => outsidePresses.push("outside"));
 	await page.getElementById("outside").click();
 	assert.deepEqual(outsidePresses, ["outside"]);
 

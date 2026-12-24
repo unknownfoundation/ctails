@@ -1,5 +1,5 @@
 // Exercise the table as it is presented to a player.
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
@@ -10,13 +10,13 @@ import { forestIndex, openTable } from "./table-page.mjs";
 import {
 	forest,
 	ruleBook,
-} from "../../../../src/cloudforest/pages/page-data.mjs";
+} from "../../../../src/cloudforest/build/content/page-data.mjs";
 import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
-import { buildReviewPosition as reviewPosition } from "../../../../src/cloudforest/pages/review-position.mjs";
+import { buildReviewPosition as reviewPosition } from "../../../../src/cloudforest/build/review-states/review-position.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
-	findSnapshotKey,
+	findCheckpointKey,
 	CURRENT_GAME_KEY,
 } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 import { buildSeatsForTable } from "../../../../src/cloudforest/engine/table-seats.mjs";
@@ -137,7 +137,7 @@ const until = async (page, expression) => {
 	assert.fail(expression);
 };
 const savedOpening = async (page, table, width = 1440, height) => {
-	const key = findSnapshotKey(table.game);
+	const key = findCheckpointKey(table.game);
 	const injection = await page.send("Page.addScriptToEvaluateOnNewDocument", {
 		source:
 			"if(location.pathname===" +

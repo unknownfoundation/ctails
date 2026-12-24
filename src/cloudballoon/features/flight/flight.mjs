@@ -1,20 +1,20 @@
 import { bindQuizEntrance } from "./managers/entrance.mjs";
 import { bindLogoReplay } from "./managers/logo-replay.mjs";
 import { bindSkyPress } from "./managers/sky-press.mjs";
-import { isMastheadLink } from "./masthead-adapter.mjs";
+import { isMastheadLink } from "./adapters/masthead-adapter.mjs";
 import {
 	isDesktopEntranceVisible,
 	readDesktopEntranceCloud,
 	readPhoneEntranceCloud,
-} from "./entrance-adapter.mjs";
+} from "./adapters/entrance-adapter.mjs";
 import {
 	showSunVerdict,
 	startEnding,
 	bindScoreFlightEndings,
 	stopEnding,
 	showLanding,
-	paintInitialScore,
-	paintScore,
+	showInitialScore,
+	showFlightScore,
 } from "./managers/score-flight.mjs";
 
 export {
@@ -30,15 +30,15 @@ export const scoreFlight = {
 	bindScoreFlightEndings,
 	stopEnding,
 	showLanding,
-	paintInitialScore,
-	paintScore,
+	showInitialScore,
+	showFlightScore,
 };
 export function bindFlight({
 	shouldPartClouds,
 	readLastCloud,
-	readReportScreen,
+	resolveReportFlightScreen,
 }) {
 	bindQuizEntrance({ shouldPartClouds, readLastCloud });
 	bindLogoReplay();
-	bindSkyPress(readReportScreen);
+	bindSkyPress(resolveReportFlightScreen);
 }

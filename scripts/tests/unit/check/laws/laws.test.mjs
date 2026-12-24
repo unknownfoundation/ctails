@@ -437,7 +437,7 @@ describe("delivery addresses for deferred scripts", () => {
 	]) {
 		it(title, () => {
 			const root = {
-				[`src/${product}/pages/config.mjs`]: {
+				[`src/${product}/build/config.mjs`]: {
 					parts: { out: `${product}/parts` },
 					scripts: { deferred: { out: `${product}/board-views.js` } },
 				},

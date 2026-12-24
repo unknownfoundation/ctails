@@ -4,7 +4,7 @@ import { join, posix } from "node:path";
 import {
 	readSourceFolder,
 	readDataFolder,
-	CROSS_PRODUCT_OUTPUT,
+	FAMILY_OUTPUT_FOLDER,
 } from "../../../src/shared/build/places.mjs";
 import { readSourcePopulation } from "../../../src/shared/build/source-files.mjs";
 import { isUnignoredSourceFolder } from "./repository-scratch.mjs";
@@ -75,7 +75,7 @@ export const readProductsInFolders = (
 		.filter(
 			(entry) =>
 				entry.isDirectory() &&
-				entry.name !== CROSS_PRODUCT_OUTPUT &&
+				entry.name !== FAMILY_OUTPUT_FOLDER &&
 				(!includesSourceDirectory ||
 					products.includes(entry.name) ||
 					!hasPath(join(root, sourceFolder, entry.name))),

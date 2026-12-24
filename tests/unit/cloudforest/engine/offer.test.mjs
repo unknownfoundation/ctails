@@ -1,6 +1,6 @@
 // Offers follow the configured setup and selected deck.
 
-import { startPageInputs } from "../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -11,20 +11,20 @@ import {
 	resolveSelectedOffer,
 } from "../../../../src/cloudforest/engine/offer.mjs";
 import { countIndependentStock as independentCount } from "../../../../src/cloudforest/features/table/engine/questions/evidence-supply.mjs";
-import { buildEffectiveRules as effectiveRules } from "../../../../src/cloudforest/pages/rules.mjs";
-import { readForest } from "../../../../src/cloudforest/pages/content.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../../src/cloudforest/build/content/rules.mjs";
+import { readForest } from "../../../../src/cloudforest/build/content/content.mjs";
 import { card, makeSeats } from "../../../support/cloudforest/fixtures.mjs";
 import {
 	forest,
 	ruleBook,
-} from "../../../../src/cloudforest/pages/page-data.mjs";
-import { buildAreaCardRecords } from "../../../../src/cloudforest/pages/game-data.mjs";
+} from "../../../../src/cloudforest/build/content/page-data.mjs";
+import { buildAreaCardRecords } from "../../../../src/cloudforest/build/content/game-data.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
 	flashGame as flash,
 	ladderGame as ladder,
 	lastCardGame,
-} from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+} from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 import {

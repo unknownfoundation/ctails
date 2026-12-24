@@ -4,7 +4,7 @@ import {
 	readAddressDay,
 	readAddressedRow,
 	readHash,
-	showRegisterGroup,
+	scrollToRegisterGroup,
 } from "../../../../../../src/cloudsunset/features/register/adapters/addressed-entry.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
@@ -23,7 +23,7 @@ test("clearing an entry address keeps the query and scrolls to the supplied grou
 		globals: true,
 		address: "?q=old#old-service",
 	});
-	showRegisterGroup("end-date-set");
+	scrollToRegisterGroup("end-date-set");
 	assert.equal(page.location.search + page.location.hash, "?q=old");
 	assert.deepEqual(page.landings, [["end-date-set", "start"]]);
 });

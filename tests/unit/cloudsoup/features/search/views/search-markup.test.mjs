@@ -4,11 +4,11 @@ import { buildSearchMarkup } from "../../../../../../src/cloudsoup/features/sear
 import {
 	homePage,
 	sunsetPage,
-} from "../../../../../../src/cloudsoup/pages/paths.mjs";
-import { renderNamedSource } from "../../../../../../src/cloudsoup/pages/sources.mjs";
+} from "../../../../../../src/cloudsoup/build/paths.mjs";
+import { renderNamedSource } from "../../../../../../src/cloudsoup/build/content/sources.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../../../../src/shared/build/html.mjs";
 import {
@@ -17,6 +17,8 @@ import {
 } from "../../../../../support/cloudsoup/reference-presentation.mjs";
 
 const { renderUncoveredService } = buildSearchMarkup({
+	loaderPath: "shared/features/loader.js",
+	searchPartName: "search-index",
 	...markupInputs,
 	...signs,
 	renderNamedSource,
@@ -37,7 +39,7 @@ const record = {
 	},
 };
 const draw = (fields) =>
-	parse(renderUncoveredService({ ...record, ...fields }));
+	parseHtml(renderUncoveredService({ ...record, ...fields }));
 const links = (fragment) =>
 	[...listMarkupNodes(fragment)].filter((node) => node.name === "a");
 

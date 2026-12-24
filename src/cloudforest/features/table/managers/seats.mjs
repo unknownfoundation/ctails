@@ -1,4 +1,4 @@
-// the stump is drawn in a box of this size and stretched to the table, which squeezes its rings one way more than the other
+// Place the seats and hands consistently as the table arrangement changes.
 import { buildSeatPlaceWords } from "../../../shared/seat-places.mjs";
 import {
 	findElement,
@@ -6,7 +6,7 @@ import {
 	selectElements,
 	pageDocument,
 } from "../../../board-page.mjs";
-import { seats } from "../../../game-tables.mjs";
+import { tableSeats } from "../../../game-tables.mjs";
 import { ring, VERDICT_RIGHT } from "../../../consts/game-vocabulary.mjs";
 import {
 	formatWord,
@@ -36,18 +36,18 @@ export function bindSeats({
 	measureStackedHand = measureStackedHandInput;
 }
 
-export function readMovingSeat() {
-	return readTurnSeat(table, findElement, seats);
+export function readTableTurnSeat() {
+	return readTurnSeat(table, findElement, tableSeats);
 }
-export let handsOnPhone;
-export function applyHandPositions(tablePosition, phone, receivingSeat) {
-	handsOnPhone = phone;
+export let isHandArrangementStacked;
+export function applyHandPositions(tablePosition, isStacked, receivingSeat) {
+	isHandArrangementStacked = isStacked;
 	const active = tablePosition.seats.map((row) => row.id);
 	const turn =
-		phone && tablePosition.rules.game.handSize
+		isStacked && tablePosition.rules.game.handSize
 			? active.indexOf(receivingSeat ?? tablePosition.turnSeat)
 			: 0;
-	for (const element of seats) {
+	for (const element of tableSeats) {
 		const id = readSeatId(element),
 			i = active.indexOf(id);
 		const slot =
@@ -72,7 +72,6 @@ export function paintPortraitNames(seat, ids) {
 	});
 	paintPortraitLabel(seat, findElement, selectElements, label, formatWordParts);
 }
-// a name breaks only at a space; each word of a name stands in a span that does not break (.w)
 export function paintSeatName(element, text) {
 	paintSeatNameWords(pageDocument, element, text);
 }

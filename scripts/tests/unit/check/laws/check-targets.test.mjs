@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 
 import assert from "node:assert/strict";
 
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 
 import { BUILT_EVIDENCE } from "../../../../check/built-evidence/settings.mjs";
 
@@ -12,7 +12,7 @@ const readFindings = (body, head = "", assets = []) => {
 	const pages = [
 		{
 			path: "p.html",
-			tree: parse(`<html><head>${head}</head><body>${body}</body></html>`),
+			tree: parseHtml(`<html><head>${head}</head><body>${body}</body></html>`),
 		},
 	];
 	const findings = [];

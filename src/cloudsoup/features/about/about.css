@@ -8,3 +8,6 @@
 .dialog-sheet {
 	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
+:where([data-product="cloudsoup"]) .dialog-sheet {
+	scrollbar-width: var(--thin-scrollbar-width);
+}

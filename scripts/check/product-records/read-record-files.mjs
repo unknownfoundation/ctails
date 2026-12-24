@@ -2,8 +2,8 @@
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { join } from "node:path";
 import {
-	checkSchema,
-	requireValidRecord,
+	requireValidSchema,
+	checkRecord,
 	SchemaError,
 } from "../../../src/shared/build/schema.mjs";
 import { readJsonRecord } from "./read-json-record.mjs";
@@ -140,7 +140,7 @@ const readProductSchemas = (
 			findings.push(prefix + name + ": no data file uses this schema");
 		if (schema === undefined) continue;
 		try {
-			checkSchema(schema, { ignore: annotations });
+			requireValidSchema(schema, { ignore: annotations });
 			schemas.set(kind, schema);
 		} catch (error) {
 			if (!(error instanceof SchemaError)) throw error;
@@ -193,7 +193,7 @@ const readProductRecords = (
 			);
 		}
 		if (value === undefined || !schemas.has(kind)) continue;
-		const violations = requireValidRecord(schemas.get(kind), value, {
+		const violations = checkRecord(schemas.get(kind), value, {
 			ignore: annotations,
 		});
 		for (const violation of violations)

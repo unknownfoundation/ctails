@@ -1,6 +1,6 @@
 import { loadPart, loadTableStyles } from "../../../adapters/parts.mjs";
-import { readWord } from "../../../adapters/script-words.mjs";
-import { DATA_LABEL } from "../../../consts/table-markup.mjs";
+import { writePageWord } from "../../../adapters/script-words.mjs";
+import { DATA_LABEL } from "../../../consts/page-markup.mjs";
 import { END_AGAIN } from "../consts/ending-markup.mjs";
 import {
 	main,
@@ -18,5 +18,5 @@ export async function loadEnd(bindEndingDrawings) {
 	bindEndingDrawings(result.drawings);
 	const screen = main.lastElementChild;
 	bindEndingScreen(screen);
-	selectElements(DATA_LABEL, screen).forEach(readWord);
+	selectElements(DATA_LABEL, screen).forEach(writePageWord);
 }

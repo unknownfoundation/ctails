@@ -20,7 +20,7 @@ import {
 	readSourceRecord,
 } from "../../../src/shared/build/source-record.mjs";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes as walkMarkup,
 } from "../../../src/shared/build/html.mjs";
 import { isLocaleWord } from "./is-locale-word.mjs";
@@ -152,7 +152,7 @@ const checkProductLocale = (
 };
 
 const checkLocalizedMarkup = ({ filePath, html, isKnownWordKey }, findings) => {
-	for (const node of walkMarkup(parse(html))) {
+	for (const node of walkMarkup(parseHtml(html))) {
 		if (node.type !== "element") continue;
 		const { name: tag, attributes, children } = node;
 		const entries = Object.entries(attributes);

@@ -1,11 +1,12 @@
 // The embedded catalogue is checked before setup uses its areas.
-import { findElement, readGzipJson } from "../../../adapters/core.mjs";
+import { ALL_AREAS_SCOPE } from "../../../consts/quiz-vocabulary.mjs";
+import { readQuizElement, readGzipJson } from "../../../adapters/core.mjs";
 function isCatalogueRecord(value) {
 	return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 export async function readCatalogue(rowIds) {
 	const { areaIds, fingerprint, rows, reviewCases, review } = JSON.parse(
-		findElement("#catalogue").textContent,
+		readQuizElement("#catalogue").textContent,
 	);
 	const areas = await readGzipJson(areaIds);
 	if (
@@ -23,7 +24,8 @@ export async function readCatalogue(rowIds) {
 		!rows.every(
 			(id, index) =>
 				id === rowIds[index] &&
-				(id === "all" || (Object.hasOwn(areas, id) && areas[id].length)),
+				(id === ALL_AREAS_SCOPE ||
+					(Object.hasOwn(areas, id) && areas[id].length)),
 		) ||
 		!Number.isInteger(review?.length) ||
 		review.length <= 0 ||

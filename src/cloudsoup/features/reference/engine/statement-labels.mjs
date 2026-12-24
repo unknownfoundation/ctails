@@ -1,16 +1,18 @@
 // Statement and section headings share the same visible vocabulary.
 import {
 	COST_WORD_BY_LINE_KIND,
-	LINE_DEFINITION,
-	LINE_PICTURE,
-	LINE_PURPOSE,
+	LINE_KIND_DEFINITION,
+	LINE_KIND_PICTURE,
+	LINE_KIND_PURPOSE,
 	SECTION_BY_LINE_KIND,
 } from "../consts/record-kinds.mjs";
 
 // Identical words already on the section heading or the same line need only one visible label.
 export function selectLineLabels(record, sectionName, labelText) {
 	if (
-		[LINE_DEFINITION, LINE_PICTURE, LINE_PURPOSE].includes(record.kind) ||
+		[LINE_KIND_DEFINITION, LINE_KIND_PICTURE, LINE_KIND_PURPOSE].includes(
+			record.kind,
+		) ||
 		Object.hasOwn(COST_WORD_BY_LINE_KIND, record.kind)
 	)
 		return [];
@@ -27,9 +29,9 @@ export function selectLineLabels(record, sectionName, labelText) {
 }
 
 export function resolvePartLineClass(record) {
-	return record.kind === LINE_DEFINITION
+	return record.kind === LINE_KIND_DEFINITION
 		? "def"
-		: record.kind === LINE_PURPOSE
+		: record.kind === LINE_KIND_PURPOSE
 			? "purpose"
 			: "more-ln";
 }

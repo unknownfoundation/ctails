@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parse, readTextContent } from "../../../src/shared/build/html.mjs";
+import { parseHtml, readTextContent } from "../../../src/shared/build/html.mjs";
 import { elementDescendants as elements } from "../../support/cloudsunset/element-descendants.mjs";
 import { readSunsetFile } from "../../support/cloudsunset/read-sunset-file.mjs";
 
-const page = parse(readSunsetFile("../../dist/cloudsunset/index.html"));
+const page = parseHtml(readSunsetFile("../../dist/cloudsunset/index.html"));
 const all = elements(page);
 const byId = (id) => all.find((node) => node.attributes.id === id);
 const about = byId("about");

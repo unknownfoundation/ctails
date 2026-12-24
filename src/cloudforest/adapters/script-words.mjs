@@ -1,13 +1,13 @@
-// ---------- words: every word this script writes is in the page, a template of #words as locales/ holds it ----------
+// Read the page’s word templates so live text and rendered text use the same wording.
 import { pageDocument, selectElements } from "../board-page.mjs";
-import { DATA_LABEL } from "../consts/table-markup.mjs";
+import { DATA_LABEL, SCRIPT_WORDS_ID } from "../consts/page-markup.mjs";
 
 let words;
 
-export function applyTableWords(tableWords) {
+export function writeTableWords(tableWords) {
 	Object.assign(words, tableWords);
 }
-export function readWord(element) {
+export function writePageWord(element) {
 	const key = element.dataset.label,
 		form = element.dataset.form || "one",
 		wordEntry = words[key] || {};
@@ -59,6 +59,6 @@ export function bindSpokenWordField(element) {
 }
 
 export function startScriptWords() {
-	words = JSON.parse(pageDocument.getElementById("words").textContent);
-	selectElements(DATA_LABEL).forEach(readWord);
+	words = JSON.parse(pageDocument.getElementById(SCRIPT_WORDS_ID).textContent);
+	selectElements(DATA_LABEL).forEach(writePageWord);
 }

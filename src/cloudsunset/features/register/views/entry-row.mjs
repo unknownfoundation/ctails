@@ -10,6 +10,7 @@ import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import {
 	FIELD_REPLACEMENT,
 	GROUP_RENAMED,
+	FIELD_NEW_NAME,
 } from "../../../consts/register-vocabulary.mjs";
 import { formatLowerSearchText } from "../engine/search-matches.mjs";
 
@@ -31,7 +32,7 @@ function renderIcon(
 // things its replacement is: named; stated by AWS as none, in a plain line; or not recorded, where the place stays empty
 // so the columns still line up and the row says nothing it does not know
 function renderMove(
-	item,
+	registerEntry,
 	{ status, name: replacement },
 	{ renderLabelledWord, renderWord },
 ) {
@@ -41,20 +42,22 @@ function renderMove(
 	if (status === GROUP_RENAMED) {
 		return (
 			`<span class="row-move">${arrow}<span data-label="row.nowCalled" class="visually-hidden copy-spaces"> ${renderWord("row.nowCalled")} </span> ` +
-			`<span data-field="${formatHtmlText(item.ref)}.new_name">${formatHtmlText(replacement)}</span></span>`
+			`<span data-field="${formatHtmlText(registerEntry.ref)}.${FIELD_NEW_NAME}">${formatHtmlText(replacement)}</span></span>`
 		);
 	}
 	switch (status) {
 		case REPLACEMENT_NAMED: {
-			const showRegisterDay = `<span data-label="row.moveTo" class="visually-hidden copy-spaces"> ${renderWord("row.moveTo")} </span>`;
-			return `<span class="row-move">${arrow}${showRegisterDay} <span data-field="${formatHtmlText(item.ref)}.${FIELD_REPLACEMENT}">${formatHtmlText(replacement)}</span></span>`;
+			const moveToWords = `<span data-label="row.moveTo" class="visually-hidden copy-spaces"> ${renderWord("row.moveTo")} </span>`;
+			return `<span class="row-move">${arrow}${moveToWords} <span data-field="${formatHtmlText(registerEntry.ref)}.${FIELD_REPLACEMENT}">${formatHtmlText(replacement)}</span></span>`;
 		}
 		case REPLACEMENT_NONE:
 			return `<span class="row-move">${renderLabelledWord("row.noReplacement")}</span>`;
 		case REPLACEMENT_NOT_RECORDED:
 			return '<span class="row-move"></span>';
 		default:
-			throw new Error(`${item.id}: unknown replacement status ${status}`);
+			throw new Error(
+				`${registerEntry.id}: unknown replacement status ${status}`,
+			);
 	}
 }
 
@@ -62,11 +65,11 @@ function renderMove(
 // shows none
 function renderWhen(
 	date,
-	{ applyWordUse, renderDaysLeft, renderWord, renderDay },
+	{ writeUsedWordKey, renderDaysLeft, renderWord, renderDay },
 ) {
 	if (!date) return "";
 	const { day, key, daysLeft, field } = date;
-	applyWordUse(key);
+	writeUsedWordKey(key);
 	const left = daysLeft === null ? "" : ` ${renderDaysLeft(daysLeft)}`;
 	return `<span data-label="${key}" class="date-label">${renderWord(key)}</span> ${renderDay(day, field)}${left}`;
 }
@@ -77,24 +80,24 @@ function renderWhen(
 // script every card stands open. The head carries data-press: the row opens at a press anywhere on it, so the
 // family's press sound is owed there too.
 export function renderEntryRow(
-	item,
+	registerEntry,
 	{ date, replacement, identity, soon, icon, deferArtwork, renderCard },
 	words,
 ) {
 	const { renderWord } = words;
-	const { record } = item;
+	const { record } = registerEntry;
 	const { isRename, name, nameField, end } = identity;
-	const id = formatHtmlText(buildDomId(item.id));
+	const id = formatHtmlText(buildDomId(registerEntry.id));
 	let attributes = `class="row" id="${id}"`;
 	if (isRename)
 		attributes += ` data-name="${formatLowerSearchText(renderWord("row.rename", undefined, { before: formatHtmlText(name), arrow: renderWord("row.arrow"), after: formatHtmlText(record.new_name ?? "") }))}"`;
 	if (end) attributes += ` data-end="${end}" data-soon="${soon}"`;
-	const field = `${item.ref}.${nameField}`;
+	const field = `${registerEntry.ref}.${nameField}`;
 	const head =
 		`<div class="row-head" data-press>${renderIcon(icon, { name, field, deferArtwork }, words)}` +
-		`<span class="row-main"><span class="row-name" id="${id}-name" data-field="${formatHtmlText(item.ref)}.${nameField}">${formatHtmlText(name)}</span>` +
+		`<span class="row-main"><span class="row-name" id="${id}-name" data-field="${formatHtmlText(registerEntry.ref)}.${nameField}">${formatHtmlText(name)}</span>` +
 		`<span class="row-meta"><span class="row-when">${renderWhen(date, words)}</span>` +
-		`${renderMove(item, replacement, words)}` +
+		`${renderMove(registerEntry, replacement, words)}` +
 		'</span></span><button type="button" class="row-knob" aria-expanded="false" ' +
 		`aria-controls="${id}-card" aria-labelledby="${id}-name"><span class="plus" aria-hidden="true"></span></button></div>`;
 	return `<li><div ${attributes}>${head}<div class="card" id="${id}-card">${renderCard()}</div></div></li>`;

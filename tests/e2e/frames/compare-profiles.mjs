@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { parseArgs } from "node:util";
-import { listProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsByName } from "../../../src/shared/build/places.mjs";
 import { browser } from "../lib/browser.mjs";
 import { declareSample } from "../../browser/shared/frames/declared-sample.mjs";
 import {
@@ -56,12 +56,12 @@ function readCensus(file) {
 	const rows = JSON.parse(readFileSync(file, "utf8"));
 	if (
 		!Array.isArray(rows) ||
-		!listProducts().every((site) => rows.some((row) => row.site === site))
+		!listProductsByName().every((site) => rows.some((row) => row.site === site))
 	)
 		throw Error("missing media census population");
 	for (const row of rows) {
 		if (
-			!listProducts().includes(row.site) ||
+			!listProductsByName().includes(row.site) ||
 			!row.file ||
 			!row.query ||
 			!(row.feature
@@ -130,7 +130,7 @@ async function run() {
 		);
 	const census = values.census
 		? readCensus(values.census)
-		: readMediaCensus(baseReview, listProducts(), {
+		: readMediaCensus(baseReview, listProductsByName(), {
 				resources: PAGE_RESOURCES,
 				assets: FAMILY_ASSET_PATHS,
 			});

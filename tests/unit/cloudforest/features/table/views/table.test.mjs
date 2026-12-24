@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { renderTableShell } from "../../../../../../src/cloudforest/features/table/views/table.mjs";
 import { PAGE_ASSETS } from "../../../../../../scripts/build/render-pages/settings.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
 import { tablePart } from "../../../../../support/cloudforest/build-markup.mjs";
@@ -26,7 +26,7 @@ it("puts the same seat count on the opening shell and the table", () => {
 
 	describe("The slots on the playing table", () => {
 		it("gives each seat its own plate and hand, and keeps the stock and pile inside one centre", () => {
-			const board = parse(tablePart(PAGE_ASSETS.logos).board);
+			const board = parseHtml(tablePart(PAGE_ASSETS.logos).board);
 			const nodes = [...listMarkupNodes(board)];
 			const centre = byClass(nodes, "centre");
 			assert.ok(centre);

@@ -26,7 +26,7 @@ it("lists names and flags the documented role, dictionary, binding and vocabular
 			source: `export let WORDS; export function bindCreature(g) { WORDS = g; } export function connectPage() {} const name = "--critter-w"; document.addEventListener("click", connectPage);`,
 		},
 		{
-			path: "src/forest/pages/focus.mjs",
+			path: "src/forest/build/templates/focus.mjs",
 			source: "export function renderPage() {}",
 		},
 		{

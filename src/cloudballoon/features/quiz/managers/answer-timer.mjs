@@ -1,4 +1,4 @@
-// The engine settles a monotonic instant on each input. Only the display ticks.
+// Ticks carry the current input tag so the engine can settle the answer clock.
 import {
 	formatTimerClock,
 	paintTimerBar,
@@ -11,20 +11,25 @@ import {
 } from "../engine/sitting.mjs";
 import {
 	isTabHidden,
-	startInterval,
-	stopInterval,
+	scheduleClockInterval,
+	clearClockInterval,
 } from "../../../adapters/browser-time.mjs";
 import { buildQuizElement } from "../adapters/quiz-input.mjs";
 import { dialogState } from "./dialog-state.mjs";
 import { buildInputTag, sittingState } from "./sitting-state.mjs";
 import {
-	findElement,
+	readQuizElement,
 	rules,
 	readDurationMilliseconds,
 	writeWord,
 	formatWord,
 } from "../../../adapters/core.mjs";
-import { STEM, TIMER, SIGNAL_LOG } from "../consts/quiz-selectors.mjs";
+import {
+	STEM,
+	TIMER,
+	SIGNAL_LOG,
+	AWAY_DIALOG_ID,
+} from "../consts/quiz-selectors.mjs";
 let isAway = false;
 let clockInterval = null;
 const pendingSignals = [];
@@ -51,10 +56,10 @@ export function applyClockVisibility() {
 	if (sittingState.sitting.phase !== "question") isAway = false;
 }
 export function stopClock() {
-	stopInterval(clockInterval);
+	clearClockInterval(clockInterval);
 	clockInterval = null;
 }
-export function runClock() {
+export function startAnswerClock() {
 	stopClock();
 	if (
 		sittingState.sitting?.phase !== "question" ||
@@ -63,7 +68,7 @@ export function runClock() {
 	)
 		return;
 	const tag = buildInputTag();
-	clockInterval = startInterval(
+	clockInterval = scheduleClockInterval(
 		() => applyQuizInput({ ...tag, type: "tick" }),
 		readDurationMilliseconds("--clock-tick"),
 	);
@@ -79,7 +84,7 @@ function showPendingSignals() {
 			({ signal }) => signal === event.signalId,
 		)?.word;
 		paintClockSignal(
-			findElement(SIGNAL_LOG),
+			readQuizElement(SIGNAL_LOG),
 			{ word, figure: event.figure },
 			writeWord,
 			buildQuizElement,
@@ -94,11 +99,11 @@ export function applyClockState() {
 		!dialogState.dialog &&
 		sittingState.sitting.phase === "question"
 	) {
-		showDialog("d-away", findElement(STEM, sittingState.liveCard));
+		showDialog(AWAY_DIALOG_ID, readQuizElement(STEM, sittingState.liveCard));
 		return;
 	}
 	applyQuizInput({ type: "visibility", visible: isClockAvailable() });
-	runClock();
+	startAnswerClock();
 	showPendingSignals();
 }
 
@@ -109,7 +114,7 @@ export function bindQuizClock(dispatchCallback, openDialogCallback) {
 	showDialog = openDialogCallback;
 }
 
-export function runBar(timer, sitting) {
+export function showTimerBar(timer, sitting) {
 	const { remainingMs: remainingMilliseconds, isRunning, phase } = sitting;
 	paintTimerBar(timer, {
 		left: remainingMilliseconds / readSittingDuration(sitting),
@@ -119,10 +124,10 @@ export function runBar(timer, sitting) {
 	});
 }
 
-export function drawTimer() {
-	const timer = findElement(TIMER, sittingState.liveCard);
+export function showTimer() {
+	const timer = readQuizElement(TIMER, sittingState.liveCard);
 	const { secondsLeft, signal } = buildQuestionControls(sittingState.sitting);
 	timer.dataset.signal = signal;
-	runBar(timer, sittingState.sitting);
+	showTimerBar(timer, sittingState.sitting);
 	paintTimerReading(timer, formatTimerClock(secondsLeft, formatWord));
 }

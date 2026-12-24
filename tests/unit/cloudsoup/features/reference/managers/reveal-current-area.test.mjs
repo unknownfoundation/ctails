@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildOpeningLayout } from "../../../../../../src/cloudsoup/features/reference/managers/reveal-current-area.mjs";
+import { buildOpeningAreaControls } from "../../../../../../src/cloudsoup/features/reference/managers/reveal-current-area.mjs";
 
 function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
 	const list = { scroll: 90 };
@@ -41,7 +41,7 @@ function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
 		areas,
 		resize,
 		fonts,
-		opening: buildOpeningLayout(layout, () => {
+		opening: buildOpeningAreaControls(layout, () => {
 			refits++;
 		}),
 		gesture: () => gesture(),

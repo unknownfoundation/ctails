@@ -29,7 +29,7 @@ it("RM.03 Escape pause and resume return focus to the same card after the hand r
 		table: { hidden: false },
 		tablePauseButton: {},
 		questionWindow: { hidden: true },
-		narrow: { matches: false },
+		stackedArrangement: { matches: false },
 		selectElements: () => [card("first-card"), remounted],
 		applyPlayIntent: () => {
 			position.covers = ["pause"];

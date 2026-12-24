@@ -2,6 +2,12 @@ import {
 	ANSWERS_ALOUD,
 	GAME,
 	VERDICT_WRONG,
+	VERDICT_LATE,
+	ACTION_PICK,
+	ACTION_MARK,
+	ACTION_NEXT,
+	ACTION_CONFIRM,
+	ACTION_SHOW,
 } from "../../../consts/game-vocabulary.mjs";
 import {
 	JOKER_KIND_ID,
@@ -54,7 +60,7 @@ function buildQuestionPresentation(
 ) {
 	const spoken = question.mode === ANSWERS_ALOUD;
 	const several = question.required > 1;
-	const late = result?.outcome === "late";
+	const late = result?.outcome === VERDICT_LATE;
 	const missLabel = spoken ? "verdict.missed" : "verdict.wrong";
 	const hasService = !card.stripHidden;
 	const service = hasService ? card.page.service : null;
@@ -73,14 +79,14 @@ function buildQuestionPresentation(
 			physical ? (physical.suit ?? JOKER_KIND_ID) : readCardSuit(card),
 		service,
 		// The first two controls can be drawn even when the engine declines the intent.
-		next: { action: control("next"), label: nextLabel },
+		next: { action: control(ACTION_NEXT), label: nextLabel },
 		opening: {
-			action: control(spoken ? "show" : "confirm"),
+			action: control(spoken ? ACTION_SHOW : ACTION_CONFIRM),
 			label: openingLabel,
 			spoken,
 		},
 		marks: actions
-			.filter((action) => action.type === "mark")
+			.filter((action) => action.type === ACTION_MARK)
 			.sort(
 				(first, second) =>
 					calculateMarkOrder(first) - calculateMarkOrder(second),
@@ -99,7 +105,7 @@ function buildQuestionPresentation(
 			rows: question.choices.map((id) => {
 				const picked = question.picks.includes(id);
 				const action = actions.find(
-					(action) => action.type === "pick" && action.choice === id,
+					(action) => action.type === ACTION_PICK && action.choice === id,
 				);
 				return {
 					action,

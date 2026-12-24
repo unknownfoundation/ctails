@@ -4,7 +4,7 @@ import { readFragmentId } from "../../../../shared/addresses/read-fragment-id.mj
 import {
 	isFilteredEntry,
 	isRegisterEntry,
-	onHashChange,
+	bindHashChange,
 	readAddressDay,
 	readEntryId,
 	readHash,
@@ -20,13 +20,13 @@ import {
 import { applyEntryOpen } from "./row-disclosure.mjs";
 import { clearSearchFilter } from "./search-filter.mjs";
 
-export const parseAddressDay = (value) =>
+export const resolveAddressDay = (value) =>
 	parseDayParameter(value, readRegister());
 
 export function showAddressedEntry() {
-	const { words } = readRegister();
+	const { registerPayload } = readRegister();
 	const asked = readFragmentId(readHash());
-	const entry = asked && readEntryId(words.anchors[asked] ?? asked);
+	const entry = asked && readEntryId(registerPayload.anchors[asked] ?? asked);
 	if (!isRegisterEntry(entry)) {
 		hideEntryContext();
 		return;
@@ -39,7 +39,7 @@ export function showAddressedEntry() {
 }
 
 export function bindRegisterAddress() {
-	const { checkedIndex } = readRegister();
-	writeDialDay(parseAddressDay(readAddressDay()) ?? checkedIndex);
-	onHashChange(showAddressedEntry);
+	const { checkedDayIndex } = readRegister();
+	writeDialDay(resolveAddressDay(readAddressDay()) ?? checkedDayIndex);
+	bindHashChange(showAddressedEntry);
 }

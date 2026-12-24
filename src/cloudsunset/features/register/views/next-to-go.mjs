@@ -1,7 +1,10 @@
 // Next to go: the dated entries that close soonest after the day, each its name (a link to its row) and its date.
 import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { FIELD_ENDS } from "../../../consts/register-vocabulary.mjs";
+import {
+	FIELD_ENDS,
+	FIELD_NAME,
+} from "../../../consts/register-vocabulary.mjs";
 
 // Every dated entry stands in the list, so the script can show those after a moved day; the first few after the
 // day of the check show. The link holds only the name; the date, with the word of what it is, is plain text beside it.
@@ -14,7 +17,7 @@ function renderNextToGo(
 		const hidden = visible ? "" : " hidden";
 		items.push(
 			`<li data-end="${end}" data-soon="${urgency}"${hidden}>` +
-				`<a class="next-name" href="#${formatHtmlText(buildDomId(entry.id))}" data-field="${formatHtmlText(entry.ref)}.name">${formatHtmlText(entry.record.name)}</a>` +
+				`<a class="next-name" href="#${formatHtmlText(buildDomId(entry.id))}" data-field="${formatHtmlText(entry.ref)}.${FIELD_NAME}">${formatHtmlText(entry.record.name)}</a>` +
 				`<span class="next-when">${renderLabelledWord(dateWord)} ${renderDay(end, `${entry.ref}.${FIELD_ENDS}`)} ${renderDaysLeft(left)}</span>` +
 				"</li>",
 		);

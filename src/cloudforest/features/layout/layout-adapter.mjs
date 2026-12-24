@@ -3,10 +3,7 @@ import {
 	hasReducedMotionPreference,
 	readViewportWidth,
 } from "../../../shared/adapters/screen.mjs";
-import {
-	findPhoneDialogClass,
-	findScreenClass,
-} from "../../shared/screen-class.mjs";
+import { findPhoneDialogClass, findScreenClass } from "./screen-class.mjs";
 import { readToken } from "../../adapters/token-reads.mjs";
 
 export const readViewportClass = (root) => root.dataset.screenClass;

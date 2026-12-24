@@ -22,12 +22,12 @@ it("gives a static heading quiet focus while preserving an assigned tabindex", (
 	const heading = page.getElementById("heading");
 	const note = page.getElementById("note");
 	const focused = [];
-	const narrow = { matches: false };
+	const stackedArrangement = { matches: false };
 
 	heading.focus = (options) => focused.push(options);
 	assert.equal(heading.hasAttribute("tabindex"), false);
-	showQuietFocus(heading, narrow);
-	showQuietFocus(note, narrow);
+	showQuietFocus(heading, stackedArrangement);
+	showQuietFocus(note, stackedArrangement);
 
 	assert.equal(heading.getAttribute("tabindex"), "-1");
 	assert.deepEqual(focused, [{ preventScroll: true }]);
@@ -59,15 +59,15 @@ it("scrolls a play control only after it becomes the active element", () => {
 	const page = focusPage();
 	const pause = page.getElementById("pause");
 	const scrolls = [];
-	const narrow = { matches: false };
+	const stackedArrangement = { matches: false };
 	const originalFocus = pause.focus;
 
 	pause.scrollIntoView = (options) => scrolls.push(options);
 	pause.focus = () => {};
-	showPlayFocus(pause, page, narrow);
+	showPlayFocus(pause, page, stackedArrangement);
 	assert.deepEqual(scrolls, []);
 	pause.focus = originalFocus;
-	showPlayFocus(pause, page, narrow);
+	showPlayFocus(pause, page, stackedArrangement);
 
 	assert.equal(page.activeElement, pause);
 	assert.deepEqual(scrolls, [

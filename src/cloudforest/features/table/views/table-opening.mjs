@@ -1,4 +1,8 @@
-import { PAUSE_RULES, RULES_OPEN } from "../consts/table-markup.mjs";
+import {
+	PAUSE_RULES,
+	RULES_OPEN,
+	CREATURE_SELECTOR_PREFIX,
+} from "../consts/table-markup.mjs";
 
 export function paintOpeningSeats(main, table, seats) {
 	main.dataset.seats = seats;
@@ -14,4 +18,4 @@ export function paintRulesAddress(page, findElement, address) {
 }
 
 export const readTableCreature = (table, findElement, creature) =>
-	findElement(".c-" + creature, table);
+	findElement(CREATURE_SELECTOR_PREFIX + creature, table);

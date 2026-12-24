@@ -6,7 +6,7 @@ import {
 } from "../../../adapters/script-words.mjs";
 import { scrollToPageTop } from "../../../adapters/page-lifecycle.mjs";
 import {
-	writeEndingActionListeners,
+	bindEndingActionListeners,
 	readEndingHeading,
 } from "../adapters/ending-controls.mjs";
 import {
@@ -36,31 +36,31 @@ let showGameChoice;
 let focusPlay;
 
 export function bindEnding({
-	playElement: createElement,
-	readTableScene: readEndingScene,
-	formatPlaceLabel: readPlaceLabel,
-	readMissedCard: readCard,
-	readPlayName: readSeatName,
-	formatOwlLineParts: renderOwlPrompt,
-	startReplayPosition: replayTable,
-	showGameChoice: leaveTable,
-	focusPlay: focusEnding,
+	buildTableElement,
+	readTableScene,
+	formatPlaceLabel,
+	readMissedCard,
+	readPlayName: readPlayNameInput,
+	buildOwlLineParts,
+	startReplayPosition: startReplayPositionInput,
+	showGameChoice: showGameChoiceInput,
+	focusPlay: focusPlayInput,
 }) {
 	endingPresentation = {
-		playElement: createElement,
-		readTableScene: readEndingScene,
-		formatPlaceLabel: readPlaceLabel,
-		readMissedCard: readCard,
-		formatOwlLineParts: renderOwlPrompt,
+		buildTableElement,
+		readTableScene,
+		formatPlaceLabel,
+		readMissedCard,
+		buildOwlLineParts,
 		formatWord,
 		hasWord,
 		formatGameName,
 		findElement,
 	};
-	readPlayName = readSeatName;
-	startReplayPosition = replayTable;
-	showGameChoice = leaveTable;
-	focusPlay = focusEnding;
+	readPlayName = readPlayNameInput;
+	startReplayPosition = startReplayPositionInput;
+	showGameChoice = showGameChoiceInput;
+	focusPlay = focusPlayInput;
 }
 
 function stopEndCeremony() {
@@ -107,7 +107,7 @@ export async function showPlayReport(
 		},
 		endingPresentation,
 	);
-	writeEndingActionListeners(
+	bindEndingActionListeners(
 		pageDocument,
 		() =>
 			startReplayPosition().catch((error) =>

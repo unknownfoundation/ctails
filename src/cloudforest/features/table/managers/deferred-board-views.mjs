@@ -28,32 +28,33 @@ import {
 import { formatWord, hasWord } from "../../../adapters/script-words.mjs";
 import { STATE_QUESTION, GAME } from "../../../consts/game-vocabulary.mjs";
 import { calculateLaidTiltShare } from "../engine/layout/laid-tilt.mjs";
-import { isVisiblePlayTarget, focusPlay } from "./focus.mjs";
+import { focusPlay } from "./focus.mjs";
+import { isVisiblePlayTarget } from "../adapters/focus-controls.mjs";
 import { applyPlayIntent } from "./table-session-actions.mjs";
 
 export let boardDetail;
 let flashAreas;
 let scheduledGames;
 let boardScene;
-let readSetupNames;
+let readSetupNameSuggestions;
 let readSetupAreaNames;
 
 export function bindBoardViews({
-	readSetupNames: readPlayerNames,
+	readSetupNameSuggestions: readPlayerNames,
 	readSetupAreaNames: readAreaNames,
 }) {
-	readSetupNames = readPlayerNames;
+	readSetupNameSuggestions = readPlayerNames;
 	readSetupAreaNames = readAreaNames;
 }
 
 export function buildSceneOf(tablePosition, events, options) {
 	boardScene ??= readBoardViews().scene({
-		decksLeft: countDecksLeft,
-		collectStandings: buildCollectStandings,
-		rankedReportRows: buildRankedReportRows,
-		places: buildPlaces,
+		countDecksLeft,
+		buildCollectStandings,
+		buildRankedReportRows,
+		buildPlaces,
 		QUESTION_PHASE: STATE_QUESTION,
-		tableOwlKey: findOwlPromptKey,
+		findOwlPromptKey,
 	});
 	return boardScene(tablePosition, events, options);
 }
@@ -62,7 +63,7 @@ export function readScheduledGames() {
 	return scheduledGames;
 }
 export function buildBoardNames(tablePosition) {
-	const names = readSetupNames();
+	const names = readSetupNameSuggestions();
 	return Object.fromEntries(
 		tablePosition.seats.map(({ id, slots }) => [
 			id,

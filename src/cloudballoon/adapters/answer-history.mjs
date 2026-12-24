@@ -78,7 +78,7 @@ export function buildAnswerHistory({
 		);
 	}
 
-	function compare(area) {
+	function readAreaProgress(area) {
 		const raw = runStoreOperation(() =>
 			store.getItem(ANSWERED_PROGRESS_KEY_PREFIX + area),
 		);
@@ -89,30 +89,42 @@ export function buildAnswerHistory({
 		memory.set(area, selectRetainedAnsweredIds(ids, current.get(area)));
 	}
 
+	function savePreviousAreaProgress(area, progress) {
+		if (progress.state === "missing") {
+			memory.delete(area);
+			return;
+		}
+		if (!progress.record) {
+			clearAreaProgress(area);
+			return;
+		}
+		if (current.has(area)) {
+			// A v1 writer cannot read v2. This tab can recover the ids it has in memory.
+			const retained =
+				progress.state === "changed" ? (memory.get(area) ?? []) : [];
+			saveMemoryProgress(area, [...retained, ...progress.record.ids]);
+		}
+	}
+
+	function clearRemovedAreaProgress(previous) {
+		for (const area of previous)
+			if (!current.has(area))
+				runStoreOperation(() =>
+					store.removeItem(ANSWERED_PROGRESS_KEY_PREFIX + area),
+				);
+	}
+
 	function loadPreviousProgress() {
 		const moved = new Set(),
 			previous = new Set();
 		for (const area of readStoredAreas()) {
-			const progress = compare(area);
+			const progress = readAreaProgress(area);
 			if (!progress) return;
-			if (progress.state === "missing") {
-				memory.delete(area);
-				continue;
-			}
-			if (!progress.record) {
-				clearAreaProgress(area);
-				continue;
-			}
 			if (progress.state === "changed") {
 				previous.add(area);
 				for (const id of progress.record.ids) moved.add(id);
 			}
-			if (current.has(area)) {
-				// A v1 writer cannot read v2. This tab can recover the ids it has in memory.
-				const retained =
-					progress.state === "changed" ? (memory.get(area) ?? []) : [];
-				saveMemoryProgress(area, [...retained, ...progress.record.ids]);
-			}
+			savePreviousAreaProgress(area, progress);
 		}
 		// Read every old group before a write can remove the only copy of a surviving answer.
 		for (const [area, available] of current) {
@@ -127,16 +139,12 @@ export function buildAnswerHistory({
 				write(area, ids);
 			}
 		}
-		for (const area of previous)
-			if (!current.has(area))
-				runStoreOperation(() =>
-					store.removeItem(ANSWERED_PROGRESS_KEY_PREFIX + area),
-				);
+		clearRemovedAreaProgress(previous);
 	}
 
 	function readAnsweredIds(area) {
 		if (!current.has(area)) throw new Error("Unknown answered area " + area);
-		const progress = compare(area);
+		const progress = readAreaProgress(area);
 		if (progress?.state === "changed") loadPreviousProgress();
 		else if (progress?.state === "missing") memory.delete(area);
 		else if (progress?.record) saveMemoryProgress(area, progress.record.ids);

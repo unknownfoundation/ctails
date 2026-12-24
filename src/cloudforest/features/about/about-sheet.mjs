@@ -6,18 +6,18 @@ let isOpeningBlocked;
 let onVisibilityChange;
 
 export function bindAbout({
-	isOpeningBlocked: shouldKeepCurrentWindow,
-	onVisibilityChange: reportVisibilityChange,
+	isOpeningBlocked: isOpeningBlockedInput,
+	onVisibilityChange: onVisibilityChangeInput,
 }) {
-	isOpeningBlocked = shouldKeepCurrentWindow;
-	onVisibilityChange = reportVisibilityChange;
+	isOpeningBlocked = isOpeningBlockedInput;
+	onVisibilityChange = onVisibilityChangeInput;
 }
 
-export let about;
+export let aboutDialog;
 let showAbout;
 
 export function showAboutSheet() {
-	if (isAboutOpen(about) || isOpeningBlocked()) return;
+	if (isAboutOpen(aboutDialog) || isOpeningBlocked()) return;
 	return showAbout();
 }
 
@@ -28,6 +28,6 @@ export function startAboutSheet() {
 		() => onVisibilityChange(),
 		() => play("sheet"),
 	);
-	about = dialog;
+	aboutDialog = dialog;
 	showAbout = open;
 }

@@ -1,18 +1,10 @@
-// ---------- a press on the aerostat lights its burner: the flame puffs, with its sound, and the aerostat rises a little ----------
-// Each press of one burn carries it a step higher than the last (the step and the tempos are the --puff-* tokens);
-// the flame goes out --puff-hold after the last press, or when the aerostat is out of sight, and it sinks back to its
-// score position. A press on the way down lifts it again.
-import { buildBurnerMotion } from "../burner-adapter.mjs";
-
-function calculateFallShare(height, maximumShare) {
-	return Math.min(Math.max(height, 1), maximumShare);
-}
-function calculateBurnLift(from, height, step, streak, growth) {
-	return from + height * step * (1 + streak * growth);
-}
-function isAboveVisibleEdge(bottom, edge) {
-	return bottom < Math.max(0, edge);
-}
+// A burn lifts the aerostat temporarily so the score position remains independent of presses.
+import { buildBurnerMotion } from "../adapters/burner-adapter.mjs";
+import {
+	calculateFallShare,
+	calculateBurnLift,
+	isAboveVisibleEdge,
+} from "../burner-lift.mjs";
 export function buildBurner(
 	aerostat,
 	{ css, readDurationMilliseconds, sound },
@@ -31,7 +23,7 @@ export function buildBurner(
 		);
 		motion.paintLiftHeight(0, share);
 	};
-	motion.onLiftEnd(() => {
+	motion.bindLiftEnd(() => {
 		if (streak) {
 			const { bottom, edge } = motion.readEdges();
 			if (isAboveVisibleEdge(bottom, edge)) showScorePosition();

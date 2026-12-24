@@ -37,7 +37,8 @@ export const readPileFace = (
 	findElement,
 	id,
 	escapeSelector = globalThis.CSS?.escape,
-) => findElement('.pile-stack [data-card="' + escapeSelector(id) + '"]', table);
+) =>
+	findElement(PILE_STACK + ' [data-card="' + escapeSelector(id) + '"]', table);
 
 export const readDeckLaunchBounds = (deck, table, findElement) =>
 	readFlightBounds(

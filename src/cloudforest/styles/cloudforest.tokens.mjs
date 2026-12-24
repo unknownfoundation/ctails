@@ -10,7 +10,7 @@ export default {
 				},
 				{
 					name: "--night",
-					$value: "#0c1611",
+					$value: "var(--ground)",
 					$type: "color",
 				},
 				{
@@ -25,7 +25,7 @@ export default {
 				},
 				{
 					name: "--green",
-					$value: "#3d9b69",
+					$value: "var(--obj-1)",
 					$type: "color",
 				},
 				{
@@ -39,7 +39,7 @@ export default {
 				},
 				{
 					name: "--gold",
-					$value: "#efbf55",
+					$value: "var(--obj-2)",
 					$type: "color",
 				},
 				{
@@ -49,17 +49,12 @@ export default {
 				},
 				{
 					name: "--gold-ink",
-					$value: "#1b1408",
-					$type: "color",
-				},
-				{
-					name: "--ink",
-					$value: "#f3ead2",
+					$value: "var(--act-ink)",
 					$type: "color",
 				},
 				{
 					name: "--ink-muted",
-					$value: "#c9bfa4",
+					$value: "var(--ink-soft)",
 					$type: "color",
 				},
 				{
@@ -68,7 +63,7 @@ export default {
 				},
 				{
 					name: "--wood",
-					$value: "#8a5a33",
+					$value: "var(--obj-3)",
 					$type: "color",
 				},
 				{
@@ -367,12 +362,12 @@ export default {
 				},
 				{
 					name: "--paper",
-					$value: "#fbf6ea",
+					$value: "var(--raised)",
 					$type: "color",
 				},
 				{
 					name: "--paper-d",
-					$value: "#e9dcbc",
+					$value: "var(--well)",
 					$type: "color",
 				},
 				{
@@ -382,12 +377,12 @@ export default {
 				},
 				{
 					name: "--paper-ink",
-					$value: "#18203a",
+					$value: "var(--card-ink)",
 					$type: "color",
 				},
 				{
 					name: "--paper-muted",
-					$value: "#5a5446",
+					$value: "var(--card-soft)",
 					$type: "color",
 				},
 				{
@@ -424,7 +419,7 @@ export default {
 				},
 				{
 					name: "--icon-back",
-					$value: "#ffffff",
+					$value: "var(--card-backing)",
 					$type: "color",
 				},
 				{
@@ -432,7 +427,7 @@ export default {
 				},
 				{
 					name: "--what",
-					$value: "#2f7d95",
+					$value: "var(--sign-what)",
 					$type: "color",
 				},
 				{
@@ -442,7 +437,7 @@ export default {
 				},
 				{
 					name: "--when",
-					$value: "#c07a22",
+					$value: "var(--sign-when)",
 					$type: "color",
 				},
 				{
@@ -452,7 +447,7 @@ export default {
 				},
 				{
 					name: "--which",
-					$value: "#b8492f",
+					$value: "var(--sign-which)",
 					$type: "color",
 				},
 				{
@@ -462,7 +457,7 @@ export default {
 				},
 				{
 					name: "--how",
-					$value: "#2f8a5a",
+					$value: "var(--sign-how)",
 					$type: "color",
 				},
 				{
@@ -920,7 +915,7 @@ export default {
 					$value: "50%",
 					$type: "dimension",
 					$description:
-						"a pool of light is an ellipse: its corners are half its sides, so it stays an ellipse whatever its height to width",
+						"An ellipse keeps its shape at any width-to-height ratio.",
 				},
 				{
 					name: "--raise",

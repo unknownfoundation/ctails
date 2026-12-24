@@ -29,7 +29,7 @@ import {
 } from "../../../scripts/shared/testing/roots.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { markupWindow } from "../../support/cloudsoup/markup-window.mjs";
 import { built, DIST } from "../../support/cloudsoup/page-records.mjs";
 import { withNoticeBinding } from "../../support/notice-binding.mjs";
@@ -49,8 +49,8 @@ const EXPECTED_SECTION_TRACE = [
 	{ scroll: 160, top: 0, bottom: 72, behavior: "settled" },
 ];
 
-const registry = readSourceRecord(
-	readFileSync(resolveSourceUrl("src/cloudsoup/pages.mjs"), "utf8"),
+const registry = readPageRegistry(
+	resolveSourceUrl("src/cloudsoup/page-registry.mjs"),
 );
 const scripts = new Map();
 const mainScript = readSiteBuild(

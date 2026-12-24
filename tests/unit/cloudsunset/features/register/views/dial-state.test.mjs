@@ -5,7 +5,7 @@ import {
 	paintPeriodFacts,
 	paintSliderPlacement,
 	paintDialVisible,
-	showPeriodJump,
+	paintPeriodJump,
 } from "../../../../../../src/cloudsunset/features/register/views/dial-state.mjs";
 import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
@@ -23,7 +23,7 @@ test("the move button receives the original count node before becoming visible",
 	const count = page.find(".cell-n");
 	const previousFacts = button.previousElementSibling;
 	paintPeriodFacts(button);
-	showPeriodJump(button);
+	paintPeriodJump(button);
 	assert.equal(button.querySelector(".cell-n"), count);
 	assert.equal(previousFacts.parentElement, null);
 	assert.equal(button.hidden, false);

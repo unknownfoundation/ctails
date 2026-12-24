@@ -35,7 +35,7 @@ export function readStartFields(dialog) {
 	};
 }
 
-export const readSetupNames = (dialog) =>
+export const readSetupNameSuggestions = (dialog) =>
 	selectElements(NAME_INPUT, dialog).map((field) => field.placeholder);
 
 export const readAreaName = (chips, area) =>

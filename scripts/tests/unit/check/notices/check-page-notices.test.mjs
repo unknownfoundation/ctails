@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import { NOTICE_WORDS } from "../../../../check/notices/notice-words.mjs";
 import { checkPageNotices } from "../../../../check/notices/check-page-notices.mjs";
 import {
@@ -18,7 +18,7 @@ const run = (
 	checkPageNotices(
 		{
 			site,
-			pages: [{ path: "p.html", tree: parse(`<body>${body}</body>`) }],
+			pages: [{ path: "p.html", tree: parseHtml(`<body>${body}</body>`) }],
 			context: { readAwsCredits: () => aws, readWord },
 			iconCredit,
 		},
@@ -284,7 +284,7 @@ it("accepts a licence statement that names the licence through its required link
 					})[key] ?? buildWord(key),
 			},
 			pages: [
-				{ path: "p.html", tree: parse(FOUR.replace(NOTICES.text, linked)) },
+				{ path: "p.html", tree: parseHtml(FOUR.replace(NOTICES.text, linked)) },
 			],
 		},
 		NOTICE_WORDS,
@@ -321,7 +321,7 @@ it("refuses negated or unrelated notices even when their marks and links are cor
 				pages: [
 					{
 						path: "p.html",
-						tree: parse(
+						tree: parseHtml(
 							"<img data-aws-icon>" +
 								Object.entries(notices)
 									.map(([name, html]) => (kind === name ? replacement : html))

@@ -1,20 +1,20 @@
 // A replay starts from the saved setup.
+import { CARD_TURN_CUE_NOTE_COUNT } from "../../../config/table-motion.mjs";
 import { readBoardViews } from "../adapters/board-script.mjs";
 import { questionWindow } from "./question-window.mjs";
 import {
 	tablePauseFocus,
 	focusStoredTableTarget,
-	isVisiblePlayTarget,
 	focusPlay,
 } from "./focus.mjs";
 import { table, pageDocument } from "../../../board-page.mjs";
-import { readMovingSeat } from "./seats.mjs";
+import { readTableTurnSeat } from "./seats.mjs";
 import { PICK, SUITS_BUTTON } from "../consts/table-markup.mjs";
 import { tableScene, previousView } from "./table-painting.mjs";
 import {
 	playing,
 	reviewing,
-	lostTable,
+	isTableLost,
 	playDraft,
 	playingCards,
 	hasValidSetupPortraits,
@@ -33,15 +33,18 @@ import { showSuitChoice } from "./pile-motion.mjs";
 import {
 	VERDICT_WRONG,
 	ANSWERS_ALOUD,
+	VERDICT_LATE,
+	PHASE_SUIT,
+	ACTION_RESUME,
 } from "../../../consts/game-vocabulary.mjs";
 import {
 	writeSpokenWord,
 	formatWord,
 } from "../../../adapters/script-words.mjs";
-import { confirmingEnd } from "./pause.mjs";
+import { isConfirmingEnd } from "./pause.mjs";
 import { resolveSelectedOffer, isOfferReady } from "../../../engine/offer.mjs";
 import {
-	motionBusy,
+	isMotionBusy,
 	stopTableMotion,
 	tableMotionDone,
 	applyTableMotionFreeze,
@@ -57,18 +60,24 @@ import {
 } from "../adapters/play-page.mjs";
 import {
 	isControlDisabled,
-	paintControlDisabled,
+	writeControlDisabled,
 } from "../adapters/table-controls.mjs";
 import {
 	readDrawControl,
 	readTableHeading,
+	isVisiblePlayTarget,
 } from "../adapters/focus-controls.mjs";
 import { isQuestionHidden } from "../views/table-cover.mjs";
+
+const RESTART_UNAVAILABLE_MESSAGE =
+	"The table cannot restart with its current settings";
 
 let isSetupReview;
 let readPreferences;
 let loadAnswerIndex;
 let openReplaySetup;
+let heldWake;
+let requestingWake;
 
 export function bindTableLeaving({
 	isSetupReview: readSetupReview,
@@ -85,14 +94,14 @@ export function bindTableLeaving({
 const NOTE_DURATION_TOKEN = "--snd-note";
 export function focusTableAfterPlay(tablePosition, { action, handover }) {
 	if (
-		action === "resume" &&
+		action === ACTION_RESUME &&
 		(!isQuestionHidden(questionWindow) ||
 			(tablePauseFocus && focusStoredTableTarget()))
 	)
 		return;
 	readBoardViews().focusAfterTableAction(tablePosition, {
 		table,
-		seat: readMovingSeat(),
+		seat: readTableTurnSeat(),
 		drawButton: readDrawControl(pageDocument),
 		focusTarget: tableScene.focus,
 		heading: readTableHeading(pageDocument),
@@ -109,7 +118,7 @@ export function applyPlayWake() {
 		playing?.table &&
 		!reviewing &&
 		!isSetupReview() &&
-		!lostTable &&
+		!isTableLost &&
 		!isPageHidden(pageDocument) &&
 		!playing.table.endReason &&
 		!playing.table.covers.length &&
@@ -135,12 +144,12 @@ export function applyPlayWake() {
 			requestingWake = false;
 		});
 }
-export function playSceneSounds(cues) {
+export function applySceneSoundCues(cues) {
 	if (!soundOn) return;
 	for (const cue of cues) {
 		const delay =
 			cue.after === "cardTurn"
-				? readMilliseconds(NOTE_DURATION_TOKEN) * 2
+				? readMilliseconds(NOTE_DURATION_TOKEN) * CARD_TURN_CUE_NOTE_COUNT
 				: cue.after === "verdict"
 					? readMilliseconds("--dur-turn")
 					: 0;
@@ -149,15 +158,15 @@ export function playSceneSounds(cues) {
 }
 export function onTableEvent(event, tablePosition) {
 	if (
-		tablePosition.phase === "suit" &&
-		previousView?.phase !== "suit" &&
+		tablePosition.phase === PHASE_SUIT &&
+		previousView?.phase !== PHASE_SUIT &&
 		event.type === "effectChoice"
 	)
 		showSuitChoice();
 	if (event.type === "verdict")
 		for (const row of event.seatOutcomes) {
 			const key =
-				row.outcome === "late"
+				row.outcome === VERDICT_LATE
 					? "verdict.noAnswer"
 					: row.outcome === VERDICT_WRONG &&
 							tablePosition.question.mode === ANSWERS_ALOUD
@@ -167,12 +176,8 @@ export function onTableEvent(event, tablePosition) {
 		}
 }
 export async function startConfirmedRestart(control) {
-	if (isControlDisabled(control) || lostTable || !confirmingEnd) return;
-	const draft =
-		(reviewing
-			? null
-			: readPreferences().readSettingsForTable(playing.table.tableId)) ??
-		playDraft;
+	if (isControlDisabled(control) || isTableLost || !isConfirmingEnd) return;
+	const draft = readReplayDraft();
 	const before = playing.table.tableId;
 	const rule = gameData.offers[draft.game];
 	const offer = resolveSelectedOffer({
@@ -187,36 +192,27 @@ export async function startConfirmedRestart(control) {
 		(rule.heights && !offer.counts.includes(draft.height)) ||
 		!hasValidSetupPortraits(draft.seats)
 	) {
-		showGameProblem(
-			new Error("The table cannot restart with its current settings"),
-		);
+		showGameProblem(new Error(RESTART_UNAVAILABLE_MESSAGE));
 		return;
 	}
-	paintControlDisabled(control, true);
+	writeControlDisabled(control, true);
 	try {
-		if (motionBusy) {
+		if (isMotionBusy) {
 			stopTableMotion();
 			await tableMotionDone;
 			applyTableMotionFreeze(false);
 		}
 		clearTurnLightHold();
 		const result = await playing.start(buildEngineDraft(draft, readPlayName));
-		if (!result.table)
-			showGameProblem(
-				new Error("The table cannot restart with its current settings"),
-			);
-		else if (playing.table.tableId !== before && !lostTable) startPlayClock();
+		if (!result.table) showGameProblem(new Error(RESTART_UNAVAILABLE_MESSAGE));
+		else if (playing.table.tableId !== before && !isTableLost) startPlayClock();
 	} finally {
-		paintControlDisabled(control, false);
+		writeControlDisabled(control, false);
 	}
 }
 
 export async function startReplayPosition() {
-	const draft =
-		(reviewing
-			? null
-			: readPreferences().readSettingsForTable(playing.table.tableId)) ??
-		playDraft;
+	const draft = readReplayDraft();
 	await Promise.all([
 		loadAnswerIndex(),
 		loadTableStyles(),
@@ -225,10 +221,16 @@ export async function startReplayPosition() {
 	openReplaySetup(draft);
 }
 
+function readReplayDraft() {
+	return (
+		(reviewing
+			? null
+			: readPreferences().readSettingsForTable(playing.table.tableId)) ??
+		playDraft
+	);
+}
+
 export async function showGameChoice() {
 	if (!reviewing) await playing.clearPlaySession();
 	writePageAddress("index.html");
 }
-
-let heldWake;
-let requestingWake;

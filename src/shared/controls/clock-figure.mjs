@@ -1,6 +1,8 @@
 // The quiz supplies the translated order of minutes and seconds.
-import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
-export const SECONDS_PER_MINUTE = 60;
+import {
+	MILLISECONDS_PER_SECOND,
+	SECONDS_PER_MINUTE,
+} from "../consts/time.mjs";
 const SECONDS_PER_HOUR = SECONDS_PER_MINUTE * SECONDS_PER_MINUTE;
 const SECOND_FIGURE_COUNT = 2;
 

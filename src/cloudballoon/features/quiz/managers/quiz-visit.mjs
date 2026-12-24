@@ -1,7 +1,7 @@
 // The catalogue and answer histories stay available while area parts are unloaded.
 import {
-	findElement,
-	selectElements,
+	readQuizElement,
+	listQuizElements,
 	reviewParameters,
 	rules,
 	parameters,
@@ -20,9 +20,9 @@ import {
 } from "../adapters/storage-notices.mjs";
 export const visitSelection = { row: null };
 const STORAGE_EVENT = "storage";
-export let catalogue;
+export let quizCatalogue;
 let preference;
-export let historyManager;
+export let answerHistory;
 export let rows;
 export const findQuizRow = (id) =>
 	rows.find((button) => button.dataset.area === id);
@@ -49,26 +49,27 @@ export function applyQuizTime(seconds) {
 }
 
 export function startQuizVisit(loaded, requestedLength) {
-	catalogue = loaded;
+	quizCatalogue = loaded;
 	preference = buildQuizPreference(rules, requestedLength);
-	historyManager = buildBrowserAnswerHistory({
-		catalogue,
+	answerHistory = buildBrowserAnswerHistory({
+		catalogue: quizCatalogue,
 		origin: window,
 		notice: showNotice,
 		unavailable: showStorageUnavailable,
 	});
-	paintQuizButtonsEnabled(selectElements("button[disabled]"));
+	paintQuizButtonsEnabled(listQuizElements("button[disabled]"));
 }
 // A storage event can name a retired group whose answers belong to a different area.
-function loadAnswerHistory() {
-	historyManager?.loadPreviousProgress();
+function onAnswerHistoryStorage() {
+	answerHistory?.loadPreviousProgress();
 }
 
 export function bindQuizVisit() {
-	rows = selectElements(".qz");
-	defaultRow = findQuizRow(findElement(SETUP_DIALOG).dataset.area) || rows[0];
+	rows = listQuizElements(".qz");
+	defaultRow =
+		findQuizRow(readQuizElement(SETUP_DIALOG).dataset.area) || rows[0];
 	selectQuizRow(
 		findQuizRow(parameters.get(reviewParameters.area)) || defaultRow,
 	);
-	window.addEventListener(STORAGE_EVENT, loadAnswerHistory);
+	window.addEventListener(STORAGE_EVENT, onAnswerHistoryStorage);
 }

@@ -1,4 +1,4 @@
-// The geometry test: every state of a site's registry of pages (src/<site>/pages.json) opened from its built pages
+// The geometry test: every state of a site's registry of pages (src/<site>/page-registry.mjs) opened from its built pages
 // (dist/<site>/, or another copy's by --root) at 360, 768 and 1440, and held to two laws: the page does not scroll
 // sideways, and on every element marked data-field the content is no larger than its box (nothing cut, nothing hidden:
 // measure.mjs says what is measured, judge.mjs what is a finding). It sees the page at rest, as the browser lays it out;
@@ -171,7 +171,9 @@ const readGeometryInputs = (args, site, givenStates) => {
 			),
 		)
 	) {
-		console.error(`geometry: ${site}: no src/${site}/pages.json in ${root}`);
+		console.error(
+			`geometry: ${site}: no src/${site}/page-registry.mjs in ${root}`,
+		);
 		return null;
 	}
 	const select = runnerSelector(args);

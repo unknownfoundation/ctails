@@ -1,5 +1,6 @@
 // About has one body in the document and uses the family binder when scripts are ready.
-import { findElement } from "../../../adapters/core.mjs";
+import { ABOUT_DIALOG } from "../consts/quiz-selectors.mjs";
+import { readQuizElement } from "../../../adapters/core.mjs";
 import { bindReadingSheet } from "../../../../shared/windows/bind-reading-sheet.mjs";
 import { applyDialog, dialogState, stopDialog } from "./dialog-state.mjs";
 import { applyClockState } from "./answer-timer.mjs";
@@ -9,8 +10,8 @@ let aboutOpen;
 export let openAbout;
 
 export function bindQuizAbout() {
-	about = findElement("#d-about");
-	aboutOpen = findElement(".about-open");
+	about = readQuizElement(ABOUT_DIALOG);
+	aboutOpen = readQuizElement(".about-open");
 	openAbout = bindReadingSheet({
 		dialog: about,
 		trigger: aboutOpen,

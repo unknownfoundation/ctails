@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { parse, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 
 const soup = process.env.SOUP_DEFAULTS
 	? pathToFileURL(process.env.SOUP_DEFAULTS + "/")
@@ -86,7 +86,7 @@ describe("built Soup button defaults", () => {
 			() => {
 				const page = read("networking/elastic-load-balancing/index.html");
 				assert.ok(
-					[...listMarkupNodes(parse(page))].some((node) =>
+					[...listMarkupNodes(parseHtml(page))].some((node) =>
 						node.attributes?.class?.split(/\s+/).includes(className),
 					),
 				);

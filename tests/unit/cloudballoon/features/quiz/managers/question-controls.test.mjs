@@ -7,14 +7,14 @@ import {
 	rules,
 } from "../../../../../support/cloudballoon/fixtures.mjs";
 import { applySitting } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
-import { start } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
+import { buildSittingOpening } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
 
 it("uses the chosen order and correct pick count from the current sitting", (test) => {
 	const fixture = question("one");
 	fixture.choices[0].is_right = true;
 	supplyQuizDocument(test, { words: { "question.pickCount": "Pick {n}" } });
 	applySitting(
-		start({
+		buildSittingOpening({
 			questions: [fixture],
 			scope: "storage",
 			at: 0,

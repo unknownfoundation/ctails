@@ -2,7 +2,7 @@
 const formatSlots = (template, slots) =>
 	template.replace(/\{(\w+)\}/g, (marker, key) => slots[key] ?? marker);
 
-export function formatSearchAnnouncement(words, query, cardCount, retirements) {
+export function buildSearchAnnouncement(words, query, cardCount, retirements) {
 	const names = retirements.flatMap(({ name }) =>
 		name === undefined ? [] : [name],
 	);

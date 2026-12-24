@@ -7,7 +7,7 @@ import {
 	buildSourceModuleReader,
 	replaceSourceModuleText,
 } from "../../../../shared/testing/fixtures/source-module-values.mjs";
-import { parse } from "../../../../../src/shared/build/html.mjs";
+import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import {
 	readAnchors,
 	findLinkFaults,
@@ -279,7 +279,7 @@ it("reports the invalid anchor address without skipping another anchor on the pa
 });
 
 it("holds a known answer producer to an observed shared renderer call even for a copied chip", () => {
-	const [anchor] = readAnchors(parse(approved));
+	const [anchor] = readAnchors(parseHtml(approved));
 	const input = {
 		site: "cloudballoon",
 		page: "cloudballoon/index.html",
@@ -304,7 +304,7 @@ it("holds a known answer producer to an observed shared renderer call even for a
 it("checks the selected assembly even when the app build is clean", async () => {
 	const root = {
 		[EXCEPTIONS]: [],
-		"src/cloudballoon/pages/config.mjs": {},
+		"src/cloudballoon/build/config.mjs": {},
 		[PAGE]: approved,
 		"assembly/cloudballoon/index.html":
 			'<a href="https://example.org/">Guide</a>',
@@ -324,7 +324,7 @@ it("checks the selected assembly even when the app build is clean", async () => 
 it("reads script-written anchors beside a declared loader registration", async () => {
 	const script = "dist/cloudsoup/parts/search-index.js";
 	const result = await sourceLinkReport({
-		"src/cloudsoup/pages/config.mjs": {
+		"src/cloudsoup/build/config.mjs": {
 			parts: { out: "cloudsoup/parts", files: [{ name: "search-index" }] },
 		},
 		"dist/cloudsoup/index.html": approved,

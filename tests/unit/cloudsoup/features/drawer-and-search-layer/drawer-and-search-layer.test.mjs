@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { bindPhonePageLayers } from "../../../../../src/cloudsoup/features/drawer-and-search-layer/drawer-and-search-layer.mjs";
+import { bindDrawerAndSearchLayers } from "../../../../../src/cloudsoup/features/drawer-and-search-layer/drawer-and-search-layer.mjs";
 import { buildPagePlacement } from "../../../../../src/cloudsoup/app.mjs";
 import { paintResponsivePlacement } from "../../../../../src/cloudsoup/features/layout/layout.mjs";
 import { mountReference } from "../../../../support/cloudsoup/mount-reference.mjs";
@@ -8,7 +8,7 @@ import { mountReference } from "../../../../support/cloudsoup/mount-reference.mj
 it("reports the open layer through the feature entry", (context) => {
 	const { page, services } = mountReference(context, { isNarrow: true });
 	const placement = buildPagePlacement(page);
-	const layers = bindPhonePageLayers(
+	const layers = bindDrawerAndSearchLayers(
 		page,
 		() => {},
 		services.keyboard,

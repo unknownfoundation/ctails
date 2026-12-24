@@ -1,10 +1,10 @@
 // A fixed deck and explicit seed give both checkpoint and action tests a live position.
 import assert from "node:assert/strict";
-import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
 import RULES from "../../../data/cloudforest/rules/book.json" with {
 	type: "json",
 };

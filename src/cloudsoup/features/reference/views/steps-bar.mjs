@@ -21,7 +21,7 @@ function renderStepLabel(
 
 // Previous and Next: two quiet links to the views before and after this one in the site's order, each naming it;
 // the first view has no Previous and the last no Next
-export function renderStepsBar(page, presentation) {
+export function renderCardNavigationBar(page, presentation) {
 	const {
 		buildRelativeAddress,
 		buildCardPagePath,

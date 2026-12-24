@@ -19,9 +19,9 @@ export const hasVisibilityObserver = (browser = globalThis) =>
 export const schedulePeck = (peck, delay, browser = globalThis) =>
 	browser.window.setTimeout(peck, delay);
 export const readBounds = (drawing) => drawing.getBoundingClientRect();
-export const onDrawingPress = (drawing, onPress) =>
+export const bindDrawingPress = (drawing, onPress) =>
 	drawing.addEventListener("click", onPress);
-export const onDrawingEnd = (drawing, onEnd, options) =>
+export const bindDrawingEnd = (drawing, onEnd, options) =>
 	drawing.addEventListener("animationend", onEnd, options);
 
 export function bindSceneVisibility(

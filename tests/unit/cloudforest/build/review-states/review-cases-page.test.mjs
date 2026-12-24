@@ -1,0 +1,136 @@
+// The catalogue points reviewers to the same addresses that drive the table fixtures.
+import { readPageRegistry } from "../../../../../src/shared/build/read-page-registry.mjs";
+import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
+import { PAGE_ASSETS } from "../../../../../scripts/build/render-pages/settings.mjs";
+import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+import { resolveSourceUrl } from "../../../../../scripts/shared/testing/roots.mjs";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { it } from "node:test";
+import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
+import {
+	parseHtml,
+	readTextContent,
+	listMarkupNodes,
+} from "../../../../../src/shared/build/html.mjs";
+import { buildPages } from "../../../../../src/cloudforest/build/templates/compose-pages.mjs";
+
+startPageInputs();
+
+it("S1.19 only the review build lists the visible cases with their words, verdict and registered state", () => {
+	const page = buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
+		"review-cases.html"
+	];
+	assert.equal(typeof page, "string");
+	const app = new URL("../../../../../src/cloudforest/", import.meta.url);
+	const read = (file) =>
+		readSourceRecord(
+			readFileSync(resolveSourceUrl(new URL(file, app)), "utf8"),
+		);
+	const { cases } = read("../../data/cloudforest/content/review/cases.json");
+	const states = readPageRegistry(
+		resolveSourceUrl(new URL("page-registry.mjs", app)),
+	).states;
+	const addressOf = (id) =>
+		new URLSearchParams(cases.find((row) => row.id === id).state);
+	assert.equal(addressOf("S5.07").get("outcome"), "shared-first-2");
+	assert.equal(addressOf("S5.06").get("ceremony"), "1");
+	// The five case sheets number their rows consecutively. The package test also reads the sheets themselves.
+	const expected = [19, 17, 15, 15, 14].flatMap((last, index) =>
+		Array.from(
+			{ length: last },
+			(_, n) => "S" + (index + 1) + "." + String(n + 1).padStart(2, "0"),
+		),
+	);
+	const nodes = [...listMarkupNodes(parseHtml(page))];
+	const headings = nodes.filter(
+		(node) =>
+			node.name === "a" &&
+			node.parent.name === "h3" &&
+			node.parent.parent.name === "article",
+	);
+	expected.unshift("P24");
+	assert.equal(addressOf("P24").get("notice"), "unavailable");
+	assert.deepEqual(
+		headings.map((link) => readTextContent(link).trim().split(/\s+/)[0]).sort(),
+		expected,
+	);
+	const links = nodes
+		.filter((node) => node.name === "a")
+		.map((node) => node.attributes.href);
+	const translatedAtStart = [
+		"S1.07",
+		"S1.08",
+		"S1.09",
+		"S1.12",
+		"S1.13",
+		"S1.14",
+	];
+	for (const { id, words, source, verdict, state } of cases) {
+		assert.ok(
+			page.includes(id) && verdict && page.includes(formatHtmlText(verdict)),
+			id,
+		);
+		if (translatedAtStart.includes(id) || words) {
+			assert.ok(
+				words &&
+					page.includes(formatHtmlText(words)) &&
+					page.includes(formatHtmlText(source)),
+				id,
+			);
+		}
+		if (state.startsWith("?"))
+			assert.ok(
+				states.some(
+					(row) => row.page === "cloudforest/index.html" && row.state === state,
+				),
+				id,
+			);
+		const href = (state.startsWith("?") ? "index.html" : "") + state;
+		assert.ok(
+			links.includes(href) || links.includes(href.replaceAll("&", "&amp;")),
+			id,
+		);
+	}
+	assert.equal(
+		buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: false })[
+			"review-cases.html"
+		],
+		undefined,
+	);
+});
+
+it("links every reachable end of all four games", () => {
+	const html = buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
+		"review-cases.html"
+	];
+	const table = [...listMarkupNodes(parseHtml(html))].find(
+		(node) => node.name === "table",
+	);
+	assert.ok(table);
+	const matrix = [...listMarkupNodes(table)]
+		.filter((node) => node.name === "a")
+		.map((node) => node.attributes.href.replaceAll("&amp;", "&"));
+	assert.equal(new Set(matrix).size, 80);
+	for (const [index, outcomes] of [
+		["one-seat"],
+		["one", "all-tied"],
+		["one", "shared-first-2", "shared-second", "all-tied"],
+		["one", "shared-first-2", "shared-first-3", "shared-second", "all-tied"],
+	].entries()) {
+		for (const outcome of outcomes)
+			assert.ok(
+				matrix.includes(
+					"index.html?screen=end&game=flash&seats=" +
+						(index + 1) +
+						"&end=board-empty&outcome=" +
+						outcome,
+				),
+			);
+	}
+	assert.ok(
+		matrix.includes(
+			"index.html?screen=end&game=collect&seats=4&end=decks&outcome=shared-first-2",
+		),
+	);
+});

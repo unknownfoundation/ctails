@@ -21,13 +21,13 @@ import { paintRetirementLink } from "../views/retirement-link.mjs";
 let retirementQuestions;
 
 export function applyRetirementQuestions(day) {
-	const { words } = readRegister();
+	const { registerPayload } = readRegister();
 	for (const { link, subject, finish, when } of retirementQuestions) {
 		const moment = resolveDatedEntryGroup(finish, day);
 		const state = readLinkDate(when);
 		const { href: linkAddress } = buildWebSearch(
 			{ ...subject, moment, state },
-			(key) => words.webSearch[key],
+			(key) => registerPayload.webSearch[key],
 		);
 		paintRetirementLink(link, linkAddress);
 	}

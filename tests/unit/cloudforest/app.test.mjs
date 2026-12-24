@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { it, describe } from "node:test";
 import { startPage } from "../../../src/cloudforest/app.mjs";
 import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
-import { startPageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import {
 	parseScript,

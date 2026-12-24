@@ -1,7 +1,7 @@
 // Award places keep their beat and podium order independent of the report markup.
-export const THREE_WINNERS_COUNT = 3;
+export const THREE_AWARD_PLACES_COUNT = 3;
 // A fourth place identifies the trailing group after a shared second.
-export const FOUR_WINNERS_COUNT = 4;
+export const FOURTH_AWARD_PLACE_INDEX = 4;
 // For two places, these beats start each place and the group wave, then finish the ceremony.
 const twoPlacesAwardsTenths = [0, 14, 32, 44];
 // For three places, these beats start each place and the group wave, then finish the ceremony.

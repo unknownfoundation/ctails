@@ -4,7 +4,7 @@ import { buildComparisonView } from "../../../../../../src/cloudsoup/features/re
 import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
 import {
 	listMarkupNodes,
-	parse,
+	parseHtml,
 	readTextContent,
 } from "../../../../../../src/shared/build/html.mjs";
 import { markupInputs } from "../../../../../support/cloudsoup/reference-presentation.mjs";
@@ -54,7 +54,7 @@ const table = (rows) => ({
 
 const render = (rows) => [
 	...listMarkupNodes(
-		parse(
+		parseHtml(
 			comparisonTable(table(rows), {
 				name: text("Speeds", "made#name"),
 				headId: "made-h",

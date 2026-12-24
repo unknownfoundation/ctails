@@ -7,14 +7,14 @@ export const clearPageInterval = (interval, view = window) =>
 export const schedulePageTask = (task, delay, view = window) =>
 	view.setTimeout(task, delay);
 
-export const stopPageTask = (task, view = window) => view.clearTimeout(task);
+export const clearPageTask = (task, view = window) => view.clearTimeout(task);
 
 export const schedulePageFrame = (draw, view = window) =>
 	view.requestAnimationFrame(draw);
 
 export const isPageHidden = (page) => page.hidden;
 
-export const startPageReload = (address = location) => address.reload();
+export const writePageReload = (address = location) => address.reload();
 
 export const readPageSelection = (view = window) => String(view.getSelection());
 

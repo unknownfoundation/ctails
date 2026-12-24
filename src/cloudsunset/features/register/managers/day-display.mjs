@@ -1,6 +1,7 @@
 // A day shown, at once while it is held: the sky (the sun's place, how much of the dated list is still ahead, the
 // night), the date, the tiles and the quarters' plates, Next to go, and the days left and the word of every row's
 // date, each with the step of how soon it is on that day. showRegisterDay() shows a day and settles the list on it.
+import { TILE_BY_WORD } from "../consts/register-selectors.mjs";
 import { SHARE_DIGITS } from "../../../consts/scene-precision.mjs";
 import { calculateClampedLinePosition } from "../../../engine/calendar.mjs";
 import { readDayLabel, readRegisterCounts } from "../adapters/count-index.mjs";
@@ -20,7 +21,7 @@ import {
 	paintPlateUrgency,
 	paintSelectedDay,
 } from "../views/selected-day.mjs";
-import { paintCountValue } from "./counts.mjs";
+import { showCountValue } from "./counts.mjs";
 import { buildDayProjection } from "./day-projection.mjs";
 import { showRegisterGroups } from "./settle-register.mjs";
 import { applyRetirementQuestions } from "./web-search.mjs";
@@ -31,17 +32,17 @@ export function bindDayScene(drawScene) {
 	showScene = drawScene;
 }
 
-export function show(index) {
+export function showDayProjection(index) {
 	const {
 		backButton,
-		checkedIndex,
+		checkedDayIndex,
 		buildFirstPeriodLabel,
-		format,
+		formatShownDay,
 		input,
 		formatDayIndexIso,
 		root,
 		span,
-		words,
+		registerPayload,
 	} = readRegister();
 	const { countSet, nextNone, nowTexts } = readRegisterCounts();
 	const model = buildDayProjection(index);
@@ -53,21 +54,23 @@ export function show(index) {
 		paintPeriodTile(binding, {
 			passed,
 			urgency,
-			label: passed ? words.periodEnded : words.periodEnds,
-			labelKey: passed ? words.keys.periodEnded : words.keys.periodEnds,
+			label: passed ? registerPayload.periodEnded : registerPayload.periodEnds,
+			labelKey: passed
+				? registerPayload.keys.periodEnded
+				: registerPayload.keys.periodEnds,
 		});
-		paintCountValue(binding.n, count);
-		if (binding.group.i === 0)
+		showCountValue(binding.countElement, count);
+		if (binding.group.periodIndex === 0)
 			paintPeriodLabel(
 				binding.when,
 				buildFirstPeriodLabel(
-					Math.min(index, checkedIndex),
+					Math.min(index, checkedDayIndex),
 					binding.group.last,
 					binding.ownWhen,
 				),
 			);
 	}
-	for (const count of countSet) paintCountValue(count, model.gone);
+	for (const count of countSet) showCountValue(count, model.gone);
 	for (const { binding: plate, urgency } of model.plateUrgencies)
 		paintPlateUrgency(plate, urgency);
 
@@ -75,7 +78,7 @@ export function show(index) {
 		root,
 		calculateClampedLinePosition(index, span).toFixed(SHARE_DIGITS),
 	);
-	showScene(model.ahead, model.total, words.nightShare);
+	showScene(model.ahead, model.total, registerPayload.nightShare);
 	paintSelectedDay(
 		{
 			root,
@@ -83,32 +86,33 @@ export function show(index) {
 			backButton,
 			times: nowTexts.map((time) => ({
 				time,
-				fillDay: readDayLabel(time) === "tile.by",
+				fillDay: readDayLabel(time) === TILE_BY_WORD,
 			})),
 		},
 		{
-			text: format(index),
+			text: formatShownDay(index),
 			day: formatDayIndexIso(index),
-			moved: index !== checkedIndex,
+			moved: index !== checkedDayIndex,
 		},
 	);
 }
 
-export function paintCurrentDayAnnouncement(index) {
-	const { format, said, words } = readRegister();
+export function showCurrentDayAnnouncement(index) {
+	const { formatShownDay, announcementElement, registerPayload } =
+		readRegister();
 	paintDayAnnouncement(
-		said,
-		formatWordSlots(words.asOf, { date: format(index) }),
+		announcementElement,
+		formatWordSlots(registerPayload.asOf, { date: formatShownDay(index) }),
 	);
 }
 
 export function showRegisterDay(index) {
 	writeDialDay(index);
-	show(index);
+	showDayProjection(index);
 	showRegisterGroups(index);
 }
 
 export function showOpeningDay() {
-	show(readDialDay());
+	showDayProjection(readDialDay());
 	showRegisterGroups(readDialDay());
 }

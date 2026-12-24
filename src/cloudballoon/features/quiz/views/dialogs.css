@@ -15,6 +15,9 @@
 .dialog-sheet-reading[open]:not(:modal) > .dialog-sheet-foot {
 	display: none;
 }
+:where([data-product="cloudballoon"]) .set-fields {
+	scrollbar-width: var(--thin-scrollbar-width);
+}
 .set-fields {
 	display: grid;
 	align-content: start;

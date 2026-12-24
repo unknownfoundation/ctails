@@ -1,10 +1,10 @@
 // A calendar address must name a real day before the register clamps it to the dial.
 import {
 	CALENDAR_ISO_LENGTH,
-	MILLISECONDS_PER_DAY,
 	readIsoDayTime,
 	YEAR_MONTH_LENGTH,
 } from "../../../engine/calendar.mjs";
+import { MILLISECONDS_PER_DAY } from "../../../../shared/consts/time.mjs";
 
 const registerDayParameter = /^\d{4}-\d{2}(?:-\d{2})?$/;
 

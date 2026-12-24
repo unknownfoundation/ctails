@@ -1,12 +1,12 @@
 // Exercise Forest supply in all four engines with a deliberately short deck.
 import assert from "node:assert/strict";
-import { bindQuestion } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+import { applyQuestionBinding } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { makeQuestions } from "../../support/cloudforest/last-card-table-fixture.mjs";
 import { describe, it } from "node:test";
-import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { requireAdmissibleQuestions } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { card } from "../../support/cloudforest/fixtures.mjs";
 import {
@@ -146,7 +146,7 @@ describe("Forest card supply", () => {
 				card("ace", { band: "ace" }),
 			]);
 			table.cardQuestions = {};
-			bindQuestion(table, id, () => 0);
+			applyQuestionBinding(table, id, () => 0);
 			position.act(action, { id });
 			assert.equal(position.table.question.id, "middle");
 		});

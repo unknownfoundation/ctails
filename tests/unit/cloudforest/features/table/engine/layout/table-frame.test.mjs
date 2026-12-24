@@ -1,7 +1,7 @@
 import { it } from "node:test";
 import { calculateTableLayout } from "../../../../../../support/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/pages/page-settings.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 
 startPageInputs();

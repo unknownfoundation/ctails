@@ -1,6 +1,6 @@
 // Judge delivered markup and resource values using only the supplied record resolver.
 import {
-	parse,
+	parseHtml,
 	listMarkupNodes,
 	readAncestors,
 	resolveCollapsedText,
@@ -872,7 +872,7 @@ export const checkDelivered = (
 		for (const match of file.text.matchAll(PACKAGE_FOLDER))
 			checkPackageMention(match.index);
 		if (["html", "svg", "xml"].includes(file.kind)) {
-			const tree = file.tree ?? parse(file.text);
+			const tree = file.tree ?? parseHtml(file.text);
 			const page = new URL(file.path, DELIVERY_PROJECT_URL);
 			const evidence = {
 				page,
@@ -998,7 +998,8 @@ export const checkStaticLaws = (
 		if (file.kind === "css") checkStylesheet(file, findings);
 		else if (file.kind === "js")
 			checkScriptText(file.path, file.text, { firstLine: 1, findings });
-		else if (file.kind === "svg") checkMarkup(file, parse(file.text), findings);
+		else if (file.kind === "svg")
+			checkMarkup(file, parseHtml(file.text), findings);
 	}
 
 	const targets = checkTargets(pages, assets, {

@@ -49,7 +49,7 @@ export const readImportViolations = (modules, ruleName) => {
 export const browserImportValues = (name, boundary) => {
 	const entry = SITES.cloudforest.scripts.entry;
 	const address = "src/cloudforest/consts/resource-addresses.mjs";
-	const reader = "src/cloudforest/pages/read-address.mjs";
+	const reader = "src/cloudforest/build/content/read-address.mjs";
 	const compileOnly = "src/shared/build/read-address.mjs";
 	const builtin = edge(name, target(name), "core");
 	const core = { ...row(builtin.resolved), coreModule: true };

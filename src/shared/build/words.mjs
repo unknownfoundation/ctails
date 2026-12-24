@@ -2,7 +2,7 @@
 import { buildSourceFileReader } from "./source-files.mjs";
 import { basename, extname, join } from "node:path";
 import {
-	CROSS_PRODUCT_ROOT,
+	FAMILY_SOURCE_PATH,
 	readLocaleNamespaceAliases,
 	readSiteRegistry,
 } from "./places.mjs";
@@ -123,7 +123,7 @@ const buildWordReader = (
 
 let family;
 const readFamilyWordTreeValue = (key) => {
-	family ??= readLocaleTree(join(CROSS_PRODUCT_ROOT, LOCALE_FOLDER));
+	family ??= readLocaleTree(join(FAMILY_SOURCE_PATH, LOCALE_FOLDER));
 
 	return findLocaleValue(family, key);
 };

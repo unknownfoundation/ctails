@@ -3,10 +3,11 @@ import { calculateFlashPoints } from "./engine/games/flash-points.mjs";
 import { resolveCollectListRule } from "./engine/games/collect-list-rule.mjs";
 import { buildRankedReportRows } from "./engine/table-rank.mjs";
 import { buildMissedCardRow } from "./engine/table-rank.mjs";
+import { formatHandZone } from "./engine/hands.mjs";
 import { bindParts, loadTable } from "./managers/table-parts.mjs";
 import {
 	questionWindow,
-	playElement,
+	buildTableElement,
 	bindQuestionWindowElements,
 	bindQuestionWindow,
 	startQuestionWindow,
@@ -40,7 +41,7 @@ import {
 import {
 	tableScene,
 	clearPreviousView,
-	paintPlaying,
+	applyPlayingPosition,
 	bindTablePainting,
 	startTablePainting,
 	previousView,
@@ -49,7 +50,7 @@ import {
 	paintHandArrival,
 } from "./managers/table-painting.mjs";
 import {
-	paintSeatLights,
+	applySeatLights,
 	applySeatLightOrder,
 	startSeatLights,
 	clearTurnLightHold,
@@ -61,14 +62,14 @@ import {
 	startReplayPosition,
 	showGameChoice,
 	applyPlayWake,
-	playSceneSounds,
+	applySceneSoundCues,
 	focusTableAfterPlay,
 	onTableEvent,
 } from "./managers/table-leaving.mjs";
 import { startCardPresses, clearCardLifts } from "./managers/card-presses.mjs";
 import { bindCreatureMotion } from "./managers/creature-motion.mjs";
 import {
-	formatOwlLineParts,
+	buildOwlLineParts,
 	showTableSpeech,
 	paintTableOwl,
 	paintDealOwl,
@@ -109,11 +110,8 @@ import { paintActingSeat } from "./managers/acting-seat.mjs";
 import { paintDecks } from "./managers/deck-status.mjs";
 import { onTablePress } from "./managers/table-control-routing.mjs";
 import { startOpeningLight } from "./managers/opening-light.mjs";
-import {
-	buildQuestionPart,
-	buildTablePart,
-	renderTableShell,
-} from "./views/table.mjs";
+import { buildQuestionPart } from "./views/question.mjs";
+import { buildTablePart, renderTableShell } from "./views/table.mjs";
 import { collectGame } from "./engine/games/game-collect.mjs";
 import { buildTableEngine } from "./engine/table.mjs";
 import { table } from "../../board-page.mjs";
@@ -160,7 +158,7 @@ export {
 	startTablePainting,
 	startTableScenery,
 	scheduleMotionTask,
-	paintSeatLights,
+	applySeatLights,
 	startOpeningLight,
 	loadBoardViews,
 	loadTable,
@@ -168,14 +166,14 @@ export {
 	measureStackedHand,
 	startPlayReview,
 	applySeatLightOrder,
-	formatOwlLineParts,
+	buildOwlLineParts,
 	paintActingSeat,
 	paintDealOwl,
 	paintDecks,
-	paintPlaying,
+	applyPlayingPosition,
 	paintTableOwl,
 	formatPlaceLabel,
-	playElement,
+	buildTableElement,
 	playing,
 	playingCards,
 	readPlayName,
@@ -202,7 +200,7 @@ export {
 	applyPlayIntent,
 	bindQuestionWindowElements,
 	showTableSpeech,
-	playSceneSounds,
+	applySceneSoundCues,
 	startPlaying,
 	tableScene,
 	startTrackedMotion,
@@ -215,6 +213,7 @@ export {
 export {
 	buildMissedCardRow,
 	buildRankedReportRows,
+	formatHandZone,
 	resolveCollectListRule,
 	calculateFlashPoints,
 	requireWrongChoices,

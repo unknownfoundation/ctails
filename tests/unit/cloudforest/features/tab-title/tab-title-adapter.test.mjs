@@ -7,7 +7,7 @@ import {
 	readTableGame,
 	readTitleScreen,
 	writeTabTitle,
-	writeTabTitleObserver,
+	bindTabTitleObserver,
 } from "../../../../../src/cloudforest/features/tab-title/tab-title-adapter.mjs";
 import { builtDocument } from "../../../../support/built-document.mjs";
 
@@ -27,7 +27,7 @@ it("observes only the main element's screen attribute", (t) => {
 	t.after(() => Reflect.deleteProperty(globalThis, "MutationObserver"));
 	globalThis.MutationObserver = Observer;
 	mountBoardPage(t, page);
-	writeTabTitleObserver(update);
+	bindTabTitleObserver(update);
 
 	assert.deepEqual(observations, [
 		{

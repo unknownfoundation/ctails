@@ -7,3 +7,8 @@ export function calculateDayScene(aheadCount, totalCount, nightShare) {
 		night: Math.min(1, Math.max(0, (nightShare - share) / nightShare)),
 	};
 }
+
+export const resolveDaySceneFlags = (aheadCount, night, nightMark) => ({
+	dark: aheadCount === 0,
+	atNight: night >= nightMark,
+});

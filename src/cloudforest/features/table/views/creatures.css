@@ -81,16 +81,12 @@
 	margin-inline-start: var(--s-2);
 	--hog: var(--root);
 }
-/* the hedgehog curls: its head tucks back under the spines and fades, the standing body cross-fades to its second
-   flat drawing, a round ball of spines (.h-ball, a toothed disc drawn as .h-spines are), which rocks once, stays a ball
-   about a second and uncurls the same way back; its ground's shade narrows under the ball and widens again. Transform
-   and opacity only, over --dur-curl; at rest the ball is not drawn */
+/* The hedgehog cross-fades between its standing and curled drawings without changing its layout box. */
 .h-ball {
 	opacity: 0;
 	transform-box: view-box;
 	transform-origin: var(--curl-origin);
 }
-/* the ball's centre in the drawing */
 .hedgehog-stand {
 	transform-box: fill-box;
 	transform-origin: 50% 100%;

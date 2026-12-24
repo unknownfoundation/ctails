@@ -1,5 +1,5 @@
 // Each waiver names one occurrence in a built file and its rendered or executable output.
-import { listPublicProducts } from "../../../src/shared/build/places.mjs";
+import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
 
 const EXCEPTION_RULE_NAME = /^[a-z-]+$/;
 
@@ -38,7 +38,7 @@ const readRows = (rows, findings, label) => {
 			);
 			continue;
 		}
-		if (!listPublicProducts().includes(match[1])) {
+		if (!listProductsInBarOrder().includes(match[1])) {
 			findings.push(
 				at + ': names "' + match[1] + '", which is no public product',
 			);

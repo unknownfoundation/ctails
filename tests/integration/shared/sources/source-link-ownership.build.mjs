@@ -6,7 +6,10 @@ import { it } from "node:test";
 import { transformSync } from "esbuild";
 import { listTopLevelDelimiters } from "../../../../scripts/shared/delivery/css-declarations.mjs";
 import { BUNDLE_SETTINGS } from "../../../../scripts/shared/config/bundles.mjs";
-import { listMarkupNodes, parse } from "../../../../src/shared/build/html.mjs";
+import {
+	listMarkupNodes,
+	parseHtml,
+} from "../../../../src/shared/build/html.mjs";
 import { renderSourceLinks } from "../../../../src/shared/sources/source-links.mjs";
 import {
 	readBuiltSourceLinkStyles,
@@ -25,7 +28,7 @@ const TEST_LINKS = renderSourceLinks({
 	escape: (text) => text,
 });
 const FAMILY_CLASSES = new Set(
-	[...listMarkupNodes(parse(TEST_LINKS))]
+	[...listMarkupNodes(parseHtml(TEST_LINKS))]
 		.map(({ attributes }) => attributes?.class)
 		.filter(Boolean),
 );

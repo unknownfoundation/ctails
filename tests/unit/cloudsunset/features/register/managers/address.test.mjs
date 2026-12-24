@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	parseAddressDay,
+	resolveAddressDay,
 	showAddressedEntry,
 } from "../../../../../../src/cloudsunset/features/register/managers/address.mjs";
 import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
 
 test("an impossible addressed day falls back to the checked day", (t) => {
 	const page = setupRegister(t, { address: "?at=2027-02-29" });
-	assert.equal(parseAddressDay("2027-02-29"), null);
+	assert.equal(resolveAddressDay("2027-02-29"), null);
 	assert.equal(page.select("when").value, "1");
 });
 
