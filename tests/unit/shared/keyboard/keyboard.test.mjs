@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { installBrowserGlobals } from "../install-browser-globals.mjs";
+import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
 const pageKeys = [
 	{ keys: ["Escape"], action: "closeTopLayer" },

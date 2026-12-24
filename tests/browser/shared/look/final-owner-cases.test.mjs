@@ -7,7 +7,7 @@ import { sleep } from "../browser-session.mjs";
 import { loadPreviewPage } from "../load-preview-page.mjs";
 import { builtAddress, DESKTOP, VIEWS } from "./built-address.mjs";
 import { PAUSE_WORDS } from "../../cloudforest/table/pause-actions.mjs";
-import TABLE_LAYOUT from "../../../../src/cloudforest/config/table-layout.mjs";
+import TABLE_LAYOUT from "../../../../src/cloudforest/config/table-layout/table.mjs";
 import { subsectionGaps } from "./read-subsection-gaps.mjs";
 
 const FRAME_DIR = process.env.OWNER_FRAMES;

@@ -12,7 +12,7 @@ import {
 	answer,
 	entry,
 	section,
-} from "../../tests-lib/web-search-subjects.mjs";
+} from "../../../support/web-search-subjects.mjs";
 
 it("names a displayed subject separately from the query and omits the link for an omitted route", () => {
 	const result = buildWebSearchLink(

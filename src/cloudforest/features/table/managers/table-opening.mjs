@@ -1,10 +1,8 @@
 // A live table and an addressed review both draw accepted engine positions.
 import { seats, gameData, ANIMALS } from "../../../game-tables.mjs";
 import { nameOf } from "./seats.mjs";
-import { GAME, GAME_LAST_CARD } from "../../../engine/offer.mjs";
-import { answerSecondsOf, createTableEngine } from "../../../engine/table.mjs";
+import { answerSecondsOf, createTableEngine } from "../engine/table.mjs";
 import {
-	$$,
 	$,
 	pageDocument,
 	address,
@@ -12,50 +10,33 @@ import {
 	table,
 	main,
 } from "../../../board-page.mjs";
+import { hasValidSeatPortraits } from "../../../engine/table-seats.mjs";
 import {
-	PLAYER_ROWS,
-	DRAW_ANIMAL_IMAGE,
-	NAME_INPUT,
-	CAPTION_SWITCH,
-	RULES_OPEN,
-	PAUSE_RULES,
-} from "../../../consts/table-markup.mjs";
-import {
-	setupDialogElement,
-	cappedSeatName,
-	waySaid,
-	setupDecks,
-	setupSeconds,
-	paintSetupPrompt,
-} from "../../setup/managers/setup.mjs";
-import { seatsForTable } from "../../../engine/table-seats.mjs";
-import {
-	ANSWERS_ALOUD,
-	STATE_LATE,
+	VERDICT_LATE,
 	COVER_SLEPT,
 	CREATURE_HEDGEHOG,
 	CREATURE_MUSHROOM,
-} from "../../../engine/game-vocabulary.mjs";
-import {
-	lengthChoice,
-	selectedAreas,
-	populatedAreas,
-	checkpoints,
-	preferences,
-	history,
-	readPackedJson,
-	takeLostGame,
-	replaceLostGame,
-	loadAnswerIndex,
-} from "../../setup/managers/areas.mjs";
-import { collectGame } from "../../../engine/games/game-collect.mjs";
+	GAME,
+} from "../../../consts/game-vocabulary.mjs";
+import { collectGame } from "../engine/games/game-collect.mjs";
 import { decks, part, loadDecks } from "../../../adapters/parts.mjs";
 import { loadTable } from "./table-parts.mjs";
 import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
 import { playSession } from "./play-session.mjs";
 import { poke } from "./creature-motion.mjs";
-import { readMilliseconds } from "./token-reads.mjs";
+import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { word } from "../../../adapters/script-words.mjs";
+import { readSeatId } from "../views/acting-seat.mjs";
+import {
+	paintOpeningSeats,
+	paintRulesAddress,
+	readTableCreature,
+} from "../views/table-opening.mjs";
+import {
+	newTableId,
+	randomTableSeed,
+	readPlayClock,
+} from "../adapters/table-source.mjs";
 
 let readScheduledGames;
 let rememberBoardDetail;
@@ -71,6 +52,15 @@ let showReviewNotice;
 let guardPlayHistory;
 let armPlayClock;
 let resumeAfterRules;
+let paintSetupPrompt;
+let readAreaOrder;
+let readCheckpointStore;
+let readPreferences;
+let readAnswerHistory;
+let readPackedJson;
+let takeLostGame;
+let replaceLostGame;
+let loadAnswerIndex;
 
 export function connectTableOpening({
 	readScheduledGames: readScheduledGamesInput,
@@ -87,6 +77,15 @@ export function connectTableOpening({
 	guardPlayHistory: guardPlayHistoryInput,
 	armPlayClock: armPlayClockInput,
 	resumeAfterRules: resumeAfterRulesInput,
+	paintSetupPrompt: paintSetupPromptInput,
+	readAreaOrder: areaOrder,
+	readCheckpointStore: checkpointStore,
+	readPreferences: readTablePreferences,
+	readAnswerHistory: answerHistory,
+	readPackedJson: unpackReview,
+	takeLostGame: readLostGame,
+	replaceLostGame: restoreLostGame,
+	loadAnswerIndex: readAnswerIndex,
 }) {
 	readScheduledGames = readScheduledGamesInput;
 	rememberBoardDetail = rememberBoardDetailInput;
@@ -102,6 +101,15 @@ export function connectTableOpening({
 	guardPlayHistory = guardPlayHistoryInput;
 	armPlayClock = armPlayClockInput;
 	resumeAfterRules = resumeAfterRulesInput;
+	paintSetupPrompt = paintSetupPromptInput;
+	readAreaOrder = areaOrder;
+	readCheckpointStore = checkpointStore;
+	readPreferences = readTablePreferences;
+	readAnswerHistory = answerHistory;
+	readPackedJson = unpackReview;
+	takeLostGame = readLostGame;
+	replaceLostGame = restoreLostGame;
+	loadAnswerIndex = readAnswerIndex;
 }
 
 export let playing;
@@ -109,62 +117,18 @@ export let playingCards;
 export let playingGame;
 export let collectServices;
 export let lostTable;
-export const STORAGE_EVENT = "storage";
 export let playDraft;
 export let showCardCaptions;
 export let reviewing;
 
 export function playSeat(id) {
-	return seats.find((el) => el.dataset.p === id);
+	return seats.find((el) => readSeatId(el) === id);
 }
 export function playName(id) {
 	return nameOf(playSeat(id));
 }
-export function engineDraft(settings, nameAtSeat) {
-	const players = [];
-	for (const seat of settings.seats) {
-		seat.slots.forEach((slot, index) => {
-			players[slot] = {
-				name: nameAtSeat(seat.id, slot),
-				animal: seat.animals[index],
-			};
-		});
-	}
-	return { ...settings, players };
-}
-export function setupPosition(g, value) {
-	const rows = $$(PLAYER_ROWS, setupDialogElement);
-	const count = Number(value);
-	const animals = rows
-		.slice(0, count)
-		.map((row) => $(DRAW_ANIMAL_IMAGE, row).dataset.animal);
-	const seats = seatsForTable(count, animals);
-	const names = rows.map((row) => cappedSeatName($(NAME_INPUT, row).value));
-	const settings = {
-		game: g,
-		seats,
-		names,
-		way: waySaid() ? ANSWERS_ALOUD : gameData.offers[g].ways[0],
-		...(gameData.offers[g].captionShown !== undefined && {
-			captionShown: $(CAPTION_SWITCH, setupDialogElement).checked,
-		}),
-		...(g === GAME.ladder && { height: lengthChoice?.value }),
-		...(g === GAME.collect && { services: lengthChoice?.value }),
-		...(gameData.offers[g].deckChoices && { decks: setupDecks() }),
-		areas: selectedAreas(),
-		answerSeconds: setupSeconds(),
-	};
-	return engineDraft(
-		settings,
-		(_, slot) => names[slot] || $(NAME_INPUT, rows[slot]).placeholder,
-	);
-}
 export function validSetupPortraits(rows) {
-	const portraits = rows.flatMap((row) => row.animals);
-	return (
-		new Set(portraits).size === portraits.length &&
-		portraits.every((portrait) => ANIMALS.includes(portrait))
-	);
+	return hasValidSeatPortraits(rows, ANIMALS);
 }
 export async function openPlayReview(gameId) {
 	if (address.has(PARAM.end) !== address.has(PARAM.outcome)) return false;
@@ -182,8 +146,8 @@ export async function openPlayReview(gameId) {
 	// A review clock stands at the printed instant until somebody acts on the table.
 	let origin = null;
 	const reviewNow = () => {
-		if (origin === null) origin = performance.now();
-		return (t.runningSince ?? 0) + performance.now() - origin;
+		if (origin === null) origin = readPlayClock();
+		return (t.runningSince ?? 0) + readPlayClock() - origin;
 	};
 	const engine = makePlaying(t.game, t.areas, { keeper, now: reviewNow });
 	rememberBoardDetail({ state: params.get(PARAM.state) });
@@ -195,7 +159,7 @@ export async function openPlayReview(gameId) {
 		t,
 		t.seats.map((row) => t.playerNames[row.id] ?? ""),
 	);
-	table.dataset.seats = main.dataset.seats = String(t.seats.length);
+	paintOpeningSeats(main, table, String(t.seats.length));
 	await playing.restore();
 	if (readBoardDetail().state === "shuffle")
 		previewShuffle(Number(address.get(PARAM.at) ?? 0));
@@ -203,7 +167,7 @@ export async function openPlayReview(gameId) {
 		const critter = address.get(PARAM.critter);
 		if (["owl", CREATURE_HEDGEHOG, CREATURE_MUSHROOM].includes(critter))
 			later(
-				() => poke($(".c-" + critter, table)),
+				() => poke(readTableCreature(table, $, critter)),
 				readMilliseconds("--hold-short"),
 			);
 	}
@@ -224,6 +188,7 @@ export async function startPlaying(g, draft) {
 }
 export async function restorePlaying() {
 	while (true) {
+		const checkpoints = readCheckpointStore();
 		const head = checkpoints.peek();
 		if (head) {
 			const restored = await restorePosition(head);
@@ -233,7 +198,7 @@ export async function restorePlaying() {
 			const result = await checkpoints.restore(() => false, null);
 			if (result.changed) continue;
 		}
-		const home = await checkpoints.home(null, () => preferences.reset());
+		const home = await checkpoints.home(null, () => readPreferences().reset());
 		if (!home.events.length) {
 			const game = takeLostGame();
 			if (!game) return false;
@@ -272,8 +237,7 @@ function restoreTableDraft(t, names) {
 function makePlaying(g, areas, options = {}) {
 	playingGame = g === GAME.collect ? collectGame : readScheduledGames()[g];
 	// Both links leave by the same rules page and resume the same table on return.
-	for (const link of [pageDocument.getElementById(RULES_OPEN), $(PAUSE_RULES)])
-		link.href = gameData.rulesPages[g];
+	paintRulesAddress(pageDocument, $, gameData.rulesPages[g]);
 	const cards = areas.flatMap((id) => decks.get(id));
 	reviewing = !!options.keeper;
 	showCardCaptions = options.captionShown ?? gameData.offers[g].captionShown;
@@ -291,23 +255,23 @@ function makePlaying(g, areas, options = {}) {
 			: null;
 	const engine = createTableEngine({
 		cards,
-		areaOrder: populatedAreas,
+		areaOrder: readAreaOrder(),
 		game: playingGame,
 		rule: gameData.offers[g],
 		shared: gameData.shared,
 		seeded: buildSeededRandom,
 		fingerprint: gameData.fingerprint,
 	});
-	const keeper = options.keeper ?? checkpoints;
+	const keeper = options.keeper ?? readCheckpointStore();
 	resetPreviousView();
 	releaseTurnLight();
 	playing = playSession({
 		engine,
 		keeper,
-		preferences: options.keeper ? undefined : preferences,
-		history: options.keeper ? undefined : history,
+		preferences: options.keeper ? undefined : readPreferences(),
+		history: options.keeper ? undefined : readAnswerHistory(),
 		areaOf: (id) => playingCards.get(id).area,
-		now: () => performance.now(),
+		now: readPlayClock,
 		opening: () => {
 			const reviewSeed = address.get(PARAM.seed);
 			const seed = Number(reviewSeed);
@@ -315,8 +279,8 @@ function makePlaying(g, areas, options = {}) {
 				seed:
 					/^\d+$/.test(reviewSeed ?? "") && seed === seed >>> 0
 						? seed
-						: crypto.getRandomValues(new Uint32Array(1))[0],
-				tableId: crypto.randomUUID(),
+						: randomTableSeed(),
+				tableId: newTableId(),
 			};
 		},
 		paint: paintPlaying,
@@ -328,13 +292,13 @@ function makePlaying(g, areas, options = {}) {
 function findAddressedReview(group) {
 	const params = new URLSearchParams(address);
 	params.delete(PARAM.at);
-	if (params.get(PARAM.state) !== STATE_LATE) params.delete(PARAM.card);
+	if (params.get(PARAM.state) !== VERDICT_LATE) params.delete(PARAM.card);
 	const reviewKeys = new Set(Object.values(PARAM));
 	for (const key of new Set(params.keys()))
 		if (!reviewKeys.has(key)) params.delete(key);
 	for (const key of [PARAM.sound, PARAM.notice, PARAM.dialog, PARAM.ceremony])
 		params.delete(key);
-	if (params.get(PARAM.game) === GAME_LAST_CARD && !params.has(PARAM.outcome))
+	if (params.get(PARAM.game) === GAME.lastCard && !params.has(PARAM.outcome))
 		params.delete(PARAM.game);
 	params.sort();
 	const entry = Object.entries(group.positions).find(([query]) => {
@@ -353,7 +317,7 @@ function findAddressedReview(group) {
 
 async function restorePosition(head) {
 	const gameId = head.game;
-	const areas = populatedAreas.filter(
+	const areas = readAreaOrder().filter(
 		(id) => Array.isArray(head?.areas) && head.areas.includes(id),
 	);
 	await Promise.all([
@@ -362,14 +326,14 @@ async function restorePosition(head) {
 		loadTable(gameId),
 		loadBoardViews(),
 	]);
-	const priorSetup = preferences.forTable(head.tableId);
+	const priorSetup = readPreferences().forTable(head.tableId);
 	const engine = makePlaying(gameId, areas, {
 		captionShown: priorSetup?.captionShown,
 	});
 	const restored = await playing.restore(engine.validate, head);
 	if (restored.table) {
 		const t = restored.table;
-		playDraft = restoreTableDraft(t, preferences.read().names);
+		playDraft = restoreTableDraft(t, readPreferences().read().names);
 		guardPlayHistory();
 		armPlayClock();
 		await resumeAfterRules();

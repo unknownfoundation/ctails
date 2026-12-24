@@ -1,39 +1,40 @@
 // Checks key ownership and confirms that startup binds the keyboard only after a page initialises.
 // Usage: [<site>] [--root=<folder>]
+
+import { readFileSync, realpathSync } from "node:fs";
+import { join, posix } from "node:path";
+import { runInNewContext } from "node:vm";
+import { parse } from "acorn";
+import { build, transformSync } from "esbuild";
+import { readRegisteredQueries } from "../../../src/shared/build/read-registered-queries.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
-import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
+import { listBrowserScriptSourcePaths } from "../../shared/browser-bundles/list-browser-modules.mjs";
+import { listSyntaxNodes } from "../../shared/browser-bundles/list-syntax-nodes.mjs";
 import {
-	KEYBOARD_EXECUTION_MS,
-	MANAGER,
-	LISTENER_FILES,
-	readKeyboardCorePath,
-} from "./settings.mjs";
+	buildModuleBindings,
+	findImportedBinding,
+	listConstantStrings,
+	readMemberProperty,
+} from "../../shared/browser-bundles/read-module-bindings.mjs";
+import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
-import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
+import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import {
 	buildSettingsFailureReport,
 	readCheckBuildSettings,
 } from "../build-settings/read-build-settings.mjs";
-import { join, posix } from "node:path";
-import { readFileSync, realpathSync } from "node:fs";
-import { runInNewContext } from "node:vm";
-import { build, transformSync } from "esbuild";
-import { parse } from "acorn";
-import { listBrowserScriptSourcePaths } from "../../shared/browser-bundles/list-browser-modules.mjs";
-import { listSyntaxNodes } from "../../shared/browser-bundles/list-syntax-nodes.mjs";
+import { readKeyboardInitializer } from "./read-keyboard-initializer.mjs";
 import {
-	listConstantStrings,
-	findImportedBinding,
-	readMemberProperty,
-	buildModuleBindings,
-} from "../../shared/browser-bundles/read-module-bindings.mjs";
-import { readRegisteredQueries } from "../../../src/shared/build/read-registered-queries.mjs";
+	KEYBOARD_EXECUTION_MS,
+	LISTENER_FILES,
+	MANAGER,
+	readKeyboardCorePath,
+} from "./settings.mjs";
 
-const KEYBOARD_INITIALIZER_NAME = /^initialize[A-Z]/;
 const JAVASCRIPT_MODULE_EXTENSION = /\.mjs$/;
 
 const KEYBOARD_EVENT_TYPES = new Set(["keydown", "keyup", "keypress"]);
@@ -47,27 +48,27 @@ const parseModule = (source) =>
 	});
 
 const checkCoreBinding = async (
-	{ entry, corePath, settings },
+	{ entry, corePath, settings, parts },
 	{ root, hasPath, readFileText },
 	readStartup,
 ) => {
 	if (!hasPath(join(root, corePath))) return "no core module " + corePath;
 
 	const coreSource = readFileText(join(root, corePath));
-	const core = parseModule(coreSource);
-	const initializers = core.body.flatMap((node) =>
-		node.type === "ExportNamedDeclaration" &&
-		node.declaration?.type === "FunctionDeclaration" &&
-		KEYBOARD_INITIALIZER_NAME.test(node.declaration.id.name)
-			? [node.declaration]
-			: [],
+	const initialization = readKeyboardInitializer(
+		corePath,
+		coreSource,
+		(part) =>
+			parts.includes(part) ? readFileText(join(root, part)) : undefined,
 	);
 
-	if (initializers.length !== 1)
-		return corePath + " must export one initializer";
+	if (!initialization) return corePath + " must export one initializer";
 
-	const [declaration] = initializers;
-	const initializer = declaration.id.name;
+	const {
+		declaration,
+		name: initializer,
+		module: initializerModule,
+	} = initialization;
 	const returnsValue = [
 		...listSyntaxNodes(
 			declaration.body,
@@ -82,6 +83,8 @@ const checkCoreBinding = async (
 		core: corePath,
 		coreSource,
 		initializer,
+		initializerModule,
+		initializerDeclaration: declaration.id.name,
 		returnsValue,
 		manager: MANAGER,
 		settings,
@@ -223,6 +226,7 @@ const readSuccessfulStartup = async (
 				return new Proxy(stub, {
 					apply() {
 						events.push(name);
+						return stub;
 					},
 				});
 			},
@@ -312,7 +316,17 @@ const compileRefusedKeyboard = async ({ root, entry, readInstrumented }) => {
 
 // Absent page elements exercise the Forest guard. The quiz’s no-script address exercises its guard.
 const readRefusedStartup = async (
-	{ root, entry, core, initializer, returnsValue, manager, settings },
+	{
+		root,
+		entry,
+		core,
+		initializer,
+		initializerModule = core,
+		initializerDeclaration = initializer,
+		returnsValue,
+		manager,
+		settings,
+	},
 	{
 		compileRefused = compileRefusedKeyboard,
 		readFile = (file) => readFileSync(file, "utf8"),
@@ -332,8 +346,8 @@ const readRefusedStartup = async (
 	};
 	const instrumentedModules = new Map([
 		[
-			join(root, core),
-			new Map([[initializer, "globalThis.writeInitializer();"]]),
+			join(root, initializerModule),
+			new Map([[initializerDeclaration, "globalThis.writeInitializer();"]]),
 		],
 		[
 			join(root, manager),
@@ -512,7 +526,7 @@ const checkProductKeyboard = async (
 		findings.push(`src/${product}: pages/config.mjs lists no ${corePath}`);
 	else {
 		const finding = await checkCoreBinding(
-			{ entry: scripts.entry, corePath, settings: startupSettings },
+			{ entry: scripts.entry, corePath, settings: startupSettings, parts },
 			context,
 			readStartup,
 		);

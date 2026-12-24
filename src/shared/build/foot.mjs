@@ -1,4 +1,5 @@
 // A shared footer template keeps the family controls consistent across products.
+import { NEW_TAB_ATTRIBUTES } from "../markup/link-target.mjs";
 import { buildSourceFileReader } from "./source-files.mjs";
 import { formatHtmlText } from "../markup/escape.mjs";
 import { writeBuildProblem } from "./problems.mjs";
@@ -24,7 +25,6 @@ const LINK_ITEM =
 const LINK_ADDRESS = 'href=""';
 const DOCUMENT_ORIGIN = "https://family.invalid";
 
-const NEW_TAB_ATTRIBUTES = ' target="_blank" rel="noopener"';
 const LINK_END = "></a>";
 const BUTTON =
 	/<button class="press-control ft-about" type="button"><span class="press-face" data-label="about\.foot\.button">[^<]*<\/span><\/button>/;

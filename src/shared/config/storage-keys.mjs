@@ -116,7 +116,7 @@ export default {
 			manager: "Forest saved-game",
 			owner: "the product (its logic)",
 			file: "src/cloudforest/adapters/checkpoint-store.mjs",
-			keyFile: "src/cloudforest/adapters/checkpoint-keys.mjs",
+			keyFile: "src/cloudforest/engine/checkpoint-keys.mjs",
 			can: "restore, replace and clear the game in progress, and prune unused snapshots of the current format and remove retired snapshots",
 		},
 		{

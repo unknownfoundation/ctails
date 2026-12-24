@@ -1,3 +1,14 @@
+/* The page starts at the top even when its own heading is addressed. */
+.soup-svc {
+	scroll-margin-top: 100vh;
+	padding: 0 var(--gutter) var(--s-7);
+}
+@media (--q-wide) {
+	.soup-svc {
+		padding: 0 var(--gutter-wide) var(--s-7);
+	}
+}
+
 .retire,
 .lead {
 	max-width: var(--measure);
@@ -217,7 +228,7 @@ a.step:hover {
 	font: var(--w-heavy) var(--t-3) / var(--lh-wrap) var(--face-display);
 	overflow-wrap: anywhere;
 }
-@container (max-width: 55.999em) {
+@container (--q-card-single-track) {
 	.card-mascot:not(:has(.checked-on)) {
 		display: none;
 	}
@@ -265,7 +276,7 @@ a.step:hover {
 	font-weight: var(--w-text);
 	line-height: var(--lh-wrap);
 }
-@container (min-width: 56em) {
+@container (--q-card-multiple-tracks) {
 	.svc-head {
 		grid-template-columns: minmax(0, 1fr) var(--bowl-w);
 		column-gap: var(--s-6);
@@ -299,7 +310,7 @@ a.step:hover {
 		align-self: start;
 	}
 }
-@container (min-width: 40rem) {
+@container (--q-card-head-room) {
 	.svc-head .plate h1 {
 		font-size: var(--t-5);
 	}
@@ -359,7 +370,7 @@ a.step:hover {
 .retire .repl > .target-arrow {
 	margin: var(--s-1) 0 0;
 }
-@container (max-width: 29rem) {
+@container (--q-card-tight) {
 	/* Let the state and replacement use the width under their drawings. */
 	.retire.is-part > :is(.st, .repl) {
 		display: grid;
@@ -377,7 +388,7 @@ a.step:hover {
 		--source-link-padding: var(--s-1);
 	}
 }
-@container (min-width: 56em) {
+@container (--q-card-multiple-tracks) {
 	.retire-parts {
 		grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
 		column-gap: var(--s-3);
@@ -417,12 +428,18 @@ a.step:hover {
 	overflow-wrap: anywhere;
 }
 
-@container (min-width: 56em) {
+@container (--q-card-multiple-tracks) {
 	.bowl {
 		display: block;
 		grid-column: 2;
 		width: var(--bowl-w);
 		height: var(--bowl-h);
 		overflow: visible;
+	}
+}
+
+@media (--q-wide) {
+	.finding #main > .soup-svc {
+		display: none;
 	}
 }

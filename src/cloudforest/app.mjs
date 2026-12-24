@@ -1,35 +1,31 @@
 // Compose the Forest page in the order of its startup effects.
-import { initializeBoardPage } from "./board-page.mjs";
+import { initializeBoardPage, root, table } from "./board-page.mjs";
+import {
+	observeViewportResize,
+	readReducedMotion,
+	readViewportClass,
+	readViewportHeight,
+} from "./features/layout/layout.mjs";
 import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/windows/page-notices.mjs";
 import { bindSiteBar } from "../shared/navigation/bind-site-bar.mjs";
 import { writePartsLoader } from "../shared/parts/write-parts-loader.mjs";
 import { initializeParts } from "./adapters/parts.mjs";
-import { connectParts } from "./features/table/managers/table-parts.mjs";
 import {
-	setupAreas,
-	reviewSetup,
-	restoreSettings,
-	areasLine,
-	loadAnswerIndex,
-	preferences,
-	connectAreas,
-	initializeAreas,
-} from "./features/setup/managers/areas.mjs";
-import {
+	connectParts,
+	connectPileMotion,
+	loadTable,
 	questionWindow,
+	isTableLayerOpen,
+	playElement,
 	setQuestionWindow,
 	connectQuestionWindow,
 	initializeQuestionWindow,
-} from "./features/table/managers/question-window.mjs";
-import {
 	bindHandRail,
 	measureStackedHand,
 	connectTableScenery,
 	initializeTableScenery,
-} from "./features/table/managers/table-scenery.mjs";
-import {
 	bindPauseCover,
 	connectPause,
 	initializePause,
@@ -37,23 +33,13 @@ import {
 	rememberBackCover,
 	guardPlayHistory,
 	resumeAfterRules,
-} from "./features/table/managers/pause.mjs";
-import {
-	setEndingDrawings,
-	connectEnding,
-	showPlayReport,
-} from "./features/ending/managers/ending.mjs";
-import { initializeScriptWords } from "./adapters/script-words.mjs";
-import {
 	initializeFocus,
 	focusPlay,
 	focusQuiet,
 	recordPointerPause,
-} from "./features/table/managers/focus.mjs";
-import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
-import { initializeGameTables } from "./game-tables.mjs";
-import { connectSeats } from "./features/table/managers/seats.mjs";
-import {
+	connectSeats,
+	placeLabel,
+	wrapNames,
 	tableScene,
 	resetPreviousView,
 	paintPlaying,
@@ -63,88 +49,113 @@ import {
 	rememberTableScene,
 	readScene,
 	receiveHandCard,
-} from "./features/table/managers/table-painting.mjs";
-import {
 	light,
 	orderSeatLights,
 	initializeSeatLights,
 	releaseTurnLight,
 	freezeTurnLight,
-} from "./features/table/managers/seat-lights.mjs";
-import {
-	cancelEndCeremonyTimers,
-	endAwardTiming,
-	selectAwardBeat,
-	startEndCeremony,
-} from "./features/ending/managers/award-timing.mjs";
-import { initializeClockDisplay } from "./features/table/managers/clock-display.mjs";
-import {
+	initializeClockDisplay,
+	connectTableLeaving,
+	replayPosition,
+	returnToGameChoice,
 	updatePlayWake,
 	soundScene,
 	focusTableAfterPlay,
 	playTableEvent,
-} from "./features/table/managers/table-leaving.mjs";
-import {
 	initializeCardPresses,
 	lowerLiftedCards,
-} from "./features/table/managers/card-presses.mjs";
-import { connectCreatureMotion } from "./features/table/managers/creature-motion.mjs";
-import {
+	connectCreatureMotion,
+	owlLineParts,
 	showTableSpeech,
 	paintTableOwl,
 	paintDealOwl,
-} from "./features/table/managers/owl-prompt.mjs";
-import {
 	connectTableOpening,
-	setupPosition,
-	validSetupPortraits,
-} from "./features/table/managers/table-opening.mjs";
-import {
+	openPlayReview,
+	playName,
+	playing,
+	playingCards,
+	restorePlaying,
+	startPlaying,
+	connectBoardViews,
 	readScheduledGames,
 	rememberBoardDetail,
 	loadBoardViews,
 	boardDetail,
 	boardNames,
-} from "./features/table/managers/deferred-board-views.mjs";
-import {
 	previewShuffle,
 	connectTableMotion,
 	initializeTableMotion,
-} from "./features/table/managers/table-motion.mjs";
-import { later } from "./features/table/managers/motion-lifecycle.mjs";
-import {
-	showReviewNotice,
-	openAddress,
-	initializeAddress,
-} from "./features/setup/managers/address-opening.mjs";
-import {
+	trackMotion,
+	trackTableAnimation,
+	later,
 	armPlayClock,
 	connectTableSessionActions,
 	sendPlay,
-} from "./features/table/managers/table-session-actions.mjs";
-import { paintActingSeat } from "./features/table/managers/acting-seat.mjs";
-import { paintDecks } from "./features/table/managers/deck-status.mjs";
-import { routeTablePress } from "./features/table/managers/table-control-routing.mjs";
+	visibilityMove,
+	paintActingSeat,
+	paintDecks,
+	routeTablePress,
+	lightUp,
+} from "./features/table/table.mjs";
 import {
+	areaChips,
+	checkpoints,
+	gameStorageUnavailable,
+	history,
+	populatedAreas,
+	readPackedJson,
+	replaceLostGame,
+	setupAreas,
+	takeLostGame,
+	reviewSetup,
+	restoreSettings,
+	areasLine,
+	loadAnswerIndex,
+	preferences,
+	connectAreas,
+	initializeAreas,
+	setupPosition,
+	validSetupPortraits,
+	connectAddressOpening,
+	showReviewNotice,
+	showTabsNotice,
+	openAddress,
+	initializeAddress,
 	connectSetup,
+	closeSet,
 	initializeSetup,
+	paintSetupPrompt,
+	openSet,
 	registerNextFieldKeyAction,
-} from "./features/setup/managers/setup.mjs";
-import {
+	isSetupOpen,
+	readSetupGame,
+	setGame,
+	connectStartTable,
 	startGame,
 	initializeStartTable,
-} from "./features/setup/managers/start-table.mjs";
+	initializeEntrance,
+	readAreaName,
+	readAreaNames,
+	readSetupNames,
+} from "./features/setup/setup.mjs";
+import {
+	connectEnding,
+	showPlayReport,
+	readEndingAction,
+	readReplayControl,
+} from "./features/ending/ending.mjs";
+import { initializeScriptWords } from "./adapters/script-words.mjs";
+import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
+import { initializeGameTables } from "./game-tables.mjs";
 import {
 	about,
+	connectAbout,
 	outsideSheet,
 	initializeAboutSheet,
-} from "./features/about/about-sheet.mjs";
-import { initializeSoundCues } from "./features/table/managers/sound-cues.mjs";
-import {
-	lightUp,
-	initializeEntrance,
-} from "./features/setup/managers/entrance.mjs";
-import { initializeTabTitle } from "./features/table/managers/tab-title.mjs";
+	openAbout,
+} from "./features/about/about.mjs";
+import { initializeSoundCues } from "./adapters/sound-cues.mjs";
+import { initializeTabTitle } from "./features/tab-title/tab-title.mjs";
 
 export function startPage(settings) {
 	if (!initializeBoardPage(settings)) return;
@@ -152,23 +163,91 @@ export function startPage(settings) {
 		registerNextFieldKeyAction();
 		registerPauseOwlKeyAction();
 	});
+	connectOpeningFeatures();
+	connectPlayFeatures();
+	bindScrollbarRoom();
+	bindPageNotices();
+	bindSiteBar();
+	writePartsLoader();
+	initializeParts();
+	initializeScriptWords();
+	initializeFocus();
+	bindFocusRing();
+	initializeGameTables(() => readViewportClass(root));
+	initializeTableScenery();
+	initializeSeatLights();
+	initializeClockDisplay();
+	initializePause();
+	initializeCardPresses(readEndingAction);
+	initializeTablePainting();
+	initializeQuestionWindow();
+	initializeSetup();
+	initializeAreas();
+	initializeSoundCues();
+	initializeTableMotion();
+	initializeAboutSheet();
+	initializeEntrance();
+	initializeStartTable();
+	initializeAddress();
+	initializeTabTitle(readSetupGame);
+}
+
+function connectOpeningFeatures() {
 	connectParts({
 		readQuestionWindow: () => questionWindow,
 		setQuestionWindow,
 		bindHandRail,
 		bindPauseCover,
-		setEndingDrawings,
 	});
 	connectSeats({ readTableScene: () => tableScene, measureStackedHand });
-	connectTableScenery({ light, orderSeatLights });
-	connectEnding({
-		cancelEndCeremonyTimers,
-		endAwardTiming,
-		selectAwardBeat,
-		startEndCeremony,
+	connectTableScenery({
+		light,
+		orderSeatLights,
+		isSetupReview: () => reviewSetup,
 	});
-	connectPause({ updatePlayWake });
+	connectEnding({
+		playElement,
+		readTableScene: () => tableScene,
+		placeLabel,
+		readMissedCard: (id) => playingCards.get(id),
+		playName,
+		owlLineParts,
+		replayPosition,
+		returnToGameChoice,
+		focusPlay,
+	});
+	connectPause({
+		updatePlayWake,
+		isSetupReview: () => reviewSetup,
+		isGameStorageUnavailable: () => gameStorageUnavailable,
+	});
 	connectCreatureMotion({ showTableSpeech });
+	connectAbout({
+		isOpeningBlocked: () => isSetupOpen() || isTableLayerOpen(),
+		onVisibilityChange: () => {
+			if (playing?.table && !playing.table.endReason) visibilityMove();
+		},
+	});
+	connectAddressOpening({ openAbout, later, focusQuiet, wrapNames });
+	connectStartTable({
+		restorePlaying,
+		openPlayReview,
+		startPlaying,
+		loadTable,
+		loadBoardViews,
+	});
+	connectTableLeaving({
+		isSetupReview: () => reviewSetup,
+		readPreferences: () => preferences,
+		loadAnswerIndex,
+		openReplaySetup: (draft) => {
+			setGame(draft.game, draft);
+			openSet(1, readReplayControl());
+		},
+	});
+}
+
+function connectPlayFeatures() {
 	connectTableOpening({
 		readScheduledGames,
 		rememberBoardDetail,
@@ -184,9 +263,23 @@ export function startPage(settings) {
 		guardPlayHistory,
 		armPlayClock,
 		resumeAfterRules,
+		paintSetupPrompt,
+		readAreaOrder: () => populatedAreas,
+		readCheckpointStore: () => checkpoints,
+		readPreferences: () => preferences,
+		readAnswerHistory: () => history,
+		readPackedJson,
+		takeLostGame,
+		replaceLostGame,
+		loadAnswerIndex,
 	});
-	connectTableSessionActions({ resumeAfterRules });
+	connectTableSessionActions({
+		resumeAfterRules,
+		isSetupReview: () => reviewSetup,
+	});
+	connectPileMotion({ readViewportHeight });
 	connectTablePainting({
+		observeViewportResize,
 		paintTableOwl,
 		updatePlayWake,
 		soundScene,
@@ -199,6 +292,10 @@ export function startPage(settings) {
 		paintDealOwl,
 		light,
 		playTableEvent,
+		isSetupReview: () => reviewSetup,
+		readCheckpointStore: () => checkpoints,
+		showTabsNotice,
+		closeSet,
 	});
 	connectQuestionWindow({
 		focusPlay,
@@ -209,6 +306,11 @@ export function startPage(settings) {
 		sendPlay,
 		readTableScene: () => tableScene,
 		boardNames,
+		readSetupAreaName: (area) => readAreaName(areaChips, area),
+	});
+	connectBoardViews({
+		readSetupNames,
+		readSetupAreaNames: () => readAreaNames(areaChips),
 	});
 	connectSetup({
 		focusQuiet,
@@ -230,32 +332,8 @@ export function startPage(settings) {
 		readScene,
 		paintTableOwl,
 		readTableScene: () => tableScene,
-		lightUp,
+		lightUp: () => lightUp(table, trackMotion, trackTableAnimation),
 		receiveHandCard,
+		readReducedMotion,
 	});
-	bindScrollbarRoom();
-	bindPageNotices();
-	bindSiteBar();
-	writePartsLoader();
-	initializeParts();
-	initializeScriptWords();
-	initializeFocus();
-	bindFocusRing();
-	initializeGameTables();
-	initializeTableScenery();
-	initializeSeatLights();
-	initializeClockDisplay();
-	initializePause();
-	initializeCardPresses();
-	initializeTablePainting();
-	initializeQuestionWindow();
-	initializeSetup();
-	initializeAreas();
-	initializeSoundCues();
-	initializeTableMotion();
-	initializeAboutSheet();
-	initializeEntrance();
-	initializeStartTable();
-	initializeAddress();
-	initializeTabTitle();
 }

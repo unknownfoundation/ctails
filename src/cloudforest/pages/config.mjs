@@ -1,5 +1,8 @@
 // Outputs and resource settings for the site build.
-import { PARTS_DIRECTORY, DEFERRED_BOARD_FILE } from "./resource-addresses.mjs";
+import {
+	PARTS_DIRECTORY,
+	DEFERRED_BOARD_FILE,
+} from "../consts/resource-addresses.mjs";
 
 export const COMPONENT_STYLE_FILE = "components.css";
 export const SCREEN_STYLE_FILE = "screens.css";

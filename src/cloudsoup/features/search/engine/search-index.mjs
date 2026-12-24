@@ -1,0 +1,32 @@
+import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
+import { selectFirstDefinition } from "../../../engine/area-services.mjs";
+
+export const lowerSearchText = (text) => text.toLowerCase();
+
+export function prepareSearchIndex(
+	searchAreas,
+	uncovered,
+	{ resolveAreaCycle, compareNames },
+) {
+	const areas = searchAreas.map((area) => ({
+		headingId: buildDomId("results-" + area.id),
+		name: { text: area.name.text, ref: area.name.ref },
+		cycle: resolveAreaCycle(area.id),
+		area,
+		cards: [...area.services]
+			.sort((left, right) => compareNames(left.name.text, right.name.text))
+			.map((card) => ({
+				status: card.notes[0]?.status.value ?? null,
+				names: lowerSearchText(
+					[
+						card.name.text,
+						card.shortName.text,
+						...card.formerNames.map((name) => name.text),
+					].join(" "),
+				),
+				definition: selectFirstDefinition(card)?.claim,
+				card,
+			})),
+	}));
+	return { areas, uncovered };
+}

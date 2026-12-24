@@ -1,5 +1,12 @@
 [
 	{
+		"name": "the home sun before the rays open",
+		"page": "cloudballoon/index.html",
+		"state": "?state=home",
+		"steps": [],
+		"at": [0]
+	},
+	{
 		"name": "a right answer's verdict",
 		"page": "cloudballoon/index.html",
 		"state": "?state=question",

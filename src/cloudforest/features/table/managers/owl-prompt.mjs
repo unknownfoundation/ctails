@@ -4,9 +4,14 @@ import { gameData } from "../../../game-tables.mjs";
 import { playElement } from "./question-window.mjs";
 import { $, table, $$ } from "../../../board-page.mjs";
 import {
-	SHORT_OWL_LINE,
-	HAND_CARD_ITEM,
-} from "../../../consts/table-markup.mjs";
+	drawOwlLine,
+	paintDealOwlLine,
+	paintFullOwlLine,
+	paintLongOwl,
+	paintOwlSpeech,
+	paintShortOwlLine,
+	stopOwlSpeech,
+} from "../views/owl-prompt.mjs";
 import { word } from "../../../adapters/script-words.mjs";
 import { playSeat, playingCards } from "./table-opening.mjs";
 import { cardOf } from "./card-names.mjs";
@@ -15,34 +20,24 @@ import { tableScene } from "./table-painting.mjs";
 import {
 	LAST_CARD_JOKER,
 	questionCardEffect,
-} from "../../../engine/games/last-card-effect.mjs";
-import { GAME } from "../../../engine/offer.mjs";
-import { readMilliseconds } from "./token-reads.mjs";
-import { soundOn, play } from "./sound-cues.mjs";
+} from "../engine/games/last-card-effect.mjs";
+import { GAME } from "../../../consts/game-vocabulary.mjs";
+import { readMilliseconds } from "../../../adapters/token-reads.mjs";
+import { soundOn, play } from "../../../adapters/sound-cues.mjs";
 
-const TABLE_OWL = ".owl-prompt";
 let spokenPrompt;
 // a whole owl line with the seat's portrait where its name stands in the words, so every line shows the seat the same way: by its animal
 export function owlLineParts(t, prompt, fields, actor) {
 	const template = owlTemplate(prompt, fields);
-	const seats = { name: actor, answerer: t.question?.seats[0] ?? actor };
-	return template.split(/(\{(?:name|answerer)\})/).flatMap((part) => {
-		const slot = part.slice(1, -1);
-		if (Object.hasOwn(seats, slot) && part === "{" + slot + "}") {
-			const portrait = owlPortrait(t, seats[slot]);
-			portrait.alt = fields[slot] ?? "";
-			return [portrait];
-		}
-		const words = part.replace(/\{(\w+)\}/g, (_, key) => fields[key] ?? "");
-		return words.trim() ? [playElement("span", "owl-words", words)] : [];
+	return drawOwlLine(playElement, template, fields, {
+		name: () => readSpeakingAnimal(t, actor),
+		answerer: () => readSpeakingAnimal(t, t.question?.seats[0] ?? actor),
 	});
 }
 export function paintTableOwl(t, actions, action) {
 	const { prompt, fields, suit, actor, joker } = projectOwlPrompt(t, actions);
 	const line = owlText(prompt, fields);
-	const tablePrompt = $(TABLE_OWL, table);
-	tablePrompt.textContent = line;
-	if (tablePrompt.parentElement?.classList.contains("table-speech"))
+	if (paintLongOwl(table, $, line))
 		paintShortOwl(t, prompt, { suit, actor, joker, fields });
 	if (!t.covers.length && action !== "focus" && line !== spokenPrompt) {
 		spokenPrompt = line;
@@ -50,24 +45,17 @@ export function paintTableOwl(t, actions, action) {
 	}
 }
 export function showTableSpeech() {
-	const speech = $(".table-speech", table);
-	speech.getAnimations().forEach((animation) => {
-		animation.cancel();
-	});
+	const speech = stopOwlSpeech(table, $);
 	const duration = readMilliseconds("--table-speech-time");
 	const hold = 1 - readMilliseconds("--dur-light") / duration;
-	speech.animate(
-		[{ opacity: 1 }, { opacity: 1, offset: hold }, { opacity: 0 }],
-		{ duration, fill: "forwards" },
-	);
+	paintOwlSpeech(speech, duration, hold);
 	if (soundOn) play("critter");
 }
 export function paintDealOwl(t) {
 	const prompt = tableScene.dealOwl;
 	spokenPrompt = owlText(prompt, { name: boardNames(t)[t.starter] });
-	$(TABLE_OWL, table).textContent = spokenPrompt;
-	$(SHORT_OWL_LINE, table).replaceChildren(
-		...owlLineParts(t, prompt, {}, t.starter),
+	paintDealOwlLine(table, $, spokenPrompt, () =>
+		owlLineParts(t, prompt, {}, t.starter),
 	);
 	showTableSpeech();
 }
@@ -85,50 +73,32 @@ function owlText(prompt, fields) {
 		.trim();
 }
 
-function owlPortrait(t, actor) {
-	const portrait = playElement("img", "owl-actor");
-	portrait.src =
-		"../shared/animals/" +
-		t.seats.find((seat) => seat.id === actor).animals[0] +
-		".svg";
-	portrait.alt = "";
-	return portrait;
+function readSpeakingAnimal(t, actor) {
+	return t.seats.find((seat) => seat.id === actor).animals[0];
 }
 
 function paintShortOwl(t, prompt, { suit, actor, joker, fields }) {
-	const line = $(SHORT_OWL_LINE, table);
 	const key = prompt.fields.shortKey;
 	const namesSeat = /\{(?:name|answerer)\}/.test(owlTemplate(prompt, fields));
 	const variants = namesSeat && key && gameData.owlBoardLines["table." + key];
 	// a line with no short form of its own is shown whole, in the same line and with the same portrait, so every owl line reads alike
 	if (!variants) {
-		line.replaceChildren(...owlLineParts(t, prompt, fields, actor));
+		paintFullOwlLine(table, $, () => owlLineParts(t, prompt, fields, actor));
 		return;
 	}
 	const [before, after] = variants[prompt.fields.shortVariant].split("{mark}");
-	const seat = owlPortrait(t, actor);
-	const words = playElement("span", "owl-words owl-short-words", before);
-	if (suit && (after !== undefined || t.question)) {
-		const sign = $(
-			'.suits [data-suit="' + CSS.escape(suit) + '"] .sign',
-			table,
-		).cloneNode(true);
-		sign.setAttribute("class", "suit-sign");
-		sign.dataset.suit = suit;
-		sign.removeAttribute("aria-hidden");
-		sign.setAttribute("role", "img");
-		sign.setAttribute("aria-label", word(suitWord(suit)));
-		words.append(sign, after ?? "");
-	}
-	line.replaceChildren(seat, words);
-	if (joker && key === "choose" && !t.question) {
-		const row = $$(HAND_CARD_ITEM, playSeat(actor)).find(
-			(row) => row.dataset.card === joker,
-		);
-		const mark = $(".art", cardOf(row)).cloneNode(true);
-		mark.classList.replace("art", "owl-joker");
-		line.append(mark);
-	}
+	paintShortOwlLine(
+		{ table, $, $$, playElement, cardOf },
+		{
+			animal: readSpeakingAnimal(t, actor),
+			before,
+			after,
+			suit: suit && (after !== undefined || t.question) ? suit : undefined,
+			suitLabel: () => word(suitWord(suit)),
+			joker: joker && key === "choose" && !t.question ? joker : undefined,
+			readSeat: () => playSeat(actor),
+		},
+	);
 }
 
 function projectOwlPrompt(t, actions) {

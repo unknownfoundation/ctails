@@ -1,0 +1,36 @@
+import {
+	QUESTION_CONTROLS,
+	QUESTION_HEADING,
+	QUESTION_PANEL,
+} from "../consts/table-markup.mjs";
+
+function questionControlIdentity(control) {
+	if (control.matches("a[href]")) return "link:" + control.href;
+	const label = control.getAttribute("aria-label");
+	if (label)
+		return JSON.stringify([
+			control.closest("[data-p]")?.dataset.p ?? null,
+			label,
+		]);
+	return control.dataset.move ?? null;
+}
+
+export const readQuestionHeading = (page) =>
+	page.getElementById(QUESTION_HEADING);
+
+export const findQuestionFocus = (dialog, $$, identity) =>
+	$$(QUESTION_CONTROLS, dialog).find(
+		(control) =>
+			!control.disabled && questionControlIdentity(control) === identity,
+	);
+
+export function bindQuestionControls(page, { focus, pausePointer, press }) {
+	page.addEventListener("focusin", (event) => {
+		if (event.target.closest?.(QUESTION_PANEL)) {
+			const identity = questionControlIdentity(event.target);
+			if (identity !== null) focus(identity);
+		}
+	});
+	page.addEventListener("pointerdown", (event) => pausePointer(event), true);
+	page.addEventListener("click", press, true);
+}

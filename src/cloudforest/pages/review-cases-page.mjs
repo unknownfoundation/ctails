@@ -1,10 +1,11 @@
 // Compose the review cases page from its registered cases and ending addresses.
+import { NEW_TAB_ATTRIBUTES } from "../../shared/markup/link-target.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
 import { endReviews } from "./end-reviews.mjs";
 import { readReviewCases } from "./content.mjs";
 import { DECK_BODY, renderBodyOpening } from "./body-opening.mjs";
 import { CLOSE } from "./document-close.mjs";
-import { renderFoot } from "./foot.mjs";
+import { renderPageFoot } from "./foot-content.mjs";
 import { renderDocumentHead } from "./document-head.mjs";
 
 export function reviewCases(buildStamp, pageAssets) {
@@ -24,9 +25,7 @@ export function reviewCases(buildStamp, pageAssets) {
 							row.state.startsWith("?") ? "index.html" + row.state : row.state,
 						) +
 						'"' +
-						(row.state.startsWith("?")
-							? ""
-							: ' target="_blank" rel="noopener"') +
+						(row.state.startsWith("?") ? "" : NEW_TAB_ATTRIBUTES) +
 						">" +
 						formatHtmlText(row.id) +
 						" · " +
@@ -92,7 +91,7 @@ export function reviewCases(buildStamp, pageAssets) {
 			"</tr></thead><tbody>",
 		...rows,
 		"</tbody></table></section></main>",
-		renderFoot({
+		renderPageFoot({
 			isAboutLink: true,
 			buildStamp,
 			templatePath: pageAssets.foot,

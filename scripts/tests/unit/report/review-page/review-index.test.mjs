@@ -14,7 +14,7 @@ import { join } from "node:path";
 import {
 	context,
 	frame,
-} from "../../../../../tests/unit/tests-lib/review-fixture.mjs";
+} from "../../../../../tests/support/review-fixture.mjs";
 import { reportFixture } from "../../../../shared/testing/fixtures/report-fixture.mjs";
 
 it("accepts a measured pair and a missing side with an unmeasured result", () => {

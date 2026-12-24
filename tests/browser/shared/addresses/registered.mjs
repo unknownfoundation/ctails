@@ -409,7 +409,7 @@ export const reachedState = (request, ...visit) => {
 			element?.textContent.match(/\d+/g)?.map(Number) ?? [];
 		if (state === "end" || state === "summit") {
 			if (world.dataset.state !== state || !visible("#end")) return false;
-			const length = Number(world.dataset.steps);
+			const length = Number(world.style.getPropertyValue("--steps"));
 			const misses =
 				state === "end"
 					? catalogue.review.misses.filter((index) => index < length).length
@@ -474,7 +474,7 @@ export const reachedState = (request, ...visit) => {
 		)
 			return false;
 		const MINIMUM_REVIEW_LENGTH = 2;
-		const length = Number(world.dataset.steps);
+		const length = Number(world.style.getPropertyValue("--steps"));
 		const askedPosition =
 			Number(query.get("q")) || REVIEW_POSITIONS[state] || DEFAULT_POSITION;
 		if (

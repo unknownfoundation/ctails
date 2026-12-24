@@ -1,17 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
-import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
 import {
 	findKeyboardStartupFinding,
 	runKeyboard,
 } from "../../../../check/keyboard/keyboard.mjs";
-import { readFixtureScriptPaths } from "../../../../shared/testing/fixtures/browser-module-tree.mjs";
 import {
 	buildModuleValues,
 	KEYBOARD,
+	readFixtureScriptPaths,
 } from "../../../../shared/testing/fixtures/browser-module-tree.mjs";
 import { buildSettingsReader } from "../../../../shared/testing/fixtures/build-settings-reader.mjs";
+import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import { buildFixtureKeyboardCompiler } from "../../../../shared/testing/fixtures/keyboard-module-values.mjs";
 
@@ -59,7 +58,7 @@ for (const [product, core] of [
 	["cloudballoon", "adapters/core.mjs"],
 	["cloudforest", "board-page.mjs"],
 	["cloudsoup", "adapters/reference-page.mjs"],
-	["cloudsunset", "adapters/register-page.mjs"],
+	["cloudsunset", "features/register/register.mjs"],
 ]) {
 	it("names the required startup module for " + product, async () => {
 		const folder = "src/" + product;
@@ -245,6 +244,36 @@ describe("keyboard check", () => {
 			),
 		);
 	});
+});
+
+it("refuses an unmapped key action behind a forwarded initializer", async () => {
+	const entry = "src/cloudsunset/app.mjs";
+	const feature = "src/cloudsunset/features/register/register.mjs";
+	const owner = "src/cloudsunset/features/register/managers/register-start.mjs";
+	const check = (action) =>
+		inspectKeyboard({
+			"src/cloudsunset/pages/config.mjs": { scripts: { entry } },
+			"src/cloudsunset/config/keyboard.json": { keys: [] },
+			"src/shared/config/keyboard.json": {
+				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
+			},
+			[MANAGER]: dispatcher,
+			[entry]: `import { initializeRegister } from "./features/register/register.mjs";
+				import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
+				export function startPage() { initializeRegister(); bindKeyboard(); }`,
+			[feature]: `import { initializeRegister } from "./managers/register-start.mjs";
+				export { initializeRegister };`,
+			[owner]: `import { registerKeyAction } from "../../../../shared/keyboard/keyboard.mjs";
+				export function initializeRegister() { document.getElementById("when"); ${action} }`,
+		});
+	const lawful = await check("");
+	assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+	const planted = await check('registerKeyAction("other", () => {});');
+	assert.equal(planted.code, 1);
+	assert.deepEqual(planted.lines, [
+		`keyboard: ${owner}: says the action "other", which src/cloudsunset's map does not hold`,
+		"keyboard: 1 key maps read, 4 script parts read, 1 finding",
+	]);
 });
 
 describe("Family key reservations", () => {
@@ -782,7 +811,7 @@ for (const [product, core, initialize] of [
 	["cloudballoon", "adapters/core.mjs", "initializeQuizPage"],
 	["cloudforest", "board-page.mjs", "initializeBoardPage"],
 	["cloudsoup", "adapters/reference-page.mjs", "initializeReferencePage"],
-	["cloudsunset", "adapters/register-page.mjs", "initializeRegister"],
+	["cloudsunset", "features/register/register.mjs", "initializeRegister"],
 ]) {
 	for (const [behavior, start, code] of [
 		["refuses an unguarded initializer", `${initialize}(); bindKeyboard();`, 1],
@@ -905,7 +934,7 @@ for (const [product, core, initialize] of [
 
 for (const [product, core, initialize] of [
 	["cloudsoup", "adapters/reference-page.mjs", "initializeReferencePage"],
-	["cloudsunset", "adapters/register-page.mjs", "initializeRegister"],
+	["cloudsunset", "features/register/register.mjs", "initializeRegister"],
 ]) {
 	for (const [start, expected] of [
 		[`${initialize}(); bindKeyboard();`, 0],
@@ -959,7 +988,7 @@ for (const [product, core, initialize, refusal] of [
 	],
 	[
 		"cloudsunset",
-		"adapters/register-page.mjs",
+		"features/register/register.mjs",
 		"initializeRegister",
 		'document.getElementById("required");',
 	],
@@ -973,7 +1002,7 @@ for (const [product, core, initialize, refusal] of [
 				(hasReturnGuard
 					? `if (!${initialize}(settings)) return;`
 					: `${initialize}(settings);`) + "bindKeyboard();";
-			const coreImports = `import { registerKeyAction } from '${core.includes("/") ? "../../" : "../"}shared/keyboard/keyboard.mjs';`;
+			const coreImports = `import { registerKeyAction } from '${"../".repeat(core.split("/").length)}shared/keyboard/keyboard.mjs';`;
 			const keys = [{ keys: ["f"], action: "find" }];
 			const { result } = await checkStart({
 				site: product,

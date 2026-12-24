@@ -1,8 +1,6 @@
 // The tiles: what has already ended by the day, and what ends in each period ahead; five tiles of one width, each its
 // count and its words on two fixed lines.
-import { SOON_STEPS } from "../../../engine/urgency.mjs";
-import { formatDayMonthYear, renderRewritableDay } from "./date-text.mjs";
-import { renderLabelledWord } from "../../../pages/locales.mjs";
+import { SOON_STEPS } from "../engine/urgency.mjs";
 
 // the key of the word of each step of how soon an end is
 const SOON_WORDS = Object.freeze({
@@ -14,7 +12,12 @@ const SOON_WORDS = Object.freeze({
 // The tile of what is gone is not a control and has no arrow: its count, then already gone and the day the page
 // shows, which follows the moved day (data-now). A press on a period's tile moves the sun to that period's last day
 // (a button; the script does it). Each count names what it counts.
-function renderTiles(periods, gone, checkedOn) {
+function renderTiles(
+	periods,
+	gone,
+	checkedOn,
+	{ formatDayMonthYear, renderRewritableDay, renderLabelledWord },
+) {
 	const goneDay = renderLabelledWord("tile.by", {
 		attrs: ' class="cell-when"',
 		fill: { date: renderRewritableDay(checkedOn) },
@@ -42,7 +45,7 @@ function renderTiles(periods, gone, checkedOn) {
 
 // the key to the scale of how soon: each step's colour beside its word, so the colour of a row, a tile and a plate is
 // read without being guessed
-function renderSoonKey() {
+function renderSoonKey(renderLabelledWord) {
 	const steps = SOON_STEPS.map((step) => {
 		if (!Object.hasOwn(SOON_WORDS, step))
 			throw new Error(`the key has no word for the step ${step}`);

@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from "./paths.mjs";
 import { writeBuildProblem } from "../../shared/build/problems.mjs";
 import { SECONDS_PER_MINUTE } from "../../shared/controls/clock-figure.mjs";
-import { freezeRecord } from "../engine/freeze-record.mjs";
+import { freezeRecord } from "../features/quiz/quiz-page.mjs";
 
-const QUIZ_RULES_PATH = "config/quiz-rules.mjs";
+const QUIZ_RULES_PATH = "features/quiz/config/quiz-rules.mjs";
 const KEYS = [
 	"climb",
 	"length",

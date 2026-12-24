@@ -1,13 +1,11 @@
 // Registered Flash scenes play legal picks on the same seeded opening board.
-import { VERDICT_RIGHT, VERDICT_WRONG } from "../engine/game-vocabulary.mjs";
+import { VERDICT_RIGHT, VERDICT_WRONG } from "../consts/game-vocabulary.mjs";
 import { listEndOutcomes } from "./end-reviews.mjs";
 import { calculateScoreBands } from "./scripted-end.mjs";
-import { ANSWERS_ALOUD } from "../engine/game-vocabulary.mjs";
-import {
-	calculateFlashPoints,
-	findFlashQuestionForSlot,
-} from "../engine/games/game-flash.mjs";
-import { flashGame } from "../engine/games/scheduled-rules.mjs";
+import { ANSWERS_ALOUD } from "../consts/game-vocabulary.mjs";
+import { calculateFlashPoints } from "../features/table/table.mjs";
+import { findFlashQuestionForSlot } from "../deferred-table.mjs";
+import { flashGame } from "./scheduled-rules.mjs";
 import { COVER_STATES, buildReviewPosition } from "./review-position.mjs";
 import { forest } from "./page-data.mjs";
 

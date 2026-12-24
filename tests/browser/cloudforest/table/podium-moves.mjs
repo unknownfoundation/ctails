@@ -7,9 +7,9 @@ import {
 } from "../../../../src/cloudforest/pages/page-data.mjs";
 import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/pages/table-reviews.mjs";
 import { buildCollectReviewPosition } from "../../../../src/cloudforest/pages/collect-review.mjs";
-import { collectGame as collect } from "../../../../src/cloudforest/engine/games/game-collect.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/engine/table.mjs";
+import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 
 initializePageInputs();

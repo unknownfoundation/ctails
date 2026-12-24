@@ -1,10 +1,10 @@
 // Every sound passes through the same gain and limiter so overlapping sounds do not clip.
 import {
 	buildSoundSynthesis,
-	MILLISECONDS_PER_SECOND,
 	SOUND_STRIKE,
 	SOUND_TAP,
 } from "./sound-synthesis.mjs";
+import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
 
 const SOUND_LIMITER_ATTACK = "--snd-lim-attack";
 const SOUND_LIMITER_RELEASE = "--snd-lim-release";

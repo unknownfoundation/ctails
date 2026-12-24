@@ -6,7 +6,7 @@ const SUNSET_SOURCE_FOLDER = "src/cloudsunset/";
 
 const ENTRY = SUNSET_SOURCE_FOLDER + "register-entry.mjs";
 
-const CORE = SUNSET_SOURCE_FOLDER + "adapters/register-page.mjs";
+const CORE = SUNSET_SOURCE_FOLDER + "features/register/register.mjs";
 
 const FEATURE = SUNSET_SOURCE_FOLDER + "managers/register/find.mjs";
 
@@ -35,13 +35,13 @@ export const buildModuleValues = (
 			keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 		},
 		[ENTRY]:
-			'import { initializeRegister } from "./adapters/register-page.mjs"; import { bindKeyboard } from "../shared/keyboard/keyboard.mjs"; import { bindFind } from "./managers/register/find.mjs"; export function startPage() { ' +
+			'import { initializeRegister } from "./features/register/register.mjs"; import { bindKeyboard } from "../shared/keyboard/keyboard.mjs"; import { bindFind } from "./managers/register/find.mjs"; export function startPage() { ' +
 			start +
 			" }",
 		[CORE]:
 			'export const PARAM = { find: "find" }; export function initializeRegister() { if (!document.querySelector("#filter")) return false; return true; }',
 		[FEATURE]:
-			'import { PARAM } from "../../adapters/register-page.mjs"; import { registerKeyAction } from "../../../shared/keyboard/keyboard.mjs"; export function bindFind() { registerKeyAction("find", () => PARAM.find); ' +
+			'import { PARAM } from "../../features/register/register.mjs"; import { registerKeyAction } from "../../../shared/keyboard/keyboard.mjs"; export function bindFind() { registerKeyAction("find", () => PARAM.find); ' +
 			feature +
 			" }",
 		[KEYBOARD]:

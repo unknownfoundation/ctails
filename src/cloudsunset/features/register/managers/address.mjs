@@ -1,46 +1,44 @@
-// The state an address asks for: ?at=YYYY-MM or ?at=YYYY-MM-DD moves the day (dayOf() also reads ?walk, in the
-// entrance), and #<id> opens that entry and the year it may stand in. ?q is the search's, ?dialog=about the dialog's,
-// ?peck the heron's.
-import { parseDayParameter } from "../../../engine/calendar-parameter.mjs";
-import {
-	start,
-	span,
-	PARAM,
-	input,
-	checkedIndex,
-	words,
-} from "../../../adapters/register-page.mjs";
+// The address chooses a day and can open a register entry.
+
 import { readFragmentId } from "../../../../shared/addresses/read-fragment-id.mjs";
 import {
-	entryContext,
+	isFilteredEntry,
+	isRegisterEntry,
+	onHashChange,
+	readAddressDay,
+	readEntryId,
+	readHash,
+	scrollToEntry,
+} from "../adapters/addressed-entry.mjs";
+import { readRegister, setDialDay } from "../adapters/register-page.mjs";
+import { parseDayParameter } from "../engine/calendar-parameter.mjs";
+import {
+	hideEntryContext,
 	revealEntryParents,
 	showEntryContext,
-} from "./entry-context.mjs";
-import { clearFilter } from "./search.mjs";
-import { setOpen } from "./entry-disclosure.mjs";
+} from "./addressed-entry-context.mjs";
+import { setOpen } from "./row-disclosure.mjs";
+import { clearFilter } from "./search-filter.mjs";
 
-export const dayOf = (value) => parseDayParameter(value, { start, span });
+export const dayOf = (value) => parseDayParameter(value, readRegister());
 
-let at;
-
-// Public fragment aliases resolve to the register entry ID.
 export function openFromHash() {
-	const asked = readFragmentId(location.hash);
-	const el = asked && document.getElementById(words.anchors[asked] ?? asked);
-	if (!el?.classList.contains("row")) {
-		entryContext.hidden = true;
+	const { words } = readRegister();
+	const asked = readFragmentId(readHash());
+	const entry = asked && readEntryId(words.anchors[asked] ?? asked);
+	if (!isRegisterEntry(entry)) {
+		hideEntryContext();
 		return;
 	}
-	if (el.parentElement.hidden) clearFilter();
-	revealEntryParents(el);
-	setOpen(el, true, false);
-	showEntryContext(el);
-	el.scrollIntoView({ block: "start" });
+	if (isFilteredEntry(entry)) clearFilter();
+	revealEntryParents(entry);
+	setOpen(entry, true, false);
+	showEntryContext(entry);
+	scrollToEntry(entry);
 }
 
 export function bindRegisterAddress() {
-	// the page opens at the day of the check, or at the day the address asks for
-	at = dayOf(new URLSearchParams(location.search).get(PARAM.at));
-	input.value = String(at ?? checkedIndex);
-	window.addEventListener("hashchange", openFromHash);
+	const { checkedIndex } = readRegister();
+	setDialDay(dayOf(readAddressDay()) ?? checkedIndex);
+	onHashChange(openFromHash);
 }

@@ -6,8 +6,20 @@ import {
 	PAGE_CONFIG as forestPages,
 	SCREEN_STYLE_FILE,
 } from "./cloudforest/pages/config.mjs";
-import { TABLE_STYLE_FILE } from "./cloudforest/pages/resource-addresses.mjs";
+import { TABLE_STYLE_FILE } from "./cloudforest/consts/resource-addresses.mjs";
 import { PAGE_CONFIG as sunsetPages } from "./cloudsunset/pages/config.mjs";
+
+export const DATA_FOLDER = "data";
+export const FAMILY_FOLDER = "src/shared";
+export const SOURCE_FOLDER = "src";
+
+// A locale's physical name can differ from its published word namespace.
+export const LOCALE_NAMESPACE_ALIASES = Object.freeze({
+	"shared/locales/control": "common",
+	"cloudforest/locales/action": "act",
+	"cloudforest/locales/game-description": "gamedescription",
+});
+
 export const SITES = Object.freeze({
 	cloudsoup: Object.freeze({
 		config: soupPages,
@@ -52,7 +64,7 @@ export const SITES = Object.freeze({
 		scripts: Object.freeze({
 			entry: "src/cloudforest/app.mjs",
 			deferred: Object.freeze({
-				entry: "src/cloudforest/features/table/board-views.mjs",
+				entry: "src/cloudforest/deferred-table.mjs",
 			}),
 		}),
 		screenStyles: Object.freeze({
@@ -85,17 +97,6 @@ export const SITES = Object.freeze({
 				pageAssets,
 			),
 	}),
-});
-
-export const SOURCE_FOLDER = "src";
-export const FAMILY_FOLDER = "src/shared";
-export const DATA_FOLDER = "data";
-
-// A locale's physical name can differ from its published word namespace.
-export const LOCALE_NAMESPACE_ALIASES = Object.freeze({
-	"shared/locales/control": "common",
-	"cloudforest/locales/action": "act",
-	"cloudforest/locales/game-description": "gamedescription",
 });
 
 export const FAMILY_ENTRIES = Object.freeze({

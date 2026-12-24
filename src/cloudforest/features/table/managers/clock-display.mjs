@@ -1,16 +1,22 @@
 // The engine supplies the remaining time and the warning thresholds.
 import { gameData, LANTERN_LOOKS } from "../../../game-tables.mjs";
 import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
-import { table, lantern, $$, $ } from "../../../board-page.mjs";
+import { table, lantern, $, $$ } from "../../../board-page.mjs";
 import { questionWindow } from "./question-window.mjs";
-import { CLOCK_FIGURE } from "../../../consts/table-markup.mjs";
 import {
+	buildElapsedClock,
 	formatClockFigure,
 	SECONDS_PER_MINUTE,
 } from "../../../../shared/controls/clock-figure.mjs";
-import { MILLISECONDS_PER_SECOND } from "./token-reads.mjs";
-import { answerSecondsOf } from "../../../engine/table.mjs";
+import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
+import { answerSecondsOf } from "../engine/table.mjs";
 import { word, tell } from "../../../adapters/script-words.mjs";
+import {
+	paintElapsedClocks,
+	paintQuestionClockWords,
+	paintQuestionSignal,
+	paintTableSignal,
+} from "../views/clock-display.mjs";
 
 let SIGNALS;
 let FINAL_TICKS;
@@ -19,18 +25,11 @@ let clock;
 // the whole time would stand at the start of the answer, so only the signals under it count.
 const NO_SIGNAL = "0";
 export function paintTableClock(t) {
-	const seconds = Math.floor(t.activeMs / MILLISECONDS_PER_SECOND);
-	const minutes = Math.floor(seconds / SECONDS_PER_MINUTE);
-	const hours = Math.floor(minutes / SECONDS_PER_MINUTE);
-	const minuteReading = minutes % SECONDS_PER_MINUTE;
-	const secondReading = seconds % SECONDS_PER_MINUTE;
-	const reading = [hours, minuteReading, secondReading]
-		.map((value) => String(value).padStart(2, "0"))
-		.join(":");
-	// the game's time, never the answer's countdown
-	const duration = `PT${hours}H${minuteReading}M${secondReading}S`;
-	paintElapsed($(".title .game-elapsed", table), reading, duration);
-	paintElapsed($(".pause-clock .game-elapsed", table), reading, duration);
+	const { reading, duration } = buildElapsedClock(t.activeMs, {
+		showsHours: true,
+	});
+
+	paintElapsedClocks(table, $, reading, duration);
 }
 
 export function paintQuestionClock(t, events) {
@@ -39,24 +38,34 @@ export function paintQuestionClock(t, events) {
 		clock.left = Math.ceil(t.answerLeftMs / MILLISECONDS_PER_SECOND);
 		const inFinalCount = FINAL_TICKS.includes(clock.left);
 		const warning = signalOf(clock.left);
-		showClock(inFinalCount ? String(FINAL_TICKS[0]) : warning);
+		const shown = inFinalCount ? String(FINAL_TICKS[0]) : warning;
+		paintQuestionSignal(
+			{ table, questionWindow, lantern, $$ },
+			{
+				signal: shown,
+				look: LANTERN_LOOKS[shown] || "0",
+				reading: formatClockFigure(clock.left),
+			},
+		);
 		const signal = inFinalCount ? clock.left : Number(warning);
-		const minute = signal === SECONDS_PER_MINUTE;
-		const text = signal
-			? word(minute ? "timer.minutesLeft" : "timer.secondsLeft", {
-					count: minute ? signal / SECONDS_PER_MINUTE : signal,
-				})
-			: "";
-		$$(".t-word", questionWindow).forEach((el) => {
-			el.removeAttribute("aria-live");
-			const message = text || word("timer.toAnswer");
-			if (el.textContent !== message) el.textContent = message;
-			el.classList.toggle("signal-word", !!text && !inFinalCount);
-		});
+		const text = readSignalWords(signal);
+		paintQuestionClockWords(
+			questionWindow,
+			$$,
+			text || word("timer.toAnswer"),
+			!!text && !inFinalCount,
+		);
 		if (text && events.some((e) => e.type === "signal")) tell(text);
 	} else if (!t.question) {
-		table.dataset.signal = NO_SIGNAL;
+		paintTableSignal(table, NO_SIGNAL);
 	}
+}
+
+function readSignalWords(signal) {
+	if (!signal) return "";
+	return signal === SECONDS_PER_MINUTE
+		? word("timer.minutesLeft", { count: signal / SECONDS_PER_MINUTE })
+		: word("timer.secondsLeft", { count: signal });
 }
 
 export function initializeClockDisplay() {
@@ -71,20 +80,4 @@ function signalOf(s) {
 		SIGNALS.filter((signal) => signal < clock.total),
 	);
 	return at === undefined ? NO_SIGNAL : String(at);
-}
-
-function showClock(sig) {
-	table.dataset.signal = sig;
-	if (questionWindow) questionWindow.dataset.signal = sig;
-	if (lantern) lantern.dataset.look = LANTERN_LOOKS[sig] || "0";
-	if (questionWindow)
-		$$(CLOCK_FIGURE, questionWindow).forEach((el) => {
-			el.textContent = formatClockFigure(clock.left);
-		});
-}
-
-function paintElapsed(time, reading, duration) {
-	if (time.textContent === reading) return;
-	time.textContent = reading;
-	time.dateTime = duration;
 }

@@ -1,15 +1,8 @@
 // Translates game events into one card, the clock, verdict, report and their sounds.
-import {
-	$,
-	$$,
-	CONFIRM_TWO,
-	NEXT,
-	end,
-	say,
-	sound,
-	world,
-} from "../../../adapters/core.mjs";
-import { step } from "../../../engine/sitting.mjs";
+import { $, $$, end, say, sound, world } from "../../../adapters/core.mjs";
+import { CONFIRM_TWO, NEXT } from "../consts/quiz-selectors.mjs";
+import { paintScreen } from "../views/screen.mjs";
+import { step } from "../engine/sitting.mjs";
 import {
 	drawTimer,
 	announceSignal,
@@ -22,13 +15,15 @@ import {
 	findVisibleMainAction,
 	registerPageMainAction,
 } from "../../../../shared/keyboard/keyboard.mjs";
-import { bindScoreFlightEndings } from "../../flight/managers/score-flight.mjs";
+import { connectQuizFlight, flight } from "./quiz-flight.mjs";
+import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
+import { leaveQuizPage } from "../adapters/quiz-input.mjs";
 import { historyManager } from "./quiz-visit.mjs";
 import { drawPicks, showQuestion } from "./question-controls.mjs";
 import { showVerdict } from "./verdict-presentation.mjs";
 import { showEnd } from "./report-presentation.mjs";
-import { report } from "../../../engine/sitting-report.mjs";
-import { shuffleChoices } from "../../../engine/draw-questions.mjs";
+import { report } from "../engine/sitting-report.mjs";
+import { shuffleChoices } from "../engine/draw-questions.mjs";
 import {
 	applySitting,
 	initializeQuestionList,
@@ -40,7 +35,7 @@ import {
 
 export function dispatch(input) {
 	if (!sittingState.sitting) return;
-	const at = performance.now();
+	const at = readMonotonicTime();
 	if (sittingState.isReviewClockHeld) {
 		stopReviewClockHold();
 		applySitting(
@@ -61,7 +56,7 @@ export function consume(transition, isQuiet = false) {
 	const departure = transition.events.find((event) => event.type === "left");
 	if (departure) {
 		stopClock();
-		location.href = departure.destination;
+		leaveQuizPage(departure.destination);
 		return;
 	}
 	for (const event of transition.events) {
@@ -110,10 +105,8 @@ function returnToQuizHome(event) {
 	event.preventDefault();
 	stopClock();
 	stopSitting();
-	world.dataset.state = "home";
-	world.style.setProperty("--h", 0);
-	world.dataset.h = 0;
-	world.classList.remove("ending", "landing", "sun-right", "sun-wrong");
+	paintScreen(world, "home");
+	flight.resetScore();
 	document.title = say("site.name");
 	window.scrollTo({ top: 0 });
 	$("#home-h").focus({ preventScroll: true });
@@ -121,17 +114,18 @@ function returnToQuizHome(event) {
 
 let begin;
 
-export function bindQuizSession(beginCallback) {
+export function bindQuizSession(beginCallback, operations) {
 	begin = beginCallback;
+	connectQuizFlight(operations);
 	initializeQuestionList();
 	registerPageMainAction(() => {
-		if (world.dataset.state === "end" || world.dataset.state === "summit")
+		if (sittingState.sitting?.phase === "report")
 			return findVisibleMainAction(end);
 		return sittingState.liveCard?.querySelector(
 			`:is(${NEXT}, ${CONFIRM_TWO}):not([hidden])`,
 		);
 	});
-	bindScoreFlightEndings();
+	flight.bindScoreFlightEndings();
 	document.addEventListener("visibilitychange", syncClockForVisibility);
 	$(".retry", end).addEventListener("click", () => {
 		const missed = report(sittingState.sitting).missed.map((miss) =>

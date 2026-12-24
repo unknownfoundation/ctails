@@ -1,17 +1,18 @@
 // The footer follows the main column because the side column stays fixed for the full window height.
-import {
-	renderFoot as renderSiteFoot,
-	renderFootScene,
-} from "../../../shared/build/foot.mjs";
-import {
-	ABOUT_WORDS,
-	readRawWord,
-	usedWordKeys,
-} from "../../pages/locales.mjs";
-import { renderLeavingMark } from "../../pages/outward-links.mjs";
-import { drawing } from "../../pages/drawings.mjs";
-
-const renderFoot = (pagePath, buildStamp, templatePath) =>
+export const renderFoot = (
+	pagePath,
+	buildStamp,
+	templatePath,
+	{
+		renderSiteFoot,
+		renderFootScene,
+		ABOUT_WORDS,
+		readRawWord,
+		usedWordKeys,
+		renderLeavingMark,
+		drawing,
+	},
+) =>
 	renderSiteFoot({
 		templatePath,
 		...buildStamp,
@@ -25,5 +26,3 @@ const renderFoot = (pagePath, buildStamp, templatePath) =>
 		aboutClass: " about-open",
 		aboutAttributes: ' hidden aria-haspopup="dialog" aria-controls="about"',
 	});
-
-export { renderFoot };

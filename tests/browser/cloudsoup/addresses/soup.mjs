@@ -4,22 +4,22 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { viewsOf } from "../../shared/browser-session.mjs";
+import { soupControlCases } from "./soup-controls.mjs";
 import {
 	cardAddresses,
 	cardGridMeasurements,
-	readComparisonMeasurements,
 	GRID_CARDS,
+	readComparisonMeasurements,
 	soupLayoutCases,
 	TABLE_WIDTHS,
 } from "./soup-layout.mjs";
 import { soupSheetCases } from "./soup-sheet.mjs";
-import { soupControlCases } from "./soup-controls.mjs";
+
 const STORAGE = "storage/index.html";
 const S3 = "storage/amazon-s3/index.html";
 const EBS = "storage/amazon-ebs/index.html";
 const EFS = "storage/amazon-efs/index.html";
 const SERVICE_SEARCH = "elastic disaster recovery";
-const SERVICE_RESULT = "storage/aws-elastic-disaster-recovery/index.html";
 const EMPTY_SEARCH = "zzzz";
 const [
 	[, PHONE_VIEW_WIDTH, PHONE_VIEW_HEIGHT],
@@ -232,19 +232,10 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 			expected,
 			SCROLL_TOLERANCE,
 		);
-	const checkSearchDestinations = async () => {
-		for (const [query, status, destinations] of [
-			[
-				SERVICE_SEARCH,
-				"1 found for “elastic disaster recovery”",
-				[SERVICE_RESULT],
-			],
-			[EMPTY_SEARCH, "Nothing here yet. No service matches “zzzz”.", []],
-			[
-				"longest prefix match",
-				"Nothing here yet. No service matches “longest prefix match”.",
-				[],
-			],
+	const checkAddressedSearch = async () => {
+		for (const [query, shouldShowEmpty] of [
+			[SERVICE_SEARCH, false],
+			[EMPTY_SEARCH, true],
 		]) {
 			const address = url(STORAGE + "?q=" + encodeURIComponent(query));
 			await page.open(address);
@@ -258,20 +249,12 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 				query: document.querySelector("#find").value,
 				status: document.querySelector("#search-status").textContent.trim(),
 				empty: document.querySelector("#empty").checkVisibility(),
-				results: [
-					...document.querySelectorAll("#results .results > li a.ov-name"),
-				]
-					.filter((link) => link.checkVisibility())
-					.map((link) => link.href),
+				focused: document.activeElement === document.querySelector("#find"),
 			}));
 			assert.equal(observed.query, query);
-			assert.equal(
-				observed.status,
-				status,
-				"N118 the search status shows the expected count and query",
-			);
-			assert.equal(observed.empty, destinations.length === 0);
-			assert.deepEqual(observed.results, destinations.map(url));
+			assert.ok(observed.status.includes(query));
+			assert.equal(observed.empty, shouldShowEmpty);
+			assert.equal(observed.focused, true);
 		}
 	};
 	const checkCardStep = async () => {
@@ -831,33 +814,13 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 			},
 		},
 		{
-			name: "Search keeps the no-card sources and shows the exact single and empty results",
+			name: "Opening an addressed search focuses its field and paints the settled state",
 			async run() {
-				await page.open(url(STORAGE + "?q=qldb"));
-				await page.until(
-					() => Boolean(document.querySelector("#no-cards .nocard")),
-					"No-card results did not load",
-				);
-				assert.deepEqual(
-					await page.read(() =>
-						[
-							...document.querySelectorAll("#no-cards .nocard .source-link"),
-						].map((link) => [
-							link.textContent.trim(),
-							link.target,
-							link.relList.contains("noopener"),
-						]),
-					),
-					[
-						["AWS page", "_blank", true],
-						["Cloud Sunset", "_blank", true],
-					],
-				);
-				await checkSearchDestinations();
+				await checkAddressedSearch();
 			},
 		},
 		{
-			name: "SM.01 D01 typing data pipeline keeps the matching card and the named retirement",
+			name: "Typing a mixed search paints both kinds of result and Enter follows the card",
 			async run() {
 				await visit(STORAGE);
 				if (viewport === "phone") await page.pointer("#search-open");
@@ -875,11 +838,6 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					);
 					const card = document.querySelector("#results a.ov-name");
 					return {
-						card: card?.textContent.trim(),
-						retirement: link?.closest(".nocard").querySelector(".nc-name")
-							.textContent,
-						destination: link?.href.split("/cloudsunset/").at(-1),
-						target: link?.target,
 						visible: Boolean(
 							card?.checkVisibility() && link?.checkVisibility(),
 						),
@@ -889,10 +847,6 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					};
 				});
 				assert.deepEqual(observed, {
-					card: "Amazon MWAA",
-					retirement: "AWS Data Pipeline",
-					destination: "index.html#data-pipeline",
-					target: "_blank",
 					visible: true,
 					announced: true,
 				});

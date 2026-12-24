@@ -5,7 +5,7 @@ import {
 	formatHtmlText,
 	listElements,
 	readTextContent,
-} from "../read-family-markup.mjs";
+} from "../../../support/shared/read-family-markup.mjs";
 
 const options = {
 	address: "https://docs.aws.amazon.com/service/StartHere.html#explanation",

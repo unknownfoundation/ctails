@@ -63,3 +63,33 @@
 	--mh-logo-xl: var(--s-8);
 	--mh-gap: var(--s-2);
 }
+
+@media (--q-narrow) {
+	.has-open-layer {
+		overflow: hidden;
+	}
+}
+
+@media (--q-wide) {
+	.drawer {
+		display: contents;
+	}
+}
+
+.icon-btn.press-control {
+	--button-radius: var(--r-pill);
+}
+
+[data-product="cloudsoup"]
+	:is(.icon-btn, .areas-button)[aria-expanded="true"]
+	> .press-face {
+	background: var(--yellow);
+}
+@media (forced-colors: active) {
+	:is(.icon-btn, .areas-button) > .press-face {
+		border: var(--line) solid ButtonText;
+	}
+	:is(.icon-btn, .areas-button)[aria-expanded="true"] > .press-face {
+		border: var(--line-3) double Highlight;
+	}
+}

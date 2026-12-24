@@ -1,58 +1,42 @@
-// the current area's row stands in sight in the side column's list on a desktop (an area low in the list).
-// `fresh` (the page's opening): measured from the list's top, so the row lands in one place whatever the order in
-// which the faces, the bar's height and the load arrive; each of those calls it again and the last one wins (it would
-// land a few dozen pixels apart from load to load). A move inside the page keeps the list where the reader left it.
-import {
-	$,
-	side,
-	narrow,
-	AREA_LINK,
-	pageDocument,
-} from "../../../adapters/reference-page.mjs";
-import { fitTables } from "./fit-comparison-tables.mjs";
-import { observeKeyboardInput } from "../../../../shared/keyboard/keyboard.mjs";
+// Opening measurements start from the list's top so the link lands in the same place as fonts and bars settle.
+export function createOpeningLayout(layout, fitTables) {
+	let isOpeningPage = true;
 
-export function revealArea(isOpening) {
-	const list = $(".side .list"),
-		currentArea = $(".areas > li.is-current", side);
-	if (!list || !currentArea || narrow.matches) return;
-	if (isOpening) list.scrollTop = 0;
-	const listBounds = list.getBoundingClientRect(),
-		areaBounds = $(AREA_LINK, currentArea).getBoundingClientRect();
-	if (areaBounds.top < listBounds.top || areaBounds.bottom > listBounds.bottom)
-		list.scrollTop += areaBounds.top - listBounds.top;
-}
+	function revealArea(isOpening) {
+		const list = layout.readAreaList();
+		const area = layout.readCurrentArea();
+		if (!list || !area || layout.isNarrow()) return;
+		if (isOpening) layout.resetAreaScroll(list);
+		const listBounds = layout.bounds(list);
+		const areaBounds = layout.bounds(layout.readAreaLink(area));
+		if (
+			areaBounds.top < listBounds.top ||
+			areaBounds.bottom > listBounds.bottom
+		)
+			layout.adjustAreaScroll(list, areaBounds.top - listBounds.top);
+	}
 
-// while the page is opening, a face that arrives late makes the list's rows taller and the current area's row slides
-// down out of sight: it is brought back each time the list's height changes, until the reader first touches the page
-// or moves inside it (then the list stays where the reader leaves it)
-export let isOpeningPage = true;
+	function finishOpeningLayout() {
+		isOpeningPage = false;
+	}
 
-export function trackOpeningLayout() {
-	if (pageDocument.fonts?.ready)
-		pageDocument.fonts.ready.then(() => {
+	function trackOpeningLayout() {
+		layout.readFonts()?.then(() => {
 			fitTables();
 			if (isOpeningPage) revealArea(true);
 		});
-	["wheel", "touchstart", "pointerdown"].forEach((eventType) => {
-		pageDocument.addEventListener(
-			eventType,
-			() => {
-				isOpeningPage = false;
-			},
-			{ once: true, passive: true },
-		);
-	});
-	observeKeyboardInput(() => {
-		isOpeningPage = false;
-	});
-	const areasList = $(".side .areas");
-	if (window.ResizeObserver && areasList)
-		new ResizeObserver(() => {
-			if (isOpeningPage) revealArea(true);
-		}).observe(areasList);
-}
+		layout.onOpeningGesture(finishOpeningLayout);
+		const areas = layout.readAreas();
+		if (layout.canResizeObserve() && areas)
+			layout.observeSize(() => {
+				if (isOpeningPage) revealArea(true);
+			}, areas);
+	}
 
-export function finishOpeningLayout() {
-	isOpeningPage = false;
+	return {
+		isOpeningPage: () => isOpeningPage,
+		finishOpeningLayout,
+		revealArea,
+		trackOpeningLayout,
+	};
 }

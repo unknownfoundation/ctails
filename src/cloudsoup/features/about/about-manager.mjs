@@ -1,31 +1,26 @@
-// About reads in the page until the shared binder gives it the native modal behavior.
-import { $, ABOUT_OPEN, root } from "../../adapters/reference-page.mjs";
-import { bindReadingSheet } from "../../../shared/windows/bind-reading-sheet.mjs";
-import {
-	closeDrawer,
-	closeSearch,
-} from "../phone-layers/managers/phone-layers.mjs";
+import { readFragmentId } from "../../../shared/addresses/read-fragment-id.mjs";
 
-export let about;
-
-let aboutOpener;
-
-export let openAbout;
-
-export function bindAbout() {
-	about = $("#about");
-	aboutOpener = $(ABOUT_OPEN);
-	openAbout = bindReadingSheet({
-		dialog: about,
-		trigger: aboutOpener,
-		onOpen: () => {
-			closeDrawer(false);
-			closeSearch(false);
-			root.classList.add("about-opened");
+export function bindAboutSheet(
+	{ bind, readTarget, scrollToTarget, isOpen, paintOpen, showOpener },
+	onOpen,
+) {
+	const openAbout = bind(
+		() => {
+			onOpen();
+			paintOpen(true);
 		},
-		onClose: () => {
-			root.classList.remove("about-opened");
+		() => paintOpen(false),
+	);
+	showOpener();
+	return {
+		isOpen,
+		openFromAddress(hash, shouldOpenAbout) {
+			const id = readFragmentId(hash);
+			const target = id ? readTarget(id) : null;
+			if (shouldOpenAbout || target) {
+				openAbout();
+				if (target) scrollToTarget(target);
+			}
 		},
-	});
-	aboutOpener.hidden = false;
+	};
 }

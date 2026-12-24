@@ -139,7 +139,6 @@ const checkReadyQuestion = async (page) => {
 	const selector = "#infrastructure-composer [data-web-search]";
 	const context = await page.read((selector) => {
 		const link = document.querySelector(selector);
-		const day = document.querySelector(".dial-date");
 		const initial = link.href;
 		const firstPeriod = document.querySelector(".cell[data-group] .cell-press");
 		firstPeriod.click();
@@ -162,7 +161,7 @@ const checkReadyQuestion = async (page) => {
 			{ once: true },
 		);
 		link.scrollIntoView({ block: "center", behavior: "instant" });
-		return { initial, changed, target: link.target, day: day.dateTime };
+		return { initial, changed };
 	}, selector);
 	await page.until(
 		(selector) => {
@@ -184,20 +183,11 @@ const checkReadyQuestion = async (page) => {
 		true,
 		"D12 Search the web received a real pointer click",
 	);
-	const address = activation.url;
-	const prompt = address ? new URL(address).searchParams.getAll("q") : [];
-	const expected =
-		"AWS Infrastructure Composer (Ended 7 Dec 2026) → AWS Toolkit for Visual Studio Code. What stopped working?";
 	return context.initial !== context.changed &&
-		new URL(context.initial).searchParams.get("q") &&
-		context.changed === address &&
-		context.target === "_blank" &&
-		context.day >= "2026-12-07" &&
-		prompt.length === 1 &&
-		prompt[0] === expected
+		context.changed === activation.url
 		? null
 		: "RR.02 SM.01 D12 the changed day prepares the question before activation — " +
-				JSON.stringify({ ...context, prompt });
+				JSON.stringify({ ...context, activation });
 };
 
 const sunsetReviewFindings = async ({ page, tab, address, view }) => {

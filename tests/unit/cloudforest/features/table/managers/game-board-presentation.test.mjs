@@ -1,0 +1,69 @@
+// The board model names the result independently of the question markup.
+
+import assert from "node:assert/strict";
+import { it, describe } from "node:test";
+import {
+	drawLadderBoard,
+	drawCollectBoard,
+	drawFlashBoard as flashBoard,
+} from "../../../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
+import { initializePageInputs } from "../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import { siteWord } from "../../../../../../src/cloudforest/pages/locales.mjs";
+import { ruleBook } from "../../../../../../src/cloudforest/pages/page-data.mjs";
+
+it("names a Ladder timeout even when the timed attempt would move the rung down", () => {
+	const board = drawLadderBoard({
+		t: { phase: "question" },
+		activeQuestion: { id: "q" },
+		result: { outcome: "late", delta: -1 },
+		question: () => "prompt",
+	});
+	assert.deepEqual(board, { state: "late", html: "", question: "prompt" });
+});
+
+it("uses the physical Collect card to decide who the question names", () => {
+	const places = { slot: { id: "slot", type: "easy", kind: "joker" } };
+	const board = drawCollectBoard({
+		t: { phase: "answer", cardPlaces: places },
+		activeQuestion: { placeId: "slot" },
+		word: (key) => key,
+		words: (key, values) => (values ? key + " " + values.service : key),
+		question: ({ header }) => header,
+	});
+	assert.equal(
+		board.question,
+		'<p class="collect-question-source">collect.visibleSource card.joker</p>',
+	);
+});
+
+initializePageInputs();
+
+describe("The slots on the playing table", () => {
+	it('Flash keeps separate identical cards in their places, each with its worth in the corner, and no loose word "points" over them', () => {
+		const records = ["first", "second"];
+		const html = flashBoard({
+			t: {
+				zones: { laid: records },
+				flash: { questions: records, slots: {} },
+				asked: [],
+				rules: { game: ruleBook.games.flash },
+			},
+			actions: [],
+			words: (key, slots, count) =>
+				siteWord(key, count).replace(/\{(\w+)\}/g, (_, slot) => slots[slot]),
+			word: (key) => key,
+			escape: String,
+			card: () => ({
+				area: "business-applications",
+				kind: "what",
+				face: '<span class="card"><b class="rk" data-field="x">2</b></span>',
+			}),
+			areaNames: { "business-applications": "Business applications" },
+			flashWorth: () => 200,
+		}).html;
+		assert.match(html, /data-field="cloudforest\/deck\/cards.json"/);
+		assert.equal((html.match(/data-card=/g) ?? []).length, 2);
+		assert.equal((html.match(/<b class="rk worth">200<\/b>/g) ?? []).length, 2);
+		assert.doesNotMatch(html, /points/);
+	});
+});

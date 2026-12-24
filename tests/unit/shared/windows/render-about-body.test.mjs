@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderAboutBody } from "../../../../src/shared/windows/render-about-body.mjs";
-import { aboutWords, readFamilyWordLabel } from "../read-family-words.mjs";
-import { listElements, readTextContent } from "../read-family-markup.mjs";
+import {
+	aboutWords,
+	readFamilyWordLabel,
+} from "../../../support/shared/read-family-words.mjs";
+import {
+	listElements,
+	readTextContent,
+} from "../../../support/shared/read-family-markup.mjs";
 
 it("keeps the product’s marked description in the first shared About section", () => {
 	const description =

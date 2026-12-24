@@ -58,5 +58,11 @@ export const readClassicBrowserBundle = (result) => {
 	// biome-ignore lint/correctness/noUnusedInstantiation: Compile to validate classic script syntax without running it.
 	new Script(text);
 
-	return { text, inputs: Object.keys(result.metafile.inputs) };
+	const emittedModules = Object.values(result.metafile.outputs).flatMap(
+		(output) =>
+			Object.entries(output.inputs ?? {})
+				.filter(([, input]) => input.bytesInOutput > 0)
+				.map(([path]) => path),
+	);
+	return { text, inputs: Object.keys(result.metafile.inputs), emittedModules };
 };

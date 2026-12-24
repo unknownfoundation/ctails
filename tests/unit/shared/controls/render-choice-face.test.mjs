@@ -5,7 +5,7 @@ import {
 	listElements,
 	readTextContent,
 	listMarkupNodes,
-} from "../read-family-markup.mjs";
+} from "../../../support/shared/read-family-markup.mjs";
 
 it("a choice keeps only its own icon or note and hides both verdict signs from assistive reading", () => {
 	const html =

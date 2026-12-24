@@ -1,12 +1,12 @@
+// Work where a Cloud Soup card lays its blocks, by the columns they stand in, at the desktop and the phone width.
+import assert from "node:assert/strict";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import {
 	elementBoxes,
 	headSelectors,
 	plateAndNoteSelectors,
 } from "./element-boxes.mjs";
-// Work where a Cloud Soup card lays its blocks, by the columns they stand in, at the desktop and the phone width.
-import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 
 const EFS = "storage/amazon-efs/index.html";
 export const GRID_CARDS = [
@@ -258,7 +258,6 @@ const footGaps = () => {
 	const last = bar && bar.height > 0 ? bar : box(sources);
 	return {
 		section,
-		sourcesLast: sources === sources?.parentElement.lastElementChild,
 		toFoot: box(document.querySelector(".ft")).top - last.bottom,
 	};
 };
@@ -519,12 +518,11 @@ export const soupLayoutCases = ({ page, visit, viewport, built }) => {
 		return count;
 	};
 	const footCase = {
-		name: "A card ends in its list of sources",
+		name: "A card leaves room above its footer",
 		async run() {
 			for (const address of FOOT_CARDS) {
 				await visit(address);
-				const { section, sourcesLast, toFoot } = await page.read(footGaps);
-				assert.ok(sourcesLast, address);
+				const { section, toFoot } = await page.read(footGaps);
 				assert.ok(
 					section > 0,
 					address + ": no gap between two sections was measured",

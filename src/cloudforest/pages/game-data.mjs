@@ -5,14 +5,11 @@ import {
 	ruleBook,
 	buildSoupCardAddress,
 } from "./page-data.mjs";
-import {
-	card as smallCard,
-	renderServiceIcon,
-	SERVICE_ICON_SIZE,
-} from "../features/table/views/card.mjs";
+import { SERVICE_ICON_SIZE } from "../shared/card.mjs";
+import { renderPlainCard, renderServiceTile } from "./markup-inputs.mjs";
 import { CONFIG, TABLE_LAYOUT } from "./page-settings.mjs";
 import { ANIMALS, OWL_BOARD_LINES, TYPING } from "./content.mjs";
-import { resolveRulesFileName } from "../features/rules/views/rules.mjs";
+import { resolveRulesFileName } from "../features/rules/rules.mjs";
 
 let serviceNames;
 
@@ -84,24 +81,19 @@ export const buildAreaCardRecords = (cards) =>
 			wrong,
 			choiceVersion: record.choiceVersion,
 			choiceLabels: record.choiceLabels,
-			face: smallCard(printed),
+			face: renderPlainCard(printed),
 			print: printed.print,
 			page: {
 				prompt,
 				explanation,
 				service: service.name,
-				tile: renderServiceIcon(service, SERVICE_ICON_SIZE, area),
+				tile: renderServiceTile(service, SERVICE_ICON_SIZE, area),
 				soup: soup.map(([address]) => address),
 				soupNames: soup.map(([, name]) => name),
 				sources: [source],
 			},
 		};
 	});
-
-// the settings' comments are for the person editing the file; the page needs the numbers alone
-function withoutComments({ comments, ...settings }) {
-	return settings;
-}
 
 function data() {
 	const offers = Object.fromEntries(
@@ -111,7 +103,6 @@ function data() {
 		}),
 	);
 	const { shared } = ruleBook;
-	const layout = withoutComments(TABLE_LAYOUT);
 	const rulesPages = Object.fromEntries(
 		CONFIG.games.map((game) => [game, resolveRulesFileName(game)]),
 	);
@@ -125,7 +116,7 @@ function data() {
 		animals: ANIMALS,
 		typing: TYPING,
 		pauseOwlLookMilliseconds: CONFIG.pauseOwlLookMilliseconds,
-		layout,
+		layout: TABLE_LAYOUT,
 	};
 }
 

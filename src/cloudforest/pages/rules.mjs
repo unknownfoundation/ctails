@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { requireValidRecord } from "../../shared/build/schema.mjs";
 import { SOURCE_ROOT, APP } from "./paths.mjs";
 import { CONFIG, DECK } from "./page-settings.mjs";
-import { GAME, GAME_LAST_CARD } from "../engine/offer.mjs";
+import { GAME } from "../consts/game-vocabulary.mjs";
 import { BANDS } from "../engine/deck/deck-vocabulary.mjs";
 import { ANIMALS, OWL_VARIANTS, initializePageContent } from "./content.mjs";
 
@@ -342,7 +342,7 @@ function validateGameRules(id, folder, sharedConfig, read) {
 	if (id === GAME.collect) validateCollectRules(game, handSize, rejectSetting);
 	if (game.deckChoices !== undefined)
 		validateDeckChoices(id, game, rejectSetting);
-	if (id === GAME_LAST_CARD) validateLastCardRules(game, rejectSetting);
+	if (id === GAME.lastCard) validateLastCardRules(game, rejectSetting);
 	if (id === GAME_IDS.ladder) validateLadderRules(game, rejectSetting);
 	const seats = game.seats.map(Number);
 	return {
@@ -350,7 +350,7 @@ function validateGameRules(id, folder, sharedConfig, read) {
 		seats,
 		...(game.heights && { unit: "rungs" }),
 		...(game.listKits && { unit: "services" }),
-		...((id === GAME_LAST_CARD ||
+		...((id === GAME.lastCard ||
 			id === GAME.ladder ||
 			handSize !== undefined) && {
 			handSize: handSize ?? sharedConfig.handSize,

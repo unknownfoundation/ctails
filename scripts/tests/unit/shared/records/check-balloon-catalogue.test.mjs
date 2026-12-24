@@ -49,8 +49,9 @@ const buildCatalogueTree = (
 			smallestOfferedQuiz: 2,
 		},
 		"data/cloudballoon/areas/storage.json": { questions },
-		[BALLOON_SOURCE_FOLDER + "/adapters/catalogue-reader.mjs"]: "export {};",
-		[BALLOON_SOURCE_FOLDER + "/config/quiz-rules.json"]: {
+		[BALLOON_SOURCE_FOLDER + "/features/quiz/adapters/catalogue-reader.mjs"]:
+			"export {};",
+		[BALLOON_SOURCE_FOLDER + "/features/quiz/config/quiz-rules.json"]: {
 			shouldOfferTwoAnswerQuestions: true,
 		},
 	};
@@ -120,7 +121,7 @@ const verifyCatalogue = (note, attributes) => {
 		"data/cloudballoon/areas/storage.json": {
 			questions: [{ id: "one", choices: [{ is_right: true }] }],
 		},
-		"src/cloudballoon/config/quiz-rules.json": {
+		"src/cloudballoon/features/quiz/config/quiz-rules.json": {
 			shouldOfferTwoAnswerQuestions: false,
 		},
 	};
@@ -158,7 +159,7 @@ it("filters two-answer questions before deciding which areas and combined quiz t
 				questions: [question("three"), question("four")],
 			},
 			"data/cloudballoon/areas/network.json": { questions: [question("five")] },
-			"src/cloudballoon/config/quiz-rules.json": {
+			"src/cloudballoon/features/quiz/config/quiz-rules.json": {
 				shouldOfferTwoAnswerQuestions: rule,
 			},
 		});

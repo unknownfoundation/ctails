@@ -1,0 +1,22 @@
+// uses the hedgehog ball's CSS motion and ignores a different kind of animation.
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { startCreatureMove } from "../../../../../../src/cloudforest/features/table/managers/creature-gesture.mjs";
+
+it("uses the hedgehog ball's CSS motion and ignores a different kind of animation", () => {
+	class CSSAnimation {}
+	const gesture = new CSSAnimation();
+	const calls = [];
+	const creature = {
+		classList: {
+			add: (name) => calls.push(name),
+			contains: (name) => name === "c-hedgehog",
+		},
+	};
+	const lookup = (selector) => {
+		assert.equal(selector, ".h-ball");
+		return { getAnimations: () => [{}, gesture] };
+	};
+	assert.equal(startCreatureMove(creature, lookup, CSSAnimation), gesture);
+	assert.deepEqual(calls, ["act"]);
+});

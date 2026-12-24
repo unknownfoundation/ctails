@@ -10,6 +10,7 @@ import { COMMAND_PATHS } from "./read-capture-paths.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
+import { readStumpSurface } from "../../../src/cloudforest/pages/read-stump-surface.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
@@ -31,11 +32,17 @@ const read = (file) => {
 	);
 	return readSourceRecord(sources.read(path, "utf8"));
 };
+const readDrawingSource = (file) =>
+	buildSourceFileReader().read(
+		COMMAND_PATHS.tableProductSourcePrefix + file,
+		"utf8",
+	);
 
 export const runTableLayoutCapture = async (
 	args,
 	{
 		readRecord = read,
+		readDrawing = readDrawingSource,
 		readOutputPath = resolveFrameOutputPath,
 		withPage = runWithPage,
 		load = loadPage,
@@ -61,9 +68,11 @@ export const runTableLayoutCapture = async (
 	const address = new URL(COMMAND_PATHS.cloudforestIndexFile, values.base);
 	const { firstGame } = readRecord(SHARED_PATHS.productSettingsFile);
 	const {
-		bark,
-		ring: { inset: stumpInset },
+		seats: {
+			ring: { inset: stumpInset },
+		},
 	} = readRecord(COMMAND_PATHS.configTableLayoutFile);
+	const bark = readStumpSurface(readDrawing);
 	const overlay =
 		"(" +
 		paintGuides +

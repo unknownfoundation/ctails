@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { focusWithoutRing } from "../../../../src/cloudsoup/adapters/reference-page.mjs";
+import { connectReadingLayout } from "../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
+import { mountReference } from "../../../support/cloudsoup/mount-reference.mjs";
+
+it("returns the bound controls by role", (context) => {
+	const { document, page } = mountReference(context);
+	assert.equal(page.pageDocument, document);
+	assert.deepEqual(
+		[page.openSearchButton.id, page.servicesButton.id],
+		["search-open", "services"],
+	);
+	for (const [element, selector] of [
+		[page.root, "html"],
+		[page.siteBar, ".fam"],
+		[page.main, "#main"],
+		[page.side, "#side"],
+		[page.bar, "#bar"],
+		[page.topbar, "#topbar"],
+		[page.foot, "#foot"],
+		[page.search, "#search"],
+		[page.find, "#find"],
+		[page.drop, "#drop"],
+		[page.view, ".overview"],
+		[page.mastheadElement, "#mast"],
+		[page.sideMastheadSlot, ".side-column-top"],
+		[page.phoneMastheadSlot, ".phone-head-masthead"],
+		[page.slot, ".search-slot"],
+		[page.app, ".app"],
+	])
+		assert.equal(element, document.querySelector(selector), selector);
+	assert.equal(page.narrow.matches, false);
+	assert.equal(page.navigation.type, "navigate");
+	assert.equal(page.isReturning, false);
+});
+
+it("applies the reading heading's quiet focus until the heading blurs", (context) => {
+	const { document, page } = mountReference(context);
+	const section = document.getElementById("section");
+	const heading = section.querySelector("h2");
+	let focus;
+	const focusHeading = heading.focus;
+	heading.focus = (options) => {
+		focus = options;
+		focusHeading();
+	};
+	connectReadingLayout(page, {}).focusTargetHeading(section);
+	assert.equal(document.activeElement, heading);
+	assert.equal(heading.getAttribute("tabindex"), "-1");
+	assert.equal(heading.hasAttribute("data-quiet"), true);
+	assert.deepEqual(focus, { preventScroll: true });
+	heading.emit("blur");
+	assert.equal(heading.hasAttribute("data-quiet"), false);
+	const link = document.querySelector(".skip");
+	focusWithoutRing(link);
+	assert.equal(link.hasAttribute("tabindex"), false);
+	assert.equal(document.activeElement, link);
+});
+
+it("resolves a relative CSS length against the page font and trims the underlying token", (context) => {
+	const { page, window } = mountReference(context);
+	window.getComputedStyle = () => ({
+		fontSize: "16px",
+		getPropertyValue: (key) => (key === "--length" ? " 1.5rem " : " 3px "),
+	});
+	assert.equal(page.css("--length"), "1.5rem");
+	assert.equal(page.px("--length"), 24);
+	assert.equal(page.px("--pixel"), 3);
+});
+
+it("reports a nonempty native selection without inventing one", (context) => {
+	const { window, page } = mountReference(context);
+	assert.equal(page.hasSelection(), false);
+	window.getSelection = () => ({ toString: () => "selected text" });
+	assert.equal(page.hasSelection(), true);
+	window.getSelection = () => ({ toString: () => "" });
+	assert.equal(page.hasSelection(), false);
+});
+
+it("resolves an encoded reading target inside the view and rejects an unrelated or malformed fragment", (context) => {
+	const { document, page } = mountReference(context);
+	assert.equal(
+		page.resolveViewFragment("#%73ection"),
+		document.getElementById("section"),
+	);
+	assert.equal(page.resolveViewFragment("#about-heading"), null);
+	assert.equal(page.resolveViewFragment("#%"), null);
+});

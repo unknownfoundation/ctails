@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { startSound } from "../../../../src/shared/sound/sound-preference.mjs";
-import { installBrowserGlobals } from "../install-browser-globals.mjs";
+import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
 it("a query mutes this visit while the switch saves the next visit's preference", (test) => {
 	const stored = new Map();

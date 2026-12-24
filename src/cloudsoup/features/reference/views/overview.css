@@ -223,3 +223,17 @@
 		box-shadow: 0 0 0 var(--blue);
 	}
 }
+
+/* The page starts at the top even when its own heading is addressed. */
+.overview {
+	scroll-margin-top: 100vh;
+	padding: 0 var(--gutter) var(--s-7);
+}
+@media (--q-wide) {
+	.overview {
+		padding: 0 var(--gutter-wide) var(--s-7);
+	}
+	.finding #main > .overview {
+		display: none;
+	}
+}

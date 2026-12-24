@@ -12,7 +12,7 @@ import { buildEffectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
 import {
 	buildRuleFields as ruleFields,
 	buildRuleSource as ruleSource,
-} from "../../../src/cloudforest/features/rules/views/rule-fields.mjs";
+} from "../../../src/cloudforest/features/rules/rules.mjs";
 
 const schemas = new Map();
 export const readRecord = (

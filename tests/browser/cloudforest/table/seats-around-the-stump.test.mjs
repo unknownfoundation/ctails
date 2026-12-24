@@ -1,5 +1,5 @@
 // Usage:
-// The seats stand round the stump where the one layout model puts them (features/table/managers/table-layout.mjs and config/table-layout.json): the page is read
+// The seats stand round the stump where the one layout model puts them (features/table/engine/layout/table-layout.mjs and config/table-layout/table.mjs): the page is read
 // against the module's result for the same game, count of seats, table box, seat in turn and hands. A plate stands beside its hand at the top and
 // the foot, above it at the sides, mirrored with every seat in turn; each hand has one row; the middle, a game's board and
 // the creatures stand in their own places.
@@ -7,7 +7,7 @@ import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inp
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
-import { layoutTable } from "../../../../src/cloudforest/features/table/managers/table-layout.mjs";
+import { calculateTableLayout } from "../../../support/cloudforest/desktop-layout-fixture.mjs";
 import {
 	openTable,
 	setHandCount,
@@ -161,7 +161,7 @@ test.describe("The seats round the stump", () => {
 							tableConfig,
 							"the embedded layout matches the source config",
 						);
-						const layout = layoutTable(tableConfig, {
+						const layout = calculateTableLayout(tableConfig, {
 							game,
 							seatCount,
 							box: table.box,

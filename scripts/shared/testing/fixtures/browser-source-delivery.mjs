@@ -78,8 +78,11 @@ export const buildSourceDeliveryCase = (
 	};
 	if (assembled) writeInventory();
 	const inspect = (options = {}) => {
-		const { readModule = buildSourceModuleReader(), resolveRoot = () => root } =
-			options;
+		const {
+			readModule = buildSourceModuleReader(),
+			resolveRoot = () => root,
+			emittedModules,
+		} = options;
 		const args = assembled ? [site, "--assembled=assembly"] : [site];
 		const context = buildCheckValues(files, site);
 		return inspectSourceLinks(files, {
@@ -101,6 +104,7 @@ export const buildSourceDeliveryCase = (
 				text: isReviewAddressMode(buildOptions.environment)
 					? REVIEW_BUNDLE
 					: NORMAL_BUNDLE,
+				emittedModules,
 			}),
 		});
 	};

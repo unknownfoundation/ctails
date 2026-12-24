@@ -4,11 +4,9 @@ import { suitWord } from "../shared/suit-words.mjs";
 import { listWebSearchAnswerWords } from "../../shared/build/web-search-words.mjs";
 import { listAnswerSourceWordKeys } from "../../shared/sources/source-policy.mjs";
 import { ANIMALS } from "./content.mjs";
-import { SUITS } from "../engine/deck/deck-vocabulary.mjs";
+import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
 import { CONFIG, DECK } from "./page-settings.mjs";
 import { ownWords, findWord, markWordUsed } from "./locales.mjs";
-const QUESTION_KINDS = Object.freeze(["what", "how", "when", "which"]);
-const JOKER_SUIT_WORD = "joker";
 
 // the words, and other words used during play
 const MORE = [
@@ -62,6 +60,9 @@ export const selectTableWords = () =>
 	]);
 
 export const renderScriptWords = () => {
+	// Question words use their own order in the page record.
+	const [what, when, which, how] = DECK.suits;
+	const questionKinds = [what, how, when, which];
 	const words = templates([
 		...Array.from(ownWords(), ([key]) => key).filter((key) =>
 			/^(offer|notice|timer|seat|act)\./.test(key),
@@ -80,8 +81,8 @@ export const renderScriptWords = () => {
 		"verdict.noAnswer",
 		"verdict.said",
 		"timer.toAnswer",
-		...[...SUITS, ...DECK.playSuits, JOKER_SUIT_WORD].map(suitWord),
-		...QUESTION_KINDS.map((kind) => "kind." + kind),
+		...[...DECK.suits, ...DECK.playSuits, JOKER_KIND_ID].map(suitWord),
+		...questionKinds.map((kind) => "kind." + kind),
 		"between.show",
 		"review.questionMark",
 		"hint.aloud",

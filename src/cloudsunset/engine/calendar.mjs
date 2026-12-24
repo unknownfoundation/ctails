@@ -1,8 +1,9 @@
 // UTC day arithmetic and the register window.
-export const DAY_MS = 24 * 60 * 60 * 1000;
-const YEAR_MONTHS = 12,
-	DECEMBER = 12,
-	LAST_DAY = 31;
+import { MILLISECONDS_PER_SECOND } from "../../shared/consts/time.mjs";
+export const DAY_MS = 24 * 60 * 60 * MILLISECONDS_PER_SECOND;
+const YEAR_MONTHS = 12;
+export const DECEMBER = 12;
+const LAST_DAY = 31;
 const CALENDAR_YEAR_DIGITS = 4;
 export const YEAR_MONTH_LENGTH = 7;
 export const CALENDAR_ISO_LENGTH = 10;

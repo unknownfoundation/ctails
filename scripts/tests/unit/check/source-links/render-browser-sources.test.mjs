@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { questionView } from "../../../../../src/cloudballoon/features/quiz/question-view.mjs";
+import { questionView } from "../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import forestSourceWords from "../../../../../src/cloudforest/locales/source.mjs";
 import { resolveSourceTopic } from "../../../../../src/cloudforest/shared/source-topic.mjs";
 import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
@@ -32,9 +32,10 @@ const balloon = "cloudballoon";
 const forest = "cloudforest";
 const products = [balloon, forest];
 const hosts = "https://docs.aws.amazon.com/";
+const forestBoardPainter = "board-presentation.mjs";
 const painterPaths = {
-	[balloon]: ["question-view.mjs"],
-	[forest]: ["source-topic.mjs", "board-view.mjs"],
+	[balloon]: ["question-presentation.mjs"],
+	[forest]: ["source-topic.mjs", forestBoardPainter],
 };
 const render = (site, { root, readModule, pages } = {}) => {
 	const evidence = buildBrowserEvidence(site);
@@ -147,7 +148,9 @@ it("draws a link to each card and each AWS page of a shipped cloudforest card in
 		);
 		assert.deepEqual(
 			search.map(({ attributes }) => attributes["data-web-search"]),
-			output.file.endsWith("/board-view.mjs") ? ["answer", "answer"] : [],
+			output.file.endsWith("/" + forestBoardPainter)
+				? ["answer", "answer"]
+				: [],
 		);
 		assert.deepEqual(
 			anchors
@@ -389,7 +392,7 @@ for (const site of products) {
 	);
 }
 
-const evidenceModule = "src/cloudballoon/engine/evidence.mjs";
+const evidenceModule = "src/cloudballoon/features/quiz/engine/evidence.mjs";
 const originalPage =
 	"awsPage: repeated && offered.has(awsPage?.address) ? undefined : awsPage";
 const originalCard =

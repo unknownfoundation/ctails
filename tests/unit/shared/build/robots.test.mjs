@@ -7,7 +7,7 @@ import {
 	writeRobotsMeta,
 } from "../../../../src/shared/build/robots.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
-import { listElements } from "../read-family-markup.mjs";
+import { listElements } from "../../../support/shared/read-family-markup.mjs";
 
 it("the common page writer refuses crawler metadata authored by a page", () => {
 	const html =

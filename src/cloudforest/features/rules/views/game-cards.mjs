@@ -1,20 +1,11 @@
 // A game's rules page, its cards: the cards that game deals, drawn as its table draws them, row by row from the lowest to the
 // highest, each row in the four suits, with the rule line that says what the row does.
-import { DECK } from "../../../pages/page-settings.mjs";
-import { findRankFieldPath, ruleBook } from "../../../pages/page-data.mjs";
-import { T } from "../../../pages/locales.mjs";
 import {
 	BANDS,
 	NUMBER_KIND,
 	JOKER_KIND_ID,
 } from "../../../engine/deck/deck-vocabulary.mjs";
-import {
-	COURT_KINDS,
-	EFFECT_KINDS,
-	getExampleArea,
-	prepareFlashCardExample,
-} from "../../../pages/rule-examples.mjs";
-import { GAME } from "../../../engine/offer.mjs";
+import { GAME } from "../../../consts/game-vocabulary.mjs";
 import {
 	renderCollectCardFace,
 	renderCollectJokerFace,
@@ -47,15 +38,16 @@ const ROWS = {
 	[GAME.collect]: renderCollectRows,
 	[GAME.flash]: renderFlashRows,
 };
-const renderWordLine = (key) => `<span data-label="${key}">${T(key)}</span>`;
+const renderWordLine = (key, T) => `<span data-label="${key}">${T(key)}</span>`;
 
-export function renderGameCards(game, book = ruleBook) {
+export function renderGameCards(game, book, markup) {
+	const { T } = markup;
 	const rows = ROWS[game];
 	if (!rows) throw new Error("No card rows for the game " + game);
 	return `  <section class="plank game-cards" aria-labelledby="cards-h">
     <h2 id="cards-h" data-label="deck.cards">${T("deck.cards")}</h2>
     <ul class="card-rows">
-${rows(book).join("\n")}
+${rows(book, markup).join("\n")}
     </ul>
   </section>
 
@@ -69,7 +61,7 @@ function renderCardRow(label, faces, ruleMarkup, { decorative = false } = {}) {
 	);
 }
 
-function renderNumberRangeLabel() {
+function renderNumberRangeLabel({ DECK, findRankFieldPath, T }) {
 	const [from, to] = [DECK.rankKinds.number[0], DECK.rankKinds.number.at(-1)];
 	const fill = JSON.stringify({
 		from: { field: findRankFieldPath(from) },
@@ -78,122 +70,130 @@ function renderNumberRangeLabel() {
 	return `<span data-label="${RANK_WORDS.number}" data-label-fill='${fill}'>${T(RANK_WORDS.number, { from, to })}</span>`;
 }
 
-function renderRankLabel(kind) {
+function renderRankLabel(kind, markup) {
 	return kind === NUMBER_KIND
-		? renderNumberRangeLabel()
-		: renderWordLine(RANK_WORDS[kind]);
+		? renderNumberRangeLabel(markup)
+		: renderWordLine(RANK_WORDS[kind], markup.T);
 }
 
-function renderJokerFaces(draw) {
+function renderJokerFaces(draw, DECK) {
 	return DECK.jokerPictureIds.map((artId, index) => draw(artId, index));
 }
 
-function renderLastCardRows(book) {
+function renderLastCardRows(book, markup) {
+	const { DECK, EFFECT_KINDS, T, getExampleArea } = markup;
 	const renderRule = (key) =>
-		renderGameRuleLine(GAME.lastCard, "rules.last-card." + key, book);
+		renderGameRuleLine(GAME.lastCard, "rules.last-card." + key, book, markup);
 	const renderFace = (suit, index, kind) =>
-		renderPlayFace(book, suit, DECK.rankKinds[kind][0], {
+		renderPlayFace(markup, book, suit, DECK.rankKinds[kind][0], {
 			kind,
 			shouldShowEffects: true,
 			area: getExampleArea(index),
 		});
 	const renderJoker = (artId, index) =>
-		renderPlayFace(book, JOKER_KIND_ID, DECK.rankKinds.joker[0], {
+		renderPlayFace(markup, book, JOKER_KIND_ID, DECK.rankKinds.joker[0], {
 			kind: JOKER_KIND_ID,
 			jokerPicture: artId,
 			area: getExampleArea(index),
 		});
 	return [
 		renderCardRow(
-			renderRankLabel(NUMBER_KIND),
+			renderRankLabel(NUMBER_KIND, markup),
 			DECK.playSuits.map((suit, index) =>
-				renderPlayFace(book, suit, NUMBER_EXAMPLE_RANK, {
+				renderPlayFace(markup, book, suit, NUMBER_EXAMPLE_RANK, {
 					area: getExampleArea(index),
 				}),
 			),
-			renderWordLine(LINES.simple),
+			renderWordLine(LINES.simple, T),
 		),
 		...EFFECT_KINDS.map((kind) =>
 			renderCardRow(
-				renderRankLabel(kind),
+				renderRankLabel(kind, markup),
 				DECK.playSuits.map((suit, index) => renderFace(suit, index, kind)),
 				renderRule(kind),
 			),
 		),
 		renderCardRow(
-			renderRankLabel(JOKER_KIND_ID),
-			renderJokerFaces(renderJoker),
+			renderRankLabel(JOKER_KIND_ID, markup),
+			renderJokerFaces(renderJoker, DECK),
 			renderRule(JOKER_KIND_ID),
 		),
 	];
 }
 
-function renderLadderRows(book) {
+function renderLadderRows(book, markup) {
+	const { DECK, COURT_KINDS, getExampleArea } = markup;
 	const renderRule = (key) =>
-		renderGameRuleLine(GAME.ladder, "rules.ladder." + key, book);
+		renderGameRuleLine(GAME.ladder, "rules.ladder." + key, book, markup);
 	const renderFace = (kind, rank) =>
 		DECK.playSuits.map((suit, index) =>
-			renderPlayFace(book, suit, rank, { kind, area: getExampleArea(index) }),
+			renderPlayFace(markup, book, suit, rank, {
+				kind,
+				area: getExampleArea(index),
+			}),
 		);
 	return [
 		renderCardRow(
-			renderRankLabel(NUMBER_KIND),
+			renderRankLabel(NUMBER_KIND, markup),
 			renderFace(NUMBER_KIND, NUMBER_EXAMPLE_RANK),
 			renderRule("number"),
 		),
 		...COURT_KINDS.map((kind) =>
 			renderCardRow(
-				renderRankLabel(kind),
+				renderRankLabel(kind, markup),
 				renderFace(kind, DECK.rankKinds[kind][0]),
 				renderRule(COURT_ROW),
 			),
 		),
 		renderCardRow(
-			renderRankLabel("ace"),
+			renderRankLabel("ace", markup),
 			renderFace("ace", DECK.rankKinds.ace[0]),
 			renderRule("ace"),
 		),
 	];
 }
 
-function renderCollectRows(book) {
-	const renderFace = renderCollectCardFace;
-	const renderJoker = (artId) => renderCollectJokerFace(artId, book);
+function renderCollectRows(book, markup) {
+	const { DECK, COURT_KINDS, T } = markup;
+	const renderFace = (suit, rank, kind) =>
+		renderCollectCardFace(markup, suit, rank, kind);
+	const renderJoker = (artId) => renderCollectJokerFace(markup, artId, book);
 	const renderPictureRow = (label, faces, ruleMarkup) =>
 		renderCardRow(label, faces, ruleMarkup, { decorative: true });
 	return [
 		renderPictureRow(
-			renderRankLabel(NUMBER_KIND),
+			renderRankLabel(NUMBER_KIND, markup),
 			DECK.playSuits.map((suit) =>
 				renderFace(suit, NUMBER_EXAMPLE_RANK, NUMBER_KIND),
 			),
-			renderWordLine(LINES.simple),
+			renderWordLine(LINES.simple, T),
 		),
 		...COURT_KINDS.map((kind) =>
 			renderPictureRow(
-				renderRankLabel(kind),
+				renderRankLabel(kind, markup),
 				DECK.playSuits.map((suit) =>
 					renderFace(suit, DECK.rankKinds[kind][0], kind),
 				),
-				renderWordLine(LINES.middle),
+				renderWordLine(LINES.middle, T),
 			),
 		),
 		renderPictureRow(
-			renderRankLabel("ace"),
+			renderRankLabel("ace", markup),
 			DECK.playSuits.map((suit) =>
 				renderFace(suit, DECK.rankKinds.ace[0], "ace"),
 			),
-			renderWordLine(LINES.hard),
+			renderWordLine(LINES.hard, T),
 		),
 		renderPictureRow(
-			renderRankLabel(JOKER_KIND_ID),
-			renderJokerFaces(renderJoker),
-			renderGameRuleLine(GAME.collect, COLLECT_JOKER_LINE, book),
+			renderRankLabel(JOKER_KIND_ID, markup),
+			renderJokerFaces(renderJoker, DECK),
+			renderGameRuleLine(GAME.collect, COLLECT_JOKER_LINE, book, markup),
 		),
 	];
 }
 
-function renderFlashRows(book) {
+function renderFlashRows(book, markup) {
+	const { DECK, T, prepareFlashCardExample } = markup;
 	const rule = book.games[GAME.flash];
 	const difficulty = {
 		low: LINES.simple,
@@ -206,8 +206,10 @@ function renderFlashRows(book) {
 			prepareFlashCardExample(rule, band, suit),
 		);
 		const [{ worth: points }] = examples;
-		const faces = examples.map((example) => renderRulesFlashCard(example));
+		const faces = examples.map((example) =>
+			renderRulesFlashCard(markup, example),
+		);
 		const label = `<span data-label="score.points" data-label-fill='{"count":${points}}'>${T("score.points", { count: points }, points)}</span>`;
-		return renderCardRow(label, faces, renderWordLine(difficulty[band]));
+		return renderCardRow(label, faces, renderWordLine(difficulty[band], T));
 	});
 }

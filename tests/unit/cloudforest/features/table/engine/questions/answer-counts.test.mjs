@@ -1,0 +1,103 @@
+// merges misses within the same seat without borrowing another seat's result.
+
+import { startLiveTable } from "../../../../../../support/cloudforest/live-table-fixture.mjs";
+import { moveLiveClock } from "../../../../../../support/cloudforest/live-table-fixture.mjs";
+import assert from "node:assert/strict";
+import { it, describe } from "node:test";
+import { mergeMisses } from "../../../../../../../src/cloudforest/features/table/engine/questions/answer-counts.mjs";
+import { initializePageInputs } from "../../../../../../../src/cloudforest/pages/page-inputs.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+} from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { collectGame as collect } from "../../../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import {
+	lastCardCards,
+	game as startSheetGame,
+} from "../../../../../../support/cloudforest/sheet-table.mjs";
+
+it("merges misses within the same seat without borrowing another seat's result", () => {
+	const earlier = [{ seat: "b", id: "card", count: 2 }];
+	const results = [
+		{ seat: "a", id: "card", outcome: "wrong" },
+		{ seat: "b", id: "card", outcome: "right" },
+		{ seat: "b", id: "card", outcome: "late" },
+	];
+	assert.deepEqual(mergeMisses(earlier, results), [
+		{ seat: "b", id: "card", count: 3 },
+		{ seat: "a", id: "card", count: 1 },
+	]);
+	assert.equal(earlier[0].count, 2);
+});
+
+{
+	initializePageInputs();
+
+	const read = (table) =>
+		table.seats.map(({ id }) => [id, table.answerCounts?.[id]]);
+
+	const start = startLiveTable;
+
+	const clockAction = moveLiveClock;
+
+	describe("Shared live table", () => {
+		it("1.19 each game records verdicts by answering seat before Continue and refuses false counts", () => {
+			const last = startSheetGame(
+				"last-card",
+				2,
+				6,
+				lastCardCards.map((row) => ({ ...row, rank: "J" })),
+			);
+			for (const position of [
+				{
+					engine: last.engine,
+					get table() {
+						return last.table;
+					},
+					play: () => last.playCard(),
+					answer: () => last.answer("right"),
+					next: () => last.choose("next"),
+				},
+				...[ladder, collect, flash].map((game) => {
+					const position = start(game);
+					return {
+						engine: position.engine,
+						get table() {
+							return position.table;
+						},
+						play: () => position.act(game === flash ? "choose" : "play"),
+						answer: () => {
+							position.act("show");
+							position.act("mark", { outcome: "right" });
+						},
+						next: () => position.act("next"),
+					};
+				}),
+			]) {
+				position.play();
+				const seat = position.table.question.seats[0];
+				position.answer();
+				const { table, engine } = position;
+				assert.deepEqual(
+					read(table),
+					table.seats.map(({ id }) => [
+						id,
+						{ rightAnswers: Number(id === seat), missedAnswers: 0 },
+					]),
+					table.game,
+				);
+				const falseCount = structuredClone(table);
+				falseCount.answerCounts[seat].rightAnswers++;
+				assert.equal(engine.validate(falseCount), false, table.game);
+				assert.equal(
+					clockAction(engine, table, "mark", table.runningSince, {
+						id: table.question.id,
+						seat,
+						outcome: "right",
+					}),
+					table,
+				);
+			}
+		});
+	});
+}

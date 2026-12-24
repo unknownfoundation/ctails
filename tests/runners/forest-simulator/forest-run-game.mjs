@@ -4,8 +4,8 @@ import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-ran
 import {
 	clockwiseSeat,
 	handZone,
-} from "../../../src/cloudforest/engine/hands.mjs";
-import { restoreTime } from "../../../src/cloudforest/engine/table-time.mjs";
+} from "../../../src/cloudforest/features/table/engine/hands.mjs";
+import { restoreTime } from "../../../src/cloudforest/engine/restore-time.mjs";
 import { forestPlayer } from "./forest-run-player.mjs";
 import { forestRunActivity } from "./forest-run-activity.mjs";
 

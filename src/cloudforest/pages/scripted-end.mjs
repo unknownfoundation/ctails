@@ -1,8 +1,8 @@
 // Fixed terminal positions let review addresses exercise every possible sharing of places.
 import { listEndOutcomes, FOUR_SEATS } from "./end-reviews.mjs";
 import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
-import { buildMissedCardRow } from "../engine/table-rank.mjs";
-import { buildRankedReportRows } from "../engine/table-rank.mjs";
+import { buildMissedCardRow } from "../features/table/table.mjs";
+import { buildRankedReportRows } from "../features/table/table.mjs";
 
 export function calculateScoreBands(count, outcome) {
 	const indices = Array.from({ length: count }, (_, index) => index);

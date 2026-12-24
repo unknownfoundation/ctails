@@ -1,25 +1,39 @@
 // Setup hands the selected game and seats to the table that owns play.
 import { reviewSetup, currentOffer } from "./areas.mjs";
-import {
-	restorePlaying,
-	openPlayReview,
-	setupPosition,
-	startPlaying,
-} from "../../table/managers/table-opening.mjs";
+import { setupPosition } from "./setup-draft.mjs";
 import { chosen, setupDialogElement } from "./setup.mjs";
 import { SEATS_PARAMETER, pageDocument } from "../../../board-page.mjs";
-import { GAME_LAST_CARD, isOfferReady } from "../../../engine/offer.mjs";
+import { GAME } from "../../../consts/game-vocabulary.mjs";
+import { isOfferReady } from "../../../engine/offer.mjs";
 import { gameData } from "../../../game-tables.mjs";
-import { soundOn, audio } from "../../table/managers/sound-cues.mjs";
+import { soundOn, audio } from "../../../adapters/sound-cues.mjs";
 import {
 	showPartError,
 	ForestPartError,
 	showGameProblem,
 } from "../../../adapters/parts.mjs";
-import { loadTable } from "../../table/managers/table-parts.mjs";
-import { loadBoardViews } from "../../table/managers/deferred-board-views.mjs";
-import { START } from "../../../consts/table-markup.mjs";
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
+import { bindStartPress, readStartFields } from "../adapters/setup-fields.mjs";
+
+let restorePlaying;
+let openPlayReview;
+let startPlaying;
+let loadTable;
+let loadBoardViews;
+
+export function connectStartTable({
+	restorePlaying: restoreTable,
+	openPlayReview: openReview,
+	startPlaying: startTable,
+	loadTable: loadTablePart,
+	loadBoardViews: loadBoards,
+}) {
+	restorePlaying = restoreTable;
+	openPlayReview = openReview;
+	startPlaying = startTable;
+	loadTable = loadTablePart;
+	loadBoardViews = loadBoards;
+}
 
 export async function routeTable({ screen, playView, gameId }) {
 	if (!reviewSetup && !playView) return restorePlaying();
@@ -40,12 +54,10 @@ export function startGame(selection = readStart()) {
 	});
 	return starting;
 }
-let startB;
 
 export function initializeStartTable() {
 	starting = null;
-	startB = pageDocument.getElementById(START);
-	startB?.addEventListener("click", () => {
+	bindStartPress(pageDocument, () => {
 		if (starting) return;
 		const selection = readStart();
 		startGame(selection).then(
@@ -61,10 +73,15 @@ export function initializeStartTable() {
 
 function readStart() {
 	const seatsValue = chosen(SEATS_PARAMETER) || "2";
-	const game = setupDialogElement.dataset.game || GAME_LAST_CARD;
+	const {
+		game: selectedGame,
+		isOpen,
+		page,
+	} = readStartFields(setupDialogElement);
+	const game = selectedGame || GAME.lastCard;
 	if (
-		setupDialogElement.hidden ||
-		setupDialogElement.dataset.page !== "2" ||
+		!isOpen ||
+		page !== "2" ||
 		!isOfferReady(gameData.offers[game], currentOffer)
 	)
 		return null;

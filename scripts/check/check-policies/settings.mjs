@@ -23,7 +23,6 @@ export const COMMAND_PATHS = Object.freeze({
 	pagesQuizRulesModule: "pages/quiz-rules.mjs",
 	publicationModule: "publication.mjs",
 	quizCatalogue: "data/cloudballoon/catalogue.json",
-	quizRulesFile: "quiz-rules.mjs",
 	referenceAreaFolder: "data/cloudsoup/areas",
 	referenceCardFolder: "data/cloudsoup/cards",
 	referenceIndex: "data/cloudsoup/index.json",

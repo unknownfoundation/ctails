@@ -1,13 +1,13 @@
 // A held game shows its elapsed time and gives the owl its own pointer target.
-import { T, wordSpan } from "../../../pages/locales.mjs";
-import { drawing, use } from "../../../pages/drawings.mjs";
+export const renderEndGameIcon = (use) => use("i-exit");
 
-import { CONFIG } from "../../../pages/page-settings.mjs";
-import { resolveRulesFileName } from "../../rules/views/rules.mjs";
-
-export const renderEndGameIcon = () => use("i-exit");
-
-export default () => `<div class="cover" id="cover">
+export const renderPause = ({
+	T,
+	wordSpan,
+	drawing,
+	use,
+	rulesHref,
+}) => `<div class="cover" id="cover">
   <div class="pause-content" role="dialog" aria-labelledby="cover-h">
     <div class="pause-art">
       ${drawing("lantern")}
@@ -18,8 +18,8 @@ export default () => `<div class="cover" id="cover">
     <p class="pause-clock"><span class="visually-hidden">${wordSpan("clock.elapsed")}</span><time class="game-elapsed"></time></p>
     <p class="cover-owl"><span class="pause-pointer">${wordSpan("cover.tap")}</span><span class="pause-keyboard">${wordSpan("cover.keyboard")}</span></p>
     <div class="pause-actions">
-      <button class="action-button tool wood" type="button" data-paused-tool="end"><span>${renderEndGameIcon()}<span class="tool-word" data-label="tool.end">${T("tool.end")}</span></span></button>
-      <a class="action-button tool wood" data-paused-tool="rules" href="${resolveRulesFileName(CONFIG.firstGame)}"><span>${use("i-rules")}<span class="tool-word" data-label="tool.rules">${T("tool.rules")}</span></span></a>
+      <button class="action-button tool wood" type="button" data-paused-tool="end"><span>${renderEndGameIcon(use)}<span class="tool-word" data-label="tool.end">${T("tool.end")}</span></span></button>
+      <a class="action-button tool wood" data-paused-tool="rules" href="${rulesHref}"><span>${use("i-rules")}<span class="tool-word" data-label="tool.rules">${T("tool.rules")}</span></span></a>
       <button class="action-button tool wood" type="button" data-go="resume"><span>${use("i-play")}<span class="tool-word" data-label="act.resume">${T("act.resume")}</span></span></button>
     </div>
     <p class="pause-reason" data-label="cover.slept" hidden>${T("cover.slept")}</p>

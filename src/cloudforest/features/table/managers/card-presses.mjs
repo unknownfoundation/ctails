@@ -5,14 +5,7 @@ import {
 	$,
 	tablePauseButton,
 	pageDocument,
-	end,
-	main,
 } from "../../../board-page.mjs";
-import {
-	LIFTED_CARDS,
-	PICK,
-	END_AGAIN,
-} from "../../../consts/table-markup.mjs";
 import {
 	registerPageLayerCloser,
 	registerPageMainAction,
@@ -20,43 +13,43 @@ import {
 import { questionWindow } from "./question-window.mjs";
 import { sendPlay, resumePlaying } from "./table-session-actions.mjs";
 import { playing } from "./table-opening.mjs";
-import { rememberTableFocus, visiblePlayTarget } from "./focus.mjs";
-import { finishEndCeremony } from "../../ending/managers/ending.mjs";
+import { rememberTableFocus, isVisiblePlayTarget } from "./focus.mjs";
 import { pauseShown } from "./pause.mjs";
-import { GAME } from "../../../engine/offer.mjs";
+import { GAME } from "../../../consts/game-vocabulary.mjs";
+import { isQuestionShowing } from "../views/table-cover.mjs";
+import {
+	writeOutsideCardPressListener,
+	hasLiftedCard,
+	isTableHidden,
+	readCollectMainAction,
+	readQuestionMainAction,
+} from "../adapters/card-controls.mjs";
+import { clearLiftedCards } from "../views/card-presses.mjs";
 
 export function lowerLiftedCards() {
-	$$(LIFTED_CARDS, table).forEach((card) => {
-		card.classList.remove("picked");
-	});
+	clearLiftedCards(table, $$);
 }
-export function initializeCardPresses() {
+export function initializeCardPresses(readEndingAction) {
 	registerPageLayerCloser(() => {
-		if (questionWindow && !questionWindow.hidden) {
+		if (isQuestionShowing(questionWindow)) {
 			sendPlay("pause");
 			return true;
 		}
-		if ($(LIFTED_CARDS, table)) {
+		if (hasLiftedCard(table, $)) {
 			lowerLiftedCards();
 			return true;
 		}
 		return toggleTablePause();
 	});
-	pageDocument.addEventListener("click", (e) => {
-		if (!e.target.closest(PICK)) lowerLiftedCards();
-	});
+	writeOutsideCardPressListener(pageDocument, lowerLiftedCards);
 	registerPageMainAction(() => {
-		if (end?.classList.contains("end-animated")) return finishEndCeremony;
-		if (main.dataset.screen === "end")
-			return document.getElementById(END_AGAIN);
+		const endingAction = readEndingAction();
+		if (endingAction !== undefined) return endingAction;
 		if (pauseShown) return resumePlaying;
-		if (questionWindow && !questionWindow.hidden) {
-			return $$('.show-ans, .confirm, [data-g-go="next"]', questionWindow).find(
-				visiblePlayTarget,
-			);
-		}
+		if (isQuestionShowing(questionWindow))
+			return readQuestionMainAction(questionWindow, $$, isVisiblePlayTarget);
 		if (playing?.table?.game === GAME.collect)
-			return $$(".g-collect button[data-move]", table).find(visiblePlayTarget);
+			return readCollectMainAction(table, $$, isVisiblePlayTarget);
 		return null;
 	});
 }
@@ -64,7 +57,7 @@ export function initializeCardPresses() {
 // Escape can resume the pause while keeping a required suit choice in place.
 function toggleTablePause() {
 	const covers = playing?.table?.covers;
-	if (!covers || playing.table.endReason || table.hidden) return false;
+	if (!covers || playing.table.endReason || isTableHidden(table)) return false;
 	if (!covers.length) {
 		if (playing.table.phase === "suit") return false;
 		rememberTableFocus(tablePauseButton);

@@ -25,6 +25,7 @@
 @import "./page.css";
 @import "../features/scene/views/drawing-fills.css";
 @import "./controls.css";
+@import "../features/register/views/group-controls.css";
 @import "../features/register/views/entry-sources.css";
 @import "../features/scene/views/hero.css";
 @import "../features/scene/views/heron.css";
@@ -33,6 +34,7 @@
 @import "../features/register/views/date-dial.css";
 @import "../features/register/views/next-to-go.css";
 @import "../features/register/views/period-tiles.css";
+@import "../features/register/views/search.tokens.mjs";
 @import "../features/register/views/search.css";
 @import "../features/register/views/entry-groups.css";
 @import "../features/register/views/entry-row.css";
@@ -43,3 +45,4 @@
 @import "../features/about/about.css";
 @import "./forced-colours.css";
 @import "../features/scene/views/motion.css";
+@import "../features/register/views/register-motion.css";

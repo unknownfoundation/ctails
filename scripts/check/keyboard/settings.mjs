@@ -8,7 +8,7 @@ const CORE = {
 	cloudballoon: "adapters/core.mjs",
 	cloudforest: "board-page.mjs",
 	cloudsoup: "adapters/reference-page.mjs",
-	cloudsunset: "adapters/register-page.mjs",
+	cloudsunset: "features/register/register.mjs",
 };
 
 export const LISTENER_FILES = ["src/shared/keyboard/focus-ring.mjs"];

@@ -9,10 +9,14 @@ import {
 	ROOT,
 	resolveSourceUrl,
 } from "../../../scripts/shared/testing/roots.mjs";
-import { runForestModules } from "./module-probe.mjs";
+import { runForestModules } from "../../support/cloudforest/module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
 import "../../../src/cloudforest/features/table/managers/clock-display.mjs";
+import "../../../src/cloudforest/features/table/views/clock-display.mjs";
 import "../../../src/cloudforest/features/table/managers/focus.mjs";
+import "../../../src/cloudforest/features/ending/managers/award-timing.mjs";
+import "../../../src/cloudforest/features/ending/managers/ending.mjs";
+import "../../../src/cloudforest/features/ending/views/ending-report.mjs";
 import { listBrowserModulePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -30,7 +34,6 @@ const built = (file) =>
 		findScriptAddress(new URL("../../dist/cloudforest/" + file, app)),
 		"utf8",
 	);
-const feature = (name) => read(name);
 const entry = readSiteBuild(
 	"cloudforest",
 	undefined,
@@ -47,8 +50,10 @@ const words = {
 const word = (key, slots = {}) =>
 	words[key].one.replace(/\{(\w+)\}/g, (_, k) => slots[k]);
 const conditions = new Map(
-	readSourceRecord(read("styles/conditions.tokens.mjs")).items.flatMap(
-		({ tokens }) => tokens.map(({ name, $value }) => [name, $value]),
+	readSourceRecord(
+		read("../shared/tokens/conditions.tokens.mjs"),
+	).items.flatMap(({ tokens }) =>
+		tokens.map(({ name, $value }) => [name, $value]),
 	),
 );
 const forced = (css) =>
@@ -129,7 +134,10 @@ describe("Forest accessibility review", () => {
 			CLOCK_FIGURE: ".t-fig .s0",
 		};
 		const paint = runForestModules(
-			["features/table/managers/clock-display.mjs"],
+			[
+				"features/table/managers/clock-display.mjs",
+				"features/table/views/clock-display.mjs",
+			],
 			"\npaintQuestionClock",
 			runtime,
 		);
@@ -199,7 +207,7 @@ describe("Forest accessibility review", () => {
 			/CanvasText/,
 		);
 	});
-	it("4 a phone hand card scrolls along both axes and the end scrolls to the top", () => {
+	it("4 a phone hand card scrolls along both axes and the end scrolls to the top", async () => {
 		const calls = [];
 		const card = {
 			hasAttribute: () => true,
@@ -217,12 +225,35 @@ describe("Forest accessibility review", () => {
 			},
 		);
 		assert.deepEqual(calls, [{ block: "nearest", inline: "nearest" }]);
-		assert.match(
-			feature("features/ending/managers/ending.mjs").split(
-				"async function showPlayReport",
-			)[1],
-			/window\.scrollTo\(\{\s*top:\s*0,\s*behavior:\s*["']instant["']\s*\}\)/,
+		const heading = {};
+		const button = {};
+		const render = runForestModules(
+			[
+				"features/ending/managers/ending.mjs",
+				"features/ending/views/ending-report.mjs",
+				"features/ending/managers/award-timing.mjs",
+			],
+			"paintEndReport = () => null; showPlayReport",
+			{
+				end: { dataset: {}, classList: { remove: quiet } },
+				main: { dataset: {} },
+				pageDocument: {
+					getElementById: (id) => (id === "end-h" ? heading : button),
+				},
+				window: { scrollTo: (options) => calls.push({ ...options }) },
+				playName: () => "Rowan",
+				readEnding: () => ({ groups: [], winners: [] }),
+				END_AGAIN: "end-again",
+				END_OTHER: "end-other",
+				END_HEADING: "end-h",
+				focusPlay: (element) => calls.push(element),
+			},
 		);
+		await render({ game: "flash", seats: [{ id: "p1" }] }, false);
+		assert.deepEqual(calls.slice(1), [
+			{ top: 0, behavior: "instant" },
+			heading,
+		]);
 	});
 	it("6 About starts as document content and every page loads its fallback stylesheet", () => {
 		assert.doesNotMatch(

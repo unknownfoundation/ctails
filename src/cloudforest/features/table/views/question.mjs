@@ -1,14 +1,12 @@
 // The shared question shell and the timed reading configured by Forest.
-import { T, renderCountMark } from "../../../pages/locales.mjs";
-import { ruleBook } from "../../../pages/page-data.mjs";
-import { renderClockReading, MINUTE } from "../../../pages/figures.mjs";
+import { SECONDS_PER_MINUTE } from "../../../../shared/controls/clock-figure.mjs";
 
-function timeBar(timer) {
+function timeBar(timer, { T, renderCountMark, renderClockReading }) {
 	const words = timer.signals
 		.map((s) => {
-			const minute = s === MINUTE;
+			const minute = s === SECONDS_PER_MINUTE;
 			const key = minute ? "timer.minutesLeft" : "timer.secondsLeft";
-			const count = minute ? s / MINUTE : s;
+			const count = minute ? s / SECONDS_PER_MINUTE : s;
 			return `<span class="s${s}" ${renderCountMark(key, count)}>${T(key, { count })}</span>`;
 		})
 		.join("");
@@ -23,7 +21,7 @@ function timeBar(timer) {
 	return `<div class="t-bar" role="timer"><span class="t-word" aria-live="polite"><span class="s0" data-label="timer.toAnswer">${T("timer.toAnswer")}</span>${words}</span><span class="t-fig">${renderClockReading(timer.chosen, { className: "s0", setting: "cloudforest/config#shared.timer.chosen" })}${figures}</span></div>`;
 }
 
-export default (book = ruleBook) => ({
+export const buildQuestionPart = (timer, words) => ({
 	markup: `<dialog id="question-window" class="dialog-sheet question-window" aria-labelledby="question-heading" aria-describedby="question-turn" hidden>
       <div class="question-portraits" aria-hidden="true"></div>
       <p id="question-turn" class="visually-hidden question-turn" role="status"></p>
@@ -36,5 +34,5 @@ export default (book = ruleBook) => ({
         <footer class="question-actions dialog-sheet-actions dialog-sheet-foot"></footer>
       </article>
     </dialog>`,
-	pieces: { timer: timeBar(book.shared.timer) },
+	pieces: { timer: timeBar(timer, words) },
 });

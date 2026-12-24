@@ -88,7 +88,6 @@ npm run check -- screen-breakpoints [<site>] [--root=<folder>]
 npm run check -- script-settings [--root=<folder>]
 npm run check -- service-icons [<site>] [--root=<folder>]
 npm run check -- source-json [--root=<folder>]
-npm run check -- source-link-spacing [<site>] [--root=<folder>]
 npm run check -- source-roots [<site>] [--root=<folder>]
 npm run check -- supplements [<site>] [--root=<folder>]
 npm run check -- test-coverage [--root=<folder>]
@@ -107,6 +106,7 @@ npm run test:scripts:unit
 npm run test:scripts:integration
 npm run verify -- [change|all|<site>] [<level>] [--against=<reference>]
 node tests/runners/suites.mjs unit|build|all
+node --test tests/integration/shared/sources/source-link-ownership.build.mjs
 node scripts/shared/node/require-node-version.mjs && node --test <file>
 npm run test:scripts:unit -- scripts/tests/unit/shared/records/check-balloon-catalogue.test.mjs
 npm run test:scripts:unit -- scripts/tests/unit/check/product-records/*.test.mjs
@@ -116,6 +116,8 @@ node scripts/runners/tests-for-change.mjs [<git-range>] [--root=<folder>] [--jso
 node scripts/run/build-golden/build-golden.mjs <save|strict|report>
 node scripts/run/build-golden/build-golden.mjs compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<folder>
 ```
+
+`npm test` runs the unit cases in `tests/unit/` and `tests/tools/`, including the Forest simulator cases. `npm run test:scripts` runs the unit and integration cases in `scripts/tests/`.
 
 ## Browser Runs
 

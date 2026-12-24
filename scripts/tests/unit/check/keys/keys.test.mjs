@@ -259,7 +259,7 @@ describe("keys check", () => {
 
 	it("refuses the retired Forest game key even in the saved-game key module", () => {
 		const file = "src/cloudforest/adapters/checkpoint-store.mjs";
-		const keyFile = "src/cloudforest/adapters/checkpoint-keys.mjs";
+		const keyFile = "src/cloudforest/engine/checkpoint-keys.mjs";
 		const manager = "Forest saved-game";
 		const duplicateFiles = {
 			"src/shared/config/storage-keys.json": {

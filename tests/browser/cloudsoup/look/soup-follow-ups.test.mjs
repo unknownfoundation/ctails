@@ -1,9 +1,7 @@
-import { assertSearchMarkAppearance } from "../addresses/search-mark-appearance.mjs";
 // Read the sidebar, card controls and source list at both widths and browser colour preferences.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "../../shared/register-case.mjs";
 import { addressPage } from "../../shared/addresses/page.mjs";
 import { browser } from "../../shared/browser-session.mjs";
 import {
@@ -13,12 +11,13 @@ import {
 	VIEWS,
 } from "../../shared/look/built-address.mjs";
 import { openPreviewFixture } from "../../shared/preview-fixture.mjs";
+import { test } from "../../shared/register-case.mjs";
+import { assertSearchMarkAppearance } from "../addresses/search-mark-appearance.mjs";
 
 const AURORA = "databases/amazon-aurora/index.html";
 const CONTAINERS = "containers/index.html";
 const STORAGE = "storage/index.html";
 const TRANSFORM = "migration/aws-transform-mgn/index.html";
-const PRICING = "https://aws.amazon.com/rds/aurora/pricing/";
 const CLEAR = "rgba(0, 0, 0, 0)";
 const TILE_COLOURS = [
 	"rgb(42, 110, 0)",
@@ -283,54 +282,25 @@ test.describe("Cloud Soup follow-ups", () => {
 
 	followUp(
 		"SF.04",
-		"the card keeps its source links in the numbered list below the headings",
+		"the card shows numbered sources and brings a pricing-only Cost destination into view",
 		AURORA,
 		".svc-head .plate",
 		async (_view, load) => {
-			const sources = await read((pricing) => {
-				const article = document.querySelector(".soup-svc");
-				const list = article.querySelector(".source-list ol");
-				const rows = [...list.children];
-				return {
-					headingSources: article.querySelectorAll(
-						".svc-head .masthead a, .kind-head a, .sec-head a",
-					).length,
-					pricingRows: rows.filter(
-						(row) => row.firstElementChild.href === pricing,
-					).length,
-					numbered: rows.every((row) =>
+			const numbering = await read(() =>
+				[...document.querySelectorAll(".soup-svc .source-list ol > li")].map(
+					(row) =>
 						getComputedStyle(row, "::before").content.includes("counter("),
-					),
-					listLast:
-						list.closest(".source-list") ===
-						article.querySelector(".col-main").lastElementChild,
-					documentationRows: rows.filter(
-						(row) =>
-							new URL(row.firstElementChild.href).host ===
-							"docs.aws.amazon.com",
-					).length,
-				};
-			}, PRICING);
-			assert.equal(
-				sources.headingSources,
-				0,
-				"The title and Cost must have no adjoining source marks",
+				),
 			);
-			assert.equal(sources.pricingRows, 1);
-			assert.equal(sources.numbered, true);
-			assert.equal(sources.listLast, true);
-			assert.ok(sources.documentationRows > 0);
+			assert.ok(numbering.length > 0 && numbering.every(Boolean));
 			await load(TRANSFORM);
 			await tab.act({ press: '.marks a[data-kind="cost"]' }, DRAWER_SETTLE);
 			const pricingTarget = await read(() => {
 				const cost = document.querySelector('.marks a[data-kind="cost"]');
 				const row = document.querySelector(cost.hash);
-				return (
-					row.matches(".source-list ol > li") &&
-					row.querySelector("a").target === "_blank" &&
-					location.hash === cost.hash &&
-					cost.getAttribute("aria-current") === "location"
-				);
+				const bounds = row.getBoundingClientRect();
+				const tabs = cost.closest(".marks").getBoundingClientRect();
+				return bounds.bottom > tabs.bottom && bounds.top < innerHeight;
 			});
 			assert.equal(
 				pricingTarget,

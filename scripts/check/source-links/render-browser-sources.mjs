@@ -549,7 +549,7 @@ const loadForestSources = async (input) => {
 	if (!card) throw new Error("Forest storage deck has no answer evidence");
 
 	const { answerSourceRow } = await readModule(root, settings.tableAnswer);
-	const { boardView } = await readModule(root, settings.tableBoard);
+	const { drawTableBoard } = await readModule(root, settings.tableBoard);
 	const { renderSourceLinks, searchEnabled } = await buildSourceRenderer(
 		root,
 		settings,
@@ -594,7 +594,7 @@ const loadForestSources = async (input) => {
 			choices: [...card.right, ...card.wrong],
 		});
 		table.results = judged ? [{ outcome: place }] : [];
-		const boardMarkup = boardView({
+		const boardMarkup = drawTableBoard({
 			table,
 			actions: [],
 			cards: new Map([[card.id, card]]),
@@ -652,10 +652,10 @@ const loadStaticSources = async ({
 	readModule,
 }) => {
 	if (kind === "reference") {
-		const path = settings.referenceList;
-		const { renderSourceList } = await readModule(root, path);
+		const path = settings.referencePresentation;
+		const { reference } = await readModule(root, path);
 		const anchors = readAnchors(
-			parse(renderSourceList([settings.storageGuide], "example")),
+			parse(reference.renderSourceList([settings.storageGuide], "example")),
 		);
 		requireEvidence(anchors);
 

@@ -1,5 +1,5 @@
 // A live turn keeps its checkpoint and browser events in order.
-import { VERDICT_RIGHT } from "../../../engine/game-vocabulary.mjs";
+import { VERDICT_RIGHT } from "../../../consts/game-vocabulary.mjs";
 // Serialize accepted table actions and apply each store's event at the live entry point.
 
 export const ANSWER_PRESSES = new Set(["pick", "confirm", "show", "mark"]);
@@ -60,7 +60,7 @@ export function playSession({
 				},
 			};
 			const keepSettings = (table) =>
-				preferences?.commit({ ...draft, areas: table.areas }, table.tableId);
+				preferences?.save({ ...draft, areas: table.areas }, table.tableId);
 			const result = await keeper.start(engine, draft, inputs, keepSettings);
 			return show(result);
 		});

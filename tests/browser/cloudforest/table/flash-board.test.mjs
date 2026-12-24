@@ -8,7 +8,7 @@ import { test } from "../../shared/register-case.mjs";
 import { sleep } from "../../shared/browser-session.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { forest } from "../../../../src/cloudforest/pages/page-data.mjs";
-import { layoutTable } from "../../../../src/cloudforest/features/table/managers/table-layout.mjs";
+import { calculateTableLayout } from "../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { openTable } from "./table-page.mjs";
 import { pressNext, startGame } from "./live-table.mjs";
 
@@ -321,7 +321,7 @@ test.describe("Flash's board of cards", () => {
 		const box = await page.js(
 			"(()=>{const {width,height}=document.querySelector('#table').getBoundingClientRect();return {width,height};})()",
 		);
-		const modelled = layoutTable(config, {
+		const modelled = calculateTableLayout(config, {
 			game: "flash",
 			seatCount: 3,
 			box,

@@ -7,13 +7,13 @@ import {
 	showLoadState,
 	showQuestionLoadFailure,
 } from "./quiz-setup.mjs";
-import { readCatalogue } from "../../../adapters/catalogue-reader.mjs";
+import { readCatalogue } from "../adapters/catalogue-reader.mjs";
 import {
 	visitSelection,
 	catalogue,
 	findQuizRow,
 	initializeQuizVisit,
-	preference,
+	chooseQuizTime,
 	rows,
 } from "./quiz-visit.mjs";
 import { dialogState } from "./dialog-state.mjs";
@@ -32,6 +32,8 @@ import {
 	requestedSeconds,
 } from "./review-address.mjs";
 import { openAbout } from "./about.mjs";
+import { REVIEW_ADDRESS } from "../config/review-address.mjs";
+import { paintQuizButtonsEnabled, paintScreen } from "../views/screen.mjs";
 export async function startVisit({ retry = false } = {}) {
 	if (retry) showLoadState("loading");
 	let loaded;
@@ -47,7 +49,7 @@ export async function startVisit({ retry = false } = {}) {
 		if (dialogState.dialog !== set) openDialog("d-set", visitSelection.row);
 		showLoadState("failed");
 		showQuestionLoadFailure(startVisit, () => startVisit({ retry: true }));
-		for (const button of rows) button.disabled = false;
+		paintQuizButtonsEnabled(rows);
 		return;
 	}
 	if (dialogState.dialog === set) closeDialog(false);
@@ -56,7 +58,7 @@ export async function startVisit({ retry = false } = {}) {
 		frozen === "setup" ? Number(params.get(PARAM.length)) : undefined,
 	);
 	if (RULES.time.choices.includes(requestedSeconds))
-		preference.selectTime(requestedSeconds);
+		chooseQuizTime(requestedSeconds);
 	if (
 		REVIEW_STATES.includes(frozen) ||
 		Object.hasOwn(catalogue.reviewCases, frozen)
@@ -73,13 +75,13 @@ export async function startVisit({ retry = false } = {}) {
 			{ onReady: openReview },
 		);
 	}
-	world.dataset.state = "home";
+	paintScreen(world, "home");
 	if (dialogAt === "about") return openAbout();
 	if (frozen === "setup") {
 		const sizeAt = Number(params.get(PARAM.steps));
 		const poolSize =
 			Number.isInteger(sizeAt) &&
-			sizeAt >= 2 &&
+			sizeAt >= REVIEW_ADDRESS.minimumSteps &&
 			sizeAt < RULES.length[0] &&
 			visitSelection.row.dataset.area !== "all"
 				? Math.min(sizeAt, poolSizeFor(visitSelection.row))

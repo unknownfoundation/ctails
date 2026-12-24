@@ -1,5 +1,5 @@
 // Review examples come from converted questions that are playable under the current rules.
-import { selectCorrectChoices } from "../engine/answer-choices.mjs";
+import { selectCorrectChoices } from "../features/quiz/quiz-page.mjs";
 
 const REVIEW_IDS = {
 	sentence: "aws-verified-access-application-requests",

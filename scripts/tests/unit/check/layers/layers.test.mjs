@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
 import { runLayers } from "../../../../check/layers/layers.mjs";
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
+import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const inspectLayers = (files, product) => {
@@ -24,14 +24,13 @@ const FAMILY_SOURCE_FOLDER = "src/shared/";
 
 const fileGroups = {
 	components: `
-		cloudballoon/pages/page cloudsoup/pages/page cloudsunset/pages/page
+		cloudballoon/pages/page cloudsoup/pages/page
 		cloudforest/pages/body-opening cloudforest/pages/document-close
-		cloudforest/pages/document-head cloudforest/pages/foot cloudforest/pages/masthead
-		cloudforest/features/about/about cloudforest/features/about/face
-		cloudforest/pages/board-review-parts cloudforest/pages/collect-review
-		cloudforest/pages/flash-review cloudforest/pages/game-data cloudforest/pages/pages
+		cloudforest/features/foot/foot cloudforest/pages/masthead
+
+		cloudforest/pages/board-review-parts
 		cloudforest/pages/review-cases-page cloudforest/pages/script-words
-		cloudforest/features/ending/managers/ending-summary shared/controls/render-choice-face
+		 shared/controls/render-choice-face
 		shared/controls/verdict-heading shared/sources/render-source-address
 		shared/sources/source-links shared/sources/web-search-config
 		shared/sources/render-web-search shared/sources/web-search shared/windows/render-about-body
@@ -39,31 +38,34 @@ const fileGroups = {
 		shared/windows/sheet
 	`,
 	build: `
-		cloudballoon/features/quiz/views/service-icon cloudforest/pages/early-opening
-		cloudsunset/features/register/views/entry-sources
+		cloudforest/pages/document-head  cloudforest/pages/pages cloudforest/pages/game-data
+		cloudforest/pages/collect-review cloudforest/pages/flash-review
 	`,
 	consts: `
-		cloudforest/pages/resource-addresses cloudforest/engine/game-vocabulary
+		shared/markup/link-target
+
 		cloudsoup/consts/record-kinds cloudsoup/consts/views
 	`,
-	features: `
-		cloudsunset/adapters/register-page cloudsunset/features/register/managers/web-search
-	`,
 	lib: `
-		cloudforest/features/rules/rules-navigation cloudballoon/adapters/load-areas
-		cloudballoon/adapters/question-parts cloudballoon/engine/evidence
-		cloudforest/adapters/checkpoint-keys cloudforest/features/table/managers/hand-press
-		cloudforest/features/table/managers/owl cloudforest/features/table/managers/play-session
-		cloudforest/features/table/managers/table-scene cloudforest/features/rules/views/rule-fields
-		cloudforest/features/rules/views/rule-sheet cloudsunset/engine/entry-details
-		cloudsunset/features/scene/managers/heron-peck shared/addresses/addresses
+		cloudforest/features/rules/rules-navigation cloudballoon/features/quiz/adapters/load-areas
+		cloudballoon/features/quiz/adapters/question-parts
+
+		 cloudforest/features/table/managers/play-session
+
+
+		shared/addresses/addresses
 		shared/windows/bundled-credits shared/controls/clock-figure shared/markup/escape
 		shared/addresses/read-fragment-id shared/sources/build-source-address-label
 		shared/sources/source-addresses shared/sources/source-policy shared/adapters/build-seeded-random
 	`,
 };
 const defaultGroups = {
-	lib: ["engine/probe", "reference/probe", "chronology/probe"],
+	lib: [
+		"engine/probe",
+		"features/door/engine/probe",
+		"reference/probe",
+		"chronology/probe",
+	],
 	features: [
 		"managers/probe",
 		"adapters/probe",
@@ -78,7 +80,11 @@ const defaultGroups = {
 		"features/door/status-view",
 		"features/game/views/card",
 	],
-	consts: ["config/probe", "features/door/consts/config"],
+	consts: [
+		"config/probe",
+		"consts/game-vocabulary",
+		"features/door/consts/config",
+	],
 };
 
 const checkRoles = (paths, layer) => {
@@ -132,6 +138,24 @@ for (const [layer, paths] of Object.entries(defaultGroups)) {
 	);
 }
 
+it("Balloon service icons and evidence use their folders' default boundaries", () => {
+	const paths = [
+		["src/cloudballoon/features/quiz/engine/evidence.mjs", "lib"],
+		["src/cloudballoon/features/quiz/views/service-icon.mjs", "components"],
+	];
+	const plant = 'import "node:fs";\nexport const title = document.title;';
+	const result = inspectLayers(
+		Object.fromEntries(paths.map(([path]) => [path, plant])),
+	);
+	assert.deepEqual(
+		result.lines.slice(0, -1),
+		paths.flatMap(([path, role]) => [
+			`layers: ${path}:1: ${role} cannot import node:fs`,
+			`layers: ${path}:2: ${role} cannot use document`,
+		]),
+	);
+});
+
 it("allows a component to import a repository build helper and the adjacent build component", () => {
 	const result = inspectLayers({
 		"src/nimbus/components/card.mjs":
@@ -163,14 +187,12 @@ const CROSSINGS = [
 		[SOUP_SOURCE_FOLDER + "shared/bounds.mjs", "window"],
 		[SOUP_SOURCE_FOLDER + "pages/page.mjs", "document"],
 		["src/cloudballoon/pages/page.mjs", "document"],
-		["src/cloudsunset/pages/page.mjs", "document"],
-		...[
-			"document-head",
-			"document-close",
-			"body-opening",
-			"foot",
-			"masthead",
-		].map((name) => [`src/cloudforest/pages/${name}.mjs`, "document"]),
+		["src/cloudsunset/features/scene/views/hero.mjs", "document"],
+		["src/cloudforest/features/foot/foot.mjs", "document"],
+		...["document-close", "body-opening", "masthead"].map((name) => [
+			`src/cloudforest/pages/${name}.mjs`,
+			"document",
+		]),
 	].map(([file, global]) => [
 		`${file} cannot read ${global}`,
 		file,

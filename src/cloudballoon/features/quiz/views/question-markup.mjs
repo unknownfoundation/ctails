@@ -1,5 +1,5 @@
 // Draw the card from prepared citations and the required pick count.
-import { questionSource } from "../../../engine/evidence.mjs";
+import { questionSource } from "../engine/evidence.mjs";
 import { fillMarkup, labelAttributes } from "../../../shared/marked-words.mjs";
 
 // A choice carries the role of the native control it stands for, so a reader of the screen hears one pick or two.

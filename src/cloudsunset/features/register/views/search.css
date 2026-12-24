@@ -38,7 +38,7 @@
 }
 /* the status line keeps its height in every state, so nothing beside or under the field moves when it speaks */
 .find-status {
-	min-height: calc(var(--lh-text) * 1em);
+	min-height: var(--finder-status-line);
 	color: var(--ink-soft);
 }
 /* a search with no result: the family's empty shelf and its hurrying snail (assets/drawings/empty-shelf.svg) */

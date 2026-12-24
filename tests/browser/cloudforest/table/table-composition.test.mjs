@@ -10,7 +10,7 @@ import {
 	tableWithSeats,
 } from "./table-page.mjs";
 import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
-import { calculateDeckArrowBox as deckArrowBox } from "../../../../src/cloudforest/features/table/managers/table-layout.mjs";
+import { calculateDeckArrowBox as deckArrowBox } from "../../../../src/cloudforest/features/table/engine/layout/table-heap.mjs";
 import { startGame, pressNext } from "./live-table.mjs";
 import { registerReviewHandScale } from "./review-hand-scale.mjs";
 initializePageInputs();

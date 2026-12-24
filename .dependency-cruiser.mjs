@@ -47,12 +47,20 @@ const scriptLayers = [
 ];
 const toolTestInputs = "[.]test[.]mjs$|/fixtures/|^scripts/shared/testing/";
 const products = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
+const sitesWithFeatureBoundaries = products;
+const forestBoardFactory = "^src/cloudforest/features/table/board-views[.]mjs$";
+const forestDeferredEntry =
+	"^" + RegExp.escape(SITES.cloudforest.scripts.deferred.entry) + "$";
+const feature =
+	"^src/(" + sitesWithFeatureBoundaries.join("|") + ")/features/([^/]+)/";
+const allowedFeatureEngineImports =
+	"^src/(?:$1/(?:features/$2/(?:engine|consts)/|engine/|consts/)|shared/)";
 // Feature folders preserve the same roles as the original site-wide shelves.
 const views = [
 	"^src/[^/]+/(?:views/|features/[^/]+/(?:views/|[^/]+-view[.]mjs$))",
-	"^src/cloudforest/features/about/(?:about|face)[.]mjs$",
-	"^src/cloudforest/pages/(?:body-opening|document-close|document-head|foot|masthead)[.]mjs$",
-	"^src/(?:cloudballoon|cloudsoup|cloudsunset)/pages/page[.]mjs$",
+	"^src/cloudforest/features/about/(?:about-view|face)[.]mjs$",
+	"^src/cloudforest/pages/(?:body-opening|document-close|document-head|masthead)[.]mjs$",
+	"^src/(?:cloudballoon|cloudsoup)/pages/page[.]mjs$",
 ].join("|");
 const managers = [
 	"^src/[^/]+/(?:managers/|features/[^/]+/(?:managers/|[^/]+-manager[.]mjs$))",
@@ -144,6 +152,64 @@ export default {
 				"A browser entry and its dependencies run without the Node runtime.",
 			from: { path: "^(?:" + browserEntryPaths + ")$" },
 			to: { path: coreTargets, reachable: true },
+		},
+		{
+			name: "cloudforest-deferred-table-factory-importer",
+			severity: "error",
+			comment:
+				"The deferred Table loads on demand; this wrapper is the only path to its factory.",
+			from: { pathNot: forestDeferredEntry },
+			to: { path: forestBoardFactory },
+		},
+		...sitesWithFeatureBoundaries.flatMap((site) => {
+			const sitePath = "^src/" + site + "/";
+			const featurePath = sitePath + "features/";
+			const entryPaths = [
+				featurePath + "([^/]+)/\\1[.]mjs$",
+				featurePath + "foot/foot-view[.]mjs$",
+			];
+			if (site === "cloudforest") entryPaths.push(forestBoardFactory);
+			if (site === "cloudballoon") {
+				entryPaths.push(
+					featurePath + "(?:flight/flight-page|quiz/quiz-page)[.]mjs$",
+				);
+			}
+			return [
+				{
+					name: site + "-uses-feature-entries",
+					severity: "error",
+					comment: "Site code reaches a feature through its entries.",
+					from: { path: sitePath, pathNot: featurePath },
+					to: { path: featurePath + "[^/]+/", pathNot: entryPaths.join("|") },
+				},
+				{
+					name: site + "-feature-does-not-use-site-entries",
+					severity: "error",
+					comment:
+						"The site composes features through its application and page entries.",
+					from: { path: featurePath + "[^/]+/" },
+					to: { path: sitePath + "(?:pages/|app[.]mjs$)" },
+				},
+			];
+		}),
+		{
+			name: "feature-does-not-use-other-features",
+			severity: "error",
+			comment:
+				"The site entry connects features without dependencies between them.",
+			from: { path: feature },
+			to: {
+				path: "^src/$1/features/",
+				pathNot: "^src/$1/features/$2/",
+			},
+		},
+		{
+			name: "feature-engine-imports-only-pure-code",
+			severity: "error",
+			comment:
+				"Engine paths and constants are local to the feature or site. The layer check classifies family dependencies.",
+			from: { path: feature + "engine/" },
+			to: { pathNot: allowedFeatureEngineImports },
 		},
 		{
 			name: "view-does-not-use-manager",

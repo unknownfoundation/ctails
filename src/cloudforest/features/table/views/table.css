@@ -108,6 +108,9 @@
 .moss .m-front {
 	fill: var(--green);
 }
+.moss > [data-cloud-hidden] {
+	visibility: hidden;
+}
 /* The single-layer light shares the lantern's colour and changes seats without a fade or travel. */
 :is(.turn-light, .action-light) {
 	position: absolute;
@@ -414,11 +417,6 @@
 .dealing-card,
 .in-flight {
 	--card-shadow: var(--shadow-flight);
-}
-.dealing-card {
-	position: absolute;
-	z-index: 5;
-	pointer-events: none;
 }
 .table[data-opening-deal] .pile-stack {
 	visibility: hidden;

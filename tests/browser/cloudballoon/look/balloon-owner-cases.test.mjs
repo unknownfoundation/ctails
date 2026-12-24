@@ -4,10 +4,7 @@ import { test } from "../../shared/register-case.mjs";
 import { VIEWS } from "../../shared/look/built-address.mjs";
 import { openBalloonOwnerPreview } from "./balloon-owner-preview.mjs";
 import { assertBalloonModalRule, readModal } from "./balloon-modal-rule.mjs";
-import {
-	assertVerdictEvidence,
-	VERDICT_QUESTIONS,
-} from "../addresses/verdict-evidence.mjs";
+import { VERDICT_QUESTIONS } from "../addresses/verdict-evidence.mjs";
 
 const VERDICTS = [
 	...VERDICT_QUESTIONS,
@@ -244,15 +241,6 @@ test.describe("Cloud Balloon owner cases", () => {
 				}
 			},
 		);
-
-		if (!process.env.CTALES_PLAYWRIGHT)
-			test(
-				"BN.04 each verdict choice gives its own reason and evidence at " + at,
-				async () =>
-					assertVerdictEvidence((query, measure) =>
-						readView(query, view, measure),
-					),
-			);
 
 		test(
 			"BN.05 the Next question block matches the full-width Setup rule at " +

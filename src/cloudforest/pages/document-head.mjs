@@ -8,16 +8,14 @@ import {
 import {
 	DEFERRED_BOARD_FILE,
 	TABLE_STYLE_FILE,
-} from "./resource-addresses.mjs";
+} from "../consts/resource-addresses.mjs";
 import { SCRIPT_FILE, STYLESHEET_FILE } from "./paths.mjs";
 import { T } from "./locales.mjs";
 import { CROSS_PRODUCT_ADDRESS, LOGO } from "./paths.mjs";
-import { CONFIG } from "./page-settings.mjs";
+import { CONFIG, SCREEN_CLASSES } from "./page-settings.mjs";
 import { TABLE_DIMENSIONS_STYLE } from "./table-dimensions.mjs";
-import {
-	renderEarlyOpeningScript,
-	renderScreenClassScript,
-} from "./early-opening.mjs";
+import { renderEarlyOpeningScript } from "./early-opening.mjs";
+import { renderScreenClassScript } from "../features/layout/layout.mjs";
 
 function renderDocumentHead({ title, description, isGamePage }) {
 	return `<!DOCTYPE html>
@@ -29,7 +27,7 @@ function renderDocumentHead({ title, description, isGamePage }) {
 <meta name="description" content="${description}">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${LOGO}">
-<script>${renderScreenClassScript()}</script>
+<script>${renderScreenClassScript(SCREEN_CLASSES)}</script>
 ${isGamePage ? `<script>${renderEarlyOpeningScript()}</script>\n` : ""}<link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
 <link rel="stylesheet" href="${STYLESHEET_FILE}">
 <link rel="stylesheet" href="${COMPONENT_STYLE_FILE}">

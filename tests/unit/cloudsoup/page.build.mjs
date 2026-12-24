@@ -1,37 +1,39 @@
 // These cases follow the public card fragments and named area links.
-import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
-import { PART_DELIVERY } from "../../../scripts/shared/config/part-delivery.mjs";
-import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
-import { describe, it } from "node:test";
+
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { PART_DELIVERY } from "../../../scripts/shared/config/part-delivery.mjs";
+import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
+import { readPart } from "../../../scripts/shared/delivery/write-parts.mjs";
+import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
+import { matchSearchResults as searchResults } from "../../../src/cloudsoup/features/search/engine/search-results.mjs";
+import { reference } from "../../../src/cloudsoup/pages/presentation.mjs";
 import {
 	areas as AREAS,
 	bundledAssets as ASSETS,
-	siteIdentity as SITE,
 	cardById as byId,
+	siteIdentity as SITE,
 } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { NAME_COLLATOR } from "../../../src/cloudsoup/pages/search-index.mjs";
-import { NOT_SHOWN } from "./unshown.mjs";
-import { matchSearchResults as searchResults } from "../../../src/cloudsoup/engine/search-results.mjs";
+import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import {
-	DIST,
-	built,
-	texts,
-	excuse,
-	cardArticle,
-	cardFields,
-} from "./page-records.mjs";
-import { readPart } from "../../../scripts/shared/delivery/write-parts.mjs";
-import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
-import {
+	listMarkupNodes,
 	parse,
 	readTextContent,
-	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
-import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
-import { renderBriefArea as briefArea } from "../../../src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs";
+import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
+import {
+	built,
+	cardArticle,
+	cardFields,
+	DIST,
+	excuse,
+	texts,
+} from "../../support/cloudsoup/page-records.mjs";
+import { NOT_SHOWN } from "../../support/cloudsoup/unshown.mjs";
+
 const FIELD = (ref) => `data-field="${formatHtmlText(ref)}"`;
 const registry = readSourceRecord(
 	readFileSync(resolveSourceUrl("src/cloudsoup/pages.mjs"), "utf8"),
@@ -341,10 +343,8 @@ describe("the integrated pages", () => {
 	});
 	it("uses one English name collator for the card order and search index", () => {
 		assert.ok(NAME_COLLATOR instanceof Intl.Collator);
-		const search = readFileSync(
-			resolveSourceUrl("src/cloudsoup/features/search/views/search.mjs"),
-			"utf8",
-		);
+		const markup = "src/cloudsoup/features/search/views/search-markup.mjs";
+		const search = readFileSync(resolveSourceUrl(markup), "utf8");
 		assert.doesNotMatch(search, /new Intl\.Collator/);
 	});
 	it("credits the source of the fonts beside their licence", () => {
@@ -467,7 +467,7 @@ describe("the integrated pages", () => {
 
 describe("the ways to a page", () => {
 	it("links each brief row's name to its card's page", () => {
-		const html = briefArea(BUSINESS, areaPath(BUSINESS.id));
+		const html = reference.renderBriefArea(BUSINESS, areaPath(BUSINESS.id));
 		assert.equal(
 			[...listMarkupNodes(parse(html))].filter((node) =>
 				node.attributes?.class?.split(" ").includes("is-open"),

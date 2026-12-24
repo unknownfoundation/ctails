@@ -1,37 +1,40 @@
 // Setup owns the visit's length preference and the currently requested area parts.
+import { $, RULES, put, say } from "../../../adapters/core.mjs";
 import {
-	$,
-	SETUP_DIALOG,
 	LENGTH_CHOICES,
 	QUIZ_ICONS,
-	RULES,
 	TIME_CHOICES,
-	put,
-	say,
-} from "../../../adapters/core.mjs";
+	SETUP_DIALOG,
+} from "../consts/quiz-selectors.mjs";
 import {
 	visitSelection,
 	catalogue,
-	preference,
+	chooseQuizLength,
+	chooseQuizTime,
+	readQuizOffer,
 	rows,
 	selectQuizRow,
 } from "./quiz-visit.mjs";
-import { countAvailableQuestions } from "../../../engine/quiz-availability.mjs";
+import { countAvailableQuestions } from "../engine/quiz-availability.mjs";
 import { SECONDS_PER_MINUTE } from "../../../../shared/controls/clock-figure.mjs";
-import { canSelectQuizLength } from "../../../engine/quiz-setup.mjs";
-import { copyQuizName, renderRadios } from "../views/setup-options.mjs";
-import { MS_PER_SECOND } from "../../../engine/answer-clock.mjs";
+import { canSelectQuizLength } from "../engine/quiz-setup.mjs";
+import {
+	paintSetupLoad,
+	paintSetupOptions,
+	paintSetupQuiz,
+} from "../views/setup-options.mjs";
+import { REVIEW_ADDRESS } from "../config/review-address.mjs";
+import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import { readPageNotices } from "../../../../shared/windows/page-notices.mjs";
 import { applyQuizParts, withdrawQuizParts } from "./sitting-state.mjs";
 import { dialogState } from "./dialog-state.mjs";
 import { openDialog } from "./dialogs.mjs";
-import { loadAreas } from "../../../adapters/load-areas.mjs";
-import { readArea } from "../../../adapters/question-part-loader.mjs";
+import { loadAreas } from "../adapters/load-areas.mjs";
+import { readArea } from "../adapters/question-part-loader.mjs";
 export let set;
 let startButton;
 let loadLine;
 let requestNumber = 0;
-const REVIEW_LOADING_AREAS = 3;
 export const getAreaIds = (id) =>
 	id === "all" ? catalogue.rows.filter((area) => area !== "all") : [id];
 export let capacity = 0;
@@ -44,51 +47,51 @@ export const poolSizeFor = (button) =>
 const formatDuration = (seconds) =>
 	say("setup.minutes", { n: seconds / SECONDS_PER_MINUTE });
 function drawSet(total, offer) {
-	const choices = $(LENGTH_CHOICES, set);
 	const isShort = !canSelectQuizLength(RULES.length[0], total, RULES);
-	choices.closest("fieldset").hidden = isShort;
-	choices.innerHTML = isShort
-		? ""
-		: renderRadios(
-				"len",
-				RULES.length.map((size) => ({
+	const lengths = isShort
+		? []
+		: RULES.length.map((size) => {
+				const isAvailable = canSelectQuizLength(size, total, RULES);
+				return {
 					value: size,
 					label: size,
-					checked:
-						size === offer.length && canSelectQuizLength(size, total, RULES),
-					disabled: !canSelectQuizLength(size, total, RULES),
-				})),
-				say,
-			);
-	$(TIME_CHOICES, set).innerHTML = renderRadios(
-		"time",
-		RULES.time.choices.map((seconds) => ({
-			value: seconds,
-			label: formatDuration(seconds),
-			checked: seconds * MS_PER_SECOND === offer.durationMs,
-			disabled: false,
-		})),
-		say,
-	);
+					checked: size === offer.length && isAvailable,
+					disabled: !isAvailable,
+				};
+			});
+	const times = RULES.time.choices.map((seconds) => ({
+		value: seconds,
+		label: formatDuration(seconds),
+		checked: seconds * MILLISECONDS_PER_SECOND === offer.durationMs,
+		disabled: false,
+	}));
+	paintSetupOptions(set, { lengths, times, say });
 }
 
 export function showLoadState(state, { n, m } = {}) {
 	const status = $('span[role="status"]', loadLine);
 	const statusKey =
 		state === "loading" ? (m > 1 ? "setup.loadingAll" : "setup.loading") : null;
-	startButton.disabled = state !== "ready";
-	if (statusKey) put(status, statusKey, { n, m });
-	else {
-		status.textContent = "";
-		status.removeAttribute("data-label");
-		status.removeAttribute("data-label-fill");
-	}
+	paintSetupLoad(
+		startButton,
+		status,
+		{ isReady: state === "ready", word: statusKey, n, m },
+		put,
+	);
 }
 export function selectSetRow(button) {
 	selectQuizRow(button);
-	set.dataset.area = visitSelection.row.dataset.area;
-	copyQuizName($(".set-name", set), $(".qz-name", visitSelection.row));
-	$(QUIZ_ICONS, set).innerHTML = $(QUIZ_ICONS, visitSelection.row).innerHTML;
+	const row = visitSelection.row;
+	const name = $(".qz-name", row);
+	paintSetupQuiz(set, {
+		area: row.dataset.area,
+		name: name.textContent,
+		marks: ["data-field", "data-label"].map((mark) => [
+			mark,
+			name.getAttribute(mark),
+		]),
+		icons: $(QUIZ_ICONS, row).innerHTML,
+	});
 }
 export async function openSet(
 	button,
@@ -100,7 +103,7 @@ export async function openSet(
 	const ticket = ++requestNumber;
 	const ids = getAreaIds(visitSelection.row.dataset.area);
 	withdrawQuizParts();
-	drawSet(capacity, preference.open(capacity));
+	drawSet(capacity, readQuizOffer(capacity));
 	if (dialogState.dialog !== set) openDialog("d-set", visitSelection.row);
 	const isCurrent = () =>
 		dialogState.dialog === set && ticket === requestNumber;
@@ -109,7 +112,7 @@ export async function openSet(
 	const retryLoad = () => openSet(button, { retry: true, onReady, poolSize });
 	if (preview) {
 		showLoadState(preview, {
-			n: Math.min(REVIEW_LOADING_AREAS, ids.length),
+			n: Math.min(REVIEW_ADDRESS.loadingAreas, ids.length),
 			m: ids.length,
 		});
 		if (preview === "failed") showQuestionLoadFailure(openSet, retryLoad);
@@ -165,10 +168,10 @@ export function bindQuizSetupControls(beginCallback, startVisitCallback) {
 	startButton = $('[data-do="start"]', set);
 	loadLine = $(".set-load", set);
 	$(LENGTH_CHOICES, set).addEventListener("change", (event) => {
-		preference.select(capacity, Number(event.target.value));
+		chooseQuizLength(capacity, Number(event.target.value));
 	});
 	$(TIME_CHOICES, set).addEventListener("change", (event) => {
-		preference.selectTime(Number(event.target.value));
+		chooseQuizTime(Number(event.target.value));
 	});
 	rows.forEach((button) => {
 		button.addEventListener("click", (event) => {

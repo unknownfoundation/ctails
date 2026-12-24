@@ -2,28 +2,33 @@
 // config/, for the day the register was checked, or the day given (it reads no clock),
 // checks it, and fails on any problem.
 //
-import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
+
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SITE_CONFIG } from "./page-settings.mjs";
-import { CHECKED_DAY, ENTRIES, RENAMES, VERSIONS } from "./read-register.mjs";
-import { ABOUT_WORDS, readOwnWords, usedWordKeys } from "./locales.mjs";
-import { OUTPUT_FOLDER } from "./paths.mjs";
+import {
+	checkFiguresInWords,
+	checkPage,
+	checkShownWords,
+} from "../../shared/build/page-checks.mjs";
 import {
 	readBuildProblemCount,
 	writeBuildProblem,
 } from "../../shared/build/problems.mjs";
-import { buildRegisterModel } from "./register-model.mjs";
-import { renderPage } from "./page.mjs";
 import {
-	checkPage,
-	checkFiguresInWords,
-	checkShownWords,
-} from "../../shared/build/page-checks.mjs";
-import {
-	writeRobotsMeta,
 	readRobotsAgents,
+	writeRobotsMeta,
 } from "../../shared/build/robots.mjs";
+import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
+import {
+	GROUP_VERSIONS_AHEAD,
+	GROUP_VERSIONS_UNDATED,
+} from "../consts/register-vocabulary.mjs";
+import { ABOUT_WORDS, readOwnWords, usedWordKeys } from "./locales.mjs";
+import { renderPage } from "./page.mjs";
+import { SITE_CONFIG } from "./page-settings.mjs";
+import { OUTPUT_FOLDER } from "./paths.mjs";
+import { CHECKED_DAY, ENTRIES, RENAMES, VERSIONS } from "./read-register.mjs";
+import { buildRegisterModel } from "./register-model.mjs";
 
 requireWebSearchRules();
 
@@ -84,8 +89,8 @@ function build(checkedOn, buildStamp, pageAssets) {
 	});
 	// Two scopes label the entry by its place alone, but the closed set maps every value to a word.
 	const unusedWordExceptions = ["scope.service", "scope.version"];
-	const versionsAhead = standing.versionsIn("versions-ahead").length;
-	const versionsUndated = standing.versionsIn("versions-undated").length;
+	const versionsAhead = standing.versionsIn(GROUP_VERSIONS_AHEAD).length;
+	const versionsUndated = standing.versionsIn(GROUP_VERSIONS_UNDATED).length;
 	if (!standing.groups.some((g) => g.last > checkedOn))
 		unusedWordExceptions.push("tile.moveTo");
 	if (!versionsUndated) unusedWordExceptions.push("group.noEndDate");

@@ -4,3 +4,8 @@
 .dialog-sheet-reading[open]:not(:modal) {
 	--sheet: var(--tint);
 }
+
+.dialog-sheet {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}

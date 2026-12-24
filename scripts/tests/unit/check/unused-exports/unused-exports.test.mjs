@@ -32,7 +32,7 @@ const expectUnheldExport = (clean, planted, { file, name }) => {
 };
 
 it("the unused gate refuses an extra export beside the generated entry callable", () => {
-	const entry = "src/cloudforest/features/table/board-views.mjs";
+	const entry = "src/cloudforest/deferred-table.mjs";
 	const callable = { name: "startBoardViews", line: 1 };
 	const addition = { name: "unreadEntry", line: 2 };
 	const clean = check(1, [issue(entry, [callable])]);
@@ -46,7 +46,7 @@ it("the unused gate refuses an extra export beside the generated entry callable"
 });
 
 it("Knip reports an unread export beside a read Ladder export", () => {
-	const file = "src/cloudforest/engine/games/game-ladder.mjs";
+	const file = "src/cloudforest/features/table/engine/games/game-ladder.mjs";
 	const clean = check(0, []);
 	const planted = check(1, [issue(file, [{ name: "unreadLadder", line: 2 }])]);
 

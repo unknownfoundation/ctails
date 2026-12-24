@@ -11,3 +11,24 @@ export function seatsForTable(count, animals) {
 		animals: [animals[slot]],
 	}));
 }
+
+export function engineDraft(settings, nameAtSeat) {
+	const players = [];
+	for (const seat of settings.seats) {
+		seat.slots.forEach((slot, index) => {
+			players[slot] = {
+				name: nameAtSeat(seat.id, slot),
+				animal: seat.animals[index],
+			};
+		});
+	}
+	return { ...settings, players };
+}
+
+export function hasValidSeatPortraits(rows, available) {
+	const portraits = rows.flatMap((row) => row.animals);
+	return (
+		new Set(portraits).size === portraits.length &&
+		portraits.every((portrait) => available.includes(portrait))
+	);
+}

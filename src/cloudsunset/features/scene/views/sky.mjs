@@ -1,8 +1,7 @@
 // The first screen's scene: the one striped sun at the date, the family's cloud crossing it, and the heron at the end
 // of the line; flat bands of dusk behind (the hero's sky); nothing in it is counted one by one.
-import { drawing } from "../../../pages/drawings.mjs";
 
-function renderSkyScene() {
+function renderSkyScene(drawing) {
 	return `<div class="sky-stage" aria-hidden="true">
     <div class="sky-stripes">
       <div class="axis">

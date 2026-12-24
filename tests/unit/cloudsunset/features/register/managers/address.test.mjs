@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+	dayOf,
+	openFromHash,
+} from "../../../../../../src/cloudsunset/features/register/managers/address.mjs";
+import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
+
+test("an impossible addressed day falls back to the checked day", (t) => {
+	const page = setupRegister(t, { address: "?at=2027-02-29" });
+	assert.equal(dayOf("2027-02-29"), null);
+	assert.equal(page.select("when").value, "1");
+});
+
+test("a valid encoded public alias opens its current group’s row", (t) => {
+	const page = setupRegister(t, { address: "#public-%25" });
+	openFromHash();
+	assert.equal(
+		page
+			.select("old-service")
+			.querySelector("button")
+			.getAttribute("aria-expanded"),
+		"true",
+	);
+	assert.deepEqual(page.landings, [["old-service", "start"]]);
+});
+
+test("a valid day is read and a later invalid fragment hides the context", (t) => {
+	const page = setupRegister(t, { address: "?at=2027-01-06#old-service" });
+	assert.equal(page.select("when").value, "5");
+	const row = page.select("old-service");
+	page.find(".gone-by .rows").append(row.parentElement);
+	const changeHash = page.listeners.get("hashchange");
+	changeHash();
+	assert.equal(page.find(".gone-by").open, true);
+	assert.equal(page.select("entry-context").hidden, false);
+	page.location.hash = "missing";
+	changeHash();
+	assert.equal(page.select("entry-context").hidden, true);
+});

@@ -3,15 +3,15 @@ export default {
 	files: {
 		"drawings/arrow-next.svg": {
 			is: "the arrow after Next",
-			usedBy: ["page"],
+			usedBy: ["reference/views/steps-bar"],
 		},
 		"drawings/arrow-previous.svg": {
 			is: "the arrow before Previous",
-			usedBy: ["page"],
+			usedBy: ["reference/views/steps-bar"],
 		},
 		"drawings/arrow-to-replacement.svg": {
 			is: "the arrow before a closing service's replacement",
-			usedBy: ["search/views/search", "reference/views/service-card"],
+			usedBy: ["search/views/search-markup", "reference/views/service-card"],
 		},
 		"drawings/bowl.svg": {
 			is: "the bowl of letter soup in a card's head; its letters are set by the code",
@@ -27,11 +27,11 @@ export default {
 		},
 		"drawings/magnifier.svg": {
 			is: "the search's magnifier",
-			usedBy: ["page", "search/views/search"],
+			usedBy: ["phone-layers/phone-head-view", "search/views/search-markup"],
 		},
 		"drawings/letter-tile.svg": {
 			is: "the initial on a service without an icon, taken after any leading Amazon or AWS",
-			usedBy: ["reference/views/service-icon"],
+			usedBy: ["service-icon"],
 		},
 		"drawings/no-mark.svg": {
 			is: "the mark of no in the table of kinds",
@@ -39,11 +39,14 @@ export default {
 		},
 		"drawings/snail.svg": {
 			is: "the empty shelf and snail in an area without cards or a search without matches",
-			usedBy: ["reference/views/brief-and-empty-areas", "search/views/search"],
+			usedBy: [
+				"reference/views/brief-and-empty-areas",
+				"search/views/search-markup",
+			],
 		},
 		"drawings/half-sun.svg": {
 			is: "Cloud Sunset's half sun before a service's status",
-			usedBy: ["reference/views/service-icon"],
+			usedBy: ["service-icon"],
 		},
 		"drawings/yes-mark.svg": {
 			is: "the mark of yes in the table of kinds",

@@ -91,94 +91,70 @@ export const listUnitMirrorFindings = (
 	return findings.sort(calculateTextOrder);
 };
 
-export const readTestSubjects = (path, source, sourcePrefix) => {
+export const readToolTestSubjects = (path, source, sourcePrefix) => {
 	const subjects = new Set();
-
 	for (const { node } of readScriptNodes(parseScript(source, path))) {
-		if (node.type !== "ImportDeclaration" && node.type !== "ImportExpression")
-			continue;
-
-		const specifier = readString(node.source);
-		if (!RELATIVE_IMPORT.test(specifier ?? "")) continue;
-
-		const subject = posix.join(posix.dirname(path), specifier);
-		if (subject.startsWith(sourcePrefix) && MODULE_EXTENSION.test(subject))
-			subjects.add(subject);
+		const reference = readString(node);
+		if (!MODULE_EXTENSION.test(reference ?? "")) continue;
+		const subject = RELATIVE_IMPORT.test(reference)
+			? posix.join(posix.dirname(path), reference)
+			: reference;
+		if (subject.startsWith(sourcePrefix)) subjects.add(subject);
 	}
-
 	return [...subjects].sort(calculateTextOrder);
 };
 
-const isWithinFolder = (path, folder) => {
-	return path === folder || path.startsWith(folder + "/");
-};
-
-const resolveSubjectFolder = (
-	{ path, subjects },
-	{ sourcePrefix, unitPrefix, familyFolder },
+const listToolMirrorFindings = (
+	tests,
+	subjectsOf,
+	{ layout, exclusions, testFile },
 ) => {
-	const owner = path.slice(unitPrefix.length).split("/")[0];
-	const family = familyFolder.slice(sourcePrefix.length);
-	const folders = subjects.map((subject) =>
-		posix.dirname(subject.slice(sourcePrefix.length)),
-	);
-	const matchingOwner = folders.filter((folder) =>
-		isWithinFolder(folder, owner),
-	);
-	const hasForeignOwner = folders.some(
-		(folder) =>
-			folder !== "." &&
-			!isWithinFolder(folder, family) &&
-			!isWithinFolder(folder, owner),
-	);
-	const selected =
-		matchingOwner.length && !hasForeignOwner ? matchingOwner : folders;
-	const first = selected[0];
-
-	if (!first || first === ".") return;
-
-	for (let folder = first; folder !== "."; folder = posix.dirname(folder))
-		if (selected.every((peer) => isWithinFolder(peer, folder))) return folder;
-};
-
-export const listMisplacedTests = (tests, settings) => {
-	const population = new Map();
-	const owned = [];
-	const unplaced = [];
-
-	for (const test of tests) {
-		if (!test.path.startsWith(settings.unitPrefix)) continue;
-		const folder = resolveSubjectFolder(test, settings);
-		if (!folder) {
-			unplaced.push({
-				path: test.path,
-				reason: test.subjects.length
-					? "direct imports do not identify one owning source folder"
-					: "no direct reference to a source module",
-			});
+	const prefix = layout.siteToolTests + "/";
+	const usedExclusions = new Set();
+	const findings = [];
+	for (const path of tests) {
+		if (!testFile.test(path)) {
+			findings.push(`${path}: put test helpers in ${layout.siteTestSupport}/`);
 			continue;
 		}
-		owned.push({ ...test, folder });
-		for (let parent = folder; parent !== "."; parent = posix.dirname(parent))
-			population.set(parent, (population.get(parent) ?? 0) + 1);
+		const folder = posix.dirname(path.slice(prefix.length));
+		const subjectFolder = posix.join(layout.siteTests, folder);
+		if (
+			subjectsOf(path).some(
+				(subject) => posix.dirname(subject) === subjectFolder,
+			)
+		)
+			continue;
+		if (Object.hasOwn(exclusions, path)) usedExclusions.add(path);
+		else
+			findings.push(`${path}: mirror a referenced test tool under ${prefix}`);
 	}
-
-	const observations = [];
-
-	for (const { path, folder } of owned) {
-		let destination = folder;
-		while (destination.includes("/") && population.get(destination) < 2)
-			destination = posix.dirname(destination);
-
-		const expected = settings.unitPrefix + destination;
-		if (posix.dirname(path) === expected) continue;
-
-		observations.push({
-			path,
-			subject: expected,
-			message: `${path}: place the unit test beside proofs in ${expected}/`,
-		});
+	for (const [path, reason] of Object.entries(exclusions)) {
+		if (typeof reason !== "string" || !reason.trim())
+			findings.push(`${path}: give the test-place exclusion a reason`);
+		else if (tests.includes(path) && !usedExclusions.has(path))
+			findings.push(`${path}: drop the unused test-place exclusion`);
 	}
+	return findings;
+};
 
-	return { observations, owned: owned.length, unplaced };
+export const listProofLayoutFindings = (
+	{ unit, tools, support, subjectsOf },
+	settings,
+) => {
+	const { layout, unitFolders, testFile } = settings;
+	const findings = listToolMirrorFindings(tools, subjectsOf, settings);
+	for (const path of unit) {
+		const [folder, member] = path
+			.slice(layout.siteUnitPrefix.length)
+			.split("/");
+		if (!(member && unitFolders.includes(folder)))
+			findings.push(
+				`${path}: ${layout.siteUnitPrefix} mirrors site and shared source folders`,
+			);
+	}
+	for (const path of support)
+		if (testFile.test(path))
+			findings.push(`${path}: test support holds only support files`);
+	return findings.sort(calculateTextOrder);
 };

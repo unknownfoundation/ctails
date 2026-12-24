@@ -59,6 +59,24 @@ it("adds the shortest distinguishing prefix or suffix for peers with the same fi
 	);
 });
 
+it("keeps the full path when abbreviating any segment would hide the difference", () => {
+	assert.equal(
+		sourceAddressLabel("https://docs.example/x/y/z/S.html", [
+			"https://docs.example/x/y/y/z/S.html",
+		]),
+		"docs.example/x/y/z/S.html",
+	);
+});
+
+it("keeps the first two path segments when only the second distinguishes the pages", () => {
+	assert.equal(
+		sourceAddressLabel("https://docs.example/a/b/long/S.html", [
+			"https://docs.example/a/c/long/S.html",
+		]),
+		"docs.example/a/b/…/S.html",
+	);
+});
+
 it("keeps the query when it distinguishes two otherwise identical paths", () => {
 	const address = "https://docs.example/common/path/Start.html";
 

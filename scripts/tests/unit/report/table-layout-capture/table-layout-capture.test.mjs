@@ -11,9 +11,8 @@ const registered = {
 const records = {
 	"pages.mjs": registered,
 	"config/site.mjs": { firstGame: "ladder" },
-	"config/table-layout.mjs": {
-		bark: { centreX: 0.4, centreY: 0.5, radiusX: 0.3, radiusY: 0.2 },
-		ring: { inset: 3 },
+	"config/table-layout/table.mjs": {
+		seats: { ring: { inset: 3 } },
 	},
 };
 const options = [
@@ -57,6 +56,8 @@ it("selects only the requested table states and sizes and draws the configured s
 		],
 		{
 			readRecord: (name) => records[name],
+			readDrawing: () =>
+				'<svg viewBox="0 0 200 100"><ellipse class="st-bark" cx="80" cy="50" rx="60" ry="20"/></svg>',
 			readOutputPath: (path) => path,
 			withPage: (_port, work) => work(page),
 			load: (_page, href, { viewport: { name, width, height } }) => {

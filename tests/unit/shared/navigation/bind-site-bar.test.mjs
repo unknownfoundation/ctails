@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindSiteBar } from "../../../../src/shared/navigation/bind-site-bar.mjs";
-import { installBrowserGlobals } from "../install-browser-globals.mjs";
+import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
-it("holds the bar while a custom window is open and releases it on close", (test) => {
+it("characterizes how the bar is held while a custom window is open and released on close", (test) => {
 	const bar = { inert: false };
 	const body = {};
 	let visibleWindow = null;

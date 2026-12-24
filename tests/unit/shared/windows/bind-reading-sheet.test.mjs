@@ -62,7 +62,7 @@ describe("reading sheet", () => {
 		["bottom", [70, 80], [70, 81]],
 	]) {
 		it(
-			"N109 keeps the " +
+			"keeps the " +
 				edge +
 				" edge inside and a click one pixel beyond it restores the opener once",
 			async () => {

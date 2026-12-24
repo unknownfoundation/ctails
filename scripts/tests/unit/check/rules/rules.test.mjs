@@ -31,7 +31,7 @@ it("pairs every configured game with a rules record and refuses either missing s
 });
 
 it("reads the declared quiz rule and exempts count forms and count-word idioms", () => {
-	const rules = "src/balloon/config/quiz-rules.mjs";
+	const rules = "src/balloon/features/quiz/config/quiz-rules.mjs";
 	const locale = "src/balloon/locales/rules.mjs";
 	const files = {
 		[rules]: { mode: "short" },
@@ -48,6 +48,16 @@ it("reads the declared quiz rule and exempts count forms and count-word idioms",
 	assert.deepEqual(green.lines, [
 		"rules: 1 rule keys read, 1 rules files read, 0 findings",
 	]);
+	const { [rules]: heldRules, ...missingRules } = files;
+	const missing = inspectRules(missingRules);
+	assert.equal(missing.code, 1);
+	assert.ok(
+		missing.lines.includes(
+			"rules: src/balloon: has pages/quiz-rules.mjs and no features/quiz/config/quiz-rules.mjs",
+		),
+	);
+	assert.equal(heldRules.mode, "short");
+
 	const red = inspectRules({
 		...files,
 		[locale]: { pick: "The reader picks two." },
@@ -186,7 +196,7 @@ describe("rules check", () => {
 					type: "object",
 				},
 				[forestSourceFolder + "/config/rules/notes.txt"]: "About the rules",
-				[forestSourceFolder + "/features/rules/views/rule-sheet.mjs"]:
+				[forestSourceFolder + "/features/rules/engine/rule-sheet.mjs"]:
 					"export {};",
 				[forestSourceFolder + "/pages/rules.mjs"]:
 					"export const read = rules => [rules.heights, rules.base, rules.note, rules.mode];",
@@ -229,7 +239,7 @@ describe("rules check", () => {
 	it("requires compact sections in the Forest rules sheet", () => {
 		const result = inspectRules({
 			"src/cloudforest/config/rules/ladder.json": { mode: "open" },
-			"src/cloudforest/features/rules/views/rule-sheet.mjs": "export {};",
+			"src/cloudforest/features/rules/engine/rule-sheet.mjs": "export {};",
 			"src/cloudforest/pages/rules.mjs":
 				"export const mode = rules => rules.mode;",
 			"src/cloudforest/locales/rules.mjs": { sheet: {} },

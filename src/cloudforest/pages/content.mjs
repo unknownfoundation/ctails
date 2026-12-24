@@ -82,7 +82,7 @@ export function initializePageContent() {
 	findQuestion = createIdLookup(QUESTIONS, QUESTION_NOUN);
 	findTableCard = createIdLookup(CARDS.table, "card");
 	prints = new Map(DECK.ranks.map(({ rank, print }) => [rank, print]));
-	rankFactsByRank = buildRankFactsFromBands(exportedRuleBook.rank_bands);
+	rankFactsByRank = buildRankFactsFromBands(exportedRuleBook.rank_bands, DECK);
 }
 
 export const stripServicePrefix = (name) =>

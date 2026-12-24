@@ -3,6 +3,7 @@ import { posix } from "node:path";
 import { parse } from "yaml";
 import { listInlineReaderSites } from "../../shared/browser-bundles/read-module-bindings.mjs";
 import { REPORT_FOLDERS } from "../../shared/config/report-folders.mjs";
+import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 import {
 	listCommandUsages,
@@ -54,7 +55,7 @@ const TEST_SYNOPSIS =
 const REQUIRED_COMMANDS = [
 	"scripts/build/stylesheets/stylesheets.mjs",
 	"tests/e2e/addresses/run.mjs",
-	"tests/unit/cloudforest/table-layout.test.mjs",
+	"tests/unit/cloudforest/features/table/engine/layout/table-layout.test.mjs",
 ];
 const NODE_ENTRIES = [
 	"scripts/run/gates/gates.mjs",
@@ -199,7 +200,9 @@ export const checkCommandReferences = (files, hasPath) => {
 		)
 			commands.add(path);
 		const isTest =
-			path.startsWith("tests/unit/") ||
+			path.startsWith(REPOSITORY_LAYOUT.siteUnitPrefix) ||
+			path.startsWith(REPOSITORY_LAYOUT.siteToolTests + "/") ||
+			path.startsWith(REPOSITORY_LAYOUT.siteTestSupport + "/") ||
 			(path.startsWith("scripts/") && path.endsWith(".test.mjs"));
 		for (const [index, line] of source.split("\n").entries()) {
 			// A fixture string may name a command in the fixture’s own tree.

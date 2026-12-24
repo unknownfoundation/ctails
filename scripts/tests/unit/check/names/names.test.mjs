@@ -186,7 +186,8 @@ describe("names check", () => {
 		const result = inspectNames(
 			buildTree({
 				[root + "/site.json"]: { games: ["last-card"] },
-				[root + "/table-layout.json"]: { "last-card": {}, "unlisted-game": {} },
+				[root + "/table-layout/table.mjs"]:
+					'export default {"last-card": {}, "unlisted-game": {}};',
 				[root + "/labels.json"]: { "last-card": {} },
 				"src/soup/config/example.json": [
 					// biome-ignore lint/style/useNamingConvention: The check receives a malformed configuration key.
@@ -198,10 +199,38 @@ describe("names check", () => {
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines.slice(0, -1), [
 			`names: ${root}/labels.json: config key "last-card" is not lowerCamel`,
-			`names: ${root}/table-layout.json: config key "unlisted-game" is not lowerCamel`,
+			`names: ${root}/table-layout/table.mjs: config key "unlisted-game" is not lowerCamel`,
 			'names: src/soup/config/example.json: config key "Invalid_key" is not lowerCamel',
 			'names: src/soup/config/example.json: config key "tile" says "tile", which the glossary calls "card"',
 		]);
+	});
+
+	it("allows registered screen IDs only at the class layer and refuses unregistered IDs there", () => {
+		const root = "src/cloudforest/config";
+		const table = root + "/table-layout/table.mjs";
+		const registry = {
+			[root + "/screen-classes.mjs"]:
+				'export default [{name: "small-desktop"}];',
+		};
+		const lawful = inspectNames(
+			buildTree({
+				...registry,
+				[table]: 'export default {screenClasses: {"small-desktop": {}}};',
+			}),
+		);
+		assert.equal(lawful.code, 0, lawful.stderr);
+		const plant = inspectNames(
+			buildTree({
+				...registry,
+				[table]:
+					'export default {screenClasses: {"small-desktop": {}, extraWide: {}}, plate: {"small-desktop": 1}};',
+			}),
+		);
+		assert.deepEqual(plant.lines.slice(0, -1), [
+			`names: ${table}: config key "small-desktop" is not lowerCamel`,
+			`names: ${table}: config screen class "extraWide" is not registered`,
+		]);
+		assert.equal(plant.code, 1);
 	});
 
 	it("ends green on names that keep the rules, naming the names, banned words and keys read", () => {

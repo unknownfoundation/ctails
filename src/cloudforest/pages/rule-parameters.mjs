@@ -1,12 +1,11 @@
 // Each value in a rules sentence carries the field that supplied it.
 import { T, siteWord, buildRuleQuantity } from "./locales.mjs";
-import { GAME_FLASH, GAME_LADDER } from "../engine/game-vocabulary.mjs";
+import { GAME } from "../consts/game-vocabulary.mjs";
 import {
 	buildGameRuleSource,
 	buildRuleSource,
-} from "../features/rules/views/rule-fields.mjs";
-import { GAME, GAME_LAST_CARD } from "../engine/offer.mjs";
-import { chooseCollectListRule } from "../engine/games/game-collect.mjs";
+} from "../features/rules/rules.mjs";
+import { chooseCollectListRule } from "../features/table/table.mjs";
 
 const ACTION_WORDS = {
 	play: "common.play",
@@ -30,7 +29,7 @@ export function prepareRuleParameters(game, book, renderActionWord, services) {
 			{ value: renderActionWord(label), source: { label } },
 		]),
 	);
-	if (game === GAME_LAST_CARD || game === GAME_LADDER) {
+	if (game === GAME.lastCard || game === GAME.ladder) {
 		ruleParameters.openingHandSize = prepareMarkedQuantity(
 			book.shared.handSize,
 			"card",
@@ -54,17 +53,17 @@ export function prepareRuleParameters(game, book, renderActionWord, services) {
 			ruleParameters,
 			prepareCollectParameters(rules, selectedRule, createSettingValue),
 		);
-	if (game === GAME_FLASH)
+	if (game === GAME.flash)
 		Object.assign(
 			ruleParameters,
 			prepareFlashParameters(selectedRule, createSettingValue, game),
 		);
-	if (game === GAME_LAST_CARD)
+	if (game === GAME.lastCard)
 		Object.assign(
 			ruleParameters,
 			prepareLastCardParameters(selectedRule, game),
 		);
-	if (game === GAME_LADDER)
+	if (game === GAME.ladder)
 		Object.assign(
 			ruleParameters,
 			prepareLadderParameters(

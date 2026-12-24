@@ -13,10 +13,6 @@
 .masthead-logo.is-again .mh-sun {
 	animation: masthead-sun-sink var(--d-7) var(--e-in-out) both;
 }
-:root:not(.is-entered) .cell-n {
-	animation: count-rise var(--d-6) var(--e-in-out) calc(var(--d-7) - var(--d-6))
-		both;
-}
 /* The date controls and counts settle on the new day before the sun travels. */
 .is-live .sun-carrier,
 .is-live .sun {
@@ -32,16 +28,6 @@
 .is-live .heron-asleep {
 	transition: opacity var(--d-5) var(--e-in-out);
 }
-/* An entry opens: its card arrives from under the row, the plus turns to a minus */
-.row.is-open > .card,
-.gone-by[open] > .rows,
-.year[open] > .rows {
-	animation: card-open var(--d-3) var(--e-out) both;
-}
-/* A changed count rises into place. */
-.is-entered .is-recount {
-	animation: recount var(--d-2) var(--e-out) both;
-}
 @keyframes sun-sink {
 	from {
 		transform: translateY(calc(var(--enter-drop) * -1));
@@ -55,36 +41,6 @@
 		transform: translateY(var(--mh-sun-rise));
 	}
 	to {
-		transform: none;
-	}
-}
-@keyframes count-rise {
-	from {
-		opacity: 0;
-		transform: translateY(var(--s-2));
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-@keyframes recount {
-	from {
-		opacity: 0.2;
-		transform: translateY(var(--s-1));
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-@keyframes card-open {
-	from {
-		opacity: 0;
-		transform: translateY(calc(var(--s-2) * -1));
-	}
-	to {
-		opacity: 1;
 		transform: none;
 	}
 }

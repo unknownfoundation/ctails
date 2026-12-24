@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { bindGroupDrawings } from "../../../../../../src/cloudsunset/features/scene/managers/group-drawings.mjs";
+import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+
+test("a group plays at its threshold and resets only once fully out of sight", (t) => {
+	const page = registerFixture(t, { observes: true });
+	bindGroupDrawings(page.browser);
+	const [observer] = page.observers;
+	const drawing = page.find(".sec-drawing");
+	assert.equal(drawing.classList.contains("is-armed"), true);
+	observer.receive([
+		{ target: drawing, intersectionRatio: 0.59, isIntersecting: true },
+	]);
+	assert.equal(drawing.classList.contains("is-play"), false);
+	observer.receive([
+		{ target: drawing, intersectionRatio: 0.6, isIntersecting: true },
+	]);
+	assert.equal(drawing.classList.contains("is-play"), true);
+	observer.receive([
+		{ target: drawing, intersectionRatio: 0, isIntersecting: false },
+	]);
+	assert.equal(drawing.classList.contains("is-play"), false);
+});
+
+test("a browser with no observer leaves group drawings in their initial state", (t) => {
+	const page = registerFixture(t);
+	bindGroupDrawings(page.browser);
+	assert.equal(page.find(".sec-drawing").classList.contains("is-armed"), false);
+});
+
+test("the observer reports a full exit as well as the playing threshold", (t) => {
+	const page = registerFixture(t, { observes: true });
+	bindGroupDrawings(page.browser);
+	assert.deepEqual(page.observers[0].options.threshold, [0, 0.6]);
+});

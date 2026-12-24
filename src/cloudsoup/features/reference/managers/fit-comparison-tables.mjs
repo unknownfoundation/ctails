@@ -1,73 +1,40 @@
 // A stacked table uses its native layout. Only a wide comparison needs fitted columns.
-import {
-	pageDocument,
-	$,
-	$$,
-	COMPARISON_FRAME,
-} from "../../../adapters/reference-page.mjs";
+import { allocateComparisonWidths } from "../engine/allocate-comparison-widths.mjs";
 import { measureComparisonColumn } from "./measure-comparison-columns.mjs";
-import { allocateComparisonWidths } from "../../../engine/allocate-comparison-widths.mjs";
-import { updateCurrentPanel } from "./panel-tabs.mjs";
 
-function applyComparisonWidths(table, widths) {
-	const group = pageDocument.createElement("colgroup");
-	widths.forEach((width) => {
-		const column = pageDocument.createElement("col");
-		column.style.width = width + "px";
-		group.appendChild(column);
-	});
-	table.prepend(group);
-	table.style.tableLayout = "fixed";
-	table.style.width = widths.reduce((sum, width) => sum + width, 0) + "px";
-}
+export function createComparisonFitting(layout, view, updateCurrentPanel) {
+	function fitTable(frame) {
+		const table = layout.tableIn(frame);
+		const scroll = layout.readScroll(frame);
+		view.resetWidths(table);
+		if (!layout.availableWidth(frame) || layout.isStacked(table)) {
+			view.paintOverflow(frame, false);
+			return;
+		}
 
-function updateComparisonOverflow(frame) {
-	const hasOverflow = frame.scrollWidth > frame.clientWidth;
-	if (hasOverflow) {
-		frame.setAttribute("data-overflows", "");
-		frame.tabIndex = 0;
-	} else {
-		frame.removeAttribute("data-overflows");
-		frame.removeAttribute("tabindex");
-	}
-}
-
-export function fitTable(frame) {
-	const table = $("table", frame);
-	const old = $("colgroup", table);
-	const scroll = frame.scrollLeft;
-	if (old) old.remove();
-	table.style.width = "";
-	table.style.tableLayout = "";
-	if (
-		!frame.clientWidth ||
-		getComputedStyle(table.tHead).position === "absolute"
-	) {
-		frame.removeAttribute("data-overflows");
-		frame.removeAttribute("tabindex");
-		return;
+		const columns = layout
+			.readColumns(table)
+			.map(({ head, cells }) => measureComparisonColumn(layout, head, cells));
+		const widths = allocateComparisonWidths(
+			columns,
+			layout.availableWidth(frame),
+		);
+		const total = widths.reduce((sum, width) => sum + width, 0);
+		view.paintWidths(table, widths, total);
+		view.paintOverflow(frame, layout.hasOverflow(frame));
+		layout.restoreScroll(frame, scroll);
 	}
 
-	const rows = $$("tbody tr.ty-row", table);
-	const columns = Array.from(table.tHead.rows[0].cells, (head, index) =>
-		measureComparisonColumn(
-			head,
-			rows.map((row) => row.cells[index]),
-		),
-	);
-	const widths = allocateComparisonWidths(columns, frame.clientWidth);
-	applyComparisonWidths(table, widths);
-	updateComparisonOverflow(frame);
-	frame.scrollLeft = scroll;
-}
+	function fitTables(inView = false) {
+		layout.frames(inView).forEach(fitTable);
+	}
 
-export function fitTables() {
-	$$(COMPARISON_FRAME).forEach(fitTable);
-}
+	function bindComparisonTables() {
+		layout.onResize(() => {
+			updateCurrentPanel();
+			fitTables();
+		});
+	}
 
-export function bindComparisonTables() {
-	window.addEventListener("resize", () => {
-		updateCurrentPanel();
-		fitTables();
-	});
+	return { bindComparisonTables, fitTables, fitTable };
 }

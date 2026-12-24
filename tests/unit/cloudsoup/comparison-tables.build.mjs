@@ -11,7 +11,11 @@ import {
 	readTextContent,
 	listMarkupNodes as readNodes,
 } from "../../../src/shared/build/html.mjs";
-import { built, cardArticle, DIST } from "./page-records.mjs";
+import {
+	built,
+	cardArticle,
+	DIST,
+} from "../../support/cloudsoup/page-records.mjs";
 
 const css = readFileSync(DIST + "cloudsoup/cloudsoup.css", "utf8");
 const hasClass = (node, name) =>

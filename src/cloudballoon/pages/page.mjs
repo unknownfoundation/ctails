@@ -13,13 +13,15 @@ import { CROSS_PRODUCT_ADDRESS, LOGO_ADDRESS, PRODUCT_ID } from "./paths.mjs";
 import { listWebSearchAnswerWords } from "../../shared/build/web-search-words.mjs";
 import { listAnswerSourceWordKeys } from "../../shared/sources/source-policy.mjs";
 import { renderBar } from "../../shared/build/render-bar.mjs";
-import { renderSky } from "../features/flight/views/sky.mjs";
-import { renderPartingClouds } from "../features/flight/views/parting-clouds.mjs";
-import { home } from "../features/quiz/views/home.mjs";
-import { renderQuestion } from "../features/quiz/views/question.mjs";
-import { endReport } from "../features/quiz/views/end-report.mjs";
-import { dialogs } from "../features/quiz/views/dialogs.mjs";
-import { renderFoot } from "../features/foot/foot-view.mjs";
+import {
+	renderEntranceClouds,
+	renderFlightSky,
+	renderHome,
+	renderReadingQuestion,
+	renderReadingReport,
+	renderQuizDialogs,
+	renderPageFoot,
+} from "./feature-markup.mjs";
 
 // the one line that runs before the page is drawn: the styles for a page with its script
 const EARLY = `document.documentElement.className = 'js';`;
@@ -35,9 +37,7 @@ const SCRIPT_WORDS = [
 	"question.pickCount",
 	"question.factLine",
 	"choice.answer",
-	"timer.thirtySecondsLeft",
-	"timer.oneMinuteLeft",
-	"timer.tenSecondsLeft",
+	...QUIZ_RULES.signals.map(({ word }) => word),
 	"verdict.right",
 	"verdict.wrong",
 	"end.right",
@@ -86,27 +86,27 @@ ${renderBar(PRODUCT_ID, { banner: true, used, templatePath: pageAssets.bar })}
 
 ${drawing("sprite", { choiceSigns: QUIZ_VERDICT_GLYPHS })}
 
-<div class="world" data-state="home" data-steps="${REVIEW_QUESTIONS.length}">
-${renderSky()}
+<div class="world" data-state="home" style="--steps: ${REVIEW_QUESTIONS.length}">
+${renderFlightSky()}
 
-${renderPartingClouds()}
+${renderEntranceClouds()}
 
   <main id="round" tabindex="-1">
     ${L("site.name", {}, "h1", ' class="visually-hidden" id="page-h"')}
 <div class="visually-hidden signal-log" role="log" aria-live="polite"></div>
     <p class="visually-hidden restart-say" role="status"></p>
-${home(pageAssets.logos)}
+${renderHome(pageAssets.logos)}
 
-    <ol class="questions">${REVIEW_QUESTIONS.map(renderQuestion).join("\n")}
+    <ol class="questions">${REVIEW_QUESTIONS.map(renderReadingQuestion).join("\n")}
     </ol>
 
-${endReport()}
+${renderReadingReport()}
   </main>
 
-${dialogs()}
+${renderQuizDialogs()}
 </div>
 
-${renderFoot(buildStamp, pageAssets.foot)}
+${renderPageFoot(buildStamp, pageAssets.foot)}
 ${renderNoticeHost(say)}
 </body>
 </html>

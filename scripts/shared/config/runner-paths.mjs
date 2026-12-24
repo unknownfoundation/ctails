@@ -8,9 +8,9 @@ export const COMMAND_PATHS = Object.freeze({
 	duplicateDetectorEntry: "../../../node_modules/jscpd/run-jscpd.js",
 	duplicateRulesFile: ".jscpd.json",
 	familyFolderExport: "src/sites.mjs:FAMILY_FOLDER",
-	fixtureBrowserExport: "tests/unit/tests-lib/review-browser.mjs:browser",
-	fixtureBrowserViewsExport: "tests/unit/tests-lib/review-browser.mjs:viewsOf",
-	fixtureBrowserWaitExport: "tests/unit/tests-lib/review-browser.mjs:sleep",
+	fixtureBrowserExport: "tests/support/review-browser.mjs:browser",
+	fixtureBrowserViewsExport: "tests/support/review-browser.mjs:viewsOf",
+	fixtureBrowserWaitExport: "tests/support/review-browser.mjs:sleep",
 	pressEntryExport: "src/shared/sound/bind-press.mjs:bindPress",
 	productBundleModule:
 		"scripts/shared/browser-bundles/build-product-page-bundle.mjs",
@@ -27,9 +27,8 @@ export const COMMAND_PATHS = Object.freeze({
 	sourceBuildRegistryModule: "src/shared/build/places.mjs",
 	sourceFolderExport: "src/sites.mjs:SOURCE_FOLDER",
 	sourceRegistryExport: "src/sites.mjs:SITES",
-	tableBrowserEntryExport:
-		"src/cloudforest/features/table/board-views.mjs:startBoardViews",
+	tableBrowserEntryExport: "src/cloudforest/deferred-table.mjs:startBoardViews",
 	unitTestsLibReviewRunnersTestModule:
-		"tests/unit/tests-lib/review-runners.test.mjs",
+		"tests/tools/runners/review-runners.test.mjs",
 	unusedExportDetectorEntry: "../../../node_modules/knip/bin/knip.js",
 });

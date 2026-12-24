@@ -1,0 +1,6 @@
+/* a choice's and a row's words can be selected though each is a button */
+.choice-text,
+.qz > .press-face {
+	-webkit-user-select: text;
+	user-select: text;
+}

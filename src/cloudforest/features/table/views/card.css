@@ -1,7 +1,3 @@
-.card .field {
-	gap: normal;
-	box-shadow: none;
-}
 /* The field and caption keep separate room so the picture cannot overlap the name. */
 .card {
 	position: relative;

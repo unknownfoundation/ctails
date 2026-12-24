@@ -1,27 +1,29 @@
-// The entrance plays once (the sun sinks to its place; the stylesheet's motion); after it, a press may play it again.
-// ?walk=YYYY-MM moves the day there after the entrance: the one played sequence, to watch the sun travel between
-// two days.
-import { dayOf } from "../../register/managers/address.mjs";
+// The sun sinks once before a requested Walk begins.
 import {
-	params,
-	PARAM,
-	SUN_DISC,
-	root,
-} from "../../../adapters/register-page.mjs";
-import { moveTo } from "../../register/managers/day-display.mjs";
+	isAnimated,
+	onDrawingEnd,
+	readSceneRoot,
+	readSunDisc,
+} from "../scene-page-adapter.mjs";
+import { paintEntered } from "../views/scene-state.mjs";
 
-let requestedDayIndex;
+export function bindSceneEntrance(onEntered) {
+	const disc = readSunDisc();
+	bindEntrance(
+		{
+			animated: isAnimated(disc),
+			onAnimationEnd: (entered) => onDrawingEnd(disc, entered, { once: true }),
+			enter: () => paintEntered(readSceneRoot()),
+		},
+		onEntered,
+	);
+}
 
-let disc;
-
-const entered = () => {
-	root.classList.add("is-entered");
-	if (requestedDayIndex !== null) moveTo(requestedDayIndex);
-};
-
-export function bindEntrance() {
-	requestedDayIndex = dayOf(params.get(PARAM.walk));
-	disc = document.querySelector(SUN_DISC);
-	if (getComputedStyle(disc).animationName === "none") entered();
-	else disc.addEventListener("animationend", entered, { once: true });
+export function bindEntrance({ animated, onAnimationEnd, enter }, onEntered) {
+	function entered() {
+		enter();
+		onEntered();
+	}
+	if (animated) onAnimationEnd(entered);
+	else entered();
 }

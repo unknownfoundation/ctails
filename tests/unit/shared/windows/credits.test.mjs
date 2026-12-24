@@ -5,7 +5,10 @@ import {
 	renderAwsLicences,
 	renderBundledCredits,
 } from "../../../../src/shared/windows/credits.mjs";
-import { listElements, readTextContent } from "../read-family-markup.mjs";
+import {
+	listElements,
+	readTextContent,
+} from "../../../support/shared/read-family-markup.mjs";
 
 const aws = {
 	documentation: "/documentation",

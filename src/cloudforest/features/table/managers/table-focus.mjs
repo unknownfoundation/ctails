@@ -1,4 +1,12 @@
 // After a turn the player can act immediately. A key or pointer movement reveals the focus.
+import {
+	hasPlayableFocus,
+	readActionPicks,
+	readFocusCard,
+	readPanelButtons,
+} from "../adapters/focus-controls.mjs";
+import { showHandoverFocus } from "./focus-effects.mjs";
+
 export function focusAfterTableAction(
 	t,
 	{
@@ -11,57 +19,36 @@ export function focusAfterTableAction(
 		focusTarget,
 		pickSelector,
 		suitSelector,
-		visiblePlayTarget,
+		isVisiblePlayTarget,
 		focusPlay,
 	},
 ) {
-	const page = table.ownerDocument;
 	if (handover || action === "resume") {
 		// Collect offers a neighbouring hand and Flash offers the board.
-		const picks = [...table.querySelectorAll(pickSelector + ":enabled")].filter(
-			visiblePlayTarget,
+		const picks = readActionPicks(table, pickSelector + ":enabled").filter(
+			isVisiblePlayTarget,
 		);
-		const deck = [drawButton].find(visiblePlayTarget);
+		const deck = [drawButton].find(isVisiblePlayTarget);
 		const target =
 			focusTarget === "deck"
 				? deck
-				: picks.find(
-						(button) =>
-							button.closest("[data-card]")?.dataset.card === focusTarget,
-					);
+				: picks.find((button) => readFocusCard(button) === focusTarget);
 		const card = target ?? picks[0] ?? deck;
 		if (card) {
 			if (!handover) return focusPlay(card);
-			const listeners = new AbortController();
-			const release = () => {
-				card.removeAttribute("data-quiet-focus");
-				listeners.abort();
-			};
-			card.setAttribute("data-quiet-focus", "");
-			const options = { capture: true, signal: listeners.signal };
-			for (const input of ["keydown", "pointermove", "pointerdown"])
-				page.addEventListener(input, release, options);
-			card.addEventListener("blur", release, options);
-			focusPlay(card);
-			return;
+			return showHandoverFocus(table, card, focusPlay);
 		}
 	}
-	if (
-		!action ||
-		(page.activeElement !== page.body && visiblePlayTarget(page.activeElement))
-	)
-		return;
-	if (visiblePlayTarget(drawButton)) return focusPlay(drawButton);
+	if (!action || hasPlayableFocus(table, isVisiblePlayTarget)) return;
+	if (isVisiblePlayTarget(drawButton)) return focusPlay(drawButton);
 	let first;
 	if (!t.rules.game.handSize) {
-		const panel = table.querySelector(".g-" + t.game);
-		if (panel)
-			first = [...panel.querySelectorAll("button")].find(visiblePlayTarget);
+		first = readPanelButtons(table, ".g-" + t.game).find(isVisiblePlayTarget);
 	} else if (t.phase === "suit") {
-		first = [...table.querySelectorAll(suitSelector)].find(visiblePlayTarget);
+		first = readActionPicks(table, suitSelector).find(isVisiblePlayTarget);
 	} else {
-		first = [...seat.querySelectorAll(pickSelector + ":enabled")].find(
-			visiblePlayTarget,
+		first = readActionPicks(seat, pickSelector + ":enabled").find(
+			isVisiblePlayTarget,
 		);
 	}
 	focusPlay(first ?? heading);

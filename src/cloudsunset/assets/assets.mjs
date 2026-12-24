@@ -53,7 +53,7 @@ export default {
 		},
 		"drawings/masthead-logo.svg": {
 			is: "the large masthead's frame for the family's logo, set by the code from the shared file with the sun's cut a window the sun sinks behind",
-			usedBy: ["masthead"],
+			usedBy: ["scene/views/masthead-view"],
 		},
 		"drawings/sprite.svg": {
 			is: "the mark for a link that opens a new tab",

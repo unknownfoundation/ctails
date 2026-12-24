@@ -1,12 +1,17 @@
 // The family bar keeps navigation within the project in the same tab.
 import { PAGE_ASSETS } from "../../../../scripts/build/render-pages/settings.mjs";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { after, before, describe, it, mock } from "node:test";
 import { renderBar } from "../../../../src/shared/build/render-bar.mjs";
 import { readBuildProblemCount } from "../../../../src/shared/build/problems.mjs";
 import { parse, listMarkupNodes } from "../../../../src/shared/build/html.mjs";
 import { readCheckoutAsSourceValues } from "../../../../scripts/shared/testing/fixtures/checkout-source-values.mjs";
-import { listElements, readTextContent } from "../read-family-markup.mjs";
+import {
+	listElements,
+	readTextContent,
+} from "../../../support/shared/read-family-markup.mjs";
 
 let restoreInputPresence;
 before(() => {
@@ -67,7 +72,7 @@ it("names an unregistered page when the family bar has no current entry", (test)
 });
 after(() => restoreInputPresence?.());
 
-it("OW.20 the four products share the current tab while the maker uses a new one", () => {
+it("the four products share the current tab while the maker uses a new one", () => {
 	for (const product of [
 		"cloudsoup",
 		"cloudballoon",
@@ -95,6 +100,55 @@ it("OW.20 the four products share the current tab while the maker uses a new one
 		assert.equal(maker.attributes.target, "_blank");
 		assert.equal(maker.attributes.rel, "noopener");
 	}
+});
+
+const renderFixtureBar = (test, markup, used) => {
+	const readFile = fs.readFileSync;
+	const replacement = test.mock.method(fs, "readFileSync", (file, ...args) =>
+		String(file).endsWith("/src/shared/navigation/site-bar.html")
+			? markup
+			: readFile(file, ...args),
+	);
+	test.after(() => {
+		replacement.mock.restore();
+		syncBuiltinESMExports();
+	});
+	syncBuiltinESMExports();
+
+	return renderBar("cloudsoup", { templatePath: PAGE_ASSETS.bar, used });
+};
+
+const CURRENT_PAGE_LINK = '<a href="../cloudsoup/index.html">Home</a>';
+
+it("records a locale key used only in the first part of a split word", (test) => {
+	const used = new Set();
+	const html = renderFixtureBar(
+		test,
+		CURRENT_PAGE_LINK +
+			'<span><span data-word="common.maker:first"></span></span>',
+		used,
+	);
+
+	assert.deepEqual(used, new Set(["common.maker"]));
+	assert.equal(readTextContent(listElements(html, "span")[0]), "Unknown");
+});
+
+it("relativizes asset links and HTML image sources without marking them as page links", (test) => {
+	const html = renderFixtureBar(
+		test,
+		CURRENT_PAGE_LINK +
+			'<a href="guide.svg">Guide</a><img src="../cloudsunset/index.html">',
+	);
+	const [page, asset] = listElements(html, "a");
+	const [image] = listElements(html, "img");
+
+	assert.equal(page.attributes["aria-current"], "page");
+	assert.equal(asset.attributes.href, "../shared/guide.svg");
+	assert.equal(asset.attributes["aria-current"], undefined);
+	assert.equal(asset.attributes["aria-label"], undefined);
+	assert.equal(image.attributes.src, "../cloudsunset/index.html");
+	assert.equal(image.attributes["aria-current"], undefined);
+	assert.equal(image.attributes["aria-label"], undefined);
 });
 
 const findBarLink = (html, product) =>

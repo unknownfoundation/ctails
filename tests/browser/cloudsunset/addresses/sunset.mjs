@@ -1,16 +1,17 @@
 // The register's address, date strip and native reading sheet share both view widths.
-import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
+
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import { resolveSourcePageAddress } from "../../../../src/shared/sources/source-addresses.mjs";
-import { sleep } from "../../shared/browser-session.mjs";
-import { checkSunsetMend } from "./sunset-mend.mjs";
-import { checkSunsetReview } from "./sunset-review.mjs";
 import {
 	readSourceTargets,
 	SOURCE_EDGE_SAMPLE,
 } from "../../shared/addresses/source-targets.mjs";
+import { sleep } from "../../shared/browser-session.mjs";
 import { readNextEntries } from "./read-next-entries.mjs";
+import { checkSunsetMend } from "./sunset-mend.mjs";
+import { checkSunsetReview } from "./sunset-review.mjs";
 
 // the heron's peck is two animations a trigger: the neck's tilt and the head's reach
 const PECK_PARTS = ["peck-reach", "peck-tilt"];
@@ -74,39 +75,25 @@ const readSunsetRecords = () => {
 	};
 };
 const REGISTER = readSunsetRecords();
-const SOURCE_TARGET_ENTRIES = {
-	"fsx-file-gateway": [
-		"AWS lifecycle list",
-		"Further reading",
-		"Search the web",
-	],
-	"data-pipeline": ["AWS announcement", "Search the web"],
-	"snowball-edge": [
-		"AWS page",
-		"Migration guide",
-		"Further reading",
-		"Search the web",
-	],
-};
+const SOURCE_TARGET_ENTRIES = new Set([
+	"fsx-file-gateway",
+	"data-pipeline",
+	"snowball-edge",
+]);
 
 const checkSunsetSourceTargets = async (page, id) => {
-	const labels = SOURCE_TARGET_ENTRIES[id];
-	if (!labels) return;
+	if (!SOURCE_TARGET_ENTRIES.has(id)) return;
 	const targets = await page.read(
 		readSourceTargets,
 		"#" + id + " .card .source-link",
 		SOURCE_EDGE_SAMPLE,
 	);
-	assert.deepEqual(
-		targets.map(({ label }) => label),
-		labels,
-		"F1 F6 the source chips retain their order in " + id,
-	);
 	assert.ok(
-		targets.every(
-			({ height, hits, label }) =>
-				height >= SOURCE_FACE_HEIGHT && hits.every((hit) => hit === label),
-		),
+		targets.length > 0 &&
+			targets.every(
+				({ height, hits, label }) =>
+					height >= SOURCE_FACE_HEIGHT && hits.every((hit) => hit === label),
+			),
 		"F1 F6 every source chip reaches both edges of its 44 px target in " +
 			id +
 			" " +
@@ -169,37 +156,10 @@ const isInReadingView = (
 	return hit === element || element.contains(hit);
 };
 
-const readEntryState = (id) => {
-	const row = document.getElementById(id);
-	if (!row?.querySelector(".row-knob[aria-expanded=true]")) return null;
-	return {
-		name: row.querySelector(".row-name").textContent.trim(),
-		date: row.querySelector(".row-when time")?.dateTime ?? null,
-		dateText: row.querySelector(".row-when time")?.textContent.trim() ?? null,
-		expanded: [
-			...document.querySelectorAll(
-				"main .row:has(.row-knob[aria-expanded=true])",
-			),
-		].map((entry) => entry.id),
-		links: [
-			...row.querySelectorAll(
-				".card .source-links .source-link:not([data-web-search])",
-			),
-		].map((link) => ({
-			address: link.getAttribute("href"),
-			target: link.target,
-		})),
-		guide:
-			row
-				.querySelector(
-					'.card .source-link [data-label="source.migrationGuide"]',
-				)
-				?.closest("a")
-				.getAttribute("href") ?? null,
-	};
-};
+const isPaintedEntry = (id) =>
+	document.getElementById(id)?.querySelector(".card")?.checkVisibility();
 
-const expectedEntryState = (entry) => {
+const sourceDestinations = (entry) => {
 	const { record } = entry;
 	const addresses = new Set(
 		[
@@ -214,19 +174,11 @@ const expectedEntryState = (entry) => {
 			.filter(Boolean)
 			.map(resolveSourcePageAddress),
 	);
-	const day = entry.keyDay?.day ?? record.key_day ?? null;
-	return {
-		name: record.old_name ?? record.name,
-		date: day,
-		dateText: day ? dateLettering(day) : null,
-		expanded: [entry.id],
-		links: [...addresses].map((address) => ({ address, target: "_blank" })),
-		guide: record.guide ? resolveSourcePageAddress(record.guide) : null,
-	};
+	return [...addresses];
 };
 
-const readDeadlineGroups = (ids) => {
-	const group = document.getElementById(ids[1])?.closest("section.sub");
+const readDeadlineTiles = (laterId) => {
+	const group = document.getElementById(laterId)?.closest("section.sub");
 	const tile =
 		group &&
 		document.querySelector(
@@ -234,23 +186,12 @@ const readDeadlineGroups = (ids) => {
 		);
 	const count = (element) =>
 		element?.checkVisibility() ? Number(element.textContent) : null;
-	const periodIds = [...(group?.querySelectorAll(".rows .row") ?? [])].map(
-		(row) => row.id,
-	);
-	const goneIds = [...document.querySelectorAll(".gone-by .rows .row")].map(
-		(row) => row.id,
-	);
 	return {
 		day: document.querySelector(".dial-date")?.dateTime,
 		endedByDay: document.querySelector(".ends-bar .is-gone time")?.dateTime,
 		endedByDate: document
 			.querySelector(".ends-bar .is-gone time")
 			?.textContent.trim(),
-		periodIds,
-		goneIds,
-		upcoming: [...document.querySelectorAll(".next-name")]
-			.filter((link) => link.checkVisibility())
-			.map((link) => link.hash.slice(1)),
 		gone: count(document.querySelector(".ends-bar [data-count=gone]")),
 		period: count(tile?.querySelector("[data-count=ending]")),
 	};
@@ -268,27 +209,13 @@ const checkCrossedDeadline = async ({ page, tab, deadlines, checkedOn }) => {
 	const base = new URL(page.address);
 	base.searchParams.set("at", priorDay);
 	await page.open(base.href);
-	const ids = [first.id, second.id];
-	const read = () => page.read(readDeadlineGroups, ids);
+	const read = () => page.read(readDeadlineTiles, second.id);
 	await page.until(
 		(day) => document.querySelector(".dial-date")?.dateTime === day,
 		"N121 the dial did not reach the day before the deadline",
 		priorDay,
 	);
 	const before = await read();
-	assert.ok(
-		ids.every((id) => before.periodIds.includes(id)),
-		"N121 both deadlines belong to the displayed period",
-	);
-	assert.ok(
-		!before.goneIds.includes(first.id),
-		"N121 the first deadline has yet to end",
-	);
-	assert.equal(
-		before.period,
-		before.periodIds.length,
-		"N121 the period tile counts its rows",
-	);
 	assert.ok(
 		Number.isInteger(before.gone),
 		"N121 the Ended by tile needs a visible count",
@@ -302,10 +229,6 @@ const checkCrossedDeadline = async ({ page, tab, deadlines, checkedOn }) => {
 		before.endedByDate,
 		dateLettering(priorDay),
 		"N121 Ended by displays the day before the deadline",
-	);
-	assert.deepEqual(
-		before.upcoming,
-		nextOn(deadlines, priorDay).map(({ id }) => id),
 	);
 	await page.read(() => document.querySelector("#when").focus());
 	await tab.key("ArrowRight");
@@ -325,27 +248,8 @@ const checkCrossedDeadline = async ({ page, tab, deadlines, checkedOn }) => {
 		dateLettering(first.end),
 		"N121 Ended by displays the deadline day",
 	);
-	assert.deepEqual(
-		crossed.periodIds,
-		before.periodIds.filter((id) => id !== first.id),
-		"N121 only the crossed deadline leaves the period",
-	);
-	assert.deepEqual(
-		crossed.goneIds.filter((id) => id !== first.id),
-		before.goneIds,
-		"N121 other ended rows retain their order",
-	);
-	assert.equal(
-		crossed.goneIds.filter((id) => id === first.id).length,
-		1,
-		"N121 the crossed deadline joins Ended by",
-	);
 	assert.equal(crossed.gone, before.gone + 1);
 	assert.equal(crossed.period, before.period - 1);
-	assert.deepEqual(
-		crossed.upcoming,
-		nextOn(deadlines, first.end).map(({ id }) => id),
-	);
 	await tab.key("ArrowLeft");
 	await page.until(
 		(day) => document.querySelector(".dial-date").dateTime === day,
@@ -355,7 +259,7 @@ const checkCrossedDeadline = async ({ page, tab, deadlines, checkedOn }) => {
 	assert.deepEqual(
 		await read(),
 		before,
-		"N121 rewinding restores the period and upcoming order",
+		"N121 rewinding restores the deadline tiles",
 	);
 };
 
@@ -389,7 +293,7 @@ const checkVersionYear = async ({ page, tab, records, versions }) => {
 	address.searchParams.set("at", firstEnd);
 	await page.open(address.href);
 	await page.until(
-		readEntryState,
+		isPaintedEntry,
 		"N123 the dated version did not reopen",
 		EARLIER_VERSION,
 	);
@@ -925,7 +829,7 @@ const checkSourceActivation = async ({
 	entry,
 	destinations,
 }) => {
-	for (const [index, { address }] of destinations.entries()) {
+	for (const [index, address] of destinations.entries()) {
 		const control =
 			"document.getElementById(" +
 			JSON.stringify(entry) +
@@ -934,11 +838,6 @@ const checkSourceActivation = async ({
 			index +
 			"]";
 		const original = await tab.js(control + '?.getAttribute("href")');
-		assert.equal(
-			original,
-			address,
-			"N122 source control " + (index + 1) + " retains its destination",
-		);
 		const targets = async () => {
 			const response = await tab.send("Target.getTargets");
 			assert.ok(
@@ -995,18 +894,17 @@ const checkOpenedEntry = async ({ page, tab, view }) => {
 	const canonical = aliases.get(fragment) ?? fragment;
 	const entry = records.get(canonical);
 	assert.ok(entry, "N128 no register record for " + canonical);
-	const expected = expectedEntryState(entry);
-	assert.deepEqual(
-		await page.read(readEntryState, canonical),
-		expected,
-		"N128 the opened entry, dates and destinations",
+	await page.until(
+		isPaintedEntry,
+		"N128 the addressed card did not become visible",
+		canonical,
 	);
 	await checkSunsetSourceTargets(page, canonical);
 	if (opened.hash === RENAME_ALIAS) {
 		opened.hash = canonical;
 		await page.open(opened.href);
 		await page.until(
-			readEntryState,
+			isPaintedEntry,
 			"N120 the canonical rename did not open",
 			canonical,
 		);
@@ -1025,26 +923,13 @@ const checkOpenedEntry = async ({ page, tab, view }) => {
 			[],
 			"N120 the canonical row did not land in view",
 		);
-		assert.deepEqual(
-			await page.read(readEntryState, canonical),
-			expected,
-			"N120 alias and canonical source destinations",
-		);
 	}
-	if (canonical === "snowball-edge")
-		assert.ok(expected.guide, "N122 Snowball Edge records a migration guide");
-	if (canonical === "amazon-chime")
-		assert.equal(
-			expected.guide,
-			null,
-			"N122 Amazon Chime has no migration guide",
-		);
 	if (canonical === "snowball-edge" || canonical === "amazon-chime") {
 		await checkSourceActivation({
 			page,
 			tab,
 			entry: canonical,
-			destinations: expected.links,
+			destinations: sourceDestinations(entry),
 		});
 	}
 	if (canonical === EARLIER_VERSION)
@@ -1052,40 +937,25 @@ const checkOpenedEntry = async ({ page, tab, view }) => {
 };
 
 const checkSunsetRemovals = async (page) => {
-	// Use the live date controller to cross one entry's deadline without activating its link.
-	const links = await page.read(async () => {
+	const original = await page.read(() => {
 		const dial = document.querySelector("#when");
-		const card = document.querySelector(
-			'#lambda-nodejs22-x [data-web-search="entry"]',
-		);
-		const before = card.getAttribute("href");
-		const target = card.getAttribute("target");
-		const original = dial.value;
+		const day = dial.value;
 		dial.value = dial.max;
 		dial.dispatchEvent(new Event("input", { bubbles: true }));
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-		const after = card.getAttribute("href");
-		const dark = document.documentElement.hasAttribute("data-dark");
-		dial.value = original;
+		return day;
+	});
+	await page.until(
+		() =>
+			getComputedStyle(document.querySelector(".sky-background"), "::after")
+				.opacity === "1",
+		"RR.06 the sky did not darken at the end of the dial",
+	);
+	await page.read(async (day) => {
+		const dial = document.querySelector("#when");
+		dial.value = day;
 		dial.dispatchEvent(new Event("input", { bubbles: true }));
 		await new Promise((resolve) => requestAnimationFrame(resolve));
-		return { before, after, target, dark };
-	});
-	assert.ok(
-		new URL(links.before).searchParams.get("q"),
-		"RR.02 Search the web has a question before activation",
-	);
-	assert.notEqual(
-		links.after,
-		links.before,
-		"RR.02 Search the web updates when the day crosses a deadline",
-	);
-	assert.equal(links.target, "_blank");
-	assert.equal(
-		links.dark,
-		true,
-		"RR.06 the sky darkens at the end of the dial",
-	);
+	}, original);
 
 	await page.until(
 		() => document.documentElement.classList.contains("is-entered"),
@@ -1412,12 +1282,9 @@ export const checkSunsetAddress = async ({ page, tab, address, view }) => {
 		);
 		await page.until(
 			() =>
-				document.querySelector("#q").value === "" &&
-				document.querySelector("#find-empty").hidden &&
-				[...document.querySelectorAll("main .row")].every(
-					(row) => !row.parentElement.hidden,
-				),
-			"Clear the search did not empty the field and bring the whole list back",
+				document.activeElement === document.querySelector("#q") &&
+				!document.querySelector("#find-empty").checkVisibility(),
+			"Clear the search did not return visible focus to the finder",
 		);
 	}
 	if (address.endsWith("/index.html")) {

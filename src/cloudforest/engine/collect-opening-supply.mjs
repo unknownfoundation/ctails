@@ -1,0 +1,54 @@
+export function listCollectIcons(questions) {
+	return [
+		...new Set(
+			questions
+				.filter((question) => question.hasServiceIcon)
+				.map((question) => question.service),
+		),
+	].sort();
+}
+
+// Shuffling changes the names on the lists and spares, while every seat keeps the same eligibility counts.
+export function buildCollectOpeningSupply({ icons, seats, entries, rule }) {
+	if (icons.length < entries) return null;
+	const lists = Array.from({ length: seats }, (_, seat) =>
+		Array.from(
+			{ length: entries },
+			(_, entry) => icons[(seat * entries + entry) % icons.length],
+		),
+	);
+	const spares = icons.filter(
+		(service) => !lists.some((list) => list.includes(service)),
+	);
+	return { lists, spares, needsMoreSpares: areMoreSparesNeeded(rule, lists) };
+}
+
+export function calculateCollectDeckCounts(rule, lists) {
+	const entries = lists.flat();
+	const listed = entries.length * rule.entryCopies + rule.jokerCount;
+	const count = listed + lists.length * rule.spareCardsPerSeat;
+	// Old saves can hold a whole spare hand per seat. Their cards stay in play until the game ends.
+	if (!rule.restrictOpeningHand || new Set(entries).size === entries.length)
+		return [count];
+	const savedCount = listed + calculateSavedSpareCount(rule, lists.length);
+	return areMoreSparesNeeded(rule, lists) ? [savedCount] : [count, savedCount];
+}
+
+function areMoreSparesNeeded(rule, lists) {
+	const entries = lists.flat();
+	const spares = lists.length * rule.spareCardsPerSeat;
+	// Every earlier hand can take from this seat's eligible cards. The deal must work in any shuffled order.
+	return (
+		rule.restrictOpeningHand &&
+		lists.some((list, seat) => {
+			const otherCards =
+				entries.filter((service) => !list.includes(service)).length *
+				rule.entryCopies;
+			return spares + otherCards < (seat + 1) * rule.handSize;
+		})
+	);
+}
+
+export function calculateSavedSpareCount(rule, seats) {
+	return seats * Math.max(rule.spareCardsPerSeat, rule.handSize);
+}

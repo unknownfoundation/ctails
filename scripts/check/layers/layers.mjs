@@ -6,6 +6,8 @@ import { FOREST_FEATURE_VIEW_PATH, rolesByFile } from "./settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
+import { SCREEN_STANDARD } from "../../shared/config/screen-standard.mjs";
+import { readScreenReads } from "./read-screen-reads.mjs";
 import { join } from "node:path";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import {
@@ -74,7 +76,7 @@ const LIVE_MEMBERS = new Map([
 	["Math", "random"],
 ]);
 const FEATURE_PATH =
-	/^src\/[^/]+\/features\/[^/]+\/(?:(views|managers|consts)\/|[^/]+-(view|manager)\.mjs$)/;
+	/^src\/[^/]+\/features\/[^/]+\/(?:(engine|views|managers|consts)\/|[^/]+-(view|manager)\.mjs$)/;
 const DOMAIN_PATH = /^src\/[^/]+\/([^/]+)\//;
 const ROLES = {
 	pages: "build",
@@ -383,13 +385,17 @@ export const runLayers = (context) => {
 	for (const domain of domains) {
 		for (const path of listCheckFiles(domain, (name) => SCRIPT.test(name))) {
 			const file = resolveRelativePath(path);
+			const source = readFileText(path);
 			filesRead++;
 			for (const [line, message] of readBoundaryCrossings(
-				parseLexemes(readFileText(path)),
+				parseLexemes(source),
 				file,
 				{ folder: resolveSourceRole(file), resolveImportPath },
 			))
 				findings.add(`${file}:${line}: ${message}`);
+			if (SCREEN_STANDARD.sites.includes(file.split("/")[1]))
+				for (const finding of readScreenReads(source, file))
+					findings.add(finding);
 		}
 	}
 	return buildCheckReport("layers", findings, [

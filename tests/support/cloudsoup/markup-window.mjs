@@ -1,0 +1,279 @@
+import {
+	listMarkupNodes,
+	parse,
+	readAncestors,
+} from "../../../src/shared/build/html.mjs";
+import { matchesElement } from "./match-browser-element.mjs";
+
+function matches(node, selector) {
+	if (selector === "dialog:modal")
+		return node.name === "dialog" && node.hasAttribute("open");
+	return selector.split(",").some((alternative) => {
+		const [last, ...parents] = alternative.trim().split(/\s+/).reverse();
+		if (!matchesElement(node, last)) return false;
+		if (!parents.length) return true;
+		const [parent, ancestor] = parents;
+		return parent === ">"
+			? matches(node.parent, ancestor)
+			: [...readAncestors(node.parent)].some((node) =>
+					matchesElement(node, parent),
+				);
+	});
+}
+
+const nodeText = (node) =>
+	node.type === "text" ? node.text : node.childNodes.map(nodeText).join("");
+
+// `navigationType` is how the browser reached the page: a page opened anew is 'navigate', one the reader comes back to
+// is 'back_forward'
+export function markupWindow(
+	html,
+	state,
+	isNarrow,
+	navigationType,
+	searchIndex,
+) {
+	const document = parse(html);
+	const pending = [];
+	const location = new URL("https://example.test/" + state);
+	const events = new Map();
+	const rect = { top: 0, bottom: 0 };
+	function enable(node) {
+		if (node.type !== "element") return node;
+		const { attributes } = node;
+		node.childNodes = node.children;
+		const classes = new Set(attributes.class?.split(/\s+/) ?? []);
+		const listeners = new Map();
+		const insert = (child, before = null) => {
+			child.remove();
+			const index =
+				before === null
+					? node.childNodes.length
+					: node.childNodes.indexOf(before);
+			node.childNodes.splice(index, 0, child);
+			child.parent = node;
+		};
+		Object.defineProperties(node, {
+			id: {
+				get: () => attributes.id ?? "",
+				set: (id) => {
+					attributes.id = id;
+				},
+			},
+			open: { get: () => Object.hasOwn(attributes, "open") },
+			className: {
+				set: (value) => {
+					classes.clear();
+					value.split(" ").forEach((name) => {
+						classes.add(name);
+					});
+				},
+			},
+			hash: { get: () => new URL(attributes.href, location).hash },
+			parentNode: { get: () => node.parent },
+			parentElement: {
+				get: () => (node.parent?.name === "#document" ? null : node.parent),
+			},
+			children: {
+				get: () => node.childNodes.filter((child) => child.type === "element"),
+			},
+			firstChild: { get: () => node.childNodes[0] ?? null },
+			lastChild: { get: () => node.childNodes.at(-1) ?? null },
+			tagName: { get: () => node.name },
+			textContent: {
+				get: () => nodeText(node),
+				set: (text) => {
+					node.childNodes = [{ type: "text", text, parent: node }];
+				},
+			},
+			innerHTML: {
+				set: (value) => {
+					node.content = parse(value);
+					for (const child of [...listMarkupNodes(node.content)]) enable(child);
+				},
+			},
+			form: { get: () => node.closest("form") },
+		});
+		Object.assign(node, {
+			hidden: Object.hasOwn(attributes, "hidden"),
+			value: attributes.value ?? "",
+			dataset: Object.fromEntries(
+				Object.entries(attributes)
+					.filter(([name]) => name.startsWith("data-"))
+					.map(([name, value]) => [
+						name
+							.slice(5)
+							.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()),
+						value,
+					]),
+			),
+			classList: {
+				add: (name) => classes.add(name),
+				remove: (name) => classes.delete(name),
+				contains: (name) => classes.has(name),
+				toggle(name, on = !classes.has(name)) {
+					if (on) classes.add(name);
+					else classes.delete(name);
+				},
+			},
+			style: { setProperty() {}, removeProperty() {} },
+			contains: (other) => [...readAncestors(other)].includes(node),
+			appendChild: insert,
+			insertBefore: insert,
+			prepend: (child) => insert(child, node.firstChild),
+			append: (...children) =>
+				children.forEach((child) => {
+					insert(child);
+				}),
+			replaceChildren: () => {
+				node.childNodes.length = 0;
+			},
+			remove() {
+				if (node.parent)
+					node.parent.childNodes.splice(
+						node.parent.childNodes.indexOf(node),
+						1,
+					);
+				node.parent = null;
+			},
+			getAttribute: (name) => attributes[name] ?? null,
+			setAttribute: (name, value) => {
+				attributes[name] = String(value);
+			},
+			removeAttribute: (name) => {
+				delete attributes[name];
+			},
+			hasAttribute: (name) => Object.hasOwn(attributes, name),
+			toggleAttribute: (name, force = !Object.hasOwn(attributes, name)) => {
+				if (force) attributes[name] = "";
+				else delete attributes[name];
+				return force;
+			},
+			showModal() {
+				attributes.open = "";
+			},
+			close() {
+				delete attributes.open;
+				for (const listener of listeners.get("close") ?? [])
+					pending.push(Promise.resolve().then(listener));
+			},
+			getBoundingClientRect: () => rect,
+			scrollIntoView() {},
+			querySelector: (selector) => node.querySelectorAll(selector)[0] ?? null,
+			querySelectorAll: (selector) =>
+				[...listMarkupNodes(node)]
+					.slice(1)
+					.filter((child) => matches(child, selector)),
+			closest: (selector) =>
+				[...readAncestors(node)].find((child) => matches(child, selector)) ??
+				null,
+			matches: (selector) => matches(node, selector),
+			addEventListener(type, listener) {
+				listeners.set(type, [...(listeners.get(type) ?? []), listener]);
+			},
+			removeEventListener(type, listener) {
+				listeners.set(
+					type,
+					(listeners.get(type) ?? []).filter(
+						(registered) => registered !== listener,
+					),
+				);
+			},
+			emit(type, event = {}) {
+				for (const listener of listeners.get(type) ?? []) listener(event);
+			},
+			focus() {
+				document.activeElement = node;
+				for (const listener of listeners.get("focus") ?? [])
+					pending.push(listener());
+			},
+		});
+		return node;
+	}
+	for (const node of [...listMarkupNodes(document)]) enable(node);
+	Object.assign(document, {
+		documentElement: document.querySelector("html"),
+		body: document.querySelector("body"),
+		getElementById: (id) =>
+			[...listMarkupNodes(document)].find((node) => node.id === id) ?? null,
+		createElement: (name) =>
+			enable({
+				type: "element",
+				name,
+				attributes: {},
+				children: [],
+				parent: null,
+			}),
+		click: (target) => {
+			const event = {
+				target,
+				button: 0,
+				defaultPrevented: false,
+				preventDefault() {
+					this.defaultPrevented = true;
+				},
+			};
+			for (const listener of documentListeners.get("click") ?? [])
+				listener(event);
+			return !event.defaultPrevented;
+		},
+	});
+	const documentListeners = new Map();
+	document.addEventListener = (type, listener) =>
+		documentListeners.set(type, [
+			...(documentListeners.get(type) ?? []),
+			listener,
+		]);
+	document.emit = (type, event) => {
+		for (const listener of documentListeners.get(type) ?? []) listener(event);
+	};
+	const window = {
+		document,
+		location,
+		console,
+		URLSearchParams,
+		Node: { DOCUMENT_POSITION_PRECEDING: 2 },
+		MutationObserver: class {
+			observe() {}
+		},
+		Element: class {
+			static [Symbol.hasInstance](node) {
+				return node?.type === "element";
+			}
+		},
+		history: {
+			replaceState(_data, _unused, address) {
+				location.href = new URL(address, location).href;
+			},
+			pushState(_data, _unused, address) {
+				location.href = new URL(address, location).href;
+			},
+		},
+		innerHeight: 800,
+		scrollY: 0,
+		scrolls: [],
+		scrollTo(...position) {
+			this.scrolls.push(position);
+		},
+		performance: { getEntriesByType: () => [{ type: navigationType }] },
+		getComputedStyle: () => ({
+			fontSize: "16px",
+			getPropertyValue: () => "0px",
+		}),
+		matchMedia: (_query) => ({ matches: isNarrow, addEventListener() {} }),
+		requestAnimationFrame: (callback) => pending.push(callback()),
+		setTimeout() {},
+		addEventListener: (type, callback) =>
+			events.set(type, [...(events.get(type) ?? []), callback]),
+		notices: { show() {}, withdraw() {}, controls: () => [] },
+		CTales: {
+			parts: {
+				start: () => ({
+					retry: async () => ({ state: "ready", content: searchIndex }),
+				}),
+			},
+		},
+	};
+	window.window = window;
+	return { window, document, events, pending };
+}

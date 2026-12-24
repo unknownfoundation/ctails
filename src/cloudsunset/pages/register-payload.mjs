@@ -1,19 +1,22 @@
 // The register data and words the browser reads.
 import { listWebSearchDatedEntryWords } from "../../shared/build/web-search-words.mjs";
-import { ENTRY_IDS_BY_ANCHOR } from "./read-register.mjs";
-import { MONTH_NAMES } from "../features/register/views/date-text.mjs";
-import { WINDOW_SPAN_DAYS, WINDOW_START } from "./register-model.mjs";
-import { compareOrdered } from "../engine/calendar.mjs";
 import { WEB_SEARCH_ENABLED } from "../../shared/sources/web-search-config.mjs";
-import { SITE_CONFIG } from "./page-settings.mjs";
+import { compareOrdered } from "../engine/calendar.mjs";
+import { MONTH_NAMES } from "./date-text.mjs";
 import { readRawWord } from "./locales.mjs";
+import { SITE_CONFIG } from "./page-settings.mjs";
+import { ENTRY_IDS_BY_ANCHOR } from "./read-register.mjs";
+import { WINDOW_SPAN_DAYS, WINDOW_START } from "./register-model.mjs";
 
 // the words the script writes, keyed as it reads them: its name, the key, the form
+const DATE_WORD_KEYS = {
+	ends: "row.ends",
+	ended: "status.ended",
+	periodEnds: "group.ends",
+	periodEnded: "group.ended",
+};
 const SCRIPT_WORDS = [
-	["ends", "row.ends", "one"],
-	["ended", "status.ended", "one"],
-	["periodEnds", "group.ends", "one"],
-	["periodEnded", "group.ended", "one"],
+	...Object.entries(DATE_WORD_KEYS).map(([name, key]) => [name, key, "one"]),
 	["inOneDay", "days.left", "one"],
 	["inDays", "days.left", "many"],
 	["goneBy", "group.goneBy", "one"],
@@ -86,12 +89,7 @@ export function serializeRegisterPayload(checkedOn, standing) {
 			first: g.first,
 			last: g.last,
 		})),
-		keys: {
-			ends: "row.ends",
-			ended: "status.ended",
-			periodEnds: "group.ends",
-			periodEnded: "group.ended",
-		},
+		keys: DATE_WORD_KEYS,
 		anchors: { ...ENTRY_IDS_BY_ANCHOR },
 	};
 	for (const [name, key, form] of SCRIPT_WORDS)

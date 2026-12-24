@@ -1,12 +1,9 @@
 // Prepare the AWS source and licence credits separately from the About composition.
 import { renderBundledCredits } from "../../shared/windows/credits.mjs";
+import { renderNamedSource, renderOutwardLink } from "./entry-sources.mjs";
+import { readRawWord, renderLabelledWord, renderWord } from "./locales.mjs";
 import { SITE_CONFIG } from "./page-settings.mjs";
 import { ABOUT_RECORD } from "./read-register.mjs";
-import {
-	renderNamedSource,
-	renderOutwardLink,
-} from "../features/register/views/entry-sources.mjs";
-import { renderLabelledWord, readRawWord, renderWord } from "./locales.mjs";
 
 const PRODUCT = SITE_CONFIG.productId;
 export const renderAwsReference = (address, label) =>

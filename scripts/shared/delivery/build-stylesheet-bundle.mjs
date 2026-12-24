@@ -1,10 +1,11 @@
 // Resolve named media queries in entry order so concurrent bundling cannot change their meaning.
-import { isTokenFile } from "../repository/source-entries.mjs";
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+
 import { realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import { build } from "esbuild";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
+import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+import { isTokenFile } from "../repository/source-entries.mjs";
 
 const CSS_IMPORT_AT_RULE = /@import\b/i;
 const EMBEDDED_OR_REMOTE_URL = /^(data|https?):/i;
@@ -13,7 +14,7 @@ const STYLE_INPUT_EXTENSION = /\.(?:css|json|mjs)$/;
 const IMPORT = /\s*@import\s+["'](\.{1,2}\/[^"'\r\n]+)["']\s*;/gy;
 const QUERY = /^--q-[a-z-]+$/;
 const NAMED_QUERY = /\((--q-[a-z-]+)\)/g;
-const MEDIA_QUERY = /@media ([^{]+)/g;
+const STYLESHEET_QUERY = /@(media|container) ([^{]+)/g;
 
 const parseStylesheetEntry = (sources, entry, tokenSuffixes) => {
 	const contents = sources.read(entry, "utf8");
@@ -46,8 +47,8 @@ export const listStylesheetSourcePaths = (root, entry, tokenSuffixes) => {
 		.paths;
 };
 
-const resolveMediaQuery = (media, file, queries) => {
-	return media.replace(NAMED_QUERY, (_match, name) => {
+const resolveQuery = (condition, file, queries) => {
+	return condition.replace(NAMED_QUERY, (_match, name) => {
 		if (!queries.has(name))
 			throw new Error(
 				`css: ${file} names the query ${name}, which no tokens file before it holds`,
@@ -57,6 +58,20 @@ const resolveMediaQuery = (media, file, queries) => {
 	});
 };
 
+const readConditionTokens = (sources, { $conditions, $group }) => {
+	const record = readSourceRecord(sources.read($conditions, "utf8"));
+	if (!$group)
+		return record.map(({ name, predicate }) => ({
+			name: "--" + name,
+			$value: predicate,
+		}));
+
+	const declared = record.items.find(({ group }) => group === $group)?.tokens;
+	if (!declared)
+		throw new Error(`css: ${$conditions} has no condition group ${$group}`);
+	return declared;
+};
+
 const renderTokens = (sources, file, queries) => {
 	const { items } = readSourceRecord(sources.read(file, "utf8"));
 	const blocks = [];
@@ -64,14 +79,7 @@ const renderTokens = (sources, file, queries) => {
 	for (const item of items) {
 		if (item.$comment !== undefined) continue;
 		const tokens = item.tokens.flatMap((token) =>
-			token.$conditions
-				? readSourceRecord(sources.read(token.$conditions, "utf8")).map(
-						({ name, predicate }) => ({
-							name: "--" + name,
-							$value: predicate,
-						}),
-					)
-				: [token],
+			token.$conditions ? readConditionTokens(sources, token) : [token],
 		);
 		const declarations = [];
 		for (const token of tokens) {
@@ -82,7 +90,7 @@ const renderTokens = (sources, file, queries) => {
 		const block = `${item.selector} {\n${declarations.join("\n")}\n}`;
 		blocks.push(
 			item.media
-				? `@media ${resolveMediaQuery(item.media, file, queries)} {\n${block}\n}`
+				? `@media ${resolveQuery(item.media, file, queries)} {\n${block}\n}`
 				: block,
 		);
 	}
@@ -96,9 +104,9 @@ const readCheckedStylesheet = (sources, file, { queries, tokenSuffixes }) => {
 		: sources
 				.read(file, "utf8")
 				.replace(
-					MEDIA_QUERY,
-					(_match, media) =>
-						`@media ${resolveMediaQuery(media, file, queries)}`,
+					STYLESHEET_QUERY,
+					(_match, rule, condition) =>
+						`@${rule} ${resolveQuery(condition, file, queries)}`,
 				);
 	const bare = contents.replace(/\/\*[\s\S]*?\*\//g, "");
 

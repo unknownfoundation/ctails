@@ -1,23 +1,22 @@
 // A link out (to AWS, to the maker, to Cloud Sunset): a new tab, the leaving mark, and the words for a screen reader,
 // a space before them in the link's own text so they copy and are read apart.
+import { NEW_TAB_ATTRIBUTES } from "../../shared/markup/link-target.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
 import { renderLabelledWord, renderWord } from "./locales.mjs";
-
-const OUT = ` target="_blank" rel="noopener"`;
 
 const leavingIcon = '<span class="out" aria-hidden="true"></span>';
 const renderLeavingMark = () =>
 	` ${renderLabelledWord("common.newTab", { attrs: ' class="visually-hidden"' })}${leavingIcon}`;
 
 const renderOutwardLink = (href, inner) =>
-	`<a href="${formatHtmlText(href)}"${OUT}>${inner}${renderLeavingMark()}</a>`;
+	`<a href="${formatHtmlText(href)}"${NEW_TAB_ATTRIBUTES}>${inner}${renderLeavingMark()}</a>`;
 
 // A link inside a translated sentence keeps its new-tab hint in the accessible name.
 function renderNamedOutwardLink(href, key, { labelAttrs } = {}) {
 	const label = renderWord("format.external", {
 		fill: { name: renderWord(key), newTab: renderWord("common.newTab") },
 	});
-	return `<a href="${formatHtmlText(href)}"${OUT} aria-label="${label}">${renderLabelledWord(key, { attrs: labelAttrs })} ${leavingIcon}</a>`;
+	return `<a href="${formatHtmlText(href)}"${NEW_TAB_ATTRIBUTES} aria-label="${label}">${renderLabelledWord(key, { attrs: labelAttrs })} ${leavingIcon}</a>`;
 }
 
 export { renderNamedOutwardLink, renderOutwardLink, renderLeavingMark };

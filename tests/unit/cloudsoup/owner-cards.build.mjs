@@ -1,16 +1,17 @@
 // The owners' four changes to the information and links inside a service card.
-import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
+
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/pages/paths.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import {
+	listMarkupNodes,
 	parse,
 	readTextContent,
-	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
-import { built, cardArticle } from "./page-records.mjs";
+import { built, cardArticle } from "../../support/cloudsoup/page-records.mjs";
 
 const s3 = AREAS.find((area) => area.id === "storage").services.find(
 	(card) => card.id === "amazon-s3",
@@ -51,6 +52,20 @@ it("OW.02 card prose keeps the words of in-card jumps in plain text", () => {
 	assert.match(subjects.map(readTextContent).join("\n"), /Object Lock/);
 	assert.match(subjects.map(readTextContent).join("\n"), /Storage classes/);
 });
+
+for (const [areaId, id] of [
+	["migration", "aws-transform"],
+	["storage", "amazon-efs"],
+]) {
+	it(`${id} has no inline jumps in its running text`, () => {
+		const area = AREAS.find((candidate) => candidate.id === areaId);
+		const service = area.services.find((candidate) => candidate.id === id);
+		const links = card(areaId, service).filter(
+			(node) => node.name === "a" && has(node, "to"),
+		);
+		assert.deepEqual(links, []);
+	});
+}
 
 it("OW.03 each retired S3 feature names the feature once and links to Sunset", () => {
 	const notices = s3Nodes().filter(
@@ -118,3 +133,28 @@ it("OW.04 every Soup Search the web button has its outward mark", () => {
 		),
 	);
 });
+
+for (const [serviceId, count] of [
+	["amazon-workspaces", 3],
+	["amazon-timestream", 1],
+]) {
+	it(`names each built ${serviceId} retirement link by its individual part`, () => {
+		const area = AREAS.find(({ services }) =>
+			services.some(({ id }) => id === serviceId),
+		);
+		const service = area.services.find(({ id }) => id === serviceId);
+		assert.equal(service.partNotes.length, count);
+		const links = card(area.id, service).filter(
+			(node) =>
+				node.name === "a" &&
+				has(node, "source-link") &&
+				has(node.parent, "is-part"),
+		);
+		assert.deepEqual(
+			links.map(readTextContent),
+			service.partNotes.map(() => "Cloud Sunset"),
+		);
+		for (const [index, note] of service.partNotes.entries())
+			assert.ok(links[index].attributes["aria-label"].includes(note.name.text));
+	});
+}

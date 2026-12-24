@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderNoticeHost } from "../../../../src/shared/windows/render-notice-host.mjs";
-import { listElements, readTextContent } from "../read-family-markup.mjs";
+import {
+	listElements,
+	readTextContent,
+} from "../../../support/shared/read-family-markup.mjs";
 
 it("renders raw notice words as text and keeps quote marks inside the close label", () => {
 	const html = renderNoticeHost((key) => {

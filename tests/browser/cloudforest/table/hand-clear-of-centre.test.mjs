@@ -35,7 +35,7 @@ const ROUNDING = 1;
 // the least step shows every corner tab whole
 const { leastStepShare: LEAST_STEP_SHARE } = readSourceRecord(
 	readFileSync(
-		resolveSourceUrl("src/cloudforest/config/table-layout.mjs"),
+		resolveSourceUrl("src/cloudforest/config/table-layout/table.mjs"),
 		"utf8",
 	),
 );

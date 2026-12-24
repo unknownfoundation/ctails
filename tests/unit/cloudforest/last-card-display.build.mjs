@@ -1,16 +1,16 @@
 // Last card instructions couple the browser's owl prompt with the table display.
-import { runForestModules } from "./module-probe.mjs";
+import { runForestModules } from "../../support/cloudforest/module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
 import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { tableSceneFor } from "./scene-fixture.mjs";
+import { tableSceneFor } from "../../support/cloudforest/scene-fixture.mjs";
 import {
 	LAST_CARD_JOKER,
 	questionCardEffect,
-} from "../../../src/cloudforest/engine/games/last-card-effect.mjs";
-import { lastCardBoard } from "../../../src/cloudforest/features/table/views/last-card-board.mjs";
-import { hand, lastCardTable } from "./sheet-table.mjs";
+} from "../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
+import { drawLastCardBoard as lastCardBoard } from "../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
+import { hand, lastCardTable } from "../../support/cloudforest/sheet-table.mjs";
 
 const cone = ["number", "cone"];
 const leaf = ["number", "leaf"];

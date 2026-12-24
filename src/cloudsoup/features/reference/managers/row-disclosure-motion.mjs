@@ -1,32 +1,23 @@
-// Read the following rows before disclosure changes their vertical positions.
-import { main, $$, foot } from "../../../adapters/reference-page.mjs";
+// Measure the following rows before the disclosure moves them, then animate from their former position.
+import {
+	finishRowShift,
+	startRowShift,
+} from "../views/row-disclosure-view.mjs";
 
-export function measureFollowingRows(row, isAnimated) {
-	const list = row.closest(".area-view") || main;
-	const below = isAnimated
-		? $$(".rows > li", list)
-				.filter(
-					(li) =>
-						li.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_PRECEDING,
-				)
-				.concat(foot)
-		: [];
-	const before = below.map((element) => element.getBoundingClientRect().top);
-	return { below, before };
+export function measureFollowingRows(layout, row, isAnimated) {
+	if (!isAnimated) return [];
+	return layout.followingRows(row).map((element) => ({
+		element,
+		top: layout.bounds(element).top,
+	}));
 }
 
-export function animateFollowingRows({ below, before }) {
-	below.forEach((element, i) => {
-		const displacement = before[i] - element.getBoundingClientRect().top;
-		if (!displacement) return;
-		element.style.transition = "none";
-		element.style.transform = "translateY(" + displacement + "px)";
-		element.getBoundingClientRect();
-		element.style.transition = "transform var(--dur-open) var(--e-out)";
-		element.style.transform = "";
-		element.addEventListener("transitionend", function off() {
-			element.style.transition = "";
-			element.removeEventListener("transitionend", off);
-		});
-	});
+export function animateFollowingRows(layout, before) {
+	for (const { element, top } of before) {
+		const shift = top - layout.bounds(element).top;
+		if (!shift) continue;
+		startRowShift(element, shift);
+		layout.bounds(element);
+		finishRowShift(element);
+	}
 }

@@ -3,7 +3,7 @@ import { DECK } from "./page-settings.mjs";
 import { forest } from "./page-data.mjs";
 import { rankFactsByRank } from "./content.mjs";
 import { JOKER_KIND_ID, NUMBER_KIND } from "../engine/deck/deck-vocabulary.mjs";
-import { calculateFlashPoints } from "../engine/games/game-flash.mjs";
+import { calculateFlashPoints } from "../features/table/table.mjs";
 
 const PRINTED_QUESTION_SUITS = {
 	cone: "what",

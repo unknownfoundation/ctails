@@ -134,6 +134,23 @@ it("reports missing fields and unnamed fields without rejecting named properties
 	]);
 });
 
+it("names an extra field when the schema forbids additional properties and declares none", () => {
+	assert.deepEqual(
+		requireValidRecord(
+			{ type: "object", additionalProperties: false },
+			{ extra: 1 },
+		),
+		['$: holds "extra", which the schema does not name'],
+	);
+});
+
+it("accepts an empty object when the schema forbids additional properties and declares none", () => {
+	assert.deepEqual(
+		requireValidRecord({ type: "object", additionalProperties: false }, {}),
+		[],
+	);
+});
+
 it("checks array size, the prefix member and subsequent members at their own paths", () => {
 	const schema = {
 		type: "array",

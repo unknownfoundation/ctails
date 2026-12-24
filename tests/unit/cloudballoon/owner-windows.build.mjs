@@ -9,12 +9,12 @@ const html = readFileSync(new URL("index.html", dir), "utf8");
 const css = readFileSync(new URL("cloudballoon.css", dir), "utf8");
 const has = (node, name) => node.attributes?.class?.split(" ").includes(name);
 
-it("OW.05 the question card uses the same inset above and below", () => {
+it("the question card uses the same inset above and below", () => {
 	const rule = css.match(/\.question \.card\.card-surface\s*\{([^}]+)\}/);
 	assert.match(rule?.[1] ?? "", /padding-block:\s*var\(--section-gap\)/);
 });
 
-it("OW.06 the answer has its reading above the footer, which stays at the foot of the screen", () => {
+it("the answer has its reading above the footer, which stays at the foot of the screen", () => {
 	const page = [...listMarkupNodes(parse(html))];
 	const card = page.find(
 		(node) => has(node, "card-surface") && has(node.parent, "question"),
@@ -34,7 +34,7 @@ it("OW.06 the answer has its reading above the footer, which stays at the foot o
 	assert.doesNotMatch(css, /\.question-reading\s*\{[^}]*overflow/);
 });
 
-it("OW.07 the ordinary report puts quiet Retry left of main Start new", () => {
+it("the ordinary report puts quiet Retry left of main Start new", () => {
 	const pane = [...listMarkupNodes(parse(html))].find((node) =>
 		has(node, "end-ordinary"),
 	);
@@ -55,7 +55,7 @@ it("OW.07 the ordinary report puts quiet Retry left of main Start new", () => {
 	);
 });
 
-it("G9 the verdict reads through its source chips without an inner clipping box", () => {
+it("the verdict reads through its source chips without an inner clipping box", () => {
 	const page = [...listMarkupNodes(parse(html))];
 	assert.ok(page.find((node) => has(node, "question-reading")));
 	assert.doesNotMatch(css, /\.question-reading\s*\{[^}]*overflow/);

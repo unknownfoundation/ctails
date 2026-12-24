@@ -26,6 +26,23 @@ const buildTree = (script = "// x\nconst run = () => 1;\n") => ({
 	"src/soup/x.mjs": script,
 });
 
+it("keeps checking free text beside the Forest layout's machine values", () => {
+	const layout = "src/cloudforest/config/table-layout/";
+	const result = inspectLeftovers({
+		[layout + "table.mjs"]:
+			'export default {screenClasses: {phone: {arrangement: "stacked", label: "Table caption"}}};',
+		[layout + "flash.mjs"]:
+			'export default {middle: "board", label: "Board caption"};',
+		"src/cloudforest/paint.mjs":
+			'show("board", "stacked", "Table caption", "Board caption");',
+	});
+	assert.equal(result.code, 1);
+	assert.deepEqual(result.lines.slice(0, -1), [
+		'leftovers: src/cloudforest/paint.mjs: "Board caption" is held in the app\'s data',
+		'leftovers: src/cloudforest/paint.mjs: "Table caption" is held in the app\'s data',
+	]);
+});
+
 it("finds values from the three source folders and reports each repeated value once", () => {
 	const result = inspectLeftovers({
 		"src/soup/locales/menu.json": { title: "Menu title" },

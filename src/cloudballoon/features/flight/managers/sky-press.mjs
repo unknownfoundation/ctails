@@ -8,7 +8,7 @@ import {
 	world,
 } from "../../../adapters/core.mjs";
 import { prepareBurner } from "./burner.mjs";
-import { rays } from "./score-flight.mjs";
+import { isSunMoving, rays, showSunRays } from "./score-flight.mjs";
 let skyAerostat;
 let skySun;
 let burn;
@@ -34,7 +34,7 @@ function findSkyPress(event) {
 		: null;
 }
 
-export function bindSkyPress() {
+export function bindSkyPress(readReportScreen) {
 	skyAerostat = $(".flyer .aero");
 	skySun = $(".sun");
 	burn = prepareBurner(skyAerostat, { css, readDurationMs, sound });
@@ -51,18 +51,15 @@ export function bindSkyPress() {
 			burn(skyAerostat.getBoundingClientRect().height);
 			return;
 		}
-		if (
-			world.classList.contains("sun-right") ||
-			world.classList.contains("sun-wrong")
-		)
-			return;
-		if (world.dataset.state === "summit") {
+		if (isSunMoving()) return;
+		const screen = readReportScreen();
+		if (screen === "summit") {
 			const turns = rays
 				.getAnimations()
 				.find((animation) => animation.animationName === "rays-round");
 			if (turns?.playState === "finished") turns.play();
-		} else if (world.dataset.state !== "end") {
-			world.classList.add("sun-right");
+		} else if (screen !== "end") {
+			showSunRays();
 		}
 	});
 }

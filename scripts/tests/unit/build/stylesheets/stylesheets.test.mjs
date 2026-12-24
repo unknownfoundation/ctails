@@ -59,3 +59,24 @@ it("keeps the configured stylesheet order and writes the same bytes on repeat bu
 	assert.deepEqual(await run(), first);
 	assert.deepEqual(writes[1], writes[0]);
 });
+
+it("resolves a named container query without altering its width predicate", async () => {
+	const entry = "src/cloudsoup/styles/app.css";
+	const readInputs = buildStylesheetValues({
+		[entry]: '@import "./tokens.mjs";\n@import "./card.css";',
+		"src/cloudsoup/styles/tokens.mjs": `export default { items: [
+			{ selector: ":root", tokens: [{ name: "--q-card", $value: "(max-width: 55.999em)" }] },
+		] };`,
+		"src/cloudsoup/styles/card.css":
+			"@container card (--q-card) { .plate { width: auto; } }",
+	});
+	const result = await buildStylesheetBundle(readInputs.root, entry, {
+		layer: "cloudsoup",
+		stylesheetOptions: { bundle: BUNDLE_SETTINGS },
+		readInputs,
+	});
+	assert.match(
+		result.css,
+		/@container card \(max-width: 55\.999em\) \{ \.plate \{ width: auto; \} \}/,
+	);
+});

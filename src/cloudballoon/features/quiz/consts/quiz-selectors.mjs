@@ -1,0 +1,14 @@
+export const LENGTH_CHOICES = ".len-choices:not(.time-choices)";
+export const TIME_CHOICES = ".time-choices";
+export const STEM = ".stem";
+export const ANSWER = ".answer";
+export const CHOICES = ".choices";
+export const TIMER = ".timer";
+export const CHOICE = ".choice";
+export const CONFIRM_TWO = ".confirm-two";
+export const NEXT = ".next";
+export const NEXT_WORD = ".next > span";
+export const SIGNAL_LOG = ".signal-log";
+export const SETUP_DIALOG = "#d-set";
+export const QUIZ_ICONS = ".qz-icons";
+export const A_HREF = "a[href]";

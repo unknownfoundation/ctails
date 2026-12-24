@@ -1,9 +1,8 @@
 // Reports use the latest result of each question, including retried answers.
-import { reportView } from "../report-view.mjs";
-import { list, sittingState } from "./sitting-state.mjs";
+import { reportView } from "./missed-answers-presentation.mjs";
+import { list, readServicesInPlay, sittingState } from "./sitting-state.mjs";
 import {
 	$,
-	$$,
 	end,
 	readDurationMs,
 	put,
@@ -14,34 +13,43 @@ import {
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { stopClock } from "./answer-timer.mjs";
-import { setScore } from "../../flight/managers/score-flight.mjs";
+import { flight, publishScore } from "./quiz-flight.mjs";
+import { paintReport, paintReportHeading } from "../views/report-markup.mjs";
+import { paintQuestionList } from "../views/live-question.mjs";
+import { paintScreen } from "../views/screen.mjs";
 function drawReport(result) {
 	const view = reportView({
 		result,
 		questions: sittingState.sitting.questions,
-		services: sittingState.servicesInPlay,
+		services: readServicesInPlay(),
 		say,
 		word: say,
 		render: renderSourceLinks,
 		escape: formatHtmlText,
 	});
-	$(".missed", end).innerHTML = view.missed;
-	$$(".e-up", end).forEach((element) => {
-		put(element, "end.right", { count: result.right });
-	});
-	put($(".e-miss", end), "end.review", { count: result.missed.length });
+	paintReport(
+		end,
+		{
+			missed: view.missed,
+			rightCount: result.right,
+			missedCount: result.missed.length,
+		},
+		put,
+	);
 }
 export function showEnd(result, isQuiet) {
 	stopClock();
-	list.replaceChildren();
-	world.dataset.state = result.summit ? "summit" : "end";
-	end.setAttribute("aria-labelledby", result.summit ? "summit-h" : "end-h");
+	paintQuestionList(list);
+	const screen = result.summit ? "summit" : "end";
+	const heading = screen + "-h";
+	paintScreen(world, screen);
+	paintReportHeading(end, heading);
 	drawReport(result);
-	setScore();
+	publishScore();
 	if (!isQuiet) {
-		world.classList.add("ending");
+		flight.beginEnding();
 		if (result.summit) sound.play("summit", readDurationMs("--snd-note"));
 		window.scrollTo({ top: 0 });
-		$(result.summit ? "#summit-h" : "#end-h").focus({ preventScroll: true });
+		$("#" + heading).focus({ preventScroll: true });
 	}
 }

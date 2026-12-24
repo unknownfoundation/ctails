@@ -1,4 +1,5 @@
 // Credit facts and licence words are prepared for the About sheet.
+import { NEW_TAB_ATTRIBUTES } from "../../shared/markup/link-target.mjs";
 import { formatHtmlText } from "../../shared/markup/escape.mjs";
 import { L, say, ABOUT } from "./locales.mjs";
 import { ABOUT_RECORD } from "./read-catalogue.mjs";
@@ -20,7 +21,7 @@ function renderOutsideLink(address, title) {
 			escape: formatHtmlText,
 		});
 	}
-	return `<a href="${formatHtmlText(address)}" target="_blank" rel="noopener">${title} ${L("common.newTab", {}, "span", ' class="visually-hidden"')}</a>`;
+	return `<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${title} ${L("common.newTab", {}, "span", ' class="visually-hidden"')}</a>`;
 }
 
 const attribution = {

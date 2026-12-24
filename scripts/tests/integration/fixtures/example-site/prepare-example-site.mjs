@@ -68,7 +68,7 @@ const authoredFiles = {
 
 export const prepareExampleSite = (root) => {
 	writeBuildFixtureTools(root);
-	for (const family of ["markup", "parts", "sound"]) {
+	for (const family of ["consts", "markup", "parts", "sound"]) {
 		const path = "src/shared/" + family;
 		cpSync(
 			new URL("../../../../../" + path, import.meta.url),

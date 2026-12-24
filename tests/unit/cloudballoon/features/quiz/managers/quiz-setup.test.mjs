@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { madePage } from "../../../../../support/cloudballoon/startup-fixture.mjs";
+
+it("shows setup loading progress for the selected area's question part", async () => {
+	const page = madePage("?state=setup&area=storage&load=loading");
+	await page.ready;
+	assert.equal(page.start.disabled, true);
+	assert.equal(
+		page.select(".set-load span[role=status]").textContent,
+		"Loading the questions…",
+	);
+});
+
+const rowFor = (page, area) => page.select(`.qz[data-area="${area}"]`);
+const statusFor = (page) => page.select(".set-load span[role=status]");
+
+function holdDecodes(page, count) {
+	const arrived = Array.from({ length: count }, () => Promise.withResolvers());
+	const releases = arrived.map(() => Promise.withResolvers());
+	let next = 0;
+	function decode(response) {
+		const index = next++;
+		arrived[index].resolve();
+		if (next < count) page.decodeNext(decode);
+		return releases[index].promise.then(() => response.json());
+	}
+	page.decodeNext(decode);
+	return {
+		arrived: arrived.map(({ promise }) => promise),
+		release: (index) => releases[index].resolve(),
+		releaseAll() {
+			for (const { resolve } of releases) resolve();
+		},
+	};
+}
+
+async function openHeldStorage() {
+	const page = madePage("", { observeSetup: true });
+	await page.ready;
+	const decode = holdDecodes(page, 1);
+	const opening = page.setup.openSet(rowFor(page, "storage"));
+	return { page, decode, opening };
+}
+
+it("withdrawing a Setup request before its late decode leaves Start disabled and publishes no parts", {
+	timeout: 5000,
+}, async () => {
+	const { page, decode, opening } = await openHeldStorage();
+	try {
+		await decode.arrived[0];
+		assert.ok(page.set.open);
+		assert.equal(page.start.disabled, true);
+
+		page.setup.withdrawSetupRequests();
+	} finally {
+		decode.releaseAll();
+		await opening;
+	}
+	assert.equal(page.start.disabled, true);
+	assert.deepEqual(Array.from(page.setup.readActiveQuizParts()), []);
+});
+
+it("All areas announces one of three parts while the second part is still pending", {
+	timeout: 5000,
+}, async () => {
+	const page = madePage("", {
+		observeSetup: true,
+		quizRows: ["all", "compute", "storage", "cost"],
+	});
+	await page.ready;
+	const decode = holdDecodes(page, 3);
+	const opening = page.setup.openSet(rowFor(page, "all"));
+	const status = statusFor(page);
+	try {
+		await decode.arrived[0];
+		assert.equal(status.dataset.label, "setup.loadingAll");
+		assert.equal(status.textContent, "Loading the questions: 0 of 3 areas…");
+		decode.release(0);
+		await decode.arrived[1];
+
+		assert.equal(status.dataset.label, "setup.loadingAll");
+		assert.equal(status.textContent, "Loading the questions: 1 of 3 areas…");
+		assert.equal(page.start.disabled, true);
+	} finally {
+		decode.releaseAll();
+		await opening;
+	}
+	assert.equal(page.start.disabled, false);
+});
+
+it("an area click after the failed catalogue opens Setup for that row with Retry", async () => {
+	const page = madePage("", { delay: true });
+	page.failDecode();
+	await page.ready;
+	await page.select('[data-do="back"]').click();
+	assert.equal(page.set.open, false);
+
+	await rowFor(page, "cost").click();
+
+	assert.equal(page.set.open, true);
+	assert.equal(page.set.dataset.area, "cost");
+	assert.equal(page.start.disabled, true);
+	assert.equal(statusFor(page).textContent, "");
+	assert.equal(page.notice()?.label, "notice.questions");
+	assert.equal(typeof page.notice()?.retry, "function");
+});
+
+it("ready Setup enables Start and clears the loading text and both labels", {
+	timeout: 5000,
+}, async () => {
+	const { page, decode, opening } = await openHeldStorage();
+	const status = statusFor(page);
+	try {
+		await decode.arrived[0];
+		assert.equal(status.textContent, "Loading the questions…");
+		assert.equal(status.dataset.label, "setup.loading");
+		status.setAttribute("data-label-fill", '{"pending":1}');
+		assert.equal(status.hasAttribute("data-label-fill"), true);
+	} finally {
+		decode.releaseAll();
+		await opening;
+	}
+
+	assert.equal(page.start.disabled, false);
+	assert.equal(status.textContent, "");
+	assert.equal(status.hasAttribute("data-label"), false);
+	assert.equal(status.hasAttribute("data-label-fill"), false);
+});

@@ -218,7 +218,7 @@ textarea.name-in {
 		.set[data-game="ladder"][data-page="2"] {
 			container: ladder-settings / inline-size;
 		}
-		@container ladder-settings (max-width: 20.5rem) {
+		@container ladder-settings (--q-ladder-settings-compact) {
 			.table-setup-head h2 {
 				display: flex;
 				flex-wrap: wrap;

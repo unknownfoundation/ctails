@@ -1,17 +1,18 @@
 // Pick Cloud Soup's frame pages from the same validated areas and cards as its build.
+
 import {
-	HOME_PAGE,
-	buildAreaPagePath as areaPage,
-	buildCardPagePath as cardPage,
-} from "../../../../src/cloudsoup/pages/paths.mjs";
-import {
-	AREA_FULL,
 	AREA_BRIEF,
 	AREA_EMPTY,
+	AREA_FULL,
 } from "../../../../src/cloudsoup/engine/area-services.mjs";
-import { FOLDED_LEVEL } from "../../../../src/cloudsoup/consts/record-kinds.mjs";
+import {
+	buildAreaPagePath as areaPage,
+	buildCardPagePath as cardPage,
+	HOME_PAGE,
+} from "../../../../src/cloudsoup/pages/paths.mjs";
 import { buildDomId } from "../../../../src/shared/addresses/addresses.mjs";
-import { resolveServicePanels as servicePanels } from "../../../../src/cloudsoup/pages/prepare-reference-page.mjs";
+import { listMarkupNodes, parse } from "../../../../src/shared/build/html.mjs";
+import { FOLDED_LEVEL } from "../../../support/cloudsoup/section-levels.mjs";
 
 // Measure strings and lists by length. Keep the first
 // maximum in source order, so a tie cannot displace an equally large case already seen.
@@ -46,7 +47,18 @@ const countParts = (card) => {
 	);
 };
 
-export const pickSample = (areas, registry) => {
+const isFullCard = (html) => {
+	const article = [...listMarkupNodes(parse(html))].find(
+		(node) =>
+			node.name === "article" &&
+			node.attributes.class?.split(" ").includes("soup-svc"),
+	);
+	if (!article)
+		throw Error("Cloud Soup frame sample: page has no service card");
+	return !article.attributes.class.split(" ").includes("brief");
+};
+
+export const pickSample = (areas, registry, readPage) => {
 	const reasons = new Map();
 	const add = (page, reason) => {
 		if (!page || !Object.hasOwn(registry.pages, page)) {
@@ -68,13 +80,14 @@ export const pickSample = (areas, registry) => {
 		area.services.map((card) => ({
 			page: cardPage(area.id, card.id),
 			card,
-			group: area.groups.find((group) => group.id === card.group),
 			sections: Object.values(card.panels).flat(),
 		})),
 	);
-	const full = ({ card, group }) => servicePanels(card, group).length > 0;
-	add(cards.find(full)?.page, "Full card");
-	add(cards.find((row) => !full(row))?.page, "Brief card");
+	const forms = new Map(
+		cards.map(({ page }) => [page, isFullCard(readPage(page))]),
+	);
+	add(cards.find(({ page }) => forms.get(page))?.page, "Full card");
+	add(cards.find(({ page }) => !forms.get(page))?.page, "Brief card");
 	const withTables = cards.filter(({ sections }) =>
 		sections.some((section) => section.table),
 	);

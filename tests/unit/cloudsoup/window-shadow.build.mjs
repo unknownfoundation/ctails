@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { DIST } from "./page-records.mjs";
+import { DIST } from "../../support/cloudsoup/page-records.mjs";
 
 const WINDOW_SHADOW = "--sheet-shadow";
 const PALETTE_SHADOW = "var(--shadow)";

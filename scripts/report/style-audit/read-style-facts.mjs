@@ -28,7 +28,7 @@ export const readCssWithoutComments = (css) =>
 		(token) => (token.startsWith("/*") ? "" : token),
 	);
 
-function* listTopLevelDelimiters(text, punctuation) {
+export function* listTopLevelDelimiters(text, punctuation) {
 	let depth = 0;
 	let quote;
 

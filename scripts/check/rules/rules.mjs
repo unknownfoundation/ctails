@@ -9,7 +9,7 @@ import { buildProductFeatureReader } from "../../shared/repository/build-product
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
@@ -21,7 +21,7 @@ import {
 import {
 	buildNumericRuleLine as numericRuleLine,
 	findRuleSheetProblems as ruleSheetProblems,
-} from "../../../src/cloudforest/features/rules/views/rule-sheet.mjs";
+} from "../../../src/cloudforest/features/rules/engine/rule-sheet.mjs";
 
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
 const RULE_RECORD_EXTENSION = /\.(?:json|mjs)$/;
@@ -158,30 +158,34 @@ const readNumericPaths = (value, path = "") => {
 const readRuleScope = (product, context, { hasFeature, findings }) => {
 	const { root, hasPath, checkFiles } = context;
 	const sourceFolder = join(root, REPOSITORY_LAYOUT.sourceFolder, product);
-	const isQuiz = hasFeature(product, "quizRules");
+	const quizReader = join(sourceFolder, COMMAND_PATHS.pagesQuizRulesModule);
+	const hasQuizRules = hasFeature(product, "quizRules");
+	const isQuiz = hasQuizRules || hasPath(quizReader);
 	const hasRulesSheet = hasFeature(product, "rulesSheet");
-	const rulesFolder = join(
-		sourceFolder,
-		REPOSITORY_LAYOUT.configurationFolder,
-		...(isQuiz ? [] : ["rules"]),
-	);
-	if (!hasPath(rulesFolder)) return;
+	const rulesPath = PRODUCT_FEATURES.sourceFiles.quizRules;
 	const quizPath = resolveSourceRecordPath(
-		join(rulesFolder, COMMAND_PATHS.quizRulesFile),
+		join(sourceFolder, rulesPath),
 		hasPath,
 	);
+	const rulesFolder = isQuiz
+		? dirname(quizPath)
+		: join(sourceFolder, REPOSITORY_LAYOUT.configurationFolder, "rules");
+	if (isQuiz && !hasQuizRules) {
+		findings.push(
+			`src/${product}: has ${COMMAND_PATHS.pagesQuizRulesModule} and no ${rulesPath}`,
+		);
+		return;
+	}
+	if (!hasPath(rulesFolder)) return;
 	const files = isQuiz
-		? hasPath(quizPath)
-			? [basename(quizPath)]
-			: []
+		? [basename(quizPath)]
 		: checkFiles.listGameRuleFiles(rulesFolder);
 	if (!files.length) return;
-	const reader = join(
-		sourceFolder,
-		isQuiz ? COMMAND_PATHS.pagesQuizRulesModule : RULE_READER,
-	);
+	const reader = isQuiz ? quizReader : join(sourceFolder, RULE_READER);
 	if (!hasPath(reader))
-		findings.push(`src/${product}: has config/rules/ and no ${RULE_READER}`);
+		findings.push(
+			`src/${product}: has ${isQuiz ? rulesPath : "config/rules/"} and no ${isQuiz ? COMMAND_PATHS.pagesQuizRulesModule : RULE_READER}`,
+		);
 	return { sourceFolder, rulesFolder, reader, files, hasRulesSheet };
 };
 
@@ -203,8 +207,8 @@ const readRuleProperties = ({ sourceFolder, reader }, context, findings) => {
 };
 
 const checkRuleRecords = (
-	{ files, hasRulesSheet, rulesFolder, product, locale, properties },
-	readFileText,
+	{ files, hasRulesSheet, rulesFolder, locale, properties },
+	{ readFileText, resolveRelativePath },
 	findings,
 ) => {
 	let keysRead = 0;
@@ -223,7 +227,7 @@ const checkRuleRecords = (
 						.reduce((entry, part) => entry?.[part], locale) !== "string"
 				) {
 					findings.push(
-						`src/${product}/config/rules/${ruleFile}: "${key}" has no rules mapping`,
+						`${resolveRelativePath(join(rulesFolder, ruleFile))}: "${key}" has no rules mapping`,
 					);
 				}
 			}
@@ -231,7 +235,7 @@ const checkRuleRecords = (
 			keysRead++;
 			if (!properties.has(key))
 				findings.push(
-					`src/${product}/config/rules/${ruleFile}: "${key}" has no code consumer`,
+					`${resolveRelativePath(join(rulesFolder, ruleFile))}: "${key}" has no code consumer`,
 				);
 		}
 	}
@@ -348,8 +352,8 @@ export const runRules = (context) => {
 		const locale = wordPath ? readSourceRecord(readFileText(wordPath)) : {};
 		filesRead += scope.files.length;
 		keysRead += checkRuleRecords(
-			{ ...scope, product, locale, properties },
-			readFileText,
+			{ ...scope, locale, properties },
+			context,
 			findings,
 		);
 		checkSectionCopies({ ...scope, product }, context, findings);

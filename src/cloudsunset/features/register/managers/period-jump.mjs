@@ -1,17 +1,21 @@
-// A tile a period ahead: a press moves the sun to that period's last day.
-import { span, indexOf, tellDay } from "../../../adapters/register-page.mjs";
-import { moveTo } from "./day-display.mjs";
+// A period tile moves the sun to the period's last day, within the dial.
+import {
+	onPeriodJump,
+	readPeriodJumps,
+} from "../adapters/register-controls.mjs";
+import { readRegister } from "../adapters/register-page.mjs";
+import { placePeriodFacts, showPeriodJump } from "../views/dial-state.mjs";
+import { moveTo, tellDay } from "./day-display.mjs";
 
 export function bindPeriodJumps() {
-	for (const button of document.querySelectorAll(".cell-press")) {
-		const facts = button.previousElementSibling;
-		button.querySelector(".cell-facts").prepend(...facts.childNodes, " ");
-		facts.remove();
-		button.addEventListener("click", () => {
-			const to = Math.min(span, indexOf(button.dataset.to));
+	const { indexOf, span } = readRegister();
+	for (const button of readPeriodJumps()) {
+		placePeriodFacts(button);
+		onPeriodJump(button, (day) => {
+			const to = Math.min(span, indexOf(day));
 			moveTo(to);
 			tellDay(to);
 		});
-		button.hidden = false;
+		showPeriodJump(button);
 	}
 }

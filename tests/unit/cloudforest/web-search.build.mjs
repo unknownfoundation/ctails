@@ -74,11 +74,23 @@ function builtFunctions(names) {
 	).expression.callee.body.body;
 	return names
 		.map((name) => {
-			const declarations = body.filter(
-				(node) => node.type === "FunctionDeclaration" && node.id.name === name,
+			const declarations = body.flatMap((node) =>
+				node.type === "FunctionDeclaration" && node.id.name === name
+					? [readable.slice(node.start, node.end)]
+					: node.type === "VariableDeclaration"
+						? node.declarations
+								.filter((entry) => entry.id.name === name)
+								.map(
+									(entry) =>
+										node.kind +
+										" " +
+										readable.slice(entry.start, entry.end) +
+										";",
+								)
+						: [],
 			);
 			assert.equal(declarations.length, 1, name);
-			return readable.slice(declarations[0].start, declarations[0].end);
+			return declarations[0];
 		})
 		.join("\n");
 }
@@ -108,17 +120,74 @@ function recordingHeading(readings) {
 	};
 }
 
+function assertPauseOwlWake() {
+	const art = { dataset: {} };
+	const speech = { textContent: "" };
+	const timers = [];
+	const window = {
+		clearTimeout() {},
+		setTimeout(callback, delay) {
+			timers.push({ callback, delay });
+		},
+	};
+	const ms = (token) =>
+		Number(tokens.match(new RegExp(token + ":\\s*([\\d.]+)s"))?.[1]) * 1000;
+	const wake = runInNewContext(
+		builtFunctions([
+			"cancelPageTask",
+			"schedulePageTask",
+			"readPauseArt",
+			"clearPauseOwl",
+			"paintPauseOwl",
+			"closePauseOwl",
+			"quietPauseOwl",
+			"schedulePausePeek",
+			"showPauseOwl",
+		]) + "\n() => showPauseOwl('wake')",
+		{
+			gameData: data,
+			window,
+			readMilliseconds: ms,
+			pauseCover: {},
+			PAUSE_ART: ".pause-art",
+			PAUSE_BUBBLE: ".pause-bubble",
+			pauseLines: {},
+			owlSleep: 0,
+			owlPeek: 0,
+			pauseRandom: () => 0,
+			nextOwlLine: () => 0,
+			owlPeekDelay: () => 20000,
+			soundOn: false,
+			$: (selector) => (selector === ".pause-art" ? art : speech),
+		},
+	);
+	wake();
+	assert.equal(timers[0].delay, 3000);
+	assert.equal(data.pauseOwlLookMilliseconds, timers[0].delay);
+	assert.equal(art.dataset.owlMood, "wake");
+	timers[0].callback();
+	assert.equal(art.dataset.owlMood, undefined);
+	assert.equal(speech.textContent, "");
+}
+
 describe("The Forest web search in built files", () => {
 	it("FW.09 writes hours, minutes and advancing seconds in the heading", () => {
 		const readings = [];
 		const title = recordingHeading(readings);
 		const pause = { textContent: "" };
 		const paint = runInNewContext(
-			builtFunctions(["paintTableClock", "paintElapsed"]) + "\npaintTableClock",
+			builtFunctions([
+				"MILLISECONDS_PER_SECOND",
+				"SECONDS_PER_MINUTE",
+				"SECONDS_PER_HOUR",
+				"SECOND_FIGURE_COUNT",
+				"buildElapsedClock",
+				"paintTableClock",
+				"paintElapsedClocks",
+				"paintElapsed",
+			]) + "\npaintTableClock",
 			{
 				table: {},
-				SECONDS_PER_MINUTE: 60,
-				MILLISECONDS_PER_SECOND: 1000,
 				$: (selector) => (selector.startsWith(".title") ? title : pause),
 			},
 		);
@@ -219,48 +288,8 @@ describe("The Forest web search in built files", () => {
 		assert.doesNotMatch(verifiedReadableBoard(), /\brulesEl\b/);
 	});
 
-	it("FW.23 uses the configured three-second wake and then returns the owl to sleep", () => {
-		const art = { dataset: {} };
-		const speech = { textContent: "" };
-		const timers = [];
-		const window = {
-			clearTimeout() {},
-			setTimeout(callback, delay) {
-				timers.push({ callback, delay });
-			},
-		};
-		const ms = (token) =>
-			Number(tokens.match(new RegExp(token + ":\\s*([\\d.]+)s"))?.[1]) * 1000;
-		const wake = runInNewContext(
-			builtFunctions([
-				"closePauseOwl",
-				"quietPauseOwl",
-				"schedulePausePeek",
-				"showPauseOwl",
-			]) + "\n() => showPauseOwl('wake')",
-			{
-				gameData: data,
-				window,
-				readMilliseconds: ms,
-				pauseCover: {},
-				PAUSE_ART: ".pause-art",
-				PAUSE_BUBBLE: ".pause-bubble",
-				pauseLines: {},
-				owlSleep: 0,
-				owlPeek: 0,
-				pauseRandom: () => 0,
-				nextOwlLine: () => 0,
-				owlPeekDelay: () => 20000,
-				soundOn: false,
-				$: (selector) => (selector === ".pause-art" ? art : speech),
-			},
-		);
-		wake();
-		assert.equal(timers[0].delay, 3000);
-		assert.equal(data.pauseOwlLookMilliseconds, timers[0].delay);
-		assert.equal(art.dataset.owlMood, "wake");
-		timers[0].callback();
-		assert.equal(art.dataset.owlMood, undefined);
-		assert.equal(speech.textContent, "");
-	});
+	it(
+		"FW.23 uses the configured three-second wake and then returns the owl to sleep",
+		assertPauseOwlWake,
+	);
 });

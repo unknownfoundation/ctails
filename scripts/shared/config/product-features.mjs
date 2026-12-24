@@ -8,12 +8,12 @@ export const PRODUCT_FEATURES = Object.freeze({
 	sourceFiles: Object.freeze({
 		gameRules: config + "/rules",
 		owlLines: "locales/owl.mjs",
-		quizCatalogue: "adapters/catalogue-reader.mjs",
-		quizRules: config + "/quiz-rules.mjs",
+		quizCatalogue: "features/quiz/adapters/catalogue-reader.mjs",
+		quizRules: "features/quiz/config/quiz-rules.mjs",
 		reference: "pages/read-reference.mjs",
-		rulesSheet: "features/rules/views/rule-sheet.mjs",
+		rulesSheet: "features/rules/engine/rule-sheet.mjs",
 		screenBreakpoints: config + "/screen-classes.mjs",
-		table: config + "/table-layout.mjs",
+		table: config + "/table-layout/table.mjs",
 	}),
 	dataFiles: Object.freeze({
 		convertedRecords: "source.json",

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { areaById } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { renderServiceCard as service } from "../../../src/cloudsoup/features/reference/views/service-card.mjs";
+import { reference } from "../../../src/cloudsoup/pages/presentation.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
@@ -13,7 +13,7 @@ import {
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
-import { built, DIST } from "./page-records.mjs";
+import { built, DIST } from "../../support/cloudsoup/page-records.mjs";
 
 const storage = areaById.get("storage");
 const efs = storage.services.find((card) => card.id === "amazon-efs");
@@ -26,7 +26,8 @@ const byClass = (elements, name) =>
 	elements.find((node) => hasClass(node, name));
 const byLabel = (elements, label) =>
 	elements.filter((node) => node.attributes?.["data-label"] === label);
-const renderEfs = (card) => nodes(service(card, storage, efsPage));
+const renderEfs = (card) =>
+	nodes(reference.renderServiceCard(card, storage, efsPage));
 
 describe("Cloud Soup service details", () => {
 	for (const [caseId, serviceId, section, place, start] of [

@@ -1,0 +1,26 @@
+// announces a new acting seat just once at a settled turn.
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import "../../../../../../src/cloudforest/features/table/managers/acting-seat.mjs";
+import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
+
+it("announces a new acting seat just once at a settled turn", () => {
+	const calls = [];
+	const seat = { dataset: { p: "b" } };
+	const paint = runForestModules(
+		["features/table/managers/acting-seat.mjs"],
+		"paintActingSeat",
+		{
+			table: {},
+			seats: [seat],
+			previousView: { turnSeat: "a" },
+			paintSeatMarker: () => undefined,
+			nameOf: () => "Rowan",
+			tell: (text) => calls.push(text),
+			word: (key, fields) => [key, fields.name],
+		},
+	);
+	paint({ question: null }, seat, true);
+	paint({ question: { id: "card" } }, seat, true);
+	assert.deepEqual(calls, [["announce.turn", "Rowan"]]);
+});

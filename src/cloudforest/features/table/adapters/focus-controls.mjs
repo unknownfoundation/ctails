@@ -1,0 +1,65 @@
+// Table focus is read from the active control and its current replacement.
+import {
+	DRAW_CARD,
+	HAND_CARD_ITEM,
+	PAGE_HEADING,
+	QUESTION_CONTROLS,
+} from "../consts/table-markup.mjs";
+export function isVisiblePlayTarget(el) {
+	return (
+		el &&
+		!el.closest("[inert]") &&
+		!el.matches(":disabled") &&
+		el.checkVisibility({ visibilityProperty: true })
+	);
+}
+
+export const isPageFocus = (page, element) => page.activeElement === element;
+
+export const readFocusedCard = (focused) =>
+	focused?.closest(HAND_CARD_ITEM)?.dataset.card;
+
+export const readDrawControl = (page) => page.getElementById(DRAW_CARD);
+
+export const readTableHeading = (page) => page.getElementById(PAGE_HEADING);
+
+export const readActionPicks = (scope, selector) => [
+	...scope.querySelectorAll(selector),
+];
+
+export const readFocusCard = (button) =>
+	button.closest("[data-card]")?.dataset.card;
+
+export function readPanelButtons(table, selector) {
+	const panel = table.querySelector(selector);
+	return panel ? readActionPicks(panel, "button") : [];
+}
+
+export function hasPlayableFocus(table, playable) {
+	const page = table.ownerDocument;
+	return page.activeElement !== page.body && playable(page.activeElement);
+}
+
+export function readTableFocus(page, opener) {
+	const focused = page.activeElement;
+	const card = focused?.closest?.(HAND_CARD_ITEM)?.dataset.card;
+	if (card) return { card };
+	if (focused?.dataset?.move) return { move: focused.dataset.move };
+	return { control: focused?.closest?.("#table") ? focused : opener };
+}
+
+export function readRemountedFocus(table, $$, { card, move }) {
+	return $$(QUESTION_CONTROLS, table).find(
+		(button) =>
+			isVisiblePlayTarget(button) &&
+			(card
+				? button.closest(HAND_CARD_ITEM)?.dataset.card === card
+				: move && button.dataset.move === move),
+	);
+}
+
+export function writeHandoverListeners(table, card, release, options) {
+	for (const input of ["keydown", "pointermove", "pointerdown"])
+		table.ownerDocument.addEventListener(input, release, options);
+	card.addEventListener("blur", release, options);
+}

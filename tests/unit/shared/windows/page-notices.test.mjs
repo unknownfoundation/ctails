@@ -4,8 +4,8 @@ import {
 	bindPageNotices,
 	readPageNotices,
 } from "../../../../src/shared/windows/page-notices.mjs";
-import { openNoticePanel } from "../../tests-lib/notice-panel.mjs";
-import { installBrowserGlobals } from "../install-browser-globals.mjs";
+import { openNoticePanel } from "../../../support/notice-panel.mjs";
+import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
 it("publishes the page’s live notice queue when the notice host is bound", (test) => {
 	const panel = openNoticePanel();

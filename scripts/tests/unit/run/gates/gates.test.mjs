@@ -234,6 +234,25 @@ it("the import gate refuses a view that imports its manager", () => {
 	);
 });
 
+it("only the site's deferred wrapper can import the Table board factory", () => {
+	const ruleName = "cloudforest-deferred-table-factory-importer";
+	const wrapper = "src/cloudforest/deferred-table.mjs";
+	const factory = "src/cloudforest/features/table/board-views.mjs";
+	const secondImporter = "src/cloudforest/features/table/managers/opening.mjs";
+	assert.deepEqual(
+		readImportViolations(viewImportValues(wrapper, factory), ruleName),
+		[],
+	);
+	const problems = readImportViolations(
+		viewImportValues(secondImporter, factory),
+		ruleName,
+	);
+	assert.deepEqual(
+		problems.map(({ from, to, rule }) => [from, to, rule.name, rule.severity]),
+		[[secondImporter, factory, ruleName, "error"]],
+	);
+});
+
 const builtinSpellings = builtinModules.flatMap((name) =>
 	name.startsWith("node:") ? [name] : [name, "node:" + name],
 );

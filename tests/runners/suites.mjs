@@ -28,6 +28,7 @@ import { requireBuildManifest } from "../../scripts/shared/repository/product-di
 
 const SITE_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const UNIT_FOLDER = "tests/unit";
+const TOOL_TEST_FOLDER = REPOSITORY_LAYOUT.siteToolTests;
 const SIMULATOR_FOLDER = "tests/runners/forest-simulator";
 const TEST_SUFFIX = ".test.mjs";
 const BUILD_SUFFIX = ".build.mjs";
@@ -212,8 +213,11 @@ export const runSiteSuite = async ([suite, ...flags]) => {
 			: [suite === "build" ? BUILD_SUFFIX : TEST_SUFFIX];
 	try {
 		requireTrackedTests(SITE_ROOT, {
-			folders:
-				suite === "build" ? [UNIT_FOLDER] : [UNIT_FOLDER, SIMULATOR_FOLDER],
+			folders: [
+				UNIT_FOLDER,
+				TOOL_TEST_FOLDER,
+				...(suite === "build" ? [] : [SIMULATOR_FOLDER]),
+			],
 			suffixes,
 			allowStagedDeletions: suite === "unit",
 		});
@@ -233,7 +237,10 @@ export const runSiteSuite = async ([suite, ...flags]) => {
 			console.error(`test: ${UNIT_FOLDER}: no ${suffix} files selected`);
 			return 1;
 		}
-		selected.push(...files);
+		selected.push(
+			...files,
+			...discoverTests(SITE_ROOT, TOOL_TEST_FOLDER, [suffix]),
+		);
 	}
 	if (suite !== "build")
 		selected.push(...discoverTests(SITE_ROOT, SIMULATOR_FOLDER, [TEST_SUFFIX]));

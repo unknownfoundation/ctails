@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindNotices } from "../../../../src/shared/windows/bind-notices.mjs";
 
-import { openNoticePanel } from "../../tests-lib/notice-panel.mjs";
+import { openNoticePanel } from "../../../support/notice-panel.mjs";
 
 it("an error keeps visual and spoken priority until dismissal restores the queued notice and outside focus", () => {
 	const panel = openNoticePanel();

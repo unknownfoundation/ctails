@@ -1,5 +1,5 @@
 // The player schedules the cue; these functions synthesize its audio layers.
-export const MILLISECONDS_PER_SECOND = 1000;
+import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
 const SOUND_ATTACK = "--snd-attack";
 const SOUND_BAR = "--snd-bar";
 const SOUND_CLICK = "--snd-click";

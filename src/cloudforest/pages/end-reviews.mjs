@@ -1,5 +1,5 @@
 // These are competition places. A shared first names its size only when another seat finishes behind it.
-import { GAME } from "../engine/offer.mjs";
+import { GAME } from "../consts/game-vocabulary.mjs";
 import { ruleBook } from "./page-data.mjs";
 
 const THREE_SEATS = 3;

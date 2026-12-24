@@ -91,7 +91,7 @@ const isSettingsRecord = (value) => {
 	return prototype === Object.prototype || prototype === null;
 };
 
-export const SITE_BUILD_DESCRIPTION = {
+const SITE_BUILD_DESCRIPTION = {
 	registration: { type: "object", required: true },
 	config: { type: "object", required: true },
 	DATA_FOLDER: { ...SOURCE_PATH, required: true },

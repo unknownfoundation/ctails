@@ -1,9 +1,9 @@
 // Compose each page and its deferred parts from the prepared Forest content.
-import { T, siteWord } from "./locales.mjs";
+import { ABOUT, T, siteWord } from "./locales.mjs";
 import { reviewCases } from "./review-cases-page.mjs";
 import { REVIEW_CASES_FILE } from "../../shared/build/review-addresses.mjs";
 import { CONFIG } from "./page-settings.mjs";
-import { drawing, readScriptDrawings } from "./drawings.mjs";
+import { drawing, readScriptDrawings, use } from "./drawings.mjs";
 import {
 	renderTableDocumentHead,
 	renderRulesDocumentHead,
@@ -15,24 +15,38 @@ import {
 	renderTableShell,
 	buildTablePart,
 	buildQuestionPart,
-} from "../features/table/views/table.mjs";
-import { renderGameChoice } from "../features/setup/views/game-choice.mjs";
-import { renderTableSetup } from "../features/setup/views/table-setup.mjs";
-import { renderEndingScreen } from "../features/ending/views/ending-screen.mjs";
-import about from "../features/about/about.mjs";
+} from "../features/table/table.mjs";
+import {
+	renderGameChoice,
+	renderTableSetup,
+} from "../features/setup/setup.mjs";
+import { renderEndingScreen } from "../features/ending/ending.mjs";
+import { renderAbout as about } from "../features/about/about.mjs";
 import {
 	resolveRulesFileName,
+	renderGameCards,
+	renderRulesHeading,
+	renderRulesNavigationScript,
 	renderRulesReading,
-} from "../features/rules/views/rules.mjs";
-import { renderFoot } from "./foot.mjs";
+} from "../features/rules/rules.mjs";
+import { renderPageFoot } from "./foot-content.mjs";
+import { ANIMALS, aboutCredits } from "./content.mjs";
+import { renderHomeMasthead } from "./masthead.mjs";
+import { CROSS_PRODUCT_ROOT } from "./paths.mjs";
+import { buildSourceFileReader } from "../../shared/build/source-files.mjs";
+import { join } from "node:path";
 import { renderScriptWords, selectTableWords } from "./script-words.mjs";
 import gameData, { buildAreaCardRecords } from "./game-data.mjs";
 import { packAnswerIndex } from "./answer-index.mjs";
-import { RETURN_SCRIPT } from "../features/rules/rules-navigation.mjs";
-import rulesTop from "../features/rules/views/rules-heading.mjs";
-import { renderGameCards } from "../features/rules/views/game-cards.mjs";
+import {
+	readGameCatalogue,
+	readQuestionWords,
+	readRulesMarkup,
+	readSetupMarkup,
+	readTableMarkup,
+} from "./markup-inputs.mjs";
 
-import { forest } from "./page-data.mjs";
+import { forest, ruleBook } from "./page-data.mjs";
 
 // The card creatures first appear on the table. Keep their original SVG paths
 // beside that part and leave the symbols used at Choose in the opening page.
@@ -54,12 +68,12 @@ const index = (buildStamp, pageAssets) =>
 		renderTableDocumentHead(),
 		renderBodyOpening("", "common.skip", pageAssets.bar),
 		sprite.replace(creatures, "") + "\n",
-		renderTableShell(pageAssets.logos),
-		renderGameChoice(pageAssets.logos),
-		renderTableSetup(),
+		renderTableShell(readTableMarkup(pageAssets.logos)),
+		renderGameChoice(readGameCatalogue(pageAssets.logos)),
+		renderTableSetup(readSetupMarkup()),
 		"</main>",
-		about(),
-		renderFoot({
+		about({ ABOUT, aboutCredits, siteWord, T, use }),
+		renderPageFoot({
 			isAboutLink: false,
 			buildStamp,
 			templatePath: pageAssets.foot,
@@ -75,16 +89,16 @@ const rulesPage = (game, buildStamp, pageAssets) =>
 		renderRulesDocumentHead(game),
 		renderBodyOpening(DECK_BODY, "site.skipRules", pageAssets.bar),
 		rulesSprite + "\n",
-		rulesTop(game),
-		`  <script>${RETURN_SCRIPT}</script>\n\n`,
+		renderRulesHeading(game, readRulesMarkup()),
+		`  <script>${renderRulesNavigationScript()}</script>\n\n`,
 		'  <section class="rules rules-page" aria-labelledby="rules-text-h"><h2 id="rules-text-h" class="visually-hidden" data-label="tool.rules">' +
 			T("tool.rules") +
 			"</h2>" +
-			renderRulesReading(game) +
+			renderRulesReading(game, ruleBook, readRulesMarkup()) +
 			"</section>\n",
-		renderGameCards(game),
+		renderGameCards(game, ruleBook, readRulesMarkup()),
 		"</main>\n",
-		renderFoot({
+		renderPageFoot({
 			isAboutLink: true,
 			buildStamp,
 			templatePath: pageAssets.foot,
@@ -107,9 +121,17 @@ const pages = ({ reviewAddresses = false, buildStamp, pageAssets } = {}) => ({
 
 export function parts(pageAssets) {
 	const entries = {
-		table: buildTablePart(pageAssets.logos),
+		table: buildTablePart(readTableMarkup(pageAssets.logos)),
 		end: {
-			markup: renderEndingScreen(pageAssets.logos),
+			markup: renderEndingScreen({
+				drawing: buildSourceFileReader().read(
+					join(CROSS_PRODUCT_ROOT, "assets", "animals", "figures.svg"),
+					"utf8",
+				),
+				animals: ANIMALS,
+				masthead: renderHomeMasthead(pageAssets.logos),
+				T,
+			}),
 			drawings: readScriptDrawings(),
 		},
 		"answer-index": packAnswerIndex(),
@@ -119,7 +141,10 @@ export function parts(pageAssets) {
 		'<svg width="0" height="0" class="sprite" aria-hidden="true">' +
 		sprite.match(creatures).join("") +
 		"</svg>";
-	entries["game-last-card"] = buildQuestionPart();
+	entries["game-last-card"] = buildQuestionPart(
+		ruleBook.shared.timer,
+		readQuestionWords(),
+	);
 	for (const { id, cards } of forest.parts)
 		entries["deck-" + id] = buildAreaCardRecords(cards);
 	return entries;

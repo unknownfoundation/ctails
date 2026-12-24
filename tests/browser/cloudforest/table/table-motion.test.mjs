@@ -11,14 +11,14 @@ import {
 	forest,
 	ruleBook,
 } from "../../../../src/cloudforest/pages/page-data.mjs";
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/engine/table.mjs";
+import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildReviewPosition as reviewPosition } from "../../../../src/cloudforest/pages/review-position.mjs";
-import { collectGame as collect } from "../../../../src/cloudforest/engine/games/game-collect.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import {
 	snapshotKey,
 	CURRENT_GAME_KEY,
-} from "../../../../src/cloudforest/adapters/checkpoint-keys.mjs";
+} from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 import { seatsForTable } from "../../../../src/cloudforest/engine/table-seats.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 import { pileFlight } from "./read-pile-flight.mjs";

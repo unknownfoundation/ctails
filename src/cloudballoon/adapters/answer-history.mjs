@@ -4,7 +4,7 @@ import { resolveStoredProgressRecord } from "../../shared/adapters/resolve-store
 import {
 	retainAnsweredIds,
 	migrateAnsweredIds,
-} from "../engine/answer-history-migration.mjs";
+} from "./answer-history-migration.mjs";
 
 const ANSWERED_PROGRESS_KEY_PREFIX = "cloudballoon.answered.";
 const PREVIOUS_VERSION = 1;

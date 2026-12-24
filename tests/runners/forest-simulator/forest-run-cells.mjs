@@ -5,12 +5,12 @@ import { buildSourceFileReader } from "../../../src/shared/build/source-files.mj
 import { readForest } from "../../../src/cloudforest/pages/content.mjs";
 import forestRunSettings from "../../../src/cloudforest/config/forest-runs.mjs";
 import { buildEffectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
-import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
-import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
+import { createTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { seatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 

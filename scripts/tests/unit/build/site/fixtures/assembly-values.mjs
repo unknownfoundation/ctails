@@ -95,7 +95,7 @@ export const buildSiteFixture = () => {
 		[`${balloon}/parts/${partFile}`]: part,
 		[`${balloon}/parts/parts.json`]: JSON.stringify({ parts }),
 		[`${balloon}/parts/${partIndex}`]: renderListScript(parts),
-		"src/cloudballoon/config/quiz-rules.json": JSON.stringify({
+		"src/cloudballoon/features/quiz/config/quiz-rules.json": JSON.stringify({
 			shouldOfferTwoAnswerQuestions: true,
 		}),
 		"data/cloudballoon/catalogue.json": JSON.stringify({

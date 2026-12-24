@@ -1,0 +1,66 @@
+import {
+	HAND,
+	HAND_CARD_ITEM,
+	OPENING_DEAL,
+	PLATE,
+	RETIRED_HAND_CARDS,
+	TABLE_TITLE,
+} from "../consts/table-markup.mjs";
+
+export const readTableBox = (table) => table.getBoundingClientRect();
+
+export function observeTableBox(
+	table,
+	stump,
+	onResize,
+	Observer = globalThis.ResizeObserver,
+) {
+	if (typeof Observer !== "function") return;
+	const observer = new Observer(onResize);
+	observer.observe(table);
+	observer.observe(stump);
+	return observer;
+}
+
+export const readTableStump = (table, $) => $(".stump", table);
+
+export const readTableTitleBottom = (table, $, view = window) =>
+	$(TABLE_TITLE, table).getBoundingClientRect().bottom + view.scrollY;
+
+export const readHandWidths = (hand) => ({
+	width: hand.clientWidth,
+	scroll: hand.scrollWidth,
+});
+
+export const readVisibleHands = (seats, $) =>
+	seats.filter((seat) => !seat.hidden).map((seat) => $(HAND, seat));
+
+export const readLayoutCards = (seat, $$) =>
+	$$(HAND_CARD_ITEM, seat).filter((li) => !li.matches(RETIRED_HAND_CARDS));
+
+export const readLayoutCardId = (element) => element.dataset.card;
+
+export const isOpeningDeal = (table) => table.hasAttribute(OPENING_DEAL);
+
+export function measureCloudClearance({ page, table, $ }) {
+	const words = [];
+	const walk = page.createTreeWalker(
+		$(TABLE_TITLE, table),
+		NodeFilter.SHOW_TEXT,
+	);
+	while (walk.nextNode()) {
+		if (
+			!walk.currentNode.textContent.trim() ||
+			!walk.currentNode.parentElement.checkVisibility()
+		)
+			continue;
+		const range = page.createRange();
+		range.selectNodeContents(walk.currentNode);
+		words.push(range.getBoundingClientRect());
+	}
+	const plate = $(
+		'.seat[data-place="top"]:not([hidden]) ' + PLATE,
+		table,
+	)?.getBoundingClientRect();
+	return { words, plate };
+}

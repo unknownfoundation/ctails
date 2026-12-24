@@ -7,25 +7,33 @@ import {
 	params,
 	say,
 } from "../../../adapters/core.mjs";
-import { visitSelection, catalogue, preference } from "./quiz-visit.mjs";
+import { visitSelection, catalogue, readQuizOffer } from "./quiz-visit.mjs";
 import {
 	applyNextSittingId,
 	startReviewSitting,
 	applySitting,
 	applySittingRandom,
 	inputTag,
+	readActiveQuizParts,
 	sittingState,
 	startReviewClockHold,
 } from "./sitting-state.mjs";
-import { controls, step } from "../../../engine/sitting.mjs";
-import { selectCorrectChoices } from "../../../engine/answer-choices.mjs";
+import { controls, step } from "../engine/sitting.mjs";
+import { selectCorrectChoices } from "../engine/answer-choices.mjs";
+import {
+	arrangeReviewQuestions,
+	findLongestWrongChoice,
+	findReviewQuestion,
+	resolveReviewLength,
+} from "../engine/review-arrangement.mjs";
+import { REVIEW_ADDRESS } from "../config/review-address.mjs";
 import { closeDialog } from "./dialogs.mjs";
 import { capacity } from "./quiz-setup.mjs";
 import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
-import { MS_PER_SECOND } from "../../../engine/answer-clock.mjs";
+import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
 import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
 import { showEnd } from "./report-presentation.mjs";
-import { report } from "../../../engine/sitting-report.mjs";
+import { report } from "../engine/sitting-report.mjs";
 import { drawPicks, showQuestion } from "./question-controls.mjs";
 import { showVerdict } from "./verdict-presentation.mjs";
 import { consume } from "./quiz-session.mjs";
@@ -35,10 +43,8 @@ import {
 	syncClock,
 } from "./answer-timer.mjs";
 import { openLeave } from "./leave-quiz.mjs";
+import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
 export let dialogAt;
-const REVIEW_STEPS_MAX = 30;
-const REVIEW_POSITIONS = { wrong140: 4, picktwo: 6 };
-const THIRD = 3;
 export const REVIEW_STATES = [
 	"question",
 	"right",
@@ -49,30 +55,6 @@ export const REVIEW_STATES = [
 	"summit",
 ];
 export let requestedSeconds;
-function findReviewQuestion(questions) {
-	const example = catalogue.reviewCases[frozen];
-	if (example) {
-		const question = questions.find((candidate) => candidate.id === example.id);
-		if (!question) throw new Error("Review question missing: " + example.id);
-		return question;
-	}
-	if (frozen !== "wrong140") return null;
-	return (
-		[...questions].sort(
-			(first, second) =>
-				measureLongestWrongStatement(second) -
-				measureLongestWrongStatement(first),
-		)[0] ?? null
-	);
-}
-function measureLongestWrongStatement(question) {
-	return Math.max(
-		0,
-		...question.choices
-			.filter((choice) => !choice.is_right)
-			.map((choice) => choice.statement?.text?.length ?? 0),
-	);
-}
 function applyReview(input) {
 	applySitting(
 		step(sittingState.sitting, {
@@ -96,7 +78,7 @@ function answerReview(isRight, wrongChoice) {
 }
 export function openReview() {
 	closeDialog(false);
-	const candidates = sittingState.activeParts.flatMap((part) => part.questions);
+	const candidates = readActiveQuizParts().flatMap((part) => part.questions);
 	const requested = Number(params.get(PARAM.steps));
 	const hasDrawnExample = Boolean(
 		catalogue.reviewCases[frozen] && frozen !== "picktwo",
@@ -104,36 +86,24 @@ export function openReview() {
 	const defaultLength =
 		hasDrawnExample ||
 		(visitSelection.row.dataset.area === "all" && params.has(PARAM.signal))
-			? preference.open(capacity).length
+			? readQuizOffer(capacity).length
 			: catalogue.review.length;
-	const length = Math.min(
-		candidates.length,
-		Number.isInteger(requested) &&
-			requested >= 2 &&
-			requested <= REVIEW_STEPS_MAX
-			? requested
-			: defaultLength,
-	);
-	const position = Math.min(
-		length,
-		Math.max(
-			1,
+	const special = findReviewQuestion(candidates, {
+		example: catalogue.reviewCases[frozen],
+		state: frozen,
+	});
+	const { questions, length, position } = arrangeReviewQuestions({
+		candidates,
+		special,
+		length: resolveReviewLength(requested, {
+			fallback: defaultLength,
+			minimum: REVIEW_ADDRESS.minimumSteps,
+			maximum: REVIEW_ADDRESS.maximumSteps,
+		}),
+		position:
 			Math.trunc(Number(params.get(PARAM.q))) ||
-				(REVIEW_POSITIONS[frozen] ?? THIRD),
-		),
-	);
-	const special = findReviewQuestion(candidates);
-	const singles = candidates.filter(
-		(question) =>
-			question !== special && selectCorrectChoices(question).length === 1,
-	);
-	const questions = [
-		...singles,
-		...candidates.filter(
-			(question) => question !== special && !singles.includes(question),
-		),
-	].slice(0, special ? length - 1 : length);
-	if (special) questions.splice(position - 1, 0, special);
+			(REVIEW_ADDRESS.positions[frozen] ?? REVIEW_ADDRESS.defaultPosition),
+	});
 	applySittingRandom(buildSeededRandom(0));
 	const choiceOrders = Object.fromEntries(
 		questions.map((question) => [
@@ -142,12 +112,12 @@ export function openReview() {
 		]),
 	);
 	const signal = Number(params.get(PARAM.signal));
-	const duration = preference.open(capacity).durationMs;
+	const duration = readQuizOffer(capacity).durationMs;
 	const remaining = RULES.signals.some((item) => item.at === signal)
-		? Math.min(duration, signal * MS_PER_SECOND)
+		? Math.min(duration, signal * MILLISECONDS_PER_SECOND)
 		: duration;
 	startReviewClockHold();
-	const now = performance.now();
+	const now = readMonotonicTime();
 	const shownAt = frozen === "late" ? now - remaining : now;
 	startReviewSitting({
 		sittingId: applyNextSittingId(),
@@ -156,7 +126,7 @@ export function openReview() {
 		choiceOrders,
 		rules: RULES,
 		signalAt: resolveCountdownSignal,
-		seconds: duration / MS_PER_SECOND,
+		seconds: duration / MILLISECONDS_PER_SECOND,
 		at: shownAt - (duration - remaining),
 	});
 	const isEnding = frozen === "end" || frozen === "summit";
@@ -192,13 +162,7 @@ export function openReview() {
 		].includes(frozen)
 	) {
 		const longestWrong =
-			frozen === "wrong140" &&
-			question.choices.find(
-				(choice) =>
-					!choice.is_right &&
-					(choice.statement?.text?.length ?? 0) ===
-						measureLongestWrongStatement(question),
-			);
+			frozen === "wrong140" && findLongestWrongChoice(question);
 		answerReview(
 			["right", "paired-evidence", "paired-services", "sources"].includes(
 				frozen,

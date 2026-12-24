@@ -2,19 +2,18 @@
 // halfway up the sky. The aerostat's height is the score: a right answer lifts it a step, a miss lowers it one, never under
 // the start; at the end it rises out through the top and the flag with the count of right answers stays. A press on the
 // aerostat lights its burner; at rest the flame is not drawn.
-import { drawing } from "../../../pages/drawings.mjs";
 import { renderSun } from "./sun.mjs";
 
 const LAYERS = ["layer-back", "layer-middle", "layer-front"];
 
-const renderFlightLayer = (id) =>
+const renderFlightLayer = (id, drawing) =>
 	`    <div class="layer ${id}" aria-hidden="true">${drawing("layer", { layer: id })}</div>`;
 
-const renderSky = () => `  <div class="sky">
+const renderSky = (drawing) => `  <div class="sky">
     <div class="band band-high" aria-hidden="true"></div>
     <div class="band band-low" aria-hidden="true"></div>
-    ${renderSun()}
-${LAYERS.map(renderFlightLayer).join("\n")}
+    ${renderSun(drawing)}
+${LAYERS.map((id) => renderFlightLayer(id, drawing)).join("\n")}
 
     <div class="gauge">
       <div class="flyer motion-climb" aria-hidden="true">

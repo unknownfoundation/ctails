@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindScrollbarRoom } from "../../../../src/shared/windows/bind-scrollbar-room.mjs";
-import { installBrowserGlobals } from "../install-browser-globals.mjs";
+import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
 it("recomputes the scrolling marker on a window transition and clears it when the page fits", (test) => {
 	const root = {

@@ -1,26 +1,28 @@
 // Bundles use registered query keys so a page’s address and script cannot disagree.
 // Usage: [<site>] [--root=<folder>]
+
+import { join } from "node:path";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
-import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
-import { SOUND } from "./settings.mjs";
+import { listBrowserScriptSourcePaths } from "../../shared/browser-bundles/list-browser-modules.mjs";
+import { buildModuleBindings } from "../../shared/browser-bundles/read-module-bindings.mjs";
+import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
-import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
+import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
+import {
+	parseScript,
+	readMemberName,
+	readScriptNodes,
+	readString,
+} from "../../shared/syntax/read-program.mjs";
 import {
 	buildSettingsFailureReport,
 	readCheckBuildSettings,
 } from "../build-settings/read-build-settings.mjs";
-import { join } from "node:path";
-import {
-	parseScript,
-	readScriptNodes,
-	readString,
-	readMemberName,
-} from "../../shared/syntax/read-program.mjs";
-import { listBrowserScriptSourcePaths } from "../../shared/browser-bundles/list-browser-modules.mjs";
+import { SOUND } from "./settings.mjs";
 
 const HTTP_URL_PREFIX = /^https?:\/\//;
 
@@ -45,10 +47,36 @@ const readSoundParam = ({ root, hasPath, readFileText }) => {
 	}
 };
 
+const readSettingsParameterScopes = (nodes, constants) => {
+	const scopes = new Set();
+	for (const { node, parent } of nodes) {
+		if (node.type !== "VariableDeclarator" || parent.kind !== "const") continue;
+		const { id, init } = node;
+		if (id.type !== "ObjectPattern" || init?.name !== "settings") continue;
+		for (const property of id.properties) {
+			if (
+				!property.computed &&
+				property.key?.name === "params" &&
+				property.value?.name === "params"
+			)
+				scopes.add(constants.findBindingScope(property.value));
+		}
+	}
+	return scopes;
+};
+
+const isRegisteredParameter = (node, constants, scopes) =>
+	node.type === "MemberExpression" &&
+	(node.object.name === "PARAM" ||
+		(node.object.name === "params" &&
+			scopes.has(constants.findBindingScope(node.object))));
+
 const checkPart = (part, source, { product, reads, registered, findings }) => {
 	const program = parseScript(source, part);
-
-	for (const { node } of readScriptNodes(program)) {
+	const nodes = [...readScriptNodes(program)];
+	const { constants } = buildModuleBindings(program, part);
+	const parameterScopes = readSettingsParameterScopes(nodes, constants);
+	for (const { node } of nodes) {
 		if (
 			node.type === "CallExpression" &&
 			ADDRESS_OBJECTS.has(node.callee.object?.name) &&
@@ -69,14 +97,13 @@ const checkPart = (part, source, { product, reads, registered, findings }) => {
 			findings.push(
 				`${part}: builds an address with the parameter "${written}" written in; use PARAM.${written}`,
 			);
-		if (node.type !== "MemberExpression" || node.object.name !== "PARAM")
-			continue;
+		if (!isRegisteredParameter(node, constants, parameterScopes)) continue;
 		const name = readMemberName(node);
 		if (!(name && PARAM_NAME.test(name))) continue;
 		reads.add(name);
 		if (!registered.has(name))
 			findings.push(
-				`${part}: reads PARAM.${name}, which src/${product}/pages.mjs does not register`,
+				`${part}: reads ${node.object.name}.${name}, which src/${product}/pages.mjs does not register`,
 			);
 	}
 };

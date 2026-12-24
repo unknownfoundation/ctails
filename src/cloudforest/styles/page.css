@@ -148,15 +148,6 @@ svg {
 	display: revert;
 	max-inline-size: revert;
 }
-.set-choices.row {
-	border-radius: 0;
-	background: none;
-	color: inherit;
-}
-.verdict {
-	gap: normal;
-	align-items: normal;
-}
 main[data-screen="setup"] > .setup,
 main[data-screen="end"] > .end {
 	display: block;
@@ -174,6 +165,21 @@ button.action-button {
 	font: 800 var(--t-2) / var(--lh-tight) var(--display);
 	text-transform: uppercase;
 	letter-spacing: var(--track);
+}
+
+.no-js button {
+	display: none;
+}
+.sheet {
+	max-inline-size: var(--sheet-max);
+	margin-inline: auto;
+	padding: 0 var(--gutter) var(--s-7);
+}
+.sheet-head .title,
+.sheet-head .tools {
+	position: static;
+	margin: 0;
+	min-block-size: 0;
 }
 /* every inner scroller has a thin scrollbar in Forest's colours: on paper the thumb in the paper's edge (3.09:1 on
    its track), the track in the paper's well; on the night the thumb green (5.60:1) on the deep night */

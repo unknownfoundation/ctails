@@ -1,7 +1,8 @@
 // Opening a link in another tab keeps this sitting available in its own tab.
 import { sittingState } from "./sitting-state.mjs";
 import { closeDialog, openDialog } from "./dialogs.mjs";
-import { $, A_HREF } from "../../../adapters/core.mjs";
+import { $ } from "../../../adapters/core.mjs";
+import { A_HREF } from "../consts/quiz-selectors.mjs";
 import { dispatch } from "./quiz-session.mjs";
 const isPlaying = () =>
 	sittingState.sitting?.phase === "question" ||

@@ -18,7 +18,7 @@ import { ROOT } from "../../../../shared/testing/roots.mjs";
 import {
 	context,
 	frame,
-} from "../../../../../tests/unit/tests-lib/review-fixture.mjs";
+} from "../../../../../tests/support/review-fixture.mjs";
 import { reportFixture } from "../../../../shared/testing/fixtures/report-fixture.mjs";
 
 const root = "/prepared-review";

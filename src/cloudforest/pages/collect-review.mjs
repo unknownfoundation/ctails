@@ -4,8 +4,8 @@ import {
 	STATE_QUESTION,
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
-} from "../engine/game-vocabulary.mjs";
-import { collectGame } from "../engine/games/game-collect.mjs";
+} from "../consts/game-vocabulary.mjs";
+import { collectGame } from "../features/table/table.mjs";
 import { COVER_STATES, buildReviewPosition } from "./review-position.mjs";
 
 const COLLECT_REVIEW_SEED = 11;

@@ -4,7 +4,7 @@ import { buildSourceFileReader } from "../../../../src/shared/build/source-files
 
 const tableLayout = readSourceRecord(
 	buildSourceFileReader().read(
-		"src/cloudforest/config/table-layout.mjs",
+		"src/cloudforest/config/table-layout/table.mjs",
 		"utf8",
 	),
 );

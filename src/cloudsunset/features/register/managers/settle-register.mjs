@@ -1,85 +1,88 @@
 // On release the register gives the dated rows their order. Move the existing nodes so open cards and their controls survive.
+
+import { GROUP_GONE_BY } from "../../../consts/register-vocabulary.mjs";
 import {
-	subs,
-	goneYears,
-	versionSubs,
-	goneByList,
-	goneBy,
-	goneByWords,
-} from "./count-index.mjs";
+	isEntryHidden,
+	readActiveElement,
+	readAddressedRow,
+	readEntrySection,
+	readEntrySubgroup,
+	restoreEntryFocus,
+} from "../adapters/addressed-entry.mjs";
+import { readRegisterCounts } from "../adapters/count-index.mjs";
+import { readRegister } from "../adapters/register-page.mjs";
+import { readSearchText } from "../adapters/search-field.mjs";
 import {
-	SUB_WHEN,
-	monthRange,
-	soonOn,
-	ROW,
-	SUB_GROUP,
-	groups,
-	checkedIndex,
-	words,
-	firstLabel,
-	fillWord,
-	format,
-	SECTION,
-} from "../../../adapters/register-page.mjs";
-import {
-	summarizeAheadVersions,
 	resolveRegisterOnDay,
-} from "../../../engine/register-day.mjs";
+	summarizeAheadVersions,
+} from "../engine/register-day.mjs";
+import { fillWord } from "../engine/register-days.mjs";
 import {
-	entryContext,
-	writeEntryContext,
+	paintPassedGroup,
+	paintSubgroup,
+	paintVersionsAhead,
+	paintVersionsEmpty,
+	placePassedRows,
+} from "../views/group-state.mjs";
+import { paintPeriodLabel } from "../views/selected-day.mjs";
+import {
+	readBoundEntryContext,
 	revealEntryParents,
-} from "./entry-context.mjs";
-import { q, filter } from "./search.mjs";
+	writeEntryContext,
+} from "./addressed-entry-context.mjs";
 import { recount } from "./counts.mjs";
-
-let entryGroups;
-
-export let entryRecords;
-
-export let versionRecords;
-
-let registerRows;
-
-let versionsAhead;
-
-let versionsNone;
-
-let versionYears;
-
-let firstWhen;
-
-let firstOwnWhen;
+import { filter } from "./search-filter.mjs";
 
 let entryOrder;
 
 // each sub-group holds the rows given, in their order; one that holds none stands out of sight
-function fill(sub, ids) {
-	sub.list.append(...ids.map((id) => registerRows.get(id).li));
-	sub.sec.toggleAttribute("data-notime", ids.length === 0);
+function fill(sub, ids, registerRows) {
+	paintSubgroup(
+		sub,
+		ids.map((id) => registerRows.get(id).li),
+		ids.length === 0,
+	);
 }
 
-function settleVersions(index, versionsByGroup) {
-	const ahead = versionsByGroup.get(versionsAhead.sec.id);
-	fill(versionsAhead, ahead);
-	versionsNone.toggleAttribute("data-notime", ahead.length > 0);
-	for (const sub of versionYears) fill(sub, versionsByGroup.get(sub.sec.id));
+function settleVersions(index, versionsByGroup, counts) {
+	const { monthRange, soonOn } = readRegister();
+	const { emptyVersions, registerRows, versionsAhead, versionYears } = counts;
+	const ahead = versionsByGroup.get(versionsAhead.id);
+	fill(versionsAhead, ahead, registerRows);
+	paintVersionsEmpty(emptyVersions, ahead.length === 0);
+	for (const sub of versionYears)
+		fill(sub, versionsByGroup.get(sub.id), registerRows);
 	const { count, firstEnd, lastEnd } = summarizeAheadVersions(
 		ahead.map((id) => registerRows.get(id).end),
 	);
 	if (!count) return;
-	versionsAhead.sec.querySelector(SUB_WHEN).textContent = monthRange(
-		firstEnd,
-		lastEnd,
+	paintVersionsAhead(
+		versionsAhead.sec,
+		monthRange(firstEnd, lastEnd),
+		soonOn(index, firstEnd),
 	);
-	versionsAhead.sec.dataset.soon = soonOn(index, firstEnd);
 }
 
 export function settleList(index) {
-	const addressed = entryContext.hidden ? null : entryContext.closest(ROW);
-	const previousGroup = addressed?.closest(SUB_GROUP);
-	const active = document.activeElement;
-	const keepFocus = addressed && active && addressed.contains(active);
+	const { checkedIndex, firstPeriodLabel, format, groups, words } =
+		readRegister();
+	const counts = readRegisterCounts();
+	const {
+		datedRecords: { entryRecords, versionRecords },
+		entryGroups,
+		firstQuarterLabel,
+		goneBy,
+		goneByList,
+		goneByWords,
+		registerRows,
+		subs,
+	} = counts;
+	const {
+		row: addressed,
+		group: previousGroup,
+		focused: active,
+		focusInRow: keepFocus,
+	} = readAddressedRow(readBoundEntryContext());
 	const { entriesByGroup, versionsByGroup } = resolveRegisterOnDay({
 		entries: entryRecords,
 		versions: versionRecords,
@@ -88,60 +91,56 @@ export function settleList(index) {
 		day: index,
 		nextLimit: words.next,
 	});
-	const groupsInOrder = entryGroups.map((sub) =>
-		entriesByGroup.get(sub.sec.id),
-	);
-	const passed = entriesByGroup.get("gone-by");
+	const groupsInOrder = entryGroups.map((sub) => entriesByGroup.get(sub.id));
+	const passed = entriesByGroup.get(GROUP_GONE_BY);
 	const order = JSON.stringify([...groupsInOrder, passed]);
 	if (order !== entryOrder) {
 		entryOrder = order;
 		entryGroups.forEach((sub, i) => {
-			fill(sub, groupsInOrder[i]);
+			fill(sub, groupsInOrder[i], registerRows);
 		});
-		goneByList.append(...passed.map((id) => registerRows.get(id).li));
+		placePassedRows(
+			goneByList,
+			passed.map((id) => registerRows.get(id).li),
+		);
 	}
 	if (subs.length)
-		firstLabel(
-			firstWhen,
-			Math.min(index, checkedIndex),
-			groups[0].last,
-			firstOwnWhen,
+		paintPeriodLabel(
+			firstQuarterLabel.target,
+			firstPeriodLabel(
+				Math.min(index, checkedIndex),
+				groups[0].last,
+				firstQuarterLabel.original,
+			),
 		);
-	goneBy.hidden = passed.length === 0;
-	if (!passed.length) goneBy.open = false;
-	goneByWords.textContent = fillWord(words.goneBy, {
-		date: format(index),
-		count: passed.length,
-	});
-	settleVersions(index, versionsByGroup);
-	if (q.value) filter(q.value, false);
+	paintPassedGroup(
+		goneBy,
+		goneByWords,
+		passed.length > 0,
+		fillWord(words.goneBy, {
+			date: format(index),
+			count: passed.length,
+		}),
+	);
+	settleVersions(index, versionsByGroup, counts);
+	const query = readSearchText();
+	if (query) filter(query, false);
 	else recount();
 	if (addressed) {
-		writeEntryContext(addressed.closest(SECTION));
-		const restoreFocus = keepFocus && active !== document.activeElement;
+		writeEntryContext(readEntrySection(addressed));
+		const restoreFocus = keepFocus && active !== readActiveElement();
 		if (
-			(addressed.closest(SUB_GROUP) !== previousGroup || restoreFocus) &&
-			!addressed.closest("[hidden]")
+			(readEntrySubgroup(addressed) !== previousGroup || restoreFocus) &&
+			!isEntryHidden(addressed)
 		) {
 			revealEntryParents(addressed);
-			if (restoreFocus) active.focus({ preventScroll: true });
+			if (restoreFocus) restoreEntryFocus(active);
 		}
 	}
 }
 
 export function initializeRegisterOrder() {
-	entryGroups = [...subs, ...goneYears];
-	entryRecords = entryGroups.flatMap((sub) => sub.records);
-	versionRecords = versionSubs.flatMap((sub) => sub.records);
-	registerRows = new Map(
-		[...entryRecords, ...versionRecords].map((record) => [record.id, record]),
-	);
-	versionsAhead = versionSubs.find((s) => s.sec.id === "versions-ahead");
-	versionsNone = document.getElementById("versions-none");
-	versionYears = versionSubs.filter((s) => s.sec.dataset.year);
-	// the first quarter's label, and its own as the build wrote it
-	firstWhen = subs.length ? subs[0].sec.querySelector(SUB_WHEN) : null;
-	firstOwnWhen = firstWhen ? firstWhen.innerHTML : "";
+	const { entryGroups } = readRegisterCounts();
 	entryOrder = JSON.stringify([
 		...entryGroups.map((sub) => sub.records.map((record) => record.id)),
 		[],

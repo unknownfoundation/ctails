@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { createPanelView } from "../../../../../../src/cloudsoup/features/reference/views/panel.mjs";
+import { buildDomId } from "../../../../../../src/cloudsoup/pages/field-markup.mjs";
+import {
+	readRawWord,
+	renderLabelledWord,
+} from "../../../../../../src/cloudsoup/pages/locales.mjs";
+import { CONFIG } from "../../../../../../src/cloudsoup/pages/page-settings.mjs";
+
+const renderField = ({ text }) => text;
+
+it("labels and addresses a panel from the supplied model", () => {
+	const view = createPanelView({ renderLabelledWord: (key) => key });
+	const panel = view.renderPanel(
+		{ kind: "rules", id: "service--rules", label: "panel.rules", records: [] },
+		{},
+		"card",
+	);
+	assert.match(
+		panel,
+		/data-kind="rules" id="service--rules" aria-labelledby="service--rules--h"/,
+	);
+	assert.match(panel, /<h2 id="service--rules--h"[^>]*>.*panel.rules<\/h2>/);
+});
+
+it("keeps a use section's legacy addresses and draws each statement in order", () => {
+	const service = {
+		id: "service",
+		name: { text: "Service" },
+		panels: {
+			choose: [
+				{
+					id: "use",
+					name: { text: "Uses" },
+					form: "use",
+					lines: [
+						{ claim: { text: "Copy a record" } },
+						{ claim: { text: "Keep it safe" } },
+					],
+				},
+			],
+		},
+	};
+	const view = createPanelView({
+		buildDomId,
+		renderField,
+		readRawWord,
+		renderLabelledWord,
+		CONFIG,
+		renderStatementLine: ({ claim }, { tag, className }) =>
+			`<${tag} class="${className}">${claim.text}</${tag}>`,
+	});
+	const markup = view.renderUseSections(service, "card", null);
+	assert.match(markup, /id="service--choosing" class="section-alias"/);
+	assert.match(markup, /id="service--choosing--h" class="section-alias"/);
+	assert.match(markup, /<h2 id="service--use--h" tabindex="-1">Uses<\/h2>/);
+	assert.match(
+		markup,
+		/<ul class="uses"[^>]*><li class="use">Copy a record<\/li><li class="use">Keep it safe<\/li><\/ul>/,
+	);
+});
+
+it("draws the comparison after the panel's own sections and anchors it to this group", () => {
+	const service = {
+		id: "service",
+		name: { text: "Service" },
+		panels: { parts: [] },
+	};
+	const group = {
+		id: "storage",
+		name: { text: "Storage" },
+		table: { rows: [{ name: service.name }] },
+	};
+	const view = createPanelView({
+		buildDomId,
+		renderField,
+		readRawWord,
+		renderLabelledWord,
+		CONFIG,
+		renderComparisonTable: (_table, { headId, currentRow, rowPrefix }) =>
+			`<table aria-labelledby="${headId}" data-row="${rowPrefix}${currentRow}"></table>`,
+	});
+	const markup = view.renderPanel(
+		{
+			kind: "choose",
+			id: "choices",
+			label: "panel.choosing",
+			records: [],
+			comparison: group,
+		},
+		service,
+		"card",
+	);
+	assert.match(
+		markup,
+		/class="sec group-comparison" id="service--storage-comparison"/,
+	);
+	assert.match(
+		markup,
+		/<h3 id="service--storage-comparison--h" tabindex="-1">Storage<\/h3>/,
+	);
+	assert.match(
+		markup,
+		/<table aria-labelledby="service--storage-comparison--h" data-row="storage-comparison\/service"><\/table>/,
+	);
+});

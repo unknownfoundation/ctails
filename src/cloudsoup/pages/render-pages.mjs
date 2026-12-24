@@ -1,5 +1,5 @@
 // Soup builds static pages from its generated index, area and card records, configuration and locale words.
-import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
+
 import {
 	mkdirSync,
 	readdirSync,
@@ -8,47 +8,43 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join, posix, relative, sep } from "node:path";
-import { formatHtmlText } from "../../shared/markup/escape.mjs";
-import { renderWord, readOwnWords, usedWordKeys } from "./locales.mjs";
 import {
-	writeBuildProblem,
-	readBuildProblemCount,
-} from "../../shared/build/problems.mjs";
-import {
-	OUTPUT_FOLDER,
-	HOME_PAGE,
-	buildAreaPagePath,
-	buildCardPagePath,
-} from "./paths.mjs";
-import { CONFIG } from "./page-settings.mjs";
-import {
-	groupById,
-	areas,
-	EMPTY_GROUPS,
-	homeArea,
-	siteIdentity,
-	checkReferenceIcons,
-} from "./read-reference.mjs";
-import { orderViews, resolveSteps } from "../engine/steps.mjs";
-import { AREA_BRIEF, AREA_EMPTY, AREA_FULL } from "../engine/area-services.mjs";
-import { VIEW_AREA, VIEW_CARD } from "../consts/views.mjs";
-import { renderPage } from "./page.mjs";
-import { buildSearchIndex } from "./search-index.mjs";
-import { renderOverview } from "../features/reference/views/overview.mjs";
-import { renderServiceCard } from "../features/reference/views/service-card.mjs";
-import {
-	renderBriefArea,
-	renderEmptyArea,
-} from "../features/reference/views/brief-and-empty-areas.mjs";
-import {
-	checkPage,
 	checkFiguresInWords,
+	checkPage,
 	checkShownWords,
 } from "../../shared/build/page-checks.mjs";
 import {
-	writeRobotsMeta,
+	readBuildProblemCount,
+	writeBuildProblem,
+} from "../../shared/build/problems.mjs";
+import {
 	readRobotsAgents,
+	writeRobotsMeta,
 } from "../../shared/build/robots.mjs";
+import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
+import { formatHtmlText } from "../../shared/markup/escape.mjs";
+import { VIEW_AREA, VIEW_CARD } from "../consts/views.mjs";
+import { AREA_BRIEF, AREA_EMPTY, AREA_FULL } from "../engine/area-services.mjs";
+import { orderViews, resolveSteps } from "../features/reference/reference.mjs";
+import { readOwnWords, renderWord, usedWordKeys } from "./locales.mjs";
+import { renderPage } from "./page.mjs";
+import { CONFIG } from "./page-settings.mjs";
+import {
+	buildAreaPagePath,
+	buildCardPagePath,
+	HOME_PAGE,
+	OUTPUT_FOLDER,
+} from "./paths.mjs";
+import { reference } from "./presentation.mjs";
+import {
+	areas,
+	checkReferenceIcons,
+	EMPTY_GROUPS,
+	groupById,
+	homeArea,
+	siteIdentity,
+} from "./read-reference.mjs";
+import { buildSearchIndex } from "./search-index.mjs";
 
 requireWebSearchRules();
 
@@ -104,11 +100,11 @@ const PAGE_FILE = /\.html$/;
 function renderAreaMain(area, pagePath) {
 	switch (area.form) {
 		case AREA_FULL:
-			return renderOverview(area, pagePath);
+			return reference.renderOverview(area, pagePath);
 		case AREA_BRIEF:
-			return renderBriefArea(area, pagePath);
+			return reference.renderBriefArea(area, pagePath);
 		case AREA_EMPTY:
-			return renderEmptyArea(area, pagePath);
+			return reference.renderEmptyArea(area, pagePath);
 		default:
 			throw new Error(
 				`build: the area ${area.id} has the form ${area.form}, which no page draws`,
@@ -151,7 +147,7 @@ function prepareSitePages() {
 						site: formatHtmlText(siteIdentity.name.text),
 					},
 				}),
-				main: renderServiceCard(
+				main: reference.renderServiceCard(
 					view.card,
 					view.area,
 					pagePath,

@@ -40,7 +40,7 @@ The sound switch in the family bar controls the quiz sounds. A quiz row or answe
 
 “Start”, “Next question” and “Retry missed” open a question with the chosen time. The clock runs down continuously and announces each warning threshold once per question. The answer clock specimens show its readings and signals. Nothing adds time during a question.
 
-The clock rests on a verdict, while a dialog or storage notice covers the question, and while the tab is hidden. Returning to the tab opens “Paused”. “Resume quiz” resumes from the time left.
+The clock stops on a verdict, while a blocking dialog is open, and while the tab is hidden. When you return to the tab, the clock stays stopped until you choose “Resume quiz” in “Paused”. An informational notice leaves the clock running during play.
 
 At zero the horn sounds once and “Time is up.” appears. The quiz marks the right answer and records a miss. The report lists an expired question as “No answer in time”.
 

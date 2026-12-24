@@ -1,24 +1,27 @@
-// Each group's drawing plays its state when it comes into view, and again each time it comes back after it has
-// left the window whole; while it stays in sight it plays once and rests (a press plays it again: drawing-replay.mjs).
-import { SEC_DRAWING } from "../../../adapters/register-page.mjs";
+// A group's drawing can play again after leaving the window whole.
+import {
+	canObserveVisibility,
+	observeSceneVisibility,
+	readGroupDrawings,
+} from "../scene-page-adapter.mjs";
+import { armDrawing, paintDrawingPlaying } from "../views/scene-state.mjs";
 
 const IN_VIEW_SHARE = 0.6;
 
-export function bindGroupDrawings() {
-	// the share of a drawing in sight that plays it
-	if ("IntersectionObserver" in window) {
-		const scenes = [...document.querySelectorAll(SEC_DRAWING)];
-		for (const s of scenes) s.classList.add("is-armed");
-		const seen = new IntersectionObserver(
-			(entries) => {
-				for (const e of entries) {
-					if (e.intersectionRatio >= IN_VIEW_SHARE)
-						e.target.classList.add("is-play");
-					else if (!e.isIntersecting) e.target.classList.remove("is-play");
-				}
-			},
-			{ threshold: [0, IN_VIEW_SHARE] },
-		);
-		for (const s of scenes) seen.observe(s);
-	}
+export function bindGroupDrawings(browser) {
+	if (!canObserveVisibility(browser)) return;
+	const drawings = readGroupDrawings(browser);
+	for (const drawing of drawings) armDrawing(drawing);
+	observeSceneVisibility(
+		drawings,
+		(entries) => {
+			for (const { target, intersectionRatio, isIntersecting } of entries) {
+				if (intersectionRatio >= IN_VIEW_SHARE)
+					paintDrawingPlaying(target, true);
+				else if (!isIntersecting) paintDrawingPlaying(target, false);
+			}
+		},
+		{ threshold: [0, IN_VIEW_SHARE] },
+		browser,
+	);
 }

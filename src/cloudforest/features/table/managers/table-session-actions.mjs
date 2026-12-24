@@ -1,26 +1,36 @@
 // Visibility changes reach the clock through table actions.
 import { playing, lostTable } from "./table-opening.mjs";
 import { pageDocument, table } from "../../../board-page.mjs";
-import { readMilliseconds } from "./token-reads.mjs";
+import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { motionBusy } from "./table-motion.mjs";
-import { ABANDON, COVER_ACTIONS } from "../../../engine/table.mjs";
+import { ABANDON, COVER_ACTIONS } from "../engine/table.mjs";
 import { ANSWER_PRESSES } from "./play-session.mjs";
 import { questionWindow } from "./question-window.mjs";
 import { showGameProblem } from "../../../adapters/parts.mjs";
-import { reviewSetup } from "../../setup/managers/areas.mjs";
+import {
+	clearPageInterval,
+	isPageHidden,
+	reloadPage,
+	schedulePageInterval,
+} from "../../../adapters/page-lifecycle.mjs";
+import { isQuestionReady, paintTableCover } from "../views/table-cover.mjs";
 
 let resumeAfterRules;
+let isSetupReview;
+export let playingClock;
 
 export function connectTableSessionActions({
 	resumeAfterRules: resumeAfterRulesInput,
+	isSetupReview: readSetupReview,
 }) {
 	resumeAfterRules = resumeAfterRulesInput;
+	isSetupReview = readSetupReview;
 }
 
 export function armPlayClock() {
-	window.clearInterval(playingClock);
-	playingClock = window.setInterval(() => {
-		if (playing?.table?.runningSince != null && !pageDocument.hidden)
+	clearPageInterval(playingClock);
+	playingClock = schedulePageInterval(() => {
+		if (playing?.table?.runningSince != null && !isPageHidden(pageDocument))
 			sendPlay("clock");
 	}, readMilliseconds("--second"));
 }
@@ -30,11 +40,7 @@ export function sendPlay(type, fields = {}) {
 		motionBusy &&
 		type !== ABANDON &&
 		!COVER_ACTIONS.includes(type) &&
-		!(
-			ANSWER_PRESSES.has(type) &&
-			!questionWindow.hidden &&
-			!questionWindow.getAnimations().length
-		)
+		!(ANSWER_PRESSES.has(type) && isQuestionReady(questionWindow))
 	)
 		return;
 	const action = playing
@@ -47,15 +53,15 @@ export function sendPlay(type, fields = {}) {
 }
 export function resumePlaying() {
 	if (lostTable) {
-		location.reload();
+		reloadPage();
 		return;
 	}
 	const covers = playing.table.covers;
-	if (reviewSetup && !pageDocument.hidden && covers.includes("away"))
+	if (isSetupReview() && !isPageHidden(pageDocument) && covers.includes("away"))
 		return sendPlay("visible");
-	if (reviewSetup && covers.includes("sleep")) return sendPlay("wake");
+	if (isSetupReview() && covers.includes("sleep")) return sendPlay("wake");
 	if (!covers.length) {
-		table.dataset.cover = "";
+		paintTableCover(table, "");
 		return;
 	}
 	return sendPlay("resume");
@@ -71,8 +77,6 @@ export async function resumeAfterRulesOnPageReturn() {
 
 export async function visibilityMove() {
 	if (lostTable) return;
-	await playing.visibility(pageDocument.hidden).catch(showGameProblem);
-	if (!pageDocument.hidden) await resumeAfterRulesOnPageReturn();
+	await playing.visibility(isPageHidden(pageDocument)).catch(showGameProblem);
+	if (!isPageHidden(pageDocument)) await resumeAfterRulesOnPageReturn();
 }
-
-export let playingClock;

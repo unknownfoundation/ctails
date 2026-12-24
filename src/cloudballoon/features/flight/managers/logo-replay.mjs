@@ -7,17 +7,25 @@ export function bindLogoReplay() {
 	const aerostat = $(".masthead-large .masthead-aerostat");
 	if (!aerostat) return;
 	let replayAfterEntrance = false;
+	let isReplaying = false;
+	const playAgain = () => {
+		isReplaying = true;
+		aerostat.classList.add("is-up", "is-again");
+	};
 	aerostat.addEventListener("animationend", (event) => {
 		if (event.target !== aerostat) return;
 		if (event.animationName === ENTRANCE) {
 			aerostat.classList.add("is-up");
-			if (replayAfterEntrance) aerostat.classList.add("is-again");
+			if (replayAfterEntrance) playAgain();
 			replayAfterEntrance = false;
 		}
-		if (event.animationName === REPLAY) aerostat.classList.remove("is-again");
+		if (event.animationName === REPLAY) {
+			isReplaying = false;
+			aerostat.classList.remove("is-again");
+		}
 	});
 	aerostat.closest("svg").addEventListener("click", () => {
-		if (aerostat.classList.contains("is-again")) return;
+		if (isReplaying) return;
 		if (
 			aerostat
 				.getAnimations()
@@ -28,6 +36,6 @@ export function bindLogoReplay() {
 				)
 		)
 			replayAfterEntrance = true;
-		else aerostat.classList.add("is-up", "is-again");
+		else playAgain();
 	});
 }

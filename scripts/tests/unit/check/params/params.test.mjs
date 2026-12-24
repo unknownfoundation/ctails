@@ -252,3 +252,28 @@ it("requires the named sound parameter in each page registry", () => {
 		"params: 1 registered parameters read, 1 script parts read, 1 finding",
 	]);
 });
+
+it("reads lower-case parameter keys from a scoped settings projection", () => {
+	const read = (key) =>
+		inspectParams(
+			buildTree({
+				[CORE]: `export function startPage(settings) {
+				const { params, reviewQuery } = settings;
+				reviewQuery.get(params.${key});
+				function other(params) { return params.unregistered; }
+			}`,
+			}),
+		);
+	assert.equal(read("find").code, 0);
+	const planted = read("other");
+	assert.equal(planted.code, 1);
+	assert.ok(
+		planted.lines.includes(
+			`params: ${CORE}: reads params.other, which src/soup/pages.mjs does not register`,
+		),
+	);
+	assert.equal(
+		planted.lines.some((line) => line.includes("reads params.unregistered")),
+		false,
+	);
+});

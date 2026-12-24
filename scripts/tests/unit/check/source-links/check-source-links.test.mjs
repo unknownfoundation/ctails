@@ -52,7 +52,7 @@ const painterPlants = {
 	],
 };
 const familyPlant = [
-	"src/shared/sources/source-links.mjs",
+	"src/shared/markup/link-target.mjs",
 	'target="_blank"',
 	'target="_self"',
 ];
@@ -71,7 +71,7 @@ for (const site of [
 				includeDeferred: site === "cloudforest",
 			});
 			const readPainter = (replacements) =>
-				site === "cloudsoup" || site === "cloudsunset"
+				site === "cloudsunset"
 					? buildStaticSourceModuleReader(site, replacements)
 					: buildSourceModuleReader({ replacements });
 			expectClean(await inspect({ readModule: readPainter() }));
@@ -87,6 +87,35 @@ for (const site of [
 		},
 	);
 }
+
+it("checks browser links only in contributors to the matching delivery and checks build-only links on the page", async () => {
+	const site = "cloudsoup";
+	const source = "src/cloudsoup/build-only.mjs";
+	const browser = "src/cloudsoup/browser-view.mjs";
+	const outside = '<a href="https://example.test/guide">Guide</a>';
+	const { files, scripts, inspect } = buildSourceDeliveryCase(site);
+	files[scripts.entry] =
+		'import "./build-only.mjs"; import "./browser-view.mjs";';
+	files[source] = `export const drawStaticLink = () => '${outside}';`;
+	files[browser] =
+		"export const drawBrowserLink = () => '<a href=\"#main\">Main</a>';";
+	const options = { emittedModules: [scripts.entry, browser] };
+	expectClean(await inspect(options));
+	files[browser] = `export const drawBrowserLink = () => '${outside}';`;
+	expectFinding(
+		await inspect(options),
+		browser,
+		"leaves its product without a new tab",
+	);
+	delete files[browser];
+	files[scripts.entry] = 'import "./build-only.mjs";';
+	files["dist/cloudsoup/index.html"] += outside;
+	expectFinding(
+		await inspect({ emittedModules: [scripts.entry] }),
+		"dist/cloudsoup/index.html",
+		"leaves its product without a new tab",
+	);
+});
 
 for (const site of ["cloudballoon", "cloudforest"]) {
 	it(

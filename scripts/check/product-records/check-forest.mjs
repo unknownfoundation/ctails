@@ -1,9 +1,6 @@
 // Reconcile every dealt face with its page, deck indexes and rule projection.
-import {
-	RANKS,
-	SUITS,
-	buildRankFactsFromBands as ranksFromBands,
-} from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
+import deck from "../../../src/cloudforest/config/deck.mjs";
+import { buildRankFactsFromBands as ranksFromBands } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
 import { checkThread } from "./check-thread.mjs";
 import { checkForestReview } from "./check-forest-review.mjs";
 import { isRecord } from "../../../src/shared/build/is-record.mjs";
@@ -64,7 +61,7 @@ const checkRules = (reader, config) => {
 		);
 	}
 	try {
-		return ranksFromBands(rules.rank_bands);
+		return ranksFromBands(rules.rank_bands, deck);
 	} catch (error) {
 		expect(false, "$.rank_bands", error.message);
 	}
@@ -86,8 +83,8 @@ const resolveExpectedPlaces = (cards, ranks, areaOrder) => {
 		else cardsByPlace.set(key, { count: 1, first: card.id });
 	}
 
-	return SUITS.flatMap((suit) =>
-		RANKS.map((rank) => ({
+	return deck.suits.flatMap((suit) =>
+		deck.ranks.map(({ rank }) => ({
 			suit,
 			rank,
 			creature: ranks.get(rank).creature,

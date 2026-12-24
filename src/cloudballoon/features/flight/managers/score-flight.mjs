@@ -1,7 +1,7 @@
 // Score changes drive the same scene in questions, verdicts and reports.
-import { $, $$, put, world } from "../../../adapters/core.mjs";
-import { sittingState } from "../../quiz/managers/sitting-state.mjs";
-import { report } from "../../../engine/sitting-report.mjs";
+import { $, put, world } from "../../../adapters/core.mjs";
+let sunMotion = null;
+
 export function land() {
 	world.classList.remove("landing");
 	world.getBoundingClientRect();
@@ -10,26 +10,43 @@ export function land() {
 export function animateSunVerdict(isRight) {
 	world.classList.remove("sun-right", "sun-wrong");
 	world.getBoundingClientRect();
-	world.classList.add(isRight ? "sun-right" : "sun-wrong");
+	showSunMotion(isRight ? "sun-right" : "sun-wrong");
 }
-export function setScore() {
-	world.style.setProperty("--h", sittingState.sitting.height);
-	world.dataset.h = sittingState.sitting.height;
-	world.dataset.steps = sittingState.sitting.questions.length;
-	world.style.setProperty("--steps", sittingState.sitting.questions.length);
-	const { right } = report(sittingState.sitting);
-	$$(".question-right, .flag-n").forEach((element) => {
-		put(element, "question.right", { n: right });
-	});
+export function showSunRays() {
+	showSunMotion("sun-right");
+}
+export const isSunMoving = () => sunMotion !== null;
+
+function showSunMotion(motion) {
+	sunMotion = motion;
+	world.classList.add(motion);
+}
+function finishSunMotion(motion) {
+	if (sunMotion === motion) sunMotion = null;
+	world.classList.remove(motion);
+}
+export function setScore({ height, steps, right }) {
+	world.style.setProperty("--h", height);
+	world.style.setProperty("--steps", steps);
+	put($(".flag-n"), "question.right", { n: right });
+}
+export function resetScore() {
+	sunMotion = null;
+	world.style.setProperty("--h", 0);
+	world.classList.remove("ending", "landing", "sun-right", "sun-wrong");
+}
+export function beginEnding() {
+	world.classList.add("ending");
+}
+export function clearEnding() {
+	world.classList.remove("ending");
 }
 export let rays;
 export function bindScoreFlightEndings() {
 	rays = $(".rays");
-	rays.addEventListener("animationend", () =>
-		world.classList.remove("sun-right"),
-	);
+	rays.addEventListener("animationend", () => finishSunMotion("sun-right"));
 	$(".pass").addEventListener("animationend", () =>
-		world.classList.remove("sun-wrong"),
+		finishSunMotion("sun-wrong"),
 	);
 	$(".flag-cloth").addEventListener("animationend", () =>
 		world.classList.remove("ending"),

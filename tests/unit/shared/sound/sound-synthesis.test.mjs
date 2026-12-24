@@ -207,50 +207,80 @@ const SYNTHESIS_SETTINGS = {
 	horn: { level: 1, hold: 0.5, reeds: [55, 110], wave: "triangle" },
 };
 
-it("noise uses the supplied draws and deal timing uses the supplied clock", () => {
+const openSynthesis = (readClock = () => 1000) => {
+	const synthesis = buildSoundSynthesis(
+		SYNTHESIS_SETTINGS,
+		(name) => CUE_DURATIONS[name],
+		() => undefined,
+		{ drawNoise: () => 0.75, readClock },
+	);
+	return { synthesis, ...openSynthesisContext() };
+};
+
+const NOISE = { duration: 0.25, frequency: 800, quality: 1, peak: 0.5 };
+
+it("starts fading noise with the supplied draws and sweeps its band", () => {
 	const {
+		synthesis,
 		context,
 		starts,
-		stops,
 		sweeps,
 		buffers,
 		channels,
 		filterNodes,
 		gainNodes,
 		sources,
-		oscillators,
-	} = openSynthesisContext();
-	let clock = 1000;
-	const synthesis = buildSoundSynthesis(
-		SYNTHESIS_SETTINGS,
-		(name) => CUE_DURATIONS[name],
-		() => undefined,
-		{ drawNoise: () => 0.75, readClock: () => clock },
-	);
-	const noise = { duration: 0.25, frequency: 800, quality: 1, peak: 0.5 };
-	synthesis.startNoise(context, 10, { ...noise, sweepTo: 1200 });
-	synthesis.startSoftBurst(context, 20, { ...noise, frequency: 600 });
+	} = openSynthesis();
+
+	synthesis.startNoise(context, 10, { ...NOISE, sweepTo: 1200 });
+
 	assert.deepEqual(
 		buffers.map((samples) => [...samples]),
-		[
-			[0.5, 0.375, 0.25, 0.125],
-			[0.5, 0.5, 0.5, 0.5],
-		],
+		[[0.5, 0.375, 0.25, 0.125]],
 	);
-	assert.deepEqual(starts.splice(0), [
-		["noise", 10, 800],
-		["noise", 20, 600],
-	]);
+	assert.deepEqual(starts, [["noise", 10, 800]]);
 	assert.deepEqual(sweeps, [[1200, 10.25]]);
-	assert.deepEqual(stops.splice(0), [20.25]);
-	assert.deepEqual(channels, [
-		[1, 0, 16],
-		[1, 0, 16],
-	]);
+	assert.deepEqual(channels, [[1, 0, 16]]);
+	assert.equal(sources[0].buffer.samples, buffers[0]);
+	const [band] = filterNodes;
+	assert.equal(band.type, "bandpass");
+	assert.equal(band.frequency.value, 800);
+	assert.equal(band.Q.value, 1);
+	assert.equal(band.output, gainNodes[0]);
+});
+
+it("keeps a sub-frame noise duration audible for one frame", () => {
+	const { synthesis, context, buffers } = openSynthesis();
+	synthesis.startNoise(context, 100, { ...NOISE, duration: 0.001 });
 	assert.deepEqual(
-		sources.map((source) => source.buffer?.samples),
-		buffers,
+		buffers.map((samples) => samples.length),
+		[1],
 	);
+});
+
+it("passes soft burst noise through the low-pass filter and stops at its duration", () => {
+	const {
+		synthesis,
+		context,
+		starts,
+		stops,
+		buffers,
+		channels,
+		filterNodes,
+		gainNodes,
+		sources,
+	} = openSynthesis();
+
+	synthesis.startSoftBurst(context, 20, { ...NOISE, frequency: 600 });
+
+	assert.deepEqual(
+		buffers.map((samples) => [...samples]),
+		[[0.5, 0.5, 0.5, 0.5]],
+	);
+	assert.deepEqual(starts, [["noise", 20, 600]]);
+	assert.deepEqual(stops, [20.25]);
+	assert.deepEqual(channels, [[1, 0, 16]]);
+	assert.equal(sources[0].buffer.samples, buffers[0]);
 	assert.deepEqual(
 		filterNodes.map(({ type, frequency, Q }) => [
 			type,
@@ -258,59 +288,98 @@ it("noise uses the supplied draws and deal timing uses the supplied clock", () =
 			Q.value,
 		]),
 		[
-			["bandpass", 800, 1],
 			["bandpass", 600, 1],
 			["lowpass", 400, undefined],
 		],
 	);
-	const [noiseBand, burstBand, burstLowpass] = filterNodes;
-	assert.equal(noiseBand.output, gainNodes[0]);
-	assert.equal(burstBand.output, burstLowpass);
-	assert.equal(burstLowpass.output, gainNodes[1]);
+	const [band, lowpass] = filterNodes;
+	assert.equal(band.output, lowpass);
+	assert.equal(lowpass.output, gainNodes[0]);
+});
+
+it("starts a bar cue at its given pitch and applies its envelope", () => {
+	const { synthesis, context, starts, gainNodes } = openSynthesis();
 
 	synthesis.startBar(context, 30, { frequency: 220 });
-	synthesis.startTick(context, 40, 330);
-	synthesis.startNotes(context, 50, { frequencies: [100, 200], level: 0.5 });
-	synthesis.startKnock(context, 60);
-	assert.deepEqual(starts.splice(0), [
-		["sine", 30, 220],
-		["sine", 40, 330],
-		["sine", 50, 100],
-		["sine", 50.25, 200],
-		["sine", 60, 55],
-		["noise", 60, 700],
-	]);
-	assert.deepEqual(gainNodes[2].envelope, [
+
+	assert.deepEqual(starts, [["sine", 30, 220]]);
+	assert.deepEqual(gainNodes[0].envelope, [
 		["set", 0.001, 30],
 		["ramp", 0.5, 30.125],
 		["ramp", 0.001, 31],
 	]);
+});
 
-	clock = 2000;
+it("starts a tick cue at its given pitch and time", () => {
+	const { synthesis, context, starts } = openSynthesis();
+	synthesis.startTick(context, 40, 330);
+	assert.deepEqual(starts, [["sine", 40, 330]]);
+});
+
+it("spaces the pitches in a sequence by one note duration", () => {
+	const { synthesis, context, starts } = openSynthesis();
+	synthesis.startNotes(context, 50, { frequencies: [100, 200], level: 0.5 });
+	assert.deepEqual(starts, [
+		["sine", 50, 100],
+		["sine", 50.25, 200],
+	]);
+});
+
+it("starts the body and click of a knock at the same time", () => {
+	const { synthesis, context, starts } = openSynthesis();
+	synthesis.startKnock(context, 60);
+	assert.deepEqual(starts, [
+		["sine", 60, 55],
+		["noise", 60, 700],
+	]);
+});
+
+it("lowers the pitch of a closely timed deal and restores it beyond the interval", () => {
+	let clock = 2000;
+	const { synthesis, context, starts } = openSynthesis(() => clock);
+
 	synthesis.startDeal(context, 70);
 	clock = 3000;
 	synthesis.startDeal(context, 71);
 	clock = 4001;
 	synthesis.startDeal(context, 72);
-	synthesis.startRain(context, 80);
-	synthesis.startHorn(context, 90);
+
 	assert.deepEqual(starts, [
 		["noise", 70, 400],
 		["noise", 71, 200],
 		["noise", 72, 400],
+	]);
+});
+
+it("layers rain bursts at their scheduled pitches and levels", () => {
+	const { synthesis, context, starts, gainNodes } = openSynthesis();
+
+	synthesis.startRain(context, 80);
+
+	assert.deepEqual(starts, [
 		["noise", 80, 100],
 		["noise", 80.25, 110],
 		["noise", 80.25, 120],
 		["noise", 80.375, 100],
 		["noise", 80.625, 110],
+	]);
+	assert.deepEqual(
+		gainNodes.map((gain) => gain.envelope[1][1]),
+		[0.25, 0.75, 1, 0.5, 0.375],
+	);
+});
+
+it("starts both horn reeds through one gain envelope and stops them together", () => {
+	const { synthesis, context, starts, stops, gainNodes, oscillators } =
+		openSynthesis();
+
+	synthesis.startHorn(context, 90);
+
+	assert.deepEqual(starts, [
 		["triangle", 90, 55],
 		["triangle", 90, 110],
 	]);
-	assert.deepEqual(
-		gainNodes.slice(-6, -1).map((gain) => gain.envelope[1][1]),
-		[0.25, 0.75, 1, 0.5, 0.375],
-	);
-	const hornGain = gainNodes.at(-1);
+	const [hornGain] = gainNodes;
 	assert.deepEqual(hornGain.envelope, [
 		["set", 0.001, 90],
 		["ramp", 0.5, 90.125],
@@ -319,10 +388,8 @@ it("noise uses the supplied draws and deal timing uses the supplied clock", () =
 	]);
 	assert.equal(hornGain.output, context.destination);
 	assert.deepEqual(
-		oscillators.slice(-2).map((oscillator) => oscillator.output),
+		oscillators.map((oscillator) => oscillator.output),
 		[hornGain, hornGain],
 	);
-	assert.deepEqual(stops.slice(-2), [90.375, 90.375]);
-	synthesis.startNoise(context, 100, { ...noise, duration: 0.001 });
-	assert.equal(buffers.at(-1).length, 1);
+	assert.deepEqual(stops, [90.375, 90.375]);
 });

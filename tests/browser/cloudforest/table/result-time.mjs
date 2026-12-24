@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTableReview } from "./table-preview.mjs";
-import { tableClock } from "../../../../src/cloudforest/shared/table-clock.mjs";
+import { tableClock } from "../../../../src/cloudforest/features/ending/views/ending-clock.mjs";
 
 const WIDTHS = [360, 1440];
 const END = "?screen=end";

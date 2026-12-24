@@ -1,17 +1,10 @@
 // One record keeps typed names and the current table's setup, including through the result.
-import {
-	GAME,
-	GAME_LAST_CARD,
-	findDefaultOfferCount,
-} from "../engine/offer.mjs";
+import { GAME } from "../consts/game-vocabulary.mjs";
+import { readStoredTableSettings, seatName } from "../engine/offer.mjs";
 const SETTINGS_KEY = "cloudforest.settings.v7";
 const SETTINGS_VERSION = 7;
 const isTextList = (value) =>
 	Array.isArray(value) && value.every((entry) => typeof entry === "string");
-
-export function seatName(value, limit) {
-	return [...value.trim()].slice(0, limit).join("");
-}
 
 export function settings({
 	store,
@@ -52,28 +45,8 @@ export function settings({
 					value?.v === SETTINGS_VERSION ? value.names : null,
 				);
 				const table =
-					value?.v === SETTINGS_VERSION &&
-					value.table &&
-					!Array.isArray(value.table) &&
-					typeof value.table.game === "string" &&
-					Array.isArray(value.table.seats) &&
-					isTextList(value.table.areas) &&
-					typeof value.table.way === "string" &&
-					Number.isFinite(value.table.answerSeconds) &&
-					(value.table.decks === undefined ||
-						Number.isSafeInteger(value.table.decks)) &&
-					(value.table.game === GAME.ladder
-						? Number.isSafeInteger(value.table.height) &&
-							typeof value.table.captionShown === "boolean"
-						: value.table.game === GAME_LAST_CARD ||
-								value.table.game === GAME.flash
-							? typeof value.table.captionShown === "boolean"
-							: value.table.game === GAME.collect &&
-								(value.table.services === undefined ||
-									Number.isSafeInteger(value.table.services)) &&
-								!Object.hasOwn(value.table, "length") &&
-								!Object.hasOwn(value.table, "captionShown"))
-						? value.table
+					value?.v === SETTINGS_VERSION
+						? readStoredTableSettings(value.table)
 						: null;
 				tableId =
 					table && typeof value.tableId === "string" ? value.tableId : null;
@@ -105,7 +78,7 @@ export function settings({
 		}
 	}
 
-	function commit(
+	function save(
 		{
 			game,
 			seats,
@@ -134,7 +107,7 @@ export function settings({
 					...(game === GAME.collect && services !== undefined && { services }),
 					...(game === GAME.ladder
 						? { height, captionShown }
-						: game === GAME_LAST_CARD || game === GAME.flash
+						: game === GAME.lastCard || game === GAME.flash
 							? { captionShown }
 							: {}),
 				},
@@ -159,30 +132,10 @@ export function settings({
 
 	const newTable = (defaults) => ({ ...defaults, names: read().names });
 
-	const draft = (options) => newTable(buildOpeningSettings(options));
-
 	function forTable(id) {
 		const { table } = read();
 		return tableId === id ? table : null;
 	}
 
-	return { read, commit, remember, reset, newTable, draft, forTable };
-}
-
-function buildOpeningSettings({ game, rule, areas, offer, shared }) {
-	if (game !== rule.id) throw new Error("Unknown settings game " + game);
-	const value = findDefaultOfferCount(rule, offer);
-	return {
-		game,
-		areas: [...areas],
-		way: rule.ways[0],
-		answerSeconds: shared.timer.chosen,
-		...(rule.deckChoices && { decks: rule.deckRebuildLimit }),
-		...(rule.listKits && { services: rule.defaultListEntries }),
-		...(game === GAME.ladder
-			? { height: value ?? null, captionShown: rule.captionShown }
-			: game === GAME_LAST_CARD || game === GAME.flash
-				? { captionShown: rule.captionShown }
-				: {}),
-	};
+	return { read, save, remember, reset, newTable, forTable };
 }

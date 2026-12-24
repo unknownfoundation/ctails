@@ -173,8 +173,14 @@
 		font-size: var(--t-4);
 	}
 }
+@media (forced-colors: active) {
+	.aa.is-current > .go-aa {
+		border: var(--line-3) double Highlight;
+	}
+}
 .side .list,
 .js .side {
+	scrollbar-width: thin;
 	scrollbar-color: var(--scroll-thumb) transparent;
 }
 

@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderWebSearch } from "../../../../src/shared/sources/render-web-search.mjs";
 import { readFamilyWord as word } from "../../../../src/shared/build/words.mjs";
-import { formatHtmlText, listElements } from "../read-family-markup.mjs";
+import {
+	formatHtmlText,
+	listElements,
+} from "../../../support/shared/read-family-markup.mjs";
 
 import {
 	answer,
 	entry,
 	section,
-} from "../../tests-lib/web-search-subjects.mjs";
+} from "../../../support/web-search-subjects.mjs";
 
 it("names the displayed subject and new tab on a native link", () => {
 	for (const [subject, expected] of [

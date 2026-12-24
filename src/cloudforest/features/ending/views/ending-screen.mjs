@@ -1,14 +1,13 @@
 // Supply the ending shell. The accepted table supplies every result written into it.
-import { T } from "../../../pages/locales.mjs";
-import { renderHomeMasthead } from "../../../pages/masthead.mjs";
-import { readEndingFigures } from "../../../pages/ending-figures.mjs";
+import { readEndingFigures } from "./ending-figures.mjs";
 
-const end = (
-	logosFolder,
-) => `<section class="screen end" id="end" aria-labelledby="end-h" hidden>
+const end = ({
+	masthead,
+	T,
+}) => `<section class="screen end" id="end" aria-labelledby="end-h" hidden>
   <div class="screen-inner">
     <header class="end-heading">
-      ${renderHomeMasthead(logosFolder)}
+      ${masthead}
       <h1 id="end-h" tabindex="-1"><span class="end-winner"></span><span class="end-game-line"><span class="end-game"></span><span class="end-time"></span><span class="end-turns"></span></span></h1>
       <p class="end-owl"></p>
     </header>
@@ -26,13 +25,16 @@ const end = (
 `;
 
 // Keep the ending's animal drawings available to its SVG figures.
-const figures =
-	() => `<svg width="0" height="0" class="sprite" id="whole-animals" aria-hidden="true" focusable="false">
+const figures = (
+	drawing,
+	animals,
+) => `<svg width="0" height="0" class="sprite" id="whole-animals" aria-hidden="true" focusable="false">
   <defs>
-${readEndingFigures()}
+${readEndingFigures(drawing, animals)}
   </defs>
 </svg>
 
 `;
 
-export const renderEndingScreen = (logosFolder) => figures() + end(logosFolder);
+export const renderEndingScreen = ({ drawing, animals, masthead, T }) =>
+	figures(drawing, animals) + end({ masthead, T });

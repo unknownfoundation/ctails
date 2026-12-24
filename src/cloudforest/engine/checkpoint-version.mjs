@@ -1,5 +1,5 @@
 // Checkpoint schema versions are independent of storage-key spelling.
-import { GAME } from "./offer.mjs";
+import { GAME } from "../consts/game-vocabulary.mjs";
 
 const CHECKPOINT_VERSION = 18;
 const CHECKPOINT_VERSIONS = Object.freeze({

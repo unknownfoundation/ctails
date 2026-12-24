@@ -13,7 +13,15 @@ it("keeps one classic script and its inputs and refuses retained module imports"
 	const receipt = {
 		outputFiles: [{ text }],
 		metafile: {
-			outputs: { "page.js": { imports: [] } },
+			outputs: {
+				"page.js": {
+					imports: [],
+					inputs: {
+						"entry.js": { bytesInOutput: 16 },
+						"view.js": { bytesInOutput: 0 },
+					},
+				},
+			},
 			inputs: { "entry.js": {}, "view.js": {} },
 		},
 	};
@@ -21,6 +29,7 @@ it("keeps one classic script and its inputs and refuses retained module imports"
 	assert.deepEqual(readClassicBrowserBundle(receipt), {
 		text,
 		inputs: ["entry.js", "view.js"],
+		emittedModules: ["entry.js"],
 	});
 	assert.throws(
 		() => readClassicBrowserBundle({ ...receipt, outputFiles: [] }),

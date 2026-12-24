@@ -1,30 +1,26 @@
 // A view receives the engine's legal controls and the text/face of each dealt card.
-import { VERDICT_WRONG } from "../../../engine/game-vocabulary.mjs";
-import { GAME_FLASH } from "../../../engine/game-vocabulary.mjs";
-import { ANSWERS_ALOUD } from "../../../engine/game-vocabulary.mjs";
-import {
-	readCardSuit,
-	cardChoiceLabel,
-	JOKER_KIND_ID,
-} from "../../../engine/deck/deck-vocabulary.mjs";
+import { cardChoiceLabel } from "../../../engine/deck/deck-vocabulary.mjs";
 import { renderWebSearch } from "../../../../shared/sources/render-web-search.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import { answerSourceRow } from "../../../shared/source-topic.mjs";
-export function boardView({
-	table: t,
-	actions,
-	cards,
-	names,
-	word,
-	knowsWord,
-	escape: formatHtmlText,
-	render,
-	areaNames = {},
-	flashWorth,
-	captions,
-	serviceName,
-	detail = {},
-}) {
+export function boardView(
+	{
+		table: t,
+		actions,
+		cards,
+		names,
+		word,
+		knowsWord,
+		escape: formatHtmlText,
+		render,
+		areaNames = {},
+		flashWorth,
+		captions,
+		serviceName,
+		detail = {},
+	},
+	presentation,
+) {
 	const words = (key, slots, count) => formatHtmlText(word(key, slots, count));
 	const card = (id) => cards.get(id);
 	const name = (id) => names[id];
@@ -36,13 +32,11 @@ export function boardView({
 		'"></use></svg>';
 	const portrait = (id) =>
 		'<img src="../shared/animals/' +
-		formatHtmlText(t.seats.find((s) => s.id === id).animals[0]) +
+		formatHtmlText(presentation.portrait(id)) +
 		'.svg" alt="">';
 	function button(action, label, cls = "action-button", attrs = "") {
 		const intent =
-			typeof action === "string"
-				? actions.find((a) => a.type === action)
-				: action;
+			typeof action === "string" ? presentation.control(action) : action;
 		const face = cls.split(" ").includes("action-button")
 			? "<span>" + label + "</span>"
 			: label;
@@ -63,13 +57,9 @@ export function boardView({
 			"</button>"
 		);
 	}
-	const next = () => {
-		const key =
-			activeQuestion.placeId || t.game === GAME_FLASH
-				? "act.continue"
-				: "act.next";
+	const next = ({ action, label: key } = presentation.readQuestion().next) => {
 		return button(
-			"next",
+			action,
 			words(key),
 			"action-button",
 			'data-label="' + key + '"',
@@ -93,16 +83,7 @@ export function boardView({
 		);
 	}
 	const choice = cardChoiceLabel;
-	const answerText = (c) =>
-		c.right
-			.map((id) => formatHtmlText(choice(c, id)))
-			.join(words("question.mark"));
-	const activeQuestion = t.question,
-		current = activeQuestion && card(activeQuestion.id);
-	const result = activeQuestion?.judged ? t.results.at(-1) : null;
-	const physical = activeQuestion?.placeId
-		? t.cardPlaces[activeQuestion.placeId]
-		: null;
+	const { question: activeQuestion, card: current, result } = presentation;
 	function stamp(outcome, label = "verdict." + outcome) {
 		return (
 			'<span class="verdict verdict-' +
@@ -116,26 +97,22 @@ export function boardView({
 	}
 	// The mark of a choice has the role of the control it stands for: a radio for a question of one answer, a check box for
 	// a question of two. With every pick made the choices not picked are disabled, so a third pick never replaces one.
-	function picks(c) {
-		const several = activeQuestion.required > 1;
-		const options = activeQuestion.choices.map((id, i) => {
-			const picked = activeQuestion.picks.includes(id);
-			const action = actions.find((a) => a.type === "pick" && a.choice === id);
+	function picks({ count, longLines, rows }) {
+		const options = rows.map(({ role, picked, action, picksFull, text }, i) => {
 			const attrs =
 				'role="' +
-				(several ? "checkbox" : "radio") +
+				role +
 				'" aria-checked="' +
 				picked +
 				'" aria-labelledby="board-choice-' +
 				i +
 				'"';
 			const state = picked ? ' data-state="picked"' : "";
-			const reason =
-				several && !action && !picked
-					? '<span class="visually-hidden">, ' +
-						words("question.picksFull") +
-						"</span>"
-					: "";
+			const reason = picksFull
+				? '<span class="visually-hidden">, ' +
+					words("question.picksFull") +
+					"</span>"
+				: "";
 			return (
 				'<div class="choice-item choice"' +
 				state +
@@ -144,20 +121,20 @@ export function boardView({
 				'<span class="choice-text" id="board-choice-' +
 				i +
 				'">' +
-				formatHtmlText(choice(c, id)) +
+				formatHtmlText(text) +
 				reason +
 				"</span></div></div>"
 			);
 		});
-		const count = several
+		const countLine = count
 			? '<p class="pick-count" data-label="question.pickCount">' +
-				words("question.pickCount", { n: activeQuestion.required }) +
+				words("question.pickCount", { n: count }) +
 				"</p>"
 			: "";
 		return (
-			count +
+			countLine +
 			'<div class="choices' +
-			(c.family === "name-to-job" ? " lines" : "") +
+			(longLines ? " lines" : "") +
 			'" role="group" aria-label="' +
 			words("question.choices") +
 			'">' +
@@ -165,23 +142,15 @@ export function boardView({
 			"</div>"
 		);
 	}
-	// the window names the service above its question, unless the service is the answer; a different job from a card's caption
-	const serviceNamedBeforeAnswer = (c) => !c.stripHidden;
-	function renderRecordedChoices(c) {
-		const said = activeQuestion.picks
+	function renderRecordedChoices(recorded) {
+		const said = recorded
 			.map(
-				(id) =>
-					'<span class="recorded-choice">' +
-					formatHtmlText(choice(c, id)) +
-					"</span>",
+				(text) =>
+					'<span class="recorded-choice">' + formatHtmlText(text) + "</span>",
 			)
 			.join(words("question.mark"));
 		const spokenAnswer =
-			word("verdict.said") +
-			" " +
-			activeQuestion.picks
-				.map((id) => choice(c, id))
-				.join(word("question.mark"));
+			word("verdict.said") + " " + recorded.join(word("question.mark"));
 		return (
 			'<p class="said" title="' +
 			formatHtmlText(spokenAnswer) +
@@ -203,9 +172,8 @@ export function boardView({
 		header = "",
 		hiddenFace,
 	} = {}) {
-		const c = current,
-			spoken = activeQuestion.mode === ANSWERS_ALOUD;
-		const missLabel = spoken ? "verdict.missed" : "verdict.wrong";
+		const model = presentation.readQuestion();
+		const c = current;
 		const ask =
 			'<h2 class="ask' +
 			(c.page.prompt.clue ? "" : " is-stem") +
@@ -215,9 +183,10 @@ export function boardView({
 		const clue = c.page.prompt.clue
 			? '<p class="clue">' + formatHtmlText(c.page.prompt.clue) + "</p>"
 			: "";
-		const service = serviceNamedBeforeAnswer(c)
-			? '<p class="named-service">' + formatHtmlText(c.page.service) + "</p>"
-			: "";
+		const service =
+			model.service !== null
+				? '<p class="named-service">' + formatHtmlText(model.service) + "</p>"
+				: "";
 		let body =
 			ask +
 			(service
@@ -226,23 +195,10 @@ export function boardView({
 			afterPrompt;
 		if (activeQuestion.revealed) {
 			body += options ?? "";
-			const late = result?.outcome === "late";
-			if (activeQuestion.picks.length && !late)
-				body += renderRecordedChoices(c);
+			if (model.recordedPicks)
+				body += renderRecordedChoices(model.recordedPicks());
 			const webSearch = renderWebSearch({
-				subject: {
-					type: "answer",
-					mode: activeQuestion.mode,
-					moment: result?.outcome ?? "unmarked",
-					service: serviceNamedBeforeAnswer(c) ? c.page.service : "",
-					situation: c.page.prompt.clue,
-					ask: c.page.prompt.ask,
-					answer: c.right.map((id) => choice(c, id)),
-					pick:
-						spoken || late
-							? []
-							: activeQuestion.picks.map((id) => choice(c, id)),
-				},
+				subject: model.searchSubject(),
 				word,
 				escape: formatHtmlText,
 			});
@@ -251,18 +207,12 @@ export function boardView({
 				'<p class="ans answer-line"><span data-label="verdict.answer">' +
 				words("verdict.answer") +
 				"</span> <b>" +
-				(answer ?? answerText(c)) +
+				(answer ??
+					model.right().map(formatHtmlText).join(words("question.mark"))) +
 				"</b></p>" +
 				(result
 					? '<p class="question-verdict">' +
-						stamp(
-							result.outcome,
-							late
-								? "verdict.noAnswer"
-								: result.outcome === VERDICT_WRONG
-									? missLabel
-									: undefined,
-						) +
+						stamp(result.outcome, model.verdictLabel) +
 						"</p>"
 					: "") +
 				effect +
@@ -272,25 +222,20 @@ export function boardView({
 		} else {
 			body +=
 				options ??
-				(spoken
+				(model.opening.spoken
 					? '<p class="hint" data-label="hint.aloud">' +
 						words("hint.aloud") +
 						"</p>"
-					: picks(c));
+					: picks(model.choiceList()));
 		}
-		const markOrder = (action) => (action.outcome === VERDICT_WRONG ? 0 : 1);
-		const marks = actions
-			.filter((action) => action.type === "mark")
-			.sort((first, second) => markOrder(first) - markOrder(second))
-			.map((action) => {
-				const missed = action.outcome === VERDICT_WRONG;
-				return button(
-					action,
-					words(missed ? missLabel : "verdict." + action.outcome),
-					missed ? "action-button quiet-button" : "action-button",
-					'data-verdict-pick="' + formatHtmlText(action.outcome) + '"',
-				);
-			});
+		const marks = model.marks.map(({ action, label, missed }) =>
+			button(
+				action,
+				words(label),
+				missed ? "action-button quiet-button" : "action-button",
+				'data-verdict-pick="' + formatHtmlText(action.outcome) + '"',
+			),
+		);
 		const verdictPrompt =
 			marks.length && controls === undefined
 				? '<p class="hint" data-label="verdict.ask">' +
@@ -300,30 +245,26 @@ export function boardView({
 		return {
 			card: c.id,
 			hiddenFace,
-			suit: hiddenFace
-				? null
-				: physical
-					? (physical.suit ?? JOKER_KIND_ID)
-					: readCardSuit(c),
+			suit: hiddenFace ? null : model.shownSuit(),
 			band: c.print,
-			phase: c.id + ":" + t.phase,
-			timed: !activeQuestion.revealed && t.answerLeftMs > 0,
+			phase: model.phase,
+			timed: model.timed,
 			revealed: activeQuestion.revealed,
 			header,
 			body: body + instructions + verdictPrompt,
 			actions:
 				controls ??
 				(activeQuestion.judged
-					? next()
+					? next(model.next)
 					: activeQuestion.revealed
 						? marks.join("")
 						: button(
-								spoken ? "show" : "confirm",
-								words(spoken ? "setup.aloud" : "common.choose"),
-								spoken ? "action-button show-ans" : "action-button confirm",
-								'data-label="' +
-									(spoken ? "setup.aloud" : "common.choose") +
-									'"',
+								model.opening.action,
+								words(model.opening.label),
+								model.opening.spoken
+									? "action-button show-ans"
+									: "action-button confirm",
+								'data-label="' + model.opening.label + '"',
 							)),
 		};
 	}

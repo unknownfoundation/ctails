@@ -1,56 +1,56 @@
-// A press replays the sun, masthead logo or visible group drawing without changing register counts.
+// A press replays the sun, masthead logo or visible group drawing.
 import {
-	SUN_DISC,
-	root,
-	play,
-	SEC_DRAWING,
-} from "../../../adapters/register-page.mjs";
-import { tryReplayHeron } from "./heron-replay.mjs";
+	canObserveVisibility,
+	onDrawingEnd,
+	onDrawingPress,
+	readBounds,
+	readGroupDrawings,
+	readMastheadLogo,
+	readSceneRoot,
+	readSceneStage,
+	readSunDisc,
+} from "../scene-page-adapter.mjs";
+import {
+	hasEntered,
+	isLogoPlaying,
+	playDrawing,
+	readLogoSun,
+	replayLogo,
+	replaySun,
+	stopSunReplay,
+} from "../views/scene-state.mjs";
+import { bindHeronReplay } from "./heron-replay.mjs";
+import { bindHeronVisibility } from "./heron-visibility.mjs";
 
-let logo;
+export function bindSceneReplay(forcedPeck) {
+	bindHeronVisibility(forcedPeck);
+	bindDrawingReplay(bindHeronReplay());
+}
 
-let small;
-
-let stage;
-
-let replayDisc;
-
-export function bindDrawingReplay() {
-	logo = document.querySelector(".masthead-large .masthead-logo");
-	small = logo?.querySelector(".mh-sun");
-	stage = document.querySelector(".sky-stage");
-	replayDisc = document.querySelector(SUN_DISC);
-	stage.addEventListener("click", (e) => {
-		if (tryReplayHeron(e)) return;
-		const r = replayDisc.getBoundingClientRect(),
-			dx = e.clientX - (r.left + r.width / 2),
-			dy = e.clientY - (r.top + r.height / 2);
-		if (
-			dx * dx + dy * dy > (r.width / 2) ** 2 ||
-			!root.classList.contains("is-entered")
-		)
-			return;
-		play(replayDisc, "is-again");
+export function bindDrawingReplay(tryReplayHeron, browser) {
+	const logo = readMastheadLogo(browser);
+	const small = readLogoSun(logo);
+	const stage = readSceneStage(browser);
+	const disc = readSunDisc(browser);
+	const root = readSceneRoot(browser);
+	onDrawingPress(stage, (event) => {
+		if (tryReplayHeron(event)) return;
+		const { left, top, width, height } = readBounds(disc);
+		const dx = event.clientX - (left + width / 2);
+		const dy = event.clientY - (top + height / 2);
+		if (dx * dx + dy * dy > (width / 2) ** 2 || !hasEntered(root)) return;
+		replaySun(disc);
 	});
-	replayDisc.addEventListener("animationend", () =>
-		replayDisc.classList.remove("is-again"),
-	);
+	onDrawingEnd(disc, () => stopSunReplay(disc));
 	if (small) {
-		logo.addEventListener("click", () => {
-			// as on the family's other logos, a press while the sun still sinks starts nothing
-			if (
-				!root.classList.contains("is-entered") ||
-				logo.classList.contains("is-again")
-			)
-				return;
-			logo.classList.add("is-again");
+		onDrawingPress(logo, () => {
+			// A press while the sun still sinks leaves the entrance in progress.
+			if (hasEntered(root) && !isLogoPlaying(logo)) replayLogo(logo);
 		});
-		small.addEventListener("animationend", () =>
-			logo.classList.remove("is-again"),
-		);
+		onDrawingEnd(small, () => stopSunReplay(logo));
 	}
-	if ("IntersectionObserver" in window) {
-		for (const s of document.querySelectorAll(SEC_DRAWING))
-			s.addEventListener("click", () => play(s, "is-play"));
+	if (canObserveVisibility(browser)) {
+		for (const drawing of readGroupDrawings(browser))
+			onDrawingPress(drawing, () => playDrawing(drawing));
 	}
 }

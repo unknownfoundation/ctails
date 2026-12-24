@@ -1,4 +1,5 @@
 // Source rows place the family web search after the citations when the view supplies one.
+import { NEW_TAB_ATTRIBUTES } from "../markup/link-target.mjs";
 import {
 	resolveSourcePageAddress,
 	requireSourceAddress,
@@ -66,7 +67,7 @@ export const renderSourceLink = ({
 		? ` data-href-field="${formatHtmlText(hrefRef)}"`
 		: "";
 
-	return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${formatHtmlText(resolveSourcePageAddress(requireSourceAddress(source.address)))}" target="_blank" rel="noopener" aria-label="${formatHtmlText(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
+	return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${formatHtmlText(resolveSourcePageAddress(requireSourceAddress(source.address)))}"${NEW_TAB_ATTRIBUTES} aria-label="${formatHtmlText(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
 };
 
 const renderSourceMark = ({ source, word, escape: formatHtmlText }) => {

@@ -69,7 +69,7 @@
 	display: grid;
 	gap: var(--s-4);
 }
-.drop:not(.has-query):not(.loading) {
+.drop:not(.has-query):is([data-part-state="idle"], [data-part-state="ready"]) {
 	display: none;
 }
 @media (--q-narrow) {
@@ -84,13 +84,6 @@
 		z-index: 40;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-	}
-}
-@media (--q-wide) {
-	/* the results stand in the main column, in the cards' place (the page's script moves them there) */
-	.finding #main > .overview,
-	.finding #main > .soup-svc {
-		display: none;
 	}
 }
 .search-slot:empty {
@@ -130,6 +123,7 @@
 	font-size: var(--t-1);
 }
 .find .clear {
+	flex: none;
 	display: grid;
 	place-items: center;
 	inline-size: var(--target);
@@ -262,4 +256,24 @@
 	flex: none;
 	font-family: var(--face-text);
 	font-size: var(--t-1);
+}
+
+.soup-search.open {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+
+.close.press-control {
+	--button-radius: var(--r-pill);
+	--press-padding: 0 var(--panel-padding);
+}
+
+.close {
+	flex: none;
+	min-height: var(--target);
+}
+@media (--q-wide) {
+	.close {
+		display: none;
+	}
 }

@@ -10,7 +10,6 @@ const OUTPUT_FOLDER = join(SOURCE_ROOT, "dist", PRODUCT_ID);
 const CROSS_PRODUCT_ADDRESS = "../shared/"; // the shared files, addressed from the page
 const ICON_ADDRESS = CROSS_PRODUCT_ADDRESS + "icons/";
 const LOGO_ADDRESS = CROSS_PRODUCT_ADDRESS + "logos/cloud-balloon.svg";
-const HOME_ADDRESS = "index.html";
 
 const SCRIPT_FILE = basename(PAGE_CONFIG.scripts.out);
 const STYLESHEET_FILE = basename(PAGE_CONFIG.styles.out);
@@ -25,5 +24,4 @@ export {
 	CROSS_PRODUCT_ADDRESS,
 	ICON_ADDRESS,
 	LOGO_ADDRESS,
-	HOME_ADDRESS,
 };

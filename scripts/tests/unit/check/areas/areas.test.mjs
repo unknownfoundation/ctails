@@ -200,8 +200,9 @@ it("reports each empty input instead of accepting an empty reconciliation", () =
 it("the dispatcher and the area law follow the same configured quiz", () => {
 	const overrides = { ...AREA_ROLES, quiz: "nimbus" };
 	const files = {
-		"src/nimbus/adapters/catalogue-reader.mjs": "export {};",
-		"src/cloudballoon/adapters/catalogue-reader.mjs": "export {};",
+		"src/nimbus/features/quiz/adapters/catalogue-reader.mjs": "export {};",
+		"src/cloudballoon/features/quiz/adapters/catalogue-reader.mjs":
+			"export {};",
 		"data/cloudsoup/index.json": { areas: [area] },
 		"data/cloudsoup/areas/storage.json": { name: { text: "Storage" } },
 		"data/cloudsoup/cards/storage.json": [{}],

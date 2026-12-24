@@ -1,14 +1,14 @@
 // Legal moves on the generated deck keep gallery positions reachable in live play.
-import { ANSWERS_ALOUD } from "../engine/game-vocabulary.mjs";
-import { VERDICT_RIGHT } from "../engine/game-vocabulary.mjs";
+import { MILLISECONDS_PER_SECOND } from "../../shared/consts/time.mjs";
+import { ANSWERS_ALOUD } from "../consts/game-vocabulary.mjs";
+import { VERDICT_RIGHT } from "../consts/game-vocabulary.mjs";
 import { buildSeededRandom } from "../../shared/adapters/build-seeded-random.mjs";
 import { forest, ruleBook } from "./page-data.mjs";
 import { SEATS, findSeatedPlayer } from "./content.mjs";
 import { findDefaultOfferCount, selectedOffer } from "../engine/offer.mjs";
 import { seatsForTable } from "../engine/table-seats.mjs";
-import { createTableEngine } from "../engine/table.mjs";
+import { createTableEngine } from "../features/table/table.mjs";
 
-const SECOND_MS = 1000;
 const HEIGHT_PARAM = "height";
 const SERVICES_PARAM = "services";
 
@@ -131,7 +131,8 @@ export function buildReviewPosition(game, params, options = {}) {
 		move(
 			"clock",
 			{},
-			table.answerLeftMs - ruleBook.shared.timer.signals[0] * SECOND_MS,
+			table.answerLeftMs -
+				ruleBook.shared.timer.signals[0] * MILLISECONDS_PER_SECOND,
 		);
 		return table;
 	}

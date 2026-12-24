@@ -15,3 +15,17 @@ export function paintTimerBar(timer, { left, duration, isRunning }) {
 	timer.style.setProperty("--run", duration);
 	timer.style.setProperty("--left", 0);
 }
+
+export function paintTimerReading(timer, figure) {
+	timer.querySelector(".timer-fig").textContent = figure;
+}
+
+export function paintClockSignal(log, { word, figure }, put, makeElement) {
+	const line = makeElement("span");
+	put(line, word, { n: figure });
+	log.append(line, " ");
+}
+
+export function clearClockSignals(log) {
+	log.replaceChildren();
+}

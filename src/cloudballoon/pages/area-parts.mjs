@@ -3,7 +3,7 @@ import { CROSS_PRODUCT_ROOT } from "../../shared/build/places.mjs";
 import { buildSourceFileReader } from "../../shared/build/source-files.mjs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { cardKey } from "../engine/evidence.mjs";
+import { cardKey } from "../features/quiz/quiz-page.mjs";
 import {
 	AREA_NAMES_BY_ID,
 	SERVICE_GROUPS_BY_ID,

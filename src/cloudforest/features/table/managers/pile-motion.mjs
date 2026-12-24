@@ -1,21 +1,29 @@
 // The pile is the point of origin for the throw and its suit choice.
 import { focusPlay } from "./focus.mjs";
 import { $, table } from "../../../board-page.mjs";
-import {
-	SUITS_BUTTON,
-	SUIT_WINDOW,
-	TOP_CARD,
-	QUESTION_BODY,
-} from "../../../consts/table-markup.mjs";
 import { gameData } from "../../../game-tables.mjs";
 import { delta } from "./flight-geometry.mjs";
 import { animate } from "./motion-lifecycle.mjs";
-import { readPixels, readToken } from "./token-reads.mjs";
+import { readPixels, readToken } from "../../../adapters/token-reads.mjs";
 import { questionWindow } from "./question-window.mjs";
+import {
+	readFlightBounds,
+	readPileOrigin,
+	readSuitButton,
+	readSuitWindow,
+	readTopPileCard,
+} from "../adapters/flight-places.mjs";
+import { readQuestionBody } from "../views/question-panel.mjs";
+
+let readViewportHeight;
+
+export function connectPileMotion({ readViewportHeight: readHeight }) {
+	readViewportHeight = readHeight;
+}
 
 export function openSuitChoice() {
-	focusPlay($(SUITS_BUTTON, table));
-	fromPile($(SUIT_WINDOW, table));
+	focusPlay(readSuitButton(table, $));
+	fromPile(readSuitWindow(table, $));
 }
 export function openLastCardQuestion(landed) {
 	return fromPile(questionWindow, landed, "--last-card-question-time");
@@ -23,7 +31,7 @@ export function openLastCardQuestion(landed) {
 
 export function swapLastCardVerdict() {
 	return animate(
-		$(QUESTION_BODY, questionWindow),
+		readQuestionBody(questionWindow, $),
 		[{ opacity: 0 }, { opacity: 1 }],
 		"--last-card-verdict-time",
 		"--e-out",
@@ -44,17 +52,17 @@ export function foldLastCardQuestion() {
 
 // The suit choice unfolds from the centre card.
 function fromPile(el, from, duration = "--dur-open") {
-	const pile = $(TOP_CARD, table),
-		to = el.getBoundingClientRect();
-	from ??= pile?.getClientRects().length ? pile.getBoundingClientRect() : null;
+	const pile = readTopPileCard(table, $);
+	const to = readFlightBounds(el);
+	from ??= readPileOrigin(pile);
 	if (!from?.width) {
-		const tb = table.getBoundingClientRect(),
+		const tb = readFlightBounds(table),
 			w = readPixels("--cw-pile");
 		from = {
 			left: tb.left + tb.width / 2 - w / 2,
 			top:
 				Math.max(tb.top, 0) +
-				Math.min(tb.height, window.innerHeight) / 2 -
+				Math.min(tb.height, readViewportHeight()) / 2 -
 				(w * gameData.layout.cardHeightShare) / 2,
 			width: w,
 			height: w * gameData.layout.cardHeightShare,

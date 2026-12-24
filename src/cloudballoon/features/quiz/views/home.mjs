@@ -1,26 +1,17 @@
 // A letter tile keeps an area identifiable when the catalogue supplies no service art.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { L, T, say } from "../../../pages/locales.mjs";
 import { fillMarkup, labelAttributes } from "../../../shared/marked-words.mjs";
-import { QUIZZES, unlistedFields } from "../../../pages/read-catalogue.mjs";
-import { drawing } from "../../../pages/drawings.mjs";
 import { renderServiceIcon } from "./service-icon.mjs";
-import { renderLargeMasthead } from "../../flight/views/masthead.mjs";
 
-// the quiz of all areas: no set of its own, it draws from every area's
-const ALL_AREAS = "all";
-const isAll = (z) => z.id === ALL_AREAS;
-const nameOf = (z) => (isAll(z) ? say("areas.all") : z.name);
-const letterTile = (name) =>
-	`<span class="service-icon letter-tile">${drawing("letter-tile", { letter: formatHtmlText(name.trim()[0].toUpperCase()) })}</span>`;
-const icons = (z) =>
-	`<span class="qz-icons" aria-hidden="true">${(z.icons || []).map(renderServiceIcon).join("") || letterTile(nameOf(z))}</span>`;
-const quizName = (z) =>
-	isAll(z)
+const letterTile = (initial, drawing) =>
+	`<span class="service-icon letter-tile">${drawing("letter-tile", { letter: formatHtmlText(initial) })}</span>`;
+const icons = ({ iconAddresses, initial }, drawing) =>
+	`<span class="qz-icons" aria-hidden="true">${iconAddresses.map(renderServiceIcon).join("") || letterTile(initial, drawing)}</span>`;
+const quizName = ({ isAll, field, name }, L) =>
+	isAll
 		? L("areas.all", {}, "span", ' class="qz-name"')
-		: `<span class="qz-name" data-field="${formatHtmlText(z.field)}">${formatHtmlText(z.name)}</span>`;
-const questionCount = (z) => {
-	const n = z.questionCount;
+		: `<span class="qz-name" data-field="${formatHtmlText(field)}">${formatHtmlText(name)}</span>`;
+const questionCount = (n, L) => {
 	return L(
 		"home.questionCount",
 		{ n },
@@ -30,11 +21,11 @@ const questionCount = (z) => {
 			'"',
 	);
 };
-const quizRow = (z) =>
-	`<li><button type="button" class="press-control press-row qz" data-area="${z.id}" data-name="${formatHtmlText(nameOf(z))}" aria-haspopup="dialog" disabled><span class="press-face">${icons(z)}<span class="qz-text">${quizName(z)}${questionCount(z)}</span></span></button></li>`;
+const quizRow = (row, L, drawing) =>
+	`<li><button type="button" class="press-control press-row qz" data-area="${row.id}" data-name="${formatHtmlText(row.name)}" aria-haspopup="dialog" disabled><span class="press-face">${icons(row, drawing)}<span class="qz-text">${quizName(row, L)}${questionCount(row.questionCount, L)}</span></span></button></li>`;
 
-function noQuestions() {
-	const names = unlistedFields.map(
+function noQuestions(unlisted, T) {
+	const names = unlisted.map(
 		(area) =>
 			`<span data-field="${formatHtmlText(area.field)}">${formatHtmlText(area.name)}</span>`,
 	);
@@ -44,7 +35,7 @@ function noQuestions() {
 		fillMarkup(index === names.length - 1 ? last : next, { first, next: name }),
 	);
 	const fill = {
-		areas: { disjunction: unlistedFields.map((area) => area.field) },
+		areas: { disjunction: unlisted.map((area) => area.field) },
 	};
 	return (
 		'<p class="qz-none"' +
@@ -55,16 +46,15 @@ function noQuestions() {
 	);
 }
 
-const home = (
-	logosFolder,
-) => `    <section class="screen home" id="home" aria-labelledby="home-h">
+const renderHome = ({ rows, unlisted, renderMasthead, drawing, L, T }) =>
+	`    <section class="screen home" id="home" aria-labelledby="home-h">
       <div class="card card-surface panel">
-        ${renderLargeMasthead(logosFolder)}
+        ${renderMasthead()}
         <ul class="quizzes">
-          ${QUIZZES.map(quizRow).join("\n          ")}
+          ${rows.map((row) => quizRow(row, L, drawing)).join("\n          ")}
         </ul>
-        ${unlistedFields.length ? noQuestions() : ""}
+        ${unlisted.length ? noQuestions(unlisted, T) : ""}
       </div>
     </section>`;
 
-export { home };
+export { renderHome };

@@ -1,5 +1,6 @@
 // Build-time table positions. Play the same legal actions as the controls, then
 // share identical checkpoint fields between addresses in each game's review part.
+import { MILLISECONDS_PER_SECOND } from "../../shared/consts/time.mjs";
 import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
 import { constants, gzipSync } from "node:zlib";
 import { buildCycleReview, cycleReviewStates } from "./cycle-review.mjs";
@@ -11,22 +12,22 @@ import {
 } from "./review-position.mjs";
 import { buildLadderReviewPosition } from "./ladder-review.mjs";
 import { buildCollectReviewPosition } from "./collect-review.mjs";
-import { collectGame } from "../engine/games/game-collect.mjs";
-import { ladderGame } from "../engine/games/scheduled-rules.mjs";
+import { collectGame, createTableEngine } from "../features/table/table.mjs";
+import { ladderGame } from "./scheduled-rules.mjs";
 import { buildScriptedEnd } from "./scripted-end.mjs";
 import { buildSeededRandom } from "../../shared/adapters/build-seeded-random.mjs";
 import { forest, ruleBook, faceIds } from "./page-data.mjs";
 import { CONFIG } from "./page-settings.mjs";
 import { findPlayer, SEATS } from "./content.mjs";
 import { seatsForTable } from "../engine/table-seats.mjs";
-import { createTableEngine } from "../engine/table.mjs";
-import { lastCardGame } from "../engine/games/scheduled-rules.mjs";
-import { GAME, SPOKEN_WAY } from "../engine/offer.mjs";
+import { lastCardGame } from "./scheduled-rules.mjs";
+import { SPOKEN_WAY } from "../engine/offer.mjs";
 import {
 	STATE_RESULT,
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
-} from "../engine/game-vocabulary.mjs";
+	GAME,
+} from "../consts/game-vocabulary.mjs";
 
 const REVIEW_QUEEN = "queen";
 
@@ -39,7 +40,6 @@ const QUEEN_STATE = REVIEW_QUEEN;
 const RESUMED_STATE = "resumed";
 const SEATS_QUERY = "seats";
 const SEED_SEARCH_LIMIT = 4096;
-const SECOND = 1000;
 const SHARED_SECOND_SEATS = 3;
 let areaOrder, faceAreas, reviewAreas, reviewCards, stressAreas;
 
@@ -212,7 +212,9 @@ export function buildReviewTable(gameId, params) {
 	}
 	if (state === "played") return table;
 	if (state?.startsWith("signal")) {
-		now += table.answerLeftMs - Number(state.slice("signal".length)) * SECOND;
+		now +=
+			table.answerLeftMs -
+			Number(state.slice("signal".length)) * MILLISECONDS_PER_SECOND;
 		move("clock");
 		return table;
 	}

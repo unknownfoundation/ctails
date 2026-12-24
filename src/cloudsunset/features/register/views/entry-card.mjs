@@ -1,14 +1,12 @@
 // The card an entry's row opens to: what it is (its area, its scope, its line, its days), what AWS says of it (its note,
 // its page, what supports it, its guide, the announcement it is sourced from) and its way to its card in Cloud Soup.
+
+import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
+import { renderWebSearch } from "../../../../shared/sources/render-web-search.mjs";
 import {
 	FIELD_ANNOUNCEMENT_READ_ON,
 	GROUP_WORDS,
 } from "../../../consts/register-vocabulary.mjs";
-import { renderWebSearch } from "../../../../shared/sources/render-web-search.mjs";
-import { formatDayMonthYear, renderDay } from "./date-text.mjs";
-import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { renderNamedSource } from "./entry-sources.mjs";
-import { renderLabelledWord, readRawWord } from "../../../pages/locales.mjs";
 
 // the links of an entry, in the one order of every entry: its card, the page its fact stands on, what supports it (a
 // lifecycle list, a support policy or schedule), its guide, the announcement it is sourced from, and further reading
@@ -20,6 +18,13 @@ function renderLinks(
 		citations: { name, ref, isBasedOnAnnouncement, citations },
 		date,
 		replacement,
+	},
+	{
+		readRawWord,
+		renderNamedSource,
+		renderLabelledWord,
+		renderDay,
+		formatDayMonthYear,
 	},
 ) {
 	if (isBasedOnAnnouncement) readRawWord("card.announcementReadOn");
@@ -75,7 +80,7 @@ function renderLinks(
 
 // the days the record holds that its row does not show: the row names one day, so the card never says it again, and a day
 // the record lacks is not listed (the group the row stands in says what the register does not know)
-function renderDays(item, days) {
+function renderDays(item, days, { renderLabelledWord, renderDay }) {
 	const cells = days.map(
 		({ field, key, day }) =>
 			`<div>${renderLabelledWord(key, { tag: "dt" })}<dd>${renderDay(day, `${item.ref}.${field}`)}</dd></div>`,
@@ -85,7 +90,7 @@ function renderDays(item, days) {
 		: "";
 }
 
-function renderFacts(facts) {
+function renderFacts(facts, renderLabelledWord) {
 	const cells = facts.map(({ key, set, value, isScope }) =>
 		renderLabelledWord(key, {
 			attrs: `${isScope ? ' class="scope-tag"' : ""} data-closed-set="${set}" data-closed-value="${formatHtmlText(value)}"`,
@@ -95,12 +100,13 @@ function renderFacts(facts) {
 }
 
 // the card whole: the open card repeats neither the head's line Move to nor the state its group already names
-export function renderEntryCardView(item, state, details) {
+export function renderEntryCardView(item, state, details, words) {
+	const { renderLabelledWord } = words;
 	const { record } = item;
-	let body = renderFacts(details.facts);
+	let body = renderFacts(details.facts, renderLabelledWord);
 	if (record.summary !== null)
 		body += `<p class="card-what" data-field="${formatHtmlText(item.ref)}.summary">${formatHtmlText(record.summary)}</p>`;
-	body += renderDays(item, details.days);
+	body += renderDays(item, details.days, words);
 	if (item.note)
 		body += `<p class="card-note" data-field="${formatHtmlText(item.note.source.field)}">${formatHtmlText(item.note.text)}</p>`;
 	if (item.oldNameNowNames) {
@@ -112,5 +118,5 @@ export function renderEntryCardView(item, state, details) {
 			sources: { name: { field } },
 		});
 	}
-	return body + renderLinks(item, state, details);
+	return body + renderLinks(item, state, details, words);
 }

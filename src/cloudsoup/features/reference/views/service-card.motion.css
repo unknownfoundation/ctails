@@ -1,0 +1,42 @@
+.inked .bowl .register-a,
+.inked .bowl .register-b {
+	transform-box: fill-box;
+}
+.inked .bowl .register-a {
+	animation: register-bowl-a var(--dur-register) var(--e-settle) both;
+}
+.inked .bowl .register-b {
+	animation: register-bowl-b var(--dur-register) var(--e-settle) both;
+}
+
+/* The initials retain their places while the name unfolds. */
+.inked .dr {
+	animation: name-word-grow var(--dur-name) var(--e-out) var(--delay-name) both;
+}
+
+@keyframes register-bowl-a {
+	from {
+		transform: var(--reg-bowl-a-from);
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes register-bowl-b {
+	from {
+		transform: var(--reg-bowl-b-from);
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes name-word-grow {
+	from {
+		opacity: 0;
+		transform: translateX(var(--name-shift));
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}

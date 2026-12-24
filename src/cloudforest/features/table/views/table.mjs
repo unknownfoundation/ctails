@@ -1,23 +1,21 @@
+import { PAGE_SCREEN } from "../../../consts/game-vocabulary.mjs";
+import { buildQuestionPart } from "./question.mjs";
+
 // The table shell and the shared controls that surround a live game.
-import { T } from "../../../pages/locales.mjs";
-import { drawing, use } from "../../../pages/drawings.mjs";
-import { CONFIG } from "../../../pages/page-settings.mjs";
-import { SEATS } from "../../../pages/content.mjs";
-import { renderSmallMasthead } from "../../../pages/masthead.mjs";
-import { resolveRulesFileName } from "../../rules/views/rules.mjs";
-import seats from "./seat.mjs";
-import pile, { renderSuitChoice } from "./pile.mjs";
+import { renderSeats } from "./seat.mjs";
+import { renderPile, renderSuitChoice } from "./pile.mjs";
 import { renderAnnouncer } from "./announcer.mjs";
-import pause, { renderEndGameIcon } from "./pause.mjs";
-import creatures, { renderTableOwl } from "./creatures.mjs";
+import { renderPause, renderEndGameIcon } from "./pause.mjs";
+import { renderCreatures, renderTableOwl } from "./creatures.mjs";
 
-export const renderTableShell = (
-	logosFolder,
-) => `<main id="main" data-screen="setup" data-seats="${SEATS.length}">
-<div class="opening-table" role="status">${renderSmallMasthead(logosFolder)}</div>
-<section class="table" id="table" data-state="choose" data-signal="0" data-verdict="" data-cover="" data-seats="${SEATS.length}" ></section>\n`;
+export const renderTableShell = ({
+	seatCount,
+	masthead,
+}) => `<main id="main" data-screen="${PAGE_SCREEN.setup}" data-seats="${seatCount}">
+<div class="opening-table" role="status">${masthead}</div>
+<section class="table" id="table" data-state="choose" data-signal="0" data-verdict="" data-cover="" data-seats="${seatCount}" ></section>\n`;
 
-const renderTableScenery = () => `  ${drawing("stump")}
+const renderTableScenery = (drawing) => `  ${drawing("stump")}
   <div class="turn-light" aria-hidden="true"></div>
   <div class="action-lights" aria-hidden="true"></div>
   <svg class="table-shade" aria-hidden="true">
@@ -36,9 +34,16 @@ const renderTableScenery = () => `  ${drawing("stump")}
 
 `;
 
-const renderTableHeading = (logosFolder) => `  <header class="title">
-    ${renderSmallMasthead(logosFolder)}
-    <h1 id="h1" tabindex="-1" data-label="game.${CONFIG.firstGame}">${T("game." + CONFIG.firstGame)}</h1>
+const renderTableHeading = ({
+	T,
+	use,
+	drawing,
+	game,
+	masthead,
+	rulesHref,
+}) => `  <header class="title">
+    ${masthead}
+    <h1 id="h1" tabindex="-1" data-label="game.${game}">${T("game." + game)}</h1>
     <p class="clock"><span class="game-clock"><span class="visually-hidden" data-label="clock.elapsed">${T("clock.elapsed")}</span><time class="game-elapsed"></time></span><span class="decks-left" hidden><span class="decks-portrait" aria-hidden="true"><span class="cb"></span><span class="decks-count"></span></span><span class="visually-hidden decks-words"></span></span><span class="c-fig" hidden></span></p>
   </header>
   <div class="table-owl">
@@ -46,26 +51,27 @@ const renderTableHeading = (logosFolder) => `  <header class="title">
       <p class="owl-line" aria-hidden="true"></p>
       <p class="owl-prompt" role="status"></p>
     </div>
-    ${renderTableOwl()}
+    ${renderTableOwl({ T, drawing })}
   </div>
   <div class="tools">
     <button class="action-button tool wood" type="button" id="pause"><span>${use("i-pause", "ic-pause")}${use("i-play", "ic-play")}<span class="tool-word tool-word-pause" data-label="tool.pause">${T("tool.pause")}</span><span class="tool-word w-play" data-label="act.resume">${T("act.resume")}</span></span></button>
-    <a class="action-button tool wood" id="rules-open" href="${resolveRulesFileName(CONFIG.firstGame)}"><span>${use("i-rules")}<span class="tool-word" data-label="tool.rules">${T("tool.rules")}</span></span></a>
-    <button class="action-button tool wood" type="button" id="over" aria-haspopup="dialog"><span>${renderEndGameIcon()}<span class="tool-word" data-label="tool.end">${T("tool.end")}</span></span></button>
+    <a class="action-button tool wood" id="rules-open" href="${rulesHref}"><span>${use("i-rules")}<span class="tool-word" data-label="tool.rules">${T("tool.rules")}</span></span></a>
+    <button class="action-button tool wood" type="button" id="over" aria-haspopup="dialog"><span>${renderEndGameIcon(use)}<span class="tool-word" data-label="tool.end">${T("tool.end")}</span></span></button>
   </div>
 
 `;
 
-export { default as buildQuestionPart } from "./question.mjs";
-export function buildTablePart(logosFolder) {
+export function buildTablePart(markup) {
 	return {
 		board:
-			renderTableScenery() +
-			renderTableHeading(logosFolder) +
-			`<div class="centre">${pile()}</div>` +
-			seats() +
-			renderSuitChoice() +
+			renderTableScenery(markup.drawing) +
+			renderTableHeading(markup) +
+			`<div class="centre">${renderPile(markup)}</div>` +
+			renderSeats(markup) +
+			renderSuitChoice(markup) +
 			renderAnnouncer(),
-		cover: pause() + creatures(),
+		cover: renderPause(markup) + renderCreatures(markup),
 	};
 }
+
+export { buildQuestionPart };

@@ -1,25 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { checkWebSearchRules } from "../../../../src/shared/build/check-web-search-rules.mjs";
-import {
-	SECTION_BY_LINE_KIND,
-	SECTION_COMPARISON,
-} from "../../../../src/cloudsoup/consts/record-kinds.mjs";
-import {
-	FORM_COMPONENTS,
-	FORM_SETTINGS,
-	FORM_TYPES,
-} from "../../../../src/cloudsoup/engine/card-sections.mjs";
-import {
-	GROUP_AHEAD,
-	GROUP_GONE,
-	GROUP_RENAMED,
-	GROUP_UNDATED,
-	KIND_ENTRY,
-	KIND_RENAME,
-	KIND_VERSION,
-} from "../../../../src/cloudsunset/consts/register-vocabulary.mjs";
-import { readFixtureLocale } from "../read-family-markup.mjs";
+import { readFixtureLocale } from "../../../support/shared/read-family-markup.mjs";
 
 it("the search catalogue permits declared omissions and reports unexpected omissions in route order", () => {
 	const catalogue = readFixtureLocale("search").webSearch;
@@ -60,27 +42,39 @@ it("reports unknown routes, malformed templates and phrases that cannot produce 
 	);
 });
 
-it("keeps the family rules aligned with the section kinds and retirement moments the sites publish", () => {
+it("characterizes the family search catalogue's section kinds and retirement statuses", () => {
 	const { section, entry } = readFixtureLocale("search").webSearch;
-	assert.deepEqual(
-		Object.keys(section._rules).sort(),
-		[
-			...Object.values(SECTION_BY_LINE_KIND),
-			FORM_COMPONENTS,
-			FORM_SETTINGS,
-			FORM_TYPES,
-			SECTION_COMPARISON,
-		].sort(),
-	);
-	assert.deepEqual(
-		Object.keys(entry._rules).sort(),
-		[KIND_ENTRY, KIND_RENAME, KIND_VERSION].sort(),
-	);
-	for (const kind of [KIND_ENTRY, KIND_VERSION]) {
-		assert.deepEqual(
-			Object.keys(entry._rules[kind]).sort(),
-			[GROUP_AHEAD, GROUP_GONE, GROUP_UNDATED].sort(),
-		);
-	}
-	assert.deepEqual(Object.keys(entry._rules[KIND_RENAME]), [GROUP_RENAMED]);
+	assert.deepEqual(Object.keys(section._rules).sort(), [
+		"access",
+		"best-practices",
+		"comparison",
+		"comps",
+		"connectivity",
+		"cost-against-a-neighbour",
+		"else",
+		"how-it-works",
+		"limits",
+		"requirements",
+		"settings",
+		"types",
+		"use",
+		"what-is-paid-for",
+		"what-makes-the-bill-grow",
+	]);
+	assert.deepEqual(Object.keys(entry._rules).sort(), [
+		"entry",
+		"rename",
+		"version",
+	]);
+	assert.deepEqual(Object.keys(entry._rules.entry).sort(), [
+		"end-date-set",
+		"no-new-customers",
+		"shut-down",
+	]);
+	assert.deepEqual(Object.keys(entry._rules.version).sort(), [
+		"end-date-set",
+		"no-new-customers",
+		"shut-down",
+	]);
+	assert.deepEqual(Object.keys(entry._rules.rename), ["renamed"]);
 });

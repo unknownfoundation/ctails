@@ -13,7 +13,7 @@ import {
 	listMarkupNodes as readNodes,
 } from "../../../src/shared/build/html.mjs";
 import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
-import { built, cardArticle } from "./page-records.mjs";
+import { built, cardArticle } from "../../support/cloudsoup/page-records.mjs";
 
 const storage = AREAS.find((area) => area.id === "storage");
 const s3 = storage.services.find((card) => card.id === "amazon-s3");

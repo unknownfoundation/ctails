@@ -1,39 +1,43 @@
-// A deliberate ?peck plays on sight. The natural peck is timed from opening.
+// An addressed peck plays on sight. The natural peck is timed from opening.
 import {
-	HERO_HERON,
-	params,
-	PARAM,
-	root,
-	play,
-} from "../../../adapters/register-page.mjs";
+	canObserveVisibility,
+	observeSceneVisibility,
+	onDrawingEnd,
+	readHeroHeron,
+	readSceneRoot,
+	schedulePeck,
+} from "../scene-page-adapter.mjs";
+import {
+	isDark,
+	isFlying,
+	isPecking,
+	playPeck,
+	stopPeck,
+} from "../views/scene-state.mjs";
 import { observeHeronPeck } from "./heron-peck.mjs";
 
-let bird;
-
-const stopPeck = () => bird.classList.remove("is-peck");
-
-let updateHeronVisibility;
-
-export function bindHeronVisibility() {
-	bird = document.querySelector(HERO_HERON);
-	bird.addEventListener("animationend", (event) => {
-		if (event.animationName === "peck-tilt") stopPeck();
+export function bindHeronVisibility(forced, browser) {
+	const bird = readHeroHeron(browser);
+	const root = readSceneRoot(browser);
+	onDrawingEnd(bird, ({ animationName }) => {
+		if (animationName === "peck-tilt") stopPeck(bird);
 	});
-	updateHeronVisibility = observeHeronPeck({
-		forced: params.has(PARAM.peck),
-		awake: () =>
-			!bird.classList.contains("is-off") &&
-			!bird.classList.contains("is-peck") &&
-			!root.hasAttribute("data-dark"),
-		schedule: (peck, delay) => window.setTimeout(peck, delay),
-		play: () => play(bird, "is-peck"),
-		stop: stopPeck,
+	const updateVisibility = observeHeronPeck({
+		forced,
+		awake: () => !isFlying(bird) && !isPecking(bird) && !isDark(root),
+		schedule: (peck, delay) => schedulePeck(peck, delay, browser),
+		play: () => playPeck(bird),
+		stop: () => stopPeck(bird),
 	});
-	if ("IntersectionObserver" in window) {
-		new IntersectionObserver((entries) => {
-			for (const entry of entries) updateHeronVisibility(entry.isIntersecting);
-		}).observe(bird);
-	} else {
-		updateHeronVisibility(true);
-	}
+	if (canObserveVisibility(browser)) {
+		observeSceneVisibility(
+			[bird],
+			(entries) => {
+				for (const { isIntersecting } of entries)
+					updateVisibility(isIntersecting);
+			},
+			undefined,
+			browser,
+		);
+	} else updateVisibility(true);
 }

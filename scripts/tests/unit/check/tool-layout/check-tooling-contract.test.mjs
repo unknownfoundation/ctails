@@ -145,7 +145,8 @@ for (const obligation of [
 
 it("requires documented entry points and reports an unresolved bare usage", () => {
 	const stylesheet = "scripts/build/stylesheets/stylesheets.mjs";
-	const table = "tests/unit/cloudforest/table-layout.test.mjs";
+	const table =
+		"tests/unit/cloudforest/features/table/engine/layout/table-layout.test.mjs";
 	const input = [
 		{ path: stylesheet, source: "// Usage: <site>" },
 		{ path: table, source: "// Usage: <site>" },
@@ -246,7 +247,7 @@ it("reports a missing command in a real synopsis and leaves a unit fixture’s s
 	const commands = [
 		"scripts/build/stylesheets/stylesheets.mjs",
 		"tests/e2e/addresses/run.mjs",
-		"tests/unit/cloudforest/table-layout.test.mjs",
+		"tests/unit/cloudforest/features/table/engine/layout/table-layout.test.mjs",
 	];
 	const files = [
 		...commands.map((path) => ({

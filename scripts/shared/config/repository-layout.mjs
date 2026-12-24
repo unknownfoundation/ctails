@@ -44,6 +44,8 @@ export const REPOSITORY_LAYOUT = Object.freeze({
 	siteTests: SITE_TESTS,
 	siteTestPrefix: SITE_TESTS + "/",
 	siteUnitPrefix: SITE_TESTS + "/unit/",
+	siteToolTests: SITE_TESTS + "/tools",
+	siteTestSupport: SITE_TESTS + "/support",
 	tableTestPrefix: TABLE_TESTS + "/",
 	forestSimulatorTests: SITE_TESTS + "/runners/forest-simulator",
 	supplementFolder: "supplements",

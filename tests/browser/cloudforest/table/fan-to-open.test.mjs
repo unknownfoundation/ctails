@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { openTable, setSeatInTurn } from "./table-page.mjs";
-import { laidTiltShare } from "../../../../src/cloudforest/features/table/managers/laid-tilt.mjs";
+import { calculateLaidTiltShare } from "../../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
 import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
 
 initializePageInputs();
@@ -65,7 +65,8 @@ test.describe("The hands when the turn passes", () => {
 				"every corner stays readable",
 			);
 			for (const card of poses.slice(1)) {
-				const full = laidTiltShare(card.id) * TABLE_LAYOUT.cardTilt.turn;
+				const full =
+					calculateLaidTiltShare(card.id) * TABLE_LAYOUT.cardTilt.turn;
 				assert.ok(Math.abs(card.turn) <= Math.abs(full) + 0.00001);
 				assert.ok(card.turn === 0 || Math.sign(card.turn) === Math.sign(full));
 			}

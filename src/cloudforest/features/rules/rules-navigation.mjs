@@ -2,7 +2,7 @@
 import { RULES_TABLE_FRAGMENT } from "../../consts/table-address.mjs";
 
 // a press goes back through the history when the reader came from this site's own game page, else follows the link
-export const RETURN_SCRIPT = `{
+export const renderRulesNavigationScript = () => `{
   // A file navigation supplies no referrer. Keep its departure in this history entry and restore the reading's fragment.
   const prefix='#${RULES_TABLE_FRAGMENT}';
   if(location.protocol==='file:'&&location.hash.startsWith(prefix)){

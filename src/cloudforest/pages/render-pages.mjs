@@ -13,7 +13,7 @@ import {
 	writeBuildProblem,
 	readBuildProblemCount,
 } from "../../shared/build/problems.mjs";
-import { PARTS_DIRECTORY } from "./resource-addresses.mjs";
+import { PARTS_DIRECTORY } from "../consts/resource-addresses.mjs";
 import { SOUND_FILE } from "./config.mjs";
 import { APP, PAGE_DIR, SOURCE_ROOT } from "./paths.mjs";
 import { renderServiceLetterTile } from "./drawings.mjs";
@@ -24,7 +24,7 @@ import { pages, parts } from "./pages.mjs";
 import { endReviews } from "./end-reviews.mjs";
 import { buildReviewTables } from "./table-reviews.mjs";
 import { buildBoardReviewParts } from "./board-review-parts.mjs";
-import { GAME } from "../engine/offer.mjs";
+import { GAME } from "../consts/game-vocabulary.mjs";
 import {
 	checkPage,
 	checkFiguresInWords,

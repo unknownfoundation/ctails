@@ -6,9 +6,9 @@
 		"**/data/**",
 		"**/dist/**",
 		"**/docs/**",
-		"**/unit/cloudforest/last-card-table-fixture.mjs",
-		"**/unit/cloudforest/collect-table-fixture.mjs",
-		"**/unit/cloudforest/flash-table-fixture.mjs"
+		"**/support/cloudforest/last-card-table-fixture.mjs",
+		"**/support/cloudforest/collect-table-fixture.mjs",
+		"**/support/cloudforest/flash-table-fixture.mjs"
 	],
 	"minLines": 5,
 	"minTokens": 50,

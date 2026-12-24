@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+	readAddressDay,
+	readAddressedRow,
+	readHash,
+	returnToRegisterGroup,
+} from "../../../../../../src/cloudsunset/features/register/adapters/addressed-entry.mjs";
+import { initializeRegister } from "../../../../../../src/cloudsunset/features/register/register.mjs";
+import { registerFixture } from "../../../../../support/cloudsunset/register-fixture.mjs";
+
+test("reads selected day and fragment without decoding native location", (t) => {
+	const page = registerFixture(t, {
+		globals: true,
+		address: "?at=2027-01-05#old%25",
+	});
+	initializeRegister(page.settings);
+	assert.deepEqual([readAddressDay(), readHash()], ["2027-01-05", "#old%25"]);
+});
+
+test("clearing an entry address keeps the query and scrolls to the supplied group", (t) => {
+	const page = registerFixture(t, {
+		globals: true,
+		address: "?q=old#old-service",
+	});
+	returnToRegisterGroup("end-date-set");
+	assert.equal(page.location.search + page.location.hash, "?q=old");
+	assert.deepEqual(page.landings, [["end-date-set", "start"]]);
+});
+
+test("records focus only while it belongs to the shown entry", (t) => {
+	const page = registerFixture(t, { globals: true });
+	const context = page.select("entry-context");
+	const row = page.select("old-service");
+	row.querySelector(".card").prepend(context);
+	context.hidden = false;
+	row.querySelector("button").focus();
+	assert.equal(readAddressedRow(context).focusInRow, true);
+	page.select("q").focus();
+	assert.equal(readAddressedRow(context).focusInRow, false);
+});

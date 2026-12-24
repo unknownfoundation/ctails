@@ -1,5 +1,7 @@
 // The quiz supplies the translated order of minutes and seconds.
+import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
 export const SECONDS_PER_MINUTE = 60;
+const SECONDS_PER_HOUR = SECONDS_PER_MINUTE * SECONDS_PER_MINUTE;
 const SECOND_FIGURE_COUNT = 2;
 
 export const formatClockFigure = (
@@ -13,4 +15,28 @@ export const formatClockFigure = (
 	);
 
 	return render({ minutes, seconds });
+};
+
+export const buildElapsedClock = (
+	milliseconds,
+	{ showsHours = false } = {},
+) => {
+	const seconds = Math.floor(milliseconds / MILLISECONDS_PER_SECOND);
+	const hours = Math.floor(seconds / SECONDS_PER_HOUR);
+	const minutes = Math.floor(seconds / SECONDS_PER_MINUTE) % SECONDS_PER_MINUTE;
+	const remainingSeconds = seconds % SECONDS_PER_MINUTE;
+	const digits = (value) => String(value).padStart(SECOND_FIGURE_COUNT, "0");
+	const secondsFigure = digits(remainingSeconds);
+	const duration = `PT${hours}H${minutes}M${remainingSeconds}S`;
+	if (showsHours)
+		return {
+			reading: `${digits(hours)}:${digits(minutes)}:${secondsFigure}`,
+			duration,
+		};
+
+	const reading = hours
+		? `${hours}:${digits(minutes)}:${secondsFigure}`
+		: `${minutes}:${secondsFigure}`;
+
+	return { reading, duration };
 };

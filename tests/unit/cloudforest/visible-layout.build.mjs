@@ -3,7 +3,7 @@ import { findScriptAddress } from "../../../scripts/shared/delivery/script-addre
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { builtDocument } from "../tests-lib/built-document.mjs";
+import { builtDocument } from "../../support/built-document.mjs";
 
 const built = new URL("../../../dist/cloudforest/", import.meta.url);
 const read = (file) =>

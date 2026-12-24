@@ -110,7 +110,7 @@ const readDeliveryIdentity = (
 	};
 };
 
-const hasMatchingSourceBuild = (
+const readMatchingSourceBuild = (
 	root,
 	product,
 	{
@@ -124,24 +124,39 @@ const hasMatchingSourceBuild = (
 		buildBundle,
 	},
 ) => {
-	if (!asset) return false;
+	if (!asset) return;
 	if (
 		identity.hashes &&
 		identity.hashes[delivered] !== buildFileHash(asset.text)
 	)
-		return false;
-	if (deferred) return true;
+		return;
+	if (deferred) return { emittedModules: undefined };
 
-	return identity.modes.some(
-		(reviewAddresses) =>
-			buildBundle(root, product, {
-				script,
-				pageRegistry,
-				buildOptions: {
-					environment: buildReviewEnvironment(process.env, { reviewAddresses }),
-					bundle,
-				},
-			}).text === asset.text,
+	for (const reviewAddresses of identity.modes) {
+		const compiled = buildBundle(root, product, {
+			script,
+			pageRegistry,
+			buildOptions: {
+				environment: buildReviewEnvironment(process.env, { reviewAddresses }),
+				bundle,
+			},
+		});
+		if (compiled.text === asset.text) return compiled;
+	}
+};
+
+const listDeliveredModulePaths = (
+	imported,
+	emitted,
+	{ familySourceLinks, familyWebSearch },
+) => {
+	// Build-only templates are checked on their emitted pages.
+	const contributing = new Set(emitted ?? imported);
+	return imported.filter(
+		(path) =>
+			contributing.has(path) &&
+			path !== familySourceLinks &&
+			path !== familyWebSearch,
 	);
 };
 
@@ -179,15 +194,22 @@ const checkModuleScripts = ({
 		if (asset) bundles.add(asset.file);
 		try {
 			const documents = owners.get(delivered) ?? [home];
-			for (const path of listModulePaths(root, entry)) {
-				// Source painters witness links whose literal templates cannot resolve them.
-				if (
-					[
-						checkContext.evidence.sourceLinks.familySourceLinks,
-						checkContext.evidence.sourceLinks.familyWebSearch,
-					].includes(path)
-				)
-					continue;
+			const imported = listModulePaths(root, entry);
+			const matching = readMatchingSourceBuild(root, product, {
+				script,
+				asset,
+				delivered,
+				deferred: script !== scripts,
+				identity,
+				bundle,
+				pageRegistry,
+				buildBundle,
+			});
+			for (const path of listDeliveredModulePaths(
+				imported,
+				matching?.emittedModules,
+				checkContext.evidence.sourceLinks,
+			)) {
 				const output = { path, file: path };
 				measures.scripts++;
 				inspectAnchors({
@@ -200,18 +222,7 @@ const checkModuleScripts = ({
 					documents,
 				});
 			}
-			if (
-				!hasMatchingSourceBuild(root, product, {
-					script,
-					asset,
-					delivered,
-					deferred: script !== scripts,
-					identity,
-					bundle,
-					pageRegistry,
-					buildBundle,
-				})
-			) {
+			if (!matching) {
 				findings.push(
 					(asset?.path ?? file) +
 						": differs from its source build; rebuild " +

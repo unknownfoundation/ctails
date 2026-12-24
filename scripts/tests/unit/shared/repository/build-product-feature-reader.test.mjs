@@ -13,7 +13,7 @@ it("detects an authored feature for an otherwise unknown product", () => {
 	const context = buildCheckValues({
 		"src/nimbus/pages/page.mjs":
 			"export const markup = '<p data-closed-set=\"size\">Size</p>';",
-		"src/nimbus/config/quiz-rules.json": {},
+		"src/nimbus/features/quiz/config/quiz-rules.json": {},
 		"src/cirrus/pages/page.mjs": "export const markup = '<p>Size</p>';",
 	});
 	const { hasFeature } = buildProductFeatureReader(

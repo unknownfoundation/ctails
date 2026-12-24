@@ -1,6 +1,4 @@
 // Exercise both paths through the family footer so optional links cannot change its default controls.
-import { PAGE_ASSETS } from "../../../../scripts/build/render-pages/settings.mjs";
-import { readCheckoutAsSourceValues } from "../../../../scripts/shared/testing/fixtures/checkout-source-values.mjs";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -229,8 +227,7 @@ describe("foot", () => {
 		);
 	});
 
-	it("renders a specimen without a build line in a shell with publish values", async (t) => {
-		t.after(readCheckoutAsSourceValues(t));
+	it("renders a specimen without a build line in a shell with publish values", (test) => {
 		const publish = {
 			SITE_BUILD_DATE: "publish-date",
 			SITE_BUILD_COMMIT: "revision",
@@ -238,16 +235,13 @@ describe("foot", () => {
 		const original = Object.fromEntries(
 			Object.keys(publish).map((name) => [name, process.env[name]]),
 		);
-		t.after(() => {
+		test.after(() => {
 			for (const [name, value] of Object.entries(original))
 				if (value === undefined) delete process.env[name];
 				else process.env[name] = value;
 		});
 		Object.assign(process.env, publish);
-		const { renderFoot: specimenFoot } = await import(
-			"../../../../src/cloudballoon/features/foot/foot-view.mjs"
-		);
-		const markup = specimenFoot(undefined, PAGE_ASSETS.foot);
+		const markup = renderFootWithOptions();
 
 		assert.ok(markup.includes("ft-maker"));
 		assert.doesNotMatch(markup, /ft-build|publish-date|revision/);

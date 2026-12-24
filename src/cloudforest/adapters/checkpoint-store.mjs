@@ -1,13 +1,13 @@
 // The head runs before styles so a restoring table never flashes the catalogue.
 import { readStoredProgress } from "../../shared/adapters/read-stored-progress.mjs";
-import { restoreTime } from "../engine/table-time.mjs";
+import { restoreTime } from "../engine/restore-time.mjs";
 import {
 	CURRENT_GAME_KEY,
 	RETIRED_GAME_KEYS,
 	snapshotKey,
 	listSnapshotKeys,
 	isSnapshot,
-} from "./checkpoint-keys.mjs";
+} from "../engine/checkpoint-keys.mjs";
 import {
 	snapshotVersion,
 	samePosition,

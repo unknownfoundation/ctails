@@ -1,0 +1,95 @@
+import {
+	applyAddressedSearch,
+	openFromHash,
+} from "../../../../../../src/cloudsunset/features/register/register.mjs";
+import assert from "node:assert/strict";
+import test from "node:test";
+import { settleList } from "../../../../../../src/cloudsunset/features/register/managers/settle-register.mjs";
+import {
+	registerFixture,
+	setupRegister,
+} from "../../../../../support/cloudsunset/register-fixture.mjs";
+
+test("settling a deadline moves that existing row while leaving a later row in place", (t) => {
+	const page = setupRegister(t);
+	const row = page.select("old-service");
+	settleList(3);
+	assert.equal(row.closest(".gone-by"), page.find(".gone-by"));
+	assert.equal(page.select("new-service").closest(".sub").id, "ends-january");
+});
+
+test("rewinding an ended date restores the original rows in their original order", (t) => {
+	const page = setupRegister(t);
+	settleList(5);
+	settleList(1);
+	assert.deepEqual(
+		page.document.querySelectorAll("#ends-january .row").map(({ id }) => id),
+		["old-service", "new-service"],
+	);
+});
+
+test("the version section switches between the pending and empty plates on the version’s deadline", (t) => {
+	const page = registerFixture(t);
+	const versions = page.select("versions-ahead");
+	const list = versions.querySelector(".rows");
+	const row = page.select("new-service");
+	list.append(row.parentElement);
+	versions.closest(".sec").append(page.document.createElement("section"));
+	const year = versions.closest(".sec").children.at(-1);
+	year.id = "versions-gone-2027";
+	year.className = "sub";
+	year.dataset.year = "2027";
+	year.innerHTML = '<ol class="rows"></ol>';
+	page.bindRegister();
+	settleList(4);
+	assert.equal(page.select("versions-none").hasAttribute("data-notime"), true);
+	assert.equal(versions.querySelector(".sub-when").textContent, "Jan 2027");
+	settleList(5);
+	assert.equal(page.select("versions-none").hasAttribute("data-notime"), false);
+	assert.equal(versions.hasAttribute("data-notime"), true);
+	assert.equal(row.closest(".sub").id, "versions-gone-2027");
+});
+
+test("an addressed entry carries the new group title after moving under Ended by", (t) => {
+	const page = setupRegister(t, { address: "#old-service" });
+	openFromHash();
+	settleList(3);
+	assert.equal(page.find(".gone-by").hidden, false);
+	assert.equal(page.find(".gone-by").open, true);
+	assert.equal(page.find(".entry-context-title").textContent, "Ended");
+});
+
+test("regrouping restores displaced focus to the same addressed control", (t) => {
+	const page = setupRegister(t, { address: "#old-service" });
+	openFromHash();
+	const knob = page.find("#old-service .row-knob");
+	const passed = page.find(".gone-by .rows");
+	const append = passed.append.bind(passed);
+	passed.append = (...rows) => {
+		append(...rows);
+		page.document.activeElement = page.document.body;
+	};
+	page.document.activeElement = knob;
+	const focus = [];
+	knob.focus = (options) => focus.push(options);
+	settleList(3);
+	assert.deepEqual(focus, [{ preventScroll: true }]);
+});
+
+test("regrouping leaves an undisturbed addressed control alone", (t) => {
+	const page = setupRegister(t, { address: "#old-service" });
+	openFromHash();
+	const knob = page.find("#old-service .row-knob");
+	page.document.activeElement = knob;
+	knob.focus = () => assert.fail("focus never left the knob");
+	settleList(3);
+	assert.equal(page.document.activeElement, knob);
+});
+
+test("regrouping keeps an addressed entry’s new disclosure closed while it is filtered out", (t) => {
+	const page = setupRegister(t, { address: "#old-service" });
+	openFromHash();
+	applyAddressedSearch("new");
+	settleList(3);
+	assert.equal(page.find(".gone-by").open, false);
+});

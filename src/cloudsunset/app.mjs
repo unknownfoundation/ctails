@@ -1,99 +1,69 @@
-// The start: the dial shown, the day the address asks for (or the build's) shown and the list settled on it; an
-// address with ?q= lands on the search, its rows under it; #<id> opens that entry. Counts recount from here on, and
-// transitions follow the hand only after the first paint, so an address with ?at= lands without a slide.
-import {
-	root,
-	dial,
-	input,
-	params,
-	PARAM,
-	initializeRegister,
-} from "./adapters/register-page.mjs";
-import { bindWrappedSelection } from "../shared/sources/bind-wrapped-selection.mjs";
-import { show } from "./features/register/managers/day-display.mjs";
-import {
-	settleList,
-	initializeRegisterOrder,
-} from "./features/register/managers/settle-register.mjs";
-import {
-	q,
-	filter,
-	finder,
-	bindRegisterSearch,
-} from "./features/register/managers/search.mjs";
-import {
-	openFromHash,
-	bindRegisterAddress,
-} from "./features/register/managers/address.mjs";
-import { markCountsLive } from "./features/register/managers/counts.mjs";
+// The site starts each feature and lands its address once the page and fonts are ready.
+
+import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
 import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
-import { bindFocusRing } from "../shared/keyboard/focus-ring.mjs";
-import { indexRegisterCounts } from "./features/register/managers/count-index.mjs";
-import { indexRetirementQuestions } from "./features/register/managers/web-search.mjs";
-import { bindEntryContext } from "./features/register/managers/entry-context.mjs";
-import { bindDateDial } from "./features/register/managers/date-dial.mjs";
-import { bindHeroOrder } from "./features/register/managers/hero-order.mjs";
-import { bindPeriodJumps } from "./features/register/managers/period-jump.mjs";
-import { bindHeronVisibility } from "./features/scene/managers/heron-visibility.mjs";
-import { bindHeronReplay } from "./features/scene/managers/heron-replay.mjs";
-import { bindDrawingReplay } from "./features/scene/managers/drawing-replay.mjs";
-import { bindEntryDisclosure } from "./features/register/managers/entry-disclosure.mjs";
-import { bindAboutDialog } from "./features/about/about-manager.mjs";
-import { bindRegisterFocus } from "./features/register/managers/focus.mjs";
-import { bindGroupDrawings } from "./features/scene/managers/group-drawings.mjs";
-import { bindEntrance } from "./features/scene/managers/entrance.mjs";
+import {
+	afterOpeningFonts,
+	bindOpeningSelection,
+	hasPageSound,
+	readPageRoot,
+} from "./adapters/opening-page.mjs";
+import { bindAboutDialog } from "./features/about/about.mjs";
+import {
+	applyAddressedSearch,
+	bindEntryDisclosure,
+	bindRegisterControls,
+	bindRegisterFocus,
+	bindRegisterSearch,
+	initializeRegister,
+	landAddressedSearch,
+	markCountsLive,
+	openFromHash,
+	prepareRegisterVisibility,
+	prepareWalk,
+	showDial,
+	showOpeningDay,
+} from "./features/register/register.mjs";
+import {
+	bindGroupDrawings,
+	bindSceneEntrance,
+	bindSceneReplay,
+	showSceneDay,
+} from "./features/scene/scene.mjs";
+import {
+	paintPageLive,
+	paintScriptReady,
+	paintSoundAvailable,
+} from "./views/page-state.mjs";
 
 export function startPage(settings) {
-	initializeRegister(settings);
+	const { params, reviewQuery } = settings;
+	initializeRegister(settings, showSceneDay);
 	bindKeyboard(settings.familyBindings, settings.productBindings);
 	bindScrollbarRoom();
 	bindFocusRing();
-	indexRegisterCounts();
-	initializeRegisterOrder();
-	indexRetirementQuestions();
-	bindEntryContext();
-	bindRegisterAddress();
-	bindDateDial();
-	bindHeroOrder();
-	bindPeriodJumps();
-	bindHeronVisibility();
-	bindHeronReplay();
-	bindDrawingReplay();
+	bindRegisterControls();
+	bindSceneReplay(reviewQuery.has(params.peck));
 	bindEntryDisclosure();
 	bindRegisterSearch();
-	bindAboutDialog();
+	bindAboutDialog(reviewQuery.get(params.dialog) === "about");
 	bindRegisterFocus();
 	bindGroupDrawings();
 
-	root.classList.add("js", "has-dial");
-	bindWrappedSelection(document, window, document.querySelector(".sec-lists"));
-	if (window.CTales?.sound) root.classList.add("has-sound");
-	dial.hidden = false;
-	show(Number(input.value));
-	settleList(Number(input.value));
-	const addressedSearch = params.get(PARAM.q);
-	if (addressedSearch) {
-		q.value = addressedSearch;
-		filter(addressedSearch);
-	}
-	function finishOpening() {
-		if (addressedSearch && q.value === addressedSearch)
-			finder.scrollIntoView({ block: "start" });
-		openFromHash();
-		root.classList.add("is-live");
-	}
+	const root = readPageRoot();
+	paintScriptReady(root);
+	bindOpeningSelection(prepareRegisterVisibility());
+	if (hasPageSound()) paintSoundAvailable(root);
+	showDial();
+	showOpeningDay();
+	const addressedSearch = reviewQuery.get(params.q);
+	applyAddressedSearch(addressedSearch);
 	markCountsLive();
-	// The address lands after the browser's own fragment scroll and after fonts have set the row heights.
-	const scheduleOpening = () =>
-		requestAnimationFrame(() => requestAnimationFrame(finishOpening));
-	function landAfterFonts() {
-		document.fonts.ready.then(scheduleOpening).catch((error) => {
-			console.error("Could not settle the register fonts", error);
-			scheduleOpening();
-		});
-	}
-	if (document.readyState === "complete") landAfterFonts();
-	else window.addEventListener("load", landAfterFonts, { once: true });
-	bindEntrance();
+	afterOpeningFonts(() => {
+		landAddressedSearch(addressedSearch);
+		openFromHash();
+		paintPageLive(readPageRoot());
+	});
+	bindSceneEntrance(prepareWalk(reviewQuery.get(params.walk)));
 }

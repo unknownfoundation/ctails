@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { createOverview } from "../../../../../../src/cloudsoup/features/reference/views/overview.mjs";
+import {
+	listMarkupNodes,
+	parse,
+} from "../../../../../../src/shared/build/html.mjs";
+import {
+	markupInputs,
+	signs,
+} from "../../../../../support/cloudsoup/reference-presentation.mjs";
+
+const { renderOverview: overview, renderServiceRow } = createOverview({
+	...markupInputs,
+	...signs,
+});
+
+const group = (id, services = []) => ({
+	id,
+	name: { text: id, ref: `made#${id}.name` },
+	question: null,
+	services,
+});
+
+const AT = "cloudsoup/made/index.html";
+
+it("draws no section for a group that was set aside", () => {
+	const shown = [
+		group("first", [
+			{
+				id: "one",
+				shortName: { text: "One", ref: "made#one" },
+				formerNames: [],
+				notes: [],
+				icon: null,
+				name: { text: "One", ref: "made#one.name" },
+			},
+		]),
+	];
+	const sections = [
+		...listMarkupNodes(
+			parse(
+				overview(
+					{
+						systems: [],
+						id: "storage",
+						name: { text: "Storage", ref: "made#area" },
+						groups: shown,
+					},
+					AT,
+				),
+			),
+		),
+	].filter((node) => node.attributes?.["data-group"]);
+	assert.deepEqual(
+		sections.map((node) => node.attributes["data-group"]),
+		["first"],
+	);
+});
+
+it("draws a matching live service with the search card's result row", () => {
+	const html = renderServiceRow(
+		{
+			id: "one",
+			shortName: { text: "One", ref: "made#one" },
+			formerNames: [],
+			notes: [],
+			name: { text: "One", ref: "made#one.name" },
+		},
+		{ id: "storage" },
+		AT,
+		{ isSearchResult: true, definition: null },
+	);
+	assert.match(html, /class="ov-name"/);
+	assert.doesNotMatch(html, /nocard/);
+});

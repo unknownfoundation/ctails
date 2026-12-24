@@ -4,7 +4,7 @@ import { word } from "./script-words.mjs";
 import {
 	PARTS_DIRECTORY,
 	TABLE_STYLE_FILE,
-} from "../pages/resource-addresses.mjs";
+} from "../consts/resource-addresses.mjs";
 import { pageDocument, root } from "../board-page.mjs";
 
 let loader;

@@ -4,7 +4,7 @@ import {
 	applyFocusReturn,
 	bindFocusRing,
 } from "../../../../src/shared/keyboard/focus-ring.mjs";
-import { installBrowserGlobals } from "../install-browser-globals.mjs";
+import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
 it("restores quiet focus after a pointer press between two keyboard returns", (test) => {
 	const document = new EventTarget();

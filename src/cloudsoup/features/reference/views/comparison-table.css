@@ -47,6 +47,22 @@
 	color: var(--ink);
 	font-size: var(--card-body-size);
 }
+.cmp.is-fitted {
+	table-layout: fixed;
+	width: var(--table-width);
+}
+.cmp.is-fitted col {
+	width: var(--col-width);
+}
+.comparison-probe {
+	position: absolute;
+	visibility: hidden;
+	display: block;
+	inline-size: var(--col-width, max-content);
+}
+.comparison-probe.probe-minimum {
+	inline-size: min-content;
+}
 .cmp th,
 .cmp td {
 	vertical-align: top;
@@ -129,7 +145,7 @@
 	grid-column: 1 / -1;
 }
 /* The same table stacks each value under its column heading within a narrow reading column. */
-@container (max-width: 30rem) {
+@container (--q-comparison-stacked) {
 	.tframe {
 		overflow: visible;
 	}

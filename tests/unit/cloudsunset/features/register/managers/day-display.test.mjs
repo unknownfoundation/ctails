@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+	connectDayScene,
+	moveTo,
+	show,
+	showOpeningDay,
+} from "../../../../../../src/cloudsunset/features/register/managers/day-display.mjs";
+import { setupRegister } from "../../../../../support/cloudsunset/register-fixture.mjs";
+
+test("a displayed day paints counts before handing the scene continuous values", (t) => {
+	const page = setupRegister(t);
+	const observed = [];
+	connectDayScene((ahead, total, share) =>
+		observed.push([
+			ahead,
+			total,
+			share,
+			page.properties.get("--now-t"),
+			page.find('[data-count="gone"]').textContent,
+		]),
+	);
+	show(4);
+	assert.deepEqual(observed, [[1, 2, 0.5, "0.5000", "1"]]);
+});
+
+test("the newly connected scene receives the day instead of the previous scene", (t) => {
+	setupRegister(t);
+	connectDayScene(() => assert.fail("old scene still connected"));
+	const values = [];
+	connectDayScene((...day) => values.push(day));
+	show(3);
+	assert.deepEqual(values, [[1, 2, 0.5]]);
+});
+
+test("returning to the checked day restores its label on the dial", (t) => {
+	const page = setupRegister(t);
+	moveTo(4);
+	moveTo(1);
+	assert.deepEqual(
+		[
+			page.select("when").getAttribute("aria-valuetext"),
+			page.select("back").disabled,
+		],
+		["2 Jan 2027", true],
+	);
+});
+
+test("the dial’s time displays the selected day by name and ISO date", (t) => {
+	const page = setupRegister(t);
+	moveTo(4);
+	const time = page.find("[data-now]");
+	assert.deepEqual(
+		[time.textContent, time.dateTime],
+		["5 Jan 2027", "2027-01-05"],
+	);
+});
+
+test("the selected day supplies date metadata only for the gone tile's label", (t) => {
+	const page = setupRegister(t);
+	moveTo(4);
+	assert.deepEqual(JSON.parse(page.find(".gone-date").dataset.labelFill), {
+		date: { day: "2027-01-05" },
+	});
+	assert.equal(page.select("plate").dataset.labelFill, undefined);
+});
+
+test("a press on Back announces the checked day", (t) => {
+	const page = setupRegister(t);
+	moveTo(4);
+	const line = page.document.body.firstElementChild;
+	assert.equal(line.textContent, "");
+	page.emit(page.select("back"), "click");
+	assert.equal(line.textContent, "As of 2 Jan 2027");
+});
+
+test("opening an addressed day paints its labels, counts and groups in place", (t) => {
+	const page = setupRegister(t);
+	page.select("when").value = "4";
+	showOpeningDay();
+	assert.equal(
+		page.select("old-service").closest(".gone-by"),
+		page.find(".gone-by"),
+	);
+	assert.equal(page.find("#old-service .date-label").textContent, "ended");
+	assert.match(
+		decodeURIComponent(
+			page.find("#old-service [data-web-search]").getAttribute("href"),
+		),
+		/ended/,
+	);
+	assert.equal(page.find(".next-none").hidden, true);
+	assert.equal(page.find(".cell-n").textContent, "1");
+	assert.equal(page.find(".cell-when").textContent, "Jan 2027");
+	assert.equal(page.select("ends-january").dataset.soon, "near");
+});
+
+test("moving to the final deadline shows that there are no next entries", (t) => {
+	const page = setupRegister(t);
+	moveTo(5);
+	assert.equal(page.select("when").value, "5");
+	assert.equal(page.find(".next-none").hidden, false);
+	assert.equal(
+		page.select("new-service").closest(".gone-by"),
+		page.find(".gone-by"),
+	);
+});
+
+test("a two-step move updates which entries and end descriptions are visible", (t) => {
+	const page = setupRegister(t);
+	const state = [];
+	connectDayScene((ahead) => state.push(ahead));
+	moveTo(2);
+	assert.equal(page.find(".next-none").hidden, true);
+	assert.equal(page.find("#old-service .days-left").textContent, "one day");
+	assert.deepEqual(state, [2]);
+});

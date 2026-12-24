@@ -4,7 +4,7 @@ Cloud Balloon’s settings control review examples, quiz rules and sound. The bu
 
 ## Site and Review Settings
 
-The [site settings](../../src/cloudballoon/config/site.mjs) choose the default example quiz and set locale text exceptions. The [review settings](../../src/cloudballoon/config/review.mjs) choose the length and misses in the example sitting. The [quiz catalogue](data.md#quiz-records) supplies the artwork.
+The [site settings](../../src/cloudballoon/config/site.mjs) choose the default example quiz and set locale text exceptions. The [review settings](../../src/cloudballoon/features/quiz/config/review.mjs) choose the length and misses in the example sitting. The [quiz catalogue](data.md#quiz-records) supplies the artwork.
 
 | Key | Effect |
 |---|---|
@@ -15,7 +15,7 @@ The [site settings](../../src/cloudballoon/config/site.mjs) choose the default e
 
 ## Quiz Rules
 
-The [quiz settings](../../src/cloudballoon/config/quiz-rules.mjs) set offered sizes, time per question and which questions can appear. [Quiz Rules](rules/quiz.md#settings) gives the configured values. After changing the rules, [regenerate the quiz guide](../development/commands.md#generate-reference-files) for Cloud Balloon.
+The [quiz settings](../../src/cloudballoon/features/quiz/config/quiz-rules.mjs) set offered sizes, time per question and which questions can appear. [Quiz Rules](rules/quiz.md#settings) gives the configured values. After changing the rules, [regenerate the quiz guide](../development/commands.md#generate-reference-files) for Cloud Balloon.
 
 | Key | Effect |
 |---|---|

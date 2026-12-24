@@ -5,7 +5,10 @@ import {
 	renderReadingSheet,
 	renderRuledSheetActions,
 } from "../../../../src/shared/windows/sheet.mjs";
-import { listElements, readTextContent } from "../read-family-markup.mjs";
+import {
+	listElements,
+	readTextContent,
+} from "../../../support/shared/read-family-markup.mjs";
 
 it("names a confirmation by its question and consequence and puts the quiet safe action first", () => {
 	const html = renderConfirmationSheet({

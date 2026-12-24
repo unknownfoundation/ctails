@@ -8,10 +8,8 @@ import {
 } from "../../../../check/source-links/check-source-link-rules.mjs";
 import { SOURCE_LINK_EVIDENCE } from "../../../../check/source-links/source-link-evidence.mjs";
 import { renderWebSearch } from "../../../../../src/shared/sources/render-web-search.mjs";
-import {
-	buildStaticSourceModuleReader,
-	readSourcePainterWord,
-} from "../../../../shared/testing/fixtures/source-painter-values.mjs";
+import { readSourcePainterWord } from "../../../../shared/testing/fixtures/source-painter-values.mjs";
+import { buildSourceModuleReader } from "../../../../shared/testing/fixtures/source-module-values.mjs";
 import {
 	PAGE,
 	SCRIPT,
@@ -117,12 +115,12 @@ for (const [name, anchor, message] of faults) {
 }
 
 const readSourceList = async () => {
-	const readModule = buildStaticSourceModuleReader("cloudsoup");
-	const { renderSourceList } = await readModule(
+	const readModule = buildSourceModuleReader();
+	const { reference } = await readModule(
 		"/check-values",
-		SOURCE_LINK_EVIDENCE.referenceList,
+		SOURCE_LINK_EVIDENCE.referencePresentation,
 	);
-	return renderSourceList;
+	return reference.renderSourceList;
 };
 
 it("accepts a numbered source row with the family glyph and rejects a broken row", async () => {

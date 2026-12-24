@@ -11,7 +11,7 @@ import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
 import {
 	buildIsolatedSoup,
 	copyIsolatedSoupInputs,
-} from "./isolated-build.mjs";
+} from "../../support/cloudsoup/isolated-build.mjs";
 
 it("builds every shipped file from the isolated Soup inputs", (t) => {
 	const scratch = buildTestScratch("soup-build-");

@@ -1,0 +1,64 @@
+// The real table owl has an accessible name and its supplied drawing.
+
+import { read as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { renderTableOwl } from "../../../../../../src/cloudforest/features/table/views/creatures.mjs";
+
+it("labels the owl control with the supplied words", () => {
+	const owl = renderTableOwl({
+		T: () => "Replay speech",
+		drawing: () => "<svg/>",
+	});
+	assert.ok(
+		owl.includes('type="button" aria-label="Replay speech"><svg/></button>'),
+	);
+});
+
+{
+	const read = readOwnedSource;
+
+	it("OX.12 removes the grove cloud and keeps its trees and the hedgehog’s cloud", () => {
+		const grove = read("assets/drawings/grove-left.svg");
+		assert.doesNotMatch(grove, /href="#fc"/);
+		assert.match(grove, /pine-back.*pine-gold.*pine-green/s);
+		assert.match(
+			read("features/table/views/creatures.mjs"),
+			/class="hog-cloud"[^>]*><use href="#fc"/,
+		);
+	});
+
+	it("OX.24 hides the pointing-only Forest animals from the Tab order and accessibility tree", () => {
+		const markup = read("features/table/views/creatures.mjs");
+		const decorative = markup
+			.split("\n")
+			.filter((line) => line.includes('class="critter c-${CREATURE_'));
+		assert.equal(
+			decorative.filter((line) =>
+				line.includes('tabindex="-1" aria-hidden="true"'),
+			).length,
+			2,
+		);
+		assert.match(markup, /class="critter c-owl"[^>]* type="button" aria-label/);
+	});
+
+	it("OX.11 declares the animated pointer targets on all four sites", () => {
+		const sources = [
+			["cloudsoup", "features/masthead/masthead-view.mjs"],
+			["cloudballoon", "assets/drawings/aerostat.svg"],
+			["cloudballoon", "assets/drawings/sun.svg"],
+			["cloudballoon", "assets/drawings/masthead-logo.svg"],
+			["cloudforest", "features/table/views/creatures.mjs"],
+			["cloudsunset", "features/scene/views/sky.mjs"],
+			["cloudsunset", "assets/drawings/heron.svg"],
+			["cloudsunset", "assets/drawings/heron-asleep.svg"],
+			["cloudsunset", "assets/drawings/masthead-logo.svg"],
+		];
+		for (const [app, path] of sources)
+			assert.match(
+				read("../" + app + "/" + path),
+				/data-animated-press/,
+				app + "/" + path,
+			);
+	});
+}

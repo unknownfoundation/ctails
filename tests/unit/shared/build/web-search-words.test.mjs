@@ -55,29 +55,52 @@ it("reports a missing route in a malformed family search catalogue", async (test
 	);
 });
 
-it("includes picked and spoken routes when no answer mode is specified", () => {
-	const keys = listWebSearchAnswerWords();
-	assert.ok(keys.includes("search.webSearch.answer._rules.pick.pair.wrong"));
-	assert.ok(keys.includes("search.webSearch.answer.phrases.pairWrong"));
-	assert.ok(keys.includes("search.webSearch.answer._rules.aloud.single.late"));
-	assert.equal(
-		keys.filter((key) => key === "search.webSearch.answer.phrases.late").length,
-		1,
-	);
+it("characterizes the word keys when no answer mode is specified", () => {
+	assert.deepEqual(listWebSearchAnswerWords(), [
+		"search.webSearch.label",
+		"search.webSearch.questionName",
+		"common.newTab",
+		"search.webSearch.answer.picked",
+		"search.webSearch.answer.template",
+		"search.webSearch.answer._rules.pick.single.right",
+		"search.webSearch.answer._rules.pick.single.wrong",
+		"search.webSearch.answer._rules.pick.single.late",
+		"search.webSearch.answer._rules.pick.pair.right",
+		"search.webSearch.answer._rules.pick.pair.wrong",
+		"search.webSearch.answer._rules.pick.pair.late",
+		"search.webSearch.answer._rules.aloud.single.right",
+		"search.webSearch.answer._rules.aloud.single.wrong",
+		"search.webSearch.answer._rules.aloud.single.late",
+		"search.webSearch.answer._rules.aloud.single.unmarked",
+		"search.webSearch.answer.phrases.confirmed",
+		"search.webSearch.answer.phrases.missedPick",
+		"search.webSearch.answer.phrases.late",
+		"search.webSearch.answer.phrases.pairRight",
+		"search.webSearch.answer.phrases.pairWrong",
+		"search.webSearch.answer.phrases.aloudRight",
+		"search.webSearch.answer.phrases.aloudMissed",
+	]);
 });
 
-it("ships the dated retirement rules, excluding no-new-customer and rename routes", () => {
-	const keys = listWebSearchDatedEntryWords();
-	assert.deepEqual(keys.slice(-5), [
+it("characterizes the word keys shipped for dated retirement entries", () => {
+	assert.deepEqual(listWebSearchDatedEntryWords(), [
+		"search.webSearch.entry.template",
+		"search.webSearch.entry._rules.entry.end-date-set.named",
+		"search.webSearch.entry._rules.entry.end-date-set.none-named",
+		"search.webSearch.entry._rules.entry.end-date-set.not-recorded",
+		"search.webSearch.entry._rules.entry.shut-down.named",
+		"search.webSearch.entry._rules.entry.shut-down.none-named",
+		"search.webSearch.entry._rules.entry.shut-down.not-recorded",
+		"search.webSearch.entry._rules.version.end-date-set.named",
+		"search.webSearch.entry._rules.version.end-date-set.none-named",
+		"search.webSearch.entry._rules.version.end-date-set.not-recorded",
+		"search.webSearch.entry._rules.version.shut-down.named",
+		"search.webSearch.entry._rules.version.shut-down.none-named",
+		"search.webSearch.entry._rules.version.shut-down.not-recorded",
 		"search.webSearch.entry.phrases.deadlineAhead",
 		"search.webSearch.entry.phrases.noReplacement",
 		"search.webSearch.entry.phrases.endedService",
 		"search.webSearch.entry.phrases.versionAhead",
 		"search.webSearch.entry.phrases.versionEnded",
 	]);
-	assert.equal(keys.length, 18);
-	assert.equal(
-		keys.some((key) => /no-new-customers|rename/.test(key)),
-		false,
-	);
 });

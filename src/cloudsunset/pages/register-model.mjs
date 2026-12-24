@@ -1,7 +1,43 @@
 // The register at a day: where each entry stands (ahead, ended, without an end date, renamed), the quarters ahead and
 // what each holds, the years of what has ended, the versions ahead and those that ended, by year, and how much of the
 // dated list is still ahead.
+
+import { writeBuildProblem } from "../../shared/build/problems.mjs";
+import {
+	DAY_END,
+	FIELD_CLOSED,
+	FIELD_ENDS,
+	GROUP_AHEAD,
+	GROUP_VERSIONS_AHEAD,
+} from "../consts/register-vocabulary.mjs";
 import { NIGHT_DIGITS, SHARE_DIGITS } from "../consts/scene-precision.mjs";
+import {
+	calculateRegisterWindow,
+	clampLinePosition,
+	compareOrdered,
+	countDaysBetween,
+	readYear,
+	toUtcDayIndex,
+} from "../engine/calendar.mjs";
+import {
+	closedYearId,
+	endedYearId,
+	listAheadPeriods,
+	listQuarterTicks,
+	resolveDateWordKey,
+	resolveSoonStep as resolveDayUrgency,
+	resolveKeyDay,
+	resolvePeriodSoon as resolvePeriodUrgency,
+	resolveRegisterOnDay,
+	resolveSortName,
+	resolveStatusOnDay,
+	sortNewestFirst,
+	summarizeAheadVersions,
+	versionYearId,
+} from "../features/register/register.mjs";
+import { calculateDayScene } from "../features/scene/scene.mjs";
+import { formatRoundedNumber, formatShare } from "../shared/numbers.mjs";
+import { renderMonthRange } from "./date-text.mjs";
 import { resolveEntryIcons } from "./icons.mjs";
 import { SITE_CONFIG } from "./page-settings.mjs";
 import {
@@ -11,35 +47,6 @@ import {
 	RENAMES,
 	VERSIONS,
 } from "./read-register.mjs";
-import {
-	listQuarterTicks,
-	listAheadPeriods,
-	sortNewestFirst,
-	resolveSortName,
-} from "../engine/periods.mjs";
-import {
-	countDaysBetween,
-	readYear,
-	calculateRegisterWindow,
-	clampLinePosition,
-	compareOrdered,
-	toUtcDayIndex,
-} from "../engine/calendar.mjs";
-import { resolveUrgency, daysUntilPeriod } from "../engine/urgency.mjs";
-import { renderMonthRange } from "../features/register/views/date-text.mjs";
-import { resolveKeyDay } from "../engine/entry-status.mjs";
-import { formatShare, formatRoundedNumber } from "../shared/numbers.mjs";
-import { calculateDayScene } from "../engine/day-scene.mjs";
-import { writeBuildProblem } from "../../shared/build/problems.mjs";
-import {
-	closedYearId,
-	endedYearId,
-	resolveRegisterOnDay,
-	summarizeAheadVersions,
-	versionYearId,
-} from "../engine/register-day.mjs";
-import { resolveStatusOnDay } from "../engine/entry-status.mjs";
-import { FIELD_CLOSED, FIELD_ENDS } from "../consts/register-vocabulary.mjs";
 
 // the share of dated entries still ahead below which night begins to fall
 const NIGHT_SHARE = SITE_CONFIG.nightShare;
@@ -62,21 +69,25 @@ function calculateLinePosition(day) {
 }
 
 function resolveSoonStep(day, end) {
-	return resolveUrgency(
-		countDaysBetween(day, end),
+	return resolveDayUrgency(
+		toUtcDayIndex(day),
+		toUtcDayIndex(end),
 		SITE_CONFIG.nearDays,
 		SITE_CONFIG.midDays,
 	);
 }
 
 function resolvePeriodSoon(period, day) {
-	const left = daysUntilPeriod(
+	return resolvePeriodUrgency(
+		{
+			first: toUtcDayIndex(period.first),
+			last: toUtcDayIndex(period.last),
+			reachesBack: period.reachesBack,
+		},
 		toUtcDayIndex(day),
-		toUtcDayIndex(period.first),
-		toUtcDayIndex(period.last),
-		period.reachesBack,
+		SITE_CONFIG.nearDays,
+		SITE_CONFIG.midDays,
 	);
-	return resolveUrgency(left, SITE_CONFIG.nearDays, SITE_CONFIG.midDays);
 }
 
 function buildAheadGroups(checkedOn) {
@@ -152,7 +163,7 @@ function buildRegisterModel(checkedOn) {
 		selected.entriesByGroup.get(group)?.map((id) => items.get(id)) ?? [];
 	const versionsIn = (group) =>
 		selected.versionsByGroup.get(group).map((id) => items.get(id));
-	const aheadVersions = versionsIn("versions-ahead");
+	const aheadVersions = versionsIn(GROUP_VERSIONS_AHEAD);
 	const summary = summarizeAheadVersions(
 		aheadVersions.map((item) => item.record[FIELD_ENDS]),
 	);
@@ -244,6 +255,7 @@ function buildRegisterModel(checkedOn) {
 			entries: nextEntries,
 			visibleCount: nextIds.size,
 			limit: SITE_CONFIG.nextToGoCount,
+			dateWord: resolveDateWordKey(DAY_END, GROUP_AHEAD),
 		},
 		share: datedEnds.length
 			? formatRoundedNumber(scene.share, SHARE_DIGITS)
@@ -254,13 +266,13 @@ function buildRegisterModel(checkedOn) {
 }
 
 export {
+	buildAheadGroups,
 	buildRegisterModel,
-	WINDOW_START,
+	calculateLinePosition,
+	listTimeRulerMarks,
+	resolvePeriodSoon,
+	resolveSoonStep,
 	WINDOW_END,
 	WINDOW_SPAN_DAYS,
-	calculateLinePosition,
-	resolveSoonStep,
-	resolvePeriodSoon,
-	buildAheadGroups,
-	listTimeRulerMarks,
+	WINDOW_START,
 };

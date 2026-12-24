@@ -1,0 +1,10 @@
+.dealing-card {
+	--cw: var(--flight-width);
+	position: absolute;
+	z-index: 5;
+	pointer-events: none;
+	inline-size: var(--cw);
+	block-size: var(--flight-height);
+	left: var(--flight-x);
+	top: var(--flight-y);
+}

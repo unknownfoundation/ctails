@@ -1,6 +1,4 @@
-// Where the build reads and writes, and the addresses the pages write. The pages are cloudforest/index.html and
-// cloudforest/deck.html under the site's built root (dist/), which holds them and every file they load
-// (scripts/build/distribution/distribution.mjs copies them).
+// Where the build reads and writes, and the addresses the pages write.
 import { basename, join, resolve } from "node:path";
 import { PAGE_CONFIG } from "./config.mjs";
 import { CROSS_PRODUCT_ROOT } from "../../shared/build/places.mjs";

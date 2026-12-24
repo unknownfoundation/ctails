@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { connectReadingView } from "../../../../../../src/cloudsoup/features/reference/views/reading-view.mjs";
+
+it("unhides the reference's disclosure control and reading bar", () => {
+	const row = { hidden: true };
+	const bar = { hidden: true };
+	connectReadingView({ $$: () => [row], bar }).showControls();
+	assert.equal(row.hidden, false);
+	assert.equal(bar.hidden, false);
+});
+
+it("paints the supplied sticky and bar heights as root properties", () => {
+	const writes = new Map();
+	const view = connectReadingView({
+		root: { style: { setProperty: (...args) => writes.set(...args) } },
+	});
+	view.paintTabsHeight(42);
+	view.paintBarHeights({ top: 58, family: 37 });
+	assert.deepEqual(
+		[...writes],
+		[
+			["--marks-h", "42px"],
+			["--top-h", "58px"],
+			["--fam-h", "37px"],
+		],
+	);
+});

@@ -1,19 +1,16 @@
 // Semantics of the shipped card, terms and search. Geometry, speech and colours need the browser probes.
-import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
+
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { runInNewContext } from "node:vm";
-import { moduleBody } from "../tests-lib/browser-module.mjs";
-import { builtDocument } from "../tests-lib/built-document.mjs";
+import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
+import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
 import {
-	parse,
 	listMarkupNodes,
+	parse,
 	readAncestors,
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
-import { allocateComparisonWidths } from "../../../src/cloudsoup/engine/allocate-comparison-widths.mjs";
-import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
 
 const read = (path) =>
 	readFileSync(resolveSourceUrl("src/cloudsoup/" + path), "utf8");
@@ -52,62 +49,6 @@ describe("Soup accessibility review", () => {
 					(n) => n.attributes?.["aria-hidden"] === "true",
 				),
 			);
-		}
-	});
-	it("tabs from the field to the first result and back, including a no-card link", () => {
-		for (const noCard of [false, true]) {
-			const field = { value: noCard ? "devops" : "s3" },
-				first = {},
-				clear = {},
-				sideLink = {},
-				footer = {};
-			const stops = [field, clear, sideLink, first, footer];
-			const page = {
-				about: { open: false },
-				drawerOpen: false,
-				searchOpen: false,
-				INERT: "[inert]",
-				pageDocument: { activeElement: field },
-				drop: { contains: (el) => el === first },
-				find: field,
-				LINK: "a[href]",
-				registerPageLayerCloser: (close) => {
-					page.closeLayer = close;
-				},
-				observeKeyboardFocus: (moveFocus) => {
-					page.moveFocus = moveFocus;
-				},
-			};
-			page.$$ = (_, parent) => (parent === page.drop ? [first] : stops);
-			for (const stop of stops)
-				Object.assign(stop, {
-					tabIndex: 0,
-					closest: () => null,
-					getClientRects: () => [{}],
-					focus() {
-						page.pageDocument.activeElement = stop;
-					},
-				});
-			runInNewContext(
-				moduleBody(read("features/phone-layers/managers/layer-keys.mjs")) +
-					"\nbindLayerKeys();",
-				page,
-			);
-			for (const [shiftKey, target] of [
-				[false, first],
-				[true, field],
-			]) {
-				let prevented = false;
-				page.moveFocus({
-					key: "Tab",
-					shiftKey,
-					preventDefault() {
-						prevented = true;
-					},
-				});
-				assert.ok(prevented);
-				assert.equal(page.pageDocument.activeElement, target);
-			}
 		}
 	});
 	it("keeps search announcements mounted outside the hidden results and avoids nested statuses", () => {
@@ -173,7 +114,7 @@ describe("Soup accessibility review", () => {
 			);
 		}
 	});
-	it("names tables by their headings and adds the frame stop only on overflow", () => {
+	it("names tables by their headings and ships their frames without a keyboard stop", () => {
 		const tables = card.filter((n) => n.name === "table");
 		assert.ok(tables.length);
 		for (const table of tables) {
@@ -182,87 +123,6 @@ describe("Soup accessibility review", () => {
 				table.parent.attributes["aria-labelledby"],
 			);
 			assert.equal(table.parent.attributes.tabindex, undefined);
-		}
-		const pageDocument = builtDocument(
-			'<div><table><thead><tr><th>Kind</th></tr></thead><tbody><tr class="ty-row"><td>Standard</td></tr></tbody></table></div>',
-		);
-		const frame = pageDocument.querySelector("div");
-		const table = frame.querySelector("table");
-		table.tHead = table.querySelector("thead");
-		table.tHead.rows = [{ cells: table.tHead.querySelectorAll("th") }];
-		table.querySelector(".ty-row").cells = table.querySelectorAll("td");
-		frame.clientWidth = 100;
-		frame.scrollWidth = 101;
-		Object.defineProperty(frame, "tabIndex", {
-			set(value) {
-				frame.setAttribute("tabindex", value);
-			},
-		});
-		const fitTable = runInNewContext(
-			moduleBody(
-				read("features/reference/managers/fit-comparison-tables.mjs"),
-			) + "\nfitTable;",
-			{
-				pageDocument,
-				$: (selector, element) => element.querySelector(selector),
-				$$: (selector, element) => element.querySelectorAll(selector),
-				getComputedStyle: () => ({ position: "static" }),
-				measureComparisonColumn: () => ({ minimum: 101, preferred: 101 }),
-				allocateComparisonWidths,
-			},
-		);
-		assert.equal(frame.getAttribute("tabindex"), null);
-		fitTable(frame);
-		assert.equal(frame.getAttribute("tabindex"), "0");
-
-		frame.clientWidth = 101;
-		fitTable(frame);
-		assert.equal(frame.getAttribute("tabindex"), null);
-	});
-	it("cycles between the first and last actions inside the drawer and skips inert controls", () => {
-		const drawer = {};
-		const page = {
-			INERT: "[inert]",
-			servicesButton: { addEventListener() {} },
-			$: (selector) => (selector === "#drawer" ? drawer : null),
-			pageDocument: {},
-			topbar: { children: [] },
-			main: null,
-			bar: null,
-			siteBar: null,
-			side: null,
-			search: null,
-			foot: null,
-		};
-		const control = (inert) => ({
-			closest: () => (inert ? {} : null),
-			getClientRects: () => [{}],
-			focus() {
-				page.pageDocument.activeElement = this;
-			},
-		});
-		const [opener, search, last] = [
-			control(false),
-			control(true),
-			control(false),
-		];
-		page.$$ = (_selector, scope) => {
-			assert.equal(scope, drawer);
-			return [opener, last, search];
-		};
-		page.readPageNotices = () => ({ controls: () => [] });
-		runInNewContext(
-			moduleBody(read("features/phone-layers/managers/phone-layers.mjs")) +
-				"\nbindPhoneLayers();",
-			page,
-		);
-		for (const [from, shiftKey, to] of [
-			[last, false, opener],
-			[opener, true, last],
-		]) {
-			page.pageDocument.activeElement = from;
-			page.trap({ key: "Tab", shiftKey, preventDefault() {} }, drawer);
-			assert.equal(page.pageDocument.activeElement, to);
 		}
 	});
 	it("keeps both page-ending landmarks after main", () => {

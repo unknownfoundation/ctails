@@ -3,7 +3,7 @@ import {
 	STATE_QUESTION,
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
-} from "../engine/game-vocabulary.mjs";
+} from "../consts/game-vocabulary.mjs";
 import { spareCard } from "./collect-review.mjs";
 import { buildReviewPosition } from "./review-position.mjs";
 

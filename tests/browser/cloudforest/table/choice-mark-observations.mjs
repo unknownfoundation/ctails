@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "../../shared/register-case.mjs";
 import { loadPreviewPage } from "../../shared/load-preview-page.mjs";
-import { boardView } from "../../../../src/cloudforest/features/table/views/board-view.mjs";
+import { drawTableBoard as boardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
 import { openTable } from "./table-page.mjs";
 
 export const registerChoiceMarkObservations = () => {

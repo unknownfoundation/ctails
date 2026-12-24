@@ -14,7 +14,11 @@ import {
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
-import { built, cardArticle, DIST } from "./page-records.mjs";
+import {
+	built,
+	cardArticle,
+	DIST,
+} from "../../support/cloudsoup/page-records.mjs";
 
 const registry = readSourceRecord(
 	readFileSync(resolveSourceUrl("src/cloudsoup/pages.mjs"), "utf8"),

@@ -9,7 +9,7 @@ import {
 	setHandCount,
 	tableWithSeats,
 } from "./table-page.mjs";
-import { layoutTable } from "../../../../src/cloudforest/features/table/managers/table-layout.mjs";
+import { calculateTableLayout } from "../../../support/cloudforest/desktop-layout-fixture.mjs";
 import { pressNext, startGame } from "./live-table.mjs";
 const PHONE = 360,
 	PHYSICAL_CARD_RADIUS = 6,
@@ -143,7 +143,7 @@ const modelledLargeBoard = async () => {
 	const box = await page.js(
 		"(()=>{const {width,height}=document.querySelector('#table').getBoundingClientRect();return {width,height};})()",
 	);
-	const layout = layoutTable(config, {
+	const layout = calculateTableLayout(config, {
 		game: "flash",
 		seatCount: 3,
 		box,

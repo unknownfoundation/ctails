@@ -1,4 +1,10 @@
 // Load the addressed screen before applying its seats, state, focus and motion.
+import {
+	readReviewNameField,
+	readReviewNameHolder,
+	writeReviewBlurListener,
+} from "../adapters/review-opening.mjs";
+import { PAGE_SCREEN } from "../../../consts/game-vocabulary.mjs";
 import { ENDED_VISIT } from "../../../consts/table-address.mjs";
 import {
 	hasTableAddress,
@@ -21,27 +27,19 @@ import {
 import {
 	ANSWERS_ALOUD,
 	COVER_PAUSED,
-} from "../../../engine/game-vocabulary.mjs";
+	GAME,
+} from "../../../consts/game-vocabulary.mjs";
 import {
 	showForestNotice,
 	loadDecks,
 	styleTable,
 	showPartError,
 } from "../../../adapters/parts.mjs";
-import {
-	showGameStorageNotice,
-	replaceLostGame,
-	loadAnswerIndex,
-	areasAsked,
-	AREAS_PARAMETER,
-	setupAreas,
-} from "./areas.mjs";
-import { openAbout } from "../../about/about-sheet.mjs";
+import { showGameStorageNotice, replaceLostGame } from "./lost-game.mjs";
+import { loadAnswerIndex } from "./answer-index.mjs";
+import { areasAsked, AREAS_PARAMETER, setupAreas } from "./areas.mjs";
 import { grow, twinkle } from "./entrance.mjs";
-import { later } from "../../table/managers/motion-lifecycle.mjs";
-import { readMilliseconds } from "../../table/managers/token-reads.mjs";
-import { focusQuiet } from "../../table/managers/focus.mjs";
-import { GAME_LAST_CARD } from "../../../engine/offer.mjs";
+import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { routeTable } from "./start-table.mjs";
 import {
 	setupDialogElement,
@@ -53,8 +51,44 @@ import {
 	gameCard,
 	named,
 } from "./setup.mjs";
-import { wrapNames } from "../../table/managers/seats.mjs";
-import { NAME_INPUT } from "../../../consts/table-markup.mjs";
+import {
+	buildCurrentAddress,
+	readAddressFragment,
+	readVisitState,
+	replaceVisit,
+	replaceVisitAddress,
+} from "../../../adapters/page-history.mjs";
+import { paintPageScreen } from "../../../shared/page-screen.mjs";
+import {
+	checkNarrowReviewSeat,
+	checkReviewAnswer,
+	checkReviewSeat,
+	paintReviewAnswer,
+	paintReviewName,
+	paintReviewSeats,
+} from "../views/address-opening.mjs";
+import {
+	readReviewSetupGame,
+	readSetupHeading,
+	writeOpeningTableRelease,
+} from "../adapters/review-opening.mjs";
+
+let openAbout;
+let later;
+let focusQuiet;
+let wrapNames;
+
+export function connectAddressOpening({
+	openAbout: openReading,
+	later: schedule,
+	focusQuiet: focus,
+	wrapNames: wrapPageNames,
+}) {
+	openAbout = openReading;
+	later = schedule;
+	focusQuiet = focus;
+	wrapNames = wrapPageNames;
+}
 
 export function showTabsNotice() {
 	showForestNotice("notice.tabs", showTabsNotice);
@@ -69,19 +103,19 @@ export async function openAddress() {
 	let screen = address.get(PARAM.screen);
 	const asked = address.get(PARAM.state);
 	const requestedDialog = address.get(PARAM.dialog);
-	if (requestedDialog === "about" || window.location?.hash === "#about") {
+	if (requestedDialog === "about" || readAddressFragment() === "#about") {
 		openAbout();
 		return;
 	}
-	const storeRefusedEnd = window.history.state?.[ENDED_VISIT];
+	const storeRefusedEnd = readVisitState()?.[ENDED_VISIT];
 	if (typeof storeRefusedEnd === "boolean") {
-		window.history.replaceState(null, "");
-		main.dataset.screen = "setup";
+		replaceVisit(null);
+		paintPageScreen(main, PAGE_SCREEN.setup);
 		if (storeRefusedEnd) showGameStorageNotice();
 		grow();
 		later(twinkle, readMilliseconds("--logo-start"));
-		pageDocument.documentElement?.removeAttribute("data-opening-table");
-		focusQuiet(pageDocument.getElementById("setup-h"));
+		writeOpeningTableRelease(pageDocument);
+		focusQuiet(readSetupHeading(pageDocument));
 		return;
 	}
 	// the plain address, with nothing of the board asked, opens the setup
@@ -89,7 +123,7 @@ export async function openAddress() {
 	// &step=2|3 (the dialog's pages) belongs to the way in, whatever else the address names
 	if (address.has(PARAM.step)) screen = "setup";
 	const gameAsked = address.get(PARAM.game);
-	const gameId = isKnownGame(gameAsked) ? gameAsked : GAME_LAST_CARD;
+	const gameId = isKnownGame(gameAsked) ? gameAsked : GAME.lastCard;
 	if (address.get(PARAM.notice) === "1") return replaceLostGame(gameId);
 	const playView = screen !== "end" && screen !== "setup" && !plain;
 	if (await routeTable({ screen, playView, gameId })) return;
@@ -108,40 +142,23 @@ export async function openAddress() {
 			loadAnswerIndex(),
 		]);
 	const seatsAsked = address.get(SEATS_PARAMETER);
-	if (["1", "2", "3", "4"].indexOf(seatsAsked) >= 0) {
-		table.dataset.seats = seatsAsked;
-		main.dataset.seats = seatsAsked;
-		if (end) end.dataset.seats = seatsAsked;
-	}
+	if (["1", "2", "3", "4"].indexOf(seatsAsked) >= 0)
+		paintReviewSeats({ table, main, end }, seatsAsked);
 	const aloudAsked =
 		address.get(PARAM.answers) === ANSWERS_ALOUD ||
 		address.get(PARAM.state) === "shown";
-	if (aloudAsked) table.dataset.answers = ANSWERS_ALOUD;
-	let way;
-	if (aloudAsked && setupDialogElement) {
-		way = $(
-			'input[name="answers"][value="' + ANSWERS_ALOUD + '"]',
-			setupDialogElement,
-		);
-		if (way) way.checked = true;
-	}
+	const way = aloudAsked
+		? paintReviewAnswer(table, setupDialogElement, $, ANSWERS_ALOUD)
+		: undefined;
 	wrapNames();
 	showReviewNotice();
 	if ((screen === "setup" || plain) && setup) {
-		main.dataset.screen = "setup";
-		if (setupDialog)
-			setGame(gameOffers[gameAsked] ? gameAsked : GAME_LAST_CARD);
-		const requestedSeat = $$(
-			'input[name="' + SEATS_PARAMETER + '"]',
-			setupDialogElement,
-		).find((i) => i.value === seatsAsked && !i.closest("label").hidden);
-		if (requestedSeat) requestedSeat.checked = true;
-		if (aloudAsked && way) way.checked = true;
+		paintPageScreen(main, PAGE_SCREEN.setup);
+		if (setupDialog) setGame(gameOffers[gameAsked] ? gameAsked : GAME.lastCard);
+		checkReviewSeat(setupDialogElement, $$, SEATS_PARAMETER, seatsAsked);
+		if (aloudAsked) checkReviewAnswer(way);
 		if (asked === "small")
-			$(
-				'input[name="' + SEATS_PARAMETER + '"][value="4"]',
-				setupDialogElement,
-			).checked = true;
+			checkNarrowReviewSeat(setupDialogElement, $, SEATS_PARAMETER, "4");
 		setSeats(chosen(SEATS_PARAMETER));
 		if (setupDialog)
 			areasAsked((address.get(AREAS_PARAMETER) || "").split(","));
@@ -149,26 +166,10 @@ export async function openAddress() {
 		const pageAsked =
 			stepAsked === "3" ? 2 : stepAsked === "2" || asked === "small" ? 1 : 0;
 		if (pageAsked)
-			openSet(pageAsked, gameCard(setupDialogElement.dataset.game));
+			openSet(pageAsked, gameCard(readReviewSetupGame(setupDialogElement)));
 		// &step=2&state=naming: the first player's name being typed, the sample's name in its field
-		if (pageAsked === 1 && asked === "naming") {
-			const nm = $(NAME_INPUT, setupDialogElement);
-			nm.value = gameData.typing;
-			nm.setAttribute("data-sample", "");
-			named(nm);
-			nm.focus({ preventScroll: true });
-			nm.setSelectionRange(nm.value.length, nm.value.length);
-			// the focus held for the address (.is-focus, as the system's field has it): a window not in front draws no focus
-			const held = nm.closest(".name-field");
-			held.classList.add("is-focus");
-			nm.addEventListener(
-				"blur",
-				() => {
-					held.classList.remove("is-focus");
-				},
-				{ once: true },
-			);
-		}
+		if (pageAsked === 1 && asked === "naming")
+			showReviewName(setupDialogElement, gameData.typing);
 		// the firs grow on arriving at "Choose a game", with no layer open over it
 		if (!pageAsked) grow();
 		later(twinkle, readMilliseconds("--logo-start")); // once when the page opens, as every site's logo
@@ -179,7 +180,7 @@ export function initializeAddress() {
 	return openAddress()
 		.catch((error) => showPartError(error, openAddress, openAddress))
 		.finally(() => {
-			pageDocument.documentElement?.removeAttribute("data-opening-table");
+			writeOpeningTableRelease(pageDocument);
 		});
 }
 
@@ -199,9 +200,19 @@ function canonicalizeReviewAddress() {
 		state: legacyPause ? COVER_PAUSED : undefined,
 	});
 	const query = address.toString();
-	window.history.replaceState(
-		window.history.state,
-		"",
-		location.pathname + (query ? "?" + query : "") + location.hash,
-	);
+	replaceVisitAddress(readVisitState(), buildCurrentAddress(query));
+}
+
+function showReviewName(dialog, text) {
+	const field = readReviewNameField(dialog, $);
+
+	paintReviewName(field, text);
+	named(field);
+	field.focus({ preventScroll: true });
+	field.setSelectionRange(field.value.length, field.value.length);
+	// A held focus in a review address uses the same class as the field's focus.
+	const holder = readReviewNameHolder(field);
+
+	holder.classList.add("is-focus");
+	writeReviewBlurListener(field, () => holder.classList.remove("is-focus"));
 }

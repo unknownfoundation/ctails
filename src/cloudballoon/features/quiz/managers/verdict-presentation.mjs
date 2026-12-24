@@ -1,88 +1,66 @@
 // A verdict behind a dialog returns focus when the dialog closes.
 import {
 	$,
-	$$,
-	ANSWER,
-	CHOICE,
-	CHOICES,
-	CONFIRM_TWO,
-	NEXT,
-	NEXT_WORD,
-	SIGNAL_LOG,
-	STEM,
-	TIMER,
 	readDurationMs,
 	put,
 	sound,
 	world,
 } from "../../../adapters/core.mjs";
+import { SIGNAL_LOG } from "../consts/quiz-selectors.mjs";
 import { sittingState } from "./sitting-state.mjs";
 import { stopClock, withdrawSignals } from "./answer-timer.mjs";
-import { controls } from "../../../engine/sitting.mjs";
-import { evidence } from "../../../engine/evidence.mjs";
+import { controls } from "../engine/sitting.mjs";
+import { evidence } from "../engine/evidence.mjs";
 import { activeQuestionView } from "./question-controls.mjs";
-import {
-	animateSunVerdict,
-	setScore,
-} from "../../flight/managers/score-flight.mjs";
+import { flight, publishScore } from "./quiz-flight.mjs";
 import { applyDialogReturn, dialogState } from "./dialog-state.mjs";
-const CLIMB_AFTER_NOTES = 3;
-function drawVerdict(event, endsRound, info, view) {
-	$(CHOICES, sittingState.liveCard).innerHTML = view.choices;
-	const choiceStateByMark = {
-		"picked-right": "right",
-		"picked-wrong": "wrong",
-		"omitted-right": "answer",
-	};
-	for (const button of $$(CHOICE, sittingState.liveCard)) {
-		const choice = info.choices.find(
-			(choice) => choice.id === button.dataset.choice,
-		);
-		button.dataset.state = choiceStateByMark[choice.mark] || "locked";
-		button.setAttribute("aria-disabled", "true");
-		button.disabled = false;
-		button.classList.remove("is-capped");
-		const isPicked = event.pickedIds.includes(choice.id);
-		button.setAttribute("aria-checked", String(isPicked));
-		if (choice.mark) {
-			const mark = document.createElement("span");
-			mark.className = "visually-hidden";
-			put(
-				mark,
-				choice.mark === "picked-wrong" ? "verdict.wrong" : "verdict.right",
-			);
-			button.append(mark);
-		}
-	}
-	world.dataset.state = event.outcome === "right" ? "right" : "wrong";
-	sittingState.liveCard.classList.add("has-verdict", "is-" + event.outcome);
-	$(ANSWER, sittingState.liveCard).open = true;
-	$(CONFIRM_TWO, sittingState.liveCard).hidden = true;
-	$(NEXT, sittingState.liveCard).hidden = false;
-	put(
-		$(NEXT_WORD, sittingState.liveCard),
-		endsRound ? "question.toEnd" : "question.next",
-	);
-	$(TIMER, sittingState.liveCard).hidden = true;
-	$(".question-result", sittingState.liveCard).hidden = false;
-	const stem = $(STEM, sittingState.liveCard);
-	stem.setAttribute(
-		"aria-describedby",
-		stem.getAttribute("aria-describedby").split(" ")[0],
-	);
-}
+import { paintQuestionVerdict } from "../views/live-question.mjs";
+import { paintScreen } from "../views/screen.mjs";
+import { clearClockSignals } from "../views/timer-bar.mjs";
+import { makeQuizElement } from "../adapters/quiz-input.mjs";
+import { CLIMB_AFTER_NOTES } from "../config/verdict-sound.mjs";
+const CHOICE_STATE = {
+	"picked-right": "right",
+	"picked-wrong": "wrong",
+	"omitted-right": "answer",
+};
 export function showVerdict(event, isQuiet) {
 	stopClock();
 	const { question, endsRound } = controls(sittingState.sitting);
 	const info = evidence(question, event.pickedIds);
 	const view = activeQuestionView(question, event);
-	drawVerdict(event, endsRound, info, view);
 	const isRight = event.outcome === "right";
+	const choices = new Map(
+		info.choices.map(({ id, mark }) => [
+			id,
+			{
+				state: CHOICE_STATE[mark] || "locked",
+				isPicked: event.pickedIds.includes(id),
+				word: mark
+					? mark === "picked-wrong"
+						? "verdict.wrong"
+						: "verdict.right"
+					: null,
+			},
+		]),
+	);
+	paintQuestionVerdict(
+		sittingState.liveCard,
+		{
+			view,
+			choices,
+			outcome: event.outcome,
+			nextWord: endsRound ? "question.toEnd" : "question.next",
+		},
+		put,
+		makeQuizElement,
+	);
+	paintScreen(world, isRight ? "right" : "wrong");
 	withdrawSignals();
-	$(SIGNAL_LOG).replaceChildren();
-	setScore();
+	clearClockSignals($(SIGNAL_LOG));
+	publishScore();
 	if (!isQuiet) {
-		animateSunVerdict(isRight);
+		flight.animateSunVerdict(isRight);
 		if (event.outcome !== "late")
 			sound.play(isRight ? "right" : "wrong", readDurationMs("--snd-note"));
 		if (isRight)

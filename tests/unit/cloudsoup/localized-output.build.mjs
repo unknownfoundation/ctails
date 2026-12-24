@@ -19,7 +19,7 @@ import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs"
 import {
 	buildIsolatedSoup,
 	copyIsolatedSoupInputs,
-} from "./isolated-build.mjs";
+} from "../../support/cloudsoup/isolated-build.mjs";
 
 const MONTH_KEYS = [
 	"jan",

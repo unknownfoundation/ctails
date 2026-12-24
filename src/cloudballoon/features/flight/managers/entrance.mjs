@@ -1,16 +1,13 @@
 // The last visible cloud ends the entrance, including the second pair on desktop.
-import { $, frozen, world } from "../../../adapters/core.mjs";
-import { dialogAt } from "../../quiz/managers/review-address.mjs";
+import { $, world } from "../../../adapters/core.mjs";
+import { scheduleFrame } from "../../../adapters/browser-time.mjs";
 import { animateSunVerdict } from "./score-flight.mjs";
 
-export function bindQuizEntrance() {
-	requestAnimationFrame(() =>
-		requestAnimationFrame(() => world.classList.add("settled")),
-	);
-	if (!frozen && !dialogAt) {
+export function bindQuizEntrance({ shouldPartClouds }) {
+	scheduleFrame(() => scheduleFrame(() => world.classList.add("settled")));
+	if (shouldPartClouds) {
 		world.classList.add("entering");
-		const partClouds = () =>
-			requestAnimationFrame(() => world.classList.add("parted"));
+		const partClouds = () => scheduleFrame(() => world.classList.add("parted"));
 		if (document.readyState === "complete") partClouds();
 		else window.addEventListener("load", partClouds, { once: true });
 		const lastCloud =

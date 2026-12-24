@@ -8,7 +8,7 @@ import {
 	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
-import { built, cardArticle } from "./page-records.mjs";
+import { built, cardArticle } from "../../support/cloudsoup/page-records.mjs";
 
 function* conditionsIn(value) {
 	if (value === null || typeof value !== "object") return;

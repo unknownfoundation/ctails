@@ -74,6 +74,21 @@ it("preserves existing module paths and uses a JSON alternate only when availabl
 	);
 });
 
+it("keeps an existing module path when the equivalent JSON file exists", () => {
+	const paths = new Set(["guide.mjs", "guide.json"]);
+	assert.equal(
+		resolveSourceRecordPath("guide.mjs", (file) => paths.has(file)),
+		"guide.mjs",
+	);
+});
+
+it("keeps a non-module path even if it shares a stem with an existing JSON file", () => {
+	assert.equal(
+		resolveSourceRecordPath("guide.txt", (file) => file === "guide.json"),
+		"guide.txt",
+	);
+});
+
 it("writes one default export with the requested indentation", () => {
 	assert.equal(
 		renderSourceRecord({ title: "Guide" }, "  "),

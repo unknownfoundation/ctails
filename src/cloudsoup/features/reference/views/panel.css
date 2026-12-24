@@ -139,7 +139,7 @@
 		text-decoration: underline;
 	}
 }
-@container card (min-width: 40rem) {
+@container card (--q-card-head-room) {
 	.marks a {
 		flex-direction: row;
 		gap: var(--s-2);
@@ -322,7 +322,7 @@
 	margin-block-start: var(--gap-sub-sub);
 }
 /* At 48rem the card can carry two reading columns. Whole items stay in their cells, including their options. */
-@container (min-width: 48rem) {
+@container (--q-card-paired) {
 	.panel,
 	.col-main [data-wide-columns="2"]:not(.figs) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -350,5 +350,68 @@
 	.col-main :is(.use-section, .facts) > [data-wide-columns="1"],
 	.figs[data-wide-columns="2"] {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.section-source svg {
+	inline-size: var(--mark-glyph);
+	block-size: var(--mark-glyph);
+	stroke-width: var(--line-2);
+}
+:is(.section-source, .web-search-mark) {
+	border: var(--line-3) solid var(--ink);
+	border-radius: var(--r-1);
+	background: var(--paper);
+	box-shadow: 0 var(--mark-depth) var(--ink);
+	text-decoration: none;
+	transition: transform var(--d-1) var(--e-out);
+}
+:is(.section-source, .web-search-mark):focus-visible {
+	outline: var(--focus-w) solid var(--button-ring);
+	outline-offset: var(--focus-off);
+	box-shadow: 0 0 0 var(--focus-off) var(--paper);
+}
+.web-search-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-self: start;
+	justify-content: center;
+	gap: var(--s-2);
+	min-block-size: var(--target);
+	padding-inline: var(--s-2);
+	color: var(--ink);
+	font: var(--w-strong) var(--t-1) / var(--lh-text) var(--face);
+}
+.web-search-mark:focus-visible {
+	box-shadow:
+		0 var(--mark-depth) var(--ink),
+		0 0 0 var(--focus-off) var(--paper);
+}
+.section-source {
+	inline-size: var(--icon-m);
+	block-size: var(--icon-m);
+	color: var(--ink);
+}
+:is(.section-source, .web-search-mark):active {
+	transform: translateY(var(--press-travel));
+	box-shadow: 0 calc(var(--mark-depth) - var(--press-travel)) var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+	.web-search-mark:hover {
+		text-decoration: underline;
+		text-decoration-thickness: var(--ul);
+		text-underline-offset: var(--ul-off);
+	}
+	:is(.section-source, .web-search-mark):hover:not(:active) {
+		transform: translateY(calc(-1 * var(--press-travel)));
+		box-shadow: 0 calc(var(--mark-depth) + var(--press-travel)) var(--ink);
+	}
+}
+@media (forced-colors: active) {
+	.marks a {
+		border: var(--line) solid ButtonText;
+	}
+	.marks a[aria-current] {
+		border: var(--line-3) double Highlight;
 	}
 }

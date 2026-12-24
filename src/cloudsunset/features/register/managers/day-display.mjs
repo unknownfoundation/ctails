@@ -1,93 +1,108 @@
 // A day shown, at once while it is held: the sky (the sun's place, how much of the dated list is still ahead, the
 // night), the date, the tiles and the quarters' plates, Next to go, and the days left and the word of every row's
 // date, each with the step of how soon it is on that day. moveTo() shows a day and settles the list on it.
-import {
-	NIGHT_DIGITS,
-	SHARE_DIGITS,
-} from "../../../consts/scene-precision.mjs";
-import { projectDay } from "./day-projection.mjs";
-import { updateRetirementQuestions } from "./web-search.mjs";
-import { nextNone, countSet, nowTexts } from "./count-index.mjs";
-import {
-	words,
-	firstLabel,
-	checkedIndex,
-	root,
-	span,
-	format,
-	isoOf,
-	input,
-	backButton,
-} from "../../../adapters/register-page.mjs";
-import { setCount } from "./counts.mjs";
+import { SHARE_DIGITS } from "../../../consts/scene-precision.mjs";
 import { clampLinePosition } from "../../../engine/calendar.mjs";
+import { readDayLabel, readRegisterCounts } from "../adapters/count-index.mjs";
+import {
+	readDialDay,
+	readRegister,
+	setDialDay,
+} from "../adapters/register-page.mjs";
+import { fillWord } from "../engine/register-days.mjs";
+import { paintDayAnnouncement } from "../views/day-announcement.mjs";
+import {
+	paintDateAnnotations,
+	paintLinePosition,
+	paintNextEmpty,
+	paintPeriodLabel,
+	paintPeriodTile,
+	paintPlateUrgency,
+	paintSelectedDay,
+} from "../views/selected-day.mjs";
+import { setCount } from "./counts.mjs";
+import { projectDay } from "./day-projection.mjs";
 import { settleList } from "./settle-register.mjs";
+import { updateRetirementQuestions } from "./web-search.mjs";
 
-const NIGHT_MARK = 0.5;
+let showScene = () => {};
 
-// from this much night on, the page is dressed for the night (data-night)
+export function connectDayScene(drawScene) {
+	showScene = drawScene;
+}
+
 export function show(index) {
+	const {
+		backButton,
+		checkedIndex,
+		firstPeriodLabel,
+		format,
+		input,
+		isoOf,
+		root,
+		span,
+		words,
+	} = readRegister();
+	const { countSet, nextNone, nowTexts } = readRegisterCounts();
 	const model = projectDay(index);
-	for (const {
-		binding: d,
-		daysText,
-		urgency,
-		labelText,
-		labelKey,
-		isVisible,
-	} of model.annotations) {
-		if (d.days) d.days.textContent = daysText;
-		d.el.dataset.soon = urgency;
-		if (d.label) {
-			d.label.textContent = labelText;
-			d.label.dataset.label = labelKey;
-		}
-		if (d.isNext) d.el.hidden = !isVisible;
-	}
+	paintDateAnnotations(model.annotations);
 	updateRetirementQuestions(index);
-	nextNone.hidden = model.nextCount > 0;
+	paintNextEmpty(nextNone, model.nextCount === 0);
 
-	for (const { binding: c, passed, count, urgency } of model.tiles) {
-		c.el.toggleAttribute("data-passed", passed);
-		c.el.dataset.soon = urgency;
-		c.verb.textContent = passed ? words.periodEnded : words.periodEnds;
-		c.verb.dataset.label = passed
-			? words.keys.periodEnded
-			: words.keys.periodEnds;
-		setCount(c.n, count);
-		if (c.g.i === 0)
-			firstLabel(c.when, Math.min(index, checkedIndex), c.g.last, c.ownWhen);
+	for (const { binding, passed, count, urgency } of model.tiles) {
+		paintPeriodTile(binding, {
+			passed,
+			urgency,
+			label: passed ? words.periodEnded : words.periodEnds,
+			labelKey: passed ? words.keys.periodEnded : words.keys.periodEnds,
+		});
+		setCount(binding.n, count);
+		if (binding.g.i === 0)
+			paintPeriodLabel(
+				binding.when,
+				firstPeriodLabel(
+					Math.min(index, checkedIndex),
+					binding.g.last,
+					binding.ownWhen,
+				),
+			);
 	}
 	for (const c of countSet) setCount(c, model.gone);
 	for (const { binding: plate, urgency } of model.plateUrgencies)
-		plate.el.dataset.soon = urgency;
+		paintPlateUrgency(plate, urgency);
 
-	const { share, rise, night } = model.scene;
-	root.style.setProperty(
-		"--now-t",
-		clampLinePosition(index, span).toFixed(SHARE_DIGITS),
+	paintLinePosition(root, clampLinePosition(index, span).toFixed(SHARE_DIGITS));
+	showScene(model.ahead, model.total, words.nightShare);
+	paintSelectedDay(
+		{
+			root,
+			input,
+			backButton,
+			times: nowTexts.map((time) => ({
+				time,
+				fillDay: readDayLabel(time) === "tile.by",
+			})),
+		},
+		{
+			text: format(index),
+			day: isoOf(index),
+			moved: index !== checkedIndex,
+		},
 	);
-	root.style.setProperty("--share", share.toFixed(SHARE_DIGITS));
-	root.style.setProperty("--rise-f", rise.toFixed(SHARE_DIGITS));
-	root.style.setProperty("--night", night.toFixed(NIGHT_DIGITS));
-	root.toggleAttribute("data-dark", model.ahead === 0);
-	root.toggleAttribute("data-night", night >= NIGHT_MARK);
+}
 
-	const text = format(index);
-	const day = isoOf(index);
-	for (const t of nowTexts) {
-		t.textContent = text;
-		t.dateTime = day;
-		if (t.parentElement.dataset.label === "tile.by")
-			t.parentElement.dataset.labelFill = JSON.stringify({ date: { day } });
-	}
-	root.toggleAttribute("data-moved", index !== checkedIndex);
-	input.setAttribute("aria-valuetext", text);
-	backButton.disabled = index === checkedIndex;
+export function tellDay(index) {
+	const { format, said, words } = readRegister();
+	paintDayAnnouncement(said, fillWord(words.asOf, { date: format(index) }));
 }
 
 export function moveTo(index) {
-	input.value = String(index);
+	setDialDay(index);
 	show(index);
 	settleList(index);
+}
+
+export function showOpeningDay() {
+	show(readDialDay());
+	settleList(readDialDay());
 }

@@ -13,7 +13,7 @@ import { podiumMoves } from "./podium-moves.mjs";
 import { pressNext } from "./live-table.mjs";
 import { sleep, viewsOf } from "../../shared/browser-session.mjs";
 import { buildLadderReviewPosition as ladderReview } from "../../../../src/cloudforest/pages/ladder-review.mjs";
-import { snapshotKey } from "../../../../src/cloudforest/adapters/checkpoint-keys.mjs";
+import { snapshotKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 import { buildFlashReviewPosition as flashReview } from "../../../../src/cloudforest/pages/flash-review.mjs";
 import {
 	forest,

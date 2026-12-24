@@ -1,0 +1,43 @@
+import { CARD, PILE, SUITS_BUTTON, TOP_CARD } from "../consts/table-markup.mjs";
+
+export function paintPileFaces(
+	{ table, $, $$, playElement },
+	ids,
+	topId,
+	paintFace,
+) {
+	const pile = $(PILE, table);
+	const top = $(TOP_CARD, pile);
+	for (const layer of $$(".pile-layer", pile)) layer.remove();
+	for (const id of ids) {
+		const layer = id === topId ? top : playElement("span", "pile-layer");
+		if (layer !== top) {
+			layer.setAttribute("aria-hidden", "true");
+			top.before(layer);
+		}
+		layer.dataset.card = id;
+		paintFace(layer, id);
+	}
+	if (topId) {
+		pile.setAttribute("role", "img");
+		pile.setAttribute(
+			"aria-label",
+			top.querySelector(CARD).getAttribute("aria-label") ?? top.textContent,
+		);
+	} else {
+		top.replaceChildren();
+		delete top.dataset.card;
+		pile.removeAttribute("role");
+		pile.removeAttribute("aria-label");
+	}
+}
+
+export function paintSuitHeading(table, $, heading) {
+	$("#ns-h", table).textContent = heading;
+}
+
+export function paintSuitControls(table, $$, suits) {
+	$$(SUITS_BUTTON, table).forEach((button) => {
+		button.disabled = !suits.includes(button.dataset.suit);
+	});
+}

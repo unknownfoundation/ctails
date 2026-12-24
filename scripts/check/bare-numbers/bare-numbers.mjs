@@ -4,6 +4,7 @@ import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import { COMMAND_PATHS } from "../check-policies/settings.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
 import { readMotionTimingFindings } from "./read-motion-timing.mjs";
+import { readScreenConditionFindings } from "./read-screen-conditions.mjs";
 import { TOOL_VALUES } from "./settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
@@ -295,6 +296,8 @@ export const runBareNumbers = (checkContext) => {
 
 		if (
 			member.startsWith(REPOSITORY_LAYOUT.siteUnitPrefix) ||
+			member.startsWith(REPOSITORY_LAYOUT.siteToolTests + "/") ||
+			member.startsWith(REPOSITORY_LAYOUT.siteTestSupport + "/") ||
 			member.startsWith(REPOSITORY_LAYOUT.tableTestPrefix) ||
 			(member.startsWith(COMMAND_PATHS.runnersForestSimulatorPrefix) &&
 				member.endsWith(SHARED_PATHS.unitTestSuffix))
@@ -340,6 +343,7 @@ export const runBareNumbers = (checkContext) => {
 		},
 	});
 	findings.push(...readMotionTimingFindings(checkContext));
+	findings.push(...readScreenConditionFindings(checkContext));
 	return buildCheckReport("bare-numbers", findings, [
 		[
 			filesRead,

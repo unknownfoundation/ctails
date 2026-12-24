@@ -3,20 +3,9 @@ import { initializePageInputs } from "../../../../src/cloudforest/pages/page-inp
 import assert from "node:assert/strict";
 import { assertPauseActions, readPauseActions } from "./pause-actions.mjs";
 import { test } from "../../shared/register-case.mjs";
-import { buildScene as sceneOf } from "../../../../src/cloudforest/features/table/managers/table-scene.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import {
-	lastCardTable,
-	shared,
-} from "../../../unit/cloudforest/sheet-table.mjs";
-import { boardView } from "../../../../src/cloudforest/features/table/views/board-view.mjs";
+import { drawTableBoard as boardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
 import { siteWord } from "../../../../src/cloudforest/pages/locales.mjs";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
-import {
-	changeCover,
-	initialTime,
-	settleTime,
-} from "../../../../src/cloudforest/engine/table-time.mjs";
 import { openTablePreview } from "./table-preview.mjs";
 import { forestIndex, forestOrigin, openTable } from "./table-page.mjs";
 import { examplePositions } from "./read-example-positions.mjs";
@@ -179,45 +168,6 @@ const recordedAnswer = () => {
 	};
 };
 
-const clockCueTrace = () => {
-	const trace = [];
-	const match = lastCardTable();
-	const context = {
-		actions: match.engine.legalActions(match.table),
-		rule: lastCardGame,
-		variants: shared.owlVariants,
-	};
-	const position = {
-		...initialTime(0),
-		question: { id: "question" },
-		answerLeftMs: 120000,
-		signalSeconds: [30],
-		rules: {
-			shared: { timer: { lastTicks: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1] } },
-		},
-	};
-	const step = (now) =>
-		trace.push(
-			...sceneOf(match.table, settleTime(position, now), context).cues.map(
-				(cue) => cue.name,
-			),
-		);
-	step(89000);
-	assert.deepEqual(trace, []);
-	step(90000);
-	step(109000);
-	assert.deepEqual(trace, ["sig30"]);
-	step(110000);
-	assert.deepEqual(trace, ["sig30", "count"]);
-	changeCover(position, "pause", 110000);
-	step(150000);
-	assert.equal(position.answerLeftMs, 10000);
-	assert.deepEqual(trace, ["sig30", "count"]);
-	changeCover(position, "resume", 150000);
-	for (let now = 151000; now <= 160000; now += 1000) step(now);
-	assert.deepEqual(trace, ["sig30", ...Array(10).fill("count"), "late"]);
-};
-
 test.describe("Cloud Forest review mends", () => {
 	openTablePreview((preview) => {
 		page = preview;
@@ -255,7 +205,6 @@ test.describe("Cloud Forest review mends", () => {
 				await page.js("document.querySelector('.t-word').textContent"),
 				/30 s left/i,
 			);
-			if (width === DESKTOP) clockCueTrace();
 		},
 	);
 

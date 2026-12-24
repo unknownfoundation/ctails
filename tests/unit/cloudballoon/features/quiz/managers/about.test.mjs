@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	bindQuizAbout,
+	openAbout,
+} from "../../../../../../src/cloudballoon/features/quiz/managers/about.mjs";
+import { supplyQuizDocument } from "../../../../../support/cloudballoon/browser-values.mjs";
+import { dialogState } from "../../../../../../src/cloudballoon/features/quiz/managers/dialog-state.mjs";
+
+it("sets the open reading as the blocking dialog and clears ownership when it closes", (test) => {
+	const calls = [];
+	const trigger = { addEventListener() {}, matches: () => false };
+	const heading = {
+		focus() {
+			calls.push("focus heading");
+		},
+	};
+	const dialog = {
+		open: false,
+		querySelector: (selector) => (selector === "h2" ? heading : trigger),
+		showModal() {
+			this.open = true;
+		},
+		addEventListener(type, handler) {
+			this[type + "Listener"] = handler;
+		},
+		close() {
+			this.open = false;
+			this.closeListener();
+		},
+	};
+	const document = supplyQuizDocument(test, {
+		nodes: { "#d-about": dialog, ".about-open": trigger },
+		documentElement: { classList: { add: (name) => calls.push(name) } },
+	});
+	const home = {
+		matches: () => false,
+		focus() {},
+		setAttribute() {},
+		addEventListener() {},
+		removeAttribute() {},
+	};
+	bindQuizAbout();
+	openAbout(home);
+	assert.equal(document.querySelector("#d-about").open, true);
+	assert.equal(dialogState.dialog, dialog);
+	assert.deepEqual(calls, ["controls-ready", "focus heading"]);
+	dialog.close();
+	assert.equal(dialogState.dialog, null);
+});

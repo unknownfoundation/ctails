@@ -73,24 +73,7 @@ button:disabled {
 	display: flex;
 	flex-direction: column;
 }
-/* the browser's own jump to a view's anchor always lands at the page's top, so the bars never cover the head */
-.soup-svc,
-.overview {
-	scroll-margin-top: 100vh;
-}
-.close,
-.clear {
-	flex: none;
-}
-@media (--q-narrow) {
-	.has-open-layer {
-		overflow: hidden;
-	}
-}
 @media (--q-wide) {
-	.drawer {
-		display: contents;
-	}
 	.app {
 		display: grid;
 		grid-template-columns: var(--side-w) minmax(0, 1fr);
@@ -168,33 +151,6 @@ a:hover {
 .skip:focus-visible {
 	transform: none;
 }
-/* every inner scroller has a thin bar in the page's own tones */
-.side .list,
-.js .side,
-.soup-search.open,
-.dialog-sheet {
-	scrollbar-width: thin;
-	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
-}
-/* Close and icon buttons keep their pill independently of controls with longer word labels. */
-.close.press-control,
-.icon-btn.press-control {
-	--button-radius: var(--r-pill);
-}
-.close.press-control {
-	--press-padding: 0 var(--panel-padding);
-}
-.soup-svc,
-.overview {
-	padding: 0 var(--gutter) var(--s-7);
-}
-@media (--q-wide) {
-	.soup-svc,
-	.overview {
-		padding: 0 var(--gutter-wide) var(--s-7);
-	}
-}
-
 @media (forced-colors: active) {
 	.out {
 		forced-color-adjust: none;

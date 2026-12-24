@@ -3,14 +3,12 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { it } from "node:test";
 import {
-	SITE_BUILD_DESCRIPTION,
 	readPageSettings,
 	readSiteBuild,
 	readSiteBuildLayout,
 	readSiteRegistry,
 	validateSiteBuildSettings,
 } from "../../../../src/shared/build/places.mjs";
-import * as siteRegistry from "../../../../src/sites.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
 import { buildSettingsFailureReport } from "../../../../scripts/check/build-settings/read-build-settings.mjs";
 import {
@@ -32,7 +30,7 @@ import {
 	PRODUCT,
 	checkFinding,
 	root,
-} from "../../tests-lib/build-settings-gate.mjs";
+} from "../../../support/build-settings-gate.mjs";
 
 const readSettings = (inputs, distributionFolder, requirements = {}) =>
 	validateSiteBuildSettings(asRegistry(inputs), {
@@ -50,38 +48,6 @@ const checkSettings = (inputs) => {
 		? buildSettingsFailureReport("laws", result.failure)
 		: { code: 0, lines: [] };
 };
-const checkDescribedSettings = (value, rule, field) => {
-	assert.ok(rule, `${field} has no build settings rule`);
-	if (value === undefined || value === null || typeof value !== "object")
-		return;
-	for (const key of Reflect.ownKeys(value)) {
-		const label = field + "." + String(key);
-		if (Array.isArray(value)) {
-			if (key === "length") continue;
-			assert.ok(
-				typeof key === "string" &&
-					/^(0|[1-9][0-9]*)$/.test(key) &&
-					Number(key) < value.length,
-				`${label} has no build settings rule`,
-			);
-			checkDescribedSettings(value[key], rule.members, label);
-		} else if (rule.keys) {
-			assert.equal(
-				typeof key,
-				rule.keys.type,
-				`${label} has no build settings rule`,
-			);
-			checkDescribedSettings(value[key], rule.members, label);
-		} else {
-			assert.ok(
-				rule.fields && Object.hasOwn(rule.fields, key),
-				`${label} has no build settings rule`,
-			);
-			checkDescribedSettings(value[key], rule.fields[key], label);
-		}
-	}
-};
-
 it("accepts absolute stylesheet and part source paths inside the repository", () => {
 	const inputs = buildValidInputs();
 	const sourcePath = join(root, "src", "fixture.css");
@@ -248,21 +214,44 @@ it("requires a distribution folder inside the repository when it derives a part 
 	assert.ok(readSettings(buildValidInputs(), undefined).settings);
 });
 
-it("describes every own returned build setting for each product", () => {
-	for (const product of Object.keys(siteRegistry.SITES)) {
-		const result = validateSiteBuildSettings(siteRegistry, {
-			product,
-			root,
-			distributionFolder: DIST,
-		});
+it("keeps an indexed distribution file", () => {
+	const inputs = buildValidInputs();
+	inputs.registration.config.dist.files = ["shared/regular.woff2"];
 
-		assert.ok("settings" in result, JSON.stringify(result.failure));
-		checkDescribedSettings(
-			result.settings,
-			SITE_BUILD_DESCRIPTION.settings,
-			product,
-		);
-	}
+	assert.deepEqual(readSettings(inputs, DIST).settings.dist.files, [
+		"shared/regular.woff2",
+	]);
+});
+
+for (const [description, key, field] of [
+	["an extra string key", "extra", "dist.files.extra"],
+	["a symbol key", Symbol("extra"), "dist.files.Symbol(extra)"],
+	["a negative index", "-1", "dist.files.-1"],
+]) {
+	it(`reports ${description} on the distribution files array`, () => {
+		const inputs = buildValidInputs();
+		inputs.registration.config.dist.files[key] = "x";
+
+		assert.deepEqual(readSettings(inputs, DIST).failure, {
+			product: PRODUCT,
+			field,
+			reason: "has no build settings rule",
+		});
+	});
+}
+
+it("reports malformed script registration before a configured deferred script", () => {
+	const inputs = buildValidInputs();
+	inputs.registration.config.scripts = {
+		deferred: { out: "cloudforest/board-views.js" },
+	};
+	inputs.registration.scripts = false;
+
+	assert.deepEqual(readSettings(inputs, DIST).failure, {
+		product: PRODUCT,
+		field: "scripts",
+		reason: "must be an object",
+	});
 });
 
 const writeRegistry = (test, declarations) => {

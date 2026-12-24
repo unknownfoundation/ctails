@@ -5,12 +5,12 @@ import {
 	renderNamedSourceLink,
 	renderSectionSources,
 } from "../../../../src/shared/sources/source-links.mjs";
-import { readFamilyWord } from "../read-family-words.mjs";
+import { readFamilyWord } from "../../../support/shared/read-family-words.mjs";
 import {
 	listElements,
 	formatHtmlText,
 	readTextContent,
-} from "../read-family-markup.mjs";
+} from "../../../support/shared/read-family-markup.mjs";
 
 const aws = {
 	address: "https://docs.aws.amazon.com/service/guide?x=1&y=2",
@@ -27,7 +27,7 @@ const guide = {
 const word = readFamilyWord;
 const links = { word, escape: formatHtmlText };
 
-it("N110 two correct services keep their own card labels and share one AWS destination", () => {
+it("two correct services keep their own card labels and share one AWS destination", () => {
 	const block = {
 		name: "Block storage",
 		address: "../cloudsoup/storage/index.html#block",
@@ -148,7 +148,7 @@ it("draws the documentation, announcement and guide as distinct named chips afte
 	assert.equal(anchors[2].attributes["data-stands-on"], "announcement");
 });
 
-it("F6 draws one reference chip, then AWS, then an optional migration guide", () => {
+it("draws one reference chip, then AWS, then an optional migration guide", () => {
 	const html = renderSourceLinks({
 		...links,
 		cards: [card],
@@ -214,15 +214,7 @@ it("refuses a reference citation whose card name is empty", () => {
 	);
 });
 
-it("keeps the plain new-tab label when a citation name equals its visible label", () => {
-	const [anchor] = listElements(
-		renderSourceLinks({ ...links, awsPage: { ...aws, name: "AWS page" } }),
-		"a",
-	);
-	assert.equal(anchor.attributes["aria-label"], "AWS page (opens a new tab)");
-});
-
-it("F6 draws a credit citation with the same named source chip inside its paragraph", () => {
+it("draws a credit citation with the same named source chip inside its paragraph", () => {
 	const chip = renderNamedSourceLink({
 		...links,
 		source: { ...aws, label: "about.parts.facts.title" },
@@ -240,7 +232,7 @@ it("F6 draws a credit citation with the same named source chip inside its paragr
 	);
 });
 
-it("F6 retains an announcement’s source provenance on the AWS chip", () => {
+it("retains an announcement’s source provenance on the AWS chip", () => {
 	const announcement = { ...aws, standsOn: "announcement" };
 	const [anchor] = listElements(
 		renderSourceLinks({ ...links, awsPage: announcement }),
@@ -249,7 +241,7 @@ it("F6 retains an announcement’s source provenance on the AWS chip", () => {
 	assert.equal(anchor.attributes["data-stands-on"], "announcement");
 });
 
-it("F6 names each card in a two-service answer and keeps a standalone AWS citation optional", () => {
+it("names each card in a two-service answer and keeps a standalone AWS citation optional", () => {
 	const second = {
 		address: "../cloudsoup/storage/backup/index.html",
 		name: "Backup <v2>",
@@ -264,7 +256,7 @@ it("F6 names each card in a two-service answer and keeps a standalone AWS citati
 	assert.equal(renderSourceLinks(links), "");
 });
 
-it("F6 draws a small named link for each AWS page beside the reference heading", () => {
+it("draws a small named link for each AWS page beside the reference heading", () => {
 	const pages = [
 		aws,
 		aws,

@@ -1,5 +1,5 @@
 // Draw the latest missed answers with their prepared evidence.
-import { questionSource } from "../../../engine/evidence.mjs";
+import { questionSource } from "../engine/evidence.mjs";
 import { explanationMark, questionField } from "./question-markup.mjs";
 import { fillMarkup, labelAttributes } from "../../../shared/marked-words.mjs";
 
@@ -125,4 +125,16 @@ export function renderReportView({
 		})
 		.join("");
 	return { missed: markup };
+}
+
+export function paintReportHeading(end, heading) {
+	end.setAttribute("aria-labelledby", heading);
+}
+
+export function paintReport(end, { missed, rightCount, missedCount }, put) {
+	end.querySelector(".missed").innerHTML = missed;
+	for (const element of end.querySelectorAll(".e-up")) {
+		put(element, "end.right", { count: rightCount });
+	}
+	put(end.querySelector(".e-miss"), "end.review", { count: missedCount });
 }

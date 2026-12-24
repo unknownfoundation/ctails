@@ -1,0 +1,63 @@
+import { readTextContent } from "../../../../../../src/shared/build/html.mjs";
+import { renderQuizDialogs } from "../../../../../../src/cloudballoon/pages/feature-markup.mjs";
+// Setup keeps its actions outside the scroller that holds loading progress.
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	parse,
+	listMarkupNodes,
+} from "../../../../../../src/shared/build/html.mjs";
+import { renderDialogs } from "../../../../../../src/cloudballoon/features/quiz/views/dialogs.mjs";
+
+it("the loading status scrolls with the fields while Back and Start stand in the window's action row", () => {
+	const setup = [
+		...listMarkupNodes(
+			parse(
+				renderDialogs({
+					defaultRow: { id: "storage", field: "area.0", name: "Storage" },
+					L: (key, _fields, tag = "span", attributes = "") =>
+						"<" + tag + attributes + ">" + key + "</" + tag + ">",
+					prepareAboutBody: () => "",
+				}),
+			),
+		),
+	].find((node) => node.attributes?.id === "d-set");
+	const [heading, fields, foot] = setup.children.filter((node) => node.name);
+	assert.equal(heading.name, "h2");
+	const loading = [...listMarkupNodes(fields)].find(
+		(node) => node.attributes?.class === "set-load",
+	);
+	assert.equal(
+		loading.children.find((node) => node.attributes?.role === "status").children
+			.length,
+		0,
+	);
+	assert.equal(foot.attributes.class, "dialog-sheet-foot");
+	const [actions] = foot.children.filter((node) => node.name);
+	assert.equal(actions.attributes.class, "dialog-sheet-actions");
+	assert.deepEqual(
+		actions.children
+			.filter((node) => node.name)
+			.map((node) => node.attributes["data-do"]),
+		["back", "start"],
+	);
+});
+
+const dialogs = [...listMarkupNodes(parse(renderQuizDialogs()))];
+const byId = (id) => dialogs.find((node) => node.attributes?.id === id);
+const byClass = (root, name) =>
+	[...listMarkupNodes(root)].filter((node) =>
+		node.attributes?.class?.split(" ").includes(name),
+	);
+
+it("About reads inline with the family heading and its storage paragraph", () => {
+	const about = byId("d-about");
+	assert.equal(about.name, "dialog");
+	assert.ok(Object.hasOwn(about.attributes, "open"));
+	assert.equal(byId(about.attributes["aria-labelledby"]).name, "h2");
+	assert.equal(byClass(about, "about-sheet-body").length, 1);
+	assert.match(
+		readTextContent(about),
+		/Questions you answer right stay in this browser/,
+	);
+});

@@ -1,32 +1,14 @@
 // The rules borrow the table’s card faces and sprite, at the scale of a reading margin.
 import { renderFlashFace } from "../../../shared/flash-face.mjs";
-import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../../../engine/games/last-card-effect.mjs";
+import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../../../consts/last-card-effect.mjs";
 import { JOKER_KIND_ID } from "../../../engine/deck/deck-vocabulary.mjs";
 import { suitWord } from "../../../shared/suit-words.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { T, fillMark } from "../../../pages/locales.mjs";
-import {
-	forest,
-	buildPrintedCard,
-	findRankFieldPath,
-} from "../../../pages/page-data.mjs";
-import {
-	getCollectCardExample,
-	prepareFlashCardExample,
-	getRuleServiceExamples,
-} from "../../../pages/rule-examples.mjs";
-import { use } from "../../../pages/drawings.mjs";
-import { buildGameRuleSource } from "./rule-fields.mjs";
-import { renderLastCardFace } from "../../table/views/last-card-face.mjs";
-import {
-	card,
-	renderServiceIcon,
-	SERVICE_ICON_SIZE,
-} from "../../table/views/card.mjs";
-import { GAME } from "../../../engine/offer.mjs";
-import { collectFace } from "../../table/views/collect-face.mjs";
-
-const LAST_CARD = "last-card";
+import { buildGameRuleSource } from "../engine/rule-fields.mjs";
+import { renderLastCardFace } from "../../../shared/last-card-face.mjs";
+import { SERVICE_ICON_SIZE } from "../../../shared/card.mjs";
+import { GAME } from "../../../consts/game-vocabulary.mjs";
+import { collectFace } from "../../../shared/collect-face.mjs";
 
 const DRAW_FAN_SIZE = 3;
 const BACK_COUNT_BY_PICTURE = {
@@ -50,6 +32,7 @@ const MARKS = {
 };
 
 export function renderPlayFace(
+	{ T, fillMark, findRankFieldPath },
 	book,
 	suit,
 	rank,
@@ -62,7 +45,7 @@ export function renderPlayFace(
 	} = {},
 ) {
 	const { deck } = book.shared;
-	const rule = book.games[LAST_CARD];
+	const rule = book.games[GAME.lastCard];
 	const artId = kind === JOKER_KIND_ID ? jokerPicture : undefined;
 	return renderLastCardFace(
 		{ rank, kind, suit, artId, caption: area?.id },
@@ -81,7 +64,8 @@ export function renderPlayFace(
 				const source =
 					count === undefined
 						? ""
-						: " " + fillMark({ count: buildGameRuleSource(LAST_CARD, field) });
+						: " " +
+							fillMark({ count: buildGameRuleSource(GAME.lastCard, field) });
 				return ' data-label="' + key + '"' + source;
 			},
 			markRank: (value) =>
@@ -91,7 +75,14 @@ export function renderPlayFace(
 }
 
 // Collect's card as its table draws it: the service's icon at its foot; the first card with an icon stands for every service
-export function renderCollectCardFace(suit, rank, kind) {
+export function renderCollectCardFace(markup, suit, rank, kind) {
+	const {
+		T,
+		getCollectCardExample,
+		forest,
+		findRankFieldPath,
+		renderServiceIcon,
+	} = markup;
 	const example = getCollectCardExample();
 	const named = forest.pages[example.id].service;
 	const service = {
@@ -111,7 +102,7 @@ export function renderCollectCardFace(suit, rank, kind) {
 	).replace(SPOKEN_NAME, "");
 }
 
-export function renderCollectJokerFace(artId, book) {
+export function renderCollectJokerFace({ T }, artId, book) {
 	return collectFace(
 		{
 			id: artId,
@@ -125,6 +116,7 @@ export function renderCollectJokerFace(artId, book) {
 
 // a Flash card as its board lays it: what it is worth in the corner, its creature, and no caption
 export function renderRulesFlashCard(
+	{ T, card, buildPrintedCard },
 	{ record, band, worth },
 	isCaptioned = true,
 ) {
@@ -140,21 +132,28 @@ export function renderRulesFlashCard(
 	);
 }
 
-export function renderRulePicture(picture, game, book) {
+export function renderRulePicture(markup, picture, game, book) {
+	const { use } = markup;
 	const { deck } = book.shared;
 	if (Object.hasOwn(BACK_COUNT_BY_PICTURE, picture))
 		return renderBacks(BACK_COUNT_BY_PICTURE[picture](game, book));
 	if (Object.hasOwn(FACES, picture))
-		return renderPlayFace(book, ...FACES[picture]);
+		return renderPlayFace(markup, book, ...FACES[picture]);
 	if (Object.hasOwn(MARKS, picture)) return use(...MARKS[picture]);
 	if (picture === "pile") {
-		return renderPlayFace(book, JOKER_KIND_ID, deck.rankKinds.joker[0], {
-			kind: JOKER_KIND_ID,
-			followMark: deck.playSuits[0],
-		});
+		return renderPlayFace(
+			markup,
+			book,
+			JOKER_KIND_ID,
+			deck.rankKinds.joker[0],
+			{
+				kind: JOKER_KIND_ID,
+				followMark: deck.playSuits[0],
+			},
+		);
 	}
-	if (picture === SERVICE_LIST) return renderServiceList();
-	if (picture === FLASH_CARD) return renderFlashCardFace(book);
+	if (picture === SERVICE_LIST) return renderServiceList(markup);
+	if (picture === FLASH_CARD) return renderFlashCardFace(book, markup);
 	if (picture === RUNG_BAR)
 		return '<span class="rule-rungs"><span></span></span>';
 	throw new Error("Unknown rules picture " + picture);
@@ -165,7 +164,11 @@ function getOpeningHandSize(game, book) {
 }
 
 // services as a list shows them: two AWS icons stand for the list, small enough to keep to the picture's column
-function renderServiceList() {
+function renderServiceList({
+	forest,
+	getRuleServiceExamples,
+	renderServiceIcon,
+}) {
 	const tiles = getRuleServiceExamples().map((record) =>
 		renderServiceIcon(
 			forest.pages[record.id].service,
@@ -176,8 +179,10 @@ function renderServiceList() {
 	return '<span class="rule-service-list">' + tiles.join("") + "</span>";
 }
 
-function renderFlashCardFace(book) {
+function renderFlashCardFace(book, markup) {
+	const { prepareFlashCardExample } = markup;
 	return renderRulesFlashCard(
+		markup,
 		prepareFlashCardExample(book.games[GAME.flash], FLASH_EXAMPLE_BAND),
 		false,
 	);

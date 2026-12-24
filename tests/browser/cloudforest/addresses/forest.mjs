@@ -7,23 +7,23 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { sleep } from "../../shared/browser-session.mjs";
-import { bindQuestion } from "../../../../src/cloudforest/engine/questions/question-ledger.mjs";
-import { snapshotKey } from "../../../../src/cloudforest/adapters/checkpoint-keys.mjs";
-import { createTableEngine as tableEngine } from "../../../../src/cloudforest/engine/table.mjs";
+import { bindQuestion } from "../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+import { snapshotKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { createTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/pages/table-reviews.mjs";
 import { TABLE_LAYOUT } from "../../../../src/cloudforest/pages/page-settings.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../../src/cloudforest/pages/page-data.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import {
 	isOfferReady,
 	selectedOffer,
 } from "../../../../src/cloudforest/engine/offer.mjs";
-import { collectGame as collect } from "../../../../src/cloudforest/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { flashGame as flash } from "../../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { ladderGame as ladder } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
+import { flashGame as flash } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 import { forestWindowCases } from "./windows.mjs";
 import { readForestEllipsis } from "./forest-ellipsis.mjs";
@@ -1348,7 +1348,7 @@ export const forestCases = (tab, { root, built, browserTab }) => {
 								hand.lastElementChild.querySelector(".card").offsetWidth,
 						};
 					});
-					const lastFace = TABLE_LAYOUT.hand.phoneWidth;
+					const lastFace = TABLE_LAYOUT.hand.stackedCardWidth;
 					const scroll = lastFace + KING_PHONE_STEPS.length * PHONE_HAND_STEP;
 					assert.deepEqual(
 						rail,

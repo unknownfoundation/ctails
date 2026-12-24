@@ -2,16 +2,9 @@
 import {
 	listCollectIcons,
 	buildCollectOpeningSupply,
-} from "./games/collect-supply.mjs";
-import { GAME_FLASH, GAME_LADDER, ANSWERS_ALOUD } from "./game-vocabulary.mjs";
+} from "./collect-opening-supply.mjs";
+import { GAME, ANSWERS_ALOUD } from "../consts/game-vocabulary.mjs";
 
-export const GAME_LAST_CARD = "last-card";
-export const GAME = Object.freeze({
-	lastCard: GAME_LAST_CARD,
-	collect: "collect",
-	ladder: GAME_LADDER,
-	flash: GAME_FLASH,
-});
 export const COLLECT_NO_LIST = "collect-list-undersupplied";
 export const SPOKEN_WAY = ANSWERS_ALOUD;
 
@@ -87,5 +80,51 @@ export function selectedOffer({
 		restart: shouldRestart,
 		counts,
 		...(menu && { menu }),
+	};
+}
+
+export function seatName(value, limit) {
+	return [...value.trim()].slice(0, limit).join("");
+}
+
+export function readStoredTableSettings(table) {
+	return table &&
+		!Array.isArray(table) &&
+		typeof table.game === "string" &&
+		Array.isArray(table.seats) &&
+		Array.isArray(table.areas) &&
+		table.areas.every((area) => typeof area === "string") &&
+		typeof table.way === "string" &&
+		Number.isFinite(table.answerSeconds) &&
+		(table.decks === undefined || Number.isSafeInteger(table.decks)) &&
+		(table.game === GAME.ladder
+			? Number.isSafeInteger(table.height) &&
+				typeof table.captionShown === "boolean"
+			: table.game === GAME.lastCard || table.game === GAME.flash
+				? typeof table.captionShown === "boolean"
+				: table.game === GAME.collect &&
+					(table.services === undefined ||
+						Number.isSafeInteger(table.services)) &&
+					!Object.hasOwn(table, "length") &&
+					!Object.hasOwn(table, "captionShown"))
+		? table
+		: null;
+}
+
+export function buildOpeningSettings({ game, rule, areas, offer, shared }) {
+	if (game !== rule.id) throw new Error("Unknown settings game " + game);
+	const value = findDefaultOfferCount(rule, offer);
+	return {
+		game,
+		areas: [...areas],
+		way: rule.ways[0],
+		answerSeconds: shared.timer.chosen,
+		...(rule.deckChoices && { decks: rule.deckRebuildLimit }),
+		...(rule.listKits && { services: rule.defaultListEntries }),
+		...(game === GAME.ladder
+			? { height: value ?? null, captionShown: rule.captionShown }
+			: game === GAME.lastCard || game === GAME.flash
+				? { captionShown: rule.captionShown }
+				: {}),
 	};
 }

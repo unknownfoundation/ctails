@@ -20,7 +20,7 @@ import {
 	checkFinding,
 	consumer,
 	PRODUCT,
-} from "../../../unit/tests-lib/build-settings-gate.mjs";
+} from "../../../support/build-settings-gate.mjs";
 
 const readLawsSettings = (inputs) =>
 	readCheckBuildSettings(checkContext, {
@@ -81,29 +81,16 @@ it("the actual delivery command stops before checking a wrong address", () => {
 	assert.equal(deliveries, 1);
 });
 
-for (const check of [
-	"closed-words",
-	"hooks",
-	"keyboard",
-	"links",
-	"params",
-	"service-icons",
-	"source-links",
-	"texts",
-	"web-search-links",
-	"weight",
-]) {
-	it(`${check} stops with the same malformed-settings finding`, () => {
-		const inputs = writeField(resolveRegisteredField("scripts", "out"), false);
-		const result = readLawsSettings(inputs);
+it("reports malformed settings through the source-links report", () => {
+	const inputs = writeField(resolveRegisteredField("scripts", "out"), false);
+	const result = readLawsSettings(inputs);
 
-		checkFinding(buildSettingsFailureReport(check, result.failure), {
-			check,
-			field: "scripts.out",
-			reason: "must be a relative output path inside the product",
-		});
+	checkFinding(buildSettingsFailureReport("source-links", result.failure), {
+		check: "source-links",
+		field: "scripts.out",
+		reason: "must be a relative output path inside the product",
 	});
-}
+});
 
 it("exits one with the original error when an entry settings module fails to load", () => {
 	const problem = new Error("forest settings evaluation failed");

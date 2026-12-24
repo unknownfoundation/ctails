@@ -1,45 +1,51 @@
-// A manual replay is separate from the automatic peck: the first two hits peck, then the heron flies.
-import { HERO_HERON, play } from "../../../adapters/register-page.mjs";
+// The first two hits peck; the third starts the heron's flight.
+import {
+	onDrawingEnd,
+	onDrawingPress,
+	readBounds,
+	readFootHeron,
+	readHeroHeron,
+} from "../scene-page-adapter.mjs";
+import {
+	fly,
+	flyAway,
+	isFlying,
+	playPeck,
+	stopPeck,
+} from "../views/scene-state.mjs";
 
 const MANUAL_PECK_LIMIT = 2;
 
-let heroHeron;
-
-let manualPecks = 0;
-
-export function tryReplayHeron(event) {
-	const bounds = heroHeron.getBoundingClientRect();
-	const isHere = !heroHeron.classList.contains("is-off");
-	if (
-		!(
-			isHere &&
-			event.clientX >= bounds.left &&
-			event.clientX <= bounds.right &&
-			event.clientY >= bounds.top &&
-			event.clientY <= bounds.bottom
+export function bindHeronReplay(browser) {
+	const bird = readHeroHeron(browser);
+	onDrawingEnd(bird, ({ animationName }) => {
+		if (animationName === "fly-up") flyAway(bird);
+	});
+	const foot = readFootHeron(browser);
+	onDrawingPress(foot, () => fly(foot));
+	onDrawingEnd(foot, ({ animationName }) => {
+		if (animationName === "fly-off") flyAway(foot);
+	});
+	let manualPecks = 0;
+	return ({ clientX, clientY }) => {
+		const bounds = readBounds(bird);
+		if (
+			!(
+				!isFlying(bird) &&
+				clientX >= bounds.left &&
+				clientX <= bounds.right &&
+				clientY >= bounds.top &&
+				clientY <= bounds.bottom
+			)
 		)
-	)
-		return false;
-	if (manualPecks < MANUAL_PECK_LIMIT) {
-		manualPecks += 1;
-		play(heroHeron, "is-peck");
-	} else {
-		heroHeron.classList.remove("is-peck");
-		heroHeron.classList.add("is-off");
-	}
-	return true;
-}
-
-let footHeron;
-
-export function bindHeronReplay() {
-	heroHeron = document.querySelector(HERO_HERON);
-	heroHeron.addEventListener("animationend", (event) => {
-		if (event.animationName === "fly-up") heroHeron.classList.add("is-gone");
-	});
-	footHeron = document.querySelector(".close-heron");
-	footHeron.addEventListener("click", () => footHeron.classList.add("is-off"));
-	footHeron.addEventListener("animationend", (e) => {
-		if (e.animationName === "fly-off") footHeron.classList.add("is-gone");
-	});
+			return false;
+		if (manualPecks < MANUAL_PECK_LIMIT) {
+			manualPecks += 1;
+			playPeck(bird);
+		} else {
+			stopPeck(bird);
+			fly(bird);
+		}
+		return true;
+	};
 }

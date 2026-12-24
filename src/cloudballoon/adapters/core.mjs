@@ -1,20 +1,5 @@
 // The quiz page owns its document and review address.
-import { MS_PER_SECOND } from "../engine/answer-clock.mjs";
-export const LENGTH_CHOICES = ".len-choices:not(.time-choices)";
-export const TIME_CHOICES = ".time-choices";
-export const SIGNAL_LOG = ".signal-log";
-export const STEM = ".stem";
-export const TIMER = ".timer";
-export const SETUP_DIALOG = "#d-set";
-export const ANSWER = ".answer";
-export const CHOICES = ".choices";
-export const CHOICE = ".choice";
-export const CONFIRM_TWO = ".confirm-two";
-export const CONFIRM_WORD = ".confirm-two > span";
-export const NEXT = ".next";
-export const NEXT_WORD = ".next > span";
-export const QUIZ_ICONS = ".qz-icons";
-export const A_HREF = "a[href]";
+import { MILLISECONDS_PER_SECOND } from "../../shared/consts/time.mjs";
 const NO_SCRIPT = "noscript";
 export let PARAM;
 export let params;
@@ -54,7 +39,7 @@ export const readDurationMs = (name) => {
 	const duration = css.getPropertyValue(name).trim();
 	return duration.endsWith("ms")
 		? parseFloat(duration)
-		: parseFloat(duration) * MS_PER_SECOND;
+		: parseFloat(duration) * MILLISECONDS_PER_SECOND;
 };
 
 export function readGzipJson(text) {

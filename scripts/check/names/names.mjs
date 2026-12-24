@@ -8,6 +8,10 @@ import {
 	FOREST_LAYOUT as forestLayout,
 } from "./settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
+import {
+	readForestScreenClasses,
+	readLayoutConfigKeys,
+} from "./read-config-keys.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { resolveLocaleNamespace } from "../../../src/shared/build/words.mjs";
@@ -367,7 +371,11 @@ const checkLocaleNames = (
 	return keysRead;
 };
 
-const checkProductNames = (context, { forestGames, findings }, checks) => {
+const checkProductNames = (
+	context,
+	{ forestGames, forestScreens, findings },
+	checks,
+) => {
 	const {
 		root,
 		selectedProducts,
@@ -386,27 +394,20 @@ const checkProductNames = (context, { forestGames, findings }, checks) => {
 			const source = readFileText(filePath);
 			if (filePath.endsWith(".mjs") && !findSourceRecordModule(source))
 				continue;
-			const readKeys = (config) =>
-				config && typeof config === "object" && !Array.isArray(config)
-					? Object.entries(config).flatMap(([key, value]) => [
-							key,
-							...readKeys(value),
-						])
-					: Array.isArray(config)
-						? config.flatMap(readKeys)
-						: [];
-			for (const key of new Set(readKeys(readSourceRecord(source)))) {
+			const path = resolveRelativePath(filePath);
+			const keys = readLayoutConfigKeys(readSourceRecord(source), path, {
+				forestScreens,
+				findings,
+			});
+			for (const key of new Set(keys)) {
 				if (
 					!(
 						LOWER_CAMEL.test(key) ||
-						(forestLayout.test(resolveRelativePath(filePath)) &&
-							forestGames.has(key))
+						(forestLayout.test(path) && forestGames.has(key))
 					)
 				)
-					findings.push(
-						`${resolveRelativePath(filePath)}: config key "${key}" is not lowerCamel`,
-					);
-				checkBannedName(resolveRelativePath(filePath), "config key", key);
+					findings.push(`${path}: config key "${key}" is not lowerCamel`);
+				checkBannedName(path, "config key", key);
 			}
 		}
 		checkCssNames(sourceFolder, context, checks);
@@ -424,6 +425,7 @@ export const runNames = (
 	const { buildCheckReport } = checkContext;
 	const bannedWords = readBannedWords(checkContext);
 	const forestGames = readForestGames(checkContext);
+	const forestScreens = readForestScreenClasses(checkContext);
 	const findings = [];
 	const observations = [];
 	const judgedNames = new Set();
@@ -449,7 +451,7 @@ export const runNames = (
 	});
 	checkProductNames(
 		checkContext,
-		{ forestGames, findings },
+		{ forestGames, forestScreens, findings },
 		{ writeNameFinding, checkBannedName },
 	);
 	checkHeldSourceFindings("names", observations, {

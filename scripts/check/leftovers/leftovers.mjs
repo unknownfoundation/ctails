@@ -32,6 +32,8 @@ import {
 
 const LINE_BREAK = /[\r\n]/;
 const JAVASCRIPT_OR_HTML_EXTENSION = /\.(m?js|html)$/;
+const FOREST_LAYOUT_RECORD =
+	/^src\/cloudforest\/config\/table-layout\/([^/]+)\.mjs$/;
 
 const TYPE_NAMES = new Set([
 	"object",
@@ -114,10 +116,27 @@ const readStrings = (value, acc) => {
 	return acc;
 };
 
+// The build validates these machine values in the game and screen-class schemas.
+const readLayoutCopy = (record, path) => {
+	const file = FOREST_LAYOUT_RECORD.exec(path)?.[1];
+	if (!file) return record;
+	if (file === "table") {
+		const { screenClasses = {}, ...settings } = record;
+		return {
+			...settings,
+			screenClasses: Object.values(screenClasses).map(
+				({ arrangement: _arrangement, ...values }) => values,
+			),
+		};
+	}
+	const { middle: _middle, ...settings } = record;
+	return settings;
+};
+
 const readHeldTexts = (
 	sourceFolder,
 	product,
-	{ root, hasPath, readFileText, listCheckFiles },
+	{ root, hasPath, readFileText, listCheckFiles, resolveRelativePath },
 ) => {
 	const familyLocales = join(
 		root,
@@ -156,7 +175,10 @@ const readHeldTexts = (
 
 			if (filePath.endsWith(".json") || record)
 				readStrings(
-					record ? record.value : readSourceRecord(source),
+					readLayoutCopy(
+						record ? record.value : readSourceRecord(source),
+						resolveRelativePath(filePath),
+					),
 					heldSharedTexts,
 				);
 		}

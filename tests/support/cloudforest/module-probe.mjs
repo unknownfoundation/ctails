@@ -1,0 +1,275 @@
+import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
+import { parse } from "acorn";
+import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { dirname, join, posix, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
+import {
+	ROOT,
+	resolveSourceUrl,
+} from "../../../scripts/shared/testing/roots.mjs";
+import { buildTestScratch } from "../../../scripts/shared/testing/test-scratch.mjs";
+import { buildBrowserBundle } from "../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
+import { readStateInputs } from "./probe-state-inputs.mjs";
+import { readBrowserInputs } from "./probe-browser-inputs.mjs";
+import { readDrawingInputs } from "./probe-drawing-inputs.mjs";
+
+const SITE = "src/cloudforest/";
+const syntax = (text) =>
+	parse(text, { sourceType: "module", ecmaVersion: "latest" });
+const read = (file) => readFileSync(resolveSourceUrl(file), "utf8");
+const logical = (name) =>
+	name instanceof URL
+		? relative(ROOT, fileURLToPath(name))
+		: name.startsWith("src/")
+			? name
+			: SITE + name;
+const probeName = "installProbeBindings";
+const entryPath = SITE + "app.mjs";
+
+function moduleDeclarations(tree) {
+	return tree.body.flatMap((node) => {
+		const declaration =
+			node.type === "ExportNamedDeclaration" ? node.declaration : node;
+		if (declaration?.type === "FunctionDeclaration")
+			return [{ name: declaration.id.name, kind: "function" }];
+		if (declaration?.type === "VariableDeclaration")
+			return declaration.declarations.map((binding) => ({
+				name: binding.id.name,
+				kind: declaration.kind,
+				initialized: !!binding.init,
+			}));
+		return [];
+	});
+}
+
+function connectorBindings(tree) {
+	const connect = tree.body.find((node) =>
+		node.declaration?.id?.name?.startsWith("connect"),
+	)?.declaration;
+	const names = new Set(
+		connect?.body.body.map((node) => node.expression?.left?.name) ?? [],
+	);
+	return { connect: connect?.id.name, names };
+}
+
+function exposeName({ name, kind, initialized }) {
+	const writable = kind !== "const";
+	const seed =
+		kind === "let" && !initialized
+			? "if(Object.hasOwn(globalThis," +
+				JSON.stringify(name) +
+				")) " +
+				name +
+				"=globalThis[" +
+				JSON.stringify(name) +
+				"];"
+			: "";
+	const setter = writable ? ",set:value=>{" + name + "=value;}" : "";
+	return (
+		seed +
+		"Object.defineProperty(globalThis," +
+		JSON.stringify(name) +
+		",{configurable:true,enumerable:true,get:()=>" +
+		name +
+		setter +
+		"});"
+	);
+}
+
+function probeModule(text, tree) {
+	const { connect, names } = connectorBindings(tree);
+	const declarations = moduleDeclarations(tree);
+	const properties = declarations
+		.filter(({ name }) => !names.has(name))
+		.map(exposeName);
+	const initializer = declarations.find(({ name }) =>
+		name?.startsWith("initialize"),
+	)?.name;
+	return {
+		text:
+			text +
+			"\nexport function " +
+			probeName +
+			"(){\n" +
+			properties.join("\n") +
+			"\n}\n",
+		connect,
+		initializer,
+	};
+}
+
+function connectCalls(overrides) {
+	const text = read(entryPath);
+	const tree = syntax(text);
+	const connections = tree.body.filter(
+		(node) =>
+			node.type === "FunctionDeclaration" && node.id.name.startsWith("connect"),
+	);
+	return new Map(
+		connections
+			.flatMap(({ body }) => body.body)
+			.filter(
+				(node) =>
+					node.expression?.callee?.name?.startsWith("connect") &&
+					node.expression.arguments[0]?.type === "ObjectExpression",
+			)
+			.map(({ expression }) => {
+				const args = expression.arguments[0].properties
+					.map(({ key, value }) => {
+						const binding =
+							value.type === "ArrowFunctionExpression"
+								? text.slice(value.start, value.end)
+								: overrides.has(value.name)
+									? "(...args)=>globalThis." + value.name + "(...args)"
+									: "globalThis." + value.name;
+						return key.name + ":" + binding;
+					})
+					.join(",");
+				return [expression.callee.name, "{" + args + "}"];
+			}),
+	);
+}
+
+function startArguments() {
+	const text = read(entryPath);
+	const start = syntax(text).body.find(
+		(node) => node.declaration?.id?.name === "startPage",
+	).declaration;
+	return new Map(
+		start.body.body
+			.map(({ expression }) => expression)
+			.filter((call) => call?.callee?.name?.startsWith("initialize"))
+			.map(({ callee, arguments: args }) => [
+				callee.name,
+				args
+					.map((arg) =>
+						arg.type === "Identifier"
+							? "globalThis." + arg.name
+							: text.slice(arg.start, arg.end),
+					)
+					.join(","),
+			]),
+	);
+}
+
+function write(root, file, text) {
+	const path = join(root, file);
+	mkdirSync(dirname(path), { recursive: true });
+	writeFileSync(path, text);
+}
+
+function importDoubles(tree, file, selected, doubles) {
+	for (const node of tree.body.filter(
+		(node) => node.type === "ImportDeclaration",
+	)) {
+		const dependency = posix.join(posix.dirname(file), node.source.value);
+		if (selected.has(dependency)) continue;
+		if (!doubles.has(dependency)) doubles.set(dependency, new Set());
+		for (const specifier of node.specifiers) {
+			if (specifier.type !== "ImportSpecifier")
+				throw Error("probe requires named dependency " + file);
+			doubles.get(dependency).add(specifier.imported.name);
+		}
+	}
+}
+
+function doubleModule(names) {
+	return [...names]
+		.map(
+			(name) =>
+				"export let " +
+				name +
+				"=globalThis[" +
+				JSON.stringify(name) +
+				"];\n" +
+				exposeName({ name, kind: "let", initialized: true }),
+		)
+		.join("\n");
+}
+
+// A probe that stops at a state owner's boundary still observes the old fixture field.
+// These doubles apply exactly the ownership operations that replaced cross-fragment assignments.
+function stateDoubles(sandbox) {
+	const defaults = {
+		...readStateInputs(sandbox),
+		...readBrowserInputs(sandbox),
+		...readDrawingInputs(sandbox),
+	};
+	for (const [name, value] of Object.entries(defaults))
+		if (!Object.hasOwn(sandbox, name)) sandbox[name] = value;
+}
+
+function probeBundle(root, paths, skipInitializers, overrides) {
+	const selected = new Set(paths.map(logical)),
+		doubles = new Map();
+	const imports = [],
+		expose = [],
+		connect = [],
+		start = [];
+	const callbacks = connectCalls(overrides);
+	const initializerArguments = startArguments();
+	[...selected].forEach((file, index) => {
+		const text = read(file),
+			tree = syntax(text);
+		const module = probeModule(text, tree);
+		importDoubles(tree, file, selected, doubles);
+		write(root, file, module.text);
+		const bindings = [probeName + " as probe" + index];
+		expose.push("probe" + index + "();");
+		if (module.connect) {
+			bindings.push(module.connect);
+			connect.push(module.connect + "(" + callbacks.get(module.connect) + ");");
+		}
+		if (module.initializer && !skipInitializers.includes(file)) {
+			start.push(
+				"globalThis.moduleProbeResult=globalThis." +
+					module.initializer +
+					"(" +
+					(initializerArguments.get(module.initializer) ?? "") +
+					");",
+			);
+		}
+		imports.push("import {" + bindings.join(",") + '} from "./' + file + '";');
+	});
+	for (const [file, names] of doubles) write(root, file, doubleModule(names));
+	const { text } = buildBrowserBundle(
+		root,
+		{
+			contents: [...imports, ...expose, ...connect].join("\n"),
+			output: "probe.js",
+		},
+		BUNDLE_SETTINGS,
+	);
+	return { text, start: start.join("\n") };
+}
+
+// The snippet observes the same scope as the old fragment probes, but module dependencies are linked by esbuild.
+// Imports outside the explicitly named subject modules are the existing fixture's doubles.
+export function runForestModules(
+	paths,
+	source = "",
+	sandbox = {},
+	{ skipInitializers = [], before = "", beforeInitialize = "" } = {},
+) {
+	const root = buildTestScratch("forest-probe-");
+	let bundle;
+	const overrides = new Set(
+		[
+			...String(source + beforeInitialize).matchAll(
+				/\b([A-Za-z_$][\w$]*)\s*=(?!=|>)/g,
+			),
+		].map((match) => match[1]),
+	);
+	try {
+		bundle = probeBundle(root, paths, skipInitializers.map(logical), overrides);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+	stateDoubles(sandbox);
+	if (before) runInNewContext(before, sandbox);
+	runInNewContext(bundle.text, sandbox);
+	if (beforeInitialize) runInNewContext(beforeInitialize, sandbox);
+	if (bundle.start) runInNewContext(bundle.start, sandbox);
+	return source ? runInNewContext(source, sandbox) : sandbox.moduleProbeResult;
+}

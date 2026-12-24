@@ -2,11 +2,11 @@
 import { gunzipSync } from "node:zlib";
 import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
 import { resolveWordForm } from "../../../src/shared/build/words.mjs";
-import { requireQuizArea } from "../../../src/cloudballoon/adapters/question-parts.mjs";
+import { requireQuizArea } from "../../../src/cloudballoon/features/quiz/adapters/question-parts.mjs";
 import { renderSourceLinks } from "../../../src/shared/sources/source-links.mjs";
 import { renderChoiceFace } from "../../../src/shared/controls/render-choice-face.mjs";
-import { questionView } from "../../../src/cloudballoon/features/quiz/question-view.mjs";
-import { reportView } from "../../../src/cloudballoon/features/quiz/report-view.mjs";
+import { questionView } from "../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
+import { reportView } from "../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
 import { renderField } from "../../../src/cloudsoup/pages/render-field.mjs";
 
 const MARKUP_FIELD_SUFFIX = /(?:^|\.)html$/i;

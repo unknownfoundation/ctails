@@ -52,18 +52,23 @@ The [deck settings](../../src/cloudforest/config/deck.mjs) order the suits and c
 
 ## Table Layout
 
-The [table layout](../../src/cloudforest/config/table-layout.mjs) supplies the model for the wide table. The layout module `features/table/managers/table-layout.mjs` returns positions in pixels. The page writes them as custom properties. Each setting is described in the file. The schema beside it validates the model.
+The [table settings](../../src/cloudforest/config/table-layout/table.mjs) hold the shared values. Each game declares its middle and any overrides in its own file. [Last card](../../src/cloudforest/config/table-layout/last-card.mjs), [Ladder](../../src/cloudforest/config/table-layout/ladder.mjs), [Collect](../../src/cloudforest/config/table-layout/collect.mjs), [Flash](../../src/cloudforest/config/table-layout/flash.mjs)
+
+The resolver reads the table, the table’s screen class, the game and the game’s screen class in that order. Later layers override individual keys and replace lists whole. The build checks the [table schema](../../src/cloudforest/config/table-layout/table.schema.json) and [game schema](../../src/cloudforest/config/table-layout/game.schema.json). It refuses unknown or missing classes, arrangements and game files. The build derives the surface from the bark ellipse in the [stump drawing](../../src/cloudforest/assets/drawings/stump.svg).
 
 The screen manager reads the ordered phone, tablet, small-desktop and desktop bounds before the first paint. The phone row also sets the width below which the suit keys use less space. The build checks their order. [Screen classes](../../src/cloudforest/config/screen-classes.mjs)
 
 | Key | Effect |
 |---|---|
-| `bark`, `designWidth`, `lowTableBelow` | Define the bark ellipse, the reference width for scaling the table and the height at which the model uses low-table face sizes. |
-| `places`, `seatPlaces`, `seatShifts`, `ring` | Place the occupied seats on the ring and reserve space for their longest hands. |
+| `designWidth`, `lowTableBelow` | Set the reference width for scaling the table and the height below which it uses low-table face sizes. |
+| `seats.places`, `seats.seatPlaces`, `seats.seatShifts`, `seats.ring` | Place the occupied seats on the ring and reserve space for their longest hands. |
 | `cardSteps`, `leastCardWidth`, `leastStepShare` | Set the available face widths and the least exposed rank step. |
-| `hand`, `games` | Set the default phone face width, the reference hand, the bars under the plates and Flash’s board sizes. |
+| `hand.cardWidth`, `hand.axisHandWidth`, `hand.waitingShare` | Set the seated face widths, room for the top and foot hands, and waiting card size. |
+| `hand.reachShare`, `hand.stackedCardWidth` | Set how far top and foot hands can reach and the fixed face width of stacked hands. |
+| `middle`, `hasPlateBar`, `board` | Choose the heap or board, reserve bar space below plates and set the board’s card widths, stacking and clearance from the end plates. |
+| `screenClasses.<class>.arrangement` | Use `stacked` on phone, `unfitted` on tablet and `placed` on both wide classes. An unfitted table uses model widths with seats stacked by the page. A placed table fits the seats and middle to the stump. |
 | `plate`, `plateBar`, `head` | Reserve space for the plates, their progress bars, the title and the tools. |
-| `centre`, `air`, `airToMiddle` | Size the deck, lantern, clock and suit marker. Reserve a gap between objects and a larger gap between a hand and the middle. |
+| `centre`, `air`, `airToMiddle` | Size the heap, lantern and take arrow. Reserve a gap between objects and a larger gap between a hand and the middle. |
 | `turnLight`, `creatures` | Extend the light around its hand and place the owl, speech, hedgehog and mushroom. |
 
 See the wide and narrow table specimens for hand fitting and turn light.

@@ -1,0 +1,243 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	groupPanelSections,
+	listUseRecords,
+	preparePartsSection,
+	prepareSectionHeading,
+	prepareServicePanels,
+	prepareStatementSection,
+	resolveOwningComponent,
+	selectLeadingUses,
+} from "../../../../../../src/cloudsoup/features/reference/engine/card-sections.mjs";
+import { CONFIG } from "../../../../../../src/cloudsoup/pages/page-settings.mjs";
+import {
+	cardById,
+	groupById,
+} from "../../../../../../src/cloudsoup/pages/read-reference.mjs";
+
+it("keeps the service's Rules, Components, Choose and Cost tabs in reading order", () => {
+	const service = cardById.get("amazon-s3");
+	const panels = prepareServicePanels(
+		service,
+		groupById.get(service.group),
+		CONFIG,
+	);
+	assert.deepEqual(
+		panels.map(({ id }) => id),
+		[
+			"amazon-s3--rules",
+			"amazon-s3--parts",
+			"amazon-s3--choosing",
+			"amazon-s3--cost",
+		],
+	);
+});
+
+const use = { id: "use", form: "use" };
+const moreUses = { id: "other-use", form: "use" };
+const alternative = { id: "alternative", form: "else" };
+const option = { id: "standard", name: { text: "Standard" } };
+const member = { id: "component", name: { text: "Component" } };
+const parts = { id: "pieces", form: "comps", items: [member] };
+const types = {
+	id: "types",
+	form: "types",
+	component: member.id,
+	items: [option],
+};
+const settings = { id: "settings", form: "settings", component: member.id };
+const pricing = {
+	text: "https://example.test/prices",
+	ref: "service.pricing_page",
+};
+
+it("keeps uses and alternatives out of the Choosing panel while moving Types into it", () => {
+	const service = {
+		id: "service",
+		panels: {
+			choose: [use, alternative, settings],
+			parts: [parts, types],
+			rules: [],
+			cost: [],
+		},
+		pricingPage: pricing,
+	};
+	const matching = { table: { rows: [{ type: service.id }] } };
+	assert.deepEqual(prepareServicePanels(service, matching, CONFIG), [
+		{
+			kind: "parts",
+			id: "service--parts",
+			label: "panel.parts",
+			records: [parts],
+			comparison: null,
+			pricing: null,
+		},
+		{
+			kind: "choose",
+			id: "service--choosing",
+			label: "panel.choosing",
+			records: [settings, types],
+			comparison: matching,
+			pricing: null,
+		},
+		{
+			kind: "cost",
+			id: "service--cost",
+			label: "panel.cost",
+			records: [],
+			comparison: null,
+			pricing,
+		},
+	]);
+});
+
+it("drops a comparison without the current service but keeps one that supplies the entire panel", () => {
+	const service = {
+		id: "service",
+		panels: { choose: [], parts: [], rules: [], cost: [] },
+	};
+	assert.deepEqual(
+		prepareServicePanels(
+			service,
+			{ table: { rows: [{ type: "other" }] } },
+			CONFIG,
+		),
+		[],
+	);
+	const matching = { table: { rows: [{ type: service.id }] } };
+	assert.deepEqual(
+		prepareServicePanels(service, matching, CONFIG).map(
+			({ comparison }) => comparison,
+		),
+		[matching],
+	);
+});
+
+it("gives only the first leading use the old Choosing addresses when its panel is absent", () => {
+	const card = {
+		id: "service",
+		panels: { choose: [use, alternative, moreUses] },
+	};
+	assert.deepEqual(listUseRecords(card), [use, moreUses]);
+	assert.deepEqual(selectLeadingUses(card, null, "choosing"), [
+		{ record: use, aliases: ["service--choosing", "service--choosing--h"] },
+		{ record: moreUses, aliases: [] },
+	]);
+	assert.deepEqual(
+		selectLeadingUses(card, {}, "choosing").map(({ aliases }) => aliases),
+		[[], []],
+	);
+});
+
+it("associates a Types section with its named Component and keeps independent sections separate", () => {
+	const card = { id: "service", panels: { parts: [types, parts] } };
+	assert.equal(resolveOwningComponent(types, card), member);
+	assert.equal(resolveOwningComponent(settings, card), null);
+	assert.equal(resolveOwningComponent({ form: "types" }, card), null);
+	assert.deepEqual(groupPanelSections("parts", [parts, types]), {
+		owned: [types],
+		independent: [parts],
+	});
+	assert.deepEqual(groupPanelSections("choose", [types]), {
+		owned: [],
+		independent: [types],
+	});
+});
+
+it("selects only the requested default type and rejects an unknown one", () => {
+	const record = {
+		id: "types",
+		items: [option, member],
+		defaultType: member.id,
+		table: null,
+	};
+	assert.deepEqual(preparePartsSection(record, true), {
+		selected: member,
+		table: null,
+		tracks: 1,
+	});
+	assert.deepEqual(
+		preparePartsSection({ ...record, defaultType: null }, false),
+		{ selected: null, table: null, tracks: 2 },
+	);
+	assert.throws(
+		() => preparePartsSection({ ...record, defaultType: "missing" }, false),
+		/names unknown default type missing/,
+	);
+});
+
+it("gives Limits a second column only when a named table adds its link below a line", () => {
+	const withTable = { ...types, name: { text: "Types" }, table: {} };
+	const card = { panels: { parts: [parts, types, withTable] } };
+	assert.deepEqual(
+		prepareStatementSection({ id: "limits", lines: [{}] }, card),
+		{
+			names: [withTable.name],
+			tracks: 2,
+		},
+	);
+	assert.deepEqual(
+		prepareStatementSection({ id: "access", lines: [{}] }, card),
+		{
+			names: [],
+			tracks: 1,
+		},
+	);
+});
+
+it("omits unlinked type names when a Limits heading has no named table", () => {
+	const card = {
+		panels: {
+			parts: [
+				parts,
+				types,
+				{ ...settings, name: { text: "Settings" }, table: {} },
+			],
+		},
+	};
+	assert.deepEqual(
+		prepareStatementSection({ id: "limits", lines: [{}] }, card),
+		{ names: [], tracks: 1 },
+	);
+});
+
+it("keeps a rules section's own search topic, targets and named cost comparison in order", () => {
+	const record = {
+		id: "limits",
+		form: "rules",
+		lines: [
+			{ target: { name: { text: "Target" } } },
+			{ kind: "cost-vs", claim: { text: "Compared with archive" } },
+			{ kind: "limit", claim: { text: "Not a search subject" } },
+		],
+	};
+	const sibling = { ...types, id: "other-types" };
+	assert.deepEqual(
+		prepareSectionHeading(record, { id: "service" }, true, [types, sibling]),
+		{
+			id: "service--limits",
+			isUse: false,
+			heading: "h5",
+			partHeading: "h6",
+			sectionsByComponent: new Map([[member.id, [types, sibling]]]),
+			searchKind: "limits",
+			subjects: ["Target", "Compared with archive"],
+		},
+	);
+});
+
+it("gives a lead use the high heading and no related search subjects when none were supplied", () => {
+	assert.deepEqual(
+		prepareSectionHeading({ ...use, lines: [] }, { id: "service" }, false, []),
+		{
+			id: "service--use",
+			isUse: true,
+			heading: "h2",
+			partHeading: "h4",
+			sectionsByComponent: new Map(),
+			searchKind: "use",
+			subjects: [],
+		},
+	);
+});

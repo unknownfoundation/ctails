@@ -7,7 +7,7 @@ import {
 	listDistinctSourcePages,
 } from "../../../../src/shared/sources/source-policy.mjs";
 
-it("lists all six answer source templates and their fill words", () => {
+it("characterizes the answer source word keys, including template fills", () => {
 	assert.deepEqual(listAnswerSourceWordKeys(), [
 		"source.cloudSoup",
 		"source.awsPage",
@@ -84,16 +84,44 @@ it("adds the source name and new-tab word after a different translated label", (
 		label: "Storage guide (opens a new tab)",
 		labelFill: null,
 	});
+});
+
+it("keeps the plain new-tab label when a citation name equals its visible label", () => {
+	const word = (key) =>
+		({
+			"source.awsPage": "{provider} page",
+			"source.aws": "AWS",
+			"common.newTab": "(opens a new tab)",
+		})[key];
+
 	assert.equal(
 		buildSourceLinkName({
-			source: { ...source, name: "AWS page" },
+			source: { address: "/guide", name: "AWS page" },
 			key: "source.awsPage",
 			word,
-			escape: escapeText,
+			escape: (text) => text.replaceAll('"', "&quot;"),
 		}).label,
 		"AWS page (opens a new tab)",
 	);
 });
+
+for (const [description, name] of [
+	["empty", ""],
+	["whitespace-only", "  "],
+	["absent", undefined],
+]) {
+	it(`names the address when a plain citation name is ${description}`, () => {
+		assert.throws(
+			() =>
+				buildSourceLinkName({
+					source: { address: "/guide", name },
+					word: () => "(opens a new tab)",
+					escape: (text) => text,
+				}),
+			/Missing source link name for \/guide/,
+		);
+	});
+}
 
 it("names an empty citation or absent word instead of drawing an anonymous link", () => {
 	const source = { address: "/guide", name: "Guide" };
